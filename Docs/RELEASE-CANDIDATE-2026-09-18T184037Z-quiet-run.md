@@ -26,4 +26,4 @@ Nineteenth unattended firing of the hourly task `game ideas` (`39 * * * *`; fire
 
 ## 4. Explicitly not done
 
-No Unity, tests or native harness; no change under `Assets/`; no change to `main`, spawn, camera, view or gameplay settings; no change to the scheduled task; no bundle regenerated or transferred; no deletion requested (no renames needed either); no force, amend, checkout or reset; nothing staged by wildcard; no phone notification (see §2).
+No Unity, tests or native harness; no change under `Assets/`; no change to `main`, spawn, camera, view or gameplay settings; no change to the scheduled task; no bundle regenerated or transferred; no deletion requested; the only renames were the seven `tmp_obj_*` names this run's own commit created, moved into `_to_delete/git-stale-locks/tmp_obj/` afterwards (`git fsck --connectivity-only`: 0 missing); no force, amend, checkout or reset; nothing staged by wildcard; no phone notification (see §2).
