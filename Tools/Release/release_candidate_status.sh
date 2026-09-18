@@ -231,14 +231,14 @@ untracked_n=$(git status --porcelain --untracked-files=all | grep -c '^??' || tr
 say "      untracked files: ${untracked_n} (reports/caches/logs are expected; never stage by wildcard)"
 stray=$(find .git/objects -maxdepth 2 -name 'tmp_obj_*' 2>/dev/null | wc -l)
 if [ "$stray" -gt 0 ]; then
-  warn "${stray} stray .git/objects/*/tmp_obj_* file(s) — harmless leftovers from a host that cannot unlink; delete from a normal terminal"
+  warn "${stray} stray .git/objects/*/tmp_obj_* file(s) — one per object an unattended run wrote: git hard-links the temp file to the object and this host cannot unlink the temp name (same inode, no extra space); delete from a normal terminal"
 fi
 # A fetch on a host that cannot unlink leaves git's auto-maintenance lock behind (the 10:40 UTC run
 # did exactly this). It is not a concurrency signal — git only skips `maintenance run --auto` while
 # it exists — but it silently stops automatic gc for the user until deleted from a normal terminal.
 if [ -e .git/objects/maintenance.lock ]; then
   warn ".git/objects/maintenance.lock present — auto-maintenance is skipped until it is deleted from a normal terminal (rm .git/objects/maintenance.lock)"
-  say "      on this host, run any fetch/hash-object as:  git -c maintenance.auto=false -c gc.auto=0 ...  so no new lock or tmp_obj files are left"
+  say "      on this host, run fetch/hash-object/commit-tree as:  git -c maintenance.auto=false -c gc.auto=0 ...  (prevents the lock; tmp_obj_* leftovers are unavoidable here)"
 fi
 
 say ""
