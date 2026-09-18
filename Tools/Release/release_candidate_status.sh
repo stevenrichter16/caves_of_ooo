@@ -246,7 +246,10 @@ if [ "$STATUS" -eq 0 ]; then
     EQUAL/uptodate|AHEAD/uptodate)
       say "NEXT: IDLE — branch carries main and origin matches; an unattended run has nothing to do and may stop without a report" ;;
     EQUAL/missing|AHEAD/missing|EQUAL/behind|AHEAD/behind)
-      say "NEXT: PUSH-ONLY — branch carries main; the only outstanding step is the manual push from a credentialed terminal" ;;
+      say "NEXT: PUSH-ONLY — branch carries main; the only outstanding step is the push. Either run"
+      say "      git push -u origin $BRANCH from a credentialed terminal, or authorize this repository for the"
+      say "      cloud session's git proxy (its 'sources') and push a bundle from there — the VM has no credential"
+      say "      and the cloud proxy returns 403 for unauthorized repositories (see the T075137Z report)." ;;
     */unchecked)
       say "NEXT: remote not checked (--no-remote); topology $TOPOLOGY" ;;
     *)
