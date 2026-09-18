@@ -233,6 +233,13 @@ stray=$(find .git/objects -maxdepth 2 -name 'tmp_obj_*' 2>/dev/null | wc -l)
 if [ "$stray" -gt 0 ]; then
   warn "${stray} stray .git/objects/*/tmp_obj_* file(s) — harmless leftovers from a host that cannot unlink; delete from a normal terminal"
 fi
+# A fetch on a host that cannot unlink leaves git's auto-maintenance lock behind (the 10:40 UTC run
+# did exactly this). It is not a concurrency signal — git only skips `maintenance run --auto` while
+# it exists — but it silently stops automatic gc for the user until deleted from a normal terminal.
+if [ -e .git/objects/maintenance.lock ]; then
+  warn ".git/objects/maintenance.lock present — auto-maintenance is skipped until it is deleted from a normal terminal (rm .git/objects/maintenance.lock)"
+  say "      on this host, run any fetch/hash-object as:  git -c maintenance.auto=false -c gc.auto=0 ...  so no new lock or tmp_obj files are left"
+fi
 
 say ""
 case "$STATUS" in
