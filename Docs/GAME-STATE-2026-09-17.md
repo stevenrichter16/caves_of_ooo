@@ -388,3 +388,15 @@ Read older audits as dated snapshots. Later implementation can resolve a listed 
 ## Subsequent checkpoint — 18 September 2026
 
 This document remains the detailed dated inventory. Its32inherited failures have since been repaired in R1 and promoted to local main; see [R1 acceptance](RELEASE-R1-ACCEPTANCE.md) for exact full-suite, timing-flake retry, native vulnerable opening, equipment art and block import evidence. This is stabilization of the existing game, not implementation of the potential campaign/ending systems described above. R2 regional receipts are the next release slice.
+
+### R2 accepted — 18 September 2026
+
+Completed regional work now retains a truthful payment/stock/habitat receipt; released notes no longer advertise active delivery. All five finite bindings are covered, including rollback and full saves. Full suite14,931/14,931, native62/62, zero compiler errors; actual post-reload receipt and trader stock were inspected. See [RELEASE-REGIONAL-OUTCOMES](RELEASE-REGIONAL-OUTCOMES.md). No new economic simulation or ending spine is implied.
+
+## 18 September checkpoint: fullscreen UI ownership repair
+
+Trade and Faction now paint the main fullscreen canvas; pausing for Inventory/Journal/Trade/Faction discards stale terrain snapshots rather than restoring them over empty menu rows. Ten paired regression cases, 107 focused checks, 65 native checks with 21 captures, and full R117 **14,941/14,941** passed with no compiler errors. Root inspected clean trade/faction pages and restored voxel world. No gameplay ownership, inventory, camera preference or save-format changes. See [repair and evidence](RELEASE-FULLSCREEN-UI.md). Next: explicit opt-in regional requests.
+
+## 18 September checkpoint: explicit regional opt-in
+
+Reading any of the five regional offers now previews actual goods, quantity, recipient, reward and known/unknown source status without accepting, generating a distant chunk or altering notes. A separate Accept action records the undertaking. Released notes survive reading until explicit reacceptance, and unavailable recovery previews do not advertise unavailable actions. Existing exact cargo, outside-goods, habitat, transaction and historical receipt behavior stays verified. New21-case matrix plus an extra stale C-accept control; focused110/110, native70/70 with23captures, fullR123 **14963/14963**, zero compiler errors. See [plan and acceptance](RELEASE-REGIONAL-OPT-IN.md). Next: useful material descriptions in Inventory.

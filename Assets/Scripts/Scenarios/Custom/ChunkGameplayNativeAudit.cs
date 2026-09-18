@@ -180,6 +180,10 @@ namespace CavesOfOoo.Scenarios.Custom
                 &&RegionalSituationNotes.Read(input.PlayerEntity).SequenceEqual(expectedRegionalNotes)
                 &&EntityUnits(restoredOrrit,"ChoirIron")==expectedRegionalStock);
             var sourceDefinition=RegionalSituations.Find("morrowfast-iron");
+            yield return Tap(Key.Q);yield return Tap(Key.Tab);
+            yield return InspectRegionalReceipt("regional_native_reloaded_receipt_visible",sourceDefinition,"regional-receipt-restored");yield return Tap(Key.Escape);
+            yield return Approach(restoredOrrit.ID);yield return OpenMenu(restoredOrrit);
+            Check("regional_native_reloaded_no_repeat",!Actions().Any(a=>a.Command=="RegionalRequest:deliver"));yield return Tap(Key.Escape);
             Check("regional_native_mined_source_stays_gone",!input.ZoneManager.GetZone(sourceDefinition.SourceZoneId).GetReadOnlyEntities()
                 .Any(e=>e.ID==RegionalSituations.SourceId(sourceDefinition,input.WorldMap.Seed)));
             yield return Approach(Farra().ID);CheckCue("reloaded",QuestCueState.None);yield return Capture("restored-completion");
@@ -232,10 +236,37 @@ namespace CavesOfOoo.Scenarios.Custom
             var request=giver.GetPart<RegionalRequestPart>();Require(request!=null,"Native Orrit has the actual regional request.");
             yield return Approach(giver.ID);yield return WaitForVoxel();
             Check("regional_native_available",QuestCueStateQuery.Evaluate(giver,input.CurrentZone,input.PlayerEntity)==QuestCueState.Available);
+            int previewCached=input.ZoneManager.CachedZoneCount;
             yield return OpenMenu(giver);yield return SelectCommand("RegionalRequest:read");
-            Check("regional_native_read",request.Accepted&&RegionalSituationNotes.Read(input.PlayerEntity).Count==1);
-            Require(checks.Last().pass,"The actual world menu must accept the request before the journey.");
+            Check("regional_native_read",!request.Accepted&&RegionalSituationNotes.Read(input.PlayerEntity).Count==0
+                &&input.ZoneManager.CachedZoneCount==previewCached
+                &&QuestCueStateQuery.Evaluate(giver,input.CurrentZone,input.PlayerEntity)==QuestCueState.Available);
+            Require(checks.Last().pass,"Reading terms must remain a neutral preview.");
+            yield return WaitForVoxel();yield return Capture("regional-offer-preview");
+            var giverAt=input.CurrentZone.GetEntityPosition(giver);
+            var away=new HashSet<(int,int)>();
+            for(int x=1;x<Zone.Width-1;x++)for(int y=1;y<Zone.Height-1;y++)
+                if(Math.Max(Math.Abs(x-giverAt.x),Math.Abs(y-giverAt.y))==3&&!input.CurrentZone.GetCell(x,y).BlocksMovement(input.PlayerEntity))away.Add((x,y));
+            yield return Walk(away);
+            Check("regional_native_preview_walkaway",!request.Accepted&&RegionalSituationNotes.Read(input.PlayerEntity).Count==0
+                &&QuestCueStateQuery.Evaluate(giver,input.CurrentZone,input.PlayerEntity)==QuestCueState.Available);
+            yield return Approach(giver.ID);yield return OpenMenu(giver);yield return SelectCommand("RegionalRequest:accept");
+            Check("regional_native_accept",request.Accepted&&RegionalSituationNotes.Read(input.PlayerEntity).Count==1
+                &&QuestCueStateQuery.Evaluate(giver,input.CurrentZone,input.PlayerEntity)==QuestCueState.Active);
+            Require(checks.Last().pass,"Only explicit acceptance records an undertaking.");
+            yield return OpenMenu(giver);yield return SelectCommand("RegionalRequest:release");
+            string released=RegionalSituationNotes.Read(input.PlayerEntity).Single();
+            yield return OpenMenu(giver);yield return SelectCommand("RegionalRequest:read");
+            Check("regional_native_release_preview",!request.Accepted&&released.Contains("[released]")
+                &&RegionalSituationNotes.Read(input.PlayerEntity).Single()==released);
+            yield return OpenMenu(giver);yield return SelectCommand("RegionalRequest:accept");
+            Check("regional_native_reaccept",request.Accepted&&RegionalSituationNotes.Read(input.PlayerEntity).Count==1);
             yield return WaitForVoxel();yield return Capture("regional-request");
+            yield return Tap(Key.Q);yield return Tap(Key.Tab);
+            string activePage=DrawnJournalText();
+            Check("regional_native_active_note",input.QuestLogUI.NotesVisible&&activePage.Contains("[accepted]")
+                &&activePage.Contains(definition.Title)&&activePage.Contains("Payment: "+definition.RewardDrams+" drams"));
+            yield return Capture("regional-accepted-note");yield return Tap(Key.Escape);
             yield return Tap(Key.F12);Require(DebugInvincibility.IsEnabled(input.PlayerEntity),"Explicit native F12 protects only the long verification journey.");
             StopProfile();profileFinished=false;StartProfile();
             yield return Cross("Overworld.2.6.0",Key.A,"regional_west_spawn");
@@ -262,8 +293,76 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return Tap(Key.Q);yield return Tap(Key.Tab);
             var lines=(List<string>)typeof(QuestLogUI).GetField("_noteLines",Private).GetValue(input.QuestLogUI);
             Check("regional_native_note_visible",input.QuestLogUI.NotesVisible&&string.Join(" ",lines).Replace(" ","").Contains(definition.Title.Replace(" ","")));
-            yield return Capture("regional-notes");yield return Tap(Key.Escape);
+            yield return InspectRegionalReceipt("regional_native_receipt_visible",definition,"regional-notes");yield return Tap(Key.Escape);
+            var pageCamera=input.CameraFollow.GetComponent<Camera>();
+            var pagePosition=pageCamera.transform.position;var pageRotation=pageCamera.transform.rotation;
+            var pageRect=pageCamera.rect;float pageZoom=pageCamera.orthographicSize;
+            var playerCell=Position();var ownerIds=input.CurrentZone.GetReadOnlyEntities().Select(e=>e.ID).OrderBy(id=>id).ToArray();
+            string playerGoods=InventoryFingerprint(input.PlayerEntity),traderGoods=InventoryFingerprint(giver);
+            int playerMoney=TradeSystem.GetDrams(input.PlayerEntity),traderMoney=TradeSystem.GetDrams(giver);
+            yield return OpenMenu(giver);yield return SelectCommand("Chat");
+            yield return SelectDialogue(choice=>choice.Actions?.Any(a=>a.Key=="StartTrade")==true,"inspect delivered trade stock");
+            var tradeRows=(IList)typeof(TradeUI).GetField("_leftRows",Private).GetValue(input.TradeUI);
+            bool shownIron=false;
+            foreach(var row in tradeRows)
+            {
+                var item=(Entity)row.GetType().GetField("Item").GetValue(row);
+                if(item?.BlueprintName=="ChoirIron")shownIron=true;
+            }
+            Check("regional_native_delivered_stock_in_trade",State()=="TradeOpen"&&input.TradeUI.IsOpen&&shownIron);
+            Require(tradeRows.Count<31,"Sparse native trader stock leaves the inspected lower row empty.");
+            var mainCanvas=input.ZoneRenderer.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            bool cleanTrade=input.TradeUI.Tilemap==mainCanvas&&mainCanvas.GetUsedTilesCount()>0;
+            for(int x=1;x<39;x++)cleanTrade&=mainCanvas.GetTile(new Vector3Int(x,9,0))==null;
+            Check("fullscreen_native_trade_clean",cleanTrade&&PopupCanvasesEmpty());
+            yield return Capture("regional-trade-stock");yield return Tap(Key.Escape);
+            yield return Tap(Key.F);
+            bool cleanFaction=State()=="FactionOpen"&&input.FactionUI.Tilemap==mainCanvas&&mainCanvas.GetUsedTilesCount()>0;
+            // UI row 35 is a deliberately empty spacer between faction rows.
+            for(int x=0;x<80;x++)cleanFaction&=mainCanvas.GetTile(new Vector3Int(x,9,0))==null;
+            Check("fullscreen_native_faction_clean",cleanFaction&&PopupCanvasesEmpty());
+            yield return Capture("faction-standings");yield return Tap(Key.Escape);yield return WaitForVoxel();
+            Check("fullscreen_native_world_restored",State()=="Normal"&&!input.ZoneRenderer.Paused
+                &&Position()==playerCell&&pageCamera.transform.position==pagePosition&&pageCamera.transform.rotation==pageRotation
+                &&pageCamera.rect==pageRect&&Mathf.Approximately(pageCamera.orthographicSize,pageZoom)
+                &&ownerIds.SequenceEqual(input.CurrentZone.GetReadOnlyEntities().Select(e=>e.ID).OrderBy(id=>id))
+                &&InventoryFingerprint(input.PlayerEntity)==playerGoods&&InventoryFingerprint(giver)==traderGoods
+                &&TradeSystem.GetDrams(input.PlayerEntity)==playerMoney&&TradeSystem.GetDrams(giver)==traderMoney);
+            yield return Capture("fullscreen-world-restored");
             yield return Tap(Key.F12);Check("regional_native_debug_restored",!DebugInvincibility.IsEnabled(input.PlayerEntity));
+        }
+        private bool PopupCanvasesEmpty()=>input.ZoneRenderer.PopupFgTilemap.GetUsedTilesCount()==0
+            &&input.ZoneRenderer.CenteredPopupFgTilemap.GetUsedTilesCount()==0
+            &&input.ZoneRenderer.CenteredPopupBgTilemap.GetUsedTilesCount()==0;
+        private static string InventoryFingerprint(Entity owner)=>string.Join("|",owner.GetPart<InventoryPart>().Objects
+            .Select(e=>e.ID+":"+e.BlueprintName+":"+(e.GetPart<StackerPart>()?.StackCount??1)).OrderBy(value=>value));
+        private IEnumerator InspectRegionalReceipt(string name,RegionalSituationDefinition definition,string capture)
+        {
+            // Read actual displayed glyphs, not the unpaginated backing buffer.
+            bool visible=false;
+            for(int page=0;page<10;page++)
+            {
+                string drawn=DrawnJournalText();
+                visible=input.QuestLogUI.NotesVisible&&drawn.Contains("[completed]")
+                    &&drawn.Contains("Paid: "+definition.RewardDrams+" drams")&&drawn.Contains("trade stock")
+                    &&drawn.Contains("cannot pay again")&&!drawn.Contains("Bring ")&&!drawn.Contains("Read, deliver, or release");
+                if(visible)break;
+                int previous=input.QuestLogUI.NotesPage;yield return Tap(Key.PageDown);
+                if(previous==input.QuestLogUI.NotesPage)break;
+            }
+            Check(name,visible);Require(visible,"The actual journal page must draw the settled outcome and follow-up.");
+            yield return Capture(capture);
+        }
+        private string DrawnJournalText()
+        {
+            var glyphs=Enumerable.Range(32,95).ToDictionary(i=>CP437TilesetGenerator.GetTextTile((char)i),i=>(char)i);
+            var text=new System.Text.StringBuilder();
+            for(int y=0;y<45;y++)for(int x=0;x<80;x++)
+            {
+                var tile=input.QuestLogUI.Tilemap.GetTile(new Vector3Int(x,44-y,0)) as UnityEngine.Tilemaps.Tile;
+                text.Append(tile!=null&&glyphs.TryGetValue(tile,out char c)?c:' ');
+            }
+            return System.Text.RegularExpressions.Regex.Replace(text.ToString(),@"\s+"," ");
         }
         private static int EntityUnits(Entity owner,string blueprint)=>owner.GetPart<InventoryPart>().Objects.Where(e=>e.BlueprintName==blueprint).Sum(e=>e.GetPart<StackerPart>()?.StackCount??1);
 
@@ -426,7 +525,8 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(Enum.TryParse(shortcut,out Key key)&&key!=Key.None,"A real labelled dialogue shortcut exists.");
             Debug.Log("[ChunkGameplayNativeAudit] Select "+label+" via "+shortcut+" from "+ConversationManager.CurrentNode?.ID+" to "+selected.Target);
             yield return Tap(key);
-            Require(selected.Target=="End"?State()=="Normal":State()=="DialogueOpen"
+            bool startsTrade=selected.Actions?.Any(a=>a.Key=="StartTrade")==true;
+            Require(selected.Target=="End"?State()==(startsTrade?"TradeOpen":"Normal"):State()=="DialogueOpen"
                 &&(string.IsNullOrEmpty(selected.Target)||ConversationManager.CurrentNode?.ID==selected.Target),"Native dialogue selected "+label+"; state="+State());
         }
         private IEnumerator Tap(params Key[] keys)
