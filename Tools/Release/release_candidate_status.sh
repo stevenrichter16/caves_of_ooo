@@ -50,10 +50,13 @@ if [ -n "$REPO" ]; then
 else
   ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)" || { echo "not inside a git repository (use --repo DIR)" >&2; exit 4; }
 fi
+SELF="$(cd "$(dirname "$0")" 2>/dev/null && pwd)/$(basename "$0")"   # resolve before cd, for the self-copy check
 cd "$ROOT" || exit 4
 BRANCH=release-candidate
 MANIFEST=Docs/ReleaseHandoff/R1-candidate-manifest.json
 STATUS=0
+TOPOLOGY=unknown
+REMOTE=unchecked
 now_epoch=$(date -u +%s)
 
 say()  { printf '%s\n' "$*"; }
@@ -63,6 +66,18 @@ bad()  { printf 'FAIL  %s\n' "$*"; }
 say "release-candidate status — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "repo: $ROOT"
 say "HEAD: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
+# The guard is maintained on release-candidate. A checkout of main (or an older tip) carries an
+# older copy that lacks later checks (e.g. CHANGED-ON-MAIN) and can print a spurious FAIL.
+if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+  branch_copy=$(git rev-parse --verify --quiet "$BRANCH:Tools/Release/release_candidate_status.sh" 2>/dev/null || echo "")
+  if [ -n "$branch_copy" ] && [ -f "$SELF" ]; then
+    this_copy=$(git hash-object "$SELF" 2>/dev/null || echo "")
+    if [ -n "$this_copy" ] && [ "$this_copy" != "$branch_copy" ]; then
+      warn "this copy of the guard (${this_copy:0:8}) differs from the one at $BRANCH tip (${branch_copy:0:8})"
+      say "      run the branch copy instead:  git show $BRANCH:Tools/Release/release_candidate_status.sh > \$HOME/rc_status.sh && bash \$HOME/rc_status.sh --repo ."
+    fi
+  fi
+fi
 
 # ---- 1. concurrency ------------------------------------------------------------------------
 say ""
@@ -110,13 +125,16 @@ else
     bad "main missing"
     [ "$STATUS" -eq 0 ] && STATUS=3
   elif [ "$rc_sha" = "$main_sha" ]; then
+    TOPOLOGY=EQUAL
     say "      EQUAL: $BRANCH and main point at the same commit"
   elif git merge-base --is-ancestor main "$BRANCH"; then
     ahead=$(git rev-list --count "main..$BRANCH")
+    TOPOLOGY=AHEAD
     say "      AHEAD: main is an ancestor of $BRANCH (${ahead} commit(s) ahead)"
     git log --format='        %h %s' "main..$BRANCH"
   elif git merge-base --is-ancestor "$BRANCH" main; then
     behind=$(git rev-list --count "$BRANCH..main")
+    TOPOLOGY=BEHIND
     bad "BEHIND: $BRANCH is an ancestor of main (${behind} commit(s) behind) — main moved first; not a conflict"
     git log --format='        %h %s' "$BRANCH..main"
     say "      remedy (fast-forward, no checkout):  git update-ref refs/heads/$BRANCH main $rc_sha"
@@ -124,6 +142,7 @@ else
   else
     base=$(git merge-base main "$BRANCH")
     ahead=$(git rev-list --count "main..$BRANCH"); behind=$(git rev-list --count "$BRANCH..main")
+    TOPOLOGY=DIVERGED
     bad "DIVERGED: merge-base ${base:0:8}; $BRANCH is ${ahead} ahead / ${behind} behind main"
     say "      only on $BRANCH:"; git log --format='        %h %s' "main..$BRANCH"
     say "      only on main:";    git log --format='        %h %s' "$BRANCH..main"
@@ -136,14 +155,18 @@ else
   if [ "$CHECK_REMOTE" -eq 1 ]; then
     remote_line=$(GIT_TERMINAL_PROMPT=0 timeout 45 git ls-remote --heads origin "$BRANCH" 2>/dev/null)
     if [ -z "$remote_line" ]; then
+      REMOTE=missing
       warn "origin has no $BRANCH — push pending:  git push -u origin $BRANCH"
     else
       remote_sha=${remote_line%%[[:space:]]*}
       if [ "$remote_sha" = "$rc_sha" ]; then
+        REMOTE=uptodate
         say "      origin/$BRANCH is up to date (${remote_sha:0:8})"
       elif git merge-base --is-ancestor "$remote_sha" "$rc_sha" 2>/dev/null; then
+        REMOTE=behind
         warn "origin/$BRANCH = ${remote_sha:0:8} is behind local ${rc_sha:0:8} — push:  git push origin $BRANCH"
       else
+        REMOTE=unrelated
         warn "origin/$BRANCH = ${remote_sha:0:8} is not an ancestor of local ${rc_sha:0:8} — fetch and reconcile before pushing"
       fi
     fi
@@ -217,4 +240,17 @@ case "$STATUS" in
   2) say "RESULT: another run may be active — stand down (exit 2)";;
   3) say "RESULT: inconsistency detected — see the FAIL line(s) above for the remedy (exit 3)";;
 esac
+# One-line verdict for an unattended run, so it can decide whether a report is even warranted.
+if [ "$STATUS" -eq 0 ]; then
+  case "$TOPOLOGY/$REMOTE" in
+    EQUAL/uptodate|AHEAD/uptodate)
+      say "NEXT: IDLE — branch carries main and origin matches; an unattended run has nothing to do and may stop without a report" ;;
+    EQUAL/missing|AHEAD/missing|EQUAL/behind|AHEAD/behind)
+      say "NEXT: PUSH-ONLY — branch carries main; the only outstanding step is the manual push from a credentialed terminal" ;;
+    */unchecked)
+      say "NEXT: remote not checked (--no-remote); topology $TOPOLOGY" ;;
+    *)
+      say "NEXT: topology $TOPOLOGY, origin $REMOTE — read the lines above" ;;
+  esac
+fi
 exit "$STATUS"
