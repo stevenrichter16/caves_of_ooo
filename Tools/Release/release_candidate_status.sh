@@ -82,10 +82,26 @@ fi
 # ---- 1. concurrency ------------------------------------------------------------------------
 say ""
 say "[1] concurrent-run check (quiet window: ${QUIET_MINUTES} min)"
+# A lock younger than the quiet window means another run may be mid-write: stand down. An older
+# one is stale — on this host git cannot unlink its own lock, so any aborted checkout/switch/reset
+# leaves .git/index.lock behind for good and blocks every index operation (the user's terminal and
+# the attended session included). The 17:40 UTC run cleared one that way. The remedy needs no
+# delete permission: rename the lock out of .git (mv is allowed), e.g.
+#   mkdir -p _to_delete/git-stale-locks && mv -n .git/index.lock _to_delete/git-stale-locks/index.lock.$(date -u +%Y%m%dT%H%M%SZ)
 locks=$(ls .git/*.lock .git/refs/heads/*.lock 2>/dev/null)
 if [ -n "$locks" ]; then
-  warn "git lock files present:"; printf '      %s\n' $locks
-  STATUS=2
+  for l in $locks; do
+    l_epoch=$(stat -c %Y "$l" 2>/dev/null || stat -f %m "$l" 2>/dev/null || echo "$now_epoch")
+    l_age=$(( (now_epoch - l_epoch) / 60 ))
+    if [ "$l_age" -lt "$QUIET_MINUTES" ]; then
+      warn "git lock file present and only ${l_age} min old — another run may be writing: $l"
+      STATUS=2
+    else
+      warn "STALE git lock file (${l_age} min old, $(stat -c %s "$l" 2>/dev/null || echo '?') bytes): $l — blocks git on the Mac until moved out; never run checkout/switch/reset in this checkout"
+      say "      remedy without delete permission:  mkdir -p _to_delete/git-stale-locks && mv -n $l _to_delete/git-stale-locks/$(basename "$l").\$(date -u +%Y%m%dT%H%M%SZ)"
+      [ "$STATUS" -eq 0 ] && STATUS=3
+    fi
+  done
 fi
 # Consider every ref's reflog, not only HEAD: unattended runs move release-candidate with
 # update-ref/commit-tree without ever checking it out, which leaves HEAD's reflog silent.
@@ -231,13 +247,14 @@ untracked_n=$(git status --porcelain --untracked-files=all | grep -c '^??' || tr
 say "      untracked files: ${untracked_n} (reports/caches/logs are expected; never stage by wildcard)"
 stray=$(find .git/objects -maxdepth 2 -name 'tmp_obj_*' 2>/dev/null | wc -l)
 if [ "$stray" -gt 0 ]; then
-  warn "${stray} stray .git/objects/*/tmp_obj_* file(s) — one per object an unattended run wrote: git hard-links the temp file to the object and this host cannot unlink the temp name (same inode, no extra space); delete from a normal terminal"
+  warn "${stray} stray .git/objects/*/tmp_obj_* file(s) — one per object an unattended run wrote: git hard-links the temp file to the object and this host cannot unlink the temp name (same inode, no extra space)"
+  say "      remedy without delete permission (verified 17:40 UTC, fsck 0 missing afterwards): mv each into _to_delete/git-stale-locks/tmp_obj/, then  git fsck --connectivity-only"
 fi
 # A fetch on a host that cannot unlink leaves git's auto-maintenance lock behind (the 10:40 UTC run
 # did exactly this). It is not a concurrency signal — git only skips `maintenance run --auto` while
 # it exists — but it silently stops automatic gc for the user until deleted from a normal terminal.
 if [ -e .git/objects/maintenance.lock ]; then
-  warn ".git/objects/maintenance.lock present — auto-maintenance is skipped until it is deleted from a normal terminal (rm .git/objects/maintenance.lock)"
+  warn ".git/objects/maintenance.lock present — auto-maintenance is skipped until it is removed (rm from a terminal, or on this host:  mv -n .git/objects/maintenance.lock _to_delete/git-stale-locks/)"
   say "      on this host, run fetch/hash-object/commit-tree as:  git -c maintenance.auto=false -c gc.auto=0 ...  (prevents the lock; tmp_obj_* leftovers are unavoidable here)"
 fi
 
