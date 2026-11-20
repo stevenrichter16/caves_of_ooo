@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
         public TallyCompositionPlan Plan{get;private set;}
         public Zone RealizedZone{get;private set;}
         internal bool ProfileRealized;
+        internal bool KeeperRealized;
         private readonly int seed;
         public TallyCompositionBuilder(int seed){this.seed=seed;}
         public bool BuildZone(Zone zone,EntityFactory factory,Random rng)
@@ -31,7 +32,7 @@ namespace CavesOfOoo.Core
             var added=new List<Entity>();foreach(var p in staged)
             {if(!zone.AddEntity(p.e,p.x,p.y)){foreach(var e in added)zone.RemoveEntity(e);return Reject(zone,"placement-refused");}added.Add(p.e);}
             for(int y=0;y<25;y++)for(int x=0;x<80;x++){zone.GetCell(x,y).IsInterior=plan.IsInterior(x,y);if(plan.IsReserved(x,y))zone.GenReservedCells.Add((x,y));}
-            Plan=plan;RealizedZone=zone;ProfileRealized=false;
+            Plan=plan;RealizedZone=zone;ProfileRealized=false;KeeperRealized=false;
             Diag.Record("worldgen","TallyCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,rooms=plan.Rooms.Count,formation=plan.FormationName});return true;
         }
         /// <summary>Native cave roll may use only current unreserved dry exterior
@@ -68,6 +69,16 @@ namespace CavesOfOoo.Core
                 case "Campfire":return e.HasPart<CampfirePart>()&&e.HasPart<FuelPart>()&&e.HasPart<LightSourcePart>()&&e.HasPart<ThermalPart>()&&e.GetPart<MaterialPart>()?.MaterialID=="Wood";
                 default:return false;
             }
+        }
+        /// <summary>The exact shipped Concord Factor, alive, solid and staying at their desk. Public so tests can pin it; the builder is its only caller.</summary>
+        public static bool ValidKeeper(Entity e)
+        {
+            var physics=e?.GetPart<PhysicsPart>();var render=e?.GetPart<RenderPart>();var brain=e?.GetPart<BrainPart>();
+            if(e==null||e.BlueprintName!="ConcordFactor"||physics==null||render==null||brain==null||!render.Visible||render.RenderString!="@")return false;
+            if(!physics.Solid||physics.Takeable||!e.HasPart<ExaminablePart>()||!e.HasPart<InventoryPart>()||!e.HasTag("Creature")||e.GetStatValue("Hitpoints")<=0||brain.Wanders)return false;
+            if(e.GetTag("Faction")!=ConcordAccount.Faction||e.GetPart<ConversationPart>()?.ConversationID!="ConcordFactor_1")return false;
+            // Both shipped tags, literally: KeepsLedger alone would also accept a credit-only keeper, and a Factor who lost either one is not the shipped Factor.
+            return e.HasTag(ConcordAccount.CreditTag)&&e.HasTag(ConcordAccount.LedgerTag);
         }
         private static bool Healthy(Entity e){var d=e.GetPart<DestructiblePart>();return d!=null&&d.HP>0&&!d.Gone&&!d.Indestructible;}
         private static string Glyph(string bp)
@@ -132,6 +143,34 @@ namespace CavesOfOoo.Core
         }
         private static bool Reject(Zone z,string reason)
         {Diag.Record("worldgen","TallyProfileRejected",payload:new{zoneId=z?.ZoneID,reason});return false;}
+    }
+
+    /// <summary>The Concord's seat gets its ledger keeper: one shipped Concord Factor at the plan's hall cell, so the Factor's credit and the carriage (ConcordCarriage) reach Tally.
+    /// A fresh-generation owner only: cached towns never run the pipeline and are never given one. The keeper is an addition to a town that already stands, so anything wrong with
+    /// it (blueprint missing or changed, the cell taken, reserved or blocked) omits the keeper with a diag record and returns true; the pipeline must never regenerate or reject
+    /// the whole town for a missing clerk. Only a misuse of the builder (wrong zone, no base or profile yet, a replay) is refused.</summary>
+    public sealed class TallyLedgerKeeperBuilder:IZoneBuilder
+    {
+        public string Name=>"TallyLedgerKeeper";public int Priority=>3880;
+        private readonly TallyCompositionBuilder terrain;
+        public TallyLedgerKeeperBuilder(TallyCompositionBuilder terrain){this.terrain=terrain;}
+        public bool BuildZone(Zone zone,EntityFactory factory,Random rng)
+        {
+            if(zone==null||factory?.Blueprints==null||rng==null||terrain?.Plan==null||!ReferenceEquals(terrain.RealizedZone,zone)||!terrain.ProfileRealized||terrain.KeeperRealized)return Reject(zone,"wrong-or-replayed-owner");
+            if(!terrain.Plan.TryGetLedgerCell(out int x,out int y))return Omit(zone,"no-ledger-cell");
+            var cell=zone.GetCell(x,y);
+            if(cell==null||!cell.IsInterior||cell.BlocksMovement()||zone.GenReservedCells.Contains((x,y)))return Omit(zone,"blocked-ledger-cell");
+            foreach(var owner in cell.Objects)if(owner.BlueprintName!="StoneFloor")return Omit(zone,"occupied-ledger-cell");
+            var keeper=TallyCompositionBuilder.Create(factory,"ConcordFactor");
+            if(!TallyCompositionBuilder.ValidKeeper(keeper))return Omit(zone,"invalid-keeper");
+            keeper.Properties["SettlementId"]=zone.ZoneID;
+            if(!zone.AddEntity(keeper,x,y))return Omit(zone,"placement-refused");
+            terrain.KeeperRealized=true;Diag.Record("worldgen","TallyLedgerKeeperPlaced",payload:new{zoneId=zone.ZoneID,x,y});return true;
+        }
+        private static bool Omit(Zone z,string reason)
+        {Diag.Record("worldgen","TallyLedgerKeeperOmitted",payload:new{zoneId=z?.ZoneID,reason});return true;}
+        private static bool Reject(Zone z,string reason)
+        {Diag.Record("worldgen","TallyLedgerKeeperRejected",payload:new{zoneId=z?.ZoneID,reason});return false;}
     }
 
     /// <summary>Protect actual stairs and their dry standing neighbors after the

@@ -9,8 +9,8 @@ namespace CavesOfOoo.Core
     /// <summary>
     /// The Concord's carriage (Docs/MACHINE-INVENTED-USES.md, "Carriage"). Lore/Codex/06_ConcordCarriageContract.md already writes the contract: the Concord carries goods whole, dry
     /// and unopened for the rate agreed at the desk; delivery is guaranteed to the Last Counter and no further; it will not carry unboxed spores, unsealed bodies or anything that
-    /// sings. This is that desk. At a Concord post (Cinderhold's pruning post and the Last Counter, the two places that keep a ledger today) the keeper takes one carried stack, a
-    /// fee, and hands it back at the other post after the days the road takes.
+    /// sings. This is that desk. At a Concord post (Cinderhold's pruning post, Tally, the Concord's seat, and the Last Counter: the places that keep a ledger) the keeper takes one carried stack, a
+    /// fee, and hands it back at another post after the days the road takes.
     /// <para><b>Why it is an honest machine.</b> The goods are the real entity, held in <see cref="ConcordCarriagePart"/> on the player and saved with the pack; the fee leaves through
     /// <see cref="Ledger.TryDebit"/> (a sink, nothing is minted); arrival is the clock compared at the destination, not a timer on an unloaded zone; a post refuses what clause five
     /// refuses and anyone whose ledger is closed (in default, or standing too low to be offered credit); the ordinary path (carry it yourself) stays free.</para>
@@ -22,8 +22,9 @@ namespace CavesOfOoo.Core
     {
         public const string OpenAction = "CarriageOpen", SendAction = "CarriageSend", CollectAction = "CarriageCollect";
         public const string NodePrefix = "carriage:";
-        /// <summary>The profiles of the posts that keep a ledger today. Tally (CentralExchange) joins when it keeps one.</summary>
-        static readonly string[] PostProfiles = { "PruningPost", "ConcordPost" };
+        /// <summary>The profiles of the posts that keep a ledger: Cinderhold's pruning post, the Last Counter, and Tally (the Concord's seat), which keeps a Factor in its Exchange Hall
+        /// since <see cref="TallyLedgerKeeperBuilder"/>. A town generated before that has no keeper there: see <see cref="Unserved"/>.</summary>
+        static readonly string[] PostProfiles = { "PruningPost", "ConcordPost", "CentralExchange" };
         /// <summary>The Last Counter is where the contract's guarantee ends: the cart stops there.</summary>
         public const string LastCounterProfile = "ConcordPost";
 
@@ -66,6 +67,21 @@ namespace CavesOfOoo.Core
             post = default;
             if (keeper == null || !ConcordAccount.KeepsLedger(keeper) || keeper.GetStatValue("Hitpoints") <= 0) return false;
             return TryPost(keeper.SpatialZone?.ZoneID, out post);
+        }
+
+        /// <summary>The Concord's word when a post has no clerk to hand a parcel over.</summary>
+        public static string UnservedText(Post to) => "The Concord has no clerk at " + to.Name + " now, and the cart will not take a parcel it cannot hand over.";
+
+        /// <summary>True when the destination town is already generated in this save and holds no living ledger keeper, so a parcel sent there could never be collected (a save made before
+        /// Tally kept a Factor, or a keeper who has died). The cart then takes no fee for it. A town not generated yet is not unserved: it will be generated with its keeper. The world is
+        /// read through the sending keeper's own zone; a zone with no world behind it (a bare test zone) cannot say, and is taken to be served.</summary>
+        public static bool Unserved(Entity keeper, Post to)
+        {
+            var manager = WorldLocationContext.For(keeper?.SpatialZone);
+            if (manager == null || !manager.CachedZones.TryGetValue(to.ZoneId, out var zone) || zone == null) return false;
+            foreach (var e in zone.GetReadOnlyEntities())
+                if (ConcordAccount.KeepsLedger(e) && e.GetStatValue("Hitpoints") > 0) return false;
+            return true;
         }
 
         public static int Days(Post from, Post to)
@@ -197,7 +213,7 @@ namespace CavesOfOoo.Core
             if (ready > 0) choices.Add(new ChoiceData { Text = "[Carriage] Collect what has arrived (" + ready + ").", Target = "Start", Actions = Params(CollectAction, here.ZoneId) });
             foreach (var to in Posts)
                 if (to.ZoneId != here.ZoneId)
-                    choices.Add(new ChoiceData { Text = "[Carriage] Send a parcel to " + to.Name + " (about " + Days(here, to) + " days).", Target = "", Actions = Params(OpenAction, "send|" + to.ZoneId) });
+                    choices.Add(new ChoiceData { Text = "[Carriage] Send a parcel to " + to.Name + (Unserved(speaker, to) ? " (the Concord has no clerk there now)." : " (about " + Days(here, to) + " days)."), Target = "", Actions = Params(OpenAction, "send|" + to.ZoneId) });
         }
 
         public static string AppendText(string original, Entity speaker, Entity listener, string nodeId, int now)
@@ -238,7 +254,7 @@ namespace CavesOfOoo.Core
         static NodeData SendNode(Entity keeper, Entity player, Post here, Post to, int page)
         {
             string id = "send|" + to.ZoneId + (page > 0 ? "|" + page : "");
-            string gate = KeeperRefusal(keeper) ?? GateRefusal(player);
+            string gate = KeeperRefusal(keeper) ?? (Unserved(keeper, to) ? UnservedText(to) : null) ?? GateRefusal(player);
             if (gate != null) { var closed = Node(id, "\"" + gate + "\""); closed.Choices.Add(Back()); return closed; }
             var items = Eligible(player, keeper);
             int pages = Math.Max(1, (items.Count + PageSize - 1) / PageSize); if (page >= pages) page = pages - 1; id = "send|" + to.ZoneId + (page > 0 ? "|" + page : "");
@@ -270,7 +286,7 @@ namespace CavesOfOoo.Core
         {
             var item = Find(player, itemId);
             if (item == null) return null;
-            string refusal = KeeperRefusal(keeper) ?? ItemRefusal(player, keeper, item) ?? GateRefusal(player);
+            string refusal = KeeperRefusal(keeper) ?? (Unserved(keeper, to) ? UnservedText(to) : null) ?? ItemRefusal(player, keeper, item) ?? GateRefusal(player);
             int drams = TradeSystem.GetDrams(player);
             var text = new StringBuilder();
             text.Append(item.GetDisplayName()).Append(" to ").Append(to.Name).Append(", ready in ").Append(Days(here, to)).Append(" days. You carry ").Append(drams).Append(" drams.");
@@ -312,6 +328,7 @@ namespace CavesOfOoo.Core
             if (!AtPost(keeper, out var here)) return Refuse(keeper, player, "not_a_post", "This is not a Concord post that runs a cart.");
             if (!TryPost(parts[0], out var to) || to.ZoneId == here.ZoneId) return Refuse(keeper, player, "unknown_destination", "The cart does not run there.");
             string unable = KeeperRefusal(keeper); if (unable != null) return Refuse(keeper, player, "keeper_unable", unable);
+            if (Unserved(keeper, to)) return Refuse(keeper, player, "post_unserved", UnservedText(to));
             string gate = GateRefusal(player);
             if (gate != null) return Refuse(keeper, player, "ledger_closed", gate);
             var item = Find(player, parts[1]);

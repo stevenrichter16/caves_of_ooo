@@ -24,6 +24,7 @@ namespace CavesOfOoo.Core
         readonly string[,] objects=new string[80,25];
         readonly bool[,] interior=new bool[80,25],approach=new bool[80,25],reserved=new bool[80,25];
         readonly Dictionary<string,(int x,int y)> services=new Dictionary<string,(int,int)>();
+        (int x,int y) ledger;bool hasLedger;
         static readonly (int x,int y)[] steps={(0,1),(-1,0),(1,0),(0,-1)};
         public static bool IsSupportedZone(string id)=>id==ZoneID;
         public static TallyCompositionPlan Create(string id,int seed){if(!IsSupportedZone(id))throw new ArgumentException("Exact Tally surface address required.",nameof(id));return new TallyCompositionPlan(seed);}
@@ -72,7 +73,13 @@ namespace CavesOfOoo.Core
                     if(objects[x,y]==null&&!reserved[x,y]&&CanRoute(x,y)&&HasApproachNeighbor(x,y)){services[bp]=(x,y);found=true;}
                 if(!found)throw new InvalidOperationException("Tally lacks a safe service frontage: "+bp);
             }
+            // The seat's ledger keeper (TallyLedgerKeeperBuilder places the Concord Factor here, never population): the far end of the Exchange Hall from the Merchant's counter,
+            // one step off the long walkway and beside it, so the desk never narrows a route or crowds a service. Not found is not an error: the town stands without a keeper.
+            var exchange=rooms.Find(r=>r.Role=="ExchangeHall");
+            for(int y=exchange.Y+exchange.Height-3;y>=exchange.Y+2&&!hasLedger;y--)for(int x=exchange.X+exchange.Width-3;x>=exchange.X+5&&!hasLedger;x--)
+                if(interior[x,y]&&objects[x,y]==null&&!reserved[x,y]&&!approach[x,y]&&CanRoute(x,y)&&HasApproachNeighbor(x,y)&&!IsServiceCell(x,y)){ledger=(x,y);hasLedger=true;}
         }
+        bool IsServiceCell(int x,int y){foreach(var c in services.Values)if(c.x==x&&c.y==y)return true;return false;}
         void AddRoom(Room r)
         {
             for(int y=r.Y;y<r.Y+r.Height;y++)for(int x=r.X;x<r.X+r.Width;x++)
@@ -100,6 +107,8 @@ namespace CavesOfOoo.Core
             for(var c=(tx,ty);;c=prev[c]){Mark(c.Item1,c.Item2);if(!interior[c.Item1,c.Item2]){Mark(c.Item1+1,c.Item2);Mark(c.Item1,c.Item2+1);}if(c==(sx,sy))break;}
         }
         public bool TryGetServiceCell(string blueprint,out int x,out int y){x=y=0;if(blueprint==null||!services.TryGetValue(blueprint,out var c))return false;x=c.x;y=c.y;return true;}
+        /// <summary>The cell for the seat's Concord Factor (see the constructor), apart from every service, fixture, route and reservation; false when no hall cell qualifies.</summary>
+        public bool TryGetLedgerCell(out int x,out int y){x=y=0;if(!hasLedger)return false;x=ledger.x;y=ledger.y;return true;}
         static bool InBounds(int x,int y)=>x>=0&&x<80&&y>=0&&y<25;
         public string GroundAt(int x,int y)=>!InBounds(x,y)?null:interior[x,y]?"StoneFloor":approach[x,y]?"RoadStone":"Floor";
         public string ObjectAt(int x,int y)=>InBounds(x,y)?objects[x,y]:null;

@@ -360,6 +360,13 @@ namespace CavesOfOoo.Rendering
                         return new SpawnRing3DRecipe(entity,SpreadVoxelLibrary.ModelId("reeds",Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4)),null,Village3DProjection.CellCentre(cell.X,cell.Y),false,true);
                     if(tine&&entity.BlueprintName=="BoatFrame")
                         return new SpawnRing3DRecipe(entity,SumpholdVoxelKitLibrary.ModelId("hull",Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4)),null,Village3DProjection.CellCentre(cell.X,cell.Y),false,true);
+                    // The Concord's seat keeps the shipped Factor: the same named person and body Cinderhold draws, with no new art, and only while the exact shipped
+                    // identity is intact (a person who looks different is refused, never drawn as the Factor).
+                    if(entity.BlueprintName=="ConcordFactor"&&entity.HasTag("Creature"))
+                    {
+                        if(!MatchesNativeActorGlyph(entity.BlueprintName,render.RenderString))return Refused(entity,"reskinned-native-actor");
+                        return new SpawnRing3DRecipe(entity,CinderholdVoxelKitLibrary.ModelId("factor",Variant(null,entity.BlueprintName,entity.ID,0,0,4)),null,Village3DProjection.CellCentre(cell.X,cell.Y),true,false);
+                    }
                     if(entity.BlueprintName=="TentRightHost"||entity.BlueprintName=="GuestClothPole")
                     {
                         bool actor=entity.HasTag("Creature");if(actor&&!MatchesNativeActorGlyph(entity.BlueprintName,render.RenderString))return Refused(entity,"reskinned-native-actor");

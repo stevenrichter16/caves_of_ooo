@@ -19,7 +19,7 @@ namespace CavesOfOoo.Tests
     public sealed class ConcordCarriageTests
     {
         static EntityFactory factory;
-        static readonly string Cinderhold = WorldMap.ToZoneID(6, 6, 0), LastCounter = WorldMap.ToZoneID(18, 18, 0), Sill = WorldMap.ToZoneID(10, 10, 0);
+        static readonly string Cinderhold = WorldMap.ToZoneID(6, 6, 0), LastCounter = WorldMap.ToZoneID(18, 18, 0), Sill = WorldMap.ToZoneID(10, 10, 0), Tally = WorldMap.ToZoneID(10, 14, 0);
         TurnManager clock; TurnManager oldClock;
 
         [OneTimeSetUp] public void LoadOnce()
@@ -69,11 +69,12 @@ namespace CavesOfOoo.Tests
 
         // ── the posts and the rates ──
 
-        [Test] public void TheCartRunsBetweenCinderholdAndTheLastCounterAndNowhereElse()
+        [Test] public void TheCartRunsBetweenCinderholdTheLastCounterAndTallyAndNowhereElse()
         {
-            CollectionAssert.AreEquivalent(new[] { Cinderhold, LastCounter }, ConcordCarriage.Posts.Select(p => p.ZoneId).ToArray());
+            CollectionAssert.AreEquivalent(new[] { Cinderhold, LastCounter, Tally }, ConcordCarriage.Posts.Select(p => p.ZoneId).ToArray());
             Assert.False(ConcordCarriage.TryPost(Sill, out _), "counter: an ordinary village keeps no cart");
-            Assert.False(ConcordCarriage.TryPost(WorldMap.ToZoneID(10, 14, 0), out _), "counter: Tally keeps no ledger yet, so no cart");
+            Assert.True(ConcordCarriage.TryPost(Tally, out var seat)); Assert.AreEqual("Tally", seat.Name); Assert.AreEqual("CentralExchange", seat.Profile); Assert.AreEqual((10, 14), (seat.X, seat.Y));
+            foreach (var other in new[] { WorldMap.ToZoneID(7, 8, 0), WorldMap.ToZoneID(13, 7, 0), WorldMap.ToZoneID(14, 9, 0) }) Assert.False(ConcordCarriage.TryPost(other, out _), "counter: the other civic towns keep no ledger");
         }
 
         [Test] public void TheRoadTakesDaysByDistanceAndIsTheSameBothWays()
@@ -290,6 +291,7 @@ namespace CavesOfOoo.Tests
         }
         static List<ChoiceData> With(string action) => ConversationManager.VisibleChoices.Where(c => c.Actions != null && c.Actions.Any(a => a.Key == action)).ToList();
         static void Choose(ChoiceData c) => ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(c));
+        static ChoiceData ToLastCounter() => With(ConcordCarriage.OpenAction).Single(c => c.Text.Contains("the Last Counter"));
 
         [Test] public void ThePostGreetingOffersTheCartAndTheWholeBargainBeforeAnythingIsSpent()
         {
@@ -297,9 +299,10 @@ namespace CavesOfOoo.Tests
             var p = Player(20); var timber = Carry(p, "SalvagedTimber", 6); var factor = Keeper(Cinderhold);
             Assert.True(ConversationManager.StartConversation(factor, p));
             Assert.IsEmpty(With(ConcordCarriage.CollectAction), "nothing has arrived: no collect row");
-            var open = With(ConcordCarriage.OpenAction); Assert.AreEqual(1, open.Count);
-            StringAssert.Contains("Send a parcel to the Last Counter (about 3 days)", open[0].Text);
-            Choose(open[0]);
+            var open = With(ConcordCarriage.OpenAction); Assert.AreEqual(2, open.Count, "one row for each other post: the Last Counter and Tally");
+            var toCounter = open.Single(c => c.Text.Contains("the Last Counter"));
+            StringAssert.Contains("Send a parcel to the Last Counter (about 3 days)", toCounter.Text);
+            Choose(toCounter);
             StringAssert.StartsWith(ConcordCarriage.NodePrefix, ConversationManager.CurrentNode.ID);
             StringAssert.Contains("The rate is the rate", ConversationManager.CurrentText); StringAssert.Contains("The cart stops at the Last Counter", ConversationManager.CurrentText);
             var stack = With(ConcordCarriage.OpenAction).Single(c => c.Text.Contains("salvaged timber", System.StringComparison.OrdinalIgnoreCase));
@@ -333,7 +336,7 @@ namespace CavesOfOoo.Tests
             ConversationLoader.Register(Start("ConcordFactor_1")); ConversationLoader.Register(Start("Merchant_1")); var p = Player(); Carry(p, "Dagger");
             Assert.True(ConversationManager.StartConversation(Keeper(Sill), p)); Assert.IsEmpty(With(ConcordCarriage.OpenAction), "a Factor outside a post offers no cart"); ConversationManager.EndConversation();
             Assert.True(ConversationManager.StartConversation(factory.CreateEntity("Merchant"), p)); Assert.IsEmpty(With(ConcordCarriage.OpenAction)); ConversationManager.EndConversation();
-            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Assert.AreEqual(1, With(ConcordCarriage.OpenAction).Count, "at the post it does");
+            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Assert.AreEqual(2, With(ConcordCarriage.OpenAction).Count, "at the post it does: one row for each other post");
             ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "More"));
             Assert.IsEmpty(With(ConcordCarriage.OpenAction), "only the greeting carries the cart");
         }
@@ -341,7 +344,7 @@ namespace CavesOfOoo.Tests
         [Test] public void AClosedLedgerSaysSoInTheSendNodeInsteadOfListingStacks()
         {
             ConversationLoader.Register(Start("ConcordFactor_1")); var p = Player(); Carry(p, "Dagger"); p.SetIntProperty(ConcordAccount.DefaultProp, 1);
-            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(With(ConcordCarriage.OpenAction).Single());
+            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(ToLastCounter());
             StringAssert.Contains("no room for your name", ConversationManager.CurrentText);
             Assert.IsEmpty(With(ConcordCarriage.OpenAction), "no stack is listed to a closed ledger");
         }
@@ -349,14 +352,14 @@ namespace CavesOfOoo.Tests
         [Test] public void AnEmptyPackIsToldNothingWillGo_AndAFullStackListIsNotOffered()
         {
             ConversationLoader.Register(Start("ConcordFactor_1")); var p = Player(); Carry(p, "BlastcapSpore");
-            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(With(ConcordCarriage.OpenAction).Single());
+            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(ToLastCounter());
             StringAssert.Contains("Nothing you carry will go", ConversationManager.CurrentText); Assert.IsEmpty(With(ConcordCarriage.OpenAction));
         }
 
         [Test] public void AShortPurseSeesTheFeeAndNoSendRow()
         {
             ConversationLoader.Register(Start("ConcordFactor_1")); var p = Player(2); Carry(p, "SalvagedTimber", 6);
-            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(With(ConcordCarriage.OpenAction).Single());
+            Assert.True(ConversationManager.StartConversation(Keeper(Cinderhold), p)); Choose(ToLastCounter());
             Choose(With(ConcordCarriage.OpenAction).Single(c => c.Text.Contains("drams")));
             StringAssert.Contains("You do not have the fee", ConversationManager.CurrentText); Assert.IsEmpty(With(ConcordCarriage.SendAction), "the choice never lies");
         }

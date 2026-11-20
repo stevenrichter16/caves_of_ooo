@@ -1139,6 +1139,7 @@ namespace CavesOfOoo.Core
             if(tine)pipeline.AddBuilder(new TineArrivalReservationBuilder(tineBase));
             if(quillhold)pipeline.AddBuilder(new QuillholdArrivalReservationBuilder(quillholdBase));
             if(tally)pipeline.AddBuilder(new TallyArrivalReservationBuilder(tallyBase));
+            if(tally)pipeline.AddBuilder(new TallyLedgerKeeperBuilder(tallyBase));
             var population=new VillagePopulationBuilder(poi, SettlementManager){RespectInteriorReservations=true};
             if(gantry)population.PreferredServiceCell=(zone,blueprint)=>gantryBase.TryGetServiceCell(blueprint,out int x,out int y)?zone.GetCell(x,y):null;
             if(tine)population.PreferredServiceCell=(zone,blueprint)=>tineBase.TryGetServiceCell(blueprint,out int x,out int y)?zone.GetCell(x,y):null;

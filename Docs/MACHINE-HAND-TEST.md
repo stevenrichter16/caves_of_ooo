@@ -33,10 +33,11 @@ You start with 60 drams, timber, a dagger, fire clay, a flask, a spore, and **on
 2. Choose **[Carriage] Send a parcel to the Last Counter (about 3 days)**. The list shows each stack with its fee (the spore is not offered: clause five). Pick the timber: the bargain shows **all**, **half** and **one**, each with its fee, only those you can pay.
 3. Send some. The greeting now says "due in 3 days". Open the world map: one line says how many parcels ride.
 4. Travel to the Last Counter (map 18,18) and wait the days out (rest at a fire). Talk to the Envoy there: **Collect what has arrived**. Your timber comes back, the same stack.
+5. Tally (map 10,14, the Concord's seat) now has a Concord Factor in its Exchange Hall, at the far end from the Merchant. Talk to him: he lends (the line grows with your Concord standing) and offers the cart. Send the timber from Cinderhold to Tally (about 2 days), wait, and collect it from him. In a world where you had visited Tally before this change, the Cinderhold greeting reads "the Concord has no clerk there now" for Tally instead.
 5. Things that should refuse: a short purse (no send row), a worn item, a rented item, six parcels at once, a name in default on a Concord debt.
 
 ## What to tell me
 
 For anything that looks wrong, the most useful report is the exact row text you clicked, what the small text said it would do, and what happened (the message log lines). The diagnostic stream has records for every machine (`furniture/HearthDoused`, `trade/CarriageSent`, `skill/Sounded`, and the refusals), so "it did nothing" is usually answerable from those.
 
-Known limits: wording is placeholder pending your voice review; numbers (fees, turns, degrees per unit, road speed) are proposals; Tally keeps no ledger so the cart has two posts; cached towns generated before a change keep their old content.
+Known limits: wording is placeholder pending your voice review; numbers (fees, turns, degrees per unit, road speed) are proposals; Tally's keeper exists only in a Tally generated after this change (a Tally you already visited keeps none, and the cart will say so instead of taking a fee); cached towns generated before a change keep their old content.

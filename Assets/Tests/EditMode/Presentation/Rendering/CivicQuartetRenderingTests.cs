@@ -62,7 +62,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.7.8.0","GantryRegistryDesk")][TestCase("Overworld.7.8.0","GantryRegistrar")]
         [TestCase("Overworld.13.7.0","BoatFrame")][TestCase("Overworld.13.7.0","WaterPuddle")]
         [TestCase("Overworld.14.9.0","QuillholdArchiveShelf")][TestCase("Overworld.14.9.0","QuillholdArchiveWall")]
-        [TestCase("Overworld.10.14.0","TentWall")][TestCase("Overworld.10.14.0","Crate")]
+        [TestCase("Overworld.10.14.0","TentWall")][TestCase("Overworld.10.14.0","Crate")][TestCase("Overworld.10.14.0","ConcordFactor")]
         public void DefiningOwnersKeepCurrentVisibilityAndNativeMechanics(string id,string blueprint)
         {
             var factory=GrovelandsCompositionTests.Factory();var zone=new Zone(id);
@@ -77,6 +77,25 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(SpawnRing3DRecipes.Resolve(zone,owner,catalog).ModelId);
             owner.GetPart<RenderPart>().Visible=true;zone.RemoveEntity(owner);
             Assert.IsNull(SpawnRing3DRecipes.Resolve(zone,owner,catalog).ModelId);
+        }
+
+        /// <summary>The Concord's seat keeps the shipped Factor, who already has a native body at Cinderhold. The seat reuses that exact body (no new art), only for the exact
+        /// shipped identity: a person who looks different from the shipped Factor is refused rather than drawn as one, and the body is a moving actor like every other person.</summary>
+        [Test] public void TheSeatsFactorUsesTheShippedFactorBodyAndNothingElseDoes()
+        {
+            var factory=GrovelandsCompositionTests.Factory();var zone=new Zone(TallyCompositionPlan.ZoneID);
+            var catalog=Resources.Load<SpawnRing3DLibrary>(SpawnRing3DLibrary.ResourcePath).Definition;
+            var factor=factory.CreateEntity("ConcordFactor");Assert.IsTrue(zone.AddEntity(factor,20,10));
+            var recipe=SpawnRing3DRecipes.Resolve(zone,factor,catalog);
+            Assert.NotNull(recipe.ModelId,recipe.Failure);Assert.IsTrue(recipe.Transient);
+            CollectionAssert.Contains(Enumerable.Range(0,4).Select(v=>CinderholdVoxelKitLibrary.ModelId("factor",v)).ToArray(),recipe.ModelId,"the Cinderhold Factor's own four variants");
+            Assert.AreEqual(recipe.ModelId,SpawnRing3DRecipes.Resolve(zone,factor,catalog).ModelId,"the same person is drawn the same way every time");
+            factor.GetPart<RenderPart>().RenderString="g";
+            var reskinned=SpawnRing3DRecipes.Resolve(zone,factor,catalog);Assert.IsNull(reskinned.ModelId);Assert.AreEqual("reskinned-native-actor",reskinned.Failure);
+            // counter-check: nobody else in the town borrows the body
+            var villager=factory.CreateEntity("Villager");Assert.IsTrue(zone.AddEntity(villager,22,10));
+            var other=SpawnRing3DRecipes.Resolve(zone,villager,catalog);
+            if(other.ModelId!=null)CollectionAssert.DoesNotContain(Enumerable.Range(0,4).Select(v=>CinderholdVoxelKitLibrary.ModelId("factor",v)).ToArray(),other.ModelId);
         }
 
         [TestCase("Overworld.7.8.0")] [TestCase("Overworld.13.7.0")] [TestCase("Overworld.14.9.0")] [TestCase("Overworld.10.14.0")]

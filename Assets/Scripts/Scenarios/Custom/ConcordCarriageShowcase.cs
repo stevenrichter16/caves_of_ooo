@@ -6,7 +6,7 @@ namespace CavesOfOoo.Scenarios.Custom
     /// <summary>
     /// Hand-play fixture for the Concord's carriage (Docs/MACHINE-INVENTED-USES.md, 3k). It gives a purse and things worth sending, and puts one parcel already waiting on the cart at
     /// Cinderhold (sent from the Last Counter) so "collect" can be tried at the first post without waiting three days. It grants items and one cart record only; every verb afterwards is the
-    /// ordinary conversation with the Concord's keepers. Cinderhold is at map (6,6) and the Last Counter at (18,18): open the world map with < to travel.
+    /// ordinary conversation with the Concord's keepers. Cinderhold is at map (6,6), Tally (the Concord's seat, a third post in a Tally you have not yet visited) at (10,14) and the Last Counter at (18,18): open the world map with < to travel.
     /// </summary>
     [Scenario(
         name: "Concord Carriage",
