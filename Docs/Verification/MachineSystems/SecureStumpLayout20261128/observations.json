@@ -1,0 +1,83 @@
+{
+  "scope": "Read-only Unity Editor probe of the private native 8450 archive. Detached graph, no gameplay execution, load hooks or world activation. PlacementCheck used the registered camp-box spec without acquiring a box.",
+  "runtimeSource": "c216af284",
+  "repositoryAtProbe": "2c1942d49",
+  "unity": "6000.3.4f1",
+  "sourceArchiveSha256": "45a86d6c1f668f544197d1446f6c04ece6f522b38dcb88860b0fbc6d2382234a",
+  "sourceArchiveMatchesExistingReceipt": true,
+  "savedWorld": {
+    "seed": 65,
+    "tick": 8450,
+    "zone": "Overworld.2.5.0",
+    "trap": {
+      "ID": "71547",
+      "BlueprintName": "CampFishTrap",
+      "X": 45,
+      "Y": 12
+    },
+    "player": {
+      "X": 44,
+      "Y": 12
+    }
+  },
+  "boxPlacement": [
+    {
+      "x": 45,
+      "y": 12,
+      "refusals": [
+        "cell-occupied",
+        "open-neighbours"
+      ]
+    },
+    {
+      "x": 45,
+      "y": 13,
+      "refusals": []
+    },
+    {
+      "x": 45,
+      "y": 14,
+      "refusals": []
+    }
+  ],
+  "snake": {
+    "ID": "urqu:-1:s0",
+    "X": 42,
+    "Y": 10,
+    "hp": 14
+  },
+  "dryContact": {
+    "x": 44,
+    "y": 13
+  },
+  "candidatePath": [
+    {
+      "x": 43,
+      "y": 11,
+      "pool": true,
+      "player": false,
+      "creatures": 0
+    },
+    {
+      "x": 44,
+      "y": 11,
+      "pool": true,
+      "player": false,
+      "creatures": 0
+    },
+    {
+      "x": 45,
+      "y": 12,
+      "pool": false,
+      "player": false,
+      "creatures": 0
+    },
+    {
+      "x": 44,
+      "y": 13,
+      "pool": false,
+      "player": false,
+      "creatures": 0
+    }
+  ]
+}
