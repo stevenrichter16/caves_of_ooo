@@ -1,8 +1,9 @@
 **Stump coverage follows a moved response — November 28, 2026, America/Chicago.**
 The assigned camp box shows the weakest observed ground approach in its
 action menu. Examine lists each possible contact. Ordinary Move shifted the
-test response from the west to the south of the same box. Three rated lanes
-changed sides, and both layouts left north and east exposed. This is the
+test response from the west to the south of the same box. Southwest kept
+coverage, two contacts gained it, and two lost it. Both layouts left north
+and east exposed. This is the
 next evidence for physical placement, behind player enrollment. Continue
 with an ordinary way to set down and assign a defense, then compare working
 coverage from distinct layouts. Secure certification, stock collection and
