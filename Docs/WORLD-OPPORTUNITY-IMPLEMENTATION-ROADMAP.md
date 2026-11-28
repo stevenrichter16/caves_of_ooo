@@ -65,6 +65,13 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**First site-defense proof for #21–27 and #41–45.** The controlled Stump
+replay connected an actual creature step, an exact stocked box, and the
+native damage and death paths. Raising one assigned response from 5 to 6
+prevented the damage and produced one corpse. Player-built coverage and
+physical buyer collection remain separate steps.
+[Matched Stump contact](Verification/MachineSystems/FieldSiteContact20261128/README.md)
+
 **Design follow-up for #21–27 and #41–45.** A secured field machine gives a physical collection route a recurring purpose. Gleaners’ existing public loading point, lined well and real wall crossing give us a matched first route to compare for a proposed clay buyer. Existing freight proves the detour, the shortcut and hostile interruption. The new buyer still needs an actual funded contract and both walking legs. Improved footing, access or scheduling can help that trip and other eligible trips through the same cells. [Secure field sites and collection routes](SECURE-FIELD-SITES-AND-COLLECTION.md)
 
 **Second pass across #13–14 and #36–40.** Below Tine, a steam vent

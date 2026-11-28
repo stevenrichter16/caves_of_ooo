@@ -1,0 +1,316 @@
+{
+  "date": "2026-11-28",
+  "environment": "Unity 6000.3.4f1 on Apple Silicon, native GameBootstrap with isolated save roots",
+  "seed": 65,
+  "zone": "Overworld.2.5.0",
+  "baseline": "9ed9c5eaf",
+  "currentMac": "c216af284",
+  "controlledSetup": {
+    "record": {
+      "box": "71584",
+      "defense": "71588",
+      "perch": "71585",
+      "snake": "urqu:-1:s0",
+      "where": "(47, 19)",
+      "snakeAt": "(43, 11)",
+      "tick": 8460
+    },
+    "sha256": "c1c5b925b15007f648cca42fd38488e377f645d57b2820d37ab3fecc237a7e6c"
+  },
+  "startingState": {
+    "record": {
+      "Attempted": false,
+      "Intercepted": false,
+      "hp": 38,
+      "xp": 28,
+      "boxHP": 14,
+      "boxAt": "(45, 13)",
+      "defense": "71588",
+      "rank": 5,
+      "contents": [
+        "71585"
+      ],
+      "snakeAt": "(43, 11)",
+      "target": null,
+      "snakeGoal": "BoredGoal",
+      "current": "2695",
+      "corpse": [],
+      "tick": 8460
+    },
+    "sha256": "e5ba76858cd6a303b4642bd9b39eecccafd9e3676571c83f093b22e847f102d5"
+  },
+  "matchedStartAfterContinue": {
+    "record": {
+      "Attempted": false,
+      "Intercepted": false,
+      "hp": 38,
+      "xp": 28,
+      "boxHP": 14,
+      "boxAt": "(45, 13)",
+      "defense": "71588",
+      "rank": 5,
+      "contents": [
+        "71585"
+      ],
+      "snakeAt": "(43, 11)",
+      "target": null,
+      "snakeGoal": "BoredGoal",
+      "current": "2695",
+      "corpse": [],
+      "tick": 8460
+    },
+    "sha256": "e5ba76858cd6a303b4642bd9b39eecccafd9e3676571c83f093b22e847f102d5"
+  },
+  "rankChange": {
+    "record": 6,
+    "sha256": "2862cc5df6f614cee27beaffeb4e446657690b095fac3e62838ffac65e37ae46"
+  },
+  "strengthFive": [
+    {
+      "record": {
+        "Attempted": false,
+        "Intercepted": false,
+        "hp": 38,
+        "xp": 28,
+        "boxHP": 14,
+        "boxAt": "(45, 13)",
+        "defense": "71588",
+        "rank": 5,
+        "contents": [
+          "71585"
+        ],
+        "snakeAt": "(44, 12)",
+        "target": null,
+        "snakeGoal": "BoredGoal",
+        "current": "2695",
+        "corpse": [],
+        "tick": 8470
+      },
+      "sha256": "70a69e5681f2dca3807e83cebc701631a97970a0a806962bf68e17fe528e13b7"
+    },
+    {
+      "record": {
+        "Attempted": true,
+        "Intercepted": false,
+        "hp": 38,
+        "xp": 28,
+        "boxHP": 13,
+        "boxAt": "(45, 13)",
+        "defense": "71588",
+        "rank": 5,
+        "contents": [
+          "71585"
+        ],
+        "snakeAt": "(44, 12)",
+        "target": null,
+        "snakeGoal": "BoredGoal",
+        "current": "2695",
+        "corpse": [],
+        "tick": 8480
+      },
+      "sha256": "79fe91cb6c5cfc0ea4aaeebdda2f6f33064358bdf7a08627683d6db225b8be6b"
+    }
+  ],
+  "strengthSix": [
+    {
+      "record": {
+        "Attempted": false,
+        "Intercepted": false,
+        "hp": 38,
+        "xp": 28,
+        "boxHP": 14,
+        "boxAt": "(45, 13)",
+        "defense": "71588",
+        "rank": 6,
+        "contents": [
+          "71585"
+        ],
+        "snakeAt": "(44, 12)",
+        "target": null,
+        "snakeGoal": "BoredGoal",
+        "current": "2695",
+        "corpse": [],
+        "tick": 8470
+      },
+      "sha256": "b0d48402ce7b241dce760b5e03fa3c4e810d7527deec6e930b755820ca86c0d3"
+    },
+    {
+      "record": {
+        "Attempted": true,
+        "Intercepted": true,
+        "hp": 38,
+        "xp": 28,
+        "boxHP": 14,
+        "boxAt": "(45, 13)",
+        "defense": "71588",
+        "rank": 6,
+        "contents": [
+          "71585"
+        ],
+        "snakeAt": null,
+        "target": null,
+        "snakeGoal": null,
+        "current": "2695",
+        "corpse": [
+          {
+            "ID": "71590",
+            "killer": "71588",
+            "at": "(44, 12)"
+          }
+        ],
+        "tick": 8480
+      },
+      "sha256": "d3bcd402c20d8bc7a73ca0d077ab4227e4dafbdc32e566b86bff73863a48ca6b"
+    }
+  ],
+  "resolvedAfterContinue": {
+    "record": {
+      "Attempted": true,
+      "Intercepted": true,
+      "hp": 38,
+      "xp": 28,
+      "boxHP": 14,
+      "boxAt": "(45, 13)",
+      "defense": "71588",
+      "rank": 6,
+      "contents": [
+        "71585"
+      ],
+      "snakeAt": null,
+      "target": null,
+      "snakeGoal": null,
+      "current": "2695",
+      "corpse": [
+        {
+          "ID": "71590",
+          "killer": "71588",
+          "at": "(44, 12)"
+        }
+      ],
+      "tick": 8480
+    },
+    "sha256": "d3bcd402c20d8bc7a73ca0d077ab4227e4dafbdc32e566b86bff73863a48ca6b"
+  },
+  "waitInterruptedBySkySari": {
+    "record": {
+      "Attempted": true,
+      "Intercepted": true,
+      "hp": 0,
+      "xp": 28,
+      "boxHP": 14,
+      "boxAt": "(45, 13)",
+      "defense": "71588",
+      "rank": 6,
+      "contents": [
+        "71585"
+      ],
+      "snakeAt": null,
+      "target": null,
+      "snakeGoal": null,
+      "current": null,
+      "corpse": [
+        {
+          "ID": "71590",
+          "killer": "71588",
+          "at": "(44, 12)"
+        }
+      ],
+      "tick": 8480
+    },
+    "sha256": "64caba1f92c2a726f8aa247c09f6e19538626c155f8c6040666c59d37619e47c"
+  },
+  "testRuns": {
+    "red": {
+      "file": "field-site-contact-red-20261128.xml",
+      "sha256": "e60bb6d93a03466ee43c95a080ed21e3f9f34897cd67dc050f675e4ba57a25ac",
+      "total": 7,
+      "passed": 0,
+      "failed": 7,
+      "inconclusive": 0,
+      "skipped": 0
+    },
+    "final": {
+      "file": "field-site-contact-green-c-20261128.xml",
+      "sha256": "65d8cc838028c3affcad72c627a331447de6ee4b1250dd0ac3f694c710df9345",
+      "total": 167,
+      "passed": 166,
+      "failed": 0,
+      "inconclusive": 0,
+      "skipped": 1,
+      "fieldSiteCases": [
+        "AnotherLiveSnakeCannotUseTheAssignedActorsContact",
+        "ASeparateScheduledStepApproachesBeforeTheBite",
+        "MovedOrReinstalledBoxCannotReuseAnOldContact(False)",
+        "MovedOrReinstalledBoxCannotReuseAnOldContact(True)",
+        "ReadingTheSiteAndAnUnscheduledIdleEventCannotResolveContact",
+        "SaveRoundTripRetainsTheOneResolvedContactAndItsCorpse",
+        "ScheduledContactResolvesOnceThroughTheNativeStrikeOrDeath(5)",
+        "ScheduledContactResolvesOnceThroughTheNativeStrikeOrDeath(6)"
+      ],
+      "ignored": [
+        "GenerateSavedPartContract"
+      ]
+    }
+  },
+  "archiveReceipts": {
+    "Prepared8460": {
+      "receiptSha256": "5eb6a8ce753db946275f44893cebe5d3235293ae077661baf54e6f270af0d566",
+      "files": {
+        "Quick.json": "462a27da88ddf7c74d72d6182126b5908fabc16c9219ea4d7f5314d9622f65cb",
+        "Quick.sav.gz": "1d61a7799731c863decf4efabb2ca67c2c4ba820780f53967dc4bccca3454bb9",
+        "Quick.json.bak": "50ed79cc591972f3603a8f72ad45cc948e543ce0a8a73c027d5a4f6ca607fe15",
+        "Quick.sav.gz.bak": "bc9efa852f68cbc9415793f17f8cbde8ba4495e58d01a7c2fda528de261b2cfb"
+      }
+    },
+    "Protected8480": {
+      "receiptSha256": "00a604b431f0505c4260b5529e92eb7a5e7fbe3f6eeb7474a29808cd04470586",
+      "files": {
+        "Quick.json": "a1627df549cea77b12eb09254da27efcffe27fe4c3b807ecfe0702d449b07588",
+        "Quick.sav.gz": "dbafe02dc43b13af25b15e34ed760a61f87c62820031c34448dc71b39eaefef4",
+        "Quick.json.bak": "462a27da88ddf7c74d72d6182126b5908fabc16c9219ea4d7f5314d9622f65cb",
+        "Quick.sav.gz.bak": "1d61a7799731c863decf4efabb2ca67c2c4ba820780f53967dc4bccca3454bb9"
+      }
+    }
+  },
+  "publishedScreenshotSha256": "0f8d6bd35fe53882a07a9528521c0412125417a06aac995ee7adcee13bdf8c3f",
+  "runtimeAndTestSource": {
+    "Assets/Scripts/Gameplay/Installations/FieldSitePart.cs": "bff10593e3ad133ffd014a0a6e9948a910a4461608c640ff168abc1e2794c172",
+    "Assets/Tests/EditMode/Gameplay/Combat/FieldSiteContactTests.cs": "78bef9427c4dec1f819d415129ac74beb54e1b950cdd596ada72f8385a2182a9"
+  },
+  "editorRestored": {
+    "playing": false,
+    "compiling": false,
+    "owned": false,
+    "root": null,
+    "player": null,
+    "zone": null,
+    "seed": null,
+    "requestedSeed": 0,
+    "pendingScenario": false
+  },
+  "retainedFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  }
+}
