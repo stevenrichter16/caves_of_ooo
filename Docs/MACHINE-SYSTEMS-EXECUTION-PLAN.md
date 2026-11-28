@@ -1,12 +1,21 @@
+**Stump coverage follows a moved response — November 28, 2026, America/Chicago.**
+The assigned camp box shows the weakest observed ground approach in its
+action menu. Examine lists each possible contact. Ordinary Move shifted the
+test response from the west to the south of the same box. Three rated lanes
+changed sides, and both layouts left north and east exposed. This is the
+next evidence for physical placement, behind player enrollment. Continue
+with an ordinary way to set down and assign a defense, then compare working
+coverage from distinct layouts. Secure certification, stock collection and
+away resolution remain future gates. The current Mac remains `c216af284`.
+[Matched placement and reader checks](Verification/MachineSystems/FieldSiteCoverage20261128/README.md)
+
 **One admitted strike at the Stump site — November 28, 2026, America/Chicago.**
 From the verified fish-trap and box placement, a controlled match ran the same
 existing sari-snake through two ordinary GameBootstrap turns. It stepped ashore
 and struck the stocked box at strength 5, reducing it from 14 HP to 13. The same
 saved setup at strength 6 kept 14 HP and the exact fish, and made one native
 corpse without awarding player XP. The test supplied and assigned the response.
-The next slice needs player placement, validated coverage on actual approaches,
-and an inspectable reason for each shortfall. Field collection is a separate
-route and custody slice at Gleaners’. The current Mac remains `c216af284`.
+Field collection is a separate route and custody slice at Gleaners’.
 [Matched playtest and limits](Verification/MachineSystems/FieldSiteContact20261128/README.md)
 
 **Current design focus: secure field sites and real collection routes — November 28, 2026, America/Chicago.**

@@ -2842,6 +2842,14 @@ The user prioritizes reclamation of damaged finds and regional raw materials int
 
 ## Dependency matrix for the twelve machines
 
+Field installation and unattended work are separate dependencies. The Stump
+pilot can preview possible approaches to an assigned camp box and show where
+its existing response reaches. This is one local ground-contact rule. Player
+enrollment, guaranteed coverage across supported attack paths, safe away
+resolution and physical collection still need separate qualification for
+any unattended machine loop. Ordinary manual use and portable alternatives
+remain available. [Field site and collection dependencies](SECURE-FIELD-SITES-AND-COLLECTION.md)
+
 The still-grown pad also reached a live regional service. The
 traveler used Peat Works timber to restore Sella's existing bench and
 commissioned one dressing with the exact pad, cord and fee. Continue

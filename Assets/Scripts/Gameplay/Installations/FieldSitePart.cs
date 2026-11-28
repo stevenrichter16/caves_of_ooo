@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CavesOfOoo.Core
 {
     /// <summary>Saved authority for one opt-in contact attack on an installed box.</summary>
-    public sealed class FieldSitePart : Part, IDescribeState
+    public sealed class FieldSitePart : Part, IDescribeState, IMenuStatus
     {
         public override string Name => "FieldSite";
         public Entity SiteOwner, GroundAnchor, Attacker, Defense;
@@ -12,17 +13,46 @@ namespace CavesOfOoo.Core
         public int SetTick;
         public bool Attempted, Intercepted;
 
-        private const int ContactDefenseRequired = 6;
-
         public ReaderScope Scope => ReaderScope.Full;
         public int Order => 32;
 
         public string DescribeState(DescribeContext context)
         {
-            if (context.Owner != ParentEntity || context.Viewer != SiteOwner || !Current(context.Zone))
-                return null;
-            if (Intercepted) return "A defense stopped the ground strike. The camp box stayed intact.";
-            return Attempted ? "A ground attacker challenged this box." : null;
+            var coverage = ReadCoverage(context);
+            if (coverage == null) return null;
+            string summary = CoverageSummary(coverage);
+            if (coverage.Contacts.Count > 0)
+            {
+                var lanes = coverage.Contacts.Select(lane => $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}");
+                summary += "\nResponse at possible contacts · " + string.Join(" · ", lanes);
+            }
+            summary += "\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.";
+            if (Intercepted) summary += "\nA defense stopped the ground strike. The camp box stayed intact.";
+            else if (Attempted) summary += "\nA ground attacker challenged this box.";
+            return summary;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (ReadCoverage(context) is { } coverage) lines.Add(CoverageSummary(coverage));
+        }
+
+        private FieldSiteCoverage.Report ReadCoverage(DescribeContext context) =>
+            context.Owner == ParentEntity && SiteOwner != null && context.Viewer == SiteOwner
+                ? FieldSiteCoverage.Survey(this, context.Zone) : null;
+
+        private static string CoverageSummary(FieldSiteCoverage.Report coverage)
+        {
+            string summary = "Ground contact preview · ";
+            if (coverage.WeakestStrength is int strength)
+            {
+                var weakest = coverage.Contacts.Where(lane => lane.Strength == strength).ToArray();
+                summary += $"weakest observed {strength}/{FieldSiteCoverage.RequiredStrength} · {weakest[0].Direction}";
+                if (weakest.Length > 1) summary += $" and {weakest.Length - 1} more";
+            }
+            else summary += "no observed outside approach";
+            if (coverage.Incomplete) summary += " · some ground out of sight";
+            return summary;
         }
 
         internal bool Current(Zone zone)
@@ -55,6 +85,20 @@ namespace CavesOfOoo.Core
                 && container.Contents.Count(other => other?.ID == item.ID) == 1);
         }
 
+        internal Entity ReadyDefense(Zone zone)
+        {
+            var defense = Defense;
+            var response = defense?.GetPart<FieldSiteDefensePart>();
+            if (response == null || response.Site != ParentEntity || response.ParentEntity != defense
+                || defense == ParentEntity || defense.HasTag("Creature") || defense.HasTag("Player") || defense.HasPart<BrainPart>()
+                || defense.HasPart<SpatialFootprintPart>()
+                || !HeldFixtureActions.IsPlayerHeld(defense) || !WorldResourceActions.Ground(defense, zone)
+                || defense.GetPart<PhysicsPart>()?.Takeable != false || defense.HasEffect<BrokenEffect>()
+                || defense.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
+                || PlacementCheck.Hazard(zone, zone.GetEntityCell(defense))) return null;
+            return defense;
+        }
+
         internal bool TryResolveContact(FieldSiteAttackerPart origin, Zone zone)
         {
             if (origin?.CanCommit(this, zone) != true) return false;
@@ -62,18 +106,12 @@ namespace CavesOfOoo.Core
             Attempted = true;
             Attacker = null;
             origin.Site = null;
-            var response = Defense?.GetPart<FieldSiteDefensePart>();
-            if (response?.Site == ParentEntity && response.ParentEntity == Defense
-                && response.Strength >= ContactDefenseRequired
-                && Defense != ParentEntity && !Defense.HasTag("Creature") && !Defense.HasTag("Player") && !Defense.HasPart<BrainPart>()
-                && HeldFixtureActions.IsPlayerHeld(Defense) && WorldResourceActions.Ground(Defense, zone)
-                && Defense.GetPart<PhysicsPart>()?.Takeable == false && !Defense.HasEffect<BrokenEffect>()
-                && Defense.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
-                && !PlacementCheck.Hazard(zone, zone.GetEntityCell(Defense))
-                && SpatialQuery.Distance(zone, attacker, Defense) == DestructionSystem.StrikeReach
-                && FieldSiteAttackerPart.HasContactSight(attacker, Defense, zone))
+            var defense = ReadyDefense(zone);
+            if (defense?.GetPart<FieldSiteDefensePart>().Strength >= FieldSiteCoverage.RequiredStrength
+                && SpatialQuery.Distance(zone, attacker, defense) == DestructionSystem.StrikeReach
+                && FieldSiteAttackerPart.HasContactSight(attacker, defense, zone))
             {
-                CombatSystem.HandleDeath(attacker, Defense, zone);
+                CombatSystem.HandleDeath(attacker, defense, zone);
                 Intercepted = CombatSystem.IsDeathHandled(attacker);
                 if (Intercepted && zone.GetEntityCell(ParentEntity)?.IsVisible == true)
                     MessageLog.Add("A defense stopped the ground strike. The camp box is intact.");

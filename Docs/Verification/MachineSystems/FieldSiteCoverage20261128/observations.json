@@ -1,0 +1,343 @@
+{
+  "date": "2026-11-28",
+  "baseline": "7f13c60ab",
+  "currentMac": "c216af284",
+  "engine": "Unity 6000.3.4f1 on Apple Silicon",
+  "seed": 65,
+  "zone": "Overworld.2.5.0",
+  "stagedObserver": {
+    "record": {
+      "tick": 8460,
+      "observer": "(44, 14)",
+      "move": true,
+      "reason": null
+    },
+    "sha256": "71bb0a0d6a7799f3bac2fd2e370e315b5cb0a2e05939108adf5a5f7d7d011ffa"
+  },
+  "west": {
+    "record": {
+      "tick": 8460,
+      "player": "(44, 14)",
+      "hp": 38,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        "71585"
+      ],
+      "response": "71588",
+      "responseAt": "(43, 13)",
+      "Attempted": false,
+      "Intercepted": false,
+      "weakest": 0,
+      "incomplete": false,
+      "lanes": [
+        {
+          "X": 45,
+          "Y": 12,
+          "Strength": 0,
+          "Direction": "north"
+        },
+        {
+          "X": 46,
+          "Y": 12,
+          "Strength": 0,
+          "Direction": "northeast"
+        },
+        {
+          "X": 46,
+          "Y": 13,
+          "Strength": 0,
+          "Direction": "east"
+        },
+        {
+          "X": 46,
+          "Y": 14,
+          "Strength": 0,
+          "Direction": "southeast"
+        },
+        {
+          "X": 45,
+          "Y": 14,
+          "Strength": 0,
+          "Direction": "south"
+        },
+        {
+          "X": 44,
+          "Y": 14,
+          "Strength": 6,
+          "Direction": "southwest"
+        },
+        {
+          "X": 44,
+          "Y": 13,
+          "Strength": 6,
+          "Direction": "west"
+        },
+        {
+          "X": 44,
+          "Y": 12,
+          "Strength": 6,
+          "Direction": "northwest"
+        }
+      ],
+      "summary": [
+        "Ground contact preview \u00b7 weakest observed 0/6 \u00b7 north and 4 more"
+      ],
+      "full": [
+        "Ground contact preview \u00b7 weakest observed 0/6 \u00b7 north and 4 more\nResponse at possible contacts \u00b7 north 0/6 \u00b7 northeast 0/6 \u00b7 east 0/6 \u00b7 southeast 0/6 \u00b7 south 0/6 \u00b7 southwest 6/6 \u00b7 west 6/6 \u00b7 northwest 6/6\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.",
+        "You set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good."
+      ]
+    },
+    "sha256": "3376a767f5ad001cb77716b0028c1cdbfcde579c7b203054f87a1f5b0d2d4d0d"
+  },
+  "westReadMode": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "x": 44,
+      "y": 14,
+      "tick": 8460,
+      "hp": 38,
+      "contents": [
+        {
+          "id": "59415",
+          "bp": "TepuiStone",
+          "name": "pink stone"
+        },
+        {
+          "id": "2695",
+          "bp": "Player",
+          "name": "you"
+        }
+      ],
+      "mode": "AnnouncementOpen"
+    },
+    "sha256": "a4a87610b4cfe1b1729fa40f2909b74db99056a439220b3b151c384de711b3cf"
+  },
+  "westAfterReading": {
+    "matches": "west",
+    "sha256": "3376a767f5ad001cb77716b0028c1cdbfcde579c7b203054f87a1f5b0d2d4d0d"
+  },
+  "south": {
+    "record": {
+      "tick": 8470,
+      "player": "(44, 14)",
+      "hp": 38,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        "71585"
+      ],
+      "response": "71588",
+      "responseAt": "(45, 15)",
+      "Attempted": false,
+      "Intercepted": false,
+      "weakest": 0,
+      "incomplete": false,
+      "lanes": [
+        {
+          "X": 45,
+          "Y": 12,
+          "Strength": 0,
+          "Direction": "north"
+        },
+        {
+          "X": 46,
+          "Y": 12,
+          "Strength": 0,
+          "Direction": "northeast"
+        },
+        {
+          "X": 46,
+          "Y": 13,
+          "Strength": 0,
+          "Direction": "east"
+        },
+        {
+          "X": 46,
+          "Y": 14,
+          "Strength": 6,
+          "Direction": "southeast"
+        },
+        {
+          "X": 45,
+          "Y": 14,
+          "Strength": 6,
+          "Direction": "south"
+        },
+        {
+          "X": 44,
+          "Y": 14,
+          "Strength": 6,
+          "Direction": "southwest"
+        },
+        {
+          "X": 44,
+          "Y": 13,
+          "Strength": 0,
+          "Direction": "west"
+        },
+        {
+          "X": 44,
+          "Y": 12,
+          "Strength": 0,
+          "Direction": "northwest"
+        }
+      ],
+      "summary": [
+        "Ground contact preview \u00b7 weakest observed 0/6 \u00b7 north and 4 more"
+      ],
+      "full": [
+        "Ground contact preview \u00b7 weakest observed 0/6 \u00b7 north and 4 more\nResponse at possible contacts \u00b7 north 0/6 \u00b7 northeast 0/6 \u00b7 east 0/6 \u00b7 southeast 6/6 \u00b7 south 6/6 \u00b7 southwest 6/6 \u00b7 west 0/6 \u00b7 northwest 0/6\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.",
+        "You set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good."
+      ]
+    },
+    "sha256": "13156092fe375e75f4209d8c94cdbc4b8da611be6edb8b5d266a3f6b60b583ff"
+  },
+  "southReadMode": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "x": 44,
+      "y": 14,
+      "tick": 8470,
+      "hp": 38,
+      "contents": [
+        {
+          "id": "59415",
+          "bp": "TepuiStone",
+          "name": "pink stone"
+        },
+        {
+          "id": "2695",
+          "bp": "Player",
+          "name": "you"
+        }
+      ],
+      "mode": "AnnouncementOpen"
+    },
+    "sha256": "130267ae9da12c0f3992a670dbda8bbd88b338ce63e29e1e4b4f3b5a66dbe834"
+  },
+  "southAfterReading": {
+    "matches": "south",
+    "sha256": "13156092fe375e75f4209d8c94cdbc4b8da611be6edb8b5d266a3f6b60b583ff"
+  },
+  "freshContinue": {
+    "matches": "south",
+    "sha256": "13156092fe375e75f4209d8c94cdbc4b8da611be6edb8b5d266a3f6b60b583ff"
+  },
+  "continueReadMode": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "x": 44,
+      "y": 14,
+      "tick": 8470,
+      "hp": 38,
+      "contents": [
+        {
+          "id": "59415",
+          "bp": "TepuiStone",
+          "name": "pink stone"
+        },
+        {
+          "id": "2695",
+          "bp": "Player",
+          "name": "you"
+        }
+      ],
+      "mode": "AnnouncementOpen"
+    },
+    "sha256": "702a8bc3ed832e9795728a20272f01e4b31a9ca395dadcb87bd94b6a8e7c3629"
+  },
+  "continueAfterReading": {
+    "matches": "south",
+    "sha256": "13156092fe375e75f4209d8c94cdbc4b8da611be6edb8b5d266a3f6b60b583ff"
+  },
+  "testRuns": {
+    "red": {
+      "file": "field-site-coverage-red-20261128.xml",
+      "sha256": "be7c71c54c8ea51e7618b091de3788ae7f0427f7ff84c7a827fa9a85e7326338",
+      "total": 5,
+      "passed": 0,
+      "failed": 5,
+      "inconclusive": 0,
+      "skipped": 0
+    },
+    "green": {
+      "file": "field-site-coverage-green-20261128.xml",
+      "sha256": "d8645b0c723ac35eb746c60e5520d122cb1502fe4f120094e46239f83baff7de",
+      "total": 174,
+      "passed": 173,
+      "failed": 0,
+      "inconclusive": 0,
+      "skipped": 1,
+      "coverageCases": [
+        "ASealedSurveyHasNoObservedApproachAndNoPassingScore",
+        "CurrentOccupantsWaterBreakableWallAndClosedDoorLeavePotentialLanes",
+        "OwnersMenuAndFullReaderReportTheSameWeaknessWithoutAdvancingTime",
+        "PhysicsOnlyTerrainStopsEntryButDoesNotPinchTheSameDiagonal",
+        "StableTerrainPinchesAnApproachButTheDiagonalCanStillTouchTheBoxWhenReached",
+        "SurveyRatesOnlyLanesInRangeOfTheExactReadyDefense",
+        "UnseenWallsCannotTellTheSurveyWhetherAVisibleLaneIsClosed"
+      ],
+      "ignored": [
+        "GenerateSavedPartContract"
+      ]
+    }
+  },
+  "archive": {
+    "label": "Moved8470",
+    "receiptSha256": "22eeb2d4179a55d348bd11635d013126471582080175db83582de8380694a25f",
+    "files": {
+      "Quick.json": "b42314f7824528199f0dcf1b847e7f89d95b2864b148d3ef4fdcacc66c2a5d22",
+      "Quick.sav.gz": "549d7be514966d27cf28cc93c936c63da371c5ff0ef48398664aba76b9b838e4",
+      "Quick.json.bak": "462a27da88ddf7c74d72d6182126b5908fabc16c9219ea4d7f5314d9622f65cb",
+      "Quick.sav.gz.bak": "1d61a7799731c863decf4efabb2ca67c2c4ba820780f53967dc4bccca3454bb9"
+    }
+  },
+  "screens": {
+    "01-west-menu.png": "912bce8a3a3a4561acf0c9c05ef95969a6d1fd9f6c3803710c4f318ade6042f4",
+    "02-west-examine.png": "51c8c4a54cb811b54af54e54e606e9b04c92834a0a7b498347ea71e3c1fcc5c3",
+    "03-green-move.png": "8c05600bdc2e9a74e1aba754d0942ed783e4dfdfe214eb96b4dad7c7e84273f3",
+    "04-south-examine.png": "f4e773d0ab00b70d6fbcebfb0a26e45c02763d7a10d12a9198d18251f7ca4502"
+  },
+  "sources": {
+    "Assets/Scripts/Gameplay/Installations/FieldSiteCoverage.cs": "ff32ab865ab0c06e7b991b7f5e114d6ca0752145f491bf7497526e51deaf401f",
+    "Assets/Scripts/Gameplay/Installations/FieldSitePart.cs": "69b66c58a68d3a9ce5692cb4c7b4144ef21545f4f498ea39e7e028695c6f28ae",
+    "Assets/Tests/EditMode/Gameplay/Combat/FieldSiteCoverageTests.cs": "73ce87fca80a37be7df0fc56e7cecb2e5fcbf956bbf1101226fb0d020a5c824d"
+  },
+  "retainedFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "editorRestored": {
+    "playing": false,
+    "compiling": false,
+    "owned": false,
+    "root": null,
+    "player": null,
+    "zone": null,
+    "seed": null,
+    "requestedSeed": 0,
+    "pendingScenario": false
+  }
+}

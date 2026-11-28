@@ -65,6 +65,13 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Placement preview for #21–27 and #41–45.** Moving an assigned fixture
+from west to south of a Stump camp box changes which ground contacts it
+can stop. Examine reports both the weakest observed strength and every
+possible contact. The real water-side approach stays relevant. This lets
+player-built coverage use physical placement in the next slice.
+[Stump move and coverage](Verification/MachineSystems/FieldSiteCoverage20261128/README.md)
+
 **First site-defense proof for #21–27 and #41–45.** The controlled Stump
 replay connected an actual creature step, an exact stocked box, and the
 native damage and death paths. Raising one assigned response from 5 to 6
