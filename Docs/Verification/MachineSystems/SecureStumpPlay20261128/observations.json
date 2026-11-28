@@ -1,0 +1,116 @@
+{
+  "scope": "Native GameBootstrap keyboard actions on Apple Silicon, seed 65 private checkpoint Due8450. One CampBox supplied in each branch. The initial Editor session required a guarded call to native GameBootstrap.Start. The separate fresh boot entered the game normally.",
+  "runtime": "c216af284",
+  "start": {
+    "zone": "Overworld.2.5.0",
+    "x": 44,
+    "y": 12,
+    "tick": 8450,
+    "hp": 38
+  },
+  "branchA": {
+    "approach": {
+      "x": 44,
+      "y": 13,
+      "tick": 8460,
+      "hp": 29
+    },
+    "supplied": "71583",
+    "placed": {
+      "x": null,
+      "y": null,
+      "hp": 0,
+      "tick": 8460,
+      "objects": [
+        {
+          "ID": "71547",
+          "BlueprintName": "CampFishTrap",
+          "x": 45,
+          "y": 12,
+          "condition": null,
+          "stock": null
+        },
+        {
+          "ID": "71583",
+          "BlueprintName": "CampBox",
+          "x": 45,
+          "y": 14,
+          "condition": 14,
+          "stock": []
+        }
+      ]
+    },
+    "death": "sky-sari critical hit for 29 after placement"
+  },
+  "branchB": {
+    "supplied": "71584",
+    "placed": {
+      "x": 44,
+      "y": 12,
+      "hp": 38,
+      "tick": 8460,
+      "objects": [
+        {
+          "ID": "71547",
+          "BlueprintName": "CampFishTrap",
+          "x": 45,
+          "y": 12,
+          "condition": null,
+          "stock": null
+        },
+        {
+          "ID": "71584",
+          "BlueprintName": "CampBox",
+          "x": 45,
+          "y": 13,
+          "condition": 14,
+          "stock": []
+        }
+      ]
+    },
+    "openedBoxWithoutAdvancing": true,
+    "trapRow": "take the fish (1)",
+    "quickReloadMatched": true,
+    "freshContinueMatched": true
+  },
+  "saveArchive": {
+    "location": "/Users/steven/coo-verification/runs/SecureStumpPlay20261128/archives/BoxAt8460/50e670c30b6d48feb82756df64bd1cbc",
+    "files": {
+      "Quick.json": "50ed79cc591972f3603a8f72ad45cc948e543ce0a8a73c027d5a4f6ca607fe15",
+      "Quick.sav.gz": "bc9efa852f68cbc9415793f17f8cbde8ba4495e58d01a7c2fda528de261b2cfb",
+      "Quick.json.bak": "533f978ee0aafee71a1e37952aaab59cb61b6469d34c17fedabb30b796ec4f49",
+      "Quick.sav.gz.bak": "45a86d6c1f668f544197d1446f6c04ece6f522b38dcb88860b0fbc6d2382234a"
+    }
+  },
+  "screenshots": {
+    "02-box-at-dry-shore.png": "651571992d6fe8cb3ace82562018bdfae45949f239243ac4cee29bdd50a1cd92",
+    "03-open-box.png": "06c15b9e5c1b69b409b73df8c9935b8e4bea06ebefc04c811e765619f12ea882",
+    "04-trap-from-same-ledge.png": "0135c68ffde6a2f185146255763d74c86b4fca755d3f373c2877876d5d4de727"
+  },
+  "visualScope": "World and popup show the genuine objects. The sidebar remained on initial bootstrap values in these frames, so HP, location and time come from game-state observations.",
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  }
+}
