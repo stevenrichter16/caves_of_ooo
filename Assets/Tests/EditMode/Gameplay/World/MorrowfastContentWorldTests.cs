@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
 using NUnit.Framework;
@@ -9,14 +10,17 @@ namespace CavesOfOoo.Tests
 {
     public sealed class MorrowfastContentWorldTests
     {
+        private const string WestBankPostId = "morrowfast-west-bank-produce";
+        private const string WestBankSale = "WestBankSellHearthbulb";
         private EntityFactory factory;
+        private OverworldZoneManager manager;
         private Zone zone, previousZone;
         private Entity player, previousPlayer;
         private StoryletPart previousStorylets;
         [SetUp] public void Setup()
         {
             previousZone = SettlementRuntime.ActiveZone; previousPlayer = StoryletPart.LocalPlayer; previousStorylets = StoryletPart.Current;
-            factory = MorrowfastTestWorld.Factory(); zone = new OverworldZoneManager(factory, 64).GetZone(MorrowfastSceneRuntime.ZoneID);
+            factory = MorrowfastTestWorld.Factory(); manager = new OverworldZoneManager(factory, 64); zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
             player = MorrowfastTestWorld.Actor(factory, zone);
             SettlementRuntime.ActiveZone = zone; StoryletPart.LocalPlayer = player; StoryletPart.Current = new StoryletPart();
             MorrowfastTestWorld.OpenAllDoors(zone, player);
@@ -31,6 +35,110 @@ namespace CavesOfOoo.Tests
         private bool Talk(string id, string action) => MorrowfastQuests.TryConversation(Approach(id), player, action);
         private bool Act(string id, string action, out int energy) => MorrowfastQuests.TryWorldAction(Approach(id), player, zone, action, out energy);
         private int Units(string bp) => player.GetPart<InventoryPart>().Objects.Where(i => i.BlueprintName == bp).Sum(i => i.GetPart<StackerPart>()?.StackCount ?? 1);
+
+        private Entity ApproachWestBankPost()
+        {
+            manager.SetActiveZone(zone);
+            var receiver = zone.GetReadOnlyEntities().SingleOrDefault(e => e.ID == WestBankPostId);
+            Assert.That(receiver, Is.Not.Null, "The authored west-bank buying post should exist in ordinary Morrowfast.");
+            Assert.That(zone.GetEntityPosition(receiver), Is.EqualTo((22, 14)));
+            var stance = zone.GetCell(21, 14);
+            Assert.That(stance.BlocksMovement(player), Is.False);
+            Assert.IsTrue(zone.MoveEntity(player, stance.X, stance.Y));
+            var post = zone.GetEntityCell(receiver);
+            post.IsVisible = post.Explored = true;
+            return receiver;
+        }
+
+        private InventoryAction WestBankOffer(Entity receiver) => WorldInteractionSystem
+            .GatherCellActions(receiver, zone.GetEntityCell(receiver), player)
+            .SingleOrDefault(row => row.Name == WestBankSale && !row.IsDisabled);
+
+        private sealed class WestBankReceiptObserver : Part
+        {
+            public string Command;
+            public Action Observe;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == Command) Observe();
+                return true;
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void WestBankSalePaysOnceAndKeepsOnePhysicalRawHearthbulb(int quantity)
+        {
+            var receiver = ApproachWestBankPost();
+            var pack = player.GetPart<InventoryPart>();
+            var raw = factory.CreateEntity("Hearthbulb");
+            raw.GetPart<StackerPart>().StackCount = quantity;
+            Assert.IsTrue(pack.AddObject(raw));
+            TradeSystem.SetDrams(player, 50);
+
+            var offer = WestBankOffer(receiver);
+            Assert.That(offer, Is.Not.Null);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+            Assert.That(Units("Hearthbulb"), Is.EqualTo(quantity));
+            bool noticedCommittedSale = false;
+            player.AddPart(new WestBankReceiptObserver
+            {
+                Command = offer.Command,
+                Observe = () => noticedCommittedSale = TradeSystem.GetDrams(player) == 58
+                    && receiver.GetPart<InventoryPart>().Objects.Count == 1 && Units("Hearthbulb") == quantity - 1
+            });
+            var sale = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(receiver, offer.Command), player, zone);
+            Assert.IsTrue(sale.Success, sale.ErrorMessage);
+
+            Assert.True(noticedCommittedSale, "Inventory observers should see the finished payment and receipt.");
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
+            Assert.That(Units("Hearthbulb"), Is.EqualTo(quantity - 1));
+            var receiverPack = receiver.GetPart<InventoryPart>();
+            Assert.That(receiverPack, Is.Not.Null);
+            var purchased = receiverPack.Objects.Single();
+            Assert.That(purchased.BlueprintName, Is.EqualTo("Hearthbulb"));
+            Assert.That(purchased.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(purchased.GetPart<PhysicsPart>().InInventory, Is.SameAs(receiver));
+            Assert.That(zone.GetEntityCell(purchased), Is.Null);
+            Assert.That(pack.Objects.Any(item => item.ID == purchased.ID), Is.False);
+            if (quantity == 1) Assert.That(purchased, Is.SameAs(raw));
+
+            Assert.That(WestBankOffer(receiver), Is.Null);
+            Assert.IsFalse(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(receiver, offer.Command), player, zone).Success);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
+            Assert.That(Units("Hearthbulb"), Is.EqualTo(quantity - 1));
+            Assert.That(receiverPack.Objects.Single(), Is.SameAs(purchased));
+
+            Assert.IsTrue(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory));
+            Assert.That(zone.GetReadOnlyEntities().Single(e => e.ID == WestBankPostId), Is.SameAs(receiver));
+            Assert.That(receiver.GetPart<InventoryPart>().Objects.Single(), Is.SameAs(purchased));
+            Assert.That(WestBankOffer(receiver), Is.Null);
+        }
+
+        [TestCase("CandyCarrot")]
+        [TestCase("RoastedHearthbulb")]
+        [TestCase("HearthbulbSeed")]
+        public void WestBankSaleRefusesOtherProduceCookedBulbsAndSeed(string blueprint)
+        {
+            var receiver = ApproachWestBankPost();
+            var pack = player.GetPart<InventoryPart>();
+            var raw = factory.CreateEntity("Hearthbulb");
+            Assert.IsTrue(pack.AddObject(raw));
+            TradeSystem.SetDrams(player, 50);
+            var offer = WestBankOffer(receiver);
+            Assert.That(offer, Is.Not.Null);
+
+            Assert.IsTrue(pack.RemoveObject(raw));
+            var incompatible = factory.CreateEntity(blueprint);
+            Assert.IsTrue(pack.AddObject(incompatible));
+            Assert.That(WestBankOffer(receiver), Is.Null);
+            Assert.IsFalse(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(receiver, offer.Command), player, zone).Success);
+
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+            Assert.That(Units(blueprint), Is.EqualTo(1));
+            Assert.That(incompatible.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            Assert.That(receiver.GetPart<InventoryPart>()?.Objects.Count ?? 0, Is.Zero);
+        }
 
         [TestCase("FireClay")]
         [TestCase("PreparedLiningClay")]

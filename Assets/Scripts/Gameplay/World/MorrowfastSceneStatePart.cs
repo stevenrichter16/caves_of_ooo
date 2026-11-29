@@ -9,6 +9,7 @@ namespace CavesOfOoo.Core
         public override string Name=>"MorrowfastSceneState";
         public int Revision=1;
         public string RemovedIds="", OpenDoorIds="", LiftedRoofIds="";
+        public bool WestBankProducePostPlaced;
         [NonSerialized] internal Dictionary<string,Entity> Owners;
         [NonSerialized] internal int LastOwnerScan=-1;
         [NonSerialized] internal List<MorrowfastSceneDefinition.OwnerSpec>[] Footprints;

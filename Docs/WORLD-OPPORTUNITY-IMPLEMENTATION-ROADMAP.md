@@ -1,3 +1,11 @@
+**Add a real receiver before the bridge for #21–27 and #41–45.**
+Pell’s west-bank counter pays eight drams for one raw hearthbulb.
+The earlier allotment harvest can be carried in person, with other
+produce kept for the player. Native Continue preserves the purchased
+unit and the same closed order. A courier can use this endpoint once
+the escorted crossing meets its own gate.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+
 **Leave a finite supply for hired freight for #21–27 and #41–45.**
 The same paid Gleaners’ carrier can use authorized grit from the
 loading post if it restores the current walk. The dose has an ordinary

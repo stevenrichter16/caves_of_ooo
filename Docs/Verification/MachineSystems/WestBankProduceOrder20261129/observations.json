@@ -1,0 +1,507 @@
+{
+  "scope": "Unity 6000.3.4f1 Editor, Apple silicon, seed 65; native hand delivery from the earned Morrowfast arrival.",
+  "nativeRed": {
+    "total": 5,
+    "passed": 0,
+    "failed": 5,
+    "skipped": 0
+  },
+  "nativeVerified": {
+    "total": 126,
+    "passed": 125,
+    "failed": 0,
+    "skipped": 1
+  },
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editor": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "privateSavePins": {
+    "BeforeSale": {
+      "Quick.json": "df8255f0b7d33d710b6410955b51e8fa7470cf981170f92c3784539f0f886930",
+      "Quick.json.bak": "e8d7ad60a21fc2f97b4bbde95f06f56b76db8d16ef7988b8f1b97e9ba7c23c9b",
+      "Quick.sav.gz": "031f8183eb254fb8eac311a41c8a37aa4b5352f902206f0697241485c70a502b",
+      "Quick.sav.gz.bak": "09da59d7b87071c9bfaef072ba5dcfb32920973d456af66fe1b860a71939c45b"
+    },
+    "PaidSale": {
+      "Quick.json": "29e7713214a19c6d4020ad59430f8093e1ba84479e9f3bd3f898f7f4fa522f4d",
+      "Quick.json.bak": "df8255f0b7d33d710b6410955b51e8fa7470cf981170f92c3784539f0f886930",
+      "Quick.sav.gz": "68c295d726351adf57da38dfdbce774371a86c8e4daf88e438bafae84a4ec2d6",
+      "Quick.sav.gz.bak": "031f8183eb254fb8eac311a41c8a37aa4b5352f902206f0697241485c70a502b"
+    }
+  },
+  "references": {
+    "Assets/Scripts/Gameplay/World/MorrowfastSceneRuntime.cs": "00222566572889125f472bd4f56a6844bac1d24ea4fad6b178c96e6b477fd01b",
+    "Assets/Scripts/Gameplay/World/MorrowfastSceneStatePart.cs": "bab99ab8929ff0811b38f3681d51d65831e4914f3db2d75ae8a050444134316d",
+    "Assets/Scripts/Gameplay/World/WestBankProduceOrderPart.cs": "fa278f5070070d0d3c0610fcdae9e67f644f7e34f8755c2d53f601309880cb87",
+    "Assets/Tests/EditMode/Gameplay/World/MorrowfastContentWorldTests.cs": "529c390af744589cf54e9d4fd9fe4523d69151b5488286d4a424b13046786edf"
+  },
+  "screens": {
+    "01-sale-offer.png": "ce9073a204f1e977fa3187bb7564f6e6ac32b4628c8e39642e763d330d0ca998",
+    "02-sale-result.png": "a514da912d78c52e4e26db893a89b314b957e0d3cbdda78526f93533ad817104",
+    "03-filled-order-after-continue.png": "b1bcd7a3739772df85de7f3c6d8ed7a62219f3716b490b8d4c70bda87b03912b"
+  },
+  "states": {
+    "earned-arrival": {
+      "tick": 880,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "px": 0,
+      "py": 22,
+      "hp": 40,
+      "drams": 50,
+      "post": "morrowfast-west-bank-produce",
+      "mx": 22,
+      "my": 14,
+      "buyer": "morrowfast-owner:western-shopkeeper",
+      "budget": 8,
+      "paidSeller": null,
+      "received": null,
+      "mode": "Normal",
+      "crops": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "holder": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "holder": "2699"
+        }
+      ],
+      "stock": [],
+      "log": [
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Autosaved."
+      ],
+      "receipts": []
+    },
+    "ordinary-approach": {
+      "X": 0,
+      "Y": 22,
+      "path": [
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": -1
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        },
+        {
+          "dx": 1,
+          "dy": 0
+        }
+      ]
+    },
+    "before-sale": {
+      "tick": 1090,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "px": 21,
+      "py": 14,
+      "hp": 40,
+      "drams": 50,
+      "post": "morrowfast-west-bank-produce",
+      "mx": 22,
+      "my": 14,
+      "buyer": "morrowfast-owner:western-shopkeeper",
+      "budget": 8,
+      "paidSeller": null,
+      "received": null,
+      "mode": "Normal",
+      "crops": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "holder": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "holder": "2699"
+        }
+      ],
+      "stock": [],
+      "log": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Autosaved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ],
+      "receipts": []
+    },
+    "offer": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "sell one hearthbulb (8 drams)",
+      "status": [
+        "Pell will pay 8 drams for one raw hearthbulb."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "sell one hearthbulb (8 drams)",
+          "Command": "WestBankProduceSell:2699:7204:2",
+          "IsDisabled": false,
+          "Hint": "Pell buys one raw bulb for The Dry Hem. You keep any others."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "sale-result": {
+      "tick": 1100,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "px": 21,
+      "py": 14,
+      "hp": 40,
+      "drams": 58,
+      "post": "morrowfast-west-bank-produce",
+      "mx": 22,
+      "my": 14,
+      "buyer": "morrowfast-owner:western-shopkeeper",
+      "budget": 0,
+      "paidSeller": "2699",
+      "received": "6d03233fa484448b869e97def304689d",
+      "mode": "Normal",
+      "crops": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "holder": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "6d03233fa484448b869e97def304689d",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "morrowfast-west-bank-produce",
+          "ground": null
+        }
+      ],
+      "log": [
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Autosaved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "Interact — choose a direction, or . for underfoot.",
+        "You separate one hearthbulb.",
+        "You leave one hearthbulb for The Dry Hem and receive 8 drams.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ],
+      "receipts": [
+        {
+          "Turn": 1090,
+          "ActorId": "2699",
+          "TargetId": "morrowfast-west-bank-produce",
+          "PayloadJson": "{\"item\":\"6d03233fa484448b869e97def304689d\",\"drams\":8}"
+        }
+      ]
+    },
+    "after-continue": {
+      "tick": 1100,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "px": 21,
+      "py": 14,
+      "hp": 40,
+      "drams": 58,
+      "post": "morrowfast-west-bank-produce",
+      "mx": 22,
+      "my": 14,
+      "buyer": "morrowfast-owner:western-shopkeeper",
+      "budget": 0,
+      "paidSeller": "2699",
+      "received": "6d03233fa484448b869e97def304689d",
+      "mode": "Normal",
+      "crops": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "holder": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "6d03233fa484448b869e97def304689d",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "morrowfast-west-bank-produce",
+          "ground": null
+        }
+      ],
+      "log": [
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Autosaved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "Interact — choose a direction, or . for underfoot.",
+        "You separate one hearthbulb.",
+        "You leave one hearthbulb for The Dry Hem and receive 8 drams.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ],
+      "receipts": [
+        {
+          "Turn": 1090,
+          "ActorId": "2699",
+          "TargetId": "morrowfast-west-bank-produce",
+          "PayloadJson": "{\"item\":\"6d03233fa484448b869e97def304689d\",\"drams\":8}"
+        }
+      ]
+    },
+    "filled-post-after-continue": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Pell’s order is filled. The hearthbulb is held here for The Dry Hem."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "closed-reader-after-continue": {
+      "tick": 1100,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "px": 21,
+      "py": 14,
+      "hp": 40,
+      "drams": 58,
+      "post": "morrowfast-west-bank-produce",
+      "mx": 22,
+      "my": 14,
+      "buyer": "morrowfast-owner:western-shopkeeper",
+      "budget": 0,
+      "paidSeller": "2699",
+      "received": "6d03233fa484448b869e97def304689d",
+      "mode": "Normal",
+      "crops": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "holder": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "6d03233fa484448b869e97def304689d",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "holder": "morrowfast-west-bank-produce",
+          "ground": null
+        }
+      ],
+      "log": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You strike vine wall.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Autosaved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "Interact — choose a direction, or . for underfoot.",
+        "You separate one hearthbulb.",
+        "You leave one hearthbulb for The Dry Hem and receive 8 drams.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot."
+      ],
+      "receipts": [
+        {
+          "Turn": 1090,
+          "ActorId": "2699",
+          "TargetId": "morrowfast-west-bank-produce",
+          "PayloadJson": "{\"item\":\"6d03233fa484448b869e97def304689d\",\"drams\":8}"
+        }
+      ]
+    }
+  }
+}

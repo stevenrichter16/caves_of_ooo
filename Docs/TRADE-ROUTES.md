@@ -52,6 +52,71 @@ The route stays recognizable when a short path closes and the carrier takes
 an agreed alternate. Two routes may share a bridge, a stop or a road. A
 repair there changes the ground for everyone who can use the result.
 
+Local hired freight already uses breadth-first search. The worker
+considers cardinal steps in north, east, south, west order and finds a
+clear approach within 32 steps. Steps have equal cost after applying the
+ground, hazard, and occupancy tests. The agreed fare uses the quoted
+length and parcel weight. Each loaded turn checks the live route and then
+revalidates the selected step. A footing change can open a detour or
+leave the worker waiting with their parcel. Roads and bridges get their
+value through the actual movement they enable.
+[Local route implementation](../Assets/Scripts/Gameplay/AI/LocalPorterPart.cs)
+
+#### Terrain and route costs
+
+Porter planning needs to distinguish what cannot be crossed, what may
+harm the traveler, and what simply takes longer. Use the movement and
+contact systems as the source of those distinctions. An intact deck gives
+footing above water. Shallow mud that slows a loaded walker should add
+time. Loose oil adds a slipping risk that grit can change. An ordinary
+puddle, decoration or harmless terrain change has no extra cost unless
+it affects that actor’s movement. A missing deck, sealed door or
+insufficient clearance closes the step.
+
+Quote a route for the actual carrier, load and equipment. For each usable
+step, estimate time from real movement costs and keep known risk separate.
+Use a bounded weighted search over local steps. Compare a quick rough
+route with a longer easy walk or a route that becomes practical after
+lightening the load. The normal quote should prefer a reasonably safe
+route and name the source of any extra time or risk. When the alternatives
+make a meaningful tradeoff, allow the player to choose. Unknown conditions
+stay unknown in the quote. Recheck the next step against the real world
+and keep the current plan when an equivalent route opens momentarily.
+
+Qualify the change with intact versus missing bridge support, adjacent
+harmless versus dangerous water, and a short slow approach versus a
+longer easy one. Include light and heavy loads, a compatible protection
+or treatment, and a mid-trip change. The reader, quote, and actual walk
+should agree about what the change did.
+
+#### Registering and sharing a route
+
+A player should be able to save a named route and choose it when giving
+a porter an order. A route starts with a real pickup and drop-off. Add an
+agreed crossing or stop when it matters. Default to flexible walking
+between them, with the option to make a particular crossing required.
+The carrier applies their own walking, cargo and safety rules to those
+instructions. Handing over a route also explains what to do if the
+preferred way is closed. The payer can permit a detour around a named
+stretch, ask the porter to wait, or allow a safe return with the parcel.
+
+| How the player can register it | What it gives the porter |
+| --- | --- |
+| **Choose two known places at the order counter.** Pick a known crossing or stop from the route preview, then save a name. | A reusable instruction with a fixed pickup and drop-off. This is the first version to qualify. |
+| **Walk the route and save it.** Mark the few places where the passage matters, such as the dry bank or the last gate. | A route learned from real exploration. The game can suggest waypoints from the walk and the player confirms them. |
+| **Mark waypoints on a map.** Pick from discovered roads, fittings, landmarks and crossings. | Control over branching routes and several ways to reach the same destination. The carrier still quotes the walk for the actual load. |
+| **Name a landmark at the site.** A sign or camp can become a known stop, with any supply permissions set separately. | A point both parties can identify in the world. Markers are useful when a stop matters and remain optional for everyday trips. |
+
+For the first escorted trial, offer to register **Allotment to west-bank
+counter** from the two known places and the surveyed east crossing. Show
+the carrier’s agreed approach, the destination and a clear fallback if
+the landing is blocked. The player can hire for a one-off delivery
+through the same offer. Selecting a saved route copies the spoken terms
+into that contract. Later edits change future quotes. An active delivery
+keeps its agreed stops and permissions until the player and carrier agree
+to revise them. Keep route edits distinct from transfers of cargo,
+payment and supplies.
+
 Wild sites come from the actual generated world. Candidate routes need
 reachable entrances, room for their intended load, and a useful destination.
 Different seeds can put a stop on a different bank or make another route a
@@ -211,6 +276,25 @@ and move through the usual rules. Empty, unauthorized, already passable
 and still unsafe approaches preserve the supply and the booked cargo.
 [Native supply-stop comparison](Verification/MachineSystems/PorterGritStop20261129/README.md)
 
+### Morrowfast’s west-bank receiver
+
+The counter at (22,14) is the first paid receiver before the bridge.
+Pell sets aside eight drams for one raw hearthbulb for The Dry Hem.
+The player can bring it in personally. The counter holds the exact
+received bulb and closes that finite offer. An escorted order can
+reuse the receiver and payment rules. Cooking the delivered bulb
+requires a downstream handover.
+[Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+
+The intended escorted lane pairs the surveyed player step from (79,22)
+to (0,22) with a separate carrier step from (79,21) to (0,21). The
+carrier needs a real path to its source stance and then to within reach
+of the counter. If its landing is occupied, the player may still enter
+town and the order waits at the source. Use the carrier’s actual turns
+and custody on each side. Qualify arrival with a blocked matching branch.
+
+### Route acceptance sequence
+
 1. **One existing load and one optional stop.** The Gleaners’ trial
    verifies that a loaded worker can use one authorized dose on a blocked
    step and deliver the same parcel after Continue. The player can treat
@@ -232,6 +316,7 @@ and still unsafe approaches preserve the supply and the booked cargo.
    That makes the west bank the candidate first handover. Qualify shared
    bridge footing before relying on a direct delivery to The Dry Hem.
    [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md)
+
 3. **A field-to-town lot.** At one fishing or processing site, connect an
    earned output to a consumer. The Stump trap already fills its adjacent
    box, and Morrowfast already cooks the fish. Qualify a buyer with a

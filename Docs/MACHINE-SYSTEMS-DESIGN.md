@@ -441,6 +441,13 @@ scattering one coarse grit let the porter carrying paid clay cross a
 supplied slick and continue to the receiving shelf.
 [Porter footing trial](Verification/MachineSystems/PorterGritFooting20261128/README.md)
 
+**A field crop has a finite buyer on Morrowfast’s west bank.**
+Pell’s counter pays eight drams for one exact raw hearthbulb. The
+player can carry an allotment harvest in person and keep the other
+bulb and seed. The funded order and received stock survive Continue.
+The counter gives a first escorted shipment a real endpoint.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+
 **A route supply belongs to the agreed delivery.**
 For the Gleaners’ trial, use a private compartment at the fixed loading
 post. The payer can leave one real dose for the loaded porter and reclaim

@@ -1,3 +1,14 @@
+**One finite purchase on Morrowfast’s west bank — November 29, 2026.**
+The counter before the bridge takes one raw hearthbulb from the pack
+and pays eight drams once. Native hand delivery from the earned
+allotment arrival preserved the remaining bulb, seed, stock and purse
+through fresh Continue. Final 125 pass and one explicit generator skip.
+The player asked that routes be registered and shared, and that planning
+distinguish hazards from harmless and difficult footing. Those proposals
+are in the route design. The next carrier trial can use the same finite
+receiver with an exact crossing and a blocked-arrival comparison.
+[West-bank purchase](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+
 **Survey the western approach to Morrowfast — November 29, 2026.**
 Native play carried two earned hearthbulbs across the field edge and the
 western footbridge at full health. The local freight route check reached

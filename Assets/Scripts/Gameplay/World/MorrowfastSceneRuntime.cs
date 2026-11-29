@@ -158,7 +158,16 @@ namespace CavesOfOoo.Core
         {
             if(zone==null||zone.ZoneID!=ZoneID||factory==null)return false;
             var existing=GetState(zone);
-            if(existing!=null){if(existing.Revision!=1)return false;MorrowfastContent.EnsureRegistered();RestoreInteriors(zone);NameTerrain(zone,MorrowfastSceneDefinition.Load());return MorrowfastFaunaPart.EnsureHabitat(zone);}
+            if (existing != null)
+            {
+                if (existing.Revision != 1) return false;
+                MorrowfastContent.EnsureRegistered();
+                RestoreInteriors(zone);
+                NameTerrain(zone, MorrowfastSceneDefinition.Load());
+                bool habitatComplete = MorrowfastFaunaPart.EnsureHabitat(zone);
+                WestBankProduceOrderPart.EnsurePost(zone, factory, existing);
+                return habitatComplete;
+            }
             var d=MorrowfastSceneDefinition.Load();if(d==null)return false;
             foreach(string bp in new[]{"TepuiStone","WaterPuddle","Creature","GlasspaneFrog","YellowfootWayfarer","Tepuibone","Mushroom","FireClay"})if(!factory.Blueprints.ContainsKey(bp))return false;
             var staged=new List<(Entity e,int x,int y)>(2080);var state=new MorrowfastSceneStatePart{Owners=new Dictionary<string,Entity>(StringComparer.Ordinal)};
@@ -212,6 +221,7 @@ namespace CavesOfOoo.Core
             RestoreInteriors(zone);
             if(preserveExisting)foreach(var e in before)
             {var c=zone.GetEntityCell(e);if(c!=null&&(e.HasTag("Player")||e.HasTag("Creature"))&&c.BlocksMovement(e)){var p=FindArrival(zone,c.X,c.Y,e);if(p.x>=0)zone.MoveEntity(e,p.x,p.y);}}
+            WestBankProduceOrderPart.EnsurePost(zone, factory, state);
             return true;
         }
         // B.2 (Docs/BREADTH-PASS.md): Morrowfast stands on the Grovelands' edge (tier 3), not on the Stump.
