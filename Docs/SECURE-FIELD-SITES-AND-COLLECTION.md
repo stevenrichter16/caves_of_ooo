@@ -128,6 +128,17 @@ Give sites different reasons to invest. A nearby lane on sound ground may alread
 
 ### First route trial at Gleaners’
 
+**First funded purchase.** The steward now buys one compatible measure for
+16 drams from a finite work account. The sale box has its own one-measure
+intake. It uses the existing loading marker alongside the original public hire.
+The buyer checks the loaded path from the actual pickup stance before
+settling, walks back with the exact box, and hands over the two measures for
+ordinary repair. The paid balance belongs to the seller even if the buyer
+falls later. A displaced living buyer can resume its ordinary return once
+safe. This slice covers a loaded-zone sale. A signed recurring collection
+contract attached to a producing machine remains future work.
+[Gleaners’ buyer playtest](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md)
+
 Use the existing Gleaners’ surface loading post and well-side frontage as the first buyer pilot. The district adds its own fittings beside the western cellar and the lined well, with a recorded walk between them. In the seed 64 player-hire trial, the same five-pound box and payer position quoted 25 steps with the worn wall intact. Partially damaging it changed nothing. Opening it changed the quote to 23 steps, and the loaded porter used the gap at `(28,17)`. A marlback killed him farther along. The exact clay survived in the spilled box and the unearned fare returned. A separate branch with three hostiles removed proved the same box could arrive by the short route and persist across Continue. Earlier ordinary play delivered clay via the intact route, then spent it to restore the well and draw water. The numbers are from player-paid freight. Quote both legs again for the actual buyer and current geometry. [District endpoints and wall](../Assets/Scripts/Gameplay/World/GleanersDistrict.cs) · [Public loading and receiving](../Assets/Scripts/Gameplay/World/GleanersReceivingSite.cs) · [Crossing and attack](Verification/MachineSystems/PorterCrossing20261125/README.md) · [Clay used at the well](Verification/MachineSystems/LocalPorter20261125/README.md)
 
 Propose a local buyer with a finite water-service purse. When the well’s lining is cracked and the steward has one compatible measure in stock, the steward needs one more. Agree to buy that second measure from the player, walk from the well side to the post, pay there, and carry the exact boxed measure to a steward-owned receiving slot. It can belong to the steward’s actual inventory at the existing well-side frontage. Use a private sale lot and pay pocket at the post. The public shelf allows anybody to collect a box, so the purchase should never arrive there as loose public stock. The buyer can release the two measures for the actual repair through a lawful, explicit handover. Prove that ordinary repair spends them and restores water without requiring an autonomous repair job. When the well works or stock covers the repair, the order is unavailable. Preserve the separate player-paid hire and require actual handling and inventory capacity. Ordinary camp placement is refused here. Use the authorized public post for the trade proof and keep the first defense installation in eligible wild terrain. [Public shelf custody](../Assets/Scripts/Gameplay/Items/DeliveryStoragePart.cs) · [Placement classes](../Assets/Scripts/Gameplay/Installations/HeldPlaces.cs) · [Carrier limits and footing](../Assets/Scripts/Gameplay/AI/LocalPorterPart.cs)

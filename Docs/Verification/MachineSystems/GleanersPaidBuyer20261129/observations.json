@@ -1,0 +1,1372 @@
+{
+  "base": "c99faa67489dcecb78cb79ec8ee4129f366ebc34",
+  "seed": 65,
+  "engine": "Unity 6000.3.4f1",
+  "host": "Apple Silicon Editor",
+  "staging": {
+    "additions": [
+      "GleanersWellSteward:7221",
+      "GleanersSaleBox:7222"
+    ],
+    "post": "2696",
+    "buyer": "7221",
+    "well": "2689",
+    "box": "7222",
+    "stock": "7223",
+    "Budget": 16,
+    "home": "(40, 8)",
+    "originalMatches": true,
+    "tick": 1060
+  },
+  "observations": {
+    "buyer-initial": {
+      "tick": 1060,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": null,
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Open",
+      "Budget": 16,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": null,
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": null,
+      "cargo": null,
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": "(29, 19)",
+      "holder": null,
+      "contained": [],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        },
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "recent": [
+        "You pick up fire clay.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "Interact — choose a direction, or . for underfoot.",
+        "Delivery booked for 7 drams. The box stays here until pickup.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Gleaners' porter takes the packed clay box.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "player-packed-sale-box": {
+      "tick": 1060,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": null,
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Open",
+      "Budget": 16,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": null,
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": null,
+      "cargo": null,
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": "(29, 19)",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "Interact — choose a direction, or . for underfoot.",
+        "Delivery booked for 7 drams. The box stays here until pickup.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Gleaners' porter takes the packed clay box.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You put fire clay in the well steward's sale box."
+      ]
+    },
+    "intact-booked": {
+      "tick": 1070,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": null,
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": "(29, 19)",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "Delivery booked for 7 drams. The box stays here until pickup.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Gleaners' porter takes the packed clay box.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You put fire clay in the well steward's sale box.",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward will come for the clay. 16 drams are set aside.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "intact-outbound-01": {
+      "tick": 1130,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 9,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": "The steward's walking route is blocked.",
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": "(29, 19)",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "Gleaners' porter takes the packed clay box.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You put fire clay in the well steward's sale box.",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward will come for the clay. 16 drams are set aside.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "intact-outbound-02": {
+      "tick": 1190,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 10,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": "The steward's walking route is blocked.",
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": "(29, 19)",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "Gleaners' porter takes the packed clay box.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "You put fire clay in the well steward's sale box.",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward will come for the clay. 16 drams are set aside.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "intact-outbound-07": {
+      "tick": 1430,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 43,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 27,
+      "by": 18,
+      "goal": "BoredGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Carrying",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 16,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "You put fire clay in the well steward's sale box.",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward will come for the clay. 16 drams are set aside.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "intact-paid": {
+      "tick": 1430,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 27,
+      "by": 18,
+      "goal": "BoredGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Carrying",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "The steward will come for the clay. 16 drams are set aside.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment."
+      ]
+    },
+    "intact-return-04": {
+      "tick": 1670,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "BoredGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "before-steward-recovery-fix": {
+      "tick": 1990,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 46,
+      "by": 13,
+      "goal": "FleeGoal",
+      "target": "2075",
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot."
+      ]
+    },
+    "displacement-fresh-continue": {
+      "tick": 1990,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 46,
+      "by": 13,
+      "goal": "FleeGoal",
+      "target": "2075",
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot."
+      ]
+    },
+    "steward-recovery-01": {
+      "tick": 2030,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 46,
+      "by": 9,
+      "goal": "BoredGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "steward-recovery-03": {
+      "tick": 2110,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "The steward takes the sale box and leaves the agreed payment at the post.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "exact-two-clay-released": {
+      "tick": 2120,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [],
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        },
+        {
+          "ID": "7223",
+          "BlueprintName": "FireClay",
+          "count": 1
+        },
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "recent": [
+        "You collect 16 drams from the steward's payment.",
+        "Game saved.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward hands you both measures for the well.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "ordinary-repaired-well": {
+      "tick": 2130,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [],
+      "well": "2689",
+      "wellReady": true,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward hands you both measures for the well.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You gain 30 XP for restoring a district service.",
+        "The lining is repaired. A fresh clay seam holds the drawn water.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "fresh-continued-repair": {
+      "tick": 2130,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [],
+      "well": "2689",
+      "wellReady": true,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "The steward hands you both measures for the well.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You gain 30 XP for restoring a district service.",
+        "The lining is repaired. A fresh clay seam holds the drawn water.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+      ]
+    },
+    "actual-water-after-continue": {
+      "tick": 2130,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "drams": 59,
+      "post": "2696",
+      "postX": 29,
+      "postY": 19,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "goal": "WaitGoal",
+      "target": null,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "HomeX": 40,
+      "HomeY": 8,
+      "seller": "2699",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "stock": "7223",
+      "box": "7222",
+      "boxPlace": null,
+      "holder": "7221",
+      "contained": [],
+      "well": "2689",
+      "wellReady": true,
+      "publicPhase": "Delivered",
+      "publicWorker": "2697",
+      "publicBox": "2694",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "recent": [
+        "The steward hands you both measures for the well.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You gain 30 XP for restoring a district service.",
+        "The lining is repaired. A fresh clay seam holds the drawn water.",
+        "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+        "Interact — choose a direction, or . for underfoot.",
+        "You drink. The well water is cool."
+      ]
+    }
+  },
+  "controls": {
+    "exactHostileDeparture": {
+      "threat": "2075",
+      "kind": "MarlbackScrabbler",
+      "at": "(36, 7)",
+      "buyer": "7221",
+      "tick": 1990,
+      "method": "Exact displacing hostile leaves only this private comparison; steward and goal unchanged."
+    },
+    "wallOnlyContrast": {
+      "wall": "2692",
+      "x": 28,
+      "y": 17,
+      "tick": 1070,
+      "nowPasses": true
+    },
+    "openBranch": {
+      "contacts": [
+        [
+          1340,
+          "Collecting",
+          null,
+          0
+        ],
+        [
+          1370,
+          "Carrying",
+          "7221",
+          16
+        ]
+      ],
+      "terminal": {
+        "tick": 1600,
+        "x": 28,
+        "y": 19,
+        "hp": 40,
+        "drams": 43,
+        "post": "2696",
+        "postX": 29,
+        "postY": 19,
+        "buyer": "7221",
+        "bx": 40,
+        "by": 8,
+        "goal": "WaitGoal",
+        "target": null,
+        "buyerHP": 24,
+        "phase": "Delivered",
+        "Budget": 0,
+        "Escrow": 0,
+        "Payout": 16,
+        "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+        "Note": null,
+        "HomeX": 40,
+        "HomeY": 8,
+        "seller": "2699",
+        "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+        "stock": "7223",
+        "box": "7222",
+        "boxPlace": null,
+        "holder": "7221",
+        "contained": [
+          {
+            "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+            "BlueprintName": "FireClay",
+            "count": 1
+          }
+        ],
+        "well": "2689",
+        "wellReady": false,
+        "publicPhase": "Delivered",
+        "publicWorker": "2697",
+        "publicBox": "2694",
+        "inventory": [
+          {
+            "ID": "2706",
+            "BlueprintName": "HealingTonic",
+            "count": 2
+          }
+        ],
+        "recent": [
+          "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+          "You put fire clay in the well steward's sale box.",
+          "Interact — choose a direction, or . for underfoot.",
+          "The steward will come for the clay. 16 drams are set aside.",
+          "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+          "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+          "The steward takes the sale box and leaves the agreed payment at the post.",
+          "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+        ]
+      }
+    }
+  },
+  "menuReceipts": {
+    "purchase-quote": {
+      "mode": "WorldActionMenuOpen",
+      "selected": "sell one measure (16 drams)",
+      "rows": [
+        {
+          "Display": "sell one measure (16 drams)",
+          "key": "v",
+          "Command": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "The steward walks 24 steps here and 24 back. Payment waits here after pickup."
+        },
+        {
+          "Display": "cancel delivery",
+          "key": "x",
+          "Command": "LocalPorterCancel:77213bc5e1f946b99a1500d6636df64f",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Before pickup the whole fare returns. After pickup the porter returns the box and keeps one dram."
+        },
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        }
+      ]
+    },
+    "take-payment-menu": {
+      "mode": "WorldActionMenuOpen",
+      "selected": "collect well payment (16 drams)",
+      "rows": [
+        {
+          "Display": "collect well payment (16 drams)",
+          "key": "\u0000",
+          "Command": "GleanersClayPayout:2696|2699|1",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Collect the steward's completed payment."
+        },
+        {
+          "Display": "hire porter",
+          "key": "h",
+          "Command": "Disabled:porter-unavailable",
+          "IsDisabled": true,
+          "DisabledCode": "porter-unavailable",
+          "DisabledReason": "Set the packed clay box at this loading marker.",
+          "Hint": ""
+        },
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        }
+      ]
+    },
+    "release-two-menu": {
+      "mode": "WorldActionMenuOpen",
+      "selected": "take two measures for the well",
+      "rows": [
+        {
+          "Display": "take two measures for the well",
+          "key": "v",
+          "Command": "GleanersClayRelease:2696|2699|1",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Carry both measures to the well and use Repair."
+        },
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        }
+      ]
+    },
+    "repair-well-menu": {
+      "mode": "WorldActionMenuOpen",
+      "selected": "patch the well lining (2 measures)",
+      "rows": [
+        {
+          "Display": "patch the well lining (2 measures)",
+          "key": "r",
+          "Command": "RepairObject",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Uses 2 measures of fire clay or prepared lining clay, in any mix. 2 of 2 compatible measures in pack."
+        },
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        }
+      ]
+    },
+    "fresh-well-actions": {
+      "mode": "WorldActionMenuOpen",
+      "selected": "draw water",
+      "rows": [
+        {
+          "Display": "draw water",
+          "key": "w",
+          "Command": "DrawWaterAtWell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": ""
+        }
+      ]
+    }
+  },
+  "testResults": {
+    "oldRuntime": {
+      "xml": "gleaners-buyer-red-20261129.xml",
+      "sha256": "195593f129d4ee02d599d6b56af6c91a3525e99089930905ad8e654949fd1eb5",
+      "counts": {
+        "total": 5,
+        "passed": 0,
+        "failed": 5,
+        "skipped": 0
+      },
+      "purchaseCases": {
+        "BlockedHomeBeforePickupCannotSettle": "Failed",
+        "BrokenWellBeforePickupRestoresFiniteEscrow": "Failed",
+        "CancellationBeforePickupRestoresFiniteEscrow": "Failed",
+        "GeneratedMarkerOffersOneBoundedPaidPurchase": "Failed",
+        "PurchaseWalksSettlesOnceAndHandsOverTheExactMeasures": "Failed"
+      }
+    },
+    "beforeReturnFix": {
+      "xml": "gleaners-buyer-return-red-20261129.xml",
+      "sha256": "618a5ea27f359dd10e267f98463511ab9cdaa49ded59bcf354cea204064518cf",
+      "counts": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "purchaseCases": {
+        "DeliveredStewardReturnsToTheWellAfterBeingDisplaced": "Failed"
+      }
+    },
+    "final": {
+      "xml": "gleaners-buyer-delivery-final-20261129.xml",
+      "sha256": "c3d1884aa9cc5abbed6c011242e2e825367bb6ecc094bdfe9ebc2a526d454526",
+      "counts": {
+        "total": 479,
+        "passed": 478,
+        "failed": 0,
+        "skipped": 1
+      },
+      "purchaseCases": {
+        "BlockedHomeBeforePickupCannotSettle": "Passed",
+        "BrokenWellBeforePickupRestoresFiniteEscrow": "Passed",
+        "CancellationBeforePickupRestoresFiniteEscrow": "Passed",
+        "DeliveredStewardReturnsToTheWellAfterBeingDisplaced": "Passed",
+        "GeneratedMarkerOffersOneBoundedPaidPurchase": "Passed",
+        "PurchaseWalksSettlesOnceAndHandsOverTheExactMeasures": "Passed",
+        "SaleBoxRefusesTwoMeasuresWhileThePublicBoxStillAcceptsThem": "Passed",
+        "StewardDeathSpillsTheExactBoxAndPreservesOnlyTheSellersPayout": "Passed"
+      }
+    }
+  },
+  "archives": {
+    "Booked": {
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "fd2df67aa5c3b041eee7a17308c162cdb6eabdb451be1194376287e3db68f445",
+        "Quick.sav.gz": "bc22c9bb573df27c2bedcf2adcb46df9fd51e1312f3a328d800de6f9d4ec9c46",
+        "Quick.json.bak": "b909a7eede6c1106745fade614251ef6e3f5d126be36c518883724689cd86565",
+        "Quick.sav.gz.bak": "68e5a5a803cc8f3bb8db910788f8fb0dfc811eac1d638abaf510cb6172f926fe"
+      }
+    },
+    "OpenDelivered": {
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "48cae12dcc50744966825e8eb9033147835cc874c9ad47fc8a66fa6938b1486d",
+        "Quick.sav.gz": "4ac2c0005f7e00e6d6e8e858792be24a561c37d7e39b381726772070e8570e6e",
+        "Quick.json.bak": "fd2df67aa5c3b041eee7a17308c162cdb6eabdb451be1194376287e3db68f445",
+        "Quick.sav.gz.bak": "bc22c9bb573df27c2bedcf2adcb46df9fd51e1312f3a328d800de6f9d4ec9c46"
+      }
+    },
+    "PaidWhileCarrying": {
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "05645968a99eff731f708ed1a82bbf058d370c062aa48764dcc679df95b8398d",
+        "Quick.sav.gz": "07acb6e02b6281591527cb098d80427613428dea964e4c58f7d3d44c90dec62b",
+        "Quick.json.bak": "fd2df67aa5c3b041eee7a17308c162cdb6eabdb451be1194376287e3db68f445",
+        "Quick.sav.gz.bak": "bc22c9bb573df27c2bedcf2adcb46df9fd51e1312f3a328d800de6f9d4ec9c46"
+      }
+    },
+    "RepairedWell": {
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "da67d7497e21a503b68b1304335b902e307e7e8b72f658fc604ffe4262e1bdad",
+        "Quick.sav.gz": "be0484b14ccb3079ff17ef7e61e2db72f9afe7e83256008c52a4cdfe60690316",
+        "Quick.json.bak": "3802178a9e2d08475a291e9cad27c25a12303a970337ec73f6cd811e2c749413",
+        "Quick.sav.gz.bak": "a4f77d24cfade9c5a8f1a93aa9e7109dfc7f126198caad5eabcbd9ce56c59fcb"
+      }
+    },
+    "StewardDrivenOut": {
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "3802178a9e2d08475a291e9cad27c25a12303a970337ec73f6cd811e2c749413",
+        "Quick.sav.gz": "a4f77d24cfade9c5a8f1a93aa9e7109dfc7f126198caad5eabcbd9ce56c59fcb",
+        "Quick.json.bak": "05645968a99eff731f708ed1a82bbf058d370c062aa48764dcc679df95b8398d",
+        "Quick.sav.gz.bak": "07acb6e02b6281591527cb098d80427613428dea964e4c58f7d3d44c90dec62b"
+      }
+    }
+  },
+  "screenshots": {
+    "01-funded-quote.png": "749f1cf2a8fac558d50f468a889dc7d21e0d78a3d7fef338083438235441f94e",
+    "02-payment-at-pickup.png": "228554ad4aab1dae41a201007d98491237a1e683d257434d689b5179170c3894",
+    "03-steward-back-at-well.png": "90516ad596be2f5e45f036f351750cc1d4dd8e39836a7e7cb4c01a71cdac3c7c",
+    "04-water-at-the-restored-well.png": "163f6e01272d2c15deb1ddf2dd99341efba7e41c9f14221f87df229e9e7848e8"
+  },
+  "normalEnvironment": {
+    "final": {
+      "playing": false,
+      "compiling": false,
+      "owned": false,
+      "root": null,
+      "player": null,
+      "zone": null,
+      "seed": null,
+      "requestedSeed": 0,
+      "pendingScenario": false
+    },
+    "guard": {
+      "quick": {
+        "count": 880,
+        "changed": []
+      },
+      "tracked": {
+        "count": 87,
+        "changed": []
+      }
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "matched": true,
+        "ownedChangesRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ]
+      },
+      "com.DefaultCompany.2D-URP": {
+        "matched": true,
+        "ownedChangesRestored": []
+      }
+    }
+  }
+}

@@ -76,9 +76,15 @@ namespace CavesOfOoo.Core
         internal bool Fits(Entity worker, Entity parcel, bool alreadyCarried, out int freeBefore, Entity shelf = null)
         {
             freeBefore = 0;
+            return worker?.SpatialZone is { } zone && FitsWeight(worker, parcel,
+                DeliveryStoragePart.ParcelWeightOrZero(parcel, zone, shelf), alreadyCarried, out freeBefore);
+        }
+
+        internal static bool FitsWeight(Entity worker, Entity parcel, int weight, bool alreadyCarried, out int freeBefore)
+        {
+            freeBefore = 0;
             if (worker?.GetPart<InventoryPart>() is not { } pack || worker.SpatialZone == null) return false;
-            int weight = DeliveryStoragePart.ParcelWeightOrZero(parcel, worker.SpatialZone, shelf);
-            if (weight == 0 || !HandlingService.CanLift(worker, parcel, out _)) return false;
+            if (weight <= 0 || !HandlingService.CanLift(worker, parcel, out _)) return false;
             int capacity = pack.GetMaxCarryWeight();
             if (pack.MaxWeight >= 0) capacity = Math.Min(capacity, pack.MaxWeight);
             int carried = pack.GetCarriedWeight();
@@ -112,10 +118,12 @@ namespace CavesOfOoo.Core
         internal static List<Cell> Route(Entity worker, Entity shelf, Zone zone, Func<Cell, bool> suitableEndpoint = null)
             => RouteToCell(worker, zone.GetEntityCell(shelf), zone, suitableEndpoint);
 
-        internal static List<Cell> RouteToCell(Entity worker, Cell target, Zone zone, Func<Cell, bool> suitableEndpoint = null)
+        internal static List<Cell> RouteToCell(Entity worker, Cell target, Zone zone, Func<Cell, bool> suitableEndpoint = null,
+            Cell plannedStart = null)
         {
-            var start = zone.GetEntityCell(worker);
-            if (start == null || target?.ParentZone != zone || Distance(start, target) > MaximumSteps + 1) return null;
+            if (zone == null) return null;
+            var start = plannedStart ?? zone.GetEntityCell(worker);
+            if (start?.ParentZone != zone || target?.ParentZone != zone || Distance(start, target) > MaximumSteps + 1) return null;
             bool CanStopAt(Cell cell) => Distance(cell, target) <= 1 && suitableEndpoint?.Invoke(cell) != false;
             if (CanStopAt(start)) return new List<Cell>();
             var visited = new Dictionary<Cell, (Cell prior, int steps)> { [start] = (null, 0) };
@@ -147,7 +155,7 @@ namespace CavesOfOoo.Core
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => zone.CanPlaceFootprint(worker, step.X, step.Y)
             && HasUsableFooting(zone.TileState.Get(step.X, step.Y))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0
-            && !step.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<TriggerOnStepPart>() || e.HasTag("Creature"));
+            && !step.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<TriggerOnStepPart>() || e != worker && e.HasTag("Creature"));
 
         private static bool HasUsableFooting(ZoneTileState.TileState state)
         {

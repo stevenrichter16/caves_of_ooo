@@ -409,6 +409,7 @@ namespace CavesOfOoo.Core
                     endTurn.SetParameter("Zone", (object)zone);
                 actor.FireEventAndRelease(endTurn);
                 LocalPorterLedgerPart.Reconcile(actor, zone);
+                GleanersClayBuyerPart.Reconcile(actor, zone);
                 SeventhPositionPart.OnPlayerTurnEnded(actor, zone);
                 WorldAmbience.OnPlayerTurnEnded(actor, zone);
 

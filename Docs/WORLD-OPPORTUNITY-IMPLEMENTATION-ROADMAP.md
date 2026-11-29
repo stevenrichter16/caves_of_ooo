@@ -65,6 +65,14 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**A funded buyer uses the existing route for #21–27 and #41–45.** The
+Gleaners’ steward buys one compatible measure to complete the actual well
+lining bill. The seller packs a real box, is paid at pickup, and can complete
+the well repair with the exact two delivered measures. Existing public freight
+still uses its own box and receiving shelf. A displaced steward can return to
+the well when its normal safety behavior allows. Recurring or away work remains
+open. [One real clay purchase and repair](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md)
+
 **Wildlife reacts to an exact stocked fixture for #21–27 and #41–45.**
 A traveler stocked the installed Stump box from the nearby fish trap. One
 existing snake finished pursuing the traveler, then chose the box and bit

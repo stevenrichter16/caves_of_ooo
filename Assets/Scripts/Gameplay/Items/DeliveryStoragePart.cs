@@ -12,6 +12,7 @@ namespace CavesOfOoo.Core
         public bool ReceivesParcels;
         public bool AcceptsLooseStock;
         public bool ContentsWithdrawn;
+        public int MeasureCapacity = Measures;
 
         private const int Measures = 2;
         private const string TakeOnePrefix = "TakeOneLooseClay|";
@@ -146,7 +147,9 @@ namespace CavesOfOoo.Core
             if (incoming <= 0) return "This storage takes fire clay or prepared lining clay.";
             if (container.Contents.Any(e => !ConnectedClayProvenance.CanMerge(e, item)))
                 return "These measures overlap the marks on the clay already stored here.";
-            return stored >= 0 && incoming <= Measures - stored ? null : "This storage holds two measures. Separate a smaller stack first.";
+            if (stored >= 0 && incoming <= MeasureCapacity - stored) return null;
+            return MeasureCapacity == 1 ? "This box holds one measure. Separate a single measure first."
+                : "This storage holds two measures. Separate a smaller stack first.";
         }
 
         internal bool CanWithdraw(Entity actor, Entity item, Zone zone)
@@ -171,15 +174,15 @@ namespace CavesOfOoo.Core
 
         internal bool WatchLooseTransfer(Entity actor, Zone zone, InventoryTransaction transaction, int change)
         {
-            if (!AcceptsLooseStock) return true;
+            if (!AcceptsLooseStock && MeasureCapacity != 1) return true;
             if (!CanReach(actor, zone)) return false;
             int previous = ReadMeasures(zone);
             int total = previous + change;
-            if (previous < 0 || total is < 0 or > Measures) return false;
+            if (previous < 0 || total < 0 || total > MeasureCapacity) return false;
             var tray = ParentEntity;
             var trayCell = zone.GetEntityCell(tray);
             var actorCell = zone.GetEntityCell(actor);
-            transaction.BeforeCommit(() => AcceptsLooseStock && ParentEntity == tray && CanReach(actor, zone)
+            transaction.BeforeCommit(() => ParentEntity == tray && CanReach(actor, zone)
                 && zone.GetEntityCell(tray) == trayCell && zone.GetEntityCell(actor) == actorCell
                 && ReadMeasures(zone) == total);
             return true;
@@ -203,7 +206,7 @@ namespace CavesOfOoo.Core
         internal static int ParcelWeightOrZero(Entity item, Zone zone, Entity shelf = null)
         {
             var storage = item?.GetPart<DeliveryStoragePart>();
-            if (storage == null || storage.IsFixed) return 0;
+            if (storage == null || storage.IsFixed || storage.MeasureCapacity != Measures) return 0;
             int measures = storage.ReadMeasures(zone);
             if (measures != Measures && !(measures == 1 && AcceptsOneMeasure(shelf, zone))) return 0;
             int weight = HandlingService.GetWeight(item);
@@ -215,7 +218,7 @@ namespace CavesOfOoo.Core
             var box = ParentEntity;
             var container = box?.GetPart<ContainerPart>();
             if (ReceivesParcels || !Intact(box, container) || !AcceptsLooseStock && box.GetPart<ContainerLoadPart>()?.ParentEntity != box
-                || box.HasPart<StackerPart>() || container.Contents.Count > Measures) return -1;
+                || box.HasPart<StackerPart>() || container.Contents.Count > MeasureCapacity) return -1;
             int count = 0;
             int originMask = 0;
             foreach (var clay in container.Contents)
@@ -223,7 +226,7 @@ namespace CavesOfOoo.Core
                 if (clay?.ID == box.ID || !HeldBy(clay, box) || !Unique(clay, container.Contents)
                     || zone.GetReadOnlyEntities().Any(e => e.ID == clay.ID)) return -1;
                 int units = ReadMeasure(clay, zone);
-                if (units <= 0 || units > Measures - count) return -1;
+                if (units <= 0 || units > MeasureCapacity - count) return -1;
                 var origin = clay.GetPart<ConnectedClayOriginPart>();
                 if (origin != null && (originMask & origin.Units) != 0) return -1;
                 originMask |= origin?.Units ?? 0;
@@ -247,7 +250,8 @@ namespace CavesOfOoo.Core
             && owner.GetPart<DeliveryStoragePart>() == this && owner.Parts.Count(p => p is DeliveryStoragePart) == 1
             && owner.Parts.All(p => p?.ParentEntity == owner) && owner.Parts.Count(p => p is ContainerPart) == 1 && container.Contents != null
             && (!AcceptsLooseStock || !ReceivesParcels && !owner.HasPart<ContainerLoadPart>() && !owner.HasPart<StackerPart>())
-            && container.MaxItems == (ReceivesParcels ? 1 : Measures) && !owner.HasPart<SpatialFootprintPart>();
+            && MeasureCapacity is 1 or Measures && (!IsFixed || MeasureCapacity == Measures)
+            && container.MaxItems == (ReceivesParcels ? 1 : MeasureCapacity) && !owner.HasPart<SpatialFootprintPart>();
 
         private static bool HeldBy(Entity item, Entity owner) => item != null && !string.IsNullOrEmpty(item.ID)
             && item.SpatialZone == null && item.GetPart<PhysicsPart>() is PhysicsPart p
@@ -256,7 +260,7 @@ namespace CavesOfOoo.Core
         private static bool Unique(Entity item, System.Collections.Generic.IEnumerable<Entity> entries) => item != null
             && !string.IsNullOrEmpty(item.ID) && entries.Contains(item) && entries.Count(e => e?.ID == item.ID) == 1;
 
-        private static int ReadMeasure(Entity item, Zone zone)
+        internal static int ReadMeasure(Entity item, Zone zone)
         {
             if (item?.GetPart<StackerPart>() is not StackerPart stack || stack.ParentEntity != item
                 || stack.StackCount < 1 || stack.StackCount > Measures || stack.StackCount > stack.MaxStack

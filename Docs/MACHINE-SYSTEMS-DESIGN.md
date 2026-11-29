@@ -2842,6 +2842,13 @@ The user prioritizes reclamation of damaged finds and regional raw materials int
 
 ## Dependency matrix for the twelve machines
 
+The Gleaners’ loaded-zone work account buys one real measure to complete the
+exact well’s repair bill. The steward uses the shared freight route and takes
+custody before making payment available. The original public freight remains a
+separate option. This establishes one physical buyer and real consumption.
+Connecting it to unattended machine production and recurring orders remains a
+distinct dependency. [Steward delivery and water](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md)
+
 Field installation and unattended work are separate dependencies. The player
 can craft a camp guard frame, set it down, and assign it to a standing camp
 box. The site previews possible ground contacts and shows where the exact

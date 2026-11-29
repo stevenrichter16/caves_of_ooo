@@ -1,3 +1,16 @@
+**A funded Gleaners’ buyer walks the clay route — November 28, 2026, America/Chicago.**
+One well steward takes an exact sale box from the loading post and pays
+16 drams from a finite well account at pickup. The delivery uses the same
+walking rules as freight. In ordinary play the public porter delivered
+its own box while the steward independently completed both legs. A native
+marlback drove the loaded steward away again. The completed buyer now
+returns to its exact well-side position once it can work. In the controlled
+recovery, the player received the two actual measures, restored well water,
+and drank after fresh Continue. In a separate matched opening, the steward
+used the gap in both directions and brought the same load home earlier.
+Whole-site certification and collection
+while away remain separate work. [Play and exact evidence](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md)
+
 **Local attack selection design — November 28, 2026, America/Chicago.**
 Real residents act on a physical cause and a reachable target during ordinary
 idle time. Proposed first limits are one attacker per incident, one pending

@@ -1352,6 +1352,7 @@ namespace CavesOfOoo.Core
                 if (GleanersReceivingSite.TryInstall(zone, this))
                     GleanersReceivingSite.TryInstallPorter(zone, this);
                 GleanersReceivingSite.TryInstallLooseStorage(zone, this);
+                GleanersBuyerSite.TryInstall(zone, Factory);
                 DryBranchSite.TryInstall(zone, this);
             }
 
