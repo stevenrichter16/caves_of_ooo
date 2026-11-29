@@ -1,3 +1,11 @@
+**Choosing what to pour — November 29, 2026, America/Chicago.**
+The Interact menu shows one **Pour** entry when more than one carried
+vessel offers a distinct pour. Open it to choose the liquid and amount.
+A single vessel keeps its direct actions. Both new input tests failed at
+baseline and passed with this change. The focused run passed 308 of 311
+checks. Its three camp-reader failures also reproduce on the prior source.
+[World tool menus](WORLD-TOOL-ROWS.md#why-this-shape)
+
 **Move a booked loading square — November 29, 2026, America/Chicago.**
 Ressa's seller can choose another dry square within reach of the same
 box and still while their clay awaits pickup. The plan and agreement

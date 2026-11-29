@@ -327,15 +327,18 @@ namespace CavesOfOoo.Core
         /// cell, plus any the item offers for it through <see cref="WorldCellActionsEvent"/>. Each row is run by the item that offered it (<see cref="InventoryAction.Via"/>) with the command and checks the pack row has;
         /// a row that declares no turn cost costs one action, as the pack charges for these; hotkeys are dropped so none can clash with the menu's own; a label that does not say which item is told which; identical rows from identical items collapse to one; and rows come
         /// after the cell's own, most prominent first, so the first row of a menu is never a tool. Rows under one heading (<see cref="InventoryAction.Group"/>) collapse into a single row that opens them once there
-        /// are <see cref="ToolGroupAt"/> of them, so a loaded pack gives a short menu. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
+        /// are <see cref="ToolGroupAt"/> of them. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
         /// </summary>
         public static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor)
         {
             if (rows == null) return;
             var offered = CollectToolRows(cell, actor); if (offered == null) return;
-            // Rows that are the same kind of work (a heading) collapse into one row that opens them once there are enough to make a wall; a row with no heading, or a heading with few rows, stays where it is.
             var crowded = offered.Where(o => !string.IsNullOrEmpty(o.row.Group) && o.row.Group != ToolGroups.Ignite)
-                .GroupBy(o => o.row.Group).Where(g => g.Count() >= ToolGroupAt).ToDictionary(g => g.Key, g => g.ToList());
+                .GroupBy(o => o.row.Group)
+                .Where(group => group.Key == ToolGroups.Pour
+                    ? group.Select(member => member.item).Distinct().Skip(1).Any()
+                    : group.Count() >= ToolGroupAt)
+                .ToDictionary(group => group.Key, group => group.ToList());
             var opened = new HashSet<string>();
             foreach (var (row, _) in offered)
             {
@@ -404,9 +407,14 @@ namespace CavesOfOoo.Core
 
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
+            int priority = members.Max(member => member.row.Priority);
+            if (heading == ToolGroups.Pour)
+                return new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose which liquid to pour and how much." };
+
             var names = members.Select(m => ToolName(m.item)).Distinct().ToList();
             string hint = "Choose from: " + string.Join(", ", names.Take(4)) + (names.Count > 4 ? " and " + (names.Count - 4) + " more" : "") + ".";
-            return new InventoryAction("ToolGroup", heading + " (" + members.Count + ") >>", ToolGroupPrefix + heading, '\0', members.Max(m => m.row.Priority)) { Hint = hint };
+            return new InventoryAction("ToolGroup", heading + " (" + members.Count + ") >>", ToolGroupPrefix + heading, '\0', priority) { Hint = hint };
         }
 
         /// <summary>The finished, ordered tool rows of one cell (each row run by the item that offered it, named, told apart by what its item holds, duplicates collapsed), or null when there are none.</summary>

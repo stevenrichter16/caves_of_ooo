@@ -6,6 +6,7 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CavesOfOoo.Tests
 {
@@ -20,8 +21,12 @@ namespace CavesOfOoo.Tests
         sealed class Scene : IDisposable
         {
             readonly EntityFactory oldHarvest = HarvestablePart.Factory;   // a static the fixture does not snapshot: put it back so later tests do not inherit this scene's factory
+            static readonly FieldInfo LiquidMap = typeof(LiquidRegistry).GetField("_byId", BindingFlags.Static | BindingFlags.NonPublic);
+            static readonly FieldInfo LiquidInitialized = typeof(LiquidRegistry).GetField("_initialized", BindingFlags.Static | BindingFlags.NonPublic);
+            readonly Dictionary<string, LiquidDefinition> oldLiquids;
+            readonly bool oldLiquidInitialized;
             public HotbarSaveFixture Ui; public HaulingContentScope Content; public OverworldZoneManager Manager; public Zone Zone; public Entity Player, Strip, Grass; public Cell Cell; public TurnManager Turns; public WorldActionMenuUI Menu;
-            public Scene()
+            public Scene(bool loadLiquids = false)
             {
                 Ui = new HotbarSaveFixture(true, false); Content = new HaulingContentScope(); Content.Seed(64);
                 Manager = OverworldZoneManager.CreateDetached(Content.Factory, 64, true); Zone = new Zone("Overworld.11.10.0"); Manager.SetActiveZone(Zone);
@@ -33,11 +38,26 @@ namespace CavesOfOoo.Tests
                 Ui.BindOld(GameSessionState.Capture("tool-rows-input", "actual-menu", Manager, Turns, Player)); SettlementRuntime.ActiveZone = Zone;
                 Menu = Ui.Root.AddComponent<WorldActionMenuUI>(); Ui.Input.WorldActionMenuUI = Menu;
                 var returnState = typeof(InputHandler).GetField("_worldActionMenuReturnState", Private); returnState.SetValue(Ui.Input, Enum.Parse(returnState.FieldType, "Normal"));
+                if (loadLiquids)
+                {
+                    oldLiquids = new Dictionary<string, LiquidDefinition>((Dictionary<string, LiquidDefinition>)LiquidMap.GetValue(null));
+                    oldLiquidInitialized = LiquidRegistry.IsInitialized;
+                    LiquidRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions").Select(asset => asset.text));
+                    MaterialReactionResolver.Factory = Content.Factory;
+                }
             }
             public void Open(Entity target = null) => typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", Private).Invoke(Ui.Input, new object[] { target ?? Grass, Cell, false });
             public List<InventoryAction> Actions => (List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", Private).GetValue(Menu);
             public void Choose(InventoryAction action) => typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", Private).Invoke(Ui.Input, new object[] { action, Menu.SelectedTarget, Menu.SelectedCell, Menu.SelectedCellIsPile });
-            public void Dispose() { Content?.Dispose(); Ui?.Dispose(); HarvestablePart.Factory = oldHarvest; }
+            public void Dispose()
+            {
+                Content?.Dispose(); Ui?.Dispose(); HarvestablePart.Factory = oldHarvest;
+                if (oldLiquids == null) return;
+                var liquids = (Dictionary<string, LiquidDefinition>)LiquidMap.GetValue(null);
+                liquids.Clear();
+                foreach (var pair in oldLiquids) liquids.Add(pair.Key, pair.Value);
+                LiquidInitialized.SetValue(null, oldLiquidInitialized);
+            }
         }
 
         [Test] public void ChoosingAToolRowOnTheRealMenuRunsTheToolAndPaysExactlyOneAction()
@@ -140,6 +160,52 @@ namespace CavesOfOoo.Tests
                 Assert.True(hearth.GetPart<ThermalPart>().IsAflame);
                 Assert.AreEqual(strikes - 1, striker.GetPart<FlintStrikerPart>().Strikes);
                 Assert.True(s.Turns.TickCount > tick || s.Turns.GetEnergy(s.Player) < energy);
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(5)]
+        public void PourPickerOffersTheLiquidAndAmountAndChargesOnlyForThePour(int amount)
+        {
+            using (var s = new Scene(loadLiquids: true))
+            {
+                var pack = s.Player.GetPart<InventoryPart>();
+                var water = s.Content.Factory.CreateEntity("LiquidFlask");
+                var brine = s.Content.Factory.CreateEntity("LiquidFlask");
+                var waterContents = water.GetPart<LiquidVesselPart>();
+                waterContents.LiquidId = "water";
+                waterContents.Volume = 3;
+                var brineContents = brine.GetPart<LiquidVesselPart>();
+                brineContents.LiquidId = "brine";
+                brineContents.Volume = 5;
+                Assert.True(pack.AddObject(water));
+                Assert.True(pack.AddObject(brine));
+                int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+
+                s.Open();
+                var pour = s.Actions.SingleOrDefault(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Pour);
+                Assert.NotNull(pour, string.Join(" / ", s.Actions.Select(action => action.Display)));
+                Assert.AreEqual("pour >>", pour.Display);
+                Assert.IsFalse(s.Actions.Any(action => action.Group == ToolGroups.Pour));
+                s.Choose(pour);
+                Assert.AreEqual("Pour", Title(s));
+                var choices = s.Actions.Where(action => action.Group == ToolGroups.Pour).ToArray();
+                CollectionAssert.AreEquivalent(new[] { water, water, brine, brine }, choices.Select(action => action.Via));
+                s.Choose(s.Actions.Last());
+                Assert.AreSame(s.Grass, s.Menu.SelectedTarget);
+                Assert.IsNull(s.Menu.ToolGroupHeading);
+                s.Choose(s.Actions.Single(action => action.Command == pour.Command));
+                Assert.AreEqual(tick, s.Turns.TickCount);
+                Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+
+                string actionName = amount == 1 ? "PourOneLiquid" : "PourLiquid";
+                s.Choose(s.Actions.Single(action => action.Name == actionName && action.Via == brine));
+                Assert.AreEqual(3, waterContents.Volume);
+                Assert.AreEqual(5 - amount, brineContents.Volume);
+                var pool = s.Cell.Occupants.Select(entity => entity.GetPart<LiquidPoolPart>()).Single(part => part != null);
+                Assert.AreEqual("brine", pool.LiquidId);
+                Assert.AreEqual(amount, pool.Volume);
+                Assert.AreEqual(energy - TurnManager.ActionThreshold + (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
             }
         }
 

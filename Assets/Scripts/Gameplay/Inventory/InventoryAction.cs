@@ -178,7 +178,7 @@ namespace CavesOfOoo.Core
     /// <summary>The headings producers put placement-style rows under, so rows from different parts that are the same kind of work (a hush strip, a spring trap and a cord snare are all "lay a device") group together.</summary>
     public static class ToolGroups
     {
-        public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour out a liquid here", Spread = "spread a material here",
+        public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour", Spread = "spread a material here",
             Fill = "fill a flask from here", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite";
     }
 
