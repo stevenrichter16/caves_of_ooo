@@ -1,0 +1,1459 @@
+{
+  "entryPoint": "Unity 6000.3.4f1, GameBootstrap with ordinary keyboard inputs",
+  "seed": 65,
+  "startingCheckpoint": "WestBankSavedWalk20261129/archives/Paid, eight-dram handover after selected walk",
+  "states": {
+    "00-paid-start": {
+      "tick": 2080,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": null,
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce",
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": true,
+      "counterStock": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "KitchenRunner": null,
+      "KitchenAttempt": null,
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": null,
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 21,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 21,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": false,
+      "doorPartOpen": false,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": false,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "02-waiting-raw": {
+      "tick": 2120,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": null,
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier",
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": "morrowfast-owner:allotment-courier",
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": "Nell is waiting for a clear way to the warming stove. Check the guesthouse door.",
+      "Note": null,
+      "KitchenDish": null,
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 21,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 21,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": [
+          {
+            "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+            "blueprint": "Hearthbulb",
+            "count": 1,
+            "owner": "morrowfast-owner:allotment-courier",
+            "equipped": null,
+            "zone": null
+          }
+        ]
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": false,
+      "doorPartOpen": false,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": false,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "03-held-continue": {
+      "tick": 2120,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": null,
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier",
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": "morrowfast-owner:allotment-courier",
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": "Nell is waiting for a clear way to the warming stove. Check the guesthouse door.",
+      "Note": null,
+      "KitchenDish": null,
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 21,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 21,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": [
+          {
+            "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+            "blueprint": "Hearthbulb",
+            "count": 1,
+            "owner": "morrowfast-owner:allotment-courier",
+            "equipped": null,
+            "zone": null
+          }
+        ]
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": false,
+      "doorPartOpen": false,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": false,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "04-doorstep": {
+      "tick": 2240,
+      "x": 32,
+      "y": 14,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": null,
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier",
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": "morrowfast-owner:allotment-courier",
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": "Nell is waiting for a clear way to the warming stove. Check the guesthouse door.",
+      "Note": null,
+      "KitchenDish": null,
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 21,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 21,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": [
+          {
+            "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+            "blueprint": "Hearthbulb",
+            "count": 1,
+            "owner": "morrowfast-owner:allotment-courier",
+            "equipped": null,
+            "zone": null
+          }
+        ]
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": false,
+      "doorPartOpen": false,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": false,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "05-inside": {
+      "tick": 2290,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier",
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": "morrowfast-owner:allotment-courier",
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": null,
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 23,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 23,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": [
+          {
+            "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+            "blueprint": "Hearthbulb",
+            "count": 1,
+            "owner": "morrowfast-owner:allotment-courier",
+            "equipped": null,
+            "zone": null
+          }
+        ]
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "06-roasted": {
+      "tick": 2440,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 0,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": null,
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": {
+        "id": "9281",
+        "blueprint": "RoastedHearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:guest-warming-stove",
+        "equipped": null,
+        "zone": null
+      },
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 33,
+      "cy": 11,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 33,
+        "y": 11,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [
+        {
+          "id": "9281",
+          "blueprint": "RoastedHearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:guest-warming-stove",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "07-serving-continue": {
+      "tick": 2440,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 0,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": null,
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": {
+        "id": "9281",
+        "blueprint": "RoastedHearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:guest-warming-stove",
+        "equipped": null,
+        "zone": null
+      },
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 33,
+      "cy": 11,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 33,
+        "y": 11,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [
+        {
+          "id": "9281",
+          "blueprint": "RoastedHearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:guest-warming-stove",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "08-taken": {
+      "tick": 2450,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 13,
+      "purse": 58,
+      "ColdResistance": 0,
+      "meal": null,
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 0,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": null,
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": {
+        "id": "9281",
+        "blueprint": "RoastedHearthbulb",
+        "count": 1,
+        "owner": "2699",
+        "equipped": null,
+        "zone": null
+      },
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 33,
+      "cy": 11,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 33,
+        "y": 11,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "9281",
+          "blueprint": "RoastedHearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 1,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "09-eaten": {
+      "tick": 2460,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 17,
+      "purse": 58,
+      "ColdResistance": 20,
+      "meal": {
+        "stat": "ColdResistance",
+        "bonus": 20,
+        "applied": 20,
+        "duration": 100
+      },
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 0,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": null,
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": {
+        "id": "9281",
+        "blueprint": "RoastedHearthbulb",
+        "count": 1,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 33,
+      "cy": 11,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 33,
+        "y": 11,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    },
+    "10-eaten-continue": {
+      "tick": 2460,
+      "x": 32,
+      "y": 10,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "room": "dry-hem-guesthouse",
+      "hp": 17,
+      "purse": 58,
+      "ColdResistance": 20,
+      "meal": {
+        "stat": "ColdResistance",
+        "bonus": 20,
+        "applied": 20,
+        "duration": 100
+      },
+      "counter": "morrowfast-west-bank-produce",
+      "Budget": 0,
+      "PaidSeller": "2699",
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 0,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "rawAtCounter": false,
+      "counterStock": [],
+      "KitchenRunner": null,
+      "KitchenAttempt": "73bf2464d65f47bfbf9c3178f1fc214c",
+      "KitchenReturning": false,
+      "KitchenNote": null,
+      "Note": null,
+      "KitchenDish": {
+        "id": "9281",
+        "blueprint": "RoastedHearthbulb",
+        "count": 1,
+        "owner": null,
+        "equipped": null,
+        "zone": null
+      },
+      "courier": "morrowfast-owner:allotment-courier",
+      "cx": 33,
+      "cy": 11,
+      "courierZone": "Overworld.3.6.0",
+      "nell": {
+        "id": "morrowfast-owner:allotment-courier",
+        "x": 33,
+        "y": 11,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "mira": {
+        "id": "morrowfast-owner:west-bank-courier",
+        "x": 16,
+        "y": 14,
+        "zone": "Overworld.3.6.0",
+        "hp": 28,
+        "registered": true,
+        "pack": []
+      },
+      "door": "morrowfast-owner:guesthouse-door",
+      "DoorOpen": true,
+      "doorPartOpen": true,
+      "stove": "morrowfast-owner:guest-warming-stove",
+      "stoveX": 33,
+      "stoveY": 10,
+      "stoveHasServingPart": true,
+      "stoveFinite": false,
+      "stoveVisible": true,
+      "stoveCapacity": 1,
+      "stoveStock": [],
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699",
+          "equipped": null,
+          "zone": null
+        }
+      ],
+      "playerRawCount": 1,
+      "playerCookedCount": 0,
+      "playerSeedCount": 1,
+      "farraMarkers": {
+        "farra": "morrowfast-owner:farra-sprig",
+        "x": 37,
+        "y": 14,
+        "dryGoodsActive": false,
+        "dryGoodsComplete": false,
+        "dryGoodsRewarded": 0,
+        "returnedCloth": null,
+        "clothReturned": null,
+        "supperActive": false,
+        "supperComplete": false,
+        "supperMoved": 0,
+        "table": "morrowfast-owner:guest-supper-table",
+        "tableX": 29,
+        "tableY": 11,
+        "supperSupplied": 0,
+        "stool": "morrowfast-owner:guest-stool-south",
+        "stoolX": 31,
+        "stoolY": 11
+      }
+    }
+  },
+  "interactionMenus": {
+    "01-kitchen-job": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:allotment-courier",
+      "picker": false,
+      "selected": "bring Pell’s bulb to The Dry Hem",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "bring Pell’s bulb to The Dry Hem",
+          "Command": "WestBankKitchen:False:2699:morrowfast-owner:allotment-courier:ec7df0e3d2424a7e99ebb5a65c57870f:",
+          "IsDisabled": false,
+          "Hint": "The runner carries the paid bulb to the warming stove and roasts it. Open the guesthouse door for them."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "02-closed-door-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Nell is waiting for a clear way to the warming stove. Check the guesthouse door."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "04-door-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:guesthouse-door",
+      "picker": false,
+      "selected": "open door",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "open door",
+          "Command": "OpenMorrowfastDoor",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "06-served-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:guest-warming-stove",
+      "picker": false,
+      "selected": "take the roasted hearthbulb",
+      "status": [
+        "A roasted hearthbulb is waiting for you."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "take the roasted hearthbulb",
+          "Command": "WestBankTakeGuestServing:2699:9281",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "rest",
+          "Command": "RestAtCampfire",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "rest until the next time of day",
+          "Command": "RestUntilNextBand",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "remove component",
+          "Command": "Disabled:dry-hem-stove-holds-serving",
+          "IsDisabled": true,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "cook this stack beside a fire [hearthbulb]",
+          "Command": "Cook",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "07-take-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:guest-warming-stove",
+      "picker": false,
+      "selected": "take the roasted hearthbulb",
+      "status": [
+        "A roasted hearthbulb is waiting for you."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "take the roasted hearthbulb",
+          "Command": "WestBankTakeGuestServing:2699:9281",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "rest",
+          "Command": "RestAtCampfire",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "rest until the next time of day",
+          "Command": "RestUntilNextBand",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "remove component",
+          "Command": "Disabled:dry-hem-stove-holds-serving",
+          "IsDisabled": true,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "cook this stack beside a fire [hearthbulb]",
+          "Command": "Cook",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "08-cooked-pack": {
+      "subject": "9281",
+      "name": "roasted hearthbulb",
+      "cursor": 0,
+      "mode": "InventoryOpen",
+      "panel": 1,
+      "equip": false,
+      "query": "roasted",
+      "search": false,
+      "visible": [],
+      "actions": [
+        "Label=Examine | Command=examine_item | Container= | CargoDeposit= | StorageContainer= | TimeDeclared=False | Time=Free | DisabledCode= | DisabledReason= | Hint=",
+        "Label=eat | Command=Eat | Container= | CargoDeposit= | StorageContainer= | TimeDeclared=False | Time=Unspecified | DisabledCode= | DisabledReason= | Hint=",
+        "Label=Label item | Command=edit_storage_label | Container= | CargoDeposit= | StorageContainer= | TimeDeclared=False | Time=Free | DisabledCode= | DisabledReason= | Hint=",
+        "Label=Drop | Command=drop | Container= | CargoDeposit= | StorageContainer= | TimeDeclared=False | Time=Free | DisabledCode= | DisabledReason= | Hint="
+      ]
+    }
+  },
+  "archivePins": {
+    "HeldForDoor": {
+      "Quick.json": "72c8eb7609aec0300e7cde38cc04449d78f8e7d2332011d30fb8702447b5bd1c",
+      "Quick.sav.gz": "f99c7fb8b9d4e2e07eed84e76cdbdfc26c34b50791777f3777f418821588379e",
+      "Quick.json.bak": "ef669e8a8f6bc7101d31dec174a78144f7fcb9b5efae7cc0f036ea236e7725c7",
+      "Quick.sav.gz.bak": "2a34aea03e6baa54fa580855bda7a8f5a3b989e6a78eb354951df79aae6df1d3"
+    },
+    "RoastedAtStove": {
+      "Quick.json": "63d1e758302980c43a99c868d5974924b9d86e5d336f918eabedcd88815ce335",
+      "Quick.sav.gz": "79bd7ade2f4f9faad280ca3ed693dd9bee2ba379aa1811be014530f3f4397f03",
+      "Quick.json.bak": "72c8eb7609aec0300e7cde38cc04449d78f8e7d2332011d30fb8702447b5bd1c",
+      "Quick.sav.gz.bak": "f99c7fb8b9d4e2e07eed84e76cdbdfc26c34b50791777f3777f418821588379e"
+    },
+    "Eaten": {
+      "Quick.json": "ffd437cd3af369093d24bcccf3e47ef3b9e69303dce1dcc1776e2e11c0eaefff",
+      "Quick.sav.gz": "e7f9ad44e4aa9c481c76ef0430a85fb0a53e4c43744808dbc73775b0526bcec9",
+      "Quick.json.bak": "63d1e758302980c43a99c868d5974924b9d86e5d336f918eabedcd88815ce335",
+      "Quick.sav.gz.bak": "79bd7ade2f4f9faad280ca3ed693dd9bee2ba379aa1811be014530f3f4397f03"
+    }
+  },
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorBefore": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "editorAfter": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "baselineTests": {
+    "passed": 0,
+    "failed": 2,
+    "skipped": 0
+  },
+  "verifiedTests": {
+    "passed": 246,
+    "failed": 0,
+    "skipped": 1
+  },
+  "screenshotSHA256": {
+    "01-send-to-the-warming-stove.png": "96c88e83648bc253fb6552c55ff28cfc25e61b9a4b00d39f00e7c8726d6929cc",
+    "02-holding-at-the-closed-door.png": "3970b873d7ede7aa88e6841d13bc1503d0a47425dd4d8c6df7eed36e650459f6",
+    "03-ready-guest-serving.png": "c992c38947a996cbc0f1a4fa3baaeae1e861cf6e27c7bd312432eb53ffa12f90",
+    "04-ordinary-meal-action.png": "a95beda934e2fc9a4b41399ccc6bc47190c8ad011203cb3a21777cf526f0e800"
+  }
+}

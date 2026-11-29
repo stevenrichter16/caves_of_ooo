@@ -458,8 +458,12 @@ takes her own step alongside the player and keeps the crop if her
 landing is blocked. Direct sale and both carriers use the same
 one-bulb receipt. Nell can use the ordinary pathfinder or a compatible
 saved walk. The booking remembers required visits and a short safe
-detour. The kitchen’s use of the paid bulb is a separate step.
-[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Allotment escort](Verification/MachineSystems/WestBankFieldRun20261129/README.md) · [Selected walk](Verification/MachineSystems/WestBankSavedWalk20261129/README.md)
+detour. Either runner can take the exact paid bulb from the counter to
+The Dry Hem’s warming stove. A closed door interrupts the walk. The
+runner can return the raw bulb to the counter or continue to cook one
+guest serving. The seller can take the serving and get the usual
+roasted hearthbulb benefits. The original one-bulb receipt stays paid.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Allotment escort](Verification/MachineSystems/WestBankFieldRun20261129/README.md) · [Selected walk](Verification/MachineSystems/WestBankSavedWalk20261129/README.md) · [Kitchen serving](Verification/MachineSystems/DryHemProduce20261129/README.md)
 
 **A route supply belongs to the agreed delivery.**
 For the Gleaners’ trial, use a private compartment at the fixed loading

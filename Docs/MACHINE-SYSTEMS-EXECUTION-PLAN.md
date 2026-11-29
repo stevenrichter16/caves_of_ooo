@@ -1,3 +1,16 @@
+**The Dry Hem uses the west-bank delivery — November 29, 2026.**
+Nell took Pell’s exact paid bulb from the counter and waited outside
+the closed guesthouse with the load through Continue. Opening the door
+let her cross the bridge and cook one serving at the existing warming
+stove. The seller collected it after another Continue and ate it for
+four health and temporary cold resistance. The eight-dram sale, spare
+crop, seed and Farra’s provisions stayed intact. The focused Unity suite
+passed 246 cases with one explicit generator skipped. Next qualify a
+route supply stop or fitting that helps a real delivery and distinguish
+difficult safe ground from hazards. Keep ordinary pathfinding, player
+carriage and clear custody available. Porter spectating is parked.
+[Cooking and delivery proof](Verification/MachineSystems/DryHemProduce20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **Nell follows the saved west-bank walk — November 29, 2026.**
 Players can book a compatible journal walk or leave Nell on ordinary
 local pathfinding. The selected booking owns a copy. In live play Nell

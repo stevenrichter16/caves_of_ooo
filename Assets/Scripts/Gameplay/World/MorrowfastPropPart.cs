@@ -7,12 +7,18 @@ namespace CavesOfOoo.Core
         public string ComponentId="";
         private MorrowfastSceneDefinition.OwnerSpec Spec=>MorrowfastSceneDefinition.Load()?.FindOwner(ComponentId);
         private bool Clearable=>Spec!=null&&Spec.mutable&&Spec.kind!="npc"&&Spec.kind!="creature"&&Spec.kind!="door"&&Spec.kind!="roof"&&Spec.kind!="building-shell";
+        private const string ServingInStove = "The stove is holding a serving for a guest.";
+        private bool HoldsGuestServing => ComponentId == DryHemServingPart.StoveComponentId && DryHemServingPart.HasServingStock(ParentEntity);
         public override bool HandleEvent(GameEvent e)
         {
             if(e.ID=="GetInventoryActions")
             {
                 var a=e.GetParameter<InventoryActionList>("Actions");
-                if(Clearable)a?.AddAction("Clear","remove component",ClearCommand,'r',15);
+                if (Clearable)
+                {
+                    if (HoldsGuestServing) a?.AddDisabled("Clear", "remove component", "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
+                    else a?.AddAction("Clear", "remove component", ClearCommand, 'r', 15);
+                }
                 if(Spec?.kind=="roof")a?.AddAction("Roof","lift / lower roof",RoofCommand,'r',15);
             }
             else if(e.ID=="InventoryAction")
@@ -29,6 +35,7 @@ namespace CavesOfOoo.Core
             if(!Clearable||!Authorized(actor,zone))return false;
             var o=Spec;var at=zone.GetEntityPosition(ParentEntity);
             if(at!=(o.anchorX,o.anchorY)&&o.kind!="stool")return false;
+            if (HoldsGuestServing) { MessageLog.Add(ServingInStove); return false; }
             if(ParentEntity.GetPart<ContainerPart>()?.Contents.Count>0){MessageLog.Add("Empty the container first.");return false;}
             if(o.kind=="bridge")foreach(var p in o.bridgeSupport)foreach(var e in zone.GetCell(p.x,p.y).Objects)
                 if(e!=ParentEntity&&!e.HasTag(MorrowfastSceneRuntime.TerrainTag)){MessageLog.Add("The crossing must be clear first.");return false;}

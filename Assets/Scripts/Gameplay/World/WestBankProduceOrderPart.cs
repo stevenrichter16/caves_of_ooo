@@ -9,7 +9,7 @@ using CavesOfOoo.Diagnostics;
 namespace CavesOfOoo.Core
 {
     /// <summary>Pell's single funded provision order and the counter's exact receipt.</summary>
-    public sealed class WestBankProduceOrderPart : Part, IPostCommitInventoryActionNotification, IDescribeState, IMenuStatus
+    public sealed partial class WestBankProduceOrderPart : Part, IPostCommitInventoryActionNotification, IDescribeState, IMenuStatus
     {
         public const string PostID = "morrowfast-west-bank-produce";
         private const string SellPrefix = "WestBankProduceSell:";
@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
-            if (ReceivedCrop != null && PaidSeller != null) return "Pell’s order is filled. The hearthbulb is held here for The Dry Hem.";
+            if (ReceivedCrop != null && PaidSeller != null) return KitchenOrderStatus(context);
             if (HasReservedCrop())
                 return context.Viewer == PendingSeller && !string.IsNullOrEmpty(Note)
                     && CellStatusReadout.IsDisclosedCell(context.Zone, context.Zone?.GetEntityCell(ReservedCarrier))
@@ -181,7 +181,8 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool IsCourierCommand(string command) => command != null
-            && (command.StartsWith(SendPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimPrefix, StringComparison.Ordinal));
+            && (command.StartsWith(SendPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimPrefix, StringComparison.Ordinal)
+                || IsKitchenCommand(command));
 
         internal bool HandleCourierEvent(Entity courier, GameEvent e)
         {
@@ -198,6 +199,11 @@ namespace CavesOfOoo.Core
                     if (ReservedCarrier == courier && PendingSeller == seller && FitsOne(seller))
                         actions?.AddActionWithHint("WestBankReclaimHearthbulb", "take back your hearthbulb",
                             ReclaimKey(seller), Note ?? (BookedWalk == null ? null : $"Following {BookedWalk.Route.Name}."), 'v', 45, time: ActionTime.OneAction);
+                    return true;
+                }
+                if (ReceivedCrop != null)
+                {
+                    AddKitchenRows(seller, courier, zone, actions);
                     return true;
                 }
                 if (OfferedCrop(seller, zone) is not { } crop) return true;
@@ -232,8 +238,9 @@ namespace CavesOfOoo.Core
 
             string command = e.GetStringParameter("Command");
             if (!IsCourierCommand(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx) return true;
-            e.Handled = command.StartsWith(SendPrefix, StringComparison.Ordinal)
-                ? Send(seller, courier, zone, command, tx) : Reclaim(seller, courier, zone, command, tx);
+            e.Handled = IsKitchenCommand(command) ? BookKitchen(seller, courier, zone, command, tx)
+                : command.StartsWith(SendPrefix, StringComparison.Ordinal) ? Send(seller, courier, zone, command, tx)
+                : Reclaim(seller, courier, zone, command, tx);
             return !e.Handled;
         }
 
@@ -320,6 +327,7 @@ namespace CavesOfOoo.Core
         internal bool TryAdvanceCourier(Entity courier, Zone zone)
         {
             if (!CourierPresent(courier, zone) || !ActiveZone(zone)) return false;
+            if (KitchenRunner == courier) return AdvanceKitchen(courier, zone);
             var role = courier.GetPart<WestBankProduceCourierPart>();
             if (!HasReservedCrop()) ClearPendingCargo();
             if (ReservedCarrier != courier || PendingCrop == null)
@@ -393,7 +401,14 @@ namespace CavesOfOoo.Core
 
         internal void OnCourierDied(Entity courier)
         {
-            if (IsCurrentCourier(courier) && ReservedCarrier == courier) ClearPendingCargo();
+            if (!IsCurrentCourier(courier)) return;
+            if (ReservedCarrier == courier) ClearPendingCargo();
+            if (KitchenRunner == courier)
+            {
+                KitchenRunner = null;
+                KitchenReturning = false;
+                KitchenNote = null;
+            }
         }
 
         private void ClearPendingCargo()

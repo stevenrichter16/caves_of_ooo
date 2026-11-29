@@ -340,8 +340,7 @@ on the west bank. Both choices fill the same order. Mira carries the exact
 bulb in her pack and takes ordinary walking turns. The counter keeps the
 eight drams reserved until she reaches it. When the approach is blocked,
 Mira waits with the bulb. The seller can clear the way or take it back
-without a fee. A delivered bulb stays in the counter’s receiving stock.
-The handover to the kitchen remains a proposed downstream step.
+without a fee. A delivered bulb enters the counter’s receiving stock.
 [Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md)
 
 Nell Barrow works beside the original western allotment. Once the counter
@@ -369,6 +368,23 @@ square and keep the agreed crossing. If the player's edge cell is itself
 required, this paired crossing cannot fulfill that walk. A missing safe
 step keeps the same cargo in her pack.
 [Saved-walk booking and detour](Verification/MachineSystems/WestBankSavedWalk20261129/README.md)
+
+### The Dry Hem uses the paid bulb
+
+After the sale, the seller can ask Nell or Mira to bring the bought bulb
+to the guest warming stove. The runner walks to the counter, takes the
+paid unit and carries it to the kitchen. If the guesthouse door is closed,
+the runner waits with the bulb. The seller can open the door or ask for
+the same raw bulb to go back to Pell’s counter. The original payment
+stands either way.
+
+At the working stove the runner cooks the bulb with the ordinary roast
+recipe. The seller can take the single serving from the stove and eat it
+for healing and temporary cold resistance. Counter stock, the runner’s
+load and the serving belong to the same order. Farra’s supper provisions
+remain available for their own use. This one purchase draws on Pell’s
+original eight drams and makes one meal.
+[Kitchen delivery and serving](Verification/MachineSystems/DryHemProduce20261129/README.md)
 
 ### Route acceptance sequence
 

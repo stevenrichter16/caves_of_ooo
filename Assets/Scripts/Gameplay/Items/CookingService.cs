@@ -19,52 +19,74 @@ namespace CavesOfOoo.Core
 
         internal static bool TryCook(Entity actor, Entity food, Zone zone, EntityFactory factory,
             InventoryTransaction transaction, string command)
+            => TryCook(actor, food, zone, factory, transaction, command, null, out _);
+
+        // The caller may transfer cooked to its final owner before committing the same transaction.
+        internal static bool TryCookOneAt(Entity actor, Entity food, Zone zone, Entity station,
+            EntityFactory factory, InventoryTransaction tx, out Entity cooked)
         {
+            cooked = null;
+            return station != null && tx != null && !tx.ActionCommitted
+                && TryCook(actor, food, zone, factory, tx, null, station, out cooked);
+        }
+
+        private static bool TryCook(Entity actor, Entity food, Zone zone, EntityFactory factory,
+            InventoryTransaction transaction, string command, Entity exactStation, out Entity cooked)
+        {
+            cooked = null;
+            bool exact = exactStation != null;
+            string cookName = exact && actor != null && !actor.HasTag("Player") ? actor.GetDisplayName() : null;
+            bool Fail(string reason, string message) => Reject(actor, food, reason,
+                cookName == null ? message : cookName + " cannot cook right now.");
             if (CombatSystem.IsDeathHandled(actor) || (actor?.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
-                return Reject(actor, food, "actor_dead", "You cannot cook while dead.");
+                return Fail("actor_dead", "You cannot cook while dead.");
             var inventory = actor?.GetPart<InventoryPart>();
             var recipe = food?.GetPart<CookablePart>();
             var stack = food?.GetPart<StackerPart>();
             var foodPhysics = food?.GetPart<PhysicsPart>();
             int count = stack?.StackCount ?? 1;
             if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics) || string.IsNullOrEmpty(recipe.Into)
-                || count <= 0 || count > (stack?.MaxStack ?? 1))
-                return Reject(actor, food, "unavailable_food", "You must carry a usable stack of raw food.");
-            if (factory == null) return Reject(actor, food, "no_factory", "That food cannot be prepared right now.");
+                || count <= 0 || count > (stack?.MaxStack ?? 1) || (exact && count != 1))
+                return Fail("unavailable_food", "You must carry a usable stack of raw food.");
+            if (factory == null) return Fail("no_factory", "That food cannot be prepared right now.");
             bool selected = IsCookAt(command);
-            StationProof source = selected ? FindSelectedFire(actor, zone, command) : FindStation(actor, zone, command == null);
-            if (source == null)
-                return Reject(actor, food, "no_fire", selected ? "That fire is no longer usable." : NoReadyFire);
+            StationProof source;
+            if (exact) source = zone == null ? null : new StationProof(exactStation, zone);
+            else source = selected ? FindSelectedFire(actor, zone, command) : FindStation(actor, zone, command == null);
+            if (source == null || (exact && !source.Current(actor, zone)))
+                return Fail("no_fire", selected || exact ? "That fire is no longer usable." : NoReadyFire);
             Entity station = source.Owner;
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
             try
             {
                 if (!transaction.TryClaim(actor, actor, "Cook") || !transaction.TryClaim(food, actor, "Cook")
-                    || source.Improvised && !transaction.TryClaim(station, actor, "Cook"))
-                    return Reject(actor, food, "in_progress", "That food is already being prepared.");
-                var audio=WorldAudioUtility.TakeStation(actor,station,zone,WorldAudioCue.CookPrepare,
-                    ()=>source.Current(actor,zone)&&actor.GetPart<InventoryPart>()==inventory
-                        &&food.GetPart<CookablePart>()==recipe&&recipe.ParentEntity==food
-                        &&food.GetPart<PhysicsPart>()==foodPhysics&&foodPhysics.ParentEntity==food
-                        &&!inventory.Objects.Contains(food)&&foodPhysics.InInventory==null&&foodPhysics.Equipped==null
-                        &&food.SpatialZone==null&&food.GetPart<StackerPart>()==stack&&(stack==null||stack.StackCount==0));
+                    || (source.Improvised || exact) && !transaction.TryClaim(station, actor, "Cook"))
+                    return Fail("in_progress", "That food is already being prepared.");
+                bool FoodConsumed() => food.GetPart<CookablePart>() == recipe && recipe.ParentEntity == food
+                    && food.GetPart<PhysicsPart>() == foodPhysics && foodPhysics.ParentEntity == food
+                    && !inventory.Objects.Contains(food) && foodPhysics.InInventory == null && foodPhysics.Equipped == null
+                    && food.SpatialZone == null && food.GetPart<StackerPart>() == stack && (stack == null || stack.StackCount == 0);
+                var audio = WorldAudioUtility.TakeStation(actor, station, zone, WorldAudioCue.CookPrepare,
+                    () => source.Current(actor, zone) && actor.GetPart<InventoryPart>() == inventory && FoodConsumed());
                 string into = recipe.Into;
                 var products = new Entity[count];
                 for (int i = 0; i < count; i++)
                 {
                     products[i] = factory.CreateEntity(into);
                     var output = products[i];
+                    var outputPhysics = output?.GetPart<PhysicsPart>();
                     if (output?.GetPart<FoodPart>() == null || (output.GetPart<StackerPart>()?.StackCount ?? 1) != 1
-                        || output.GetPart<PhysicsPart>()?.InInventory != null || output.GetPart<PhysicsPart>()?.Equipped != null)
-                        return Reject(actor, food, "invalid_output", "That recipe has no usable cooked food.");
+                        || outputPhysics?.InInventory != null || outputPhysics?.Equipped != null
+                        || (exact && (outputPhysics?.ParentEntity != output || output.SpatialZone != null)))
+                        return Fail("invalid_output", "That recipe has no usable cooked food.");
                 }
                 // Part initialization can call gameplay. Recheck before consuming anything.
                 if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics)
                     || (stack?.StackCount ?? 1) != count || count > (stack?.MaxStack ?? 1) || recipe.Into != into
                     || CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat currentHp && currentHp.Value <= 0)
                     || !source.Current(actor, zone))
-                    return Reject(actor, food, "source_changed", "The food or cooking place is no longer available.");
+                    return Fail("source_changed", "The food or cooking place is no longer available.");
                 var receipt = InventoryTransferSnapshot.Capture(inventory, products);
                 bool restored = false;
                 Action restore = () =>
@@ -78,28 +100,46 @@ namespace CavesOfOoo.Core
                 {
                     if (!inventory.RemoveObject(food)) return false;
                     if (stack != null) stack.StackCount = 0;
-                    foreach (var output in products) if (!inventory.AddCraftedUnit(output, out _)) return false;
+                    foreach (var output in products)
+                        if (!(exact ? inventory.AddRetrievedObject(output) : inventory.AddCraftedUnit(output, out _)))
+                            return false;
                     return inventory.MaxWeight < 0 || inventory.GetCarriedWeight() <= inventory.MaxWeight;
                 });
                 if (!applied || !receipt.ClaimChanges(transaction, actor, "Cook"))
-                { restore(); return Reject(actor, food, "capacity_or_transfer", "You cannot carry the cooked result; the raw food is unchanged."); }
-                if (source.Improvised)
+                { restore(); return Fail("capacity_or_transfer", "You cannot carry the cooked result; the raw food is unchanged."); }
+                if (source.Improvised || exact)
                 {
+                    bool StationCurrent() => source.Current(actor, zone)
+                        && inventory.ParentEntity == actor && actor.GetPart<InventoryPart>() == inventory;
                     if (!source.Current(actor, zone))
                     {
                         restore();
-                        return Reject(actor, food, "source_changed", "That fire is no longer usable.");
+                        return Fail("source_changed", "That fire is no longer usable.");
                     }
-                    receipt.WatchChangedOwners(transaction);
-                    transaction.BeforeCommit(() => source.Current(actor, zone)
-                        && inventory.ParentEntity == actor && actor.GetPart<InventoryPart>() == inventory);
+                    if (exact)
+                    {
+                        Entity result = products[0];
+                        var resultStack = result.GetPart<StackerPart>();
+                        string resultId = result.ID;
+                        transaction.BeforeCommit(() => StationCurrent() && FoodConsumed()
+                            && !CombatSystem.IsDeathHandled(actor) && !(actor.GetStat("Hitpoints") is Stat health && health.Value <= 0)
+                            && result.ID == resultId && result.GetPart<StackerPart>() == resultStack
+                            && (resultStack?.StackCount ?? 1) == 1);
+                    }
+                    else
+                    {
+                        receipt.WatchChangedOwners(transaction);
+                        transaction.BeforeCommit(StationCurrent);
+                    }
                 }
                 transaction.AfterCommit(()=>audio?.Publish());
                 transaction.AfterCommit(() => Diag.Record("event", "FoodCooked", actor, food,
                     new { from = food.BlueprintName, into, count, station = station.BlueprintName }));
-                transaction.AfterCommit(() => MessageLog.Add("You cook " + count + " " + InventoryPart.GetUnitDisplayName(food)
-                    + (source.Improvised ? " over " + station.GetDisplayName() : "") + "."));
+                string cook = cookName == null ? "You cook " : cookName + " cooks ";
+                transaction.AfterCommit(() => MessageLog.Add(cook + count + " " + InventoryPart.GetUnitDisplayName(food)
+                    + (source.Improvised || exact ? " over " + station.GetDisplayName() : "") + "."));
                 if (own) transaction.Commit();
+                if (exact) cooked = products[0];
                 return true;
             }
             finally { if (own) transaction.Rollback(); }
