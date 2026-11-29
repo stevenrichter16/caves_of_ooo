@@ -358,13 +358,17 @@ return, clear the landing and try again, or reclaim the bulb. The
 crossing autosave includes her actual position on whichever side
 she reached. [Allotment delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
-The town service and this escorted lane use the existing local search.
-The saved allotment walk has a required field visit. To select it for a
-shipment, the booking must record a copy and keep required visits in
-order, including repeated visits. A short safe detour can rejoin
-before the next required visit or chunk edge. If the recorded visit
-requires the player's square on the edge, use that exact visit or
-explain why the walk is incompatible with this paired crossing.
+At the allotment, Nell offers the ordinary search and any compatible
+saved walk separately. A compatible walk begins within her short
+approach distance, crosses the known eastern edge, and ends at the
+west-bank counter. The booking copies the chosen walk. Required visits
+stay in their recorded order, including repeats to one square. Nell
+can take up to four ordinary steps around an obstruction to reach a
+nearby point on the walk. A bypass must still visit the next required
+square and keep the agreed crossing. If the player's edge cell is itself
+required, this paired crossing cannot fulfill that walk. A missing safe
+step keeps the same cargo in her pack.
+[Saved-walk booking and detour](Verification/MachineSystems/WestBankSavedWalk20261129/README.md)
 
 ### Route acceptance sequence
 
@@ -379,8 +383,9 @@ explain why the walk is incompatible with this paired crossing.
    The same reserved cargo stays in the field if her exact landing is
    blocked, even when the player enters town. On a clear lane the
    counter takes the bulb and pays once. Both branches survive the
-   transition autosave. A selected journal walk and autonomous crossing
-   need their own verification.
+   transition autosave. A compatible selected journal walk follows its
+   recorded stops and can take a bounded local detour. Autonomous
+   crossing remains a later service.
    [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md) · [Escorted delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
 3. **A field-to-town lot.** At one fishing or processing site, connect an

@@ -1,0 +1,4648 @@
+{
+  "entryPoint": "Unity 6000.3.4f1, GameBootstrap with normal keyboard inputs",
+  "seed": 65,
+  "startingCheckpoint": "RouteJournal20261129/NamedWestBankRoute, earned produce and saved walk",
+  "states": {
+    "03-booked": {
+      "tick": 1450,
+      "x": 61,
+      "y": 10,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 62,
+      "cy": 10,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 0,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": false,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "04-source-ready": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "05-source-ready-continue": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "06-crossed": {
+      "tick": 1770,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 1,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 24,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "07-crossing-continue": {
+      "tick": 1760,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 0,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "detour-save": {
+      "tick": 2010,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 16,
+      "cy": 13,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 38,
+      "DetourTarget": 39,
+      "DetourRemaining": 2,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "detour-continue": {
+      "tick": 2010,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 16,
+      "cy": 13,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 38,
+      "DetourTarget": 39,
+      "DetourRemaining": 2,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "08-paid": {
+      "tick": 2080,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 58,
+      "cx": 21,
+      "cy": 14,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "BookedWalk": null,
+      "Next": null,
+      "DetourTarget": null,
+      "DetourRemaining": null,
+      "requiredVisits": [],
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "09-paid-continue": {
+      "tick": 2080,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 58,
+      "cx": 21,
+      "cy": 14,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "BookedWalk": null,
+      "Next": null,
+      "DetourTarget": null,
+      "DetourRemaining": null,
+      "requiredVisits": [],
+      "received": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "10-block-ready": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "11-blocked": {
+      "tick": 1770,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": false,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is waiting. Her landing is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "12-blocked-continue": {
+      "tick": 1760,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 13,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": false,
+      "miraX": 16,
+      "miraY": 14,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is waiting. Her landing is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "66ae16aa0f5d47e2ace82ef601179ecf",
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "BookedWalk": {
+        "Name": "west bank",
+        "points": [
+          {
+            "index": 0,
+            "zone": "Overworld.2.6.0",
+            "x": 61,
+            "y": 11,
+            "kind": "Start",
+            "required": false
+          },
+          {
+            "index": 1,
+            "zone": "Overworld.2.6.0",
+            "x": 62,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 2,
+            "zone": "Overworld.2.6.0",
+            "x": 63,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 3,
+            "zone": "Overworld.2.6.0",
+            "x": 64,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 4,
+            "zone": "Overworld.2.6.0",
+            "x": 65,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 5,
+            "zone": "Overworld.2.6.0",
+            "x": 66,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 6,
+            "zone": "Overworld.2.6.0",
+            "x": 67,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 7,
+            "zone": "Overworld.2.6.0",
+            "x": 68,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 8,
+            "zone": "Overworld.2.6.0",
+            "x": 69,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 9,
+            "zone": "Overworld.2.6.0",
+            "x": 70,
+            "y": 11,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 10,
+            "zone": "Overworld.2.6.0",
+            "x": 71,
+            "y": 12,
+            "kind": "Walk",
+            "required": true
+          },
+          {
+            "index": 11,
+            "zone": "Overworld.2.6.0",
+            "x": 72,
+            "y": 12,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 12,
+            "zone": "Overworld.2.6.0",
+            "x": 73,
+            "y": 13,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 13,
+            "zone": "Overworld.2.6.0",
+            "x": 74,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 14,
+            "zone": "Overworld.2.6.0",
+            "x": 75,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 15,
+            "zone": "Overworld.2.6.0",
+            "x": 76,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 16,
+            "zone": "Overworld.2.6.0",
+            "x": 77,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 17,
+            "zone": "Overworld.2.6.0",
+            "x": 78,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 18,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 19,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 20,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 21,
+            "zone": "Overworld.2.6.0",
+            "x": 79,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 22,
+            "zone": "Overworld.3.6.0",
+            "x": 0,
+            "y": 21,
+            "kind": "Crossing",
+            "required": false
+          },
+          {
+            "index": 23,
+            "zone": "Overworld.3.6.0",
+            "x": 1,
+            "y": 21,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 24,
+            "zone": "Overworld.3.6.0",
+            "x": 2,
+            "y": 20,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 25,
+            "zone": "Overworld.3.6.0",
+            "x": 3,
+            "y": 19,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 26,
+            "zone": "Overworld.3.6.0",
+            "x": 4,
+            "y": 18,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 27,
+            "zone": "Overworld.3.6.0",
+            "x": 5,
+            "y": 17,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 28,
+            "zone": "Overworld.3.6.0",
+            "x": 6,
+            "y": 16,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 29,
+            "zone": "Overworld.3.6.0",
+            "x": 7,
+            "y": 15,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 30,
+            "zone": "Overworld.3.6.0",
+            "x": 8,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 31,
+            "zone": "Overworld.3.6.0",
+            "x": 9,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 32,
+            "zone": "Overworld.3.6.0",
+            "x": 10,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 33,
+            "zone": "Overworld.3.6.0",
+            "x": 11,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 34,
+            "zone": "Overworld.3.6.0",
+            "x": 12,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 35,
+            "zone": "Overworld.3.6.0",
+            "x": 13,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 36,
+            "zone": "Overworld.3.6.0",
+            "x": 14,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 37,
+            "zone": "Overworld.3.6.0",
+            "x": 15,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 38,
+            "zone": "Overworld.3.6.0",
+            "x": 16,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 39,
+            "zone": "Overworld.3.6.0",
+            "x": 17,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 40,
+            "zone": "Overworld.3.6.0",
+            "x": 18,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 41,
+            "zone": "Overworld.3.6.0",
+            "x": 19,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 42,
+            "zone": "Overworld.3.6.0",
+            "x": 20,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          },
+          {
+            "index": 43,
+            "zone": "Overworld.3.6.0",
+            "x": 21,
+            "y": 14,
+            "kind": "Walk",
+            "required": false
+          }
+        ]
+      },
+      "Next": 22,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    }
+  },
+  "requiredVisit": {
+    "tick": 1580,
+    "x": 74,
+    "y": 14,
+    "zone": "Overworld.2.6.0",
+    "cx": 71,
+    "cy": 12,
+    "courierZone": "Overworld.2.6.0",
+    "miraX": 16,
+    "miraY": 14,
+    "ReadyToCross": false,
+    "Next": 11,
+    "DetourTarget": -1,
+    "DetourRemaining": 0,
+    "requiredVisits": [
+      {
+        "index": 10,
+        "zone": "Overworld.2.6.0",
+        "x": 71,
+        "y": 12,
+        "passed": true,
+        "standingHere": true
+      }
+    ],
+    "pending": {
+      "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+      "blueprint": "Hearthbulb",
+      "count": 1,
+      "owner": "morrowfast-owner:allotment-courier"
+    },
+    "received": null,
+    "Note": null,
+    "purse": 50
+  },
+  "detourAndRejoin": {
+    "detour": {
+      "tick": 2010,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "cx": 16,
+      "cy": 13,
+      "courierZone": "Overworld.3.6.0",
+      "miraX": 16,
+      "miraY": 14,
+      "ReadyToCross": false,
+      "Next": 38,
+      "DetourTarget": 39,
+      "DetourRemaining": 2,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "received": null,
+      "Note": null,
+      "purse": 50
+    },
+    "rejoin": {
+      "tick": 2030,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "cx": 17,
+      "cy": 14,
+      "courierZone": "Overworld.3.6.0",
+      "miraX": 16,
+      "miraY": 14,
+      "ReadyToCross": false,
+      "Next": 40,
+      "DetourTarget": -1,
+      "DetourRemaining": 0,
+      "requiredVisits": [
+        {
+          "index": 10,
+          "zone": "Overworld.2.6.0",
+          "x": 71,
+          "y": 12,
+          "passed": true,
+          "standingHere": false
+        }
+      ],
+      "pending": {
+        "id": "ec7df0e3d2424a7e99ebb5a65c57870f",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "received": null,
+      "Note": null,
+      "purse": 50
+    }
+  },
+  "interactionMenus": {
+    "02-book-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:allotment-courier",
+      "picker": false,
+      "selected": "send one hearthbulb with Nell",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "send one hearthbulb with Nell",
+          "Command": "WestBankProduceSend::2699:morrowfast-owner:allotment-courier:7204:2",
+          "IsDisabled": false,
+          "Hint": "Pell pays 8 drams on delivery. 28 steps to the east edge. Once Nell is ready, cross one square south of her."
+        },
+        {
+          "display": "send one hearthbulb with Nell via west bank",
+          "Command": "WestBankProduceSend::2699:morrowfast-owner:allotment-courier:7204:2:walk:west bank:1079565132",
+          "IsDisabled": false,
+          "Hint": "Follow west bank with 1 required stop. Pell pays 8 drams on delivery."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "08-paid-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Pell’s order is filled. The hearthbulb is held here for The Dry Hem."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    }
+  },
+  "controlledLandingBlocker": {
+    "x": 0,
+    "y": 21,
+    "id": "9281",
+    "kind": "Wall"
+  },
+  "archivePins": {
+    "SourceReady": {
+      "Quick.json": "48cea1fcc9728518851cebc6e4d32010e9efefaf88985e800261fdc9f679c8ec",
+      "Quick.sav.gz": "41867afeb75fedb8bc9a342a3addac8bc47772d27d2c10e520e9064284ed0779",
+      "Quick.json.bak": "d12c3db18f358c78b0104baf9328863e2ed3d7b990228a101e88229304a11b2e",
+      "Quick.sav.gz.bak": "90cb3f503ddabccf7704162db1c1690d5656e5f4304ed7ffd59f0394e11f9e9e"
+    },
+    "TownArrival": {
+      "Quick.json": "a420486397551d01930bb7a90c20d8d69085015a4caa21a22e22f6f2bcbe2b1d",
+      "Quick.sav.gz": "1ad333a9cab265b58ae3dd993e943aaa7931aa8fd9c3c445be7a19052222e340",
+      "Quick.json.bak": "48cea1fcc9728518851cebc6e4d32010e9efefaf88985e800261fdc9f679c8ec",
+      "Quick.sav.gz.bak": "41867afeb75fedb8bc9a342a3addac8bc47772d27d2c10e520e9064284ed0779"
+    },
+    "Detour": {
+      "Quick.json": "ec9166ced83210c482e6a364c593204b0246fc65f9d4c74e59466f708b0bdd66",
+      "Quick.sav.gz": "5f3e7a26484a9ba8cc231977b1afc099d2e49bc83c1d3b826962ffe129f6eb4f",
+      "Quick.json.bak": "a420486397551d01930bb7a90c20d8d69085015a4caa21a22e22f6f2bcbe2b1d",
+      "Quick.sav.gz.bak": "1ad333a9cab265b58ae3dd993e943aaa7931aa8fd9c3c445be7a19052222e340"
+    },
+    "Paid": {
+      "Quick.json": "ef669e8a8f6bc7101d31dec174a78144f7fcb9b5efae7cc0f036ea236e7725c7",
+      "Quick.sav.gz": "2a34aea03e6baa54fa580855bda7a8f5a3b989e6a78eb354951df79aae6df1d3",
+      "Quick.json.bak": "ec9166ced83210c482e6a364c593204b0246fc65f9d4c74e59466f708b0bdd66",
+      "Quick.sav.gz.bak": "5f3e7a26484a9ba8cc231977b1afc099d2e49bc83c1d3b826962ffe129f6eb4f"
+    },
+    "BlockedArrival": {
+      "Quick.json": "351d49da88307e698b176d07c7b8a766014c5b977d71aeccbc7698bc0c94bcba",
+      "Quick.sav.gz": "875fa049f80316ccc1361a610617824ad25176b747784ac2d521b82c5af77402",
+      "Quick.json.bak": "48cea1fcc9728518851cebc6e4d32010e9efefaf88985e800261fdc9f679c8ec",
+      "Quick.sav.gz.bak": "41867afeb75fedb8bc9a342a3addac8bc47772d27d2c10e520e9064284ed0779"
+    }
+  },
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorBefore": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "editorAfter": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "baselineTests": {
+    "passed": 2,
+    "failed": 9,
+    "skipped": 0
+  },
+  "verifiedTests": {
+    "passed": 174,
+    "failed": 0,
+    "skipped": 1
+  },
+  "screenshotSHA256": {
+    "01-field-dispatch.png": "9a39449c001f02b7295a6a58b101fa274c4c71af0f4ffe1b499957e46a8a84cf",
+    "02-required-stop.png": "3371ab1c9941bc113d6d27aa85af14b1159f6362cad72cf5e48f1738fd5840bc",
+    "03-detour-around-mira.png": "f0039bc222022acad513462431515704500480e8ae73e9120fb069a27123506a",
+    "04-paid-receipt.png": "c495648c19f05135b5c863755ea4dd431e581eb4904dcf6621fbe89b02795806",
+    "05-blocked-landing-control.png": "b0cdc7bb7738e8401ffdf72cbdead17c27ace99c051e6ca5a6c1a557dc10dc4e"
+  }
+}

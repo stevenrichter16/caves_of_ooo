@@ -126,6 +126,70 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ASelectedWalkIsBookedWithOneBulbAndSurvivesJournalDeletionAndContinue()
+        {
+            var at = field.GetEntityPosition(runner);
+            var neighbor = MorrowfastTestWorld.Cardinal.Select(delta => field.GetCell(at.x + delta.x, at.y + delta.y))
+                .First(cell => cell != null && !cell.BlocksMovement() && !cell.Occupants.Any(e => e.HasTag("Creature")));
+            player = MorrowfastTestWorld.Actor(factory, field, neighbor.X, neighbor.Y);
+            var on = field.GetEntityCell(runner);
+            on.IsVisible = on.Explored = true;
+            TradeSystem.SetDrams(player, 50);
+            bulb = factory.CreateEntity("Hearthbulb");
+            bulb.GetPart<StackerPart>().StackCount = 2;
+            Assert.That(player.GetPart<InventoryPart>().AddObject(bulb), Is.True);
+
+            var trace = new RecordedRoute { Name = "west bank" };
+            trace.Points.Add(new RecordedRoutePoint { ZoneId = field.ZoneID, X = at.x, Y = at.y, Kind = RouteFootfallKind.Start });
+            void Leg(string zone, int x, int y, int endX, int endY)
+            {
+                while (x != endX || y != endY)
+                {
+                    x += System.Math.Sign(endX - x);
+                    y += System.Math.Sign(endY - y);
+                    trace.Points.Add(new RecordedRoutePoint { ZoneId = zone, X = x, Y = y, Kind = RouteFootfallKind.Walk });
+                }
+            }
+            Leg(field.ZoneID, at.x, at.y, 79, 21);
+            trace.Points[2].Required = true;
+            Leg(field.ZoneID, 79, 21, 79, 22);
+            trace.Points.Add(new RecordedRoutePoint { ZoneId = town.ZoneID, X = 0, Y = 22, Kind = RouteFootfallKind.Crossing });
+            Leg(town.ZoneID, 0, 22, 21, 14);
+            var journal = new RecordedRoutesPart();
+            journal.Saved.Add(trace);
+            player.AddPart(journal);
+
+            var rows = WorldInteractionSystem.GatherCellActions(runner, on, player);
+            Assert.That(rows.Any(row => row.Name == "WestBankSendHearthbulb" && !row.IsDisabled), Is.True);
+            var selected = rows.SingleOrDefault(row => row.Name == "WestBankSendHearthbulbByWalk" && !row.IsDisabled);
+            Assert.That(selected, Is.Not.Null);
+            string key = selected.Command;
+            trace.Points[2].Required = false;
+            Assert.That(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(runner, key), player, field).Success, Is.False);
+            trace.Points[2].Required = true;
+            Assert.That(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(runner, key), player, field).Success, Is.True);
+            var member = typeof(WestBankProduceOrderPart).GetField("BookedWalk");
+            Assert.That(member?.GetValue(order), Is.Not.Null);
+            string cargoId = order.PendingCrop.ID;
+            Assert.That(cargoId, Is.Not.EqualTo(bulb.ID));
+            Assert.That(bulb.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+
+            Assert.That(RouteRecording.Delete(player, trace), Is.True);
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var loadedTown = loaded.ZoneManager.CachedZones[town.ZoneID];
+            var restored = loadedTown.GetReadOnlyEntities().Single(e => e.ID == WestBankProduceOrderPart.PostID)
+                .GetPart<WestBankProduceOrderPart>();
+            var savedPlan = member.GetValue(restored);
+            Assert.That(savedPlan, Is.Not.Null);
+            var route = (RecordedRoute)savedPlan.GetType().GetField("Route").GetValue(savedPlan);
+            Assert.That(route.Name, Is.EqualTo("west bank"));
+            Assert.That(route.Points[2].Required, Is.True);
+            Assert.That(restored.PendingCrop.ID, Is.EqualTo(cargoId));
+            Assert.That(restored.PendingCrop.GetPart<PhysicsPart>().InInventory, Is.SameAs(restored.FieldCourier));
+            Assert.That(RouteRecording.Get(loaded.Player).Saved, Is.Empty);
+        }
+
+        [Test]
         public void BlockedExactLandingKeepsTheBookedCourierAndBulbInTheField()
         {
             var before = TurnManager.Active;

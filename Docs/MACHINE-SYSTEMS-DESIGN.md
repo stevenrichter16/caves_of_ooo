@@ -456,8 +456,10 @@ same bulb in her pack and the offer reserved. At the western allotment,
 Nell can carry one bulb on a separate escorted lane to Morrowfast. She
 takes her own step alongside the player and keeps the crop if her
 landing is blocked. Direct sale and both carriers use the same
-one-bulb receipt. Selected journal walks and kitchen use remain open.
-[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md) · [Allotment escort](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
+one-bulb receipt. Nell can use the ordinary pathfinder or a compatible
+saved walk. The booking remembers required visits and a short safe
+detour. The kitchen’s use of the paid bulb is a separate step.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Allotment escort](Verification/MachineSystems/WestBankFieldRun20261129/README.md) · [Selected walk](Verification/MachineSystems/WestBankSavedWalk20261129/README.md)
 
 **A route supply belongs to the agreed delivery.**
 For the Gleaners’ trial, use a private compartment at the fixed loading

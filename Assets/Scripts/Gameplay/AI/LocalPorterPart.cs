@@ -136,11 +136,20 @@ namespace CavesOfOoo.Core
 
         internal static List<Cell> RouteToCell(Entity worker, Cell target, Zone zone, Func<Cell, bool> suitableEndpoint = null,
             Cell plannedStart = null)
+            => FindRoute(worker, target, zone, plannedStart, MaximumSteps, false, suitableEndpoint);
+
+        internal static List<Cell> RouteToExactCell(Entity worker, Cell target, Zone zone, int maximumSteps)
+            => FindRoute(worker, target, zone, null, Math.Min(maximumSteps, MaximumSteps), true, null);
+
+        private static List<Cell> FindRoute(Entity worker, Cell target, Zone zone, Cell plannedStart, int maximumSteps,
+            bool exact, Func<Cell, bool> suitableEndpoint)
         {
-            if (zone == null) return null;
+            if (zone == null || maximumSteps < 0) return null;
             var start = plannedStart ?? zone.GetEntityCell(worker);
-            if (start?.ParentZone != zone || target?.ParentZone != zone || Distance(start, target) > MaximumSteps + 1) return null;
-            bool CanStopAt(Cell cell) => Distance(cell, target) <= 1 && suitableEndpoint?.Invoke(cell) != false;
+            if (start?.ParentZone != zone || target?.ParentZone != zone
+                || Distance(start, target) > maximumSteps + (exact ? 0 : 1)) return null;
+            bool CanStopAt(Cell cell) => exact ? cell == target
+                : Distance(cell, target) <= 1 && suitableEndpoint?.Invoke(cell) != false;
             if (CanStopAt(start)) return new List<Cell>();
             var visited = new Dictionary<Cell, (Cell prior, int steps)> { [start] = (null, 0) };
             var pending = new Queue<Cell>();
@@ -156,11 +165,11 @@ namespace CavesOfOoo.Core
                     return result;
                 }
                 int steps = visited[at].steps + 1;
-                if (steps > MaximumSteps) continue;
+                if (steps > maximumSteps) continue;
                 foreach (var (dx, dy) in Directions)
                 {
                     var next = zone.GetCell(at.X + dx, at.Y + dy);
-                    if (next == null || next == target || visited.ContainsKey(next) || !ClearStep(worker, zone, next)) continue;
+                    if (next == null || (!exact && next == target) || visited.ContainsKey(next) || !ClearStep(worker, zone, next)) continue;
                     visited.Add(next, (at, steps));
                     pending.Enqueue(next);
                 }

@@ -1,3 +1,14 @@
+**Nell follows the saved west-bank walk — November 29, 2026.**
+Players can book a compatible journal walk or leave Nell on ordinary
+local pathfinding. The selected booking owns a copy. In live play Nell
+visited the required field square, crossed with the same bulb, and
+detoured around Mira. Continue preserved the detour. Nell rejoined and Pell paid eight drams. A blocked landing retained the
+unpaid load. Final 174 passes with one explicit save generator skipped.
+Next let the actual Dry Hem kitchen use the exact paid bulb and
+preserve its receiving stock and Farra’s provisions separately. Keep
+route hazards, supplies and equipment as separate opportunities.
+[Saved-walk proof](Verification/MachineSystems/WestBankSavedWalk20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **Nell carries an allotment crop across the western edge — November 29, 2026.**
 An ordinary booking gives Nell one real bulb. She walks to the edge and
 crosses one square alongside the player. The crossing autosave and the

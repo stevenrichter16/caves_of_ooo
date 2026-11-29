@@ -29,6 +29,7 @@ namespace CavesOfOoo.Core
         public Entity Courier;
         public Entity FieldCourier;
         public Entity PendingCarrier;
+        public BookedFreightWalk BookedWalk;
         public Entity PendingCrop;
         public Entity PendingSeller;
         public string CourierAttempt;
@@ -196,14 +197,15 @@ namespace CavesOfOoo.Core
                 {
                     if (ReservedCarrier == courier && PendingSeller == seller && FitsOne(seller))
                         actions?.AddActionWithHint("WestBankReclaimHearthbulb", "take back your hearthbulb",
-                            ReclaimKey(seller), Note, 'v', 45, time: ActionTime.OneAction);
+                            ReclaimKey(seller), Note ?? (BookedWalk == null ? null : $"Following {BookedWalk.Route.Name}."), 'v', 45, time: ActionTime.OneAction);
                     return true;
                 }
                 if (OfferedCrop(seller, zone) is not { } crop) return true;
                 var route = WorkRoute(courier, zone);
                 string name = CourierName(courier);
                 string label = $"send one hearthbulb with {name}";
-                if (!FitsOne(courier) || !LocalPorterPart.CanDoLocalWork(courier, zone) || route == null)
+                bool canCarry = FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);
+                if (!canCarry || route == null)
                     actions?.AddDisabled("WestBankSendHearthbulb", label, "west-bank-courier-unavailable",
                         $"{name} needs room for the bulb and a clear path.", 'v', 45);
                 else
@@ -213,6 +215,17 @@ namespace CavesOfOoo.Core
                         : $"{route.Count} steps to the counter.";
                     actions?.AddActionWithHint("WestBankSendHearthbulb", label, SendKey(seller, courier, crop),
                         $"Pell pays {Price} drams on delivery. {leg}", 'v', 45, time: ActionTime.OneAction);
+                }
+                if (canCarry && courier == FieldCourier && IsField(zone))
+                {
+                    foreach (var (walk, key) in SavedWalkChoices(seller, courier, SendKey(seller, courier, crop), zone))
+                    {
+                        int required = walk.Route.Points.Count(p => p.Required);
+                        string visits = required == 1 ? "1 required stop" : $"{required} required stops";
+                        actions?.AddActionWithHint("WestBankSendHearthbulbByWalk", $"{label} via {walk.Route.Name}", key,
+                            $"Follow {walk.Route.Name} with {visits}. Pell pays {Price} drams on delivery.", 'j', 44,
+                            time: ActionTime.OneAction);
+                    }
                 }
                 return true;
             }
@@ -224,27 +237,64 @@ namespace CavesOfOoo.Core
             return !e.Handled;
         }
 
+        private IEnumerable<(BookedFreightWalk walk, string key)> SavedWalkChoices(Entity seller, Entity courier, string baseKey, Zone zone)
+        {
+            var routes = RouteRecording.Get(seller)?.Saved;
+            var at = zone.GetEntityCell(courier);
+            if (routes == null || at == null) yield break;
+            foreach (var route in routes)
+            {
+                var walk = BookedFreightWalk.FromRecorded(route);
+                if (walk == null) continue;
+                if (!walk.CanStart(courier, zone)) continue;
+                yield return (walk, $"{baseKey}:walk:{route.Name}:{WalkSignature(route)}");
+            }
+        }
+
+        private static int WalkSignature(RecordedRoute route)
+        {
+            var signature = new HashCode();
+            foreach (var point in route.Points)
+            {
+                signature.Add(point.ZoneId);
+                signature.Add(point.X);
+                signature.Add(point.Y);
+                signature.Add(point.Kind);
+                signature.Add(point.Required);
+            }
+            return signature.ToHashCode();
+        }
+
         private bool Send(Entity seller, Entity courier, Zone zone, string command, InventoryTransaction tx)
         {
             var crop = OfferedCrop(seller, zone);
-            if (crop == null || command != SendKey(seller, courier, crop) || !CanDispatch(courier, zone)
+            if (crop == null || !CanCarryOrder(courier, zone)) return false;
+            string baseKey = SendKey(seller, courier, crop);
+            bool ordinary = command == baseKey;
+            BookedFreightWalk SelectedWalk() => courier == FieldCourier && IsField(zone)
+                ? SavedWalkChoices(seller, courier, baseKey, zone).FirstOrDefault(choice => choice.key == command).walk
+                : null;
+            var walk = ordinary ? null : SelectedWalk();
+            bool RouteStillAvailable() => ordinary ? WorkRoute(courier, zone) != null : SelectedWalk() != null;
+            if ((ordinary ? !RouteStillAvailable() : walk == null)
                 || !tx.TryClaim(ParentEntity, seller, command) || !tx.TryClaim(courier, seller, command)
                 || !tx.TryClaim(crop, seller, command)) return false;
             crop = SingleUnit(seller, zone, crop, tx);
-            if (!AtCourier(seller, courier, zone) || !Open(zone) || !CanDispatch(courier, zone)
+            if (!AtCourier(seller, courier, zone) || !Open(zone) || !CanCarryOrder(courier, zone)
                 || !IsRawBulb(crop) || !WorldResourceActions.Carried(seller, crop)
                 || !tx.TryClaim(crop, seller, command)) return false;
             var source = seller.GetPart<InventoryPart>();
             var custody = courier.GetPart<InventoryPart>();
-            if (!MoveSingle(source, custody, crop, tx)) return false;
+            if (!RouteStillAvailable() || !MoveSingle(source, custody, crop, tx)) return false;
             ClearReadiness(tx, courier);
-            ChangeReservation(tx, seller, courier, crop, Guid.NewGuid().ToString("N"));
+            ChangeReservation(tx, seller, courier, crop, Guid.NewGuid().ToString("N"), walk);
             tx.BeforeCommit(() => AtCourier(seller, courier, zone) && Funded(zone) && Payable(seller, zone)
-                && PendingSeller == seller && ReservedCarrier == courier && PendingCrop == crop && HasReservedCrop()
+                && PendingSeller == seller && ReservedCarrier == courier && PendingCrop == crop && BookedWalk == walk && HasReservedCrop()
                 && seller.GetPart<InventoryPart>() == source && courier.GetPart<InventoryPart>() == custody
-                && LocalPorterPart.FitsWeight(courier, crop, 1, alreadyCarried: true, out _)
-                && LocalPorterPart.CanDoLocalWork(courier, zone) && WorkRoute(courier, zone) != null);
-            tx.AfterCommit(() => MessageLog.Add($"{CourierName(courier)} takes one hearthbulb. Pell will pay when it reaches the counter."));
+                && CourierCanCarry(courier, crop, zone) && RouteStillAvailable());
+            tx.AfterCommit(() => MessageLog.Add(walk == null
+                ? $"{CourierName(courier)} takes one hearthbulb. Pell will pay when it reaches the counter."
+                : $"Nell takes one hearthbulb and agrees to follow {walk.Route.Name}. Pell pays on delivery."));
             return true;
         }
 
@@ -290,14 +340,7 @@ namespace CavesOfOoo.Core
             }
 
             bool fieldLeg = IsField(zone);
-            var route = WorkRoute(courier, zone);
-            if (route == null)
-            {
-                role.ReadyToCross = false;
-                return Pause(fieldLeg ? "Nell is waiting. The path to the east edge is blocked."
-                    : $"{name} is waiting. The approach to the counter is blocked.");
-            }
-            if (route.Count == 0)
+            bool FinishLeg()
             {
                 if (!fieldLeg)
                     return Deliver(courier, seller, crop, zone) || Pause($"{name} is holding your hearthbulb. You can take it back.");
@@ -305,6 +348,27 @@ namespace CavesOfOoo.Core
                 role.ReadyToCross = true;
                 return Pause("Nell is ready. Cross east into Morrowfast one square south of her.");
             }
+
+            if (BookedWalk is { } walk)
+            {
+                var result = walk.Advance(courier, zone, cell => Step(courier, zone, cell,
+                    () => BookedWalk == walk && CurrentOrder()));
+                if (result == FreightWalkResult.LegComplete) return FinishLeg();
+                role.ReadyToCross = false;
+                if (result == FreightWalkResult.Blocked)
+                    return Pause($"Nell is waiting for a safe step along {walk.Route.Name}.");
+                Note = null;
+                return true;
+            }
+
+            var route = WorkRoute(courier, zone);
+            if (route == null)
+            {
+                role.ReadyToCross = false;
+                return Pause(fieldLeg ? "Nell is waiting. The path to the east edge is blocked."
+                    : $"{name} is waiting. The approach to the counter is blocked.");
+            }
+            if (route.Count == 0) return FinishLeg();
 
             role.ReadyToCross = false;
             if (!Step(courier, zone, route[0], CurrentOrder)) return Pause($"{name} is waiting for a clear path.");
@@ -315,6 +379,7 @@ namespace CavesOfOoo.Core
         internal bool CanCrossWithCargo(Entity courier, Entity seller, Zone source, Zone destination)
             => courier == FieldCourier && seller != null && seller == PendingSeller && ReservedCarrier == courier
                 && courier.GetPart<WestBankProduceCourierPart>()?.ReadyToCross == true
+                && (BookedWalk == null || BookedWalk.WaitingForCrossing)
                 && CourierPresent(courier, source) && ActiveZone(source) && HasReservedCrop()
                 && CounterZone(source) == destination && Funded(source)
                 && Payable(seller, destination) && CourierCanCarry(courier, PendingCrop, source);
@@ -335,7 +400,7 @@ namespace CavesOfOoo.Core
         {
             if (ReservedCarrier?.GetPart<WestBankProduceCourierPart>() is { } role)
                 role.ReadyToCross = false;
-            ResetReservation(null, null, null, CourierAttempt, null);
+            ResetReservation(null, null, null, CourierAttempt, null, null);
         }
 
         private static bool CourierCanCarry(Entity courier, Entity crop, Zone zone)
@@ -397,23 +462,27 @@ namespace CavesOfOoo.Core
             tx.Do(() => role.ReadyToCross = false, () => role.ReadyToCross = true);
         }
 
-        private void ChangeReservation(InventoryTransaction tx, Entity seller, Entity carrier, Entity crop, string attempt)
+        private void ChangeReservation(InventoryTransaction tx, Entity seller, Entity carrier, Entity crop, string attempt,
+            BookedFreightWalk walk = null)
         {
             var oldSeller = PendingSeller;
             var oldCarrier = PendingCarrier;
             var oldCrop = PendingCrop;
             string oldAttempt = CourierAttempt;
             string oldNote = Note;
-            tx.Do(() => ResetReservation(seller, carrier, crop, attempt, null),
-                () => ResetReservation(oldSeller, oldCarrier, oldCrop, oldAttempt, oldNote));
+            var oldWalk = BookedWalk;
+            tx.Do(() => ResetReservation(seller, carrier, crop, attempt, null, walk),
+                () => ResetReservation(oldSeller, oldCarrier, oldCrop, oldAttempt, oldNote, oldWalk));
         }
 
-        private void ResetReservation(Entity seller, Entity carrier, Entity crop, string attempt, string note)
+        private void ResetReservation(Entity seller, Entity carrier, Entity crop, string attempt, string note,
+            BookedFreightWalk walk)
         {
             PendingSeller = seller;
             PendingCarrier = carrier;
             PendingCrop = crop;
             CourierAttempt = attempt;
+            BookedWalk = walk;
             Note = note;
         }
 
@@ -470,8 +539,7 @@ namespace CavesOfOoo.Core
             return loaded > 0 && loaded <= pack.GetMaxCarryWeight() && (pack.MaxWeight < 0 || loaded <= pack.MaxWeight);
         }
 
-        private bool CanDispatch(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone)
-            && WorkRoute(courier, zone) != null;
+        private static bool CanCarryOrder(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);
 
         private static bool Payable(Entity seller, Zone zone) => LocalGatheringClaims.Alive(seller)
             && zone?.GetEntityCell(seller) != null && TradeSystem.GetDrams(seller) <= int.MaxValue - Price;
