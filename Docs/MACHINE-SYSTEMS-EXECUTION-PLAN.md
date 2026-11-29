@@ -1,3 +1,13 @@
+**Cross a drained step at Peat Works — November 29, 2026, America/Chicago.**
+The hand pump moved 12 units of mire off the crossing. The traveler
+walked across it and fresh Continue preserved the change. With the
+same cutter, rig and agreed loading square, the native route read was
+28 steps each way before pumping and 26 afterward. The player and
+wildlife had moved, and nearby snakes made Ressa unavailable for work
+in the later read. The next paid trial starts from the intact save
+with Ressa available and verifies cargo, escrow and ordinary repair.
+[Native crossing and route evidence](Verification/MachineSystems/PeatWorksBuyerRoute20261129/README.md)
+
 **Meet the cutter at the Peat Works rig — November 29, 2026, America/Chicago.**
 The newly generated works has one visiting Sumphold cutter, Ressa.
 Her Examine gives the repair bill for the exact rig she came to see.
