@@ -366,20 +366,28 @@ namespace CavesOfOoo.Rendering
 
         // A partial pane is explicitly an overview. Never cut off a conditional
         // probability or an armor-coverage qualification to make it look complete.
-        void RenderItemSectionOverview(Rect bounds, AnnouncementDocument document, string fallback, string state = null)
+        void RenderItemSectionOverview(Rect bounds, AnnouncementDocument document, string state)
         {
             bool structured = document.Sections.Any(section => section.Heading == "Combat" || section.Heading == "Protection");
             if (!structured)
             {
                 // Take the short operation from the same snapshot as Full details.
                 // The visible pane should never lead with optional prose or placement notes.
-                string overview = fallback;
-                if (!document.Sections.Any(section => section.Heading == "Decision details"))
+                string overview;
+                var decision = document.Sections.FirstOrDefault(section => section.Heading == "Decision details");
+                var guide = document.Sections.FirstOrDefault(section => section.Heading == UseGuides.Heading);
+                if (decision != null)
                 {
-                    var guide = document.Sections.FirstOrDefault(section => section.Heading == UseGuides.Heading);
+                    overview = decision.OverviewText;
+                    if (guide != null) overview += "\n" + guide.OverviewText;
+                    var condition = document.Sections.FirstOrDefault(section => section.Heading == "Current condition");
+                    if (condition != null) overview += "\n" + condition.OverviewText;
+                }
+                else
+                {
                     var shortRead = guide ?? document.Sections.FirstOrDefault(section => section.Heading == "Field uses");
                     overview = shortRead?.OverviewText ?? string.Join("\n", document.Sections
-                        .Where(section => !string.IsNullOrWhiteSpace(section.OverviewText))
+                        .Where(section => section.Heading != RepairExamine.Heading && !string.IsNullOrWhiteSpace(section.OverviewText))
                         .OrderBy(section => section.Heading == "Description").Select(section => section.OverviewText));
                     if (!string.IsNullOrWhiteSpace(state)) overview = state + "\n" + overview;
                 }
@@ -397,8 +405,12 @@ namespace CavesOfOoo.Rendering
             }
             // Combat/protection precede other overviews even when a condition is
             // present. Full details retains the complete condition/effect prose.
-            RenderItemOverviewColumn(bounds, primary.Concat(document.Sections.Where(section => section.Heading != "Combat" && section.Heading != "Protection")));
+            RenderItemOverviewColumn(bounds, primary.Concat(document.Sections.Where(section =>
+                section.Heading != "Combat" && section.Heading != "Protection" && section.Heading != RepairExamine.Heading)));
         }
+
+        static bool HasRepairWarning(AnnouncementDocument document)
+            => document?.Sections.Any(section => section.Heading == RepairExamine.Heading) == true;
 
         void RenderItemOverviewColumn(Rect bounds, IEnumerable<AnnouncementSection> sections)
         {
@@ -433,9 +445,12 @@ namespace CavesOfOoo.Rendering
                 LLabel(new Rect(372, 506, 860, 96), SkillScreenText.Fit(text, 86, 4), LMuted, 20);
                 return;
             }
-            LLabel(new Rect(448, 495, 790, 52), SkillScreenText.Fit(subject.GetDisplayName(), 71, 2), LGold, 22);
+            bool repair = HasRepairWarning(document);
+            LLabel(new Rect(448, 495, repair ? 618 : 790, 52), SkillScreenText.Fit(subject.GetDisplayName(), repair ? 55 : 71, 2), LGold, 22);
+            if (repair)
+                LLabel(new Rect(1082, 495, 156, 24), RepairExamine.Heading, LGold, 18);
             string itemState = _panel == PANEL_INVENTORY ? _rows[_cursorIndex].Item?.State : null;
-            RenderItemSectionOverview(new Rect(448, 553, 790, 108), document, decision, itemState);
+            RenderItemSectionOverview(new Rect(448, 553, 790, 108), document, itemState);
             // This is a current, authorized owner in the existing renderer, never
             // a blueprint guess or an offscreen model capture. Texture stays borrowed.
             var renderer = Tilemap != null ? Tilemap.GetComponent<ZoneRenderer>() : null;

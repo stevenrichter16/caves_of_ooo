@@ -89,7 +89,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("no_fire", row.DisabledCode);
             StringAssert.StartsWith("No usable fire within reach.", row.DisabledReason);
             string guide = UseGuides.SectionText(raw, zone, null, actor);
-            Assert.That(guide, Does.Contain(UseGuides.NowCannot).And.Contain(row.DisabledReason.TrimEnd('.')));
+            Assert.That(guide.Split('\n'), Does.Contain(row.DisabledReason));
+            Assert.That(guide, Does.Not.Contain(UseGuides.NowCannot));
         }
 
         private Entity Cart(bool burning)
@@ -301,7 +302,7 @@ namespace CavesOfOoo.Tests
                 Assert.False(cook.IsDisabled);
                 Assert.AreEqual("Cook", cook.Command);
                 Assert.True(cook.ActsOnCell(11, 10));
-                Assert.That(UseGuides.SectionText(raw, zone, null, actor), Does.Contain(UseGuides.NowCan).And.Contain(cook.Display));
+                Assert.That(UseGuides.SectionText(raw, zone, null, actor).Split('\n'), Does.Contain("Ready to cook."));
             }
             else ExpectNoFireGuide(raw, cook);
         }

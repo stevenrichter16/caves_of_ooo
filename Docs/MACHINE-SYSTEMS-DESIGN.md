@@ -1,3 +1,11 @@
+**Pack descriptions answer the immediate decision first.** Food shows the
+amount eaten, healing, and any effect on a current meal. Cookable food
+gives one instruction and reads readiness from the same actions as the menu.
+The pack flags damaged items even when there are combat stats or a use guide
+to show. Full details keeps the exact repair requirements, extra instructions,
+and flavor. Older descriptions can still supply the only gameplay clue in
+ordinary Examine. Keep those clues in view until a practical reader covers them.
+
 **The proofing trough explains the bill and live readiness.**
 The trough names the lasting worn bonus and the bill of one free
 treatment slot, four matching units and two fire clay. It reads availability from the same

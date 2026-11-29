@@ -250,7 +250,7 @@ namespace CavesOfOoo.Rendering
                 if (document != null || stored && CurrentStorageChild(child))
                 {
                     var hit = new Rect(g.Width - 130, 137, 100, 26);
-                    LLabel(hit, "F1 Details", LGold, 16);
+                    LLabel(hit, HasRepairWarning(document) ? RepairExamine.Heading : "F1 Details", LGold, 16);
                     LHit(hit, LedgerHitKind.Details);
                 }
                 return;
@@ -269,6 +269,11 @@ namespace CavesOfOoo.Rendering
             LLabel(new Rect(pane.x + 12, pane.y + 16, pane.width - 24, 78), SkillScreenText.Fit(DenseName(item), (int)((pane.width - 24) / 11), 3), LGold, 22);
             LLabel(new Rect(pane.x + 12, pane.y + 100, pane.width - 24, 66), SkillScreenText.Fit("Quantity " + (group?.TotalUnits ?? item.StackCount) + "\nWeight " + (group?.TotalWeight ?? item.Weight) + " lb\n" + item.Category, (int)((pane.width - 24) / 9), 3), LMuted, 18);
             float overviewY = pane.y + 176;
+            if (HasRepairWarning(document))
+            {
+                LLabel(new Rect(pane.x + 12, overviewY, pane.width - 24, 22), RepairExamine.Heading, LGold, 18);
+                overviewY += 28;
+            }
             if (group != null && group.Members.Count > 1)
             {
                 var scope = SkillScreenText.Wrap(group.Scope, Mathf.Max(1, (int)((pane.width - 24) / 9)));
@@ -280,7 +285,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if (overviewY < pane.yMax - 46)
-                RenderItemSectionOverview(new Rect(pane.x + 12, overviewY, pane.width - 24, pane.yMax - 46 - overviewY), document, decision, item.State);
+                RenderItemSectionOverview(new Rect(pane.x + 12, overviewY, pane.width - 24, pane.yMax - 46 - overviewY), document, item.State);
             RenderDenseDetailsButton(pane);
         }
         void RenderDenseDetailsButton(Rect pane)

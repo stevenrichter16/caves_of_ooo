@@ -224,7 +224,60 @@ namespace CavesOfOoo.Tests
                 RequireView(r);
                 var overview = VisibleLabels(r).Single(label => label.Content.Contains("Eat one unit."));
                 Assert.That(overview.Content, Does.Contain("Heals 2d4 HP."));
+                Assert.That(Normal(overview.Content), Does.Contain("NO USABLE FIRE WITHIN REACH").IgnoreCase);
+                Assert.That(overview.Content, Does.Not.Contain("burning object"));
                 AssertTextFits(overview);
+            }
+        }
+
+        [TestCase("HandPump", false)] [TestCase("HandPump", true)]
+        [TestCase("Dagger", false)] [TestCase("Dagger", true)]
+        public void PackOverviewShowsRepairBesideTheSelectedItemWithoutReplacingItsUses(string blueprint, bool flat)
+        {
+            using (var r = new Rig(flat))
+            {
+                var sound = r.Factory.CreateEntity(blueprint);
+                Assert.True(r.Pack.AddObject(sound));
+                var damaged = r.Factory.CreateEntity(blueprint);
+                damaged.GetPart<RenderPart>().DisplayName = "damaged test item";
+                Assert.True(damaged.ApplyEffect(new BrokenEffect()));
+                Assert.True(r.Pack.AddObject(damaged));
+                r.Open(); r.Select(damaged);
+                RequireView(r);
+                var labels = VisibleLabels(r);
+                AssertTextFits(labels.Single(label => label.Content == "Needs repair"));
+                string use = blueprint == "Dagger" ? "per penetration" : "visible pool";
+                Assert.That(labels.Any(label => Normal(label.Content).IndexOf(use, StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
+                var full = r.UI.SelectedDecisionPresentation(out _, includeAllDetails: true);
+                Assert.That(full.Sections.Count(section => section.Heading == "Needs repair"), Is.EqualTo(1));
+                Assert.That(full.Facts.Any(fact => fact.Label == "Repair"), Is.False);
+                if (blueprint == "Dagger")
+                    Assert.That(full.Sections.Single(section => section.Heading == "Needs repair").Text, Does.Contain("1 steel blade"));
+                r.Select(sound);
+                Assert.That(VisibleLabels(r).Any(label => label.Content == "Needs repair"), Is.False);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
+        public void NarrowPackKeepsTheRepairNoticeClearOfBrowseControls()
+        {
+            using (var r = new Rig())
+            {
+                var item = r.Carry("Dagger");
+                Assert.True(item.ApplyEffect(new BrokenEffect()));
+                r.Open(); r.Select(item);
+                for (int i = 0; i < 4; i++) Call(r.UI, "ChangeDenseTextScale", 1);
+                var canvas = RequireView(r);
+                Assert.That(((InventoryPackLayout)Get(r.UI, "_denseLayout")).HasDetails, Is.False);
+                var labels = VisibleLabels(r);
+                var notice = labels.Single(label => label.Content == "Needs repair");
+                var grouping = labels.Single(label => label.Content == "Grouped" || label.Content == "Singles");
+                Assert.That(Bounds(canvas, notice).Overlaps(Bounds(canvas, grouping)), Is.False);
+                AssertTextFits(notice);
+                Call(r.Input, "OpenInventoryDetailsReader");
+                Assert.That(r.Reader.Document.Sections.Single(section => section.Heading == "Needs repair").Text,
+                    Does.Contain("1 steel blade"));
             }
         }
 

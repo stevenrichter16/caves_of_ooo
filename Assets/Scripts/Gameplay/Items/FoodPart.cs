@@ -29,11 +29,11 @@ namespace CavesOfOoo.Core
         public static string DescribeMeal(FoodPart food)
             => food == null ? "" : DescribeMeal(food.MealStat, food.MealBonus, food.MealDuration);
 
-        internal static string DescribeMeal(string stat, int bonus, int duration)
+        internal static string DescribeMeal(string stat, int bonus, int duration, string replacement = "Replaces your previous prepared meal.")
         {
             return PreparedMealEffect.Valid(stat, bonus, duration)
                 ? "+" + bonus + " " + PreparedMealEffect.Label(stat) + " for "
-                    + duration + " of your turns. Replaces your previous prepared meal."
+                    + duration + " of your turns. " + replacement
                 : "";
         }
 

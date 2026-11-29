@@ -1,3 +1,14 @@
+**Keep food and repair essentials visible — November 29, 2026, America/Chicago.**
+Food in the pack shows healing, meal changes, and a short live Cook result.
+Full details retains secondary rules and flavor. A damaged selection
+shows Needs repair beside its usual stats or instructions. The exact bill
+appears once in Full details. The same earned perch was read away from
+a usable fire and beside the Gleaners’ fire, cooked with the normal pack
+action, and restored with the original fire on fresh Continue. The repair
+reader check supplied damage privately after the saved roast. All 358
+focused native tests passed.
+[Screenshots and exact play scope](Verification/MachineSystems/InventoryEssentials20261129/README.md)
+
 **Use the earned Brine Camp tonic in the field — November 29, 2026, America/Chicago.**
 One ordinary east step kept the traveler outside the known splash.
 The exact acidic and electrified brew landed on the source pool at

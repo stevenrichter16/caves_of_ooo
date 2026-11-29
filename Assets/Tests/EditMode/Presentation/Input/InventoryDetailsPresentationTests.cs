@@ -155,15 +155,51 @@ namespace CavesOfOoo.Tests
             var guides = document.Sections.Where(section => section.Heading == UseGuides.Heading).ToArray();
             Assert.That(guides, Has.Length.EqualTo(1));
             StringAssert.Contains(noFire, guides[0].Text);
+            StringAssert.Contains(noFire, guides[0].OverviewText);
+            Assert.That(guides[0].Text.Split('\n').Last(), Is.EqualTo(noFire + "."));
+            StringAssert.DoesNotContain("burning object", guides[0].Text);
+            Assert.That(document.Sections.Single(section => section.Heading == "Use notes").DetailsOnly, Is.True);
+            var description = document.Sections.Single(section => section.Heading == "Description");
+            Assert.That(description.DetailsOnly, Is.True);
+            Assert.That(description.Text, Does.Contain("Green-barred"));
+            Assert.That(document.Sections.Single(section => section.Heading == "Handling").DetailsOnly, Is.True);
             Assert.AreEqual(1, document.ToPlainText().Split(new[] { noFire }, StringSplitOptions.None).Length - 1);
 
             Call(input, "OpenInventoryDetailsReader");
             AssertDocument(fish, null);
             StringAssert.Contains(noFire, input.AnnouncementUI.Document.Sections.Single(section => section.Heading == UseGuides.Heading).Text);
+            Assert.That(string.Join(" ", input.AnnouncementUI.VisibleLines), Does.Contain(noFire));
+            Assert.That(input.AnnouncementUI.Document.Sections.Single(section => section.Heading == "Description").Text, Is.EqualTo(description.Text));
             Assert.True(Pack.Contains(fish));
             Assert.AreEqual(quantity, fish.GetPart<StackerPart>().StackCount);
             Assert.AreEqual(tick, turns.TickCount);
             Assert.AreEqual(energy, turns.GetEnergy(player));
+        }
+
+        [Test]
+        public void CookedFoodShowsHealingAndPreservesItsDescriptionWithoutARecipe()
+        {
+            var roast = Select("RoastedLakePerch", false);
+            var document = UI.SelectedDecisionPresentation(out _);
+            Assert.That(document.Sections.First().OverviewText, Does.Contain("Heals 2d4+2 HP."));
+            Assert.That(document.Sections.Any(section => section.Heading == UseGuides.Heading), Is.False);
+            var description = document.Sections.Single(section => section.Heading == "Description");
+            Assert.That(description.DetailsOnly, Is.True);
+            Assert.That(description.Text, Is.EqualTo(roast.GetPart<ExaminablePart>().Text));
+        }
+
+        [TestCase(true, "refreshes")] [TestCase(false, "replaces")]
+        public void APreparedMealKeepsTheImmediateMealChangeInTheOverview(bool sameMeal, string change)
+        {
+            var item = Select("ToastedEmberwheat", false);
+            var food = item.GetPart<FoodPart>();
+            var current = new PreparedMealEffect(sameMeal ? food.MealStat : "DV", sameMeal ? food.MealBonus : 1, 23);
+            Assert.True(player.ApplyEffect(current));
+            var document = UI.SelectedDecisionPresentation(out _);
+            Assert.That(document.Sections.First().OverviewText, Does.Contain(change + " your current meal"));
+            Assert.That(document.Sections.First().OverviewText, Does.Not.Contain("HP missing"));
+            Assert.That(document.Sections.Single(section => section.Heading == "Health and meals").DetailsOnly, Is.True);
+            Assert.That(player.GetEffect<PreparedMealEffect>(), Is.SameAs(current));
         }
 
         [TestCase("CampPumpIntake", "working hand pump", "doors, stairs and wells")]

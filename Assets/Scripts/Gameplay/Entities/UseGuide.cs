@@ -22,6 +22,8 @@ namespace CavesOfOoo.Core
         public readonly List<string> Limits = new List<string>();
         /// <summary>Longer instructions and secondary rules that can wait until Details.</summary>
         public readonly List<string> Notes = new List<string>();
+        /// <summary>Short availability for a guide with one kind of action. A single refusal uses its menu's reason.</summary>
+        public string ReadyText { get; set; }
         /// <summary>Why the thing offers nothing at this moment, said only when none of its Parts shows a row (a vent is not near; the ground is wrong). Computed by the Part from the same rule that withholds the row.
         /// The first reason given stands, so the Part that owns the broadest condition (a kit still being carried) is not overruled by a machine's narrower one.</summary>
         public string WhyNot { get => _whyNot; set { if (_whyNot == null && !string.IsNullOrWhiteSpace(value)) _whyNot = value; } }
@@ -74,15 +76,17 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static bool Collect(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, bool includeNotes = true)
         {
-            if (!CollectOverview(owner, zone, cell, viewer, into, out var guide)) return false;
+            if (!CollectOverview(owner, zone, cell, viewer, into, out var guide, out _)) return false;
             if (includeNotes && guide.Notes.Count > 0)
                 into.Add(NotesHeading + ": " + string.Join(" ", guide.Notes));
             return true;
         }
 
-        static bool CollectOverview(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, out UseGuide guide)
+        static bool CollectOverview(Entity owner, Zone zone, Cell cell, Entity viewer,
+            List<string> into, out UseGuide guide, out string readiness)
         {
             guide = null;
+            readiness = null;
             if (owner == null || into == null) return false;
             var parts = owner.Parts; var users = new List<(int order, int index, IDescribeUse part)>();
             for (int i = 0; i < parts.Count; i++) if (parts[i] is IDescribeUse use) users.Add((SafeOrder(use), i, use));
@@ -110,8 +114,9 @@ namespace CavesOfOoo.Core
             if (users.Count > 0 && viewer != null && zone != null)
             {
                 // A machine standing in the world answers only to someone beside it: from further off its menu cannot be opened, so say that and nothing more.
-                var now = StandingFarFrom(owner, viewer, zone) ? NowReason + "you are not beside it." : RightNow(OwnRows(users, viewer, zone), guide.WhyNot);
-                if (now != null) into.Add(now);
+                readiness = StandingFarFrom(owner, viewer, zone) ? NowReason + "you are not beside it."
+                    : RightNow(OwnRows(users, viewer, zone), guide.WhyNot, users.Count == 1 ? guide.ReadyText : null);
+                if (readiness != null) into.Add(readiness);
             }
             return true;
         }
@@ -145,13 +150,14 @@ namespace CavesOfOoo.Core
                 ? section.Heading + ": " + section.Text : section.Text));
         }
 
-        internal static bool AppendSections(Entity owner, Zone zone, Cell cell, Entity viewer, List<AnnouncementSection> sections)
+        internal static bool AppendSections(Entity owner, Zone zone, Cell cell, Entity viewer,
+            List<AnnouncementSection> sections, bool includeReadinessInOverview = false)
         {
             var lines = new List<string>();
-            if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide)) return false;
+            if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide, out var readiness)) return false;
             // The section's heading already says "How to use", so its first line does not repeat the label.
             if (lines.Count > 0 && lines[0].StartsWith(HowLabel, StringComparison.Ordinal)) lines[0] = lines[0].Substring(HowLabel.Length);
-            var overview = lines.FindAll(line => !line.StartsWith("Right now", StringComparison.Ordinal));
+            var overview = !includeReadinessInOverview && readiness != null ? lines.GetRange(0, lines.Count - 1) : lines;
             sections.Add(new AnnouncementSection(Heading, string.Join("\n", lines),
                 AnnouncementTone.Normal, string.Join("\n", overview)));
             if (guide.Notes.Count > 0)
@@ -205,17 +211,29 @@ namespace CavesOfOoo.Core
         /// What the rows offer, in the menu's own words: each enabled row by its label, except that a crowd of rows under one heading (<see cref="WorldInteractionSystem.ToolGroupAt"/> or more: the eight cells a kit
         /// could be set down on) is said as the heading and the count, the way the interact menu shows it. Inert header rows are left out, and so is any row that only repeats another.
         /// </summary>
-        static string RightNow(List<InventoryAction> rows, string whyNot)
+        static string RightNow(List<InventoryAction> rows, string whyNot, string readyText)
         {
             var can = new List<string>(); var cannot = new List<string>(); var crowd = new Dictionary<string, int>(); var said = new HashSet<string>();
+            string singleReason = null;
             foreach (var row in rows) if (row != null && !row.IsDisabled && row.Command != InventoryAction.InertCommand && !string.IsNullOrWhiteSpace(row.Display) && !string.IsNullOrEmpty(row.Group))
                 crowd[row.Group] = crowd.TryGetValue(row.Group, out int n) ? n + 1 : 1;
             foreach (var row in rows)
             {
                 if (row == null || string.IsNullOrWhiteSpace(row.Display) || row.Command == InventoryAction.InertCommand) continue;
-                if (row.IsDisabled) { string line = row.Display + " (" + Trim(row.DisabledReason) + ")"; if (!cannot.Contains(line)) cannot.Add(line); continue; }
+                if (row.IsDisabled)
+                {
+                    singleReason = Trim(row.DisabledReason);
+                    string line = row.Display + " (" + singleReason + ")";
+                    if (!cannot.Contains(line)) cannot.Add(line);
+                    continue;
+                }
                 string said1 = !string.IsNullOrEmpty(row.Group) && crowd[row.Group] >= WorldInteractionSystem.ToolGroupAt ? row.Group + " (" + crowd[row.Group] + ")" : row.Display;
                 if (said.Add(said1)) can.Add(said1);
+            }
+            if (!string.IsNullOrWhiteSpace(readyText))
+            {
+                if (can.Count > 0 && cannot.Count == 0) return readyText;
+                if (can.Count == 0 && cannot.Count == 1 && !string.IsNullOrWhiteSpace(singleReason)) return Sentence(singleReason);
             }
             var text = new StringBuilder();
             if (can.Count > 0)

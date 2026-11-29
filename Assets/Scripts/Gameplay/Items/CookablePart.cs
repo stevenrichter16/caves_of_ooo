@@ -15,9 +15,10 @@ namespace CavesOfOoo.Core
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Stand beside a usable fire and choose Cook in your pack or from the fire's menu.");
-            guide.Limits.Add("Cooking prepares the whole stack. Camp hearths and coals need heat and fuel.");
-            guide.Limits.Add("A burning object such as a cart can cook food while its flames last.");
+            guide.How.Add("Choose Cook in your pack to cook the whole stack.");
+            guide.ReadyText = "Ready to cook.";
+            guide.Notes.Add("Stand beside a usable fire. You can also choose Cook from the fire's menu. Camp hearths and coals need heat and fuel.");
+            guide.Notes.Add("A burning object such as a cart can cook food while its flames last.");
             guide.WhyNot = UseGuides.PickUpFirst;
         }
 

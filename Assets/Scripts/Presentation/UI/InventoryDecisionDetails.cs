@@ -49,7 +49,12 @@ namespace CavesOfOoo.Rendering
         {
             if (!Owned(actor, item)) return null;
             var lines = new List<string> { BaseItem(item), "", Handling(actor, item) };
-            if (item.HasPart<FoodPart>()) lines.Add(FoodContext(actor, item.GetPart<FoodPart>()));
+            if (item.GetPart<FoodPart>() is { } food)
+            {
+                var context = FoodContext(actor, food);
+                lines.Add(context.Details);
+                lines.Add(context.MealChange);
+            }
             if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>()) lines.Add(Disassembly(actor, item));
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
@@ -286,18 +291,28 @@ namespace CavesOfOoo.Rendering
         public static string Food(Entity actor, Entity item)
         {
             var food = item?.GetPart<FoodPart>(); if (food == null || !Owned(actor, item)) return null;
-            return item.GetDisplayName() + "\nEat one unit."
-                + (string.IsNullOrWhiteSpace(food.Healing) ? "" : " Heals " + food.Healing + " HP.")
-                + "\n" + FoodPart.DescribeMeal(food) + "\n" + FoodContext(actor, food);
+            var context = FoodContext(actor, food);
+            return item.GetDisplayName() + "\n" + FoodOverview(food, context.MealChange) + "\n" + context.Details;
         }
-        static string FoodContext(Entity actor, FoodPart food)
+
+        internal static string FoodOverview(FoodPart food, string mealChange)
+        {
+            string eating = "Eat one unit." + (string.IsNullOrWhiteSpace(food.Healing) ? "" : " Heals " + food.Healing + " HP.");
+            string meal = mealChange == null ? FoodPart.DescribeMeal(food)
+                : FoodPart.DescribeMeal(food.MealStat, food.MealBonus, food.MealDuration, mealChange);
+            return string.IsNullOrEmpty(meal) ? eating : eating + "\n" + meal;
+        }
+
+        internal static (string Details, string MealChange) FoodContext(Entity actor, FoodPart food)
         {
             var hp = actor.GetStat("Hitpoints"); string text = hp == null ? "" : "HP missing: " + Math.Max(0, hp.Max - hp.Value) + ". Healing rolls are capped at your maximum HP.";
-            if (!PreparedMealEffect.Valid(food.MealStat, food.MealBonus, food.MealDuration)) return text;
-            var current = actor.GetPart<StatusEffectsPart>()?.GetAllEffects().OfType<PreparedMealEffect>().FirstOrDefault();
-            if (current != null) text += "\nCurrent meal: " + current.Describe() + "\n"
-                + (current.StatName == food.MealStat && current.Bonus == food.MealBonus ? "This refreshes that meal's duration." : "This replaces that meal's benefit.");
-            return text;
+            if (!PreparedMealEffect.Valid(food.MealStat, food.MealBonus, food.MealDuration)) return (text, null);
+            var current = actor.GetPart<StatusEffectsPart>()?.GetAllEffects().OfType<PreparedMealEffect>()
+                .FirstOrDefault(effect => effect.Owner == actor && effect.Duration != 0);
+            if (current == null) return (text, null);
+            string change = current.StatName == food.MealStat && current.Bonus == food.MealBonus
+                ? "This refreshes your current meal." : "This replaces your current meal.";
+            return (text + "\nCurrent meal: " + current.Describe(), change);
         }
     }
 

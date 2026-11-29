@@ -43,8 +43,9 @@ namespace CavesOfOoo.Rendering
             if (includeAllDetails && identity.HasDetails)
                 visibleSections = visibleSections.Select(section => section.DetailsOnly
                     ? new AnnouncementSection(section.Heading, section.Text, section.Tone) : section).ToArray();
+            var facts = repair == null ? identity.Facts : identity.Facts.Where(fact => fact.Label != "Repair");
             return new AnnouncementDocument(identity.Title, identity.Kind,
-                visibleSections, identity.Facts,
+                visibleSections, facts,
                 identity.BlueprintName, identity.Glyph, identity.GlyphColor,
                 identity.Subject, identity.SubjectZone, identity.SubjectCell, identity.SubjectViewer);
         }
@@ -189,19 +190,9 @@ namespace CavesOfOoo.Rendering
                 sections = fire.Sections;
                 return string.Join("\n\n", sections.Select(section => section.Heading + "\n" + section.Text));
             }
-            if (item.HasPart<FoodPart>() && item.GetPart<CookablePart>()?.ParentEntity == item)
-            {
-                var examinable = item.GetPart<ExaminablePart>();
-                string details = DetailsForItem(item);
-                string use = UseGuides.SectionText(item, null, null, PlayerEntity);
-                if (!InventoryDecisionDetails.Owned(PlayerEntity, item)
-                    || !ReferenceEquals(examinable, item.GetPart<ExaminablePart>())) return null;
-                if (!string.IsNullOrWhiteSpace(use))
-                    sections = new[] { new AnnouncementSection("Decision details", details),
-                        new AnnouncementSection(UseGuides.Heading, use) };
-                return details;
-            }
-            if (!item.HasPart<EquippablePart>() && !item.HasPart<FoodPart>())
+            if (item.GetPart<FoodPart>() is { } food)
+                return FoodDetailsSnapshot(item, food, out sections);
+            if (!item.HasPart<EquippablePart>())
             {
                 var inspection = ExamineDocumentBuilder.BuildInventory(item, PlayerEntity);
                 if (inspection == null) return null;
@@ -215,7 +206,6 @@ namespace CavesOfOoo.Rendering
                 return string.Join("\n\n", itemSections.Select(section => section.Heading + "\n" + section.Text));
             }
             // Equipment captures full prose and compact overviews in one validated pass.
-            if (item.HasPart<FoodPart>()) return DetailsForItem(item);
             var description = item.GetPart<ExaminablePart>();
             string flavor = description?.GetDescriptionText();
             if (!EquipmentComparisonService.TryDescribeSections(PlayerEntity, item, out var equipment, out _, () =>
@@ -257,26 +247,36 @@ namespace CavesOfOoo.Rendering
             return string.Join("\n\n", captured.Select(section => section.Heading + "\n" + section.Text));
         }
 
-        private string DetailsForItem(Entity item)
+        private string FoodDetailsSnapshot(Entity item, FoodPart food, out IReadOnlyList<AnnouncementSection> sections)
         {
-            if (item == null || !InventoryDecisionDetails.Owned(PlayerEntity, item)) return null;
-            string state = _state?.Categories.SelectMany(c => c.Items).FirstOrDefault(d => d.Item == item)?.State;
-            string details = DetailsForItemBody(item);
-            return string.IsNullOrEmpty(state) ? details : "State: " + state + "\n\n" + details;
-        }
-        private string DetailsForItemBody(Entity item)
-        {
-            if (item.HasPart<FoodPart>()) return InventoryDecisionDetails.Food(PlayerEntity, item) + "\n\n" + InventoryDecisionDetails.Handling(PlayerEntity, item);
-            if (item.HasPart<EquippablePart>() && EquipmentComparisonService.TryDescribe(PlayerEntity, item, out var comparison, out _))
-                return comparison + "\n\n" + InventoryDecisionDetails.Handling(PlayerEntity, item) + "\n" + InventoryDecisionDetails.Disassembly(PlayerEntity, item);
-            if (MaterialUseDescription.TryDescribe(PlayerEntity, item, EntityFactory, out var material))
+            sections = null;
+            var viewer = PlayerEntity;
+            var description = item.GetPart<ExaminablePart>();
+            if (food.ParentEntity != item) return null;
+            var context = InventoryDecisionDetails.FoodContext(viewer, food);
+            var snapshot = new List<AnnouncementSection>
             {
-                // F1 must retain live flask contents before the longer field-use guidance.
-                string contents = item.HasPart<LiquidVesselPart>() && ItemExamineService.TryDescribeDetails(item, out var mechanics)
-                    ? mechanics + "\n\n" : "";
-                return contents + material + "\n\n" + InventoryDecisionDetails.Handling(PlayerEntity, item);
-            }
-            return InventoryDecisionDetails.Item(PlayerEntity, item);
+                new AnnouncementSection("Decision details", InventoryDecisionDetails.FoodOverview(food, context.MealChange))
+            };
+            if (item.GetPart<CookablePart>()?.ParentEntity == item)
+                UseGuides.AppendSections(item, null, null, viewer, snapshot, includeReadinessInOverview: true);
+
+            string state = _state?.Categories.SelectMany(c => c.Items).FirstOrDefault(d => d.Item == item)?.State;
+            if (!string.IsNullOrWhiteSpace(state))
+                snapshot.Add(new AnnouncementSection("Current condition", state));
+            if (!string.IsNullOrWhiteSpace(context.Details))
+                snapshot.Add(new AnnouncementSection("Health and meals", context.Details, detailsOnly: true));
+            string handling = InventoryDecisionDetails.Handling(viewer, item);
+            if (!string.IsNullOrWhiteSpace(handling))
+                snapshot.Add(new AnnouncementSection("Handling", handling, detailsOnly: true));
+            string flavor = description?.GetDescriptionText();
+            if (!string.IsNullOrWhiteSpace(flavor))
+                snapshot.Add(new AnnouncementSection("Description", flavor.Trim(), detailsOnly: true));
+            if (PlayerEntity != viewer || !InventoryDecisionDetails.Owned(viewer, item)
+                || !ReferenceEquals(food, item.GetPart<FoodPart>())
+                || !ReferenceEquals(description, item.GetPart<ExaminablePart>())) return null;
+            sections = snapshot.AsReadOnly();
+            return string.Join("\n\n", snapshot.Select(section => section.Heading + "\n" + section.Text));
         }
         private void BeginInventorySearch()
         {
