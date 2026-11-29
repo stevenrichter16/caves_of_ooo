@@ -1,0 +1,93 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-af1f75988-20261129/CavesOfOoo.app",
+  "runtime": "af1f75988bb462be7fa109c1f31c8ce61d18ee81",
+  "hardware": "Apple M5",
+  "seed": 2,
+  "zone": "Overworld.16.8.0",
+  "player": [
+    47,
+    4
+  ],
+  "logCell": [
+    48,
+    4
+  ],
+  "hatchet": {
+    "id": "7420",
+    "carried": true,
+    "acquisition": "Tine purchase for 28 drams in the archived seasonal timber outing"
+  },
+  "log": "10336",
+  "originalContents": [
+    {
+      "blueprint": "DuelistsKnotTrinket",
+      "id": "10337",
+      "count": 1
+    },
+    {
+      "blueprint": "FireMoss",
+      "id": "10338",
+      "count": 1
+    }
+  ],
+  "newTimber": {
+    "id": "10345",
+    "count": 1
+  },
+  "hpBefore": "40/40",
+  "hpAfter": "40/40",
+  "archiveVerification": {
+    "test": "CompareOrdinaryChopArchives",
+    "passed": 1,
+    "priorFocusedPasses": 285
+  },
+  "checkpoints": {
+    "BeforeChop": {
+      "tick": 2140,
+      "sha256": {
+        "Quick.json": "f3ac2f64cf476b96d6fa27664415e6649fd3d1535cd1001d38276b0087020f3b",
+        "Quick.json.bak": "0631cda3c0d0648d952cba71b19f42071ec2e637c6e0b24f88e173b57bedd5e9",
+        "Quick.sav.gz": "7c9e5d0a1a84812d192e889f095c4fdabd8b4854c0ed5f97518cc8c81aa7e0f0",
+        "Quick.sav.gz.bak": "c2f84cb87fd2bb79c41aa227eec676bbd3475745b9cb01377aa1136ca4a12fe7"
+      }
+    },
+    "Spilled": {
+      "tick": 2150,
+      "sha256": {
+        "Quick.json": "a5137f7ead8c57f794a240b0c7695737eeb28d7f9ec0633f13ea82c780a6dfa5",
+        "Quick.json.bak": "f3ac2f64cf476b96d6fa27664415e6649fd3d1535cd1001d38276b0087020f3b",
+        "Quick.sav.gz": "e6774fd84666a8cfe834ff1b584f7722cc076649f40e4820171cfb49771b7554",
+        "Quick.sav.gz.bak": "7c9e5d0a1a84812d192e889f095c4fdabd8b4854c0ed5f97518cc8c81aa7e0f0"
+      }
+    },
+    "Recovered": {
+      "tick": 2160,
+      "sha256": {
+        "Quick.json": "1bf98f006a3ceaaebfd44d5e39218702d00204018492abbe964e43e3ca2e6d3a",
+        "Quick.json.bak": "a5137f7ead8c57f794a240b0c7695737eeb28d7f9ec0633f13ea82c780a6dfa5",
+        "Quick.sav.gz": "a7e4cdf149ab628aa532fd946d20dbec7ccf83fdcd6ea9a037652e9d14a9edfe",
+        "Quick.sav.gz.bak": "e6774fd84666a8cfe834ff1b584f7722cc076649f40e4820171cfb49771b7554"
+      }
+    }
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "01-chop-offer.png": "9c68b06e6b3d0f9b7dc7ab83e14b0e9fbc83cec4c4b53158d7f4ddc4b3d8f806",
+    "02-log-stock.png": "59a978989aa5951692d2786bb9a58f10795eb1edcc23a30126c882b94f71c549",
+    "06-after-continue.png": "886fa7e2504b11719e3353082f03363aa13fb8be16c9234586a6b24afdf91e71",
+    "07-recovered.png": "290950c2da4bc1798b9d0e46b865882236d1b2d5df87302a0d368ce658c3add1"
+  }
+}
