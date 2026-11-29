@@ -97,6 +97,12 @@ information about unseen creatures and advances no game time. Whole-site
 certification and unattended collection remain separate.
 [Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 
+**A real carrier has a destination at Peat Works for #21–27 and #41–45.**
+Ressa is a visiting Sumphold cutter who stands beside the original rig.
+The player can learn its ordinary clay bill by examining her. Finite
+buyer funding and delivery to the rig remain the next work.
+[Native visitor at Peat Works](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
+
 **Local salvaged timber can supply storage for #21–27 and #41–45.**
 An ordinary stack of four sound timbers makes one empty camp box.
 Players can buy a stocked box or build one from local salvage. Both

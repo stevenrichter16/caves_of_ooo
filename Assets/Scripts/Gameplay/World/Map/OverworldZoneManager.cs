@@ -1259,6 +1259,7 @@ namespace CavesOfOoo.Core
                 ConnectedSpreadSatellite.AddSideParkingGuide(this, zone);
                 if (soddenAccepted) SoddenWorksDrainage.TryInstall(zone, this);
                 if (soddenAccepted) PeatWorksStillRecovery.TryInstall(zone, this);
+                if (soddenAccepted) PeatWorksCutterSite.TryInstall(zone, this);
                 CausewaySteamSeam.Install(this, zone);
                 SillSettlingPocket.Install(this, zone);
                 BrineRimStockPart.TryInstall(zone, this);

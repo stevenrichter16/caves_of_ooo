@@ -1,3 +1,10 @@
+**A visiting cutter reads the Peat Works rig.**
+Ressa stands on dry ground near the original damaged rig at newly visited
+Peat Works. Examining her gives the same clay bill as the rig itself.
+The next collection slice can use this exact carrier and the existing
+porter rules. Paid custody, delivery and repair remain separate gates.
+[Peat Works visitor and route qualification](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
+
 **Salvaged timber can become a camp box.**
 Four sound timbers make the ordinary empty box from the pack or
 Crafting Recipes. The result uses the same weight, contents and

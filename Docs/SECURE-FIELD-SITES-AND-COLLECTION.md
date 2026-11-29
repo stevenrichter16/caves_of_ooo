@@ -276,19 +276,22 @@ and Crafting Recipes both offer the work. Purchased storage follows the
 same placement and contents rules.
 [Camp box from local salvage](Verification/MachineSystems/CampBoxCraft20261129/README.md)
 
-The abandoned rig needs two measures of fire clay. A visiting Sumphold
-cutter could bring one measure and a finite work purse for the other. The
-player could make the second measure from local mire in a portable still.
-The cutter would walk to the exact loading spot, pay for the one measure,
-and bring it back for the existing rig repair. The traveler can still
-make or bring both measures and repair the rig directly.
+The abandoned rig needs two compatible measures of clay. Ressa, a
+visiting Sumphold cutter, is present at a newly generated works and
+explains the rig's existing bill. The proposed appointment gives her
+one measure and a finite work purse for the other. The player could make
+the second measure from local mire in a portable still. Ressa would walk
+to the exact loading spot, pay for the one measure, and return with it.
+The traveler can also make or bring both measures and repair the rig
+directly.
+[Native visitor at the rig](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
 
 Qualify a dry work point and both walking legs before authoring the order.
 Use a separate mire source to make the clay, then compare the same order
 across the intact and drained shallow crossing. That lets the traveler
 choose between changing the ground and keeping a usable detour. The
-previous play verifies portable production and the repair. A visitor and
-their funded collection remain proposed.
+previous play verifies portable production and the repair. The funded
+collection remains proposed.
 [Existing Peat Works playtest](Verification/MachineSystems/PeatWorksPortableClay20261128/README.md)
 
 ## Harvest, sale, and physical custody

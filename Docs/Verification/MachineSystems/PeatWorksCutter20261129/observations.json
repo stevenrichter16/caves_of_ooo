@@ -1,0 +1,587 @@
+{
+  "site": "Peat Works",
+  "seed": 65,
+  "editor": "Unity 6000.3.4f1 on Apple M5",
+  "firstArrival": {
+    "version": 31,
+    "tick": 3260,
+    "rig": "15864",
+    "box": null,
+    "actor": "17836",
+    "name": "Ressa",
+    "x": 40,
+    "y": 12,
+    "ready": true,
+    "hp": 20,
+    "load": 8,
+    "capacity": 225,
+    "at": [
+      55,
+      5
+    ],
+    "pools": [
+      {
+        "ID": "17832",
+        "x": 52,
+        "y": 3,
+        "v": 12
+      },
+      {
+        "ID": "17833",
+        "x": 53,
+        "y": 3,
+        "v": 12
+      }
+    ],
+    "outward": null,
+    "inward": null
+  },
+  "examined": {
+    "IsOpen": true,
+    "title": "Ressa",
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Ressa cuts peat in Sumphold. She is looking over",
+      "the old rig. Repair it with 2 measures of fire clay",
+      "or prepared lining clay, in any mix.",
+      "",
+      "Boots to the thigh and a blade like a long spade",
+      "worn to a shine. Smells of smoke that never quite",
+      "goes out.",
+      "",
+      "Type: Creature",
+      "Material: Flesh"
+    ],
+    "tick": 3400
+  },
+  "visit": {
+    "version": 31,
+    "tick": 3400,
+    "rig": "15864",
+    "box": null,
+    "actor": "17836",
+    "name": "Ressa",
+    "x": 54,
+    "y": 5,
+    "ready": true,
+    "hp": 20,
+    "load": 8,
+    "capacity": 225,
+    "at": [
+      55,
+      5
+    ],
+    "pools": [
+      {
+        "ID": "17832",
+        "x": 52,
+        "y": 3,
+        "v": 12
+      },
+      {
+        "ID": "17833",
+        "x": 53,
+        "y": 3,
+        "v": 12
+      }
+    ],
+    "outward": null,
+    "inward": null
+  },
+  "visitReload": {
+    "version": 31,
+    "tick": 3400,
+    "rig": "15864",
+    "box": null,
+    "actor": "17836",
+    "name": "Ressa",
+    "x": 54,
+    "y": 5,
+    "ready": true,
+    "hp": 20,
+    "load": 8,
+    "capacity": 225,
+    "at": [
+      55,
+      5
+    ],
+    "landingDetails": {
+      "clear": true,
+      "occupants": [
+        {
+          "ID": "15605",
+          "BlueprintName": "Grass"
+        }
+      ],
+      "heat": 0,
+      "cold": 0,
+      "charge": 0,
+      "cloud": null,
+      "residue": null,
+      "coating": null
+    },
+    "pools": [
+      {
+        "ID": "17832",
+        "x": 52,
+        "y": 3,
+        "v": 12
+      },
+      {
+        "ID": "17833",
+        "x": 53,
+        "y": 3,
+        "v": 12
+      }
+    ],
+    "outward": null,
+    "inward": null
+  },
+  "nativeVisitSave": {
+    "turn": 3400,
+    "archive": "/Users/steven/coo-verification/runs/PeatWorksCutter20261129/archives/VisitorSeen/c6079358f8fc4e4d83fd8416612932e3",
+    "sha256": {
+      "Quick.json": "85b7839ee0b0ebb2f600df6ab003586252815539d0823f089b8df27492f44cbb",
+      "Quick.sav.gz": "8e5990c48a4e9ad08714add1b4d0fa3b18a6be3b7b78c3c02f780546c2de0d3d",
+      "Quick.json.bak": "0c2419e28d6c76953bf063bf49cdb2e461f2b947a96c75d7e56196d63aac5254",
+      "Quick.sav.gz.bak": "f69c94d2b6cfad7fb2bf9c3852c6a57609831942698779c5006822d392693fb2"
+    }
+  },
+  "scope": "One new native visitor and exact compatibility read. Route checks invoke the existing carrier\u2019s route helper in the loaded game.",
+  "setupControls": [
+    {
+      "ID": "17856",
+      "BlueprintName": "CampBox"
+    },
+    {
+      "ID": "17857",
+      "BlueprintName": "HandPump"
+    }
+  ],
+  "blocked": {
+    "version": 31,
+    "tick": 3550,
+    "rig": "15864",
+    "box": "17856",
+    "actor": "17836",
+    "name": "Ressa",
+    "x": 42,
+    "y": 2,
+    "ready": true,
+    "hp": 20,
+    "load": 8,
+    "capacity": 225,
+    "at": [
+      55,
+      5
+    ],
+    "landingDetails": {
+      "clear": false,
+      "occupants": [
+        {
+          "ID": "15605",
+          "BlueprintName": "Grass"
+        },
+        {
+          "ID": "urqu:-1:s2",
+          "BlueprintName": "SariSnake"
+        }
+      ],
+      "heat": 0,
+      "cold": 0,
+      "charge": 0,
+      "cloud": null,
+      "residue": null,
+      "coating": null
+    },
+    "pools": [
+      {
+        "ID": "17832",
+        "x": 52,
+        "y": 3,
+        "v": 12
+      },
+      {
+        "ID": "17833",
+        "x": 53,
+        "y": 3,
+        "v": 12
+      }
+    ],
+    "outward": null,
+    "inward": [
+      [
+        42,
+        3
+      ],
+      [
+        42,
+        4
+      ],
+      [
+        42,
+        5
+      ],
+      [
+        42,
+        6
+      ],
+      [
+        42,
+        7
+      ],
+      [
+        42,
+        8
+      ],
+      [
+        42,
+        9
+      ],
+      [
+        42,
+        10
+      ],
+      [
+        42,
+        11
+      ],
+      [
+        43,
+        11
+      ],
+      [
+        44,
+        11
+      ],
+      [
+        45,
+        11
+      ],
+      [
+        45,
+        10
+      ],
+      [
+        45,
+        9
+      ],
+      [
+        45,
+        8
+      ],
+      [
+        45,
+        7
+      ],
+      [
+        45,
+        6
+      ],
+      [
+        45,
+        5
+      ],
+      [
+        46,
+        5
+      ],
+      [
+        47,
+        5
+      ],
+      [
+        48,
+        5
+      ],
+      [
+        49,
+        5
+      ],
+      [
+        50,
+        5
+      ],
+      [
+        51,
+        5
+      ],
+      [
+        52,
+        5
+      ],
+      [
+        53,
+        5
+      ],
+      [
+        54,
+        5
+      ],
+      [
+        55,
+        5
+      ]
+    ]
+  },
+  "repeatAt3600": {
+    "version": 31,
+    "tick": 3600,
+    "rig": "15864",
+    "box": "17856",
+    "actor": "17836",
+    "name": "Ressa",
+    "x": 42,
+    "y": 2,
+    "ready": true,
+    "hp": 20,
+    "load": 8,
+    "capacity": 225,
+    "at": [
+      55,
+      5
+    ],
+    "landingDetails": {
+      "clear": false,
+      "occupants": [
+        {
+          "ID": "15605",
+          "BlueprintName": "Grass"
+        },
+        {
+          "ID": "urqu:-1:s2",
+          "BlueprintName": "SariSnake"
+        }
+      ],
+      "heat": 0,
+      "cold": 0,
+      "charge": 0,
+      "cloud": null,
+      "residue": null,
+      "coating": null
+    },
+    "pools": [
+      {
+        "ID": "17832",
+        "x": 52,
+        "y": 3,
+        "v": 12
+      },
+      {
+        "ID": "17833",
+        "x": 53,
+        "y": 3,
+        "v": 12
+      }
+    ],
+    "outward": null,
+    "inward": [
+      [
+        42,
+        3
+      ],
+      [
+        42,
+        4
+      ],
+      [
+        42,
+        5
+      ],
+      [
+        42,
+        6
+      ],
+      [
+        42,
+        7
+      ],
+      [
+        42,
+        8
+      ],
+      [
+        42,
+        9
+      ],
+      [
+        42,
+        10
+      ],
+      [
+        42,
+        11
+      ],
+      [
+        43,
+        11
+      ],
+      [
+        44,
+        11
+      ],
+      [
+        45,
+        11
+      ],
+      [
+        45,
+        10
+      ],
+      [
+        45,
+        9
+      ],
+      [
+        45,
+        8
+      ],
+      [
+        45,
+        7
+      ],
+      [
+        45,
+        6
+      ],
+      [
+        45,
+        5
+      ],
+      [
+        46,
+        5
+      ],
+      [
+        47,
+        5
+      ],
+      [
+        48,
+        5
+      ],
+      [
+        49,
+        5
+      ],
+      [
+        50,
+        5
+      ],
+      [
+        51,
+        5
+      ],
+      [
+        52,
+        5
+      ],
+      [
+        53,
+        5
+      ],
+      [
+        54,
+        5
+      ],
+      [
+        55,
+        5
+      ]
+    ]
+  },
+  "exploratoryDryRead": {
+    "outward": 28,
+    "inward": 28,
+    "independentlyObserved": true,
+    "archiveRetained": false
+  },
+  "crossingWalkCutoff": {
+    "zone": "Overworld.17.7.0",
+    "x": 53,
+    "y": 2,
+    "tick": 3710,
+    "hp": 10,
+    "effects": [],
+    "contents": [
+      {
+        "id": "15537",
+        "bp": "Grass",
+        "name": "grass"
+      },
+      {
+        "id": "2699",
+        "bp": "Player",
+        "name": "you"
+      }
+    ],
+    "mode": "Normal",
+    "log": [
+      "sari-snake hits you in the left arm for 8 damage! (19 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake hits you in the body for 5 damage! (14 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake hits you in the left arm for 4 damage! (10 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake misses you!",
+      "sari-snake is killed by you!",
+      "You gain 42 XP.",
+      "Your reputation with the wild beasts worsens.",
+      "Your reputation with the Villagers improves.",
+      "You (Rejoinder) hit sari-snake in the body for 4 damage!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake misses you!",
+      "You (Rejoinder) miss sari-snake!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake loses sight of you and keeps retreating.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "drainedComparison": "open",
+  "tests": {
+    "red": {
+      "pass": 5,
+      "fail": 1,
+      "sha256": "7bad4a3266d5417d6001291e220ead96c14c889cff8116ad7d0021b715a136d3"
+    },
+    "focused": {
+      "pass": 205,
+      "fail": 0,
+      "sha256": "0379420720aae10e420905b6739aa413865417cc3afc4a82149e4656b861fcee"
+    },
+    "exactFinalFixture": {
+      "pass": 8,
+      "fail": 0,
+      "sha256": "a4edb56633b75909e265a88a2f1728a32ccba1612d683e5fd8d163de8b743b78"
+    }
+  },
+  "fileGuards": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "screenshots": {
+    "01-ressa-and-the-repair-bill.png": "0a8ed7490e05194a0eed90091c2e0d66e2415ae51d7332dd24010fe521c0ee5d"
+  }
+}

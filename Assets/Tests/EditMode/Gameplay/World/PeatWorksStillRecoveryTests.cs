@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 
@@ -70,6 +72,67 @@ namespace CavesOfOoo.Tests
         }
 
         private static Entity StillIn(Entity container) => container.GetPart<ContainerPart>().Contents.Single();
+
+        [Test]
+        public void FreshWorksHasOneVisitingCutterNextToTheExistingRig()
+        {
+            ApproachTheCase();
+            var cutter = works.GetReadOnlyEntities().SingleOrDefault(entity => entity.HasPart("PeatWorksCutter"));
+            Assert.That(cutter, Is.Not.Null, "The fresh Peat Works needs the visiting cutter.");
+            Assert.That(cutter.BlueprintName, Is.EqualTo("PeatCutter"));
+            Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
+            Assert.That(works.GetCell(56, 5).Objects.Single(entity => entity.BlueprintName == "AbandonedFieldWorkRig")
+                .GetPart<RepairablePart>().Repaired, Is.False);
+            Assert.That(cutter.GetPart<BrainPart>().Passive, Is.True);
+            Assert.That(cutter.GetPart<BrainPart>().Staying, Is.True);
+            Assert.That(cutter.GetDisplayName(), Does.Contain("Ressa"));
+            Assert.That(manager.GetZone(WorksId).GetReadOnlyEntities().Count(entity => entity.HasPart("PeatWorksCutter")), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CutterRouteUsesExactEndpointsAndRefusesABlockedLanding()
+        {
+            ApproachTheCase();
+            var box = scope.Factory.CreateEntity("CampBox");
+            Assert.True(works.AddEntity(box, 40, 3));
+            var loading = works.GetCell(41, 3);
+            var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            var home = works.GetEntityCell(cutter);
+            var role = cutter.GetPart<PeatWorksCutterPart>();
+            var finder = typeof(LocalPorterPart).GetMethod("RouteToCell", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(finder);
+            List<Cell> Route(Entity target, Cell stop, Cell start = null) => (List<Cell>)finder.Invoke(null,
+                new object[] { cutter, works.GetEntityCell(target), works, new Func<Cell, bool>(cell => cell == stop), start });
+            Assert.True(works.MoveEntity(player, loading.X, loading.Y));
+            Assert.IsNull(Route(box, loading));
+            Assert.True(works.MoveEntity(player, 42, 2));
+            Assert.AreSame(loading, Route(box, loading).Last());
+            Assert.AreSame(home, Route(role.Rig, home, loading).Last());
+            Assert.AreSame(home, works.GetEntityCell(cutter));
+            Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+
+            var blockingWall = scope.Factory.CreateEntity("StoneWall");
+            Assert.True(works.AddEntity(blockingWall, loading.X, loading.Y));
+            Assert.IsNull(Route(box, loading));
+        }
+
+        [Test]
+        public void CutterAndItsRigRemainExactAfterSaveAndLoad()
+        {
+            ApproachTheCase();
+            var original = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            var session = GameSessionState.Capture("peat-cutter", "traveler", manager, null, player);
+            using var archive = new MemoryStream();
+            session.Save(new SaveWriter(archive));
+            archive.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+            var site = resumed.ZoneManager.GetZone(WorksId);
+            var cutter = site.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            Assert.AreEqual(original.ID, cutter.ID);
+            Assert.AreSame(site.GetCell(56, 5).Objects.Single(entity => entity.BlueprintName == "AbandonedFieldWorkRig"),
+                cutter.GetPart<PeatWorksCutterPart>().Rig);
+            Assert.AreEqual((55, 5), site.GetEntityPosition(cutter));
+        }
 
         [Test]
         public void FreshWorksKeepsTheOldLockerAndOnePackedStillInASeparateCase()

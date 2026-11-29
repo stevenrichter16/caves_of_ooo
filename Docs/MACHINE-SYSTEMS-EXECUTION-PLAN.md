@@ -1,9 +1,16 @@
+**Meet the cutter at the Peat Works rig — November 29, 2026, America/Chicago.**
+The newly generated works has one visiting Sumphold cutter, Ressa.
+Her Examine gives the repair bill for the exact rig she came to see.
+The next step is one funded appointment with a deposited measure,
+exact loading ground, a preserved box and ordinary rig repair.
+[Fresh arrival and route qualification](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
+
 **Make the storage for a field pickup — November 29, 2026, America/Chicago.**
 Four sound timbers make the existing camp box at a net eight pounds
 when using ordinary timber. The recipe uses the same carry limit as
 purchased storage. At Peat Works the traveler gathered the original
 frame's four timbers and crafted the box through the Recipes ledger.
-The visiting cutter and paid trip remain the next step.
+The same box held silver sand from Sill through fresh Continue.
 [Native craft and deployment](Verification/MachineSystems/CampBoxCraft20261129/README.md)
 
 **Plan a pickup from a working camp still — November 29, 2026, America/Chicago.**
