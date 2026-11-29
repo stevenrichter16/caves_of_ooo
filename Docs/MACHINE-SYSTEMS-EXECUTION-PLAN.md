@@ -1,3 +1,12 @@
+**Complete the paid Peat Works repair in the original wilderness — November 29, 2026, America/Chicago.**
+The traveler recovered the still, baked local mire and made the pickup
+box from the drying frame. Ressa walked seven steps each way for the exact
+clay. The 16-dram payment, installed box and repaired rig survived fresh
+Continue. One original snake died before booking. The other three native
+animals remained through repair. The paid walk was loaded and uninterrupted.
+Next qualify whether a carrier actually uses a player-opened crossing.
+[Native work, payment and repair](Verification/MachineSystems/PeatWorksWildOrder20261129/README.md)
+
 **Restore scenario travel and reopen both Causeway sales — November 29, 2026, America/Chicago.**
 The ordinary travel entry point again accepts the one argument used by
 GameBootstrap scenario drivers. Ordinary arrivals request autosave. Rig

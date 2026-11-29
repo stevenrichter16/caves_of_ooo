@@ -261,6 +261,15 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**Original wilderness sale verified in loaded play.** A traveler can
+prepare the same order with an acquired still and heat, local mire and
+a box crafted from the local drying frame. Ressa collected from the
+middle-shed landing after the immediate snake threat cleared. Both
+measures repaired the original rig. The 16-dram payment and installation
+survived fresh Continue. Three original animals remained. Closing or
+opening a route during the paid leg needs a separate playtest.
+[Native middle-shed order](Verification/MachineSystems/PeatWorksWildOrder20261129/README.md)
+
 **Finite shed pickup verified in controlled play.** Ressa buys one
 compatible measure from the selected still's exact box for 16 drams. An
 occupied landing pauses the same booking and keeps the escrow. She collects

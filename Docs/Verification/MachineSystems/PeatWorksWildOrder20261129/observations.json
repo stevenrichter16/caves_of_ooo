@@ -1,0 +1,2735 @@
+{
+  "original-visitor": {
+    "tick": 3400,
+    "player": [
+      54,
+      5
+    ],
+    "hp": 29,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 12,
+        "liquid": "water",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": null,
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          8
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "wayfaring merchant is killed by sari-snake!",
+      "wayfaring merchant's short sword falls to the ground!",
+      "wayfaring merchant's leather boots falls to the ground!",
+      "wayfaring merchant stops bleeding.",
+      "sari-snake hits wayfaring merchant in the feet for 2 damage!",
+      "wayfaring merchant is bleeding!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You see Ressa.\nRessa cuts peat in Sumphold. She is looking over the old rig. Repair it with 2 measures of fire clay or prepared lining clay, in any mix.\n\nBoots to the thigh and a blade like a long spade worn to a shine. Smells of smoke that never quite goes out."
+    ]
+  },
+  "original-shed-mire-filled": {
+    "tick": 3640,
+    "player": [
+      53,
+      4
+    ],
+    "hp": 29,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 12,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17835",
+        "BlueprintName": "CampStill",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      64,
+      7
+    ],
+    "still": null,
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          8
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You open the iron field case. It contains 1 item(s).",
+      "You take camp still from the iron field case.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You pour 12 of water onto the ground.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You fill the flask with bog mire. (12/12)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "wild-mire-reopened": {
+    "tick": 4050,
+    "player": [
+      40,
+      12
+    ],
+    "hp": 29,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 12,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17835",
+        "BlueprintName": "CampStill",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2067",
+        "BlueprintName": "Torch",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": null,
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          8
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Yevven Lowbank, warden [left hand: long sword] hits marlback gleaner in the head for 3 damage! (4 HP remaining)",
+      "Yevven Lowbank, warden [right hand: fist] hits marlback gleaner in the body for 1 damage! (3 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake loses sight of you and searches its last position.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You pick up torch.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Autosaved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Autosaved."
+    ]
+  },
+  "wild-clay-produced": {
+    "tick": 4190,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 28,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": false,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          48,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You drop torch.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake hits you in the body for 1 damage! (28 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You boil the water off 8 mire at the fire and bake what is left: one fire clay. 4 mire stays in the flask.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake misses you!",
+      "You (Rejoinder) miss sari-snake!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "west-salvage-47-stage-0": {
+    "zone": "Overworld.17.7.0",
+    "x": 47,
+    "y": 11,
+    "tick": 4250,
+    "hp": 33,
+    "effects": [],
+    "contents": [
+      {
+        "id": "16469",
+        "bp": "Grass",
+        "name": "grass"
+      },
+      {
+        "id": "2699",
+        "bp": "Player",
+        "name": "you"
+      }
+    ],
+    "mode": "Normal",
+    "log": [
+      "sari-snake CRITICALLY hits you in the right hand for 4 damage! (39 HP remaining)",
+      "You are bleeding!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 1 bleed damage.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake misses you!",
+      "sari-snake is killed by you!",
+      "You gain 42 XP.",
+      "Your reputation with the wild beasts worsens.",
+      "Your reputation with the Villagers improves.",
+      "Ressa looks shaken.",
+      "You (Rejoinder) hit sari-snake in the body for 4 damage!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 3 bleed damage.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 2 bleed damage.",
+      "You stop bleeding.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "wild-four-timbers": {
+    "tick": 4470,
+    "x": 28,
+    "y": 15,
+    "zone": "Overworld.17.7.0",
+    "hp": 33,
+    "found": [
+      {
+        "ID": "17868",
+        "BlueprintName": "SalvagedTimber",
+        "xy": null,
+        "units": 4,
+        "weight": 4,
+        "held": "2699",
+        "place": null,
+        "contents": null
+      }
+    ],
+    "drams": 0,
+    "load": 25,
+    "material": [
+      "2707",
+      "9873",
+      "10241",
+      "15246",
+      "17824",
+      "17865",
+      "17868"
+    ],
+    "log": [
+      "You (Rejoinder) hit sari-snake in the body for 4 damage!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 3 bleed damage.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 2 bleed damage.",
+      "You stop bleeding.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You harvest collapsed drying frame: 4 x SalvagedTimber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "wild-exact-earned-box": "17872",
+  "wild-box-in-pack": {
+    "tick": 4480,
+    "player": [
+      28,
+      15
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17872",
+        "BlueprintName": "CampBox",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You take 3 bleed damage.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You take 2 bleed damage.",
+      "You stop bleeding.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You harvest collapsed drying frame: 4 x SalvagedTimber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You prepare 4 salvaged timber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "middle-shed-with-exact-clay": {
+    "tick": 4750,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17872"
+      }
+    ],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You prepare 4 salvaged timber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You set camp box down.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "You put fire clay in the camp box."
+    ]
+  },
+  "02-book-exact-peat-works-clay-row": {
+    "cursor": 0,
+    "target": "17836",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "sell one measure of fire clay (16 drams)",
+    "rows": [
+      {
+        "Display": "sell one measure of fire clay (16 drams)",
+        "key": "v",
+        "Command": "PeatClayBook|2699|17836|17835|17872|17865|1|0|49,6|7|7",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Ressa walks 7 steps to the agreed loading spot and 7 back. The box stays in place. Collect payment from Ressa or at the cutters' notice.",
+        "via": null
+      },
+      {
+        "Display": "chat",
+        "key": "c",
+        "Command": "Chat",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pour bog mire south (4) [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourLiquidVessel|bog-mire|4|Overworld.17.7.0|55|5",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "scatter grit south (1 item) [silver sand]",
+        "key": "\u0000",
+        "Command": "ScatterGrit|Overworld.17.7.0|55|4|55|5|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "10241"
+      },
+      {
+        "Display": "pour one bog mire south [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourOneLiquidVessel|bog-mire|4|Overworld.17.7.0|55|5",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "booked-without-payment": {
+    "tick": 4820,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      6
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": "PeatClayBook|2699|17836|17835|17872|17865|1|0|49,6|7|7",
+    "contents": [
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17872"
+      }
+    ],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "AwaitingPickup",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 16,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You set camp box down.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "You put fire clay in the camp box.",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa sets aside 16 drams and will collect one measure at the agreed spot.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "buyer-turns-00": {
+    "tick": 4870,
+    "player": [
+      56,
+      4
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      50,
+      6
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": "PeatClayBook|2699|17836|17835|17872|17865|1|0|49,6|7|7",
+    "contents": [
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17872"
+      }
+    ],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "AwaitingPickup",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 16,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "You put fire clay in the camp box.",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa sets aside 16 drams and will collect one measure at the agreed spot.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "buyer-turns-01": {
+    "tick": 4910,
+    "player": [
+      56,
+      4
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      50,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "Returning",
+      "Budget": 0,
+      "Payout": 16,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You put fire clay in the camp box.",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa sets aside 16 drams and will collect one measure at the agreed spot.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa takes the clay from the box. Your payment is ready.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "buyer-turns-02": {
+    "tick": 4950,
+    "player": [
+      56,
+      4
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      54,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "Returning",
+      "Budget": 0,
+      "Payout": 16,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa sets aside 16 drams and will collect one measure at the agreed spot.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa takes the clay from the box. Your payment is ready.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "buyer-turns-03": {
+    "tick": 4990,
+    "player": [
+      56,
+      4
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "Delivered",
+      "Budget": 0,
+      "Payout": 16,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Ressa sets aside 16 drams and will collect one measure at the agreed spot.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa takes the clay from the box. Your payment is ready.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa brings the clay back to the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "native-exact-payout": {
+    "tick": 5000,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 16,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "Delivered",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Ressa takes the clay from the box. Your payment is ready.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa brings the clay back to the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You collect 16 drams for the clay."
+    ]
+  },
+  "handed-exact-two-measures": {
+    "tick": 5010,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 16,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17873",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "HandedOver",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Ressa brings the clay back to the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You collect 16 drams for the clay.",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa hands you both clay measures for the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "wild-same-rig-restored": {
+    "tick": 5020,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 16,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "HandedOver",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": true
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You collect 16 drams for the clay.",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa hands you both clay measures for the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "The patched working surface holds firm. Once released, this rig supports re-forging, brewed quenching, batch work and recorded-weapon reclamation.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved."
+    ]
+  },
+  "wild-repaired-fork-continue": {
+    "saw": true,
+    "player": "2699",
+    "zone": "Overworld.17.7.0"
+  },
+  "wild-repaired-fresh-continue": {
+    "tick": 5020,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 16,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "HandedOver",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": true
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You collect 16 drams for the clay.",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa hands you both clay measures for the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "The patched working surface holds firm. Once released, this rig supports re-forging, brewed quenching, batch work and recorded-weapon reclamation.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "wild-repaired-buyer-menu": {
+    "cursor": 0,
+    "target": "17836",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "chat",
+    "rows": [
+      {
+        "Display": "chat",
+        "key": "c",
+        "Command": "Chat",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pour bog mire south (4) [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourLiquidVessel|bog-mire|4|Overworld.17.7.0|55|5",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "scatter grit south (1 item) [silver sand]",
+        "key": "\u0000",
+        "Command": "ScatterGrit|Overworld.17.7.0|55|4|55|5|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "10241"
+      },
+      {
+        "Display": "pour one bog mire south [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourOneLiquidVessel|bog-mire|4|Overworld.17.7.0|55|5",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "wild-repaired-after-reading": {
+    "tick": 5020,
+    "player": [
+      55,
+      4
+    ],
+    "hp": 33,
+    "drams": 16,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      48,
+      6
+    ],
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": [],
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": {
+      "phase": "HandedOver",
+      "Budget": 0,
+      "Payout": 0,
+      "Escrow": 0,
+      "Revision": 1,
+      "cargo": "17865",
+      "stock": "17873",
+      "ExpiresAt": 6010,
+      "buyer": "17836",
+      "rig": "15864",
+      "box": "17872",
+      "still": "17835",
+      "landing": [
+        49,
+        6
+      ]
+    },
+    "rig": {
+      "ID": "15864",
+      "repaired": true
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You collect 16 drams for the clay.",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "Ressa hands you both clay measures for the rig.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "The patched working surface holds firm. Once released, this rig supports re-forging, brewed quenching, batch work and recorded-weapon reclamation.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot."
+    ]
+  },
+  "archiveSha256": {
+    "Booked": {
+      "Quick.json": "04ecc7317c83b26f08b8ae02c1ef637d5bd909b1f990aa83429ea22c9f3a4573",
+      "Quick.sav.gz": "50ce0ff2b7700cc0d70c21f679c3a6ef5d13fcee750c05624d8fe89a7872c9f2",
+      "Quick.json.bak": "3aa79d126e631afcae01df44285f2fd3894d25454d68fac932e1c0d5729af941",
+      "Quick.sav.gz.bak": "f77a00ee865a1a30b9c4bc7a68f32b8b3ecda853f7dcd8616ce24d7141cf81d9"
+    },
+    "Collected": {
+      "Quick.json": "c4c60b36221a4cffff6d0005554cdf84264955de972ee97e18dc5cf89eecf570",
+      "Quick.sav.gz": "23cfa92efe06b377d79fbbd55c7725344ae481bc92c56a86a816dbaa08b7be1c",
+      "Quick.json.bak": "04ecc7317c83b26f08b8ae02c1ef637d5bd909b1f990aa83429ea22c9f3a4573",
+      "Quick.sav.gz.bak": "50ce0ff2b7700cc0d70c21f679c3a6ef5d13fcee750c05624d8fe89a7872c9f2"
+    },
+    "Delivered": {
+      "Quick.json": "cbbf171e8e5fa54dfab380d3bb11488677198e7374ab8d6d9a1f2b5c095134de",
+      "Quick.sav.gz": "b8c37450de3883dd79fd46d7d7cbdb7c5ffa407e38680fd03b91b5a075f3bf37",
+      "Quick.json.bak": "c4c60b36221a4cffff6d0005554cdf84264955de972ee97e18dc5cf89eecf570",
+      "Quick.sav.gz.bak": "23cfa92efe06b377d79fbbd55c7725344ae481bc92c56a86a816dbaa08b7be1c"
+    },
+    "Repaired": {
+      "Quick.json": "ed05b62ad970d8b1846877aaefe2462d77cce248c8a7e7071d598ebc76c41ee6",
+      "Quick.sav.gz": "0e2e7a87827c393ca105e5a0591e2a7909c8ce2687b91b5608dca54a84f053dd",
+      "Quick.json.bak": "cbbf171e8e5fa54dfab380d3bb11488677198e7374ab8d6d9a1f2b5c095134de",
+      "Quick.sav.gz.bak": "b8c37450de3883dd79fd46d7d7cbdb7c5ffa407e38680fd03b91b5a075f3bf37"
+    },
+    "WildEarnedBox": {
+      "Quick.json": "f2f431ad557786dca672b360c3f7260764c103dd5335fb5aa0a640501bfbd9cd",
+      "Quick.sav.gz": "2e1ac545f081f2acc7ef2a66cf4516f85f43cd1e03270b4444b6ca2ec46bcbeb",
+      "Quick.json.bak": "e1641b974742f380924da0589fe82447b4b0e08bd75f82b9177fe828f6b018a0",
+      "Quick.sav.gz.bak": "4a823a76fb5546d533973c3fa4c99da030967a1d75b825e9aa759afc5d6119e6"
+    },
+    "WildOriginalStill": {
+      "Quick.json": "964359640e722b9c4772f942e05ede49e675679a243ff723a99f35cc17083f56",
+      "Quick.sav.gz": "0fa73b812f36b68eaef990fdfb6c418a6e3ddaaf8a51961aa32e2222dd2406d5",
+      "Quick.json.bak": "85b7839ee0b0ebb2f600df6ab003586252815539d0823f089b8df27492f44cbb",
+      "Quick.sav.gz.bak": "8e5990c48a4e9ad08714add1b4d0fa3b18a6be3b7b78c3c02f780546c2de0d3d"
+    },
+    "WildProducedClay": {
+      "Quick.json": "e1641b974742f380924da0589fe82447b4b0e08bd75f82b9177fe828f6b018a0",
+      "Quick.sav.gz": "4a823a76fb5546d533973c3fa4c99da030967a1d75b825e9aa759afc5d6119e6",
+      "Quick.json.bak": "978de5db5b961e87836cf4e1740024fb75dc58f189646bf6ec4affd4e63d9881",
+      "Quick.sav.gz.bak": "34d8072ac00320ba60f8d7f35f618f1ff09435619dfad4b9b3942fcc49b97164"
+    },
+    "WildStillAndMire": {
+      "Quick.json": "3f077535dddde2167da12de5110c9730a848c70d35171de9be715632cdfe86c4",
+      "Quick.sav.gz": "24657c7e2f10609ab1a8882d1b785ed7f5dae2d5a68274962b39cb187fa91209",
+      "Quick.json.bak": "964359640e722b9c4772f942e05ede49e675679a243ff723a99f35cc17083f56",
+      "Quick.sav.gz.bak": "0fa73b812f36b68eaef990fdfb6c418a6e3ddaaf8a51961aa32e2222dd2406d5"
+    },
+    "WildStocked": {
+      "Quick.json": "3aa79d126e631afcae01df44285f2fd3894d25454d68fac932e1c0d5729af941",
+      "Quick.sav.gz": "f77a00ee865a1a30b9c4bc7a68f32b8b3ecda853f7dcd8616ce24d7141cf81d9",
+      "Quick.json.bak": "f2f431ad557786dca672b360c3f7260764c103dd5335fb5aa0a640501bfbd9cd",
+      "Quick.sav.gz.bak": "2e1ac545f081f2acc7ef2a66cf4516f85f43cd1e03270b4444b6ca2ec46bcbeb"
+    },
+    "WildWithHeat": {
+      "Quick.json": "978de5db5b961e87836cf4e1740024fb75dc58f189646bf6ec4affd4e63d9881",
+      "Quick.sav.gz": "34d8072ac00320ba60f8d7f35f618f1ff09435619dfad4b9b3942fcc49b97164",
+      "Quick.json.bak": "7bacf1791f9f4f9a2c277f660d78f7229ec08389cce64d8bda8c0ca86186e67c",
+      "Quick.sav.gz.bak": "f3a4498be5da716a5c6b4d2873563a64d5f22dba4627c6c967b0b7093025205d"
+    }
+  },
+  "normalFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  }
+}

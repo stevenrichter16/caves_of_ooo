@@ -1,3 +1,12 @@
+**Paid work with local equipment and live wildlife — November 29, 2026.**
+For #2, #4, #8, #21–27, #36, #40 and #41–45, Peat Works now has
+native evidence of the entire loaded repair order using acquired
+equipment, compatible local clay and a locally made box. A nearby snake
+delayed the opportunity to book. Ressa then made the short dry journey
+and returned with both measures. The ordinary patch and 16 drams
+survived Continue. The paid walk did not experience a route closure.
+[Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksWildOrder20261129/README.md)
+
 **A portable still supplies an actual repair buyer for #21–27 and #41–45.**
 At Peat Works the traveler boxed one compatible clay measure. Ressa held
 16 drams while the exact landing was occupied, kept the booking through
