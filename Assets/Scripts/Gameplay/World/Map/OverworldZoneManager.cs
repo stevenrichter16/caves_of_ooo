@@ -1369,6 +1369,7 @@ namespace CavesOfOoo.Core
                 bool allotmentPlaced = RepairCultivationSite.TryInstall(zone, Factory);
                 if (ShowerCollectionSite.TryInstall(zone, this)) SeasonalSeedSite.TryInstall(zone, this);
                 if (allotmentPlaced) RainClaySeamSite.TryInstall(zone, this);
+                EnsureAllotmentCourier(zone);
             }
 
             // Stillleaf Archive SA.2: the Recension Searcher works in
@@ -1482,6 +1483,8 @@ namespace CavesOfOoo.Core
         {
             Exploration?.ValidateAccess(this,zoneID);
             CausewaySteamSeam.PrepareForAccess(this, zoneID);
+            if (zoneID == RepairCultivationSite.ZoneID && CachedZones.TryGetValue(zoneID, out var allotment))
+                EnsureAllotmentCourier(allotment);
             if (zoneID == SlipEastLighting.ZoneId && CachedZones.TryGetValue(zoneID, out var slip))
                 SlipEastLighting.Install(this, slip);
             // Lateral first entry still establishes the real surface endpoint.
@@ -1544,6 +1547,12 @@ namespace CavesOfOoo.Core
             bool changed = SettlementManager.AdvanceSettlement(zoneID, GetCurrentTurn());
             if (changed && (ActiveZone == null || ActiveZone.ZoneID != zoneID))
                 UnloadZone(zoneID);
+        }
+
+        private void EnsureAllotmentCourier(Zone allotment)
+        {
+            if (CachedZones.TryGetValue(MorrowfastSceneRuntime.ZoneID, out var town))
+                WestBankProduceCourierPart.EnsureFieldCourier(allotment, town, Factory);
         }
 
         private PointOfInterest ResolvePointOfInterestForSettlement(string settlementId)

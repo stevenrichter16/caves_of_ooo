@@ -27,10 +27,14 @@ namespace CavesOfOoo.Core
         public Entity PaidSeller;
         public Entity ReceivedCrop;
         public Entity Courier;
+        public Entity FieldCourier;
+        public Entity PendingCarrier;
         public Entity PendingCrop;
         public Entity PendingSeller;
         public string CourierAttempt;
         public string Note;
+
+        private Entity ReservedCarrier => PendingCarrier ?? Courier;
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 26;
@@ -81,8 +85,8 @@ namespace CavesOfOoo.Core
             if (ReceivedCrop != null && PaidSeller != null) return "Pell’s order is filled. The hearthbulb is held here for The Dry Hem.";
             if (HasReservedCrop())
                 return context.Viewer == PendingSeller && !string.IsNullOrEmpty(Note)
-                    && CellStatusReadout.IsDisclosedCell(context.Zone, context.Zone.GetEntityCell(Courier))
-                    ? Note : "Mira is bringing a hearthbulb for this order. Pell pays on delivery.";
+                    && CellStatusReadout.IsDisclosedCell(context.Zone, context.Zone?.GetEntityCell(ReservedCarrier))
+                    ? Note : $"{CourierName(ReservedCarrier)} is bringing a hearthbulb for this order. Pell pays on delivery.";
             if (!Open(context.Zone)) return "Pell’s produce order is unavailable.";
             return $"Pell will pay {Price} drams for one raw hearthbulb.";
         }
@@ -135,7 +139,7 @@ namespace CavesOfOoo.Core
             var pack = custodian.GetPart<InventoryPart>();
             var stock = ParentEntity.GetPart<InventoryPart>();
             if (!MoveSingle(pack, stock, crop, tx)) return false;
-            ChangeReservation(tx, null, null, CourierAttempt);
+            ChangeReservation(tx, null, null, null, CourierAttempt);
             tx.Do(() => { Budget = 0; PaidSeller = seller; ReceivedCrop = crop; },
                 () => { Budget = Price; PaidSeller = null; ReceivedCrop = null; });
             tx.DeferCurrencyCredit(seller, Price);
@@ -148,7 +152,7 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() =>
             {
                 MessageLog.Add(custodian == seller ? $"You leave one hearthbulb for The Dry Hem and receive {Price} drams."
-                    : $"Mira delivers your hearthbulb to Pell. You receive {Price} drams.");
+                    : $"{CourierName(custodian)} delivers your hearthbulb to Pell. You receive {Price} drams.");
                 Diag.Record("event", "WestBankProduceReceived", seller, ParentEntity,
                     new { item = crop.ID, carrier = custodian.ID, drams = Price });
             });
@@ -190,18 +194,26 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (HasReservedCrop())
                 {
-                    if (PendingSeller == seller && FitsOne(seller))
-                        actions?.AddAction("WestBankReclaimHearthbulb", "take back your hearthbulb", ReclaimKey(seller), 'v', 45, time: ActionTime.OneAction);
+                    if (ReservedCarrier == courier && PendingSeller == seller && FitsOne(seller))
+                        actions?.AddActionWithHint("WestBankReclaimHearthbulb", "take back your hearthbulb",
+                            ReclaimKey(seller), Note, 'v', 45, time: ActionTime.OneAction);
                     return true;
                 }
                 if (OfferedCrop(seller, zone) is not { } crop) return true;
-                var route = DeliveryRoute(courier, zone);
+                var route = WorkRoute(courier, zone);
+                string name = CourierName(courier);
+                string label = $"send one hearthbulb with {name}";
                 if (!FitsOne(courier) || !LocalPorterPart.CanDoLocalWork(courier, zone) || route == null)
-                    actions?.AddDisabled("WestBankSendHearthbulb", "send one hearthbulb with Mira", "west-bank-courier-unavailable",
-                        "Mira needs room to carry the bulb and a clear way to the counter.", 'v', 45);
+                    actions?.AddDisabled("WestBankSendHearthbulb", label, "west-bank-courier-unavailable",
+                        $"{name} needs room for the bulb and a clear path.", 'v', 45);
                 else
-                    actions?.AddActionWithHint("WestBankSendHearthbulb", "send one hearthbulb with Mira", SendKey(seller, crop),
-                        $"Pell pays {Price} drams when Mira delivers it. {route.Count} steps to the counter.", 'v', 45, time: ActionTime.OneAction);
+                {
+                    string leg = IsField(zone)
+                        ? $"{route.Count} steps to the east edge. Once Nell is ready, cross one square south of her."
+                        : $"{route.Count} steps to the counter.";
+                    actions?.AddActionWithHint("WestBankSendHearthbulb", label, SendKey(seller, courier, crop),
+                        $"Pell pays {Price} drams on delivery. {leg}", 'v', 45, time: ActionTime.OneAction);
+                }
                 return true;
             }
 
@@ -215,7 +227,7 @@ namespace CavesOfOoo.Core
         private bool Send(Entity seller, Entity courier, Zone zone, string command, InventoryTransaction tx)
         {
             var crop = OfferedCrop(seller, zone);
-            if (crop == null || command != SendKey(seller, crop) || !CanDispatch(courier, zone)
+            if (crop == null || command != SendKey(seller, courier, crop) || !CanDispatch(courier, zone)
                 || !tx.TryClaim(ParentEntity, seller, command) || !tx.TryClaim(courier, seller, command)
                 || !tx.TryClaim(crop, seller, command)) return false;
             crop = SingleUnit(seller, zone, crop, tx);
@@ -225,71 +237,110 @@ namespace CavesOfOoo.Core
             var source = seller.GetPart<InventoryPart>();
             var custody = courier.GetPart<InventoryPart>();
             if (!MoveSingle(source, custody, crop, tx)) return false;
-            ChangeReservation(tx, seller, crop, Guid.NewGuid().ToString("N"));
+            ClearReadiness(tx, courier);
+            ChangeReservation(tx, seller, courier, crop, Guid.NewGuid().ToString("N"));
             tx.BeforeCommit(() => AtCourier(seller, courier, zone) && Funded(zone) && Payable(seller, zone)
-                && PendingSeller == seller && PendingCrop == crop && HasReservedCrop()
+                && PendingSeller == seller && ReservedCarrier == courier && PendingCrop == crop && HasReservedCrop()
                 && seller.GetPart<InventoryPart>() == source && courier.GetPart<InventoryPart>() == custody
                 && LocalPorterPart.FitsWeight(courier, crop, 1, alreadyCarried: true, out _)
-                && LocalPorterPart.CanDoLocalWork(courier, zone) && DeliveryRoute(courier, zone) != null);
-            tx.AfterCommit(() => MessageLog.Add("Mira takes one hearthbulb. Pell will pay when it reaches the counter."));
+                && LocalPorterPart.CanDoLocalWork(courier, zone) && WorkRoute(courier, zone) != null);
+            tx.AfterCommit(() => MessageLog.Add($"{CourierName(courier)} takes one hearthbulb. Pell will pay when it reaches the counter."));
             return true;
         }
 
         private bool Reclaim(Entity seller, Entity courier, Zone zone, string command, InventoryTransaction tx)
         {
-            if (!HasReservedCrop() || PendingSeller != seller || command != ReclaimKey(seller) || !FitsOne(seller)
+            if (!HasReservedCrop() || ReservedCarrier != courier || PendingSeller != seller || command != ReclaimKey(seller) || !FitsOne(seller)
                 || !tx.TryClaim(ParentEntity, seller, command) || !tx.TryClaim(courier, seller, command)
                 || !tx.TryClaim(PendingCrop, seller, command)) return false;
             var crop = PendingCrop;
             var source = courier.GetPart<InventoryPart>();
             var pack = seller.GetPart<InventoryPart>();
             if (!MoveSingle(source, pack, crop, tx)) return false;
-            ChangeReservation(tx, null, null, CourierAttempt);
+            ClearReadiness(tx, courier);
+            ChangeReservation(tx, null, null, null, CourierAttempt);
             tx.BeforeCommit(() => AtCourier(seller, courier, zone) && PendingCrop == null && PendingSeller == null
                 && courier.GetPart<InventoryPart>() == source && seller.GetPart<InventoryPart>() == pack
                 && WorldResourceActions.Carried(seller, crop) && IsRawBulb(crop) && Count(crop) == 1
                 && LocalPorterPart.FitsWeight(seller, crop, 1, alreadyCarried: true, out _));
-            tx.AfterCommit(() => MessageLog.Add("Mira gives back the same hearthbulb."));
+            tx.AfterCommit(() => MessageLog.Add($"{CourierName(courier)} gives back the same hearthbulb."));
             return true;
         }
 
         internal bool TryAdvanceCourier(Entity courier, Zone zone)
         {
             if (!CourierPresent(courier, zone) || !ActiveZone(zone)) return false;
-            if (!HasReservedCrop())
+            var role = courier.GetPart<WestBankProduceCourierPart>();
+            if (!HasReservedCrop()) ClearPendingCargo();
+            if (ReservedCarrier != courier || PendingCrop == null)
             {
-                ClearPendingCargo();
-                return GoBackToTrail(courier, zone);
+                role.ReadyToCross = false;
+                return !role.Field && GoBackToTrail(courier, zone);
             }
-            if (!Funded(zone) || !Payable(PendingSeller, zone)) return Pause("Mira is holding your hearthbulb. You can take it back.");
-            if (!LocalPorterPart.CanDoLocalWork(courier, zone)
-                || !LocalPorterPart.FitsWeight(courier, PendingCrop, 1, alreadyCarried: true, out _))
-                return Pause("Mira is waiting until she can carry the hearthbulb safely.");
 
-            var route = DeliveryRoute(courier, zone);
-            if (route == null) return Pause("Mira is waiting. The approach to the counter is blocked.");
+            string name = CourierName(courier);
             var crop = PendingCrop;
             var seller = PendingSeller;
             bool CurrentOrder() => Funded(zone) && Payable(seller, zone) && PendingCrop == crop
-                && PendingSeller == seller && HasReservedCrop() && LocalPorterPart.CanDoLocalWork(courier, zone)
-                && LocalPorterPart.FitsWeight(courier, crop, 1, alreadyCarried: true, out _);
+                && PendingSeller == seller && ReservedCarrier == courier && HasReservedCrop() && CourierCanCarry(courier, crop, zone);
+            if (!CurrentOrder())
+            {
+                role.ReadyToCross = false;
+                return Pause($"{name} is holding your hearthbulb. You can take it back.");
+            }
+
+            bool fieldLeg = IsField(zone);
+            var route = WorkRoute(courier, zone);
+            if (route == null)
+            {
+                role.ReadyToCross = false;
+                return Pause(fieldLeg ? "Nell is waiting. The path to the east edge is blocked."
+                    : $"{name} is waiting. The approach to the counter is blocked.");
+            }
             if (route.Count == 0)
-                return Deliver(courier, seller, crop, zone) || Pause("Mira is holding your hearthbulb. You can take it back.");
-            if (!Step(courier, zone, route[0], CurrentOrder)) return Pause("Mira is waiting. The approach to the counter is blocked.");
+            {
+                if (!fieldLeg)
+                    return Deliver(courier, seller, crop, zone) || Pause($"{name} is holding your hearthbulb. You can take it back.");
+                if (role.ReadyToCross) return true;
+                role.ReadyToCross = true;
+                return Pause("Nell is ready. Cross east into Morrowfast one square south of her.");
+            }
+
+            role.ReadyToCross = false;
+            if (!Step(courier, zone, route[0], CurrentOrder)) return Pause($"{name} is waiting for a clear path.");
             Note = null;
             return true;
         }
 
+        internal bool CanCrossWithCargo(Entity courier, Entity seller, Zone source, Zone destination)
+            => courier == FieldCourier && seller != null && seller == PendingSeller && ReservedCarrier == courier
+                && courier.GetPart<WestBankProduceCourierPart>()?.ReadyToCross == true
+                && CourierPresent(courier, source) && ActiveZone(source) && HasReservedCrop()
+                && CounterZone(source) == destination && Funded(source)
+                && Payable(seller, destination) && CourierCanCarry(courier, PendingCrop, source);
+
+        internal void ReportCrossing(bool crossed)
+        {
+            if (FieldCourier?.GetPart<WestBankProduceCourierPart>() is not { } role) return;
+            if (crossed) role.ReadyToCross = false;
+            Note = crossed ? null : "Nell is waiting. Her landing is blocked.";
+        }
+
         internal void OnCourierDied(Entity courier)
         {
-            if (IsCurrentCourier(courier)) ClearPendingCargo();
+            if (IsCurrentCourier(courier) && ReservedCarrier == courier) ClearPendingCargo();
         }
 
         private void ClearPendingCargo()
         {
-            PendingCrop = PendingSeller = null;
-            Note = null;
+            if (ReservedCarrier?.GetPart<WestBankProduceCourierPart>() is { } role)
+                role.ReadyToCross = false;
+            ResetReservation(null, null, null, CourierAttempt, null);
         }
+
+        private static bool CourierCanCarry(Entity courier, Entity crop, Zone zone)
+            => LocalPorterPart.CanDoLocalWork(courier, zone)
+                && LocalPorterPart.FitsWeight(courier, crop, 1, alreadyCarried: true, out _);
 
         private bool Deliver(Entity courier, Entity seller, Entity crop, Zone zone)
         {
@@ -298,7 +349,7 @@ namespace CavesOfOoo.Core
             var tx = new InventoryTransaction();
             try
             {
-                if (!HasReservedCrop() || !StageReceipt(seller, courier, crop, "WestBankCourierDelivery", tx, AtLanding)) return false;
+                if (!HasReservedCrop() || ReservedCarrier != courier || !StageReceipt(seller, courier, crop, "WestBankCourierDelivery", tx, AtLanding)) return false;
                 tx.Commit();
                 return true;
             }
@@ -317,7 +368,8 @@ namespace CavesOfOoo.Core
             var nearHome = zone.GetCell(home.X - 1, home.Y);
             var route = LocalPorterPart.RouteToCell(courier, nearHome, zone, cell => cell == home);
             return route is { Count: > 0 } && Step(courier, zone, route[0],
-                () => CourierPresent(courier, zone) && !HasReservedCrop() && LocalPorterPart.CanDoLocalWork(courier, zone));
+                () => CourierPresent(courier, zone) && (PendingCrop == null || ReservedCarrier != courier)
+                    && LocalPorterPart.CanDoLocalWork(courier, zone));
         }
 
         private static bool Step(Entity courier, Zone zone, Cell next, Func<bool> authorized)
@@ -327,46 +379,89 @@ namespace CavesOfOoo.Core
                 () => zone.GetEntityCell(courier) == here && authorized() && LocalPorterPart.ClearStep(courier, zone, next));
         }
 
-        private static List<Cell> DeliveryRoute(Entity courier, Zone zone)
+        private static List<Cell> WorkRoute(Entity courier, Zone zone)
         {
-            var landing = zone.GetCell(X - 1, Y);
+            bool field = IsField(zone);
+            var landing = field ? zone.GetCell(Zone.Width - 1, WestBankFieldRun.CarrierRow) : zone.GetCell(X - 1, Y);
+            var neighbor = field ? zone.GetCell(Zone.Width - 1, WestBankFieldRun.CarrierRow + 1) : zone.GetCell(X, Y);
             if (!LocalPorterPart.ClearStep(courier, zone, landing)) return null;
-            return LocalPorterPart.RouteToCell(courier, zone.GetCell(X, Y), zone, cell => cell == landing);
+            return LocalPorterPart.RouteToCell(courier, neighbor, zone, cell => cell == landing);
         }
 
         private bool Pause(string note) { Note = note; return true; }
 
-        private void ChangeReservation(InventoryTransaction tx, Entity seller, Entity crop, string attempt)
+        private static void ClearReadiness(InventoryTransaction tx, Entity courier)
+        {
+            var role = courier.GetPart<WestBankProduceCourierPart>();
+            if (!role.ReadyToCross) return;
+            tx.Do(() => role.ReadyToCross = false, () => role.ReadyToCross = true);
+        }
+
+        private void ChangeReservation(InventoryTransaction tx, Entity seller, Entity carrier, Entity crop, string attempt)
         {
             var oldSeller = PendingSeller;
+            var oldCarrier = PendingCarrier;
             var oldCrop = PendingCrop;
             string oldAttempt = CourierAttempt;
             string oldNote = Note;
-            tx.Do(() => { PendingSeller = seller; PendingCrop = crop; CourierAttempt = attempt; Note = null; },
-                () => { PendingSeller = oldSeller; PendingCrop = oldCrop; CourierAttempt = oldAttempt; Note = oldNote; });
+            tx.Do(() => ResetReservation(seller, carrier, crop, attempt, null),
+                () => ResetReservation(oldSeller, oldCarrier, oldCrop, oldAttempt, oldNote));
+        }
+
+        private void ResetReservation(Entity seller, Entity carrier, Entity crop, string attempt, string note)
+        {
+            PendingSeller = seller;
+            PendingCarrier = carrier;
+            PendingCrop = crop;
+            CourierAttempt = attempt;
+            Note = note;
+        }
+
+        internal static WestBankProduceOrderPart AtCounter(Zone zone)
+        {
+            if (!MorrowfastSceneRuntime.IsActive(zone) || MorrowfastSceneRuntime.GetState(zone)?.WestBankProducePostPlaced != true)
+                return null;
+            var posts = zone.GetCell(X, Y).Objects.Where(entity => entity.ID == PostID).ToList();
+            return posts.Count == 1 ? posts[0].GetPart<WestBankProduceOrderPart>() : null;
         }
 
         private bool AtPost(Entity actor, Zone zone) => actor?.HasTag("Player") == true
-            && RouteWorkMenu.ActorReady(actor, zone) && CounterCurrent(zone) && WorldResourceActions.Nearby(actor, ParentEntity, zone);
+            && RouteWorkMenu.ActorReady(actor, zone) && CounterCurrent(zone) && ActiveZone(zone)
+            && WorldResourceActions.Nearby(actor, ParentEntity, zone);
 
         private bool CounterCurrent(Zone zone) => ParentEntity?.ID == PostID && WorldResourceActions.Ground(ParentEntity, zone)
-            && ParentEntity.GetPart<WestBankProduceOrderPart>() == this && MorrowfastSceneRuntime.GetState(zone)?.WestBankProducePostPlaced == true
-            && zone.GetEntityPosition(ParentEntity) == (X, Y) && ActiveZone(zone);
+            && AtCounter(zone) == this;
 
-        private static bool ActiveZone(Zone zone) => zone?.ZoneID == MorrowfastSceneRuntime.ZoneID
+        private Zone CounterZone(Zone local)
+        {
+            if (local?.ZoneID == MorrowfastSceneRuntime.ZoneID) return local;
+            return IsField(local) && WorldLocationContext.For(local) is { } world
+                && world.CachedZones.TryGetValue(MorrowfastSceneRuntime.ZoneID, out var town) ? town : null;
+        }
+
+        private static bool IsField(Zone zone) => zone?.ZoneID == RepairCultivationSite.ZoneID;
+
+        private static bool ActiveZone(Zone zone) => (zone?.ZoneID == MorrowfastSceneRuntime.ZoneID || IsField(zone))
             && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone);
 
-        private bool IsCurrentCourier(Entity courier) => courier != null && courier == Courier
-            && courier.ID == WestBankProduceCourierPart.CourierId && courier.GetPart<WestBankProduceCourierPart>()?.Counter == ParentEntity;
+        private bool IsCurrentCourier(Entity courier)
+        {
+            if (courier?.GetPart<WestBankProduceCourierPart>() is not { } role || role.Counter != ParentEntity) return false;
+            return role.Field ? courier == FieldCourier && courier.ID == WestBankProduceCourierPart.FieldCourierId
+                : courier == Courier && courier.ID == WestBankProduceCourierPart.CourierId;
+        }
+
+        private static string CourierName(Entity courier) => courier?.GetPart<WestBankProduceCourierPart>()?.Field == true ? "Nell" : "Mira";
 
         private bool CourierPresent(Entity courier, Zone zone) => IsCurrentCourier(courier)
+            && (zone?.ZoneID == MorrowfastSceneRuntime.ZoneID || (courier == FieldCourier && IsField(zone)))
             && LocalGatheringClaims.Alive(courier) && WorldResourceActions.Ground(courier, zone);
 
         private bool AtCourier(Entity seller, Entity courier, Zone zone) => ActiveZone(zone) && CourierPresent(courier, zone)
             && seller?.HasTag("Player") == true && RouteWorkMenu.ActorReady(seller, zone) && WorldResourceActions.Nearby(seller, courier, zone);
 
-        private bool HasReservedCrop() => PendingSeller != null && IsCurrentCourier(Courier) && LocalGatheringClaims.Alive(Courier)
-            && IsRawBulb(PendingCrop) && Count(PendingCrop) == 1 && WorldResourceActions.Carried(Courier, PendingCrop);
+        private bool HasReservedCrop() => PendingSeller != null && IsCurrentCourier(ReservedCarrier) && LocalGatheringClaims.Alive(ReservedCarrier)
+            && IsRawBulb(PendingCrop) && Count(PendingCrop) == 1 && WorldResourceActions.Carried(ReservedCarrier, PendingCrop);
 
         private static bool FitsOne(Entity actor)
         {
@@ -376,7 +471,7 @@ namespace CavesOfOoo.Core
         }
 
         private bool CanDispatch(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone)
-            && DeliveryRoute(courier, zone) != null;
+            && WorkRoute(courier, zone) != null;
 
         private static bool Payable(Entity seller, Zone zone) => LocalGatheringClaims.Alive(seller)
             && zone?.GetEntityCell(seller) != null && TradeSystem.GetDrams(seller) <= int.MaxValue - Price;
@@ -384,9 +479,13 @@ namespace CavesOfOoo.Core
         private static bool BuyerPresent(Zone zone) =>
             LocalGatheringClaims.Alive(MorrowfastSceneRuntime.FindOwner(zone, "western-shopkeeper"));
 
-        private bool Funded(Zone zone) => CounterCurrent(zone) && zone.GetReadOnlyEntities().Count(owner => owner.ID == PostID) == 1
-            && Budget == Price && PaidSeller == null && ReceivedCrop == null && BuyerPresent(zone)
-            && ParentEntity.GetPart<InventoryPart>() is { } stock && stock.Objects.Count == 0 && stock.EquippedItems.Count == 0;
+        private bool Funded(Zone local)
+        {
+            var town = CounterZone(local);
+            return ActiveZone(local) && CounterCurrent(town) && town.GetReadOnlyEntities().Count(owner => owner.ID == PostID) == 1
+                && Budget == Price && PaidSeller == null && ReceivedCrop == null && BuyerPresent(town)
+                && ParentEntity.GetPart<InventoryPart>() is { } stock && stock.Objects.Count == 0 && stock.EquippedItems.Count == 0;
+        }
 
         private bool Open(Zone zone) => Funded(zone) && !HasReservedCrop();
 
@@ -405,7 +504,7 @@ namespace CavesOfOoo.Core
 
         private static int Count(Entity crop) => crop.GetPart<StackerPart>()?.StackCount ?? 1;
         private static string Key(Entity seller, Entity crop) => $"{SellPrefix}{seller.ID}:{crop.ID}:{Count(crop)}";
-        private string SendKey(Entity seller, Entity crop) => $"{SendPrefix}{CourierAttempt}:{seller.ID}:{Courier.ID}:{crop.ID}:{Count(crop)}";
+        private string SendKey(Entity seller, Entity courier, Entity crop) => $"{SendPrefix}{CourierAttempt}:{seller.ID}:{courier.ID}:{crop.ID}:{Count(crop)}";
         private string ReclaimKey(Entity seller) => $"{ReclaimPrefix}{CourierAttempt}:{seller.ID}:{PendingCrop.ID}";
     }
 }

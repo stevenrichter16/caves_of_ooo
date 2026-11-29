@@ -1,3 +1,14 @@
+**Nell carries an allotment crop across the western edge — November 29, 2026.**
+An ordinary booking gives Nell one real bulb. She walks to the edge and
+crosses one square alongside the player. The crossing autosave and the
+later eight-dram receipt preserve the exact unit. A matched blocked
+landing leaves Nell and the unpaid bulb in the field through Continue.
+The native regression passed 164 cases with one explicit generator skip.
+Next let a booking use one compatible saved walk with ordered required
+visits and a short safe detour. Preserve ordinary local pathfinding as
+the fallback. Use the exact counter stock for a later kitchen trial.
+[Allotment escort proof](Verification/MachineSystems/WestBankFieldRun20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **Mira takes one hearthbulb to Pell’s counter — November 29, 2026.**
 The town runner and the direct sale share the same finite eight-dram
 order. In native play she carried one earned bulb, waited at a blocked

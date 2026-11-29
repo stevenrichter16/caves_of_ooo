@@ -344,19 +344,27 @@ without a fee. A delivered bulb stays in the counter’s receiving stock.
 The handover to the kitchen remains a proposed downstream step.
 [Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md)
 
-Mira’s town service uses the existing local search. The recorded allotment
-walk has a required stop in the field and will need its own scoped freight
-order. The selected walk should keep its bends and the order of required
-visits. A short safe detour may rejoin before the next required stop or
-chunk edge. Without a selected walk, use the same local search on each
-side of a known crossing.
+Nell Barrow works beside the original western allotment. Once the counter
+is known, the player can give her one carried raw bulb. She walks to
+the east edge with that unit in her pack. When she is ready, the player
+crosses east beside her. The player takes (79,22) to (0,22) and Nell
+takes (79,21) to (0,21). She then walks to Pell’s counter. Mira, Nell
+and direct hand delivery share the same bulb order and eight drams.
 
-The intended escorted lane pairs the surveyed player step from (79,22)
-to (0,22) with a separate carrier step from (79,21) to (0,21). The
-carrier needs a real path to its source stance and then to within reach
-of the counter. If its landing is occupied, the player may still enter
-town and the order waits at the source. Use the carrier’s actual turns
-and custody on each side. Qualify arrival with a blocked matching branch.
+The exact landing must be open for Nell’s load. The player can still
+enter town if Nell’s square is unsafe. She waits back in the field
+with the same bulb and the offer remains reserved. The seller can
+return, clear the landing and try again, or reclaim the bulb. The
+crossing autosave includes her actual position on whichever side
+she reached. [Allotment delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
+
+The town service and this escorted lane use the existing local search.
+The saved allotment walk has a required field visit. To select it for a
+shipment, the booking must record a copy and keep required visits in
+order, including repeated visits. A short safe detour can rejoin
+before the next required visit or chunk edge. If the recorded visit
+requires the player's square on the edge, use that exact visit or
+explain why the walk is incompatible with this paired crossing.
 
 ### Route acceptance sequence
 
@@ -366,20 +374,14 @@ and custody on each side. Qualify arrival with a blocked matching branch.
    the step personally, use a dry alternative or carry the load. Qualify
    a naturally occurring blockage before relying on this intervention in
    a wider route.
-2. **One adjacent-zone crossing.** Select an existing road or named
-   transfer point. Verify the carrier and exact cargo on each side, either
-   via a continuous walk or a witnessed relay. Compare a normal open route
-   and an honest interruption. The western allotment and Morrowfast share
-   an edge the player has already walked. An escorted crossing can test
-   physical arrival and saved custody while preserving the carrier’s
-   ordinary turn, party membership and movement rules. A funded
-   hearthbulb shipment could reach a west-side receiver and go to an
-   existing cooking use. Qualify the actual approach distance and keep
-   Farra’s existing reserved provisions separate. Native play reached town
-   and crossed the footbridge with two earned bulbs. The west bank is the
-   candidate first handover. A direct delivery to The Dry Hem also needs
-   a real kitchen receipt and its use of the bulb.
-   [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md)
+2. **One adjacent-zone crossing.** Nell physically crosses between the
+   western allotment and Morrowfast with the earned bulb in her pack.
+   The same reserved cargo stays in the field if her exact landing is
+   blocked, even when the player enters town. On a clear lane the
+   counter takes the bulb and pays once. Both branches survive the
+   transition autosave. A selected journal walk and autonomous crossing
+   need their own verification.
+   [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md) · [Escorted delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
 3. **A field-to-town lot.** At one fishing or processing site, connect an
    earned output to a consumer. The Stump trap already fills its adjacent

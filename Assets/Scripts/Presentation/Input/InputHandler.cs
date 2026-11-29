@@ -1124,6 +1124,8 @@ namespace CavesOfOoo.Rendering
 
                         if (result.Success)
                         {
+                            if (dx == 1 && dy == 0)
+                                WestBankFieldRun.TryCross(PlayerEntity, CurrentZone, oldCell, direction.Value, result, TurnManager);
                             RouteRecording.RecordCrossing(PlayerEntity, CurrentZone, oldCell, direction.Value, result);
                             HandleZoneTransition(result);
                             EndTurnAndProcess();

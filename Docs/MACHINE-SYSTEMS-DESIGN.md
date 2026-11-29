@@ -452,10 +452,12 @@ the crossing. A crossing preview keeps a hidden anchor uncertain.
 Pell’s counter pays eight drams for one exact raw hearthbulb. The
 player can carry the crop in person or hand one raw bulb to Mira for
 the short walk within Morrowfast. A blocked approach leaves the
-same bulb in her pack and the offer reserved. The seller can clear
-the way or reclaim it. Both paths use the same one-bulb receipt.
-The kitchen handover and field crossing remain open.
-[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Courier handover](Verification/MachineSystems/WestBankCourier20261129/README.md)
+same bulb in her pack and the offer reserved. At the western allotment,
+Nell can carry one bulb on a separate escorted lane to Morrowfast. She
+takes her own step alongside the player and keeps the crop if her
+landing is blocked. Direct sale and both carriers use the same
+one-bulb receipt. Selected journal walks and kitchen use remain open.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md) · [Allotment escort](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
 **A route supply belongs to the agreed delivery.**
 For the Gleaners’ trial, use a private compartment at the fixed loading

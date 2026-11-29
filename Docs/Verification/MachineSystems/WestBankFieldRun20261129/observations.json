@@ -1,0 +1,815 @@
+{
+  "entryPoint": "Unity 6000.3.4f1, GameBootstrap with normal keyboard inputs",
+  "seed": 65,
+  "startingCheckpoint": "RouteJournal20261129/NamedWestBankRoute, earned produce",
+  "states": {
+    "00-town-start": {
+      "tick": 1010,
+      "x": 21,
+      "y": 14,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": null,
+      "cy": null,
+      "courier": null,
+      "courierZone": null,
+      "ReadyToCross": false,
+      "registration": false,
+      "fieldCouriers": 0,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": null
+    },
+    "01-first-field": {
+      "tick": 1230,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 62,
+      "cy": 10,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": []
+    },
+    "02-field-approach": {
+      "tick": 1440,
+      "x": 61,
+      "y": 10,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 62,
+      "cy": 10,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": []
+    },
+    "03-booked": {
+      "tick": 1450,
+      "x": 61,
+      "y": 10,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 62,
+      "cy": 10,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "04-source-ready": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "05-source-ready-continue": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "06-crossed": {
+      "tick": 1770,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 0,
+      "cy": 20,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "07-crossing-continue": {
+      "tick": 1760,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 0,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "08-paid": {
+      "tick": 2090,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 58,
+      "cx": 21,
+      "cy": 14,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "received": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "09-paid-continue": {
+      "tick": 2090,
+      "x": 21,
+      "y": 13,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 58,
+      "cx": 21,
+      "cy": 14,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.3.6.0",
+      "ReadyToCross": false,
+      "registration": true,
+      "fieldCouriers": 0,
+      "townCouriers": 1,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": null,
+      "pendingSeller": null,
+      "pendingCarrier": null,
+      "received": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "10-block-ready": {
+      "tick": 1760,
+      "x": 79,
+      "y": 22,
+      "zone": "Overworld.2.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": true,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is ready. Cross east into Morrowfast one square south of her.",
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "11-blocked": {
+      "tick": 1770,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": false,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is waiting. Her landing is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    },
+    "12-blocked-continue": {
+      "tick": 1760,
+      "x": 0,
+      "y": 22,
+      "zone": "Overworld.3.6.0",
+      "player": "2699",
+      "hp": 40,
+      "purse": 50,
+      "cx": 79,
+      "cy": 21,
+      "courier": "morrowfast-owner:allotment-courier",
+      "courierZone": "Overworld.2.6.0",
+      "ReadyToCross": true,
+      "registration": false,
+      "fieldCouriers": 1,
+      "townCouriers": 0,
+      "counter": "morrowfast-west-bank-produce",
+      "Note": "Nell is waiting. Her landing is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "556e2e35e2974d2c84e798a61eee3e43",
+      "pending": {
+        "id": "d1d09e68e25c41128feed954e630e737",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:allotment-courier"
+      },
+      "pendingSeller": "2699",
+      "pendingCarrier": "morrowfast-owner:allotment-courier",
+      "received": null,
+      "paidSeller": null,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "d1d09e68e25c41128feed954e630e737",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:allotment-courier"
+        }
+      ]
+    }
+  },
+  "interactionMenus": {
+    "02-book-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:allotment-courier",
+      "picker": false,
+      "selected": "send one hearthbulb with Nell",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "send one hearthbulb with Nell",
+          "Command": "WestBankProduceSend::2699:morrowfast-owner:allotment-courier:7204:2",
+          "IsDisabled": false,
+          "Hint": "Pell pays 8 drams on delivery. 28 steps to the east edge. Once Nell is ready, cross one square south of her."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "08-paid-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Pell’s order is filled. The hearthbulb is held here for The Dry Hem."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    }
+  },
+  "controlledLandingBlocker": {
+    "x": 0,
+    "y": 21,
+    "id": "9281",
+    "kind": "Wall"
+  },
+  "archivePins": {
+    "SourceReady": {
+      "Quick.json": "82f62e4a5f4f267677863efb55c55a15adf2787256103a217e16d3224cb92ebc",
+      "Quick.sav.gz": "3fc25da77075cf4d7855ee0de1337d340ae316bfaab7259ae1d78849aa3ec405",
+      "Quick.json.bak": "cce7a31f9ce14446d57102ecf02dfc2fa8d4ac3710a6b36f71c9b03a683203c6",
+      "Quick.sav.gz.bak": "c10607cb935c940d16334438808ccc725391f807bb2ca0802e203bee1a1f95eb"
+    },
+    "TownArrival": {
+      "Quick.json": "daff6b1e004e0252de263250b1e5e92fb1b3c1dde20356a4985ab44e5d326276",
+      "Quick.sav.gz": "60cd487025f7bb8060175c98dbfbd02e000846615071474655b706a012a01ae3",
+      "Quick.json.bak": "82f62e4a5f4f267677863efb55c55a15adf2787256103a217e16d3224cb92ebc",
+      "Quick.sav.gz.bak": "3fc25da77075cf4d7855ee0de1337d340ae316bfaab7259ae1d78849aa3ec405"
+    },
+    "Paid": {
+      "Quick.json": "7cbce5927f4b767d1e68353986d20cc17ede5f6e03125b2aec2fe3de865cfc10",
+      "Quick.sav.gz": "1e837e9be468482a52fd64d86e62c1238b9701ba02204ee01cbc4fa1907f56ae",
+      "Quick.json.bak": "daff6b1e004e0252de263250b1e5e92fb1b3c1dde20356a4985ab44e5d326276",
+      "Quick.sav.gz.bak": "60cd487025f7bb8060175c98dbfbd02e000846615071474655b706a012a01ae3"
+    },
+    "BlockedArrival": {
+      "Quick.json": "d7fe3dca2486c8abd8d01b98b8c60b8b9a72720cd7f71612a9c8b764acba1203",
+      "Quick.sav.gz": "719e41bda8175ca2e9c2d2a92cfd1e1c84eda16c733f146457a4171f48d2983c",
+      "Quick.json.bak": "82f62e4a5f4f267677863efb55c55a15adf2787256103a217e16d3224cb92ebc",
+      "Quick.sav.gz.bak": "3fc25da77075cf4d7855ee0de1337d340ae316bfaab7259ae1d78849aa3ec405"
+    }
+  },
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorBefore": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "editorAfter": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "baselineTests": {
+    "passed": 0,
+    "failed": 2,
+    "skipped": 0
+  },
+  "verifiedTests": {
+    "passed": 164,
+    "failed": 0,
+    "skipped": 1
+  },
+  "screenshotSHA256": {
+    "01-field-dispatch.png": "1b4dd7cf15f25e5850173175e61609c9ee9ff31d2095654f5bf78dfc65634fb6",
+    "02-loaded-crossing.png": "74898a29a43e3e05ee17ef6a3847e0cf584632815d6681b14555b7def1eab4aa",
+    "03-packed-receipt.png": "a0b37885097f634c556746081a960507455721f0d5f22112c684102271a24219",
+    "04-blocked-landing-control.png": "9ed5e4a2ff9a155371772ab157410b12f0f8cae128199fcecaa8a924ab34ca8f"
+  }
+}

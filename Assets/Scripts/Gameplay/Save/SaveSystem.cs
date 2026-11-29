@@ -1155,6 +1155,14 @@ namespace CavesOfOoo.Core
                     MorrowfastSceneRuntime.UpgradeCachedZone(morrowfastZone, state.ZoneManager.Factory);
                     if (ReferenceEquals(state.ZoneManager.ActiveZone, morrowfastZone))
                         MorrowfastSceneRuntime.RegisterActiveActors(morrowfastZone, state.TurnManager);
+                    if (zones.TryGetValue(RepairCultivationSite.ZoneID, out var allotment)
+                        && ReferenceEquals(state.ZoneManager.ActiveZone, allotment))
+                    {
+                        WestBankProduceCourierPart.EnsureFieldCourier(allotment, morrowfastZone, state.ZoneManager.Factory);
+                        var runner = WestBankProduceOrderPart.AtCounter(morrowfastZone)?.FieldCourier;
+                        if (LocalGatheringClaims.Alive(runner) && WorldResourceActions.Ground(runner, allotment))
+                            state.TurnManager?.AddEntity(runner);
+                    }
                 }
                 if (zones.TryGetValue(GantryCompositionPlan.ZoneID, out var gantryZone))
                     RestoredPlaceRestPart.BindGantry(gantryZone);
