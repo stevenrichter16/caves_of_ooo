@@ -313,6 +313,40 @@ Tent-Right offers a precedent for guest water as hospitality. A buyer’s
 trust could shape who offers regular business as a later optional rule.
 [Travel and settlement geography](../Lore/History/02_Geography.md) · [Material culture](../Lore/History/08_MaterialCulture.md) · [Concord carriage contract](../Lore/Codex/06_ConcordCarriageContract.md) · [Tent-Right](../Lore/Factions/07_TentRight.md)
 
+### Future proposal for Choir-backed dispatch
+
+Let a relay send a deliberately entered signal to another discovered,
+prepared station over an established branch of the Choir's substrate.
+The Choir already responds quickly at individual nodes and deliberates
+on much longer timescales. The proposed device gives a connected pair
+of nodes a narrow, repeatable use. A station's reader shows the other
+known station, whether it can be reached, and which messages it accepts.
+Actual message transport between the devices remains a design proposal.
+[Choir substrate and timescales](../Lore/Factions/01_RotChoir.md#iii-structure--how-the-choir-decides)
+
+Make the threshold local. A small established branch could carry a few
+preset signals. A stronger, stewarded link could carry a short dispatch
+and a reply. A town's relationship with the Choir can influence whether
+it hosts a relay and who may use it. Coverage follows the prepared
+stations and their known link. A disconnected fitting can still post a
+notice, hold cargo safely or send a message by runner. Once installed,
+ordinary use should avoid a recurring upkeep chore.
+
+Start with one staffed station, one fitting and a request to hold the
+next pickup. The player sees a washed-out crossing, sends “hold the next
+load,” and gets a reply when the receiver confirms the decision. The relay
+receives a message on the sending action. A separate acknowledgement
+records the recipient's response on a normal turn. Once a pickup has left,
+the next report comes from a real witness or handover. Preserve the courier,
+cargo, physical access and the option to tell someone in person. Do not
+turn a connection into a source of unseen locations or protected knowledge.
+
+Use a saved dispatch with two explicit endpoints, one known sender, a
+report or request and its game tick, and a separate receipt for the reply.
+The first comparison should cover a ready link, a missing link, a pickup
+that already left, and Continue before the confirmation. Add geography,
+permissions and local relay projects only where they create useful choices.
+
 ## First complete routes to qualify
 
 ### Gleaners’ supply-stop trial
