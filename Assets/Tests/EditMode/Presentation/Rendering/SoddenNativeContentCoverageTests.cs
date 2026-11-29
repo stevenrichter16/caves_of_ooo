@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -133,7 +134,9 @@ namespace CavesOfOoo.Tests
                 Assert.False(f.Equipment(f.Player, item, out _)); SpawnRing3DIntegrationFixture.Hidden(worn);
                 Assert.True(InventorySystem.Drop(f.Player, item, f.Zone)); f.Refresh(); Approved(f, item);
                 Assert.False(presenter.TryGetApprovedEquipmentStyle(f.Player, item, out _));
-                Assert.True(InventorySystem.Pickup(f.Player, item, f.Zone)); f.Refresh(); Assert.False(f.Rendered(item));
+                Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(item, autoEquip: false), f.Player, f.Zone).Success);
+                Assert.AreSame(f.Player, item.GetPart<PhysicsPart>().InInventory);
+                f.Refresh(); Assert.False(f.Rendered(item)); Assert.False(f.Equipment(f.Player, item, out _));
                 Assert.True(InventorySystem.Equip(f.Player, item)); f.Refresh();
                 Assert.True(presenter.TryGetApprovedEquipmentStyle(f.Player, item, out proof), proof.Failure);
             }

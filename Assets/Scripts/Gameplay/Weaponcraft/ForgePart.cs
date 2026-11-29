@@ -67,12 +67,12 @@ namespace CavesOfOoo.Core
             actions.AddDisabled("RigUnavailable", "work at the rig", code ?? "unavailable", RigUnavailableReason(code), '\0', 5);
         }
 
-        // ── reader contract (Docs/MACHINE-READERS.md): what this bench is for, from the shipped process data, so a player learns it before carrying a find ──
+        // Only the field rig has a changing workshop state to report.
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 90;
         public string DescribeState(DescribeContext context)
         {
-            if (!FieldWorkRigRules.IsRig(ParentEntity)) return ColdWorkLine(Factory);
+            if (!FieldWorkRigRules.IsRig(ParentEntity)) return null;
             if (StationReadiness.Evaluate(ParentEntity, context.Zone, "forge", out string code)) return "The rig is ready to use.";
             if (code == StationReadiness.Faulted) return null; // The repair warning already gives the diagnosis and materials.
             return code == StationReadiness.Hauled ? "Release the rig before working." : RigUnavailableReason(code);
@@ -86,11 +86,24 @@ namespace CavesOfOoo.Core
                 if (FieldWorkRigRules.Payload(ParentEntity)) DescribeFieldRig(context, guide);
                 return;
             }
-            if (ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity)) { guide.How.Add("Once it is set down, press C beside it to forge, re-forge or temper weapons from the parts you carry."); return; }
-            guide.How.Add("Press C beside it and pick what to work with from your pack with the pick rows, then choose Craft. A blade, a haft and a binding forge a weapon (pick one quench as well to temper it at once); one weapon and one replacement part re-forge it; one weapon and one quench temper it.");
-            guide.Needs.Add("a blade, a haft and a binding to forge; or a weapon you carry and one replacement part to re-forge it; or a weapon and a brew with an effect to quench it in");
-            guide.Limits.Add("Crafting uses up the picked parts." + (ParentEntity.HasPart<PackableFixturePart>() ? " A bench holds the work; the fire is not part of it." : ""));
+            if (IsPacked())
+            {
+                guide.How.Add("Set the bench down before using it to forge, re-forge or temper weapons.");
+                return;
+            }
+            guide.How.Add("Stand beside it and press C toward it. Pick supplies from your pack, then choose Craft.");
+            guide.Choices.Add("Forge a weapon with a blade, a haft and a binding.");
+            guide.Choices.Add("Re-forge a weapon made from parts with one replacement part.");
+            guide.Choices.Add("Temper a melee weapon with one quench brew that has an effect.");
+            guide.Limits.Add("Re-forging returns the old part and removes any temper.");
+            guide.Limits.Add("Tempering uses up the brew and lowers weapon durability. Brew effects can trigger on hit.");
             guide.WhyNot = "you are not beside it";
+            guide.Notes.Add("Pick a quench brew with the parts to temper the new weapon while you forge it.");
+            guide.Notes.Add($"Each weapon can hold up to {WeaponTemperingService.MaxTempers} tempers.");
+            guide.Notes.Add("You can assemble one weapon from parts in your pack anywhere. For batches, open Crafting → Forge beside the station.");
+            if (ParentEntity.HasPart<PackableFixturePart>()) guide.Notes.Add("The bench works without a fire.");
+            if (AddColdWorkRecipes(guide))
+                guide.Choices.Add("To make tools or reclaim materials, choose an action on the item in your pack.");
         }
 
         void DescribeFieldRig(DescribeContext context, UseGuide guide)
@@ -106,8 +119,14 @@ namespace CavesOfOoo.Core
             int timber = ParentEntity.GetPart<HarvestablePart>().YieldMin;
             guide.Limits.Add($"Dismantling yields {timber} salvaged timber and permanently removes the rig. Repair clay stays spent.");
             guide.Notes.Add("Use Crafting → Forge for batches beside the rig. You can assemble a single weapon from carried parts anywhere.");
+            AddColdWorkRecipes(guide);
+        }
+
+        static bool AddColdWorkRecipes(UseGuide guide)
+        {
+            var recipes = MaterialProcessRegistry.ForWorkKind("ForgeCold");
             string Label(string blueprint) => MaterialProcessActions.Label(Factory, blueprint);
-            foreach (var recipe in MaterialProcessRegistry.ForWorkKind("ForgeCold"))
+            foreach (var recipe in recipes)
             {
                 var inputs = recipe.AdditionalInputBlueprints
                     .Select((blueprint, index) => $"{recipe.AdditionalInputCounts[index]} {Label(blueprint)}")
@@ -115,26 +134,21 @@ namespace CavesOfOoo.Core
                 string loss = string.IsNullOrEmpty(recipe.LossText) ? "" : " · " + recipe.LossText;
                 guide.Notes.Add($"{recipe.ActionText} · {string.Join(" + ", inputs)} → {MaterialProcessActions.Outputs(Factory, recipe)}{loss}");
             }
+            return recipes.Count > 0;
         }
+
+        bool IsPacked() => ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity);
 
         /// <summary>The Craft row is always in the menu but only works with a valid pick (the same three cases <see cref="HandleCraftKit"/> tells apart), so describing states it that way and says what is missing.</summary>
         public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
         {
-            if (rows == null || actor == null || FieldWorkRigRules.IsRig(ParentEntity) || ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity)) return;
+            if (rows == null || actor == null || FieldWorkRigRules.IsRig(ParentEntity) || IsPacked()) return;
             var marked = CraftingMarkPart.CollectMarked(actor); bool blade = false, haft = false, binding = false;
             foreach (var component in marked.Components) { string slot = component?.GetPart<WeaponComponentPart>()?.Slot; blade |= slot == "Blade"; haft |= slot == "Haft"; binding |= slot == "Binding"; }
             if (blade && haft && binding) rows.AddAction("Craft", marked.Coatings.Count == 1 ? "Craft: forge a weapon and temper it" : "Craft: forge a weapon", "CraftKit");
             else if (marked.Weapons.Count == 1 && marked.Components.Count == 1) rows.AddAction("Craft", "Craft: re-forge the picked weapon", "CraftKit");
             else if (marked.Weapons.Count == 1 && marked.Coatings.Count == 1) rows.AddAction("Craft", "Craft: temper the picked weapon", "CraftKit");
-            else rows.AddDisabled("Craft", "Craft", "nothing-picked", "Pick a blade, a haft and a binding, or one weapon and one part, or one weapon and one quench, from your pack first.");
-        }
-
-        /// <summary>One line naming each cold-work process a forge or bench supports and what it needs in the pack, or null when none are loaded. Data-driven: a new row appears here with no edit.</summary>
-        public static string ColdWorkLine(EntityFactory factory)
-        {
-            var rows = MaterialProcessRegistry.ForWorkKind("ForgeCold"); if (rows.Count == 0) return null;
-            string Label(string bp) => factory != null && factory.Blueprints.TryGetValue(bp, out var b) && b.Parts.TryGetValue("Render", out var p) && p.TryGetValue("DisplayName", out var n) ? n : bp;
-            return "Cold work here: " + string.Join("; ", rows.Select(d => d.ActionText + " (from a " + Label(d.SourceBlueprint) + ")")) + ". Carry the find in your pack and stand beside it.";
+            else rows.AddDisabled("Craft", "Craft", "nothing-picked", "Pick a complete set of supplies first.");
         }
 
         public override bool HandleEvent(GameEvent e)

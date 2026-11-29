@@ -6160,13 +6160,17 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A hearth and work surface share the same worn reach. Fitting a blade, haft and binding here makes a working weapon."
+              "Value": "A hearth and work surface share the same worn reach."
             }
           ]
         }
       ],
       "Stats": [],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "TinkersForge"
+        },
         {
           "Key": "Furniture",
           "Value": ""

@@ -288,7 +288,7 @@ namespace CavesOfOoo.Tests
         [Test] public void TheForgeSaysWhatThePickedPartsWouldMake()
         {
             var forge = Place("TinkersForge", 11, 10);
-            StringAssert.Contains("Craft (Pick a blade, a haft and a binding", Line(Guide(forge), "Right now you cannot"), "nothing picked: Craft is listed but does nothing");
+            StringAssert.Contains("Craft (Pick a complete set of supplies first", Line(Guide(forge), "Right now you cannot"), "nothing picked: Craft is listed but does nothing");
             foreach (var name in new[] { "SteelBladeComponent", "OakHaftComponent", "LeatherBindingComponent" }) { var part = Carry(name); Assert.True(CraftingMarkPart.Toggle(part), name); }
             Assert.That(Line(Guide(forge), "Right now"), Is.EqualTo("Right now you can: Craft: forge a weapon."));
         }
@@ -464,11 +464,25 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheBenchAndTheForgeExplainCrafting_AndACarriedBenchLeavesItToTheKit()
         {
-            var forge = Place("TinkersForge", 11, 10); var lines = Guide(forge);
-            StringAssert.Contains("choose Craft", Line(lines, "How to use")); StringAssert.Contains("a blade, a haft and a binding", Line(lines, "Needs")); StringAssert.Contains("uses up the picked parts", Line(lines, "Cost and limits"));
-            var carried = Guide(Carry("CampBench"), true); Assert.That(Line(carried, "How to use"), Does.Not.Contain("choose Craft"), "a carried bench is a kit: it explains setting down, not crafting");
-            var benchNow = Guide(Standing("CampBench", 11, 9)); StringAssert.Contains("choose Craft", Line(benchNow, "How to use"));
-            Assert.That(Line(benchNow, "Right now"), Does.Not.Contain("=="), "the picker's section headers do nothing and are not offered"); Assert.That(Line(benchNow, "Right now"), Does.Not.Contain("none carried"));
+            foreach (var station in new[] { Place("TinkersForge", 11, 10), Standing("CampBench", 11, 9) })
+            {
+                var document = StandingExamine(station);
+                var guide = Section(document, UseGuides.Heading);
+                Assert.That(guide.OverviewText.Split('\n'), Does.Contain("Forge a weapon with a blade, a haft and a binding.")
+                    .And.Contain("Re-forge a weapon made from parts with one replacement part.")
+                    .And.Contain("Temper a melee weapon with one quench brew that has an effect."));
+                Assert.That(guide.OverviewText, Does.Contain("choose Craft").And.Contain("returns the old part and removes any temper")
+                    .And.Contain("uses up the brew").And.Not.Contain("Pick a quench brew with the parts"));
+                Assert.That(guide.Text, Does.Contain("Craft (Pick a complete set of supplies first)").And.Not.Contain("==").And.Not.Contain("none carried"));
+                var notes = Section(document, UseGuides.NotesHeading);
+                Assert.That(notes.DetailsOnly, Is.True);
+                StringAssert.Contains("Pick a quench brew with the parts", notes.Text);
+                Assert.That(Section(document, "Description").DetailsOnly, Is.True);
+            }
+            var carried = ExamineDocumentBuilder.BuildInventory(Carry("CampBench"), Actor);
+            Assert.That(Section(carried, UseGuides.Heading).Text, Does.Contain("Set the bench down").And.Not.Contain("choose Craft"));
+            var carriedNotes = carried.Sections.SingleOrDefault(section => section.Heading == UseGuides.NotesHeading);
+            Assert.That(carriedNotes?.Text ?? "", Does.Not.Contain("temper the new weapon").And.Not.Contain("recovered iron blank"));
         }
 
         [Test] public void TheTroughTraySaysTheNumbersItsRulesUse()

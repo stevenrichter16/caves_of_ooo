@@ -1,0 +1,317 @@
+{
+  "privateGameBootstrapContinue": {
+    "saw": true,
+    "player": "2699",
+    "zone": "Overworld.6.6.0"
+  },
+  "nativeOverview": {
+    "open": true,
+    "title": "tinker's forge",
+    "subject": "25612",
+    "sections": [
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside it and press C toward it. Pick supplies from your pack, then choose Craft.\nForge a weapon with a blade, a haft and a binding.\nRe-forge a weapon made from parts with one replacement part.\nTemper a melee weapon with one quench brew that has an effect.\nTo make tools or reclaim materials, choose an action on the item in your pack.\nCost and limits: Re-forging returns the old part and removes any temper. Tempering uses up the brew and lowers weapon durability. Brew effects can trigger on hit.\nRight now you cannot: Craft (Pick a complete set of supplies first).",
+        "OverviewText": "Stand beside it and press C toward it. Pick supplies from your pack, then choose Craft.\nForge a weapon with a blade, a haft and a binding.\nRe-forge a weapon made from parts with one replacement part.\nTemper a melee weapon with one quench brew that has an effect.\nTo make tools or reclaim materials, choose an action on the item in your pack.\nCost and limits: Re-forging returns the old part and removes any temper. Tempering uses up the brew and lowers weapon durability. Brew effects can trigger on hit.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "Pick a quench brew with the parts to temper the new weapon while you forge it.\nEach weapon can hold up to 2 tempers.\nYou can assemble one weapon from parts in your pack anywhere. For batches, open Crafting \u2192 Forge beside the station.\ndismantle tool \u00b7 1 released extraction tool \u2192 1 cinderhook axe head + 1 rough field haft \u00b7 old fastening spent\nmake cargo sled \u00b7 1 iron spike + 2 salvaged timber + 2 knotflax cord \u2192 1 cargo sled \u00b7 materials become one reusable local hauling sled\nmake discharge rod \u00b7 1 iron spike + 1 knotflax cord \u2192 1 discharge rod \u00b7 materials become one reusable tool\nmake hand bellows with a rough haft \u00b7 1 iron spike + 1 rough field haft + 1 leather binding \u2192 1 hand bellows \u00b7 materials become one reusable tool\nmake hand bellows \u00b7 1 iron spike + 1 oak haft + 1 leather binding \u2192 1 hand bellows \u00b7 materials become one reusable tool\nmake hand pump \u00b7 1 iron spike + 2 fire clay + 2 leather binding \u2192 1 hand pump \u00b7 materials become one reusable pump\nmake hand sieve \u00b7 1 iron spike + 2 salvaged timber + 2 knotflax cord \u2192 1 hand sieve \u00b7 materials become one reusable sieve\nmake hearth nozzle \u00b7 1 iron spike + 2 fire clay \u2192 1 hearth nozzle \u00b7 materials become one reusable tool\nmake steam condenser \u00b7 1 iron spike + 1 fire clay \u2192 1 steam condenser \u00b7 materials become one reusable tool\ndress iron point \u00b7 1 recovered iron blank \u2192 1 iron spike\nreclaim iron and timber \u00b7 1 released extraction tool \u2192 1 recovered iron blank + 1 salvaged timber \u00b7 shaped workmanship and old fastening lost",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A hearth and work surface share the same worn reach. Fitting a blade, haft and binding here makes a working weapon.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "HOW TO USE",
+      "",
+      "Stand beside it and press C toward it. Pick supplies from your pack,",
+      "then choose Craft.",
+      "Forge a weapon with a blade, a haft and a binding.",
+      "Re-forge a weapon made from parts with one replacement part.",
+      "Temper a melee weapon with one quench brew that has an effect.",
+      "To make tools or reclaim materials, choose an action on the item in",
+      "your pack.",
+      "Cost and limits: Re-forging returns the old part and removes any",
+      "temper. Tempering uses up the brew and lowers weapon durability. Brew",
+      "effects can trigger on hit.",
+      "Right now you cannot: Craft (Pick a complete set of supplies first).",
+      "",
+      "Type: Object"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 7510
+  },
+  "nativeMenu": {
+    "target": "25612",
+    "selectableActions": [
+      {
+        "Display": ">> Craft <<",
+        "key": "c",
+        "Command": "CraftKit",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "details": {
+    "pages": 2,
+    "notes": {
+      "Heading": "Use notes",
+      "Text": "Pick a quench brew with the parts to temper the new weapon while you forge it.\nEach weapon can hold up to 2 tempers.\nYou can assemble one weapon from parts in your pack anywhere. For batches, open Crafting \u2192 Forge beside the station.\ndismantle tool \u00b7 1 released extraction tool \u2192 1 cinderhook axe head + 1 rough field haft \u00b7 old fastening spent\nmake cargo sled \u00b7 1 iron spike + 2 salvaged timber + 2 knotflax cord \u2192 1 cargo sled \u00b7 materials become one reusable local hauling sled\nmake discharge rod \u00b7 1 iron spike + 1 knotflax cord \u2192 1 discharge rod \u00b7 materials become one reusable tool\nmake hand bellows with a rough haft \u00b7 1 iron spike + 1 rough field haft + 1 leather binding \u2192 1 hand bellows \u00b7 materials become one reusable tool\nmake hand bellows \u00b7 1 iron spike + 1 oak haft + 1 leather binding \u2192 1 hand bellows \u00b7 materials become one reusable tool\nmake hand pump \u00b7 1 iron spike + 2 fire clay + 2 leather binding \u2192 1 hand pump \u00b7 materials become one reusable pump\nmake hand sieve \u00b7 1 iron spike + 2 salvaged timber + 2 knotflax cord \u2192 1 hand sieve \u00b7 materials become one reusable sieve\nmake hearth nozzle \u00b7 1 iron spike + 2 fire clay \u2192 1 hearth nozzle \u00b7 materials become one reusable tool\nmake steam condenser \u00b7 1 iron spike + 1 fire clay \u2192 1 steam condenser \u00b7 materials become one reusable tool\ndress iron point \u00b7 1 recovered iron blank \u2192 1 iron spike\nreclaim iron and timber \u00b7 1 released extraction tool \u2192 1 recovered iron blank + 1 salvaged timber \u00b7 shaped workmanship and old fastening lost",
+      "OverviewText": "",
+      "DetailsOnly": true
+    },
+    "flavor": {
+      "Heading": "Description",
+      "Text": "A hearth and work surface share the same worn reach. Fitting a blade, haft and binding here makes a working weapon.",
+      "OverviewText": "",
+      "DetailsOnly": true
+    }
+  },
+  "stateBefore": {
+    "zone": "Overworld.6.6.0",
+    "location": [
+      56,
+      6
+    ],
+    "tick": 7510,
+    "hp": 42,
+    "drams": 5,
+    "forge": "25612",
+    "pack": [
+      {
+        "ID": "2700",
+        "BlueprintName": "WateringGrimoire",
+        "units": 1
+      },
+      {
+        "ID": "2701",
+        "BlueprintName": "CandyCarrotSeed",
+        "units": 4
+      },
+      {
+        "ID": "2702",
+        "BlueprintName": "EmberwheatSeed",
+        "units": 2
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 2
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1
+      },
+      {
+        "ID": "10242",
+        "BlueprintName": "LiquidFlask",
+        "units": 1
+      },
+      {
+        "ID": "5af19e50c1904d1bae18f0978a67e61a",
+        "BlueprintName": "Torch",
+        "units": 1
+      },
+      {
+        "ID": "15129",
+        "BlueprintName": "PeatMalletHeadComponent",
+        "units": 1
+      },
+      {
+        "ID": "15127",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1
+      },
+      {
+        "ID": "15138",
+        "BlueprintName": "CampStill",
+        "units": 1
+      },
+      {
+        "ID": "23316",
+        "BlueprintName": "SumpsievePad",
+        "units": 2
+      },
+      {
+        "ID": "23318",
+        "BlueprintName": "SumpsieveSeed",
+        "units": 1
+      },
+      {
+        "ID": "28404",
+        "BlueprintName": "ChoirIron",
+        "units": 2
+      },
+      {
+        "ID": "2703",
+        "BlueprintName": "Dagger",
+        "units": 1
+      }
+    ]
+  },
+  "stateAfter": {
+    "zone": "Overworld.6.6.0",
+    "location": [
+      56,
+      6
+    ],
+    "tick": 7510,
+    "hp": 42,
+    "drams": 5,
+    "forge": "25612",
+    "pack": [
+      {
+        "ID": "2700",
+        "BlueprintName": "WateringGrimoire",
+        "units": 1
+      },
+      {
+        "ID": "2701",
+        "BlueprintName": "CandyCarrotSeed",
+        "units": 4
+      },
+      {
+        "ID": "2702",
+        "BlueprintName": "EmberwheatSeed",
+        "units": 2
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 2
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1
+      },
+      {
+        "ID": "10242",
+        "BlueprintName": "LiquidFlask",
+        "units": 1
+      },
+      {
+        "ID": "5af19e50c1904d1bae18f0978a67e61a",
+        "BlueprintName": "Torch",
+        "units": 1
+      },
+      {
+        "ID": "15129",
+        "BlueprintName": "PeatMalletHeadComponent",
+        "units": 1
+      },
+      {
+        "ID": "15127",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1
+      },
+      {
+        "ID": "15138",
+        "BlueprintName": "CampStill",
+        "units": 1
+      },
+      {
+        "ID": "23316",
+        "BlueprintName": "SumpsievePad",
+        "units": 2
+      },
+      {
+        "ID": "23318",
+        "BlueprintName": "SumpsieveSeed",
+        "units": 1
+      },
+      {
+        "ID": "28404",
+        "BlueprintName": "ChoirIron",
+        "units": 2
+      },
+      {
+        "ID": "2703",
+        "BlueprintName": "Dagger",
+        "units": 1
+      }
+    ]
+  },
+  "overviewRestoredExactly": true,
+  "redGuide": {
+    "total": 7,
+    "passed": 3,
+    "failed": 4
+  },
+  "torchTrace": "pickup custody: owned=True, inPack=False, equipped=True, stack=1, result=ValidationFailed Item is already equipped. Unequip it before choosing another slot.\n  Expected: True\n  But was:  False",
+  "broadRegression": {
+    "total": 490,
+    "passed": 490,
+    "failed": 0,
+    "retainedPriorCases": 480,
+    "addedCases": 10
+  },
+  "saveAndRepoGuard": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  },
+  "captureSHA256": {
+    "01-forge-first-read.png": "e4cde390a32b857da29248c6f1ab38935be061bd4dc8cb1d042d00cb5afba8f5",
+    "02-forge-recipes-in-details.png": "25ea9ae492651f90ed2b83fdb4a640605c437e3ce63884b54ea3341f5355faa7",
+    "03-forge-actions.png": "a1c6607bedc3147fd5ab90bcbc8d54b4890aa72233f59b4b4cad1cfcf0ec7b3c"
+  }
+}

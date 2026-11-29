@@ -1,3 +1,13 @@
+**Read the public forge in one page — November 29, 2026, America/Chicago.**
+The first view gives forging, re-forging, tempering and the pack route
+for reclamation. Exact recipes and workshop descriptions open from
+Details. At the original Cinderhold forge, the live menu offered Craft
+and Examine explained the missing supplies. Reading preserved the
+earned save state. The Torch renderer regression now checks carried
+custody before Equip. All 490 native regression cases passed.
+Next use the earned Stump trap saves to shorten the fish trap's guide.
+[Native forge readers and regression](Verification/MachineSystems/CinderholdForgeReader20261129/README.md)
+
 **See what the Peat Works strainer needs — November 29, 2026, America/Chicago.**
 The strainer shows the eligible gourd count and short recipe on the first
 page. Nearby interaction explains a shortfall. The ordinary action spent

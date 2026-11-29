@@ -30,12 +30,18 @@ line in both readers, and the source pin. The adjacent reader, examine, announce
 Player-visible marker lines ("set here to be used") and a truthful "works here" line are not added: every authored string needs a voice card and the blind gate, and the forge's shipped description overstates its use
 (single weapons assemble anywhere from the pack). Those are separate owner decisions.
 
-## Update: "works here" for forges and benches
+## Public forge and camp bench
 
-`ForgePart` is now an `IDescribeState` provider (both scopes, order 90): its Examine says "Cold work here: dismantle tool (from a released extraction tool); dress iron point (from a recovered iron blank); reclaim iron and timber (from a released extraction tool). Carry the find in your
-pack and stand beside it." The text is built from the shipped `ForgeCold` process rows (`MaterialProcessRegistry.ForWorkKind`), so a new row appears with no edit, a hand-cutting row never appears at a forge, and no loaded rows means no line. It answers the long-standing gap that a player who had never carried a find could not learn what a forge was
-for (forge dossier F4). The camp bench and the public forge still share this line. A single weapon can be assembled from the pack anywhere. `StationReaderTests` pin the public catalogue, and the generic collector tests use a neutral
-subject because a forge describes itself.
+The standing guide gives separate directions for forging, replacing a part
+and tempering. It tells the player what happens to the old part and the
+weapon's temper. To make tools or reclaim materials, the player chooses an
+action on the material in their pack. A packed bench explains placement.
+
+Details shows exact inputs, outputs and losses from the same `ForgeCold`
+registry as the field rig. It also explains batch craft, the temper limit,
+and assembling one weapon from the pack anywhere. `StationReaderTests`
+check the full catalogue, the short reader and the excluded hand-cutting
+recipes. The field rig continues to report readiness as current state.
 
 
 ## Update 2026-11-21: "how to use" (IDescribeUse), the owner's descriptions request
