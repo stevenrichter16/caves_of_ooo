@@ -373,10 +373,16 @@ namespace CavesOfOoo.Rendering
             {
                 // Take the short operation from the same snapshot as Full details.
                 // The visible pane should never lead with optional prose or placement notes.
-                string guide = document.Sections.Any(section => section.Heading == "Decision details") ? null
-                    : document.Sections.FirstOrDefault(section => section.Heading == UseGuides.Heading)?.OverviewText;
-                string overview = string.IsNullOrWhiteSpace(guide) ? fallback
-                    : string.IsNullOrWhiteSpace(state) ? guide : state + "\n" + guide;
+                string overview = fallback;
+                if (!document.Sections.Any(section => section.Heading == "Decision details"))
+                {
+                    var guide = document.Sections.FirstOrDefault(section => section.Heading == UseGuides.Heading);
+                    var shortRead = guide ?? document.Sections.FirstOrDefault(section => section.Heading == "Field uses");
+                    overview = shortRead?.OverviewText ?? string.Join("\n", document.Sections
+                        .Where(section => !string.IsNullOrWhiteSpace(section.OverviewText))
+                        .OrderBy(section => section.Heading == "Description").Select(section => section.OverviewText));
+                    if (!string.IsNullOrWhiteSpace(state)) overview = state + "\n" + overview;
+                }
                 LLabel(bounds, SkillScreenText.Fit(overview, Mathf.Max(1, (int)(bounds.width / 9)),
                     Mathf.Max(1, (int)(bounds.height / 22))), LInk, 18);
                 return;

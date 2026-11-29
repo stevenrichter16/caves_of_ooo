@@ -201,21 +201,21 @@ namespace CavesOfOoo.Rendering
                         new AnnouncementSection(UseGuides.Heading, use) };
                 return details;
             }
-            if (!item.HasPart<EquippablePart>() && item.Parts.Any(part => part is IDescribeUse))
+            if (!item.HasPart<EquippablePart>() && !item.HasPart<FoodPart>())
             {
                 var inspection = ExamineDocumentBuilder.BuildInventory(item, PlayerEntity);
                 if (inspection == null) return null;
-                var toolSections = new List<AnnouncementSection>(inspection.Sections);
-                string toolHandling = InventoryDecisionDetails.Handling(PlayerEntity, item);
-                if (!string.IsNullOrWhiteSpace(toolHandling))
-                    toolSections.Add(new AnnouncementSection("Handling", toolHandling, detailsOnly: true));
+                var itemSections = new List<AnnouncementSection>(inspection.Sections);
+                string itemHandling = InventoryDecisionDetails.Handling(PlayerEntity, item);
+                if (!string.IsNullOrWhiteSpace(itemHandling))
+                    itemSections.Add(new AnnouncementSection("Handling", itemHandling, detailsOnly: true));
                 if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>())
-                    toolSections.Add(new AnnouncementSection("Disassembly", InventoryDecisionDetails.Disassembly(PlayerEntity, item), detailsOnly: true));
-                sections = toolSections.AsReadOnly();
-                return string.Join("\n\n", toolSections.Select(section => section.Heading + "\n" + section.Text));
+                    itemSections.Add(new AnnouncementSection("Disassembly", InventoryDecisionDetails.Disassembly(PlayerEntity, item), detailsOnly: true));
+                sections = itemSections.AsReadOnly();
+                return string.Join("\n\n", itemSections.Select(section => section.Heading + "\n" + section.Text));
             }
             // Equipment captures full prose and compact overviews in one validated pass.
-            if (!item.HasPart<EquippablePart>() || item.HasPart<FoodPart>()) return DetailsForItem(item);
+            if (item.HasPart<FoodPart>()) return DetailsForItem(item);
             var description = item.GetPart<ExaminablePart>();
             string flavor = description?.GetDescriptionText();
             if (!EquipmentComparisonService.TryDescribeSections(PlayerEntity, item, out var equipment, out _, () =>

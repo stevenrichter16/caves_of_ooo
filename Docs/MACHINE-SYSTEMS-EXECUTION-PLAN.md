@@ -1,7 +1,15 @@
+**Read common materials at a glance — November 29, 2026, America/Chicago.**
+Fire clay, silver sand, salvaged timber, knotflax cord and ward oil show
+their main field uses and relevant guide availability on the first page.
+Descriptions and longer instructions are available under Details. Native
+play took the original clay from the Peat Works box and read it through
+the pack. Opening Details and returning spent no time or clay.
+[Native play and screenshots](Verification/MachineSystems/CommonMaterialExamine20261129/README.md)
+
 **Cross a drained step at Peat Works — November 29, 2026, America/Chicago.**
 The hand pump moved 12 units of mire off the crossing. The traveler
 walked across it and fresh Continue preserved the change. With the
-same cutter, rig and agreed loading square, the native route read was
+same cutter, rig and selected loading square, the native route read was
 28 steps each way before pumping and 26 afterward. The player and
 wildlife had moved, and nearby snakes made Ressa unavailable for work
 in the later read. The next paid trial starts from the intact save

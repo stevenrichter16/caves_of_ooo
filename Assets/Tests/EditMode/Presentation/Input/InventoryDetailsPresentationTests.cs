@@ -80,6 +80,60 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(before, UI.SelectedDecisionDetails(), "Closing the reader preserves the same inventory selection.");
         }
 
+        [TestCase("FireClay", "Smother flames", "Morrowfast's bell")]
+        [TestCase("SilverSand", "oil or ice", "Enemies can use that footing")]
+        [TestCase("SalvagedTimber", "Jam mechanism", "fallen frame salvage")]
+        [TestCase("KnotflaxCord", "snare", "companions can be caught")]
+        [TestCase("WardOil", "watch lantern", "Ask the settlement elder")]
+        public void CommonMaterialsShareACompactFirstReadAndKeepTheFullInstructions(string blueprint, string use, string detail)
+        {
+            var item = Select(blueprint, false);
+            int tick = turns.TickCount;
+            var source = ExamineDocumentBuilder.BuildInventory(item, player);
+            var pack = UI.SelectedDecisionPresentation(out _);
+            var overview = source.Sections.Single(section => section.Heading == "Field uses");
+            Assert.That(overview.Text, Does.Contain(use).IgnoreCase);
+            Assert.That(overview.Text, Does.Not.Contain(detail));
+            Assert.That(overview.Text.Split('\n').Length, Is.LessThanOrEqualTo(3));
+            Assert.That(pack.Sections.Single(section => section.Heading == "Field uses").Text, Is.EqualTo(overview.Text));
+            var notes = pack.Sections.Single(section => section.Heading == "Field use notes");
+            Assert.That(notes.DetailsOnly, Is.True);
+            Assert.That(notes.Text, Does.Contain(detail));
+            Assert.That(source.Sections.Single(section => section.Heading == "Description").DetailsOnly, Is.True);
+            Assert.That(pack.Sections.Single(section => section.Heading == "Handling").DetailsOnly, Is.True);
+            Assert.That(pack.Sections.Any(section => section.Heading == "Decision details"), Is.False);
+            Assert.That(turns.TickCount, Is.EqualTo(tick));
+            Assert.That(Pack.Contains(item), Is.True);
+        }
+
+        [TestCase("OvenBuildersGuide", "oven builder's guide")]
+        [TestCase("WellMaintenanceManual", "well maintenance manual")]
+        public void MaterialOverviewReadsGuideAvailabilityAtTheTimeOfInspection(string guideBlueprint, string guideName)
+        {
+            var material = Select(guideBlueprint == "OvenBuildersGuide" ? "FireClay" : "SilverSand", false);
+            string Read() => ExamineDocumentBuilder.BuildInventory(material, player).Sections
+                .Single(section => section.Heading == "Field uses").Text;
+            Assert.That(Read(), Does.Contain("Missing " + guideName).IgnoreCase);
+            var guide = factory.CreateEntity(guideBlueprint);
+            Assert.That(Pack.AddObject(guide), Is.True);
+            Assert.That(Read(), Does.Contain("You have the " + guideName).IgnoreCase);
+            Assert.That(Read(), Does.Not.Contain("missing").IgnoreCase);
+        }
+
+        [Test]
+        public void LooseMaterialKeepsItsAuthoredFunctionalClueBeforePickup()
+        {
+            var clay = factory.CreateEntity("FireClay");
+            Assert.That(zone.AddEntity(clay, 11, 10), Is.True);
+            var at = zone.GetCell(11, 10);
+            at.IsVisible = at.Explored = true;
+            var document = ExamineDocumentBuilder.BuildWorld(clay, zone, at, player);
+            var clue = document.Sections.Single(section => section.Heading == "Description");
+            Assert.That(clue.DetailsOnly, Is.False);
+            Assert.That(clue.Text, Does.Contain("cracked batch pans"));
+            Assert.That(document.Sections.Any(section => section.Heading == "Field uses"), Is.False);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void RawPerchDetailsKeepEatingFactsAndShowOneSeparateCookingGuide(bool popup)

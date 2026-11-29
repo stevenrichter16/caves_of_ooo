@@ -144,6 +144,11 @@ namespace CavesOfOoo.Core
                 && pickup.DescribeSurveyDetails(new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = true }) is string access)
                 sections.Add(new AnnouncementSection("Pickup access", access, detailsOnly: true));
 
+            // A loose material keeps its authored clues. Carried guidance checks
+            // consumable ownership and can replace the first read with real uses.
+            MaterialUseDescription.TryRead(viewer, owner, null, out var materialUses, out var materialOverview);
+            if (materialOverview != null)
+                Add(sections, "Field uses", materialOverview);
             var examine=owner.GetPart<ExaminablePart>();
             string flavor=examine?.GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
@@ -152,7 +157,8 @@ namespace CavesOfOoo.Core
                 // reviewed flavor, or camp-kit descriptions whose operation has its own guide.
                 bool hasKitGuide = hasGuide
                     && (owner.HasPart<PackableFixturePart>() || owner.HasPart<DirectLiquidPumpPart>());
-                sections.Add(new AnnouncementSection("Description",flavor.Trim(), detailsOnly: hasKitGuide || ReviewedFlavor(owner)));
+                sections.Add(new AnnouncementSection("Description",flavor.Trim(),
+                    detailsOnly: hasKitGuide || materialOverview != null || ReviewedFlavor(owner)));
             }
 
             var uses=new List<string>();
@@ -167,8 +173,10 @@ namespace CavesOfOoo.Core
 
             // The carried-material provider checks consumable ownership and guide possession itself.
             // Passing no factory uses its canonical authored guide names, without loading more content.
-            if(viewer!=null&&MaterialUseDescription.TryDescribe(viewer,owner,null,out string materialUses))
-                Add(sections,"Field uses",materialUses);
+            if (materialOverview != null)
+                sections.Add(new AnnouncementSection("Field use notes", materialUses, detailsOnly: true));
+            else if (materialUses != null)
+                Add(sections, "Field uses", owner.GetDisplayName() + "\n\n" + materialUses);
 
             var enhancements=new List<string>();
             var parts=new List<Part>(owner.Parts);
