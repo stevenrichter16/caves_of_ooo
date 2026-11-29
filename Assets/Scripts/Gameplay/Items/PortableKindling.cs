@@ -98,8 +98,11 @@ namespace CavesOfOoo.Core
                 .Concat(pack.Objects.Where(moss => moss != target && Usable(actor, moss, zone))).ToArray();
             if (sources.Length < (showSingle ? 1 : 2)) return;
 
-            rows.RemoveAll(row => row.Name == "RelightCookingFire" || row.Command == TorchLightPart.LightCommand
-                || row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true);
+            bool Replaces(InventoryAction row) => row.Name == "RelightCookingFire" || row.Command == TorchLightPart.LightCommand
+                || row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+            int insertAt = rows.FindIndex(Replaces);
+            rows.RemoveAll(Replaces);
+            if (insertAt < 0) insertAt = rows.Count;
             foreach (var source in sources)
             {
                 bool moss = source.BlueprintName == "FireMoss";
@@ -108,7 +111,7 @@ namespace CavesOfOoo.Core
                 string command = (moss ? ChosenMoss : ChosenFlame) + E(zone.ZoneID) + "|" + state.Origin.X + "|"
                     + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : "-")
                     + "|" + E(state.Key);
-                rows.Add(new InventoryAction("KindleWith", label, command, '\0', 18)
+                rows.Insert(insertAt++, new InventoryAction("KindleWith", label, command, '\0', 18)
                     { Time = ActionTime.OneAction, Group = ToolGroups.Ignite, IgnitionSource = source });
             }
         }

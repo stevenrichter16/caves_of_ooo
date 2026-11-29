@@ -125,7 +125,10 @@ namespace CavesOfOoo.Tests
                 int strikes = striker.GetPart<FlintStrikerPart>().Strikes;
                 int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
                 s.Open(hearth);
-                s.Choose(s.Actions.Single(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite));
+                var ignite = s.Actions.Single(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite);
+                int examine = s.Actions.FindIndex(action => action.Command == "Examine");
+                Assert.Greater(examine, s.Actions.IndexOf(ignite), "Ignite replaces the lighting row before Examine.");
+                s.Choose(ignite);
                 Assert.AreEqual(ToolGroups.Ignite, s.Menu.ToolGroupHeading);
                 s.Choose(s.Actions.Last());
                 Assert.AreSame(hearth, s.Menu.SelectedTarget);
