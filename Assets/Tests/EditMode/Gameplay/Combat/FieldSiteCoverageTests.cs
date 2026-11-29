@@ -181,10 +181,11 @@ namespace CavesOfOoo.Tests
 
         Entity AddWall(int x, int y, bool solidCorner = true)
         {
-            var wall = new Entity();
+            var wall = new Entity { ID = $"survey-wall-{x}-{y}" };
             wall.SetTag("Terrain");
             if (solidCorner) wall.SetTag("Solid");
             wall.AddPart(new PhysicsPart { Solid = true, Takeable = false });
+            wall.AddPart(new RenderPart { Visible = true });
             Assert.True(Zone.AddEntity(wall, x, y));
             return wall;
         }

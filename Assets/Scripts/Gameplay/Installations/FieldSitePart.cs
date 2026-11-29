@@ -238,7 +238,7 @@ namespace CavesOfOoo.Core
             if (!observed && middle.IsSolid()) return false;
             foreach (var owner in middle.Occupants)
             {
-                if (observed && owner.GetPart<RenderPart>()?.Visible != true) continue;
+                if (observed && !WorldResourceActions.DisclosedGroundOccupant(owner, zone, middle)) continue;
                 if (owner.HasTag("Solid") || owner.GetPart<DoorPart>()?.IsClosed == true
                     || owner.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
                     || !owner.HasTag("Creature") && owner.GetPart<PhysicsPart>()?.Solid == true) return false;

@@ -140,6 +140,9 @@ namespace CavesOfOoo.Core
             bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections);
             if (!string.IsNullOrWhiteSpace(approachDetails))
                 sections.Add(new AnnouncementSection("Guard coverage", approachDetails, detailsOnly: true));
+            if (inWorld && owner.GetPart<FieldPickupPlanPart>() is { } pickup
+                && pickup.DescribeSurveyDetails(new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = true }) is string access)
+                sections.Add(new AnnouncementSection("Pickup access", access, detailsOnly: true));
 
             var examine=owner.GetPart<ExaminablePart>();
             string flavor=examine?.GetDescriptionText();

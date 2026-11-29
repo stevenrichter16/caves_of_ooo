@@ -65,6 +65,14 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Inspect storage coverage and loading access for #21–27 and #41–45.**
+The exact box's assignment determines its own coverage. The loader entry
+read follows visible cardinal steps around the recorded standing point.
+A visible pool closes a local step. The adjacent footing check also keeps
+the ordinary grit rule. A candidate buyer's travel and collection still
+need their own checks.
+[Causeway survey, safe read and liquid recovery](Verification/MachineSystems/PickupAccessSurvey20261129/README.md)
+
 **Fit a longer response for #21–27 and #41–45.** One sound timber extends
 an installed guard frame. The field preview checks where the spar can
 actually reach over clear, dry ground. Unseen response paths are uncertain.

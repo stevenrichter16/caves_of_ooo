@@ -29,6 +29,14 @@ namespace CavesOfOoo.Core
         }
         internal static bool Nearby(Entity actor, Entity owner, Zone zone) => ActorCurrent(actor, zone) && Ground(owner, zone)
             && SpatialQuery.Distance(zone, actor, owner) <= 1;
+        internal static bool DisclosedGroundOccupant(Entity owner, Zone zone, Cell cell)
+        {
+            if (cell?.IsVisible != true || !cell.Explored || cell.ParentZone != zone
+                || owner?.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner
+                || !Ground(owner, zone)) return false;
+            return zone.GetEntityCell(owner) == cell
+                || owner.HasPart<SpatialFootprintPart>() && zone.GetOccupiedCells(owner).Contains(cell);
+        }
         internal static bool Carried(Entity actor, Entity item, bool single = true)
         {
             if (actor == null || item == null) return false;

@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core
         public Entity Ledger;
         private const int MaximumSteps = 32;
         private static readonly (int dx, int dy)[] Directions = { (0, -1), (1, 0), (0, 1), (-1, 0) };
+        internal static ReadOnlySpan<(int dx, int dy)> ApproachDirections => Directions;
 
         public bool TryQuote(Entity payer, Entity parcel, Entity shelf, Zone zone, out LocalPorterQuote quote, out string refusal)
         {
@@ -156,6 +157,28 @@ namespace CavesOfOoo.Core
             && HasUsableFooting(zone.TileState.Get(step.X, step.Y))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0
             && !step.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<TriggerOnStepPart>() || e != worker && e.HasTag("Creature"));
+
+        // A local observation, before a particular carrier or route is known.
+        // It shares footing with ClearStep and reads only disclosed obstacles.
+        internal static bool? ObserveApproachStep(Zone zone, Cell step, Entity viewer)
+        {
+            if (step == null) return false;
+            if (!CellStatusReadout.IsDisclosedCell(zone, step)) return null;
+            if (!HasUsableFooting(zone.TileState.Get(step.X, step.Y))) return false;
+            if (WorldResourceActions.DisclosedGroundOccupant(MorrowfastSceneRuntime.BlockingOwner(step, viewer), zone, step)) return false;
+            bool hasGround = false;
+            foreach (var owner in step.Occupants)
+            {
+                if (owner == viewer || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, step)) continue;
+                if (owner.HasTag("Solid") || owner.GetPart<PhysicsPart>()?.Solid == true
+                    || owner.GetPart<DoorPart>()?.IsClosed == true || owner.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
+                    || owner.HasTag("Creature") || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
+                    || owner.HasPart<TriggerOnStepPart>() || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true)
+                    return false;
+                hasGround |= owner.HasTag("Terrain");
+            }
+            return hasGround;
+        }
 
         private static bool HasUsableFooting(ZoneTileState.TileState state)
         {

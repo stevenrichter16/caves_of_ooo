@@ -1,3 +1,13 @@
+**Survey the pickup approach — November 28, 2026, America/Chicago.**
+The intake shows the drafted box's own guard coverage and current local
+entries into its exact loading point. The Causeway traveler reassigned
+the fitted frame from the intake to take the box from zero to four of
+eight covered approaches. An ordinary one-unit brine pour closed west
+and an intake outlet. Continue preserved the result. Recovering the unit
+into the same flask reopened west, with the same draft and silver sand.
+Next qualify a named buyer's actual route and one finite order.
+[Native checks, play and screenshots](Verification/MachineSystems/PickupAccessSurvey20261129/README.md)
+
 **Fit a longer guard spar — November 28, 2026, America/Chicago.**
 One sound salvaged timber extends the same frame's reach to two cells
 over clear, dry ground. At the southern Causeway placement the preview

@@ -66,6 +66,22 @@ or a site-wide defense score. The eventual survey still needs a clear
 boundary and a supported response for every admitted approach. The site
 also needs a real carrier path before booking a pickup.
 
+### Survey the box and loading spot
+
+The intake's pickup survey reads the exact box and loading ground saved in
+the draft. The box counts coverage from its own assigned frame. An intake
+frame stays committed to the intake until the player reassigns it. The
+loading read lists the open steps immediately north, east, south and west
+of the recorded spot. Examine Details shows which visible steps are blocked
+and which are out of sight.
+
+Local entries use the same footing rule as porter work. A loose slippery
+film can become usable with ordinary grit. A pool, live hazard or solid
+obstruction may close an entry. The named loading ground still needs to
+stay dry. This survey covers the visible space around the box and the last
+step into the loading spot. A carrier still needs a checked route from town
+and the ability to use the exact site.
+
 ### Fit a longer guard spar
 
 A frame that covers only one side can still be useful beside a narrow bank.

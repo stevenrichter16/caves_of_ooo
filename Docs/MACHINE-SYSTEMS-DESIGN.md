@@ -2863,9 +2863,11 @@ placement and remains independent of material custody and guard assignment.
 A standing camp guard frame can take one sound timber as a longer spar.
 The spar can cover a contact two cells away when its response line is clear
 and dry. The ordinary frame costs less to place and still covers adjacent
-contacts. Complete protection for the storage and loading roles, safe away
-resolution, and physical collection remain open. Ordinary manual use and
-portable alternatives remain available.
+contacts. The pickup survey reads the exact drafted box's own coverage
+and the cardinal steps into its recorded loading spot. The approach check
+shares the porter's footing rules. Complete protection for the storage and
+loading roles, safe away resolution, and physical collection remain open.
+Ordinary manual use and portable alternatives remain available.
 [Field site and collection dependencies](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Before-work placement evidence](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 [Draft placement and ordinary storage](Verification/MachineSystems/FieldPickupDraft20261129/README.md)
 

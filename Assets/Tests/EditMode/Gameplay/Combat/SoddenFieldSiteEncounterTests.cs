@@ -388,6 +388,150 @@ namespace CavesOfOoo.Tests
             Assert.That(site.Attempted, Is.False);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PickupSurveyShowsExactRolesAndNeverBorrowsTheIntakeGuard(bool assignedIntake)
+        {
+            var (intake, guard) = PlaceIntakeAndFrame();
+            if (assignedIntake) ChooseIntakeAction("AssignFieldGuard|");
+            var box = SetDownPickupBox();
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            int tick = Clock.TickCount;
+            var intakeCell = Zone.GetEntityCell(intake);
+            var loading = Zone.GetEntityCell(Actor);
+            var plan = intake.GetPart<FieldPickupPlanPart>();
+
+            string summary = PickupSurveyLines(intake, Actor).Single();
+            Assert.That(summary, Does.Contain("box guard 0/").IgnoreCase);
+            Assert.That(summary, Does.Contain("loading approaches").IgnoreCase);
+            Assert.That(DraftLines(intake, Actor, menu: true), Has.Length.EqualTo(1));
+            var access = PickupAccess(intake, Actor);
+            Assert.That(access.DetailsOnly, Is.True);
+            foreach (string direction in new[] { "North", "East", "South", "West" })
+                Assert.That(access.Text, Does.Match($"(?i)\\b{direction}:\\s*(open|blocked|out of sight)"));
+            Assert.That(plan.Storage, Is.SameAs(box));
+            Assert.That((plan.LoadingX, plan.LoadingY), Is.EqualTo((loading.X, loading.Y)));
+            Assert.That(box.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(assignedIntake ? intake : null));
+
+            var other = Place("Player", 32, 18);
+            Assert.That(PickupSurveyLines(intake, other), Is.Empty);
+            Assert.That(ExamineDocumentBuilder.BuildWorld(intake, Zone, intakeCell, other).Sections
+                .Any(section => section.Heading == "Pickup access"), Is.False);
+
+            box.GetPart<PackableFixturePart>().PlacementSerial++;
+            Assert.That(DraftLines(intake, Actor, menu: true).Single(), Does.Contain("storage placement changed"));
+            Assert.That(PickupSurveyLines(intake, Actor), Is.Empty);
+            Assert.That(ExamineDocumentBuilder.BuildWorld(intake, Zone, intakeCell, Actor).Sections
+                .Any(section => section.Heading == "Pickup access"), Is.False);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+        }
+
+        [TestCase("screen")]
+        [TestCase("brine")]
+        public void PickupSurveyOnlyUsesVisibleObstructionsInTheRecordedLoadingApproaches(string obstruction)
+        {
+            var (intake, _) = PlaceIntakeAndFrame();
+            var box = SetDownPickupBox();
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            var loading = Zone.GetEntityCell(Actor);
+            var plan = intake.GetPart<FieldPickupPlanPart>();
+            var east = Zone.GetCell(loading.X + 1, loading.Y);
+            bool useSouth = Zone.GetEntityCell(box) == east;
+            var approach = useSouth ? Zone.GetCell(loading.X, loading.Y + 1) : east;
+            string direction = useSouth ? "South" : "East";
+            string draft = DraftLines(intake, Actor, menu: true).Single();
+            int tick = Clock.TickCount;
+
+            var open = PickupAccess(intake, Actor);
+            Assert.That(open.Text, Does.Contain(direction + ": open").IgnoreCase);
+            string openSummary = PickupSurveyLines(intake, Actor).Single();
+
+            var barrier = obstruction == "screen" ? Place("FrontierClothScreen", approach.X, approach.Y)
+                : Pool(4, "brine", approach.X, approach.Y);
+            Assert.That(DraftLines(intake, Actor, menu: true).Single(), Is.EqualTo(draft));
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain(direction + ": blocked").IgnoreCase);
+            Assert.That(PickupSurveyLines(intake, Actor).Single(), Is.Not.EqualTo(openSummary));
+
+            if (obstruction == "screen")
+            {
+                var render = barrier.GetPart<RenderPart>();
+                render.Visible = false;
+                Assert.That(PickupSurveyLines(intake, Actor).Single(), Is.EqualTo(openSummary));
+                Assert.That(PickupAccess(intake, Actor).Text, Is.EqualTo(open.Text));
+                render.Visible = true;
+            }
+
+            approach.IsVisible = false;
+            string hiddenDescription = PickupAccess(intake, Actor).Text;
+            string hiddenSummary = PickupSurveyLines(intake, Actor).Single();
+            Assert.That(hiddenDescription, Does.Contain(direction + ": out of sight").IgnoreCase);
+            Assert.True(Zone.RemoveEntity(barrier));
+            Assert.That(PickupAccess(intake, Actor).Text, Is.EqualTo(hiddenDescription));
+            Assert.That(PickupSurveyLines(intake, Actor).Single(), Is.EqualTo(hiddenSummary));
+            Assert.That(DraftLines(intake, Actor, menu: true).Single(), Is.EqualTo(draft));
+            Assert.That(intake.GetPart<FieldPickupPlanPart>(), Is.SameAs(plan));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+
+            var foreignPool = Factory.CreateEntity("PouredLiquidPool");
+            foreignPool.GetPart<LiquidPoolPart>().Volume = 4;
+            loading.Objects.Add(foreignPool);
+            Assert.That(DraftLines(intake, Actor, menu: true).Single(), Is.EqualTo(draft));
+            Assert.That(PickupAccess(intake, Actor).Text, Is.EqualTo(hiddenDescription));
+            loading.Objects.Remove(foreignPool);
+        }
+
+        [Test]
+        public void PickupSurveyRatesTheBoxFrameOnlyWhileItsOwnAssignmentIsInRange()
+        {
+            Assert.True(Zone.MoveEntity(Actor, 13, 18));
+            var intake = SetDown("CampPumpIntake", 14, 18);
+            Assert.True(Zone.MoveEntity(Actor, 15, 19));
+            SetDown("CampGuard", 14, 20);
+            var box = SetDown("CampBox", 16, 19);
+            var boxCell = Zone.GetEntityCell(box);
+            var plan = CellMenu(14, 18).Single(row => !row.IsDisabled && row.Command.StartsWith(PlanPickup, StringComparison.Ordinal));
+            Assert.True(ChooseRow(plan, 14, 18));
+            var loading = Zone.GetEntityCell(Actor);
+            Assert.That(PickupSurveyLines(intake, Actor).Single(), Does.Contain("box guard 0/"));
+
+            Assert.True(Zone.MoveEntity(Actor, 15, 20));
+            var boxFrame = SetDown("CampGuard", 16, 21);
+            Assert.True(Zone.MoveEntity(Actor, loading.X, loading.Y));
+            var assign = CellMenu(boxCell.X, boxCell.Y).Single(row => !row.IsDisabled
+                && row.Command.StartsWith("AssignFieldGuard|", StringComparison.Ordinal)
+                && row.Command.Contains("|" + boxFrame.ID + "|"));
+            Assert.True(ChooseRow(assign, boxCell.X, boxCell.Y));
+            Assert.That(box.GetPart<FieldSitePart>().Defense, Is.SameAs(boxFrame));
+            Assert.That(PickupSurveyLines(intake, Actor).Single(), Does.Match("box guard [1-8]/"));
+
+            EnableExtendedReach(boxFrame);
+            Assert.True(Zone.MoveEntity(boxFrame, boxCell.X + 3, boxCell.Y));
+            var staleAssignment = box.GetPart<FieldSitePart>();
+            Assert.That(staleAssignment.Defense, Is.SameAs(boxFrame), "The test retains a stale reciprocal reference.");
+            Assert.That(FieldSiteCoverage.Survey(staleAssignment, Zone).CoveredCount, Is.Positive,
+                "The long spar can physically reach a contact, so only the intake's assignment gate should exclude it.");
+            Assert.That(PickupSurveyLines(intake, Actor).Single(), Does.Contain("box guard 0/"));
+        }
+
+        [Test]
+        public void PickupSurveySharesPorterFootingOnLooseOilAndGrit()
+        {
+            var (intake, _) = PlaceIntakeAndFrame();
+            var box = SetDownPickupBox();
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            var loading = Zone.GetEntityCell(Actor);
+            var east = Zone.GetCell(loading.X + 1, loading.Y);
+            bool useSouth = Zone.GetEntityCell(box) == east;
+            var approach = useSouth ? Zone.GetCell(loading.X, loading.Y + 1) : east;
+            string direction = useSouth ? "South" : "East";
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain(direction + ": open"));
+            Zone.TileState.WriteCoating(approach.X, approach.Y, "oil", 40);
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain(direction + ": blocked"));
+            Zone.TileState.WriteResidue(approach.X, approach.Y, CombatUtilityActions.GritResidue, 12);
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain(direction + ": open"));
+        }
+
         [Test]
         public void ReinstallingTheSameBoxOnTheSameCellInvalidatesQuotesAndRecordedMembership()
         {
@@ -704,6 +848,19 @@ namespace CavesOfOoo.Tests
             if (menu) StateReader.CollectMenuStatus(target, Zone, cell, viewer, lines);
             else StateReader.Collect(target, true, Zone, cell, viewer, lines);
             return lines.Where(line => line.StartsWith(DraftPrefix, StringComparison.Ordinal)).ToArray();
+        }
+
+        private string[] PickupSurveyLines(Entity target, Entity viewer)
+        {
+            var lines = new List<string>();
+            StateReader.CollectMenuStatus(target, Zone, Zone.GetEntityCell(target), viewer, lines);
+            return lines.Where(line => line.StartsWith("Pickup survey", StringComparison.Ordinal)).ToArray();
+        }
+
+        private AnnouncementSection PickupAccess(Entity intake, Entity viewer)
+        {
+            var document = ExamineDocumentBuilder.BuildWorld(intake, Zone, Zone.GetEntityCell(intake), viewer);
+            return document.Sections.Single(section => section.Heading == "Pickup access");
         }
 
         private Entity SetDown(string blueprint, int x, int y)

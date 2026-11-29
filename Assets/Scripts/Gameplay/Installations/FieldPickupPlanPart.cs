@@ -15,19 +15,23 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Full;
         public int Order => 31;
 
-        public string DescribeState(DescribeContext context)
+        public string DescribeState(DescribeContext context) => DescribeRoles(context, out _);
+
+        private string DescribeRoles(DescribeContext context, out Cell loading)
         {
+            loading = null;
             if (Storage == null || context.Owner != ParentEntity || context.Viewer != SiteOwner || SiteOwner == null
                 || context.Zone is not Zone zone || !Visible(ParentEntity, zone)) return null;
             const string draft = "Field site draft · ";
             if (!MachineCurrent(zone)) return draft + "machine placement changed. Plan pickup again.";
-            var loading = zone.GetCell(LoadingX, LoadingY);
-            if (!RouteWorkMenu.Visible(loading) || !Visible(Storage, zone) && !Visible(StorageGround, zone))
+            var spot = zone.GetCell(LoadingX, LoadingY);
+            if (!RouteWorkMenu.Visible(spot) || !Visible(Storage, zone) && !Visible(StorageGround, zone))
                 return draft + "storage or loading spot out of sight.";
             if (!StorageCurrent(zone)) return draft + "storage placement changed. Plan pickup again.";
             if (!Visible(Storage, zone)) return draft + "storage out of sight.";
-            if (ObservedLoadingGround(zone, loading) != LoadingGround)
+            if (ObservedLoadingGround(zone, spot) != LoadingGround)
                 return draft + "loading ground changed or is unsafe.";
+            loading = spot;
             var machine = zone.GetEntityCell(ParentEntity);
             var box = zone.GetEntityCell(Storage);
             return draft + $"storage {Storage.GetDisplayName()}, {Offset(machine, box)} · loading {Bearing(box, loading)} of the box.";
@@ -35,7 +39,55 @@ namespace CavesOfOoo.Core
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
         {
-            if (DescribeState(context) is string line) lines.Add(line);
+            if (DescribeRoles(context, out var loading) is string line) lines.Add(line);
+            if (loading != null) lines.Add(DescribeSurvey(context, loading).summary);
+        }
+
+        internal string DescribeSurveyDetails(DescribeContext context)
+        {
+            DescribeRoles(context, out var loading);
+            return loading == null ? null : DescribeSurvey(context, loading).details;
+        }
+
+        private (string summary, string details) DescribeSurvey(DescribeContext context, Cell loading)
+        {
+            var zone = context.Zone;
+            var storageSite = Storage.GetPart<FieldSitePart>();
+            var storageCoverage = storageSite?.SiteOwner == SiteOwner && FieldSiteAssignments.PlayerAssignment(storageSite) is { } assigned
+                && (!Visible(assigned.ParentEntity, zone) || FieldSiteAssignments.HasFittedFrame(storageSite, zone))
+                ? FieldSiteCoverage.Survey(storageSite, zone) : null;
+            storageCoverage ??= FieldSiteCoverage.PreviewAssignment(Storage, zone, null);
+
+            string box = storageCoverage switch
+            {
+                null => "box approaches out of sight",
+                { FrameOutOfSight: true } => "box guard out of sight",
+                { Contacts: { Count: 0 } } => "no box contacts observed",
+                _ => $"box guard {storageCoverage.CoveredCount}/{storageCoverage.Contacts.Count}"
+            };
+            string boxDetail = char.ToUpperInvariant(box[0]) + box.Substring(1);
+            if (storageCoverage?.GroundOutOfSight == true) boxDetail += " · some ground out of sight";
+            const string heading = "Pickup survey · ";
+            if (LocalPorterPart.ObserveApproachStep(zone, loading, context.Viewer) != true)
+                return (heading + box + " · loading spot blocked", boxDetail + ".\nLoading spot blocked.");
+
+            var open = new List<string>(4);
+            var details = new List<string>(5) { boxDetail + "." };
+            bool unseen = false;
+            foreach (var (dx, dy) in LocalPorterPart.ApproachDirections)
+            {
+                var step = zone.GetCell(loading.X + dx, loading.Y + dy);
+                bool? ready = LocalPorterPart.ObserveApproachStep(zone, step, context.Viewer);
+                string direction = SoundingRodPart.Bearing(dx, dy).ToLowerInvariant();
+                if (ready == true) open.Add(direction);
+                unseen |= !ready.HasValue;
+                details.Add(char.ToUpperInvariant(direction[0]) + direction.Substring(1) + ": "
+                    + (ready == true ? "open" : ready == false ? "blocked" : "out of sight"));
+            }
+
+            string localAccess = open.Count == 0 ? "no open loading approach seen" : "loading approaches " + string.Join(", ", open);
+            if (unseen || storageCoverage?.GroundOutOfSight == true) localAccess += " · some ground out of sight";
+            return (heading + box + " · " + localAccess, string.Join("\n", details));
         }
 
         private bool MachineCurrent(Zone zone) => IsMachine(ParentEntity, zone) && MachineGround != null

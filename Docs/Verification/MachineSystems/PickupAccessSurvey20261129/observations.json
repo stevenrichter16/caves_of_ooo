@@ -1,0 +1,259 @@
+{
+  "setup": {
+    "seed": 65,
+    "region": "Overworld.19.7.0",
+    "parent": "FieldGuardSpar20261129/FittedOutcome",
+    "recordedLoading": [
+      15,
+      19
+    ]
+  },
+  "observations": {
+    "initial": {
+      "tick": 5700,
+      "position": [
+        15,
+        21
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": "15195",
+      "boxGuard": null,
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 12,
+      "brinePuddle": null,
+      "status": null
+    },
+    "loading": {
+      "tick": 5720,
+      "position": [
+        15,
+        19
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": "15195",
+      "boxGuard": null,
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 12,
+      "brinePuddle": null,
+      "status": [
+        "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+        "Pickup survey · box guard 0/8 · loading approaches south, west",
+        "Mire contact preview · weakest observed 6/6 · southeast and 3 more · 4/4 covered",
+        "Mire disturbed by a recent draw."
+      ]
+    },
+    "boxAssigned": {
+      "tick": 5740,
+      "position": [
+        15,
+        19
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": null,
+      "boxGuard": "15195",
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 12,
+      "brinePuddle": null,
+      "status": [
+        "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+        "Pickup survey · box guard 4/8 · loading approaches south, west",
+        "Mire contact preview · weakest observed 0/6 · southeast and 3 more · 0/4 covered",
+        "Mire disturbed by a recent draw."
+      ]
+    },
+    "wet": {
+      "tick": 5750,
+      "position": [
+        15,
+        19
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": null,
+      "boxGuard": "15195",
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 11,
+      "brinePuddle": {
+        "id": "18124",
+        "location": [
+          14,
+          19
+        ],
+        "volume": 1
+      },
+      "status": [
+        "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+        "Pickup survey · box guard 4/8 · loading approaches south",
+        "Mire contact preview · weakest observed 0/6 · southeast and 2 more · 0/3 covered",
+        "Mire disturbed by a recent draw."
+      ]
+    },
+    "continued": {
+      "tick": 5750,
+      "position": [
+        15,
+        19
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": null,
+      "boxGuard": "15195",
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 11,
+      "brinePuddle": {
+        "id": "18124",
+        "location": [
+          14,
+          19
+        ],
+        "volume": 1
+      },
+      "status": [
+        "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+        "Pickup survey · box guard 4/8 · loading approaches south",
+        "Mire contact preview · weakest observed 0/6 · southeast and 2 more · 0/3 covered",
+        "Mire disturbed by a recent draw."
+      ]
+    },
+    "recovered": {
+      "tick": 5760,
+      "position": [
+        15,
+        19
+      ],
+      "hp": 17,
+      "xp": 115,
+      "intakeGuard": null,
+      "boxGuard": "15195",
+      "sameSilverSand": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1
+        }
+      ],
+      "mireSource": 40,
+      "mireOutlet": 20,
+      "originalBrineFlask": 12,
+      "brinePuddle": null,
+      "status": [
+        "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+        "Pickup survey · box guard 4/8 · loading approaches south, west",
+        "Mire contact preview · weakest observed 0/6 · southeast and 3 more · 0/4 covered",
+        "Mire disturbed by a recent draw."
+      ]
+    }
+  },
+  "wetDetails": [
+    "USE NOTES",
+    "",
+    "The drained bed stays wet. The pool and outlet must be visible, and the",
+    "outlet must be clear.",
+    "Use the intake's C menu to move it, take it up or hand it over.",
+    "",
+    "GUARD COVERAGE",
+    "",
+    "Response at possible contacts · southeast 0/6 · southwest 0/6 · west 0/6",
+    "A local creature can bite from dry ground next to the intake.",
+    "",
+    "PICKUP ACCESS",
+    "",
+    "Box guard 4/8.",
+    "North: blocked",
+    "East: blocked",
+    "South: open",
+    "West: blocked",
+    "",
+    "A pegged timber brace steadies a pump hose at the edge of a mire bed."
+  ],
+  "save": {
+    "game": "c6079358f8fc4e4d83fd8416612932e3",
+    "files": {
+      "Quick.json": "af1209370f1a3c789d11a8988e603f15191054d4d8e5403ac5acf2cfc35371d0",
+      "Quick.sav.gz": "b2fdcd653d73c1e85296ce002c70896e0300d78c094195eb4d69c35535e9992b",
+      "Quick.json.bak": "3b098b191f18954c524b06beb8674546c6116666268e11d02868281aec850f24",
+      "Quick.sav.gz.bak": "c53d94743362ab6c19903f41905b8ad1718ab18ec227f39d9826d20f5969d35c"
+    }
+  },
+  "sourceTests": {
+    "total": 428,
+    "passed": 428,
+    "failed": 0,
+    "skipped": 0
+  },
+  "screenshots": {
+    "01-box-has-no-assigned-guard.png": "a2f1b422926080b91bb76dfe5a82a545064ef46b72db23d1189939b02f43f9a1",
+    "02-box-guard-assigned.png": "927ca159d1603a0aebd721ff803c2155d7c022f6517d30d68189a0fd2dfbc459",
+    "03-wet-west-entry.png": "ab4d1a61e726bbee47887c925dd55e25de34acfc5ab45f97b9bd8f3023e4479c",
+    "04-wet-pickup-details.png": "0f6b47c6c9c36b5d1cecf1ca08ad554a08c33ed2831f9cebfaa2ebb9e371244b",
+    "05-west-entry-restored.png": "b5bdc4ca851f5574e0e73884be2ec9952fcc65198d68621966cbae966dc0987d"
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  }
+}

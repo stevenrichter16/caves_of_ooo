@@ -211,8 +211,8 @@ namespace CavesOfOoo.Core
             {
                 var owner = cell.Objects[i];
                 if (owner == self) continue;   // a fixture being moved never counts as a hazard (or a blocker) to its own new cell
-                if (groundPreview && (owner.HasTag("Creature") || owner.HasTag(WorldInteractionSystem.WorldMetadataTag)
-                    || owner.GetPart<RenderPart>()?.Visible != true)) continue;
+                if (groundPreview && (!WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                    || owner.HasTag("Creature") || owner.HasTag(WorldInteractionSystem.WorldMetadataTag))) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
                     || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true) return true;
             }

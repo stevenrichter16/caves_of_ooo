@@ -164,8 +164,9 @@ namespace CavesOfOoo.Core
             if (!cell.IsVisible) return (false, false);
             bool destination = false;
             foreach (var owner in cell.Occupants)
-                if (owner.HasTag("Terrain") && !owner.HasTag("Creature") && !owner.HasTag(WorldInteractionSystem.WorldMetadataTag)
-                    && owner.GetPart<RenderPart>()?.Visible != false && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>()
+                if (WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell)
+                    && owner.HasTag("Terrain") && !owner.HasTag("Creature") && !owner.HasTag(WorldInteractionSystem.WorldMetadataTag)
+                    && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>()
                     && owner.GetPart<PhysicsPart>()?.Takeable != true
                     && owner.GetPart<DestructiblePart>() is null or { Indestructible: true, Gone: false })
                 {
