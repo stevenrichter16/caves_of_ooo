@@ -1,0 +1,869 @@
+{
+  "region": "Sella's dressing shelter",
+  "zone": "Overworld.15.7.0",
+  "editor": "Unity 6000.3.4f1",
+  "missingCordBeforeChange": {
+    "state": {
+      "tick": 6950,
+      "hp": 42,
+      "player": [
+        34,
+        7
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 3,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 1
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 2
+        },
+        {
+          "ID": "23323",
+          "BlueprintName": "SoddenFieldDressing",
+          "Count": 1
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": true
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 2,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "action": {
+      "Display": "prepare dressing (1 sumpsieve pad, 1 knotflax cord, 2 drams)",
+      "key": "p",
+      "Command": "PrepareSoddenDressing",
+      "IsDisabled": false,
+      "DisabledCode": "",
+      "DisabledReason": "",
+      "Hint": "",
+      "via": null
+    },
+    "reader": {
+      "title": "dressing bench",
+      "tick": 6950,
+      "pages": 2,
+      "firstPage": [
+        "CURRENT STATE",
+        "",
+        "The repaired dressing bench can prepare supplies",
+        "while its keeper is beside it. The keeper makes a",
+        "field dressing from one sumpsieve pad, one knotflax",
+        "cord and two drams. Apply it in one action to treat",
+        "ordinary poison and bleeding together. It does not",
+        "heal wounds or treat gas poison or fungal infection.",
+        "A sumpsieve pad alone treats ordinary or gas",
+        "poison. Make a bandage from one knotflax cord to",
+        "stop bleeding. You can carry and use either",
+        "treatment away from the bench.",
+        "New timber braces hold the dressing bench firm. The",
+        "keeper can prepare field dressings.",
+        "",
+        "A split-legged dressing bench with a cloth clamp",
+        "and a bitter-leaf press. The abandoned cutting",
+        "works lie two stretches east, beyond the cutbank",
+        "crossing. Once repaired, the keeper wraps one",
+        "sumpsieve pad and one knotflax cord into a field"
+      ],
+      "optionalHeadings": []
+    }
+  },
+  "missingCordAfterChange": {
+    "stateMatchedThroughReadAndAttempt": {
+      "tick": 6950,
+      "hp": 42,
+      "player": [
+        34,
+        7
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 3,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 1
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 2
+        },
+        {
+          "ID": "23323",
+          "BlueprintName": "SoddenFieldDressing",
+          "Count": 1
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": true
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 2,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "action": {
+      "Display": "prepare dressing (1 sumpsieve pad, 1 knotflax cord, 2 drams)",
+      "key": "p",
+      "Command": "Disabled:ingredients",
+      "IsDisabled": true,
+      "DisabledCode": "ingredients",
+      "DisabledReason": "Missing knotflax cord.",
+      "Hint": "",
+      "via": null
+    },
+    "reader": {
+      "title": "dressing bench",
+      "tick": 6950,
+      "pages": 1,
+      "firstPage": [
+        "CURRENT STATE",
+        "",
+        "New timber braces hold the dressing bench firm. The keeper can prepare",
+        "field dressings.",
+        "",
+        "HOW TO USE",
+        "",
+        "Press C beside it and choose Prepare dressing while the keeper is",
+        "available. One dressing treats ordinary poison and bleeding together in",
+        "one action.",
+        "Needs: 1 sumpsieve pad, 1 knotflax cord, 2 drams.",
+        "Right now you cannot: prepare dressing (Missing knotflax cord).",
+        "",
+        "Type: Object",
+        "Material: Wood",
+        "Composition: Wood",
+        "Structure: 18 / 18"
+      ],
+      "optionalHeadings": [
+        "Use notes",
+        "Description"
+      ]
+    },
+    "details": {
+      "title": "dressing bench",
+      "tick": 6950,
+      "pages": 1,
+      "firstPage": [
+        "USE NOTES",
+        "",
+        "A sumpsieve pad alone treats ordinary or gas poison. Make a bandage",
+        "from one knotflax cord to stop bleeding. You can carry either treatment",
+        "with you.",
+        "Treat wounds and fungal infection with separate remedies.",
+        "",
+        "A braced dressing bench with a cloth clamp and a bitter-leaf press. The",
+        "abandoned cutting works lie two stretches east, beyond the cutbank",
+        "crossing."
+      ],
+      "optionalHeadings": [
+        "Use notes",
+        "Description"
+      ]
+    }
+  },
+  "ordinaryBraceAndPreparation": {
+    "beforeApproach": {
+      "tick": 6830,
+      "hp": 42,
+      "player": [
+        40,
+        12
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 5,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 2
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 4
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": false
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 0,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "approachKeys": [
+      "LeftArrow",
+      "LeftArrow",
+      "LeftArrow",
+      "LeftArrow",
+      "Y",
+      "Y",
+      "UpArrow",
+      "UpArrow",
+      "UpArrow"
+    ],
+    "stateThroughBrokenRead": {
+      "tick": 6920,
+      "hp": 42,
+      "player": [
+        34,
+        7
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 5,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 2
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 4
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": false
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 0,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "reader": {
+      "title": "dressing bench",
+      "tick": 6920,
+      "pages": 2,
+      "firstPage": [
+        "NEEDS REPAIR",
+        "",
+        "The bench legs have split. The keeper cannot tension a clean wrap on",
+        "the loose frame.",
+        "",
+        "Materials needed",
+        "- 2 salvaged timber or 1 salvaged timber plus 1 rough field haft",
+        "",
+        "Tools and machines",
+        "None required.",
+        "",
+        "HOW TO USE",
+        "",
+        "Brace the dressing bench first. Press C beside it and choose Prepare",
+        "dressing while the keeper is available. One dressing treats ordinary",
+        "poison and bleeding together in one action. Look for timber two",
+        "stretches east at the abandoned cutting works, beyond the cutbank.",
+        "Needs: 1 sumpsieve pad, 1 knotflax cord, 2 drams.",
+        "",
+        "Type: Object"
+      ],
+      "optionalHeadings": [
+        "Use notes",
+        "Description"
+      ]
+    },
+    "afterBrace": {
+      "tick": 6930,
+      "hp": 42,
+      "player": [
+        34,
+        7
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 5,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 2
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 2
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": true
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 0,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "availableAction": {
+      "Display": "prepare dressing (1 sumpsieve pad, 1 knotflax cord, 2 drams)",
+      "key": "p",
+      "Command": "PrepareSoddenDressing",
+      "IsDisabled": false,
+      "DisabledCode": "",
+      "DisabledReason": "",
+      "Hint": "",
+      "via": null
+    },
+    "paidAndMatchedAfterFreshContinue": {
+      "tick": 6940,
+      "hp": 42,
+      "player": [
+        34,
+        7
+      ],
+      "zone": "Overworld.15.7.0",
+      "playerDrams": 3,
+      "pack": [
+        {
+          "ID": "2700",
+          "BlueprintName": "WateringGrimoire",
+          "Count": 1
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "CandyCarrotSeed",
+          "Count": 4
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "EmberwheatSeed",
+          "Count": 2
+        },
+        {
+          "ID": "2707",
+          "BlueprintName": "DriedMeat",
+          "Count": 2
+        },
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "Count": 1
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "Count": 1
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "Count": 1
+        },
+        {
+          "ID": "15129",
+          "BlueprintName": "PeatMalletHeadComponent",
+          "Count": 1
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "Count": 1
+        },
+        {
+          "ID": "23316",
+          "BlueprintName": "SumpsievePad",
+          "Count": 1
+        },
+        {
+          "ID": "23318",
+          "BlueprintName": "SumpsieveSeed",
+          "Count": 1
+        },
+        {
+          "ID": "23319",
+          "BlueprintName": "SalvagedTimber",
+          "Count": 2
+        },
+        {
+          "ID": "23320",
+          "BlueprintName": "SoddenFieldDressing",
+          "Count": 1
+        }
+      ],
+      "bench": {
+        "ID": "18456",
+        "cell": [
+          34,
+          6
+        ],
+        "repaired": true
+      },
+      "keeper": {
+        "ID": "18458",
+        "cell": [
+          35,
+          6
+        ],
+        "hp": 20,
+        "drams": 2,
+        "pack": [
+          {
+            "ID": "18461",
+            "BlueprintName": "Dagger",
+            "Count": 1
+          }
+        ]
+      }
+    },
+    "savePins": {
+      "c6079358f8fc4e4d83fd8416612932e3/Quick.json": "52a8756914bf0a2200cacd4a3923e0357a005fb58d00bfee411689697085346d",
+      "c6079358f8fc4e4d83fd8416612932e3/Quick.json.bak": "98de7c7d5234014dd16fe363f8630f5f33c7c2a99a8da686b6610bcf4718f18c",
+      "c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz": "753d8b7435d094c5fc4766200eaac4560bb0320505125f45858275f85981484c",
+      "c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz.bak": "a97f71c506cf938569070e26123fdd4d252f3f4763e9c8218a3a3ef91d2fc057"
+    }
+  },
+  "regression": {
+    "readerBefore": {
+      "total": 25,
+      "passed": 16,
+      "failed": 9,
+      "skipped": 0,
+      "failures": {
+        "CavesOfOoo.Tests.SoddenPreparationTests.BrokenBenchKeepsItsActualRepairBillAndSalvageDirectionAboveTheRecipeNotes": "System.InvalidOperationException : Sequence contains no matching element",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingBenchReaderExplainsWhyThePortableAndCombinedTreatmentsDiffer": "System.InvalidOperationException : Sequence contains no matching element",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingQuoteAndExamineShareTheSameImmediateBlocker(\"cord\",\"Missing knotflax cord\")": "  Expected: True\n  But was:  False\n",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingQuoteAndExamineShareTheSameImmediateBlocker(\"pad\",\"Missing sumpsieve pad\")": "  Expected: True\n  But was:  False\n",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingQuoteAndExamineShareTheSameImmediateBlocker(\"poor\",\"You need 2 drams\")": "  Expected: True\n  But was:  False\n",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingQuoteAndExamineShareTheSameImmediateBlocker(\"full-keeper\",\"The keeper cannot accept payment\")": "  Expected: True\n  But was:  False\n",
+        "CavesOfOoo.Tests.SoddenPreparationTests.DressingQuoteAndExamineShareTheSameImmediateBlocker(\"aliased-pad\",\"Missing sumpsieve pad\")": "  Expected: True\n  But was:  False\n",
+        "CavesOfOoo.Tests.SoddenPreparationTests.MissingOrUnseenKeeperGivesASingleNondisclosingExamineMessage": "System.InvalidOperationException : Sequence contains no matching element",
+        "CavesOfOoo.Tests.SoddenPreparationTests.QueriesNeverConsumeOrCreateAndMissingActorIsSafe": "System.ArgumentException : The actual value must be an IEnumerable\nParameter name: actual"
+      }
+    },
+    "targetedAfter": {
+      "total": 296,
+      "passed": 295,
+      "failed": 1,
+      "skipped": 0,
+      "failures": {
+        "CavesOfOoo.Tests.SoddenDistrictArtTests.GeneratedDistrictRetainsAModelForEveryActualVisibleOwner(\"Overworld.17.7.0\")": "  AbandonedFieldWorkRig: unmodeled-native-blueprint\nPeatWorksStillCase: unmodeled-native-blueprint\n  Expected: <empty>\n  But was:  < \"AbandonedFieldWorkRig: unmodeled-native-blueprint\", \"PeatWorksStillCase: unmodeled-native-blueprint\" >\n"
+      }
+    },
+    "matchedOldArtCheck": {
+      "total": 3,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "failures": {
+        "CavesOfOoo.Tests.SoddenDistrictArtTests.GeneratedDistrictRetainsAModelForEveryActualVisibleOwner(\"Overworld.17.7.0\")": "  AbandonedFieldWorkRig: unmodeled-native-blueprint\nPeatWorksStillCase: unmodeled-native-blueprint\n  Expected: <empty>\n  But was:  < \"AbandonedFieldWorkRig: unmodeled-native-blueprint\", \"PeatWorksStillCase: unmodeled-native-blueprint\" >\n"
+      }
+    },
+    "oldMain": "8dfd7af9a"
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ],
+        "preservedSelection": null
+      },
+      "com.DefaultCompany.2D-URP": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [],
+        "preservedSelection": null
+      }
+    }
+  }
+}

@@ -48,7 +48,7 @@ The owner: descriptions of machines and tools should "tell the player how to use
 - **`IDescribeUseRows`**: a Part whose menu lists rows that are always there but only sometimes work states its rows for describing itself instead (the collector then does not fire its menu handler). The forge's Craft row is enabled only for a valid pick (a weapon's parts, a weapon and a part, a weapon and a quench), the still's brew rows only with reagents picked, a waterskin's drink and fill only when it holds water or is not full and fresh water is beside you, and a hearth's rest rows are refused with a hostile creature near; each says so, with the reason, as a disabled row.
 - **State moved out of how-to.** The providers that used to mix instructions into their state line (the scraper, tray, fish trap, awning, proving post, frame, setting bench, spring trap, trough) keep only state in `DescribeState`; the instructions are in `DescribeUse`.
 - **Static descriptions are flavor only.** `MachineUseGuideTests.AMachinesStaticDescriptionIsWhatItIsAndNeverHowToUseIt` pins every shipped machine and tool blueprint at 130 characters, no number and no instruction word; the how-to lives in the guide. A new machine ships a guide (the kit census test fails otherwise).
-- The torch uses `ItemExamineService` for fuel and lighting, and crafting materials use `MaterialUseDescription` for field uses. The Concord's carriage uses its conversation. The older oil strainer, dressing bench, kitchen batch pan and ink desk describe their recipes, costs and limits using their existing readers.
+- The torch uses `ItemExamineService` for fuel and lighting, and crafting materials use `MaterialUseDescription` for field uses. The Concord's carriage uses its conversation. The older oil strainer, kitchen batch pan and ink desk describe their recipes, costs and limits using their existing readers.
 
 ## Examine essentials and optional descriptions
 
@@ -64,6 +64,15 @@ two-timber yield and irreversible loss stay visible. Details contain the
 registry's cold-work inputs, outputs and costs, plus the hauling rules and
 the weathered plate. The quick reader follows the same overview. The player
 can still read the full rules from world Examine.
+
+**Sella's dressing bench.** The repair warning keeps the live brace bill.
+The use guide gives the service's cost and what one dressing treats. It
+keeps the direction to the old works visible while the bench needs timber.
+The action menu, Examine and execution check the same carried supplies and
+fee. A missing ingredient disables the action and names the ingredient.
+The reader uses one generic response when the keeper cannot serve. Details
+hold the separate pad and bandage uses and the description. The exact
+reviewed blueprint metadata also applies to older saved benches.
 
 Camp kits and the hand pump already keep their operation in their guides.
 For other reviewed items, an `ExamineFlavor` tag matching the exact blueprint

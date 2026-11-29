@@ -1,3 +1,11 @@
+**A dressing bench explains its bill and immediate blocker.**
+The bracing bill and the route to the old works stay visible. A staffed,
+braced bench shows whether the carried pad, cord and two drams meet its
+service bill. The same check governs the action. One dressing treats
+ordinary poison and bleeding together. Portable treatments remain
+available and the details explain their separate uses.
+[Native dressing bench verification](Verification/MachineSystems/SellaBenchExamine20261129/README.md)
+
 **A field rig puts condition and costs first.**
 The overview leads with the repair bill or work condition. It points to
 weapon work at the rig and cold work from the pack. Dismantling's two-timber

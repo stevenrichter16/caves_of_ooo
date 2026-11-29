@@ -96,7 +96,7 @@ namespace CavesOfOoo.Tests
         {
             var expected = new (Type type, ReaderScope scope)[]
             {
-                (typeof(FiniteLiquidFilmPart), ReaderScope.Quick), (typeof(KitchenBatchPart), ReaderScope.Both), (typeof(SoddenPreparationPart), ReaderScope.Both),
+                (typeof(FiniteLiquidFilmPart), ReaderScope.Quick), (typeof(KitchenBatchPart), ReaderScope.Both),
                 (typeof(OilStrainingPart), ReaderScope.Both), (typeof(ContainedLiquidSourcePart), ReaderScope.Quick), (typeof(RepairablePart), ReaderScope.Both), (typeof(TrapJammingPart), ReaderScope.Both),
             };
             int last = int.MinValue;

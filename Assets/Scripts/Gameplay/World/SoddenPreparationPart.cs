@@ -1,24 +1,27 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
     /// <summary>One repaired, staffed southern Sodden bench. Each preparation
     /// consumes actual carried ingredients and pays its saved worker atomically.</summary>
-    public sealed class SoddenPreparationPart : Part, IDescribeState
+    public sealed class SoddenPreparationPart : Part, IDescribeUse, IDescribeUseRows
     {
-        // ── reader contract (Docs/MACHINE-READERS.md) ──
-        public ReaderScope Scope => ReaderScope.Both;
         public int Order => 30;
-        public string DescribeState(DescribeContext context) => Describe();
 
         public override string Name => "SoddenPreparation";
         public const string PrepareCommand = "PrepareSoddenDressing";
         public const string StopZoneID = "Overworld.15.7.0";
+        internal const string BenchBlueprint = "SoddenDressingBench";
         internal const string LegacyBraceSentence = " Sella needs two sound timber lengths to brace it.";
+        internal const string LegacyUseSentences = " Once repaired, the keeper wraps one sumpsieve pad and one knotflax cord into a field dressing for two drams."
+            + " Dressings treat existing ordinary poison and bleeding; they do not protect against marsh gas.";
+        const string Pad = "SumpsievePad", Cord = "KnotflaxCord", Preparation = "prepare dressing";
         public const int Fee = 2;
+        static string Price => $"1 sumpsieve pad, 1 knotflax cord, {Fee} drams";
         public bool Configured;
         public Entity Worker;
         public string WorkerID = "", ZoneID = "", StationID = "";
@@ -40,27 +43,24 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        /// <summary>Read-only instructions for Examine; never repairs or produces goods.</summary>
-        public string Describe()
+        public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            string state = "The repaired dressing bench can prepare supplies while its keeper is beside it. ";
-            if (RepairablePart.BlocksFunction(ParentEntity))
-            {
-                var fault = ParentEntity.GetPart<RepairablePart>();
-                var recipe = RepairRecipeRegistry.Get(fault.RecipeId);
-                state = recipe == null ? "The dressing bench needs repair. "
-                    : "Brace the dressing bench with " + fault.Bill(recipe) + ". ";
-            }
-            return state + "The keeper makes a field dressing from one sumpsieve pad, one knotflax cord and two drams. "
-                + "Apply it in one action to treat ordinary poison and bleeding together. It does not heal wounds or treat gas poison or fungal infection.\n"
-                + "A sumpsieve pad alone treats ordinary or gas poison. Make a bandage from one knotflax cord to stop bleeding. "
-                + "You can carry and use either treatment away from the bench.";
+            if (!AtRecordedBench(context.Zone)) return;
+            bool broken = RepairablePart.BlocksFunction(ParentEntity);
+            if (broken) guide.How.Add("Brace the dressing bench first.");
+            guide.How.Add("Press C beside it and choose Prepare dressing while the keeper is available.");
+            guide.How.Add("One dressing treats ordinary poison and bleeding together in one action.");
+            guide.Needs.Add(Price);
+            if (broken) guide.How.Add("Look for timber two stretches east at the abandoned cutting works, beyond the cutbank.");
+            else guide.WhyNot = "The dressing service is unavailable.";
+            guide.Notes.Add("A sumpsieve pad alone treats ordinary or gas poison. Make a bandage from one knotflax cord to stop bleeding. You can carry either treatment with you.");
+            guide.Notes.Add("Treat wounds and fungal infection with separate remedies.");
         }
 
         bool Station(Zone zone)
         {
             var owner = ParentEntity;
-            return owner?.BlueprintName == "SoddenDressingBench" && owner.GetPart<SoddenPreparationPart>() == this
+            return owner?.BlueprintName == BenchBlueprint && owner.GetPart<SoddenPreparationPart>() == this
                 && owner.Parts.Count(p => p is SoddenPreparationPart) == 1 && !owner.HasTag("Creature")
                 && SoddenPreparationRules.Ground(owner, zone) && owner.Parts.Count(p => p is RepairablePart) == 1
                 && owner.Parts.Count(p => p is CompositionPart) == 1
@@ -71,11 +71,13 @@ namespace CavesOfOoo.Core
         static bool WorkerPresent(Entity worker, Zone zone) => worker?.BlueprintName == "PeatCutter"
             && worker.HasTag("Creature") && SoddenPreparationRules.Ground(worker, zone)
             && worker.GetPart<BrainPart>()?.ParentEntity == worker && worker.GetPart<InventoryPart>()?.ParentEntity == worker;
+        bool AtRecordedBench(Zone zone) => Configured && ZoneID == StopZoneID && zone?.ZoneID == ZoneID
+            && ParentEntity?.ID == StationID && Station(zone) && zone.GetEntityPosition(ParentEntity) == (StationX, StationY);
+
         bool Context(Entity actor, Zone zone)
         {
-            if (actor == null || !Configured || ZoneID != StopZoneID || zone?.ZoneID != ZoneID || ParentEntity?.ID != StationID
-                || !Station(zone) || zone.GetEntityPosition(ParentEntity) != (StationX, StationY)
-                || RepairablePart.BlocksFunction(ParentEntity) || Worker?.ID != WorkerID || Worker == actor
+            if (actor == null || !AtRecordedBench(zone) || RepairablePart.BlocksFunction(ParentEntity)
+                || Worker?.ID != WorkerID || Worker == actor
                 || WorkerID == StationID || !WorkerPresent(Worker, zone) || !SoddenPreparationRules.Alive(Worker)
                 || Worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || SpatialQuery.Distance(zone, Worker, ParentEntity) > 1
@@ -86,14 +88,48 @@ namespace CavesOfOoo.Core
                 && !Worker.GetPart<BrainPart>().IsPersonallyHostileTo(actor)
                 && actor.GetPart<BrainPart>()?.IsPersonallyHostileTo(Worker) != true;
         }
+
+        (string Code, string Reason) Quote(Entity actor, InventoryPart pack, EntityFactory factory, out Entity[] payment)
+        {
+            payment = null;
+            if (pack?.ParentEntity != actor || factory == null || !factory.Blueprints.ContainsKey("SoddenFieldDressing"))
+                return ("missing-supplies", "The bench cannot prepare a usable dressing right now.");
+            if (TradeSystem.GetDrams(actor) < Fee)
+                return ("currency", $"You need {Fee} drams for the fee.");
+            if ((long)TradeSystem.GetDrams(Worker) + Fee > int.MaxValue)
+                return ("currency", "The keeper cannot accept payment right now.");
+
+            Entity Find(string blueprint) => pack.Objects.FirstOrDefault(item => item?.BlueprintName == blueprint
+                && SoddenPreparationRules.Carried(actor, pack, item));
+            var pad = Find(Pad);
+            var cord = Find(Cord);
+            if (pad == null || cord == null)
+            {
+                string missing = pad == null ? (cord == null ? "sumpsieve pad and knotflax cord" : "sumpsieve pad") : "knotflax cord";
+                return ("ingredients", $"Missing {missing}.");
+            }
+            payment = new[] { pad, cord };
+            return default;
+        }
+
+        public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
+            => AddPreparationRow(actor, zone, rows, Preparation);
+
+        void AddPreparationRow(Entity actor, Zone zone, InventoryActionList rows, string display)
+        {
+            if (rows == null || !Context(actor, zone)) return;
+            var (code, reason) = Quote(actor, actor.GetPart<InventoryPart>(), SeedPart.Factory, out _);
+            if (code == null) rows.AddAction(Name, display, PrepareCommand, 'p', 20);
+            else rows.AddDisabled(Name, display, code, reason, 'p', 20);
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             var actor = e.GetParameter<Entity>("Actor");
             var zone = e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone;
             if (e.ID == "GetInventoryActions")
             {
-                if (Context(actor, zone)) e.GetParameter<InventoryActionList>("Actions")?.AddAction("SoddenPreparation",
-                    "prepare dressing (1 sumpsieve pad, 1 knotflax cord, 2 drams)", PrepareCommand, 'p', 20);
+                AddPreparationRow(actor, zone, e.GetParameter<InventoryActionList>("Actions"), $"{Preparation} ({Price})");
                 return true;
             }
             if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != PrepareCommand) return true;
@@ -107,16 +143,8 @@ namespace CavesOfOoo.Core
             if (tx == null || !Context(actor, zone)) return Reject(actor, "unavailable", "The repaired dressing bench needs its living keeper beside it.");
             var pack = actor.GetPart<InventoryPart>(); var factory = SeedPart.Factory; var worker = Worker;
             var actorCell = zone.GetEntityCell(actor);
-            if (pack?.ParentEntity != actor || factory == null || !factory.Blueprints.ContainsKey("SoddenFieldDressing"))
-                return Reject(actor, "missing-supplies", "The bench cannot prepare a usable dressing right now.");
-            if (TradeSystem.GetDrams(actor) < Fee || (long)TradeSystem.GetDrams(worker) + Fee > int.MaxValue)
-                return Reject(actor, "currency", "Preparing a dressing costs two drams; the keeper must be able to receive them.");
-            var payment = new Entity[2]; var names = new[] { "SumpsievePad", "KnotflaxCord" };
-            for (int i = 0; i < names.Length; i++)
-            {
-                payment[i] = pack.Objects.FirstOrDefault(item => item?.BlueprintName == names[i] && SoddenPreparationRules.Carried(actor, pack, item));
-                if (payment[i] == null) return Reject(actor, "ingredients", "Bring one sumpsieve pad and one knotflax cord for each dressing.");
-            }
+            var (code, reason) = Quote(actor, pack, factory, out var payment);
+            if (code != null) return Reject(actor, code, reason);
             foreach (var item in payment.Concat(new[] { actor, ParentEntity, worker }))
                 if (!tx.TryClaim(item, actor, PrepareCommand)) return Reject(actor, "in-progress", "Those supplies or that bench are already in use.");
             var quoted = payment.Select(item => new { item, id = item.ID, blueprint = item.BlueprintName,

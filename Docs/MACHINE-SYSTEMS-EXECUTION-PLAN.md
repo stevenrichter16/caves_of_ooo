@@ -1,3 +1,13 @@
+**Read and use Sella's dressing bench — November 29, 2026, America/Chicago.**
+The first screen gives the repair bill, use and price. The action menu
+and Examine agree on a missing pad, cord or fee. At the saved repaired
+bench, trying the blocked action with no cord was free. The paired
+earlier save supplied the original earned timber, cord, pads and money.
+The traveler braced the bench, paid once and retained the dressing and
+spare pad through Continue. Next qualify plant-brewed mending through
+Sill's existing civilian aid action, keeping its current safety gates.
+[Native play, regression and screenshots](Verification/MachineSystems/SellaBenchExamine20261129/README.md)
+
 **Read the Peat Works field rig at a glance — November 29, 2026, America/Chicago.**
 The rig shows whether it can work, where to start and the cost of dismantling.
 The damaged overview still leads with the actual clay bill. Use Details

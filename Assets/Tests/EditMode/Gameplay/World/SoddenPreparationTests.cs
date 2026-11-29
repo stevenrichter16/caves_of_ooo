@@ -37,6 +37,7 @@ namespace CavesOfOoo.Tests
             Worker.Statistics["Hitpoints"] = new Stat { Owner = Worker, BaseValue = 20, Max = 20 };
             Assert.True(Zone.AddEntity(Worker, 6, 4)); TradeSystem.SetDrams(Worker, 7);
             Bench = Make("SoddenDressingBench", false);
+            Bench.AddPart(new ExaminablePart { Text = "A dressing bench with a cloth clamp and a bitter-leaf press." });
             Bench.AddPart(new CompositionPart { MaterialsRaw = "Wood" });
             Bench.AddPart(new RepairablePart { RecipeId = "timber-dressing-bench", Repaired = true });
             Service = new SoddenPreparationPart(); Bench.AddPart(Service);
@@ -162,25 +163,90 @@ namespace CavesOfOoo.Tests
         {
             Ingredients(); Assert.True(WorldInteractionSystem.GatherActions(Bench, Actor).Any(a => a.Command == SoddenPreparationPart.PrepareCommand));
             Assert.False(WorldInteractionSystem.GatherActions(Bench).Any(a => a.Command == SoddenPreparationPart.PrepareCommand));
-            StringAssert.Contains("sumpsieve", Service.Describe().ToLowerInvariant());
+            StringAssert.Contains("sumpsieve", UseGuides.SectionText(Bench, Zone, Zone.GetEntityCell(Bench), Actor));
             Assert.AreEqual(1, Units("SumpsievePad")); Assert.AreEqual(0, Units("SoddenFieldDressing")); Assert.AreEqual(10, TradeSystem.GetDrams(Actor));
         }
+
+        AnnouncementDocument ExamineBench() => ExamineDocumentBuilder.BuildWorld(Bench, Zone, Zone.GetEntityCell(Bench), Actor);
+
         [Test]
         public void DressingBenchReaderExplainsWhyThePortableAndCombinedTreatmentsDiffer()
         {
             Ingredients();
-            var lines = new System.Collections.Generic.List<string>();
-            StateReader.Collect(Bench, true, Zone, Zone.GetEntityCell(Bench), Actor, lines);
-            string copy = string.Join("\n", lines).ToLowerInvariant();
+            var document = ExamineBench();
+            var overview = document.Sections.Single(section => section.Heading == "How to use");
+            Assert.That(overview.Text, Does.Contain("Prepare dressing").And.Contain("ordinary poison and bleeding together")
+                .And.Contain("1 sumpsieve pad").And.Contain("1 knotflax cord").And.Contain("2 drams")
+                .And.Not.Contain("bandage"));
+            var notes = document.Sections.Single(section => section.Heading == "Use notes");
+            Assert.That(notes.DetailsOnly, Is.True);
+            string copy = notes.Text.ToLowerInvariant();
             Assert.That(copy, Does.Match(@"sumpsieve pad[^.!?\n]*gas poison"));
             Assert.That(copy, Does.Match(@"bandage[^.!?\n]*bleeding|bleeding[^.!?\n]*bandage"));
-            Assert.That(copy, Does.Contain("one action"));
+            Assert.That(overview.Text, Does.Contain("one action"));
             var service = WorldInteractionSystem.GatherActions(Bench, Actor)
                 .Single(a => a.Command == SoddenPreparationPart.PrepareCommand);
             Assert.That(service.Display, Does.Contain("1 sumpsieve pad").And.Contain("1 knotflax cord").And.Contain("2 drams"));
             Assert.That(Units("SumpsievePad"), Is.EqualTo(1));
             Assert.That(Units("KnotflaxCord"), Is.EqualTo(1));
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(10));
+        }
+
+        [TestCase("cord", "Missing knotflax cord")]
+        [TestCase("pad", "Missing sumpsieve pad")]
+        [TestCase("poor", "You need 2 drams")]
+        [TestCase("full-keeper", "The keeper cannot accept payment")]
+        [TestCase("aliased-pad", "Missing sumpsieve pad")]
+        public void DressingQuoteAndExamineShareTheSameImmediateBlocker(string condition, string reason)
+        {
+            if (condition != "cord") Supply("KnotflaxCord");
+            if (condition != "pad")
+            {
+                var pad = Supply("SumpsievePad");
+                if (condition == "aliased-pad") Supply("Unrelated").ID = pad.ID;
+            }
+            if (condition == "poor") TradeSystem.SetDrams(Actor, 1);
+            if (condition == "full-keeper") TradeSystem.SetDrams(Worker, int.MaxValue);
+            var before = Pack.Objects.ToArray();
+            int playerDrams = TradeSystem.GetDrams(Actor), workerDrams = TradeSystem.GetDrams(Worker);
+            Probe(_ => Assert.Fail("An availability check created output."));
+
+            var row = WorldInteractionSystem.GatherActions(Bench, Actor).Single(action => action.Name == "SoddenPreparation");
+            Assert.That(row.IsDisabled, Is.True);
+            Assert.That(row.Command, Is.Not.EqualTo(SoddenPreparationPart.PrepareCommand));
+            Assert.That(row.DisabledReason, Does.Contain(reason));
+            Assert.That(ExamineBench().Sections.Single(section => section.Heading == "How to use").Text, Does.Contain(reason));
+            CollectionAssert.AreEqual(before, Pack.Objects);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(playerDrams));
+            Assert.That(TradeSystem.GetDrams(Worker), Is.EqualTo(workerDrams));
+            Assert.That(Records("furniture", "SoddenPreparationRejected"), Is.Zero);
+        }
+
+        [Test]
+        public void MissingOrUnseenKeeperGivesASingleNondisclosingExamineMessage()
+        {
+            Ingredients();
+            Zone.GetEntityCell(Worker).IsVisible = false;
+            string hidden = ExamineBench().Sections.Single(section => section.Heading == "How to use").Text;
+            Assert.That(hidden, Does.Contain("The dressing service is unavailable").And.Not.Contain("Sella"));
+            Assert.That(WorldInteractionSystem.GatherActions(Bench, Actor).Any(a => a.Name == "SoddenPreparation"), Is.False);
+            Assert.That(Zone.RemoveEntity(Worker), Is.True);
+            Assert.That(ExamineBench().Sections.Single(section => section.Heading == "How to use").Text, Is.EqualTo(hidden));
+            Assert.That(Zone.MoveEntity(Actor, 2, 4), Is.True);
+            string away = ExamineBench().Sections.Single(section => section.Heading == "How to use").Text;
+            Assert.That(away, Does.Contain("you are not beside it").And.Not.Contain("The dressing service is unavailable"));
+        }
+
+        [Test]
+        public void BrokenBenchKeepsItsActualRepairBillAndSalvageDirectionAboveTheRecipeNotes()
+        {
+            Bench.GetPart<RepairablePart>().Repaired = false;
+            var document = ExamineBench();
+            Assert.That(document.Sections.First().Heading, Is.EqualTo("Needs repair"));
+            Assert.That(document.Sections.First().Text, Does.Contain("2 salvaged timber").And.Contain("rough field haft"));
+            var use = document.Sections.Single(section => section.Heading == "How to use");
+            Assert.That(use.Text, Does.Contain("Brace the dressing bench").And.Contain("two stretches east"));
+            Assert.That(WorldInteractionSystem.GatherActions(Bench, Actor).Any(a => a.Name == "SoddenPreparation"), Is.False);
         }
 
         [TestCase(false)]

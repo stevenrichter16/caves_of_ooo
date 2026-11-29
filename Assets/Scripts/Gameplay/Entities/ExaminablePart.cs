@@ -79,9 +79,14 @@ namespace CavesOfOoo.Core
             if (owner?.GetPart<ExaminablePart>() == this && owner.GetPart<RopeShortcutPart>()?.ParentEntity == owner
                 && Text?.EndsWith(RopeShortcutPart.LegacyGuidance, System.StringComparison.Ordinal) == true)
                 return Text.Substring(0, Text.Length - RopeShortcutPart.LegacyGuidance.Length);
-            if (owner?.BlueprintName == "SoddenDressingBench" && owner.GetPart<ExaminablePart>() == this
+            if (owner?.BlueprintName == SoddenPreparationPart.BenchBlueprint && owner.GetPart<ExaminablePart>() == this
                 && owner.GetPart<SoddenPreparationPart>()?.ParentEntity == owner)
-                return Text?.Replace(SoddenPreparationPart.LegacyBraceSentence, "");
+            {
+                string flavor = Text?.Replace(SoddenPreparationPart.LegacyBraceSentence, "")
+                    .Replace(SoddenPreparationPart.LegacyUseSentences, "");
+                return owner.GetPart<RepairablePart>()?.Repaired == true
+                    ? flavor?.Replace("A split-legged dressing bench", "A braced dressing bench") : flavor;
+            }
             if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost")
                 && owner.GetPart<ExaminablePart>() == this)
                 return SoddenDistrict.DescribeCutbankRoutes(owner, Text);
@@ -188,9 +193,10 @@ namespace CavesOfOoo.Core
             }
             // How to use it, what it needs and whether it can be used right now (machines and tools): ahead of the flavor, which is only what the thing is.
             var useLines = new System.Collections.Generic.List<string>();
-            bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !fieldRig);
+            bool compactGuide = fieldRig || ParentEntity?.BlueprintName == SoddenPreparationPart.BenchBlueprint;
+            bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !compactGuide);
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
-            string flavor = fieldRig && hasGuide ? null : GetDescriptionText();
+            string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (statusFirst || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
 
