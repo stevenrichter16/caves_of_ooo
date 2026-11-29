@@ -100,6 +100,9 @@ pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.
 The existing reach and obstruction rules support both relocating the
 frame and fitting a longer spar. The courier still needs a usable route.
+An installed spare can take over without releasing the site. A guarded
+booking uses the replacement's same physical reach before allowing the
+swap. No new attack, contract, or stock is created.
 [Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md)
 
 **Carrier armor is a physical item.** Ressa and local porters can accept

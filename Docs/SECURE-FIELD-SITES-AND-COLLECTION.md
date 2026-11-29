@@ -109,6 +109,18 @@ strike. The fitting applies to the existing single grounded contact and its
 local attack cause. A coverage result for the intake alone leaves the storage,
 loading approach and wider site guarantee open.
 
+### Change an assigned frame
+
+Set a second frame on a reachable pad beside an owned box or braced intake.
+At the fitting, **Switch guard frame** previews the replacement’s observed
+coverage and takes one action. Both frames stay on their own pads. The same
+site keeps its attack history and any current investigation. The swap gives
+no new attack, stock or payout. A reserved pickup that requires a guard
+accepts the change only if the new frame can reach its loading square.
+Fitting the spare with a longer spar or moving it to a better pad may make
+that possible. Deliberate release is still available when you want to pause
+the pickup and keep its reservation.
+
 ### How Secure is calculated
 
 Start with one stable local threat profile. The first Stump trial would cover a small ground attacker that needs contact to bite a fixture. Give that profile an illustrative requirement of **6**. The profile describes what the attacker can reach, cross, and strike. It does not use the number of nearby enemies or their current alert state. Add other attack capabilities only when their approach and response can be evaluated honestly.

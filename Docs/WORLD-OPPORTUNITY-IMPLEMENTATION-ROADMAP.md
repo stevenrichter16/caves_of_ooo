@@ -1,3 +1,11 @@
+**Switch between ready frames for #21–27 and #41–45 — November 29, 2026.**
+The same box or intake can pass its assignment to a second installed
+frame in one action. The player can keep the original frame, fit a longer
+spar to the spare, or use a different pad. A guarded pickup checks reach
+to the same loading square before allowing the swap, and its exact clay
+and payment stay reserved. The single-contact limit remains in force.
+[Field guard design](SECURE-FIELD-SITES-AND-COLLECTION.md#change-an-assigned-frame)
+
 **One finite draw opens a real buyer route — November 29, 2026.**
 For #4, #8, #21–27, #36, #40 and #41–45, the same clay supply also
 left a dry step that the original cutter used in both directions. The

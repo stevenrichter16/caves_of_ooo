@@ -9,28 +9,29 @@ namespace CavesOfOoo.Core
     {
         internal const string GuardBlueprint = "CampGuard";
         internal const int MaximumFrameOffset = 2;
-        private const string Assign = "AssignFieldGuard|", Release = "ReleaseFieldGuard|";
+        private const string Assign = "AssignFieldGuard|", Release = "ReleaseFieldGuard|", Swap = "SwapFieldGuard|";
 
         internal static bool IsCommand(string command) => command != null
-            && (command.StartsWith(Assign, StringComparison.Ordinal) || command.StartsWith(Release, StringComparison.Ordinal));
+            && (command.StartsWith(Assign, StringComparison.Ordinal) || command.StartsWith(Release, StringComparison.Ordinal)
+                || command.StartsWith(Swap, StringComparison.Ordinal));
 
         internal static void AddActions(Entity actor, Entity target, Zone zone, InventoryActionList actions)
         {
             if (actions == null || !CanUse(actor, target, zone)) return;
             var site = target.GetPart<FieldSitePart>();
+            FieldSiteDefensePart previous = null;
             if (!CanBind(site, actor))
             {
-                if (PlayerAssignment(site) is { } assigned && site.SiteOwner == actor)
-                {
-                    var coverage = FieldSiteCoverage.Survey(site, zone);
-                    string hint = coverage?.CoveredCount > 0
-                        ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
-                        : "Remove the assignment. The frame stays in place.";
-                    if (FieldPickupPlanPart.GuardReleaseHint(actor, target, zone) is string pickup) hint = pickup + " " + hint;
-                    actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, assigned.ParentEntity, zone),
-                        hint, '\0', 3, time: ActionTime.OneAction);
-                }
-                return;
+                previous = PlayerAssignment(site);
+                if (previous == null || site.SiteOwner != actor) return;
+                var coverage = FieldSiteCoverage.Survey(site, zone);
+                string hint = coverage?.CoveredCount > 0
+                    ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
+                    : "Remove the assignment. The frame stays in place.";
+                if (FieldPickupPlanPart.GuardReleaseHint(actor, target, zone) is string pickup) hint = pickup + " " + hint;
+                actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, previous.ParentEntity, zone),
+                    hint, '\0', 3, time: ActionTime.OneAction);
+                if (!site.Current(zone) || !FittedFrame(previous, target, zone)) return;
             }
 
             bool intake = FieldSiteCoverage.IsMire(target);
@@ -45,11 +46,19 @@ namespace CavesOfOoo.Core
                 var at = zone.GetEntityCell(item);
                 string bearing = Direction(at.X - center.X, "west", "east") +
                     (at.X != center.X && at.Y != center.Y ? ", " : "") + Direction(at.Y - center.Y, "north", "south");
+                if (previous != null && FieldPickupPlanPart.GuardSwapBlocker(actor, target, zone, response, observed: true) is string blocker)
+                {
+                    actions.AddDisabled("SwapFieldGuard", "switch guard frame · " + bearing, "loading-guard-needed", blocker, priority: 3);
+                    continue;
+                }
                 string hint = AssignmentHint(target, zone, response);
                 if (FieldPickupPlanPart.GuardChoiceHint(actor, target, zone, response) is string pickup) hint = pickup + " " + hint;
-                actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
-                    Quote(Assign, actor, target, item, zone, source: source), hint,
-                    '\0', 3, time: ActionTime.OneAction);
+                if (previous == null)
+                    actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
+                        Quote(Assign, actor, target, item, zone, source: source), hint, '\0', 3, time: ActionTime.OneAction);
+                else
+                    actions.AddActionWithHint("SwapFieldGuard", "switch guard frame · " + bearing,
+                        SwapQuote(actor, site, previous, response, zone), hint + " Both frames stay in place.", '\0', 3, time: ActionTime.OneAction);
             }
         }
 
@@ -88,6 +97,7 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            if (command.StartsWith(Swap, StringComparison.Ordinal)) return TrySwap(actor, site, zone, command, tx);
             if (!CanBind(site, actor)) return false;
             var source = intake ? MireFieldSites.FindSource(target, zone) : null;
             if (intake && source == null) return false;
@@ -143,6 +153,60 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => MessageLog.Add(intake ? "You assign the camp guard frame. Examine the intake to see when the frame can respond."
                 : "You assign the camp guard frame. Examine the box to see its coverage."));
             return true;
+        }
+
+        private static bool TrySwap(Entity actor, FieldSitePart site, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (site?.SiteOwner != actor || !site.Current(zone) || PlayerAssignment(site) is not { } prior) return false;
+            var target = site.ParentEntity;
+            string[] fields = command.Split('|');
+            if (fields.Length < 5) return false;
+            var frame = WorldResourceActions.ExactGround(zone, fields[4]);
+            var next = frame?.GetPart<FieldSiteDefensePart>();
+            var oldFrame = prior.ParentEntity;
+            bool Ready() => CanUse(actor, target, zone) && site.Current(zone) && site.SiteOwner == actor
+                && FittedFrame(prior, target, zone) && Candidate(next, target, zone)
+                && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(oldFrame)) == oldFrame
+                && WorldResourceActions.ExactGround(zone, fields[4]) == frame
+                && FieldPickupPlanPart.GuardSwapBlocker(actor, target, zone, next, observed: true) == null
+                && FieldPickupPlanPart.GuardSwapBlocker(actor, target, zone, next, observed: false) == null;
+            if (next == null || next.Site != null || !Ready() || command != SwapQuote(actor, site, prior, next, zone)
+                || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command)
+                || !tx.TryClaim(oldFrame, actor, command) || !tx.TryClaim(frame, actor, command)) return false;
+
+            int serial = next.AssignmentSerial;
+            int updated = unchecked(serial + 1);
+            tx.Do(() =>
+            {
+                prior.Site = null;
+                site.Defense = frame;
+                next.Site = target;
+                next.AssignmentSerial = updated;
+            }, () =>
+            {
+                if (next.Site == target && next.AssignmentSerial == updated)
+                {
+                    next.Site = null;
+                    next.AssignmentSerial = serial;
+                }
+                if (target.GetPart<FieldSitePart>() != site || site.Defense != frame) return;
+                site.Defense = null;
+                if (prior.Site != null || !FittedFrame(prior, target, zone) || !site.Current(zone)) return;
+                site.Defense = oldFrame;
+                prior.Site = target;
+            });
+            tx.BeforeCommit(() => Ready() && PlayerAssignment(site) == next && prior.Site == null
+                && next.AssignmentSerial == updated && command == SwapQuote(actor, site, prior, next, zone, serial));
+            tx.AfterCommit(() => MessageLog.Add("You switch the guard frame. Both frames stay in place."));
+            return true;
+        }
+
+        private static string SwapQuote(Entity actor, FieldSitePart site, FieldSiteDefensePart prior, FieldSiteDefensePart next, Zone zone,
+            int? serial = null)
+        {
+            var old = prior.ParentEntity;
+            return Quote(Swap, actor, site.ParentEntity, next.ParentEntity, zone, serial, site.MireSource)
+                + $"|{PreparationActions.Escaped(old)}|{Position(zone.GetEntityCell(old))}|{Placement(old)},{prior.AssignmentSerial}";
         }
 
         // Used by release, the fixture transaction, and terminal destruction.

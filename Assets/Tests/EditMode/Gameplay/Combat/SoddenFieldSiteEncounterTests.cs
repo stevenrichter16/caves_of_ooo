@@ -915,6 +915,29 @@ namespace CavesOfOoo.Tests
             Assert.That(intake.GetPart<DestructiblePart>().HP, Is.EqualTo(initialHealth));
         }
 
+        [Test]
+        public void SwappingAnIntakeFrameDoesNotCancelOrRearmThePendingLocalBite()
+        {
+            var (intake, oldFrame, site) = SetIntakeAndFrame();
+            var spare = SetDown("CampGuard", 14, 19);
+            DrawMire(mounted: true);
+            BeginTurns(32, 18);
+            Assert.That(site.Attacker, Is.SameAs(toad));
+            var claims = TurnManager.World.IntProperties.ToArray();
+            Assert.True(Zone.MoveEntity(Actor, 14, 18));
+
+            ChooseIntakeAction("SwapFieldGuard|");
+            Assert.That(site.Attacker, Is.SameAs(toad));
+            Assert.That(toad.GetPart<FieldSiteAttackerPart>().Site, Is.SameAs(intake));
+            Assert.That(site.Defense, Is.SameAs(spare));
+            Assert.That(oldFrame.GetPart<FieldSiteDefensePart>().Site, Is.Null);
+            Assert.That(TurnManager.World.IntProperties, Is.EquivalentTo(claims));
+            Assert.True(Zone.MoveEntity(Actor, 32, 18));
+            NextTurn();
+            Assert.True(site.Intercepted);
+            Assert.That(intake.GetPart<DestructiblePart>().HP, Is.EqualTo(12));
+        }
+
         private (Entity Intake, Entity Guard, FieldSitePart Site) SetIntakeAndFrame()
         {
             var (intake, guard) = PlaceIntakeAndFrame();

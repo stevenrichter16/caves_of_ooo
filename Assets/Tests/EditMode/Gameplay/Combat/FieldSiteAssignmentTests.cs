@@ -11,6 +11,7 @@ namespace CavesOfOoo.Tests
         const string GuardBlueprint = "CampGuard";
         const string Assign = "AssignFieldGuard|";
         const string Release = "ReleaseFieldGuard|";
+        const string Swap = "SwapFieldGuard|";
         const string Make = "PrepareRecipe|make_camp_guard";
         const string MakeBox = "PrepareRecipe|make_camp_box";
         OverworldZoneManager manager;
@@ -69,6 +70,43 @@ namespace CavesOfOoo.Tests
             AssertUnassigned(restoredBox, restoredGuard);
             Assert.That(EnabledRows(restoredBox, Release), Is.Empty);
             Assert.That(EnabledRows(restoredBox, Assign), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void SwitchesAnExactFrameWithoutResettingTheSiteAndSurvivesContinue()
+        {
+            var first = SetDownEast(GuardBlueprint, 13);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            var spare = SetDownEast(GuardBlueprint, 9);
+            Stand(12);
+            var site = box.GetPart<FieldSitePart>();
+            site.Attempted = site.Intercepted = true;
+            site.AttackerID = "past-contact";
+            var oldRelease = EnabledRows(box, Release).Single();
+            var swap = EnabledRows(box, Swap).SingleOrDefault();
+            Assert.NotNull(swap, "An installed spare can take over directly.");
+            Assert.That(swap.Hint, Does.Contain("observed contacts"));
+            FailAfter();
+            Assert.False(ChooseRow(swap, 11, 10));
+            AssertAssigned(box, first);
+            Assert.IsNull(spare.GetPart<FieldSiteDefensePart>().Site);
+            Assert.True(Actor.RemovePart(Actor.GetPart<FiftyWorldThrowAfterPart>()));
+            Assert.True(ChooseRow(swap, 11, 10));
+            Assert.False(ChooseRow(swap, 11, 10));
+            Assert.False(ChooseRow(oldRelease, 11, 10));
+            AssertAssigned(box, spare);
+            Assert.IsNull(first.GetPart<FieldSiteDefensePart>().Site);
+            Assert.AreSame(site, box.GetPart<FieldSitePart>());
+            Assert.That((site.Attempted, site.Intercepted, site.AttackerID), Is.EqualTo((true, true, "past-contact")));
+
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("switched-guard", "traveler", manager, Clock, Actor).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var saved = GameSessionState.Load(new SaveReader(bytes, Factory)).ZoneManager.ActiveZone;
+            Entity Find(Entity original) => saved.GetReadOnlyEntities().Single(owner => owner.ID == original.ID);
+            AssertAssigned(Find(box), Find(spare));
+            Assert.IsNull(Find(first).GetPart<FieldSiteDefensePart>().Site);
+            Assert.True(Find(box).GetPart<FieldSitePart>().Intercepted);
         }
 
         [Test]

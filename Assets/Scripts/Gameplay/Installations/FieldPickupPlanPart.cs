@@ -173,6 +173,20 @@ namespace CavesOfOoo.Core
             return consequence + " Its clay and payment stay reserved.";
         }
 
+        internal static string GuardSwapBlocker(Entity actor, Entity box, Zone zone, FieldSiteDefensePart replacement, bool observed)
+        {
+            var order = box.GetPart<LocalPorterReservationPart>()?.Ledger?.GetPart<PeatWorksClayOrderPart>();
+            if (order?.Still?.GetPart<FieldPickupPlanPart>() is not { } plan || order.Box != box
+                || !plan.TryGetStillPickupLayout(actor, zone, out var loading) || !order.HasReservedGuardedPickup(plan, zone)) return null;
+            if (observed && !RouteWorkMenu.Visible(loading)) return "Check the booked loading square from closer by.";
+            return replacement.ReachesContact(zone, loading, observed) switch
+            {
+                true => null,
+                false => "This frame cannot reach the booked loading square. Fit a spar or change its placement.",
+                null => "Part of the line to the booked loading square is out of sight."
+            };
+        }
+
         private static FieldPickupPlanPart FindForBox(Entity actor, Entity box, Zone zone, out Cell loading)
         {
             loading = null;
