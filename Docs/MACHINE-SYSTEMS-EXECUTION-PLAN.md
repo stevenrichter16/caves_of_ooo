@@ -1,3 +1,15 @@
+**Local attack selection design — November 28, 2026, America/Chicago.**
+Real residents act on a physical cause and a reachable target during ordinary
+idle time. Proposed first limits are one attacker per incident, one pending
+incident per habitat, one new claim per habitat per in-game day, and one
+lifetime claim per resident and enrolled site. The existing Peat Works pump
+is the quiet control. A separate occupied Sodden pocket can test a local
+maw-toad snap at a fitting already in bite reach after an actual draw. Save
+the original habitat roster and spent claims across reload. Whole-site
+certification, the Sodden reaction, and away reconciliation remain design
+work. The funded Gleaners’ buyer remains the next implementation slice.
+[Attacker eligibility, limits, and state](SECURE-FIELD-SITES-AND-COLLECTION.md#which-enemies-attack-and-when)
+
 **A Stump snake investigates a stocked camp box — November 28, 2026, America/Chicago.**
 Ordinary trap harvest and deposit stocked the assigned box with two lake perch.
 The original snake finished its native player search, chose the box from an
