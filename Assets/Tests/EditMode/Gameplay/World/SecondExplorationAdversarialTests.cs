@@ -274,6 +274,32 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Actor, tonic.GetPart<PhysicsPart>().InInventory);
         }
 
+        [TestCase("healthy")]
+        [TestCase("pursued")]
+        [TestCase("grade-changed-at-commit")]
+        public void NativeAidRechecksThePatientAndExactBrewDose(string condition)
+        {
+            var patient = Provider("CivilianAidPart");
+            var hp = patient.GetStat("Hitpoints");
+            hp.BaseValue = condition == "healthy" ? hp.Max : 1;
+            var dose = Carry(BrewingService.BrewBlueprintName);
+            var tonic = dose.GetPart<TonicPart>();
+            tonic.Healing = "2d4";
+            string command = "TreatPatient|" + Id(dose);
+            bool changed = false;
+            if (condition == "pursued") StartPursuit(Place("MarlbackScrabbler", 12, 10), patient);
+            if (condition == "grade-changed-at-commit")
+                Actor.AddPart(new SecondExplorationAfterPart { Callback = () => { tonic.Healing = "1d4"; changed = true; } });
+            int before = hp.Value;
+
+            Assert.That(Actions(patient).Any(row => row.Command == command), Is.EqualTo(condition == "grade-changed-at-commit"));
+            Assert.That(Act(patient, command), Is.False);
+            Assert.That(changed, Is.EqualTo(condition == "grade-changed-at-commit"));
+            Assert.That(hp.Value, Is.EqualTo(before));
+            Assert.That(Pack.Objects, Does.Contain(dose));
+            Assert.That(dose.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+        }
+
         [Test]
         public void DeathBetweenAidAndCommitRefusesTreatmentAndKeepsMedicine()
         {

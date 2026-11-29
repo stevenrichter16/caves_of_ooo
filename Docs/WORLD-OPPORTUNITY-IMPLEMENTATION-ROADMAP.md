@@ -322,6 +322,13 @@ the actual resident. Saved health and the remaining dose give the
 handover a lasting consequence. This is one bounded civilian case.
 [Sill rescue and treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
 
+For #19, #36 and #40, a traveler can also gather mendleaf and brew a
+plain dose for the same wound. Ordinary travel, harvest and work at
+Sill's public still turned two sprigs into one mending tonic. The
+existing aid menu offered this alongside the stronger carried tonic.
+The player chose the brewed dose and Kesset's healing survived Continue.
+[Foraged mending and civilian care](Verification/MachineSystems/SillEarnedMending20261129/README.md)
+
 For #13, #18, #31–#33 and #36–#40, the fallen cart near Sill supplies
 one offcut before it burns. The original worn dagger made the cut.
 The real cart, strongbox, sacks and note stayed where they were.

@@ -1,0 +1,376 @@
+{
+  "gameSeed": 65,
+  "editor": "Unity 6000.3.4f1",
+  "plant": "7130",
+  "still": "9990",
+  "ordinaryHarvest": {
+    "zone": "Overworld.2.6.0",
+    "x": 19,
+    "y": 4,
+    "hp": 24,
+    "tick": 2760,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      },
+      {
+        "id": "12620",
+        "bp": "MendleafSprig",
+        "name": "mendleaf sprig (x2)",
+        "count": 2,
+        "reagent": "vital:1",
+        "healing": null,
+        "mixed": false
+      }
+    ],
+    "nearStill": false,
+    "patient": null
+  },
+  "arrivedAtStill": {
+    "zone": "Overworld.10.10.0",
+    "x": 38,
+    "y": 11,
+    "hp": 24,
+    "tick": 3030,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      },
+      {
+        "id": "12620",
+        "bp": "MendleafSprig",
+        "name": "mendleaf sprig (x2)",
+        "count": 2,
+        "reagent": "vital:1",
+        "healing": null,
+        "mixed": false
+      }
+    ],
+    "nearStill": true,
+    "patient": {
+      "ID": "10070",
+      "bp": "Scribe",
+      "name": "Kesset Lowbank, scribe",
+      "x": 38,
+      "y": 7,
+      "visible": true,
+      "hp": 13,
+      "spent": null,
+      "part": null,
+      "actions": null
+    }
+  },
+  "concentrated": {
+    "zone": "Overworld.10.10.0",
+    "x": 38,
+    "y": 11,
+    "hp": 24,
+    "tick": 3040,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      },
+      {
+        "id": "12638",
+        "bp": "ConcentratedMendleaf",
+        "name": "concentrated mendleaf",
+        "count": 1,
+        "reagent": "vital:2",
+        "healing": null,
+        "mixed": false
+      }
+    ],
+    "nearStill": true,
+    "patient": {
+      "ID": "10070",
+      "bp": "Scribe",
+      "name": "Kesset Lowbank, scribe",
+      "x": 37,
+      "y": 7,
+      "visible": true,
+      "hp": 13,
+      "spent": null,
+      "part": null,
+      "actions": null
+    }
+  },
+  "brewed": {
+    "zone": "Overworld.10.10.0",
+    "x": 38,
+    "y": 11,
+    "hp": 24,
+    "tick": 3040,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      },
+      {
+        "id": "12639",
+        "bp": "BrewedTonic",
+        "name": "mending tonic",
+        "count": 1,
+        "reagent": null,
+        "healing": "2d4",
+        "mixed": false
+      }
+    ],
+    "nearStill": true,
+    "patient": {
+      "ID": "10070",
+      "bp": "Scribe",
+      "name": "Kesset Lowbank, scribe",
+      "x": 37,
+      "y": 7,
+      "visible": true,
+      "hp": 13,
+      "spent": null,
+      "part": null,
+      "actions": null
+    }
+  },
+  "oldMenu": [
+    {
+      "Display": "treat with healing tonic (1)",
+      "key": "\u0000",
+      "Command": "TreatPatient|2706",
+      "IsDisabled": false,
+      "DisabledCode": "",
+      "DisabledReason": "",
+      "Hint": "",
+      "via": null
+    }
+  ],
+  "newMenu": [
+    {
+      "Display": "treat with healing tonic (1)",
+      "key": "\u0000",
+      "Command": "TreatPatient|2706",
+      "IsDisabled": false,
+      "DisabledCode": "",
+      "DisabledReason": "",
+      "Hint": "",
+      "via": null
+    },
+    {
+      "Display": "treat with mending tonic (1)",
+      "key": "\u0000",
+      "Command": "TreatPatient|12639",
+      "IsDisabled": false,
+      "DisabledCode": "",
+      "DisabledReason": "",
+      "Hint": "",
+      "via": null
+    }
+  ],
+  "woundReader": [
+    "CURRENT STATE",
+    "",
+    "Witnessed - 12 turns left.",
+    "Looks wounded.",
+    "",
+    "Type: Creature",
+    "Material: Flesh"
+  ],
+  "beforeReadAndAction": {
+    "zone": "Overworld.10.10.0",
+    "x": 37,
+    "y": 7,
+    "hp": 24,
+    "tick": 3080,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      },
+      {
+        "id": "12639",
+        "bp": "BrewedTonic",
+        "name": "mending tonic",
+        "count": 1,
+        "reagent": null,
+        "healing": "2d4",
+        "mixed": false
+      }
+    ],
+    "nearStill": false,
+    "patient": {
+      "ID": "10070",
+      "bp": "Scribe",
+      "name": "Kesset Lowbank, scribe",
+      "x": 37,
+      "y": 6,
+      "visible": true,
+      "hp": 13,
+      "spent": null,
+      "part": null,
+      "actions": null
+    }
+  },
+  "afterActionAndFreshContinue": {
+    "zone": "Overworld.10.10.0",
+    "x": 37,
+    "y": 7,
+    "hp": 24,
+    "tick": 3090,
+    "items": [
+      {
+        "id": "2706",
+        "bp": "HealingTonic",
+        "name": "healing tonic (x2)",
+        "count": 2,
+        "reagent": null,
+        "healing": "4d6+4",
+        "mixed": false
+      }
+    ],
+    "nearStill": false,
+    "patient": {
+      "ID": "10070",
+      "bp": "Scribe",
+      "name": "Kesset Lowbank, scribe",
+      "x": 37,
+      "y": 6,
+      "visible": true,
+      "hp": 20,
+      "spent": null,
+      "part": null,
+      "actions": null
+    }
+  },
+  "saveReceipts": {
+    "TwoMendleaf": {
+      "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/7bb78aaede8c451abf3029ed49528aa0/c6079358f8fc4e4d83fd8416612932e3",
+      "archive": "/Users/steven/coo-verification/runs/SillEarnedMending20261129/archives/TwoMendleaf/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "5142a633a14c41af53cfb62167fba7919d1624eae0a19880ba6c439e288ff4d6",
+        "Quick.sav.gz": "f5d0544bbb1ffc6218ab893d9df6f294726da444755929d27dce73711917e577",
+        "Quick.json.bak": "42573e9eb223d2cfa3bdcd833a2332cdfa0e13eba767393b5eb60dee75528741",
+        "Quick.sav.gz.bak": "da75325b050c1eccd2eccdd64e53da7f028b5c144c4cf0a594aae5f28bf086d2"
+      }
+    },
+    "MendleafAtSill": {
+      "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/7bb78aaede8c451abf3029ed49528aa0/c6079358f8fc4e4d83fd8416612932e3",
+      "archive": "/Users/steven/coo-verification/runs/SillEarnedMending20261129/archives/MendleafAtSill/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "fda51f2a6dd9c5f97bc09eea749675374744dff1ffd5383dbfb3adf2ea577f50",
+        "Quick.sav.gz": "bc981e82dc1962081ba7e9750fff4e2f110d1995f4111eb2cf4829148bf1db48",
+        "Quick.json.bak": "2fbeb8c4a3f0e18f73a4e19e95898ed800353d7060a6ad91b16feeb2a93b6055",
+        "Quick.sav.gz.bak": "6a8161f608fe3273234573928cf878739aeac918ccaf196129d04d228b35282f"
+      }
+    },
+    "EarnedMending": {
+      "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/01ad0692f4a64a6c80061db856193cfc/c6079358f8fc4e4d83fd8416612932e3",
+      "archive": "/Users/steven/coo-verification/runs/SillEarnedMending20261129/archives/EarnedMending/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "925601aa4e79e2582dddc2691a23d25ef518a0c4edbcec9369fda511dc6ce413",
+        "Quick.sav.gz": "a877a2939b56cdcaec562e960da27392c0206d6f07c1a4d438b8b2372bae1407",
+        "Quick.json.bak": "fda51f2a6dd9c5f97bc09eea749675374744dff1ffd5383dbfb3adf2ea577f50",
+        "Quick.sav.gz.bak": "bc981e82dc1962081ba7e9750fff4e2f110d1995f4111eb2cf4829148bf1db48"
+      }
+    },
+    "EarnedMendingAtKesset": {
+      "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/01ad0692f4a64a6c80061db856193cfc/c6079358f8fc4e4d83fd8416612932e3",
+      "archive": "/Users/steven/coo-verification/runs/SillEarnedMending20261129/archives/EarnedMendingAtKesset/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "9662f5307bc6f2dd727fbd29579878a940be3fbff05e75df921a28e69d2d70c8",
+        "Quick.sav.gz": "bfb9259527f3eb2bd224e06b25d8dc0b17502af32e7ee071d0b7324eb14693f1",
+        "Quick.json.bak": "925601aa4e79e2582dddc2691a23d25ef518a0c4edbcec9369fda511dc6ce413",
+        "Quick.sav.gz.bak": "a877a2939b56cdcaec562e960da27392c0206d6f07c1a4d438b8b2372bae1407"
+      }
+    },
+    "TreatedKesset": {
+      "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/93e1925472ef454e8b9ad2c18d0c95ca/c6079358f8fc4e4d83fd8416612932e3",
+      "archive": "/Users/steven/coo-verification/runs/SillEarnedMending20261129/archives/TreatedKesset/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "fe2f471347c953f11c65fa862bfaa6004f3d596d63b2eafe61faf3af17f3b4e6",
+        "Quick.sav.gz": "560e0601d909a9aca570d2c1f50fb40c5c3517654ef2032959abb29f842b4786",
+        "Quick.json.bak": "9662f5307bc6f2dd727fbd29579878a940be3fbff05e75df921a28e69d2d70c8",
+        "Quick.sav.gz.bak": "bfb9259527f3eb2bd224e06b25d8dc0b17502af32e7ee071d0b7324eb14693f1"
+      }
+    }
+  },
+  "nativeTestsBefore": {
+    "total": 78,
+    "passed": 72,
+    "failed": 6,
+    "skipped": 0,
+    "failureNames": [
+      "NativeAidRechecksThePatientAndExactBrewDose(\"grade-changed-at-commit\")",
+      "NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(\"MendleafSprig\",null,1)",
+      "NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(\"ConcentratedMendleaf\",null,2)",
+      "NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(\"CleansedGrovePulp\",null,2)",
+      "NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(\"EmberFruit\",null,1)",
+      "NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(\"MendleafSprig\",\"FireMoss\",1)"
+    ]
+  },
+  "nativeTestsAfter": {
+    "total": 419,
+    "passed": 419,
+    "failed": 0,
+    "skipped": 0,
+    "failureNames": []
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ],
+        "preservedSelection": null
+      },
+      "com.DefaultCompany.2D-URP": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [],
+        "preservedSelection": null
+      }
+    }
+  }
+}

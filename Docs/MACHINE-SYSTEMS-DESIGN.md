@@ -1,3 +1,11 @@
+**Foraged mending can help a wounded neighbor.**
+An existing civilian aid action accepts the shipped plain brewed mending
+grades as well as a standard tonic. The existing wound, willingness and
+pursuit checks still apply. The receipt verifies the selected dose and
+spends one unit. Two wild mendleaf sprigs made one dose at Sill's public
+still. The traveler chose to treat Kesset and kept both stronger tonics.
+[Native harvest, brewing and aid](Verification/MachineSystems/SillEarnedMending20261129/README.md)
+
 **A dressing bench explains its bill and immediate blocker.**
 The bracing bill and the route to the old works stay visible. A staffed,
 braced bench shows whether the carried pad, cord and two drams meet its
@@ -3203,7 +3211,7 @@ See [G2 evidence](Verification/MachineSystems/GeneralScreening20261124/README.md
 | Dynamo and charging bench | Prepare finite work for portable equipment. | Authored energy source, storage loss/capacity and at least one real consumer. | Charged equipment does useful work away from the generator; finite conversion and refusal paths are verified. | Proposed complete machine. November24 bounded rod stores one SparkRoot discharge, carries it through fresh170/490 and delivers shared charge one/two clear cells away; actual wet-viper interaction and finite root reuse qualified. Direct root charge already existed. No generator, multi-charge conversion or charging network acceptance; machine-specific gates remain open. |
 | Survey resonator | Find a worthwhile direction or cavity without knowing its exact contents. | Bounded signals, calibration and coarse observations tied to actual generated/authored features. | A lead supports a real expedition; uncertainty is legible, false precision and hidden-actor leaks are absent. | Proposed complete machine; bounded existing sounding-rod supply now follows lasting Cinderhold repair or seep sealing, with actual paid purchase/read/fresh10810 proof. This does not add sensing behavior, calibration or a complete expedition/resonator; machine-specific gates remain open. |
 | Signal relay | Coordinate separated people and owned locations. | Connectivity, observed reports and persistent dispatch/delivery state with genuine cargo custody. | One physical delivery or report follows a real arrangement, survives interruption/reload and cannot duplicate goods. | Proposed; machine-specific prerequisites open. |
-| Treatment bath | Prepare for a specific environmental exposure or remove a supported contaminant. | Targeted reagents, eligibility, exposure rules and bounded temporary treatment. | Treatment interacts with a real hazard, has an alternative solution and does not become mandatory general healing. | Proposed. The November24 finite carried-water acid rinse leaves the target Wet, with no healing. Self-use has actual play and adjacent-party use has native checks. The Causeway scale-to-coat route has actual worn resistance, paused duration and exact reload evidence. A matched heat-risk trial, broader treatment eligibility and the complete bath remain open. |
+| Treatment bath | Prepare for a specific environmental exposure or remove a supported contaminant. | Targeted reagents, eligibility, exposure rules and bounded temporary treatment. | Treatment interacts with a real hazard, has an alternative solution and does not become mandatory general healing. | Proposed. The November24 finite carried-water acid rinse leaves the target Wet, with no healing. Self-use has actual play and adjacent-party use has native checks. The Causeway scale-to-coat route has actual worn resistance, paused duration and exact reload evidence. The Sill civilian aid action qualifies compatible plain brews for immediate wound care. A matched heat-risk trial, broader treatment eligibility and the complete bath remain open. |
 
 November24 package addendum: accepted currentMac088 includes both the lasting
 Cinderhold supply and shared water-menu prerequisite with source/artifact/startup

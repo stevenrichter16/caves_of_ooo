@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -152,6 +153,72 @@ namespace CavesOfOoo.Tests
             if (healthy) { Assert.AreEqual(before, hp.Value); Assert.True(Pack.Objects.Contains(medicine)); }
             else { Assert.Greater(hp.Value, before); Assert.False(Pack.Objects.Contains(medicine)); }
             Assert.AreEqual(ownHp, Actor.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase("MendleafSprig", null, 1, "Tonic")]
+        [TestCase("ConcentratedMendleaf", null, 2, "Tonic")]
+        [TestCase("CleansedGrovePulp", null, 2, "Tonic")]
+        [TestCase("EmberFruit", null, 1, "Food")]
+        [TestCase("MendleafSprig", "FireMoss", 1, "Throwable")]
+        public void NativePlainBrewCanTreatTheSamePatientAsAStandardTonic(string ingredient, string secondIngredient, int dice, string form)
+        {
+            var patient = Provider("CivilianAidPart");
+            var hp = patient.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max - 10;
+            var standard = Carry("HealingTonic");
+            standard.GetPart<StackerPart>().StackCount = 2;
+            var source = Carry(ingredient);
+            var ingredients = secondIngredient == null ? new[] { source } : new[] { source, Carry(secondIngredient) };
+            Assert.That(BrewingService.PreviewBrew(ingredients).Form, Is.EqualTo(form));
+            var brew = new BrewReagentsCommand(ingredients, Factory);
+            Assert.That(InventorySystem.ExecuteCommand(brew, Actor, Zone).Success, Is.True);
+            Assert.That(brew.BrewCount, Is.EqualTo(1));
+            var dose = Pack.Objects.Single(item => item.BlueprintName == BrewingService.BrewBlueprintName);
+            Assert.That(dose.GetPart<TonicPart>().Healing, Is.EqualTo(dice + "d4"));
+            Assert.That(dose.HasPart<BrewItemPart>(), Is.False);
+            int before = hp.Value, donorHealth = Actor.GetStatValue("Hitpoints");
+
+            Assert.That(Act(patient, Selected(patient, "TreatPatient|", dose)), Is.True);
+            Assert.That(hp.Value - before, Is.InRange(dice, dice * 4));
+            Assert.That(Pack.Objects, Has.No.Member(dose));
+            Assert.That(Pack.Objects, Has.Member(standard));
+            Assert.That(Units(standard), Is.EqualTo(2));
+            Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(donorHealth));
+        }
+
+        [TestCase("mixed")]
+        [TestCase("status")]
+        [TestCase("cure")]
+        [TestCase("stat-boost")]
+        [TestCase("unknown-grade")]
+        [TestCase("huge-dice")]
+        [TestCase("non-drink")]
+        [TestCase("duplicate-tonic")]
+        public void CivilianAidRejectsNoncanonicalBrewsEvenUnderTheSameName(string payload)
+        {
+            var patient = Provider("CivilianAidPart");
+            patient.GetStat("Hitpoints").BaseValue = 1;
+            var dose = Carry(BrewingService.BrewBlueprintName);
+            dose.GetPart<RenderPart>().DisplayName = "mending tonic";
+            var tonic = dose.GetPart<TonicPart>();
+            tonic.Healing = "2d4";
+            switch (payload)
+            {
+                case "mixed": dose.AddPart(new BrewItemPart { EffectsRaw = "Stoneskin:1", Form = "Tonic" }); break;
+                case "status": tonic.Effect = "Regeneration"; tonic.Duration = 3; break;
+                case "cure": dose.AddPart(new CureTonicPart { CureEffect = nameof(PoisonedEffect) }); break;
+                case "stat-boost": tonic.StatBoost = "Strength:2"; break;
+                case "unknown-grade": tonic.Healing = "3d4"; break;
+                case "huge-dice": tonic.Healing = "999999d4"; break;
+                case "non-drink": tonic.Drink = false; break;
+                case "duplicate-tonic": dose.AddPart(new TonicPart { Healing = "2d4", Drink = true }); break;
+            }
+
+            string command = "TreatPatient|" + Id(dose);
+            Assert.That(Actions(patient).Any(row => row.Command == command), Is.False);
+            Assert.That(Act(patient, command), Is.False);
+            Assert.That(patient.GetStatValue("Hitpoints"), Is.EqualTo(1));
+            Assert.That(Pack.Objects, Has.Member(dose));
         }
         [TestCase(false)] [TestCase(true)]
         public void EquipmentGiftActuallyBindsTheSameItemUnlessItIsRented(bool rented)

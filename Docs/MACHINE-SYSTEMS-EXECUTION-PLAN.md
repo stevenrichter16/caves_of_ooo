@@ -1,3 +1,12 @@
+**Brew a remedy for Kesset in Sill — November 29, 2026, America/Chicago.**
+The same traveler gathered two wild mendleaf sprigs and concentrated
+and brewed them at Sill's existing public still. The menu now accepts
+that plain mending dose alongside the stronger tonic. The traveler
+spent the exact brewed dose to heal Kesset from 13 to 20 HP in one
+action. The two starter doses and the result survived fresh Continue.
+The aid provider keeps the exact-dose, willingness and pursuit checks.
+[Native play, focused regression and screenshots](Verification/MachineSystems/SillEarnedMending20261129/README.md)
+
 **Read and use Sella's dressing bench — November 29, 2026, America/Chicago.**
 The first screen gives the repair bill, use and price. The action menu
 and Examine agree on a missing pad, cord or fee. At the saved repaired
