@@ -1,0 +1,598 @@
+{
+  "entryPoint": "Unity 6000.3.4f1, GameBootstrap with native keyboard actions",
+  "seed": 65,
+  "startingCheckpoint": "RouteJournal20261129/NamedWestBankRoute",
+  "states": {
+    "delivery-start": {
+      "tick": 1010,
+      "x": 21,
+      "y": 14,
+      "player": "2699",
+      "hp": 40,
+      "cx": 16,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "pendingSeller": null,
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 2,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": []
+    },
+    "delivery-booked": {
+      "tick": 1060,
+      "x": 17,
+      "y": 15,
+      "player": "2699",
+      "hp": 40,
+      "cx": 16,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:west-bank-courier"
+      },
+      "pendingSeller": "2699",
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:west-bank-courier"
+        }
+      ]
+    },
+    "02-blocked": {
+      "tick": 1120,
+      "x": 21,
+      "y": 14,
+      "player": "2699",
+      "hp": 40,
+      "cx": 19,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": "Mira is waiting. The approach to the counter is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:west-bank-courier"
+      },
+      "pendingSeller": "2699",
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:west-bank-courier"
+        }
+      ]
+    },
+    "03-blocked-fresh": {
+      "tick": 1120,
+      "x": 21,
+      "y": 14,
+      "player": "2699",
+      "hp": 40,
+      "cx": 19,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": "Mira is waiting. The approach to the counter is blocked.",
+      "Budget": 8,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:west-bank-courier"
+      },
+      "pendingSeller": "2699",
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:west-bank-courier"
+        }
+      ]
+    },
+    "04-delivered": {
+      "tick": 1160,
+      "x": 21,
+      "y": 13,
+      "player": "2699",
+      "hp": 40,
+      "cx": 20,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": null,
+      "pendingSeller": null,
+      "received": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "purse": 58,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "05-paid-fresh": {
+      "tick": 1160,
+      "x": 21,
+      "y": 13,
+      "player": "2699",
+      "hp": 40,
+      "cx": 20,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": null,
+      "pendingSeller": null,
+      "received": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "purse": 58,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "06-paid-recheck": {
+      "tick": 1180,
+      "x": 21,
+      "y": 13,
+      "player": "2699",
+      "hp": 40,
+      "cx": 18,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 0,
+      "CourierAttempt": "398f5342ec46416d9e2f1e0844491429",
+      "pending": null,
+      "pendingSeller": null,
+      "received": {
+        "id": "50a2002650a041b78dcb2adad25af759",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-west-bank-produce"
+      },
+      "paidSeller": "2699",
+      "purse": 58,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [
+        {
+          "id": "50a2002650a041b78dcb2adad25af759",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-west-bank-produce"
+        }
+      ],
+      "carrierPack": []
+    },
+    "reclaim-booked": {
+      "tick": 1060,
+      "x": 17,
+      "y": 15,
+      "player": "2699",
+      "hp": 40,
+      "cx": 16,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "29534f8fd51f4dc4abb2a683fe7d6b74",
+      "pending": {
+        "id": "03827712c1e44ee194468b7b0e2e88ad",
+        "blueprint": "Hearthbulb",
+        "count": 1,
+        "owner": "morrowfast-owner:west-bank-courier"
+      },
+      "pendingSeller": "2699",
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": [
+        {
+          "id": "03827712c1e44ee194468b7b0e2e88ad",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "morrowfast-owner:west-bank-courier"
+        }
+      ]
+    },
+    "reclaim-returned": {
+      "tick": 1070,
+      "x": 17,
+      "y": 15,
+      "player": "2699",
+      "hp": 40,
+      "cx": 16,
+      "cy": 14,
+      "courier": "morrowfast-owner:west-bank-courier",
+      "registration": true,
+      "couriers": 1,
+      "Note": null,
+      "Budget": 8,
+      "CourierAttempt": "29534f8fd51f4dc4abb2a683fe7d6b74",
+      "pending": null,
+      "pendingSeller": null,
+      "received": null,
+      "paidSeller": null,
+      "purse": 50,
+      "playerPack": [
+        {
+          "id": "7204",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "7206",
+          "blueprint": "HearthbulbSeed",
+          "count": 1,
+          "owner": "2699"
+        },
+        {
+          "id": "03827712c1e44ee194468b7b0e2e88ad",
+          "blueprint": "Hearthbulb",
+          "count": 1,
+          "owner": "2699"
+        }
+      ],
+      "stock": [],
+      "carrierPack": []
+    }
+  },
+  "interactionMenus": {
+    "delivery-offer": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:west-bank-courier",
+      "picker": false,
+      "selected": "send one hearthbulb with Mira",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "send one hearthbulb with Mira",
+          "Command": "WestBankProduceSend::2699:morrowfast-owner:west-bank-courier:7204:2",
+          "IsDisabled": false,
+          "Hint": "Pell pays 8 drams when Mira delivers it. 5 steps to the counter."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "02-blocked-counter-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Mira is waiting. The approach to the counter is blocked."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "04-filled-counter-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-west-bank-produce",
+      "picker": false,
+      "selected": "examine",
+      "status": [
+        "Pell’s order is filled. The hearthbulb is held here for The Dry Hem."
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "reclaim-offer": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:west-bank-courier",
+      "picker": false,
+      "selected": "take back your hearthbulb",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "take back your hearthbulb",
+          "Command": "WestBankProduceReclaim:29534f8fd51f4dc4abb2a683fe7d6b74:2699:03827712c1e44ee194468b7b0e2e88ad",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    }
+  },
+  "savePins": {
+    "BlockedDispatch": {
+      "Quick.json": "849fdfab8c6e9b84c46c4afef725164b6270f35b7ecb580c6e579ef9a9097eff",
+      "Quick.sav.gz": "bcc2a5587581b4c97706a8b3ae1fc2b648e78234659adce92e221b9ec01ce7e6",
+      "Quick.json.bak": "8ab53ab680ff0aee74949f6aa3aff25ee78c8599b3aa33f38fb7d07bd8fd646c",
+      "Quick.sav.gz.bak": "4055f2f8774247d3acd408b0b82ba4d6218a306cfe186dd50450f3deffc57970"
+    },
+    "PaidDispatch": {
+      "Quick.json": "546b3f10ffc1c3f913e1ac2d473eb8e4e620f1cd720a1489e8e7db95fe344247",
+      "Quick.sav.gz": "3afc61df404411929dd2bd86013933676aba3fd74e0f1e3f8c611b212ac7f425",
+      "Quick.json.bak": "849fdfab8c6e9b84c46c4afef725164b6270f35b7ecb580c6e579ef9a9097eff",
+      "Quick.sav.gz.bak": "bcc2a5587581b4c97706a8b3ae1fc2b648e78234659adce92e221b9ec01ce7e6"
+    }
+  },
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorBefore": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "editorAfter": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "baselineTests": {
+    "passed": 18,
+    "failed": 3,
+    "skipped": 0
+  },
+  "verifiedTests": {
+    "passed": 151,
+    "failed": 0,
+    "skipped": 1
+  },
+  "screenshotSHA256": {
+    "01-send-one-hearthbulb.png": "1511f9e511690051c6959fd3b29bd7b558527712292dab409fea8d10f224a65d",
+    "02-blocked-counter.png": "c738a66f848b600de5611aecfff4a4372f4b6c851404052c1c37cfd0479dd1ab",
+    "03-paid-and-filled.png": "e33b6e30e3df4170eb2b28d4e7abe0499f905add9fef4b3392dceb09b5c61c18"
+  }
+}

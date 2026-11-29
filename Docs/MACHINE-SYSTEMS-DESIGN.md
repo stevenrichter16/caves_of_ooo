@@ -450,10 +450,12 @@ the crossing. A crossing preview keeps a hidden anchor uncertain.
 
 **A field crop has a finite buyer on Morrowfast’s west bank.**
 Pell’s counter pays eight drams for one exact raw hearthbulb. The
-player can carry an allotment harvest in person and keep the other
-bulb and seed. The funded order and received stock survive Continue.
-The counter gives a first escorted shipment a real endpoint.
-[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+player can carry the crop in person or hand one raw bulb to Mira for
+the short walk within Morrowfast. A blocked approach leaves the
+same bulb in her pack and the offer reserved. The seller can clear
+the way or reclaim it. Both paths use the same one-bulb receipt.
+The kitchen handover and field crossing remain open.
+[West-bank order](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Courier handover](Verification/MachineSystems/WestBankCourier20261129/README.md)
 
 **A route supply belongs to the agreed delivery.**
 For the Gleaners’ trial, use a private compartment at the fixed loading

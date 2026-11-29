@@ -12,21 +12,28 @@ namespace CavesOfOoo.Tests
     {
         private const string WestBankPostId = "morrowfast-west-bank-produce";
         private const string WestBankSale = "WestBankSellHearthbulb";
+        private const string WestBankCourierId = "morrowfast-owner:west-bank-courier";
         private EntityFactory factory;
         private OverworldZoneManager manager;
         private Zone zone, previousZone;
         private Entity player, previousPlayer;
         private StoryletPart previousStorylets;
+        private TurnManager previousClock;
         [SetUp] public void Setup()
         {
             previousZone = SettlementRuntime.ActiveZone; previousPlayer = StoryletPart.LocalPlayer; previousStorylets = StoryletPart.Current;
+            previousClock = TurnManager.Active;
             factory = MorrowfastTestWorld.Factory(); manager = new OverworldZoneManager(factory, 64); zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
             player = MorrowfastTestWorld.Actor(factory, zone);
             SettlementRuntime.ActiveZone = zone; StoryletPart.LocalPlayer = player; StoryletPart.Current = new StoryletPart();
             MorrowfastTestWorld.OpenAllDoors(zone, player);
         }
         [TearDown] public void TearDown()
-        { SettlementRuntime.ActiveZone = previousZone; StoryletPart.LocalPlayer = previousPlayer; StoryletPart.Current = previousStorylets; ConversationManager.EndConversation(); }
+        {
+            SettlementRuntime.ActiveZone = previousZone; StoryletPart.LocalPlayer = previousPlayer; StoryletPart.Current = previousStorylets;
+            typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
+            ConversationManager.EndConversation();
+        }
         private Entity Approach(string id)
         {
             var target = MorrowfastSceneRuntime.FindOwner(zone, id); var p = MorrowfastTestWorld.Approach(zone, player, target);
@@ -53,6 +60,36 @@ namespace CavesOfOoo.Tests
         private InventoryAction WestBankOffer(Entity receiver) => WorldInteractionSystem
             .GatherCellActions(receiver, zone.GetEntityCell(receiver), player)
             .SingleOrDefault(row => row.Name == WestBankSale && !row.IsDisabled);
+
+        private Entity ApproachWestBankCourier()
+        {
+            var courier = zone.GetReadOnlyEntities().SingleOrDefault(e => e.ID == WestBankCourierId);
+            Assert.That(courier, Is.Not.Null, "Ordinary Morrowfast should contain the west-bank courier.");
+            Assert.That(zone.GetEntityPosition(courier), Is.EqualTo((16, 14)));
+            Assert.That(zone.MoveEntity(player, 15, 14), Is.True);
+            var cell = zone.GetEntityCell(courier);
+            cell.Explored = cell.IsVisible = true;
+            return courier;
+        }
+
+        private InventoryAction CourierOffer(Entity courier, bool reclaim = false) => WorldInteractionSystem
+            .GatherCellActions(courier, zone.GetEntityCell(courier), player)
+            .SingleOrDefault(row => !row.IsDisabled && (reclaim ? row.Name == "WestBankReclaimHearthbulb"
+                : row.Name == "WestBankSendHearthbulb" || row.Command?.StartsWith("WestBankProduceSend:", StringComparison.Ordinal) == true));
+
+        private bool ChooseAt(Entity target, InventoryAction action) => InventorySystem.ExecuteCommand(
+            new PerformInventoryActionCommand(action.Via ?? target, action.Command), player, zone).Success;
+
+        private Entity CarryWestBankCrop(string blueprint, int quantity = 1)
+        {
+            var crop = factory.CreateEntity(blueprint);
+            if (quantity > 1) crop.GetPart<StackerPart>().StackCount = quantity;
+            Assert.That(player.GetPart<InventoryPart>().AddObject(crop), Is.True);
+            return crop;
+        }
+
+        private static Entity CourierBulb(Entity courier) => courier.GetPart<InventoryPart>().Objects
+            .SingleOrDefault(item => item.BlueprintName == "Hearthbulb");
 
         private sealed class WestBankReceiptObserver : Part
         {
@@ -138,6 +175,184 @@ namespace CavesOfOoo.Tests
             Assert.That(Units(blueprint), Is.EqualTo(1));
             Assert.That(incompatible.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
             Assert.That(receiver.GetPart<InventoryPart>()?.Objects.Count ?? 0, Is.Zero);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WestBankCourierKeepsOneExactBulbWhenArrivalIsBlockedAndPaysOnceOnArrival(bool reload)
+        {
+            var receiver = ApproachWestBankPost();
+            var raw = CarryWestBankCrop("Hearthbulb", 2);
+            var seed = CarryWestBankCrop("HearthbulbSeed");
+            TradeSystem.SetDrams(player, 50);
+            var directSale = WestBankOffer(receiver);
+            Assert.That(directSale, Is.Not.Null);
+            var courier = ApproachWestBankCourier();
+            var booking = CourierOffer(courier);
+            Assert.That(booking, Is.Not.Null);
+            Assert.That(booking.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.That(ChooseAt(courier, booking), Is.True);
+            Assert.That(ChooseAt(courier, booking), Is.False);
+            var cargo = CourierBulb(courier);
+            Assert.That(cargo, Is.Not.Null.And.Not.SameAs(raw));
+            Assert.That(cargo.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(courier));
+            Assert.That(Units("Hearthbulb"), Is.EqualTo(1));
+            Assert.That(seed.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+
+            AIBoredEvent.Check(courier);
+            Assert.That(zone.GetEntityPosition(courier), Is.Not.EqualTo((16, 14)));
+            Assert.That(zone.GetEntityPosition(courier), Is.Not.EqualTo((21, 14)));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+            if (reload)
+            {
+                var midstep = zone.GetEntityPosition(courier);
+                string cargoId = cargo.ID;
+                var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+                manager = loaded.ZoneManager;
+                zone = manager.ActiveZone;
+                player = loaded.Player;
+                SettlementRuntime.ActiveZone = zone;
+                StoryletPart.LocalPlayer = player;
+                receiver = zone.GetReadOnlyEntities().Single(e => e.ID == WestBankPostId);
+                courier = zone.GetReadOnlyEntities().Single(e => e.ID == WestBankCourierId);
+                var restoredCargo = CourierBulb(courier);
+                Assert.That(restoredCargo, Is.Not.Null.And.Not.SameAs(cargo));
+                Assert.That(restoredCargo.ID, Is.EqualTo(cargoId));
+                Assert.That(restoredCargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(courier));
+                Assert.That(zone.GetEntityPosition(courier), Is.EqualTo(midstep));
+                cargo = restoredCargo;
+            }
+
+            Assert.That(ApproachWestBankPost(), Is.SameAs(receiver));
+            Assert.That(WestBankOffer(receiver), Is.Null);
+            Assert.That(ChooseAt(receiver, directSale), Is.False);
+            for (int i = 0; i < 8; i++) AIBoredEvent.Check(courier);
+            Assert.That(zone.GetEntityPosition(courier), Is.Not.EqualTo((21, 14)));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+            Assert.That(CourierBulb(courier), Is.SameAs(cargo));
+            Assert.That(receiver.GetPart<InventoryPart>().Objects, Is.Empty);
+
+            Assert.That(zone.MoveEntity(player, 22, 13), Is.True);
+            for (int i = 0; i < 12 && TradeSystem.GetDrams(player) == 50; i++) AIBoredEvent.Check(courier);
+            Assert.That(zone.GetEntityPosition(courier), Is.EqualTo((21, 14)));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
+            Assert.That(CourierBulb(courier), Is.Null);
+            Assert.That(receiver.GetPart<InventoryPart>().Objects.Single(), Is.SameAs(cargo));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(receiver));
+            Assert.That(receiver.GetPart<WestBankProduceOrderPart>().PaidSeller, Is.SameAs(player));
+            Assert.That(receiver.GetPart<WestBankProduceOrderPart>().ReceivedCrop, Is.SameAs(cargo));
+            Assert.That(WestBankOffer(receiver), Is.Null);
+            Assert.That(ChooseAt(receiver, directSale), Is.False);
+            for (int i = 0; i < 8; i++) AIBoredEvent.Check(courier);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(58));
+            Assert.That(Units("Hearthbulb"), Is.EqualTo(1));
+            Assert.That(Units("HearthbulbSeed"), Is.EqualTo(1));
+            Assert.That(receiver.GetPart<InventoryPart>().Objects.Single(), Is.SameAs(cargo));
+        }
+
+        [Test]
+        public void WestBankCourierReclaimsTheExactBulbThroughItsMenuAndReleasesTheOrderWithoutPaying()
+        {
+            var receiver = ApproachWestBankPost();
+            var cargo = CarryWestBankCrop("Hearthbulb");
+            TradeSystem.SetDrams(player, 50);
+            var courier = ApproachWestBankCourier();
+            var booking = CourierOffer(courier);
+            Assert.That(booking, Is.Not.Null);
+            Assert.That(ChooseAt(courier, booking), Is.True);
+            Assert.That(CourierBulb(courier), Is.SameAs(cargo));
+            Assert.That(Units("Hearthbulb"), Is.Zero);
+
+            var reclaim = CourierOffer(courier, reclaim: true);
+            Assert.That(reclaim, Is.Not.Null);
+            Assert.That(reclaim.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.That(ChooseAt(courier, reclaim), Is.True);
+            Assert.That(ChooseAt(courier, reclaim), Is.False);
+            Assert.That(CourierBulb(courier), Is.Null);
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            Assert.That(player.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "Hearthbulb"), Is.SameAs(cargo));
+
+            Assert.That(ApproachWestBankPost(), Is.SameAs(receiver));
+            Assert.That(WestBankOffer(receiver), Is.Not.Null);
+            for (int i = 0; i < 8; i++) AIBoredEvent.Check(courier);
+            Assert.That(receiver.GetPart<InventoryPart>().Objects, Is.Empty);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+        }
+
+        [Test]
+        public void WestBankCourierReservationSurvivesAZoneTransferAndTheSameCourierCanReturnTheBulb()
+        {
+            var receiver = ApproachWestBankPost();
+            var cargo = CarryWestBankCrop("Hearthbulb");
+            TradeSystem.SetDrams(player, 50);
+            Assert.That(WestBankOffer(receiver), Is.Not.Null);
+            var courier = ApproachWestBankCourier();
+            var booking = CourierOffer(courier);
+            Assert.That(booking, Is.Not.Null);
+            Assert.That(ChooseAt(courier, booking), Is.True);
+            var order = receiver.GetPart<WestBankProduceOrderPart>();
+            var spare = CarryWestBankCrop("Hearthbulb");
+
+            var otherZone = new Zone("Overworld.4.6.0");
+            Assert.That(zone.TryTransferEntityTo(courier, otherZone, 16, 14), Is.True);
+            AIBoredEvent.Check(courier);
+            Assert.That(ApproachWestBankPost(), Is.SameAs(receiver));
+            Assert.That(WestBankOffer(receiver), Is.Null);
+            Assert.That(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory), Is.True);
+            Assert.That(zone.GetReadOnlyEntities().Any(owner => owner.ID == WestBankCourierId), Is.False);
+            Assert.That(order.Courier, Is.SameAs(courier));
+            Assert.That(order.PendingSeller, Is.SameAs(player));
+            Assert.That(order.PendingCrop, Is.SameAs(cargo));
+            Assert.That(CourierBulb(courier), Is.SameAs(cargo));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
+
+            Assert.That(otherZone.TryTransferEntityTo(courier, zone, 16, 14), Is.True);
+            Assert.That(ApproachWestBankCourier(), Is.SameAs(courier));
+            Assert.That(player.GetPart<InventoryPart>().RemoveObject(spare), Is.True);
+            var reclaim = CourierOffer(courier, reclaim: true);
+            Assert.That(reclaim, Is.Not.Null);
+            Assert.That(ChooseAt(courier, reclaim), Is.True);
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            Assert.That(order.PendingCrop, Is.Null);
+            Assert.That(order.PendingSeller, Is.Null);
+            Assert.That(order.Budget, Is.EqualTo(8));
+        }
+
+        [Test]
+        public void WestBankCourierDeathDropsTheExactBulbWithoutPayingOrReplacingTheCourier()
+        {
+            var receiver = ApproachWestBankPost();
+            var cargo = CarryWestBankCrop("Hearthbulb");
+            TradeSystem.SetDrams(player, 50);
+            var courier = ApproachWestBankCourier();
+            var booking = CourierOffer(courier);
+            Assert.That(booking, Is.Not.Null);
+            Assert.That(ChooseAt(courier, booking), Is.True);
+            Assert.That(CourierBulb(courier), Is.SameAs(cargo));
+            AIBoredEvent.Check(courier);
+            var deathCell = zone.GetEntityCell(courier);
+            Assert.That((deathCell.X, deathCell.Y), Is.Not.EqualTo((21, 14)));
+
+            CombatSystem.HandleDeath(courier, null, zone);
+            Assert.That(zone.GetEntityCell(courier), Is.Null);
+            Assert.That(zone.GetEntityCell(cargo), Is.SameAs(deathCell));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.Null);
+            Assert.That(CourierBulb(courier), Is.Null);
+
+            Assert.That(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory), Is.True);
+            Assert.That(zone.GetReadOnlyEntities().Any(owner => owner.ID == WestBankCourierId), Is.False);
+            Assert.That(zone.GetReadOnlyEntities().Single(item => item.ID == cargo.ID), Is.SameAs(cargo));
+            var order = receiver.GetPart<WestBankProduceOrderPart>();
+            Assert.That(order.Courier, Is.SameAs(courier));
+            Assert.That(order.PendingCrop, Is.Null);
+            Assert.That(order.PendingSeller, Is.Null);
+            Assert.That(order.Budget, Is.EqualTo(8));
+            Assert.That(order.PaidSeller, Is.Null);
+            Assert.That(order.ReceivedCrop, Is.Null);
+            Assert.That(receiver.GetPart<InventoryPart>().Objects, Is.Empty);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(50));
         }
 
         [TestCase("FireClay")]

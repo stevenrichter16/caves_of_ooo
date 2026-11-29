@@ -225,6 +225,7 @@ namespace CavesOfOoo.Core
                 NameTerrain(zone, MorrowfastSceneDefinition.Load());
                 bool habitatComplete = MorrowfastFaunaPart.EnsureHabitat(zone);
                 WestBankProduceOrderPart.EnsurePost(zone, factory, existing);
+                WestBankProduceCourierPart.EnsureCourier(zone, factory, existing);
                 return habitatComplete;
             }
             var d=MorrowfastSceneDefinition.Load();if(d==null)return false;
@@ -281,6 +282,7 @@ namespace CavesOfOoo.Core
             if(preserveExisting)foreach(var e in before)
             {var c=zone.GetEntityCell(e);if(c!=null&&(e.HasTag("Player")||e.HasTag("Creature"))&&c.BlocksMovement(e)){var p=FindArrival(zone,c.X,c.Y,e);if(p.x>=0)zone.MoveEntity(e,p.x,p.y);}}
             WestBankProduceOrderPart.EnsurePost(zone, factory, state);
+            WestBankProduceCourierPart.EnsureCourier(zone, factory, state);
             return true;
         }
         // B.2 (Docs/BREADTH-PASS.md): Morrowfast stands on the Grovelands' edge (tier 3), not on the Stump.

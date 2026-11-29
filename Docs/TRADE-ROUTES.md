@@ -334,22 +334,22 @@ and still unsafe approaches preserve the supply and the booked cargo.
 
 ### Morrowfast’s west-bank receiver
 
-The counter at (22,14) is the first paid receiver before the bridge.
 Pell sets aside eight drams for one raw hearthbulb for The Dry Hem.
-The player can bring it in personally. The counter holds the exact
-received bulb and closes that finite offer. An escorted order can
-reuse the receiver and payment rules. Cooking the delivered bulb
-requires a downstream handover.
-[Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
+The player can bring it to the counter at (22,14) or hand it to Mira Reed
+on the west bank. Both choices fill the same order. Mira carries the exact
+bulb in her pack and takes ordinary walking turns. The counter keeps the
+eight drams reserved until she reaches it. When the approach is blocked,
+Mira waits with the bulb. The seller can clear the way or take it back
+without a fee. A delivered bulb stays in the counter’s receiving stock.
+The handover to the kitchen remains a proposed downstream step.
+[Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md) · [Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md)
 
-First qualify an exact town-side delivery using the same eight-dram
-offer. When the seller hands over one raw bulb, that unit and the existing
-offer become reserved together. The carrier takes possession in their
-ordinary pack. Payment happens once the exact bulb reaches the counter.
-The manual sale and carrier receipt share that stock and payout rule.
-Compare a blocked approach and a return with the same bulb and no payout.
-The recorded allotment walk has a required stop in the field. A town-side
-order can use ordinary local routing or a separate town walk.
+Mira’s town service uses the existing local search. The recorded allotment
+walk has a required stop in the field and will need its own scoped freight
+order. The selected walk should keep its bends and the order of required
+visits. A short safe detour may rejoin before the next required stop or
+chunk edge. Without a selected walk, use the same local search on each
+side of a known crossing.
 
 The intended escorted lane pairs the surveyed player step from (79,22)
 to (0,22) with a separate carrier step from (79,21) to (0,21). The

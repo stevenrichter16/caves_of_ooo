@@ -1,3 +1,16 @@
+**Mira takes one hearthbulb to Pell’s counter — November 29, 2026.**
+The town runner and the direct sale share the same finite eight-dram
+order. In native play she carried one earned bulb, waited at a blocked
+approach through Continue and paid once when the player cleared it.
+Another run reclaimed the same bulb and left the offer open. The
+focused run passed 151 cases with one explicit generator skip.
+Next qualify one carrier’s own adjacent-zone step while holding real
+cargo. Use the audited western crossing. Compare exact landing and
+blocked arrival, and retain local BFS without a selected route. The
+recorded path needs ordered required visits and short safe detours.
+Continue independent fitting and route uses. Porter spectating is parked.
+[Mira’s town delivery](Verification/MachineSystems/WestBankCourier20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **Western Morrowfast footbridge — November 29, 2026.**
 The live deck supports the ordinary traveler and local freight while
 leaving the river below. Native removal closed the route through
