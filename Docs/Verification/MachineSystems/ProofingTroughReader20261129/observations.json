@@ -1,0 +1,461 @@
+{
+  "missing": {
+    "state": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2340,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 0,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": null,
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 7,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x7)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 0,
+          "liquid": "",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 26,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x26)"
+        }
+      ]
+    },
+    "visible": [
+      "CURRENT STATE",
+      "",
+      "You carry no proofing and 26 fire clay.",
+      "You have seen heat (bed of hot ash, steam vent), cold (frost vent,",
+      "sheet ice), acid (mire, pool of acid) in this place.",
+      "You set this down. You can take it up or hand it over.",
+      "",
+      "HOW TO USE",
+      "",
+      "Press C beside the trough, then choose its direction. Choose a garment",
+      "and an element to proof it.",
+      "Needs: 4 units of one kind of proofing in flasks, 2 fire clay, and a",
+      "free treatment slot on a garment you carry or wear.",
+      "Cost and limits: Adds +25 resistance while worn. One lasting proofing",
+      "per garment.",
+      "Right now you cannot: proof a garment (To make proofing, select a",
+      "reagent in your pack and choose Press into a flask).",
+      "",
+      "Type: Item"
+    ],
+    "returnedToSameOverview": true
+  },
+  "ready": {
+    "state": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2360,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 0,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": null,
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 5,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x5)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 4,
+          "liquid": "cold-proofing",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 26,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x26)"
+        }
+      ]
+    },
+    "visible": [
+      "CURRENT STATE",
+      "",
+      "You carry 4 cold-proofing and 26 fire clay.",
+      "You have seen heat (bed of hot ash, steam vent), cold (frost vent,",
+      "sheet ice), acid (mire, pool of acid) in this place.",
+      "You set this down. You can take it up or hand it over.",
+      "",
+      "HOW TO USE",
+      "",
+      "Press C beside the trough, then choose its direction. Choose a garment",
+      "and an element to proof it.",
+      "Needs: 4 units of one kind of proofing in flasks, 2 fire clay, and a",
+      "free treatment slot on a garment you carry or wear.",
+      "Cost and limits: Adds +25 resistance while worn. One lasting proofing",
+      "per garment.",
+      "Right now you can: proof a garment.",
+      "",
+      "Type: Item"
+    ],
+    "returnedToSameOverview": true
+  },
+  "workshopActions": {
+    "preparation": "supplied installed trough and materials",
+    "press1": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2350,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 0,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": null,
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 6,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x6)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 2,
+          "liquid": "cold-proofing",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 26,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x26)"
+        }
+      ]
+    },
+    "press2": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2360,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 0,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": null,
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 5,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x5)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 4,
+          "liquid": "cold-proofing",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 26,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x26)"
+        }
+      ]
+    },
+    "applied": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2370,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 25,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": {
+        "Kind": "cold",
+        "Amount": 25
+      },
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 5,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x5)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 0,
+          "liquid": "",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 24,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x24)"
+        }
+      ]
+    },
+    "freshContinue": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2370,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 25,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": {
+        "Kind": "cold",
+        "Amount": 25
+      },
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 5,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x5)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 0,
+          "liquid": "",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 24,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x24)"
+        }
+      ]
+    },
+    "unpicking": {
+      "zone": "Overworld.10.11.0",
+      "position": [
+        40,
+        9
+      ],
+      "tick": 2380,
+      "hp": 343,
+      "maxHp": 400,
+      "cold": 0,
+      "trough": "2133",
+      "cap": "19e161d0e4094b16b6746d8cd360cf38",
+      "capName": "leather cap",
+      "proof": null,
+      "supplies": [
+        {
+          "ID": "2175",
+          "BlueprintName": "FrostLichen",
+          "count": 5,
+          "volume": null,
+          "liquid": null,
+          "eName": "frost lichen (x5)"
+        },
+        {
+          "ID": "2236",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "volume": 0,
+          "liquid": "",
+          "eName": "liquid flask"
+        },
+        {
+          "ID": "2243",
+          "BlueprintName": "FireClay",
+          "count": 24,
+          "volume": null,
+          "liquid": null,
+          "eName": "fire clay (x24)"
+        }
+      ]
+    },
+    "unpickDetails": "To make proofing, select a reagent in your pack and choose Press into a flask.\nChoose Unpick to free a garment's proofing slot. The resistance goes away and you get no materials back.\nApply a temporary coat from a flask in your pack.\nPress C, then point toward the fixture to take it up, move it, name the camp or hand it over.\nWith two or more nearby kits, pack up camp takes up yours within 4 cells in one action.\nHanding it over leaves it standing and gives up the right to take it up."
+  },
+  "ordinaryTinkerStock": {
+    "zone": "Overworld.14.9.0",
+    "actor": [
+      14,
+      5
+    ],
+    "merchant": "Calven Senn, tinker",
+    "merchantID": "12510",
+    "merchantAt": [
+      20,
+      7
+    ],
+    "actualStock": "12515",
+    "listedInStock": true,
+    "stockHolder": "12510",
+    "price": 211,
+    "purse": 3,
+    "tick": 2100,
+    "hp": 31,
+    "threats": [
+      {
+        "ID": "urqu:-1:s0",
+        "x": 15,
+        "y": 5,
+        "hp": 8
+      },
+      {
+        "ID": "urqu:-1:s1",
+        "x": 15,
+        "y": 6,
+        "hp": 6
+      }
+    ],
+    "scope": "Exact loaded stock and price calculation. No trade was staged."
+  },
+  "nativeRed": {
+    "total": 5,
+    "passed": 1,
+    "failed": 4,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "nativeFinal": {
+    "total": 762,
+    "passed": 762,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "retainedPreviousCases": 655,
+    "addedCases": 107
+  },
+  "archivePins": {
+    "workshop": {
+      "path": "/Users/steven/coo-verification/checkpoints/WetPacket20261127/Start/d3c56928ecec4cd0a4532b3402867974",
+      "files": {
+        "Quick.sav.gz": "3f97635052519658abbd92a1bfe890729fcca812b4829e2fc72ab282809ee325",
+        "Quick.sav.gz.bak": "7cdffa2428fcbf51740e35e7df26574fbcee24dd13148515aaf2384330e774b8",
+        "Quick.json.bak": "ad645959258ddb14831e9a6facab0b49723da035316d259cd61404845b83cd56",
+        "Quick.json": "a92c5ac65eaf2300283a88fed3444f982a398d86d98a5ea62bdfd3adac333fb1"
+      }
+    },
+    "stock": {
+      "path": "/Users/steven/coo-verification/checkpoints/QuillholdDeskLamps20261127/Reported2100/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.sav.gz": "7c892f8bab9e14e0c4f42533dc5ccfe3406bf9a542b96602a37caa4d1c3e9106",
+        "Quick.sav.gz.bak": "63582f6e9c96107f984a2e524e7f6d1f3bedf1de4b6da46f83b68305de05ba35",
+        "Quick.json.bak": "5a2ce49633634c06718aafa47e12114b9c203a370b24d55fdc0f13caee3a7b75",
+        "Quick.json": "a666b3c110ea96a4168acb959f694e69df2708854ef744c7532584036d70ce19"
+      }
+    }
+  },
+  "archiveAfterProofing": {
+    "path": "/Users/steven/coo-verification/runs/ProofingTroughReader20261129/archives/Proofed2370/d3c56928ecec4cd0a4532b3402867974",
+    "files": {
+      "Quick.sav.gz": "4682713525ea52ecb165b7b0133c6bc0bbacbfef7256cb620104fd75c9445d59",
+      "Quick.sav.gz.bak": "3f97635052519658abbd92a1bfe890729fcca812b4829e2fc72ab282809ee325",
+      "Quick.json.bak": "a92c5ac65eaf2300283a88fed3444f982a398d86d98a5ea62bdfd3adac333fb1",
+      "Quick.json": "246f8439090e77f0de6acd466a93a9997b0d649b799d0bfc0b3e09cc167fafb3"
+    }
+  },
+  "saveAndRepoGuard": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  },
+  "captureSha256": {
+    "01-trough-first-read.png": "8ef6886a3ae0488e66ff43a871352ac77e2fb3e40838f693f3cc4f9848288a12",
+    "02-trough-details.png": "48e4d9c3b26434932bbab3d34e4f90443146b5ba8c8e31518e220c4065f7d950",
+    "03-trough-ready.png": "7839909937fd24372da5de3f73194fbbb3cd8089a7b6c9ffba4ecc7c1091c2d4",
+    "04-proof-the-worn-cap.png": "7ca5617adbdd3c0c3d65771ad1f9b5005f490d30d4609b502f9a4140dfcecbfb"
+  }
+}

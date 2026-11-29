@@ -591,6 +591,12 @@ One diagonal step to dry limestone avoided the freeze. The vent's
 Examine gives the clue without requiring a particular tool or garment.
 [Cold-proofing and avoidance](Verification/MachineSystems/FrostVentColdProof20261128/README.md)
 
+The proofing trough makes the lasting route easier to compare with
+that portable coat. It shows whether a garment can be treated now
+and keeps the observed local threats visible. A controlled workshop
+run checks real pressing, applying and unpicking on one worn cap.
+[Trough guide and workshop play](Verification/MachineSystems/ProofingTroughReader20261129/README.md)
+
 The two public catch-cloths in Morrowfast now show #32’s water
 opportunity and its spent state on the map. One ordinary collection
 changed both frames. The second frame withheld collection and a fresh

@@ -194,7 +194,8 @@ namespace CavesOfOoo.Core
             // How to use it, what it needs and whether it can be used right now (machines and tools): ahead of the flavor, which is only what the thing is.
             var useLines = new System.Collections.Generic.List<string>();
             bool compactGuide = fieldRig || ParentEntity?.BlueprintName == SoddenPreparationPart.BenchBlueprint
-                || ParentEntity?.HasPart<ForgePart>() == true || ParentEntity?.HasPart<FishTrapPart>() == true;
+                || ParentEntity?.HasPart<ForgePart>() == true || ParentEntity?.HasPart<FishTrapPart>() == true
+                || ParentEntity?.HasPart<SteepTroughPart>() == true;
             bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !compactGuide);
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText();

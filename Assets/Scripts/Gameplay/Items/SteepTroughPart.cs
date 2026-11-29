@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
     /// <para>Gear only: armor that is not a creature, so a person, body or specimen can never qualify. Its word is "proof"; "bath" belongs to the Curation and the Bower and never appears in what the player reads.
     /// A garment holds one lasting proofing, and it takes one of the garment's two treatment slots. While carried it is a kit, not a station.</para>
     /// </summary>
-    public sealed class SteepTroughPart : Part, IDescribeState, IDescribeUse
+    public sealed class SteepTroughPart : Part, IDescribeState, IDescribeUse, IDescribeUseRows
     {
         public override string Name => "SteepTrough";
 
@@ -84,26 +84,52 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             if (!Standing) return null;
-            string recipes = "";
             var viewer = context.Viewer; if (viewer == null) return null;
             var have = new List<string>(); foreach (var element in ProofingRegistry.All) { int units = UnitsCarried(viewer, element); if (units > 0) have.Add(units + " " + element.Liquid); }
-            int clay = ClayCarried(viewer); int garments = Eligible(viewer).Count;
+            string supplies = have.Count == 0 ? "no proofing" : string.Join(", ", have);
             string seen = ElementalThreats.Summary(context.Zone ?? ParentEntity?.SpatialZone, viewer);
-            int proofed = Holdings(viewer).Count(o => Fits(viewer, o) && ProofedOf(o) != null);
-            if (proofed > 0) recipes += proofed + (proofed == 1 ? " garment you hold has" : " garments you hold have") + " a lasting proofing: unpicking one frees its slot and returns nothing. ";
-            return recipes + "You carry " + (have.Count == 0 ? "no proofing" : string.Join(", ", have)) + " and " + clay + " fire clay; " + garments + (garments == 1 ? " garment" : " garments") + " could be proofed." + (seen.Length > 0 ? " " + seen : "");
+            return $"You carry {supplies} and {ClayCarried(viewer)} fire clay." + (seen.Length > 0 ? "\n" + seen : "");
         }
 
         /// <summary>How to use the trough, what it needs and costs, from the live constants (the owner, 2026-11-21). The "right now" line is built from <see cref="AddRows"/>'s rows (refused ones say why).</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            if (!Standing) { guide.How.Add("Once it is set down, press C beside it to proof a garment for good."); return; }
-            guide.How.Add("Press C beside it and choose proof <garment> against <element> for good. To undo one, choose unpick the <element> proofing.");
-            guide.Needs.Add("a garment you hold (armor or clothing) with a free treatment slot");
-            guide.Needs.Add(ProofingRules.PermanentUnits + " units of one element's proofing in your flasks (press a reagent into a flask first)");
-            guide.Needs.Add(ProofingRules.PermanentClay + " fire clay");
-            guide.Limits.Add("+" + ProofingRules.PermanentAmount + " resistance to that element for as long as the garment lasts; a garment keeps one lasting proofing. Unpicking frees the slot and returns nothing. A coat from a flask of proofing does the short-term work and needs no trough.");
+            if (Standing)
+            {
+                guide.How.Add("Press C beside the trough, then choose its direction. Choose a garment and an element to proof it.");
+            }
+            else
+            {
+                guide.How.Add("Choose Set down from your pack. Place the trough on clear, open ground.");
+                guide.Choices.Add("Once placed, use its C menu to add lasting resistance to a garment.");
+                guide.Notes.Add("You can also press C toward suitable ground and choose Set down.");
+            }
+            guide.Needs.Add($"{ProofingRules.PermanentUnits} units of one kind of proofing in flasks, {ProofingRules.PermanentClay} fire clay, and a free treatment slot on a garment you carry or wear");
+            guide.Limits.Add($"Adds +{ProofingRules.PermanentAmount} resistance while worn. One lasting proofing per garment.");
+            guide.Notes.Add("To make proofing, select a reagent in your pack and choose Press into a flask.");
+            guide.Notes.Add("Choose Unpick to free a garment's proofing slot. The resistance goes away and you get no materials back.");
+            guide.Notes.Add("Apply a temporary coat from a flask in your pack.");
             guide.WhyNot = "you are not beside it";
+        }
+
+        void IDescribeUseRows.AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
+        {
+            var menu = new InventoryActionList();
+            AddRows(actor, zone, menu);
+            var proof = menu.Actions.Where(row => row.Name == "ProofGarment").ToList();
+            var ready = proof.FirstOrDefault(row => !row.IsDisabled);
+            if (ready != null)
+                rows.AddAction(ready.Name, "proof a garment", ready.Command);
+            else
+            {
+                var blocked = proof.FirstOrDefault(row => row.DisabledCode == "short-clay")
+                    ?? proof.FirstOrDefault(row => row.DisabledCode == "short-units")
+                    ?? proof.FirstOrDefault();
+                if (blocked != null)
+                    rows.AddDisabled(blocked.Name, "proof a garment", blocked.DisabledCode, blocked.DisabledReason);
+            }
+            var unpick = menu.Actions.FirstOrDefault(row => row.Name == "UnpickGarment" && !row.IsDisabled);
+            if (unpick != null) rows.AddAction(unpick.Name, "unpick a proofing", unpick.Command);
         }
 
         // ── rows ──
@@ -115,8 +141,8 @@ namespace CavesOfOoo.Core
             if (done != null) { why = "It is already proofed against " + done.Label + " for good; a garment keeps one."; return "already-proofed"; }
             if (ItemEnhancing.CountEnhancements(garment) >= ItemEnhancing.MAX_ENHANCEMENTS_PER_ITEM) { why = "This piece already holds two treatments."; return "slot-cap"; }
             int units = UnitsCarried(actor, element), clay = ClayCarried(actor);
-            if (units < ProofingRules.PermanentUnits) { why = "You need " + ProofingRules.PermanentUnits + " units of " + element.Liquid + "; you carry " + units + "."; return "short-units"; }
-            if (clay < ProofingRules.PermanentClay) { why = "You need " + ProofingRules.PermanentClay + " fire clay; you carry " + clay + "."; return "short-clay"; }
+            if (units < ProofingRules.PermanentUnits) { why = $"You need {ProofingRules.PermanentUnits} units of {element.Liquid}. You carry {units}."; return "short-units"; }
+            if (clay < ProofingRules.PermanentClay) { why = $"You need {ProofingRules.PermanentClay} fire clay. You carry {clay}."; return "short-clay"; }
             return null;
         }
 
@@ -141,12 +167,11 @@ namespace CavesOfOoo.Core
             if (actions == null || actor == null || zone == null || !Standing || !WorldResourceActions.Nearby(actor, ParentEntity, zone)) return;
             var garments = Eligible(actor);
             AddUnpickRows(actor, garments, actions);
-            if (garments.Count == 0) { actions.AddDisabled("ProofGarment", "proof a garment for good", "no-garment", "Nothing you carry fits: armor or clothing.", 'p', 20); return; }
+            if (garments.Count == 0) { actions.AddDisabled("ProofGarment", "proof a garment for good", "no-garment", "Bring or wear a piece of armor or clothing.", 'p', 20); return; }
             var elements = ProofingRegistry.All.Where(el => UnitsCarried(actor, el) > 0).ToList();
             if (elements.Count == 0)
             {
-                actions.AddDisabled("ProofGarment", "proof a garment for good", "no-proofing", "You carry no proofing. Press a reagent into a flask first (heat, cold, conductive and corrosive reagents each make their own); a lasting proofing takes "
-                    + ProofingRules.PermanentUnits + " units of one element and " + ProofingRules.PermanentClay + " fire clay.", 'p', 20);
+                actions.AddDisabled("ProofGarment", "proof a garment for good", "no-proofing", "To make proofing, select a reagent in your pack and choose Press into a flask.", 'p', 20);
                 return;
             }
             // Every garment x element, the ones you could use first (what you wear before what you carry), then the refused ones; every choice remains reachable.

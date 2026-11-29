@@ -1,3 +1,14 @@
+**Check the proofing trough’s bill and readiness — November 29, 2026, America/Chicago.**
+Examine shows the materials, +25 worn resistance and one actual blocker
+when proofing is unavailable. It keeps the observed local hazards visible.
+A controlled workshop save used two frost lichen to fill the same flask,
+then applied the four units and two fire clay to the original worn cap.
+Fresh Continue kept the treatment. Unpicking returned zero materials.
+Calven Senn's loaded Quillhold stock contains trough 12515. The live price
+calculation gave 211 drams against a purse of three in that stock check.
+All 762 focused native cases passed.
+[Proofing, unpicking and the ordinary stock check](Verification/MachineSystems/ProofingTroughReader20261129/README.md)
+
 **Current universal Mac reader release — November 29, 2026, America/Chicago.**
 The app built from 7477468e0 includes the camp still, strainer, forge
 and fish trap guides. On Apple M5, reading the Stump trap stayed at

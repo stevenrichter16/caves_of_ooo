@@ -99,6 +99,13 @@ and the same collection action offered in the live menu. An existing catch
 stays visible if the adjacent water stops supporting fishing. Details keeps
 pond recovery, storage and the wicker description.
 
+The proofing trough names the exact material bill and resistance bonus.
+Its current-use summary follows the live garment rows, including worn gear.
+When every proofing choice is blocked it gives one concrete reason.
+Current state keeps the carried supplies and observed local threats.
+Preparation, temporary coating, lasting proofing removal and the wooden
+trough description remain available in Details.
+
 Keep the first read focused on the next action, any prerequisite that
 changes that action, and meaningful hazards. Put placement specifications,
 alternative controls, shared stock rules and other longer explanations in

@@ -63,7 +63,7 @@ namespace CavesOfOoo.Tests
         [Test] public void WithNoProofingInAFlaskOneDisabledRowSaysWhatToDo()
         {
             var trough = StandingTrough(); Carry("LeatherArmor"); Clay(2); var rows = Rows(trough); Assert.AreEqual(1, rows.Length); Assert.True(rows[0].IsDisabled); Assert.AreEqual("no-proofing", rows[0].DisabledCode);
-            StringAssert.Contains("ress a reagent into a flask", rows[0].DisabledReason); StringAssert.Contains("4", rows[0].DisabledReason); StringAssert.Contains("2 fire clay", rows[0].DisabledReason);
+            Assert.That(rows[0].DisabledReason, Does.Contain("select a reagent in your pack").And.Contain("choose Press into a flask"));
         }
 
         [Test] public void FourUnitsAndTwoClayGiveTheGarmentALastingProofingThatWorksWornAtOnce()
@@ -221,10 +221,16 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheReadersNameWhatTheTroughDoesAndWhatYouCarry()
         {
-            var trough = StandingTrough(); Flask(2, "cold-proofing"); Clay(1); var l = new System.Collections.Generic.List<string>(); StateReader.Collect(trough, true, Zone, Zone.GetEntityCell(trough), Actor, l); string text = string.Join(" ", l);
+            var trough = StandingTrough(); Flask(2, "cold-proofing"); Clay(1);
+            var visible = Place("FrostVent", 11, 9);
+            Zone.GetEntityCell(visible).IsVisible = true;
+            var hidden = Place("SteamVent", 14, 9);
+            Zone.GetEntityCell(hidden).IsVisible = Zone.GetEntityCell(hidden).Explored = false;
+            var l = new System.Collections.Generic.List<string>(); StateReader.Collect(trough, true, Zone, Zone.GetEntityCell(trough), Actor, l); string text = string.Join(" ", l);
             StringAssert.Contains("fire clay", text); StringAssert.Contains("2 cold", text.Replace("cold-proofing", "cold")); StringAssert.Contains("1 fire clay", text);
+            Assert.That(text, Does.Contain(visible.GetDisplayName()).And.Not.Contain("steam vent").And.Not.Contain("could be proofed"));
             var guide = new System.Collections.Generic.List<string>(); UseGuides.Collect(trough, Zone, Zone.GetEntityCell(trough), Actor, guide); string how = string.Join(" ", guide);
-            StringAssert.Contains("for good", how); StringAssert.Contains(ProofingRules.PermanentUnits + " units", how); StringAssert.Contains(ProofingRules.PermanentClay + " fire clay", how, "what it costs is in the how-to block, from the rule's own numbers");
+            StringAssert.Contains("lasting proofing", how); StringAssert.Contains(ProofingRules.PermanentUnits + " units", how); StringAssert.Contains(ProofingRules.PermanentClay + " fire clay", how, "what it costs is in the how-to block, from the rule's own numbers");
             var garment = Carry("LeatherArmor"); var f2 = Flask(4, "heat-proofing"); Clay(1); Assert.True(Act(trough, RowFor(trough, garment, "heat"))); StringAssert.Contains("Proofed against heat for good", Proofed(garment).GetEffectDescription()); StringAssert.Contains("+25", Proofed(garment).GetEffectDescription());
         }
 
@@ -280,8 +286,46 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheReaderMentionsUnpickingOnlyWhenYouHoldAProofedGarment_Counter()
         {
-            var trough = StandingTrough(); var l = new System.Collections.Generic.List<string>(); StateReader.Collect(trough, true, Zone, Zone.GetEntityCell(trough), Actor, l); StringAssert.DoesNotContain("unpick", string.Join(" ", l));
-            var garment = Proofing(trough, "LeatherArmor"); l.Clear(); StateReader.Collect(trough, true, Zone, Zone.GetEntityCell(trough), Actor, l); StringAssert.Contains("a lasting proofing: unpicking one frees its slot and returns nothing", string.Join(" ", l));
+            var trough = StandingTrough();
+            StringAssert.DoesNotContain("unpick a proofing", Overview(trough));
+            Proofing(trough, "LeatherArmor");
+            Assert.That(Overview(trough), Does.Contain("Right now you can: unpick a proofing").And.Contain("Not now: proof a garment"));
+        }
+
+        string Overview(Entity trough) => ExamineDocumentBuilder.BuildWorld(trough, Zone, Zone.GetEntityCell(trough), Actor)
+            .Sections.Single(section => section.Heading == UseGuides.Heading).Text;
+
+        [Test] public void TroughPreviewMatchesRealProofingAndDistinguishesTheWornCloakFromRefusedGarments()
+        {
+            var trough = StandingTrough();
+            Proofing(trough, "LeatherArmor");
+            var full = Carry("FilterHood");
+            full.AddPart(new EnhancementLacquered()); full.AddPart(new EnhancementGlowQuartz());
+            var cloak = Carry("ColdwardCloak");
+            Assert.True(InventorySystem.Equip(Actor, cloak));
+            Assert.AreEqual(50, Stat("ColdResistance"));
+            var cold = Flask(3, "cold-proofing").GetPart<LiquidVesselPart>();
+            Clay(1);
+            Assert.That(Overview(trough), Does.Contain("Not now: proof a garment (You need 4 units of cold-proofing. You carry 3)")
+                .And.Not.Contain("could be proofed"));
+            cold.Volume = 4;
+            var heat = Flask(3, "heat-proofing").GetPart<LiquidVesselPart>();
+            Assert.That(Overview(trough), Does.Contain("Not now: proof a garment (You need 2 fire clay. You carry 1)"));
+            Assert.That(Rows(trough).Any(row => row.DisabledCode == "short-units"), Is.True);
+            heat.Volume = 4;
+            Clay(1);
+            var ready = Rows(trough).Where(row => !row.IsDisabled).ToArray();
+            Assert.AreEqual(2, ready.Length, "both elements suit the one worn cloak");
+            Assert.That(ready.All(row => row.Command.StartsWith("ProofGarment|" + Uri.EscapeDataString(cloak.ID) + "|")), Is.True);
+            var time = WorldClock.CurrentTick;
+            Assert.That(Overview(trough), Does.Contain("Right now you can: proof a garment, unpick a proofing")
+                .And.Not.Contain("Not now").And.Not.Contain("(worn) against"));
+            Assert.AreEqual(time, WorldClock.CurrentTick);
+            Assert.AreEqual(4, cold.Volume); Assert.AreEqual(4, heat.Volume); Assert.AreEqual(2, ClayLeft());
+            Assert.AreEqual(50, Stat("ColdResistance"));
+            Assert.True(Act(trough, ready.Single(row => row.Command.EndsWith("|cold")).Command));
+            Assert.AreEqual(75, Stat("ColdResistance"));
+            Assert.AreEqual(0, cold.Volume); Assert.AreEqual(4, heat.Volume); Assert.AreEqual(0, ClayLeft());
         }
 
         [Test] public void EveryProofedGarmentCanBeUnpickedWithoutStashingOtherGarments()

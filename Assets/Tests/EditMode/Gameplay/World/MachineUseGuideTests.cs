@@ -487,9 +487,21 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheTroughTraySaysTheNumbersItsRulesUse()
         {
-            var trough = Standing("CampTrough"); var t = Guide(trough);
-            StringAssert.Contains("for good", Line(t, "How to use")); StringAssert.Contains(ProofingRules.PermanentUnits + " units", Line(t, "Needs")); StringAssert.Contains(ProofingRules.PermanentClay + " fire clay", Line(t, "Needs"));
-            StringAssert.Contains("+" + ProofingRules.PermanentAmount + " resistance", Line(t, "Cost and limits")); StringAssert.Contains("Nothing you carry fits", Line(t, "Right now"), "beside it: its own take-up rows come first, and the refused proofing is named with its reason");
+            var trough = Standing("CampTrough");
+            var document = StandingExamine(trough);
+            var guide = Section(document, UseGuides.Heading);
+            Assert.That(guide.OverviewText, Does.Contain("Choose a garment and an element")
+                .And.Contain(ProofingRules.PermanentUnits + " units of one kind")
+                .And.Contain(ProofingRules.PermanentClay + " fire clay")
+                .And.Contain("+" + ProofingRules.PermanentAmount + " resistance while worn")
+                .And.Contain("free treatment slot").And.Not.Contain("temporary coat"));
+            Assert.That(guide.Text, Does.Contain("Bring or wear a piece of armor or clothing").And.Not.Contain("take up"));
+            Assert.That(Section(document, UseGuides.NotesHeading).DetailsOnly, Is.True);
+            Assert.That(Section(document, UseGuides.NotesHeading).Text,
+                Does.Contain("temporary coat").And.Contain("choose Press into a flask").And.Not.Contain("contents and fuel"));
+            var carried = ExamineDocumentBuilder.BuildInventory(Carry("CampTrough"), Actor);
+            Assert.That(Section(carried, UseGuides.Heading).OverviewText, Does.Contain("Choose Set down from your pack")
+                .And.Contain(ProofingRules.PermanentClay + " fire clay").And.Not.Contain("Press C toward open ground"));
 
             var tray = Standing("CampSettlingTray", 11, 9); var g = Guide(tray);
             StringAssert.Contains("choose Gather", Line(g, "How to use"));
