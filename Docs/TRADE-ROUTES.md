@@ -2,7 +2,7 @@
 
 November 29, 2026. Architecture proposal for physical trade between
 settlements and field fittings. The working foundations below describe
-the current game. The route design and later milestones are proposed.
+the current game. Carrier guidance and later milestones are proposed.
 
 ## What the player would do
 
@@ -89,6 +89,16 @@ longer easy one. Include light and heavy loads, a compatible protection
 or treatment, and a mid-trip change. The reader, quote, and actual walk
 should agree about what the change did.
 
+Morrowfast’s western footbridge is the first shared-footing comparison.
+A live bridge supports six cells over the river. The porter currently
+rejects both the water pool and its permanent surface coating. Ordinary
+movement can cross, but pool contact can still wet the traveler. Use the
+live support to distinguish water under the deck from contact at foot
+level. Preserve the pool and account for a spill, cart, or hazard above
+it. Compare the intact deck, exposed bank and removed deck using a real
+loaded carrier in a controlled fixture. Morrowfast still needs a physical
+carrier service before an escorted shipment can demonstrate that route.
+
 #### Registering and sharing a route
 
 **Walk and record is the primary way to register a route.** Start recording
@@ -148,6 +158,21 @@ wildlife obstruction. Include a comparison where the required crossing
 closes and the carrier waits or returns with the same parcel. Save and
 Continue during a detour and after a blocked crossing to verify the route
 and order stay intact. Then compare a direct route the player opened.
+
+Use **F4** or **Character → Route journal** to start a recording. Walk to
+the destination. Open the journal at a stop to mark that visit as required.
+At the destination, choose **Finish and name this route**. You can review
+or remove a saved walk from the same journal. Continue restores the draft
+or finished route. Repeated visits to a square keep their own marks.
+[Route journal verification](Verification/MachineSystems/RouteJournal20261129/README.md)
+
+The journal records successful walking inputs and stores both ends of an
+ordinary chunk crossing before the transition autosave. If the matching
+arrival is blocked, it records the actual landing and flags the gap. A
+vault, lift or other relocation also leaves a gap where normal walking
+stops. Waiting and refused steps add no points. The recording shows where
+the player walked. Carrier quotes will assess footing, load and eligibility,
+including the western bridge that the current porter check rejects.
 
 Wild sites come from the actual generated world. Candidate routes need
 reachable entrances, room for their intended load, and a useful destination.

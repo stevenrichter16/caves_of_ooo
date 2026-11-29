@@ -169,7 +169,7 @@ namespace CavesOfOoo.Rendering
             else ControllerForceAttack(dx, dy);
         }
 
-        private void OpenControllerMenu(string title, List<(string label, Action action)> options)
+        private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true)
         {
             if (WorldActionMenuUI == null) { MessageLog.Add(title); return; }
             _controllerMenuActions.Clear();
@@ -183,7 +183,7 @@ namespace CavesOfOoo.Rendering
             _inputState = InputState.ControllerMenu;
             EnterCenteredPopupOverlayView();
             WorldActionMenuUI.Open(PlayerEntity, PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), rows, CurrentZone, title: title);
-            MessageLog.Add(title + " — A select, B back.");
+            if (showControllerHint) MessageLog.Add(title + " — A select, B back.");
         }
         private void HandleControllerMenu()
         {
@@ -218,7 +218,7 @@ namespace CavesOfOoo.Rendering
                 }),
                 ("Skills", OpenSkillsScreen), ("Abilities", OpenAbilityManager),
                 ("Quest log", OpenQuestLog), ("Factions", OpenFaction), ("Controls", OpenControlsReader),
-                ("World log", OpenLogHistory)
+                ("World log", OpenLogHistory), ("Route journal", OpenRouteJournal)
             });
         }
         private void OpenControllerAbilitySlots()

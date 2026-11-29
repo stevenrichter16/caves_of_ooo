@@ -40,6 +40,7 @@ namespace CavesOfOoo.Rendering
         private const int LedgerLineHeight = 23;
         private LedgerModalView _ledgerView;
         private Rect _ledgerPrevious, _ledgerNext, _ledgerContinue, _ledgerBack, _ledgerDetails;
+        private bool _isPrompt;
         private int _ledgerActionsY;
         private bool _ledgerHasPortrait;
         private readonly List<LedgerLine> _ledgerLines = new List<LedgerLine>();
@@ -121,9 +122,12 @@ namespace CavesOfOoo.Rendering
             if (document == null) return;
             Open(document.ToPlainText(), null, document);
         }
-        internal void Open(string message, DocumentReadAudio reading, AnnouncementDocument document)
+        internal void OpenPrompt(string title, string message) => Open(message, null, null, title);
+
+        internal void Open(string message, DocumentReadAudio reading, AnnouncementDocument document, string promptTitle = null)
         {
             if (string.IsNullOrEmpty(message)) return;
+            _isPrompt = promptTitle != null;
             _documentAudio=reading;
             _message = message;
             Document = document;
@@ -131,7 +135,7 @@ namespace CavesOfOoo.Rendering
             _showDetails = false;
             _pageIndex = _overviewPage = 0;
             _titleLines.Clear();
-            WrapText(document?.Title ?? "Field notes", 32, _titleLines);
+            WrapText(promptTitle ?? document?.Title ?? "Field notes", 32, _titleLines);
             BuildPages();
             _portrait = default;
             if (Application.isPlaying) RefreshPortrait();
@@ -235,6 +239,7 @@ namespace CavesOfOoo.Rendering
             ClearBgRegion();
             _ledgerView?.Hide();
             _isOpen = false;
+            _isPrompt = false;
             _documentAudio=null;
             Document=null;
             _portrait=default;
@@ -287,6 +292,25 @@ namespace CavesOfOoo.Rendering
                 AdvanceOrClose();
                 return;
             }
+        }
+
+        internal bool TryReadPromptButton(out bool save)
+        {
+            save = false;
+            if (!_isOpen || !_isPrompt) return false;
+            if (UseLedgerView)
+            {
+                if (!LedgerModalView.ReadPointer(out var pointer) || !_ledgerView.TryPoint(pointer, out var point)) return false;
+                save = _ledgerContinue.Contains(point);
+                return save || _ledgerBack.Contains(point);
+            }
+            if (!Input.GetMouseButtonDown(0) || !CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
+                Input.mousePosition, out int gx, out int gy) || gy != _worldTopY - (_popupH - 3)) return false;
+            int x = gx - _worldOriginX - 2;
+            string footer = BuildFooter(_controllerHints);
+            if (x < 0 || x >= footer.Length) return false;
+            save = x < footer.IndexOf(_controllerHints ? "[B]" : "[Esc]", System.StringComparison.Ordinal);
+            return true;
         }
 
         private void HandleLedgerPointer(Vector2 point)
@@ -423,6 +447,7 @@ namespace CavesOfOoo.Rendering
 
         private string BuildFooter(bool controller)
         {
+            if (_isPrompt) return controller ? "[A] Save   [B] Cancel" : "[Enter] Save   [Esc] Cancel";
             bool last = _pageIndex + 1 >= PageCount;
             if (HasDetails)
             {
@@ -555,9 +580,9 @@ namespace CavesOfOoo.Rendering
             if (!_showDetails || !last)
             {
                 _ledgerContinue = new Rect(_ledgerBack.xMin - 142, _ledgerActionsY, 134, 31);
-                DrawLedgerAction(_ledgerContinue, last ? "Close" : "Continue", true, true);
+                DrawLedgerAction(_ledgerContinue, _isPrompt ? "Save" : last ? "Close" : "Continue", true, true);
             }
-            DrawLedgerAction(_ledgerBack, _showDetails ? "Overview" : "Back", true, _showDetails && last);
+            DrawLedgerAction(_ledgerBack, _isPrompt ? "Cancel" : _showDetails ? "Overview" : "Back", true, _showDetails && last);
             _ledgerView.End();
         }
 

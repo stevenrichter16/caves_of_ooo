@@ -34,6 +34,7 @@ namespace CavesOfOoo.Rendering
             new Row("M", "ability manager (bind abilities to slots)"),
             new Row("1-0", "use hotbar ability"),
             new Row("Q", "quest log"),
+            new Row("F4", "route journal (record and review walks)"),
             new Row("Tab / Esc", "pause menu (save, load, controls, graphics, quit)"),
             new Row("F5", "quick save"),
             new Row("F6", "quick load"),
@@ -56,7 +57,7 @@ namespace CavesOfOoo.Rendering
             lines.Add("LB: attack nearest adjacent hostile. LT + LB: force attack in a chosen direction. LT + RB: pick a carried item to throw.");
             lines.Add("Y: walk toward a local edge. LT + Y: safe local exploration. Left stick click: visible known points of interest. Travel stops for danger/input, stays in this zone and does not auto-loot.");
             lines.Add("Right stick: look. D-pad up/down: stairs/world map. LT + D-pad left/right: zoom in/out. LT + RT: highlight visible points of interest.");
-            lines.Add("Menu: character (inventory, attributes, skills, abilities, quests, factions, controls). View: pause (save/load, graphics, quit). LT + Menu: controls.");
+            lines.Add("Menu: character (inventory, attributes, skills, abilities, quests, factions, route journal, controls). View: pause (save/load, graphics, quit). LT + Menu: controls.");
             lines.Add("RB / right stick click / LT + right stick click: reserved fire / reload / replace cell. Missile weapons, reload and energy cells are unavailable in this build.");
             lines.Add("Controller - menus and targeting");
             lines.Add("D-pad/left stick: navigate menus. A: confirm. B: back. Y: tab; LB/RB: pages where supported. Right stick up/down: page readers. LT + RT: item details where supported.");

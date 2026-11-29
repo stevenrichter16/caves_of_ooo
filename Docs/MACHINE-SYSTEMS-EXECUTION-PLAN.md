@@ -1,3 +1,14 @@
+**Route journal and fitting work — November 29, 2026.**
+F4 or Character → Route journal now records, marks, names and reviews
+real walks. Native play carried two raw hearthbulbs from the worked
+allotment to Morrowfast’s west bank. Both the crossing autosave and
+the named 44-point walk survived fresh Continue. The focused suite
+passed 157 cases with one explicit generator skipped. The developer
+porter spectator remains deferred at the player’s request. Next qualify
+shared bridge footing for a carrier, then use this walk for one physical
+delivery to the funded receiver. Keep ordinary local pathfinding available
+without a saved route. [Trade routes](TRADE-ROUTES.md) · [Route journal proof](Verification/MachineSystems/RouteJournal20261129/README.md)
+
 **Record a walk for a porter — November 29, 2026.**
 Make walk-and-record the primary route registration flow. Keep the
 winding course across chunks and let the player mark the few stops

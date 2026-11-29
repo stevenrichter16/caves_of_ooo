@@ -155,6 +155,7 @@ namespace CavesOfOoo.Rendering
             AbilityManagerOpen,   // WSP8.0 — KeyCode.M opens the ability manager modal
             ControllerMenu,
             ControllerDirection,
+            RouteNameOpen,
             QuestLogOpen,         // Q1 — KeyCode.Q opens the quest log overlay
             LogHistoryOpen
         }
@@ -547,6 +548,7 @@ namespace CavesOfOoo.Rendering
             if (_inputState == InputState.LogHistoryOpen) { HandleLogHistoryInput(); return; }
             if (_inputState == InputState.ControllerMenu) { HandleControllerMenu(); return; }
             if (_inputState == InputState.ControllerDirection) { HandleControllerDirection(); return; }
+            if (_inputState == InputState.RouteNameOpen) { HandleRouteNameInput(); return; }
 
             EnsureHotbarSelectionValid();
             SyncHotbarState();
@@ -644,6 +646,8 @@ namespace CavesOfOoo.Rendering
                     if (_pauseMenuUI.IsOpen)
                         return;  // suppress other input while modal up
                 }
+
+                if (InputHelper.GetKeyboardKeyDown(KeyCode.F4)) { OpenRouteJournal(); return; }
 
                 // Explicit player debug shortcut, independent of the full
                 // DevMode sandbox. Before held-wait/rate limits; no turn cost.
@@ -1120,6 +1124,7 @@ namespace CavesOfOoo.Rendering
 
                         if (result.Success)
                         {
+                            RouteRecording.RecordCrossing(PlayerEntity, CurrentZone, oldCell, direction.Value, result);
                             HandleZoneTransition(result);
                             EndTurnAndProcess();
                             return;
@@ -1278,6 +1283,7 @@ namespace CavesOfOoo.Rendering
 
             // Arrival memory must be captured by the transition autosave.
             SariAmbience.OnZoneEntered(PlayerEntity, result.NewZone);
+            RouteRecording.RecordGapIfMoved(PlayerEntity, result.NewZone);
 
             // ALPHA save-lifeline SM4: autosave on every successful zone
             // transition (this method only runs for successful results —
@@ -1355,6 +1361,7 @@ namespace CavesOfOoo.Rendering
             }
             finally
             {
+                RouteRecording.RecordGapIfMoved(paidActor, paidZone);
                 if (actionActor == null)
                 {
                     ActionResolutionGuard.SettlePendingAction(_throwDebtActor);

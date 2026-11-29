@@ -1,0 +1,498 @@
+{
+  "checks": {
+    "red": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "final": {
+      "total": 158,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "saveArchives": {
+    "DraftAtCrossing": {
+      "Quick.json": "19818490381200b52cc6c6ce22ca31f6647a5aafb92337c7f61e4ea2851d7c67",
+      "Quick.sav.gz": "9c6d0a0d315e9eb16dead076bde3d7c4a3cbcd805b2069e7a8c31a42f03da27a",
+      "Quick.json.bak": "e27174cad0e4707d224771a273d375f1e8987825500830f91dcf2f7332648461",
+      "Quick.sav.gz.bak": "bb1072487d726673a41f9701d167988b4580a05ee9c0b9e8f3b08c9ed131c816"
+    },
+    "NamedWestBankRoute": {
+      "Quick.json": "8ab53ab680ff0aee74949f6aa3aff25ee78c8599b3aa33f38fb7d07bd8fd646c",
+      "Quick.sav.gz": "4055f2f8774247d3acd408b0b82ba4d6218a306cfe186dd50450f3deffc57970",
+      "Quick.json.bak": "19818490381200b52cc6c6ce22ca31f6647a5aafb92337c7f61e4ea2851d7c67",
+      "Quick.sav.gz.bak": "9c6d0a0d315e9eb16dead076bde3d7c4a3cbcd805b2069e7a8c31a42f03da27a"
+    }
+  },
+  "normalSaveAndTrackedFileGuards": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorRestored": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "screenshots": {
+    "01-crossing-and-required-stop.png": "28c26b37833b21f864057b9d992e26e1dcdf97cd1451f2b2d15ebcaf16af26f7",
+    "02-name-and-save-a-route.png": "419356743887790a3e7a4a5ff415df935b8311ad17880359a4e1f5d3aefc5c60",
+    "03-named-route-after-continue.png": "8d3af9765168fd7dbe8420065c640ab0ebc3eae80a46671e8c7db2829c6ab77f"
+  },
+  "readerButtons": [
+    {
+      "button": "Cancel",
+      "x": 1363.72253,
+      "y": 571.1044,
+      "footer": "[Enter] Save   [Esc] Cancel"
+    },
+    {
+      "button": "Save",
+      "x": 1180.44128,
+      "y": 571.1044,
+      "footer": "[Enter] Save   [Esc] Cancel"
+    }
+  ],
+  "world": {
+    "01-earned-harvest": {
+      "tick": 590,
+      "zone": "Overworld.2.6.0",
+      "X": 61,
+      "Y": 11,
+      "hp": 40,
+      "draft": null,
+      "saved": null,
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "02-recording": {
+      "tick": 590,
+      "zone": "Overworld.2.6.0",
+      "X": 61,
+      "Y": 11,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 1,
+        "pointsSha256": "30cea8deeeaaa702d7915355d739ab733bea321a12d2fbb95999b65ea4ea1e0c",
+        "requiredSteps": [],
+        "crossingSteps": [],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "04-waypoint": {
+      "tick": 690,
+      "zone": "Overworld.2.6.0",
+      "X": 71,
+      "Y": 12,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 11,
+        "pointsSha256": "f71c581272efb0d4662569c1fa2b37767d4f8ec4a44896e9fb044e02cc583d8c",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "06-crossing": {
+      "tick": 810,
+      "zone": "Overworld.3.6.0",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 23,
+        "pointsSha256": "bfb002aff0533deb001490763b006f662e1bb89689b4b022ff7a74a77cc9ebdd",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [
+          22
+        ],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "07-fresh-draft": {
+      "tick": 800,
+      "zone": "Overworld.3.6.0",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 23,
+        "pointsSha256": "bfb002aff0533deb001490763b006f662e1bb89689b4b022ff7a74a77cc9ebdd",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [
+          22
+        ],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "08-west-bank": {
+      "tick": 1010,
+      "zone": "Overworld.3.6.0",
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 44,
+        "pointsSha256": "fd7c412a6706619c610a6fd904a651d50021dcb7a7be47d98ca6c73b0c801c36",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [
+          22
+        ],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "09-saved": {
+      "tick": 1010,
+      "zone": "Overworld.3.6.0",
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "draft": null,
+      "saved": [
+        {
+          "Name": "west bank",
+          "Truncated": false,
+          "count": 44,
+          "pointsSha256": "fd7c412a6706619c610a6fd904a651d50021dcb7a7be47d98ca6c73b0c801c36",
+          "requiredSteps": [
+            10
+          ],
+          "crossingSteps": [
+            22
+          ],
+          "gapSteps": []
+        }
+      ],
+      "mode": "Normal",
+      "reader": "Name this route\n\nwest bank\u258f\n\nType a name, or keep the suggested one.",
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "10-fresh-saved": {
+      "tick": 1010,
+      "zone": "Overworld.3.6.0",
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "draft": null,
+      "saved": [
+        {
+          "Name": "west bank",
+          "Truncated": false,
+          "count": 44,
+          "pointsSha256": "fd7c412a6706619c610a6fd904a651d50021dcb7a7be47d98ca6c73b0c801c36",
+          "requiredSteps": [
+            10
+          ],
+          "crossingSteps": [
+            22
+          ],
+          "gapSteps": []
+        }
+      ],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "11-saved-reader": {
+      "tick": 1010,
+      "zone": "Overworld.3.6.0",
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "draft": null,
+      "saved": [
+        {
+          "Name": "west bank",
+          "Truncated": false,
+          "count": 44,
+          "pointsSha256": "fd7c412a6706619c610a6fd904a651d50021dcb7a7be47d98ca6c73b0c801c36",
+          "requiredSteps": [
+            10
+          ],
+          "crossingSteps": [
+            22
+          ],
+          "gapSteps": []
+        }
+      ],
+      "mode": "AnnouncementOpen",
+      "reader": "west bank\n\n43 recorded steps\nStart at Overworld.2.6.0 (61, 11)\n\nRequired stop at step 10\nOverworld.2.6.0 (71, 12)\n\nCrossing after step 21\nOverworld.2.6.0 (79, 22) \u2192 Overworld.3.6.0 (0, 22)\n\nEnd at Overworld.3.6.0 (21, 14)\n\nA record of your walk. A porter still needs a suitable path for their load.",
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "prompt-start": {
+      "tick": 800,
+      "zone": "Overworld.3.6.0",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 23,
+        "pointsSha256": "bfb002aff0533deb001490763b006f662e1bb89689b4b022ff7a74a77cc9ebdd",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [
+          22
+        ],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "prompt-cancelled": {
+      "tick": 800,
+      "zone": "Overworld.3.6.0",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "draft": {
+        "Name": null,
+        "Truncated": false,
+        "count": 23,
+        "pointsSha256": "bfb002aff0533deb001490763b006f662e1bb89689b4b022ff7a74a77cc9ebdd",
+        "requiredSteps": [
+          10
+        ],
+        "crossingSteps": [
+          22
+        ],
+        "gapSteps": []
+      },
+      "saved": [],
+      "mode": "Normal",
+      "reader": "ford\u258f\n\nType a name, or keep the suggested one.",
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "prompt-saved": {
+      "tick": 800,
+      "zone": "Overworld.3.6.0",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "draft": null,
+      "saved": [
+        {
+          "Name": "ford",
+          "Truncated": false,
+          "count": 23,
+          "pointsSha256": "bfb002aff0533deb001490763b006f662e1bb89689b4b022ff7a74a77cc9ebdd",
+          "requiredSteps": [
+            10
+          ],
+          "crossingSteps": [
+            22
+          ],
+          "gapSteps": []
+        }
+      ],
+      "mode": "Normal",
+      "reader": "ford\u258f\n\nType a name, or keep the suggested one.",
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "namedWalk": {
+    "Name": "west bank",
+    "Truncated": false,
+    "count": 44,
+    "pointsSha256": "fd7c412a6706619c610a6fd904a651d50021dcb7a7be47d98ca6c73b0c801c36",
+    "requiredSteps": [
+      10
+    ],
+    "crossingSteps": [
+      22
+    ],
+    "gapSteps": []
+  }
+}

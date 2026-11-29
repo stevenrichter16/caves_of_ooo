@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             int newX = currentCell.X + dx;
             int newY = currentCell.Y + dy;
 
-            return TryMoveTo(entity, zone, newX, newY);
+            return TryMoveTo(entity, zone, newX, newY, recordWalk: true);
         }
 
         /// <summary>
@@ -104,6 +104,7 @@ namespace CavesOfOoo.Core
             int oldY = currentCell.Y;
             if (!zone.MoveEntity(entity, newX, newY)) return new MoveResult(false,false,null);
 
+            RouteRecording.RecordWalk(entity, zone, currentCell, dx, dy);
             NotifyVisualMove(entity, zone, oldX, oldY, newX, newY, false);
 
             // Notify renderer: old cell needs re-render (entity gone) and
@@ -134,6 +135,9 @@ namespace CavesOfOoo.Core
         /// Returns true if the move succeeded, false if blocked or out of bounds.
         /// </summary>
         public static bool TryMoveTo(Entity entity, Zone zone, int x, int y)
+            => TryMoveTo(entity, zone, x, y, recordWalk: false);
+
+        private static bool TryMoveTo(Entity entity, Zone zone, int x, int y, bool recordWalk)
         {
             if (!zone.InBounds(x, y)) return false;
 
@@ -161,6 +165,7 @@ namespace CavesOfOoo.Core
             int oldY = currentCell?.Y ?? -1;
             if (!zone.MoveEntity(entity, x, y)) return false;
 
+            if (recordWalk) RouteRecording.RecordWalk(entity, zone, currentCell, x - oldX, y - oldY);
             NotifyVisualMove(entity, zone, oldX, oldY, x, y, false);
 
             DirtyForMove(entity, oldX, oldY, x, y);
