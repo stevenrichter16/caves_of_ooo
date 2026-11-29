@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
@@ -232,6 +234,105 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OccupiedBookedStanceKeepsEscrowUntilTheSameStanceReopens()
+        {
+            var booking = PackOneMeasureAndReadBooking();
+            var stance = UnboundPickupStance();
+            Assert.That(Choose(marker, booking), Is.True);
+            AssertBookingHeld();
+            var reservation = box.GetPart<LocalPorterReservationPart>();
+            var sellerCell = Zone.GetEntityCell(Actor);
+
+            StartClock();
+            WorkTurn();
+            Assert.That(Zone.GetEntityCell(steward), Is.Not.SameAs(home));
+            Assert.That(Zone.MoveEntity(Actor, stance.X, stance.Y), Is.True);
+            Assert.That(UnboundPickupStance(), Is.Not.SameAs(stance), "A different adjacent stance is still reachable.");
+            for (int step = 0; step < 40; step++) WorkTurn();
+
+            AssertPurchaseUnpaidAndCargoUntouched(0, Price);
+            Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(reservation));
+            Assert.That(State<bool>("HasPickupStance"), Is.True);
+            Assert.That((State<int>("PickupX"), State<int>("PickupY")), Is.EqualTo((stance.X, stance.Y)));
+
+            Assert.That(Zone.MoveEntity(Actor, sellerCell.X, sellerCell.Y), Is.True);
+            for (int step = 0; step < 40 && Zone.GetEntityCell(box) == post; step++) WorkTurn();
+
+            Assert.That(Zone.GetEntityCell(steward), Is.SameAs(stance), PickupFailure());
+            Assert.That(box.GetPart<PhysicsPart>().InInventory, Is.SameAs(steward));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(reservation));
+            Assert.That(State<int>("Escrow"), Is.Zero);
+            Assert.That(State<int>("Payout"), Is.EqualTo(Price));
+            var payout = Row(marker, Payout);
+            Assert.That(Choose(marker, payout), Is.True);
+            Assert.That(Choose(marker, payout), Is.False);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(StartingDrams + Price));
+        }
+
+        [Test]
+        public void StaleQuoteCannotBookADifferentPickupStance()
+        {
+            var oldQuote = PackOneMeasureAndReadBooking();
+            var stance = UnboundPickupStance();
+            var obstacle = content.Factory.CreateEntity("Player");
+            Assert.That(Zone.AddEntity(obstacle, stance.X, stance.Y), Is.True);
+            var replacementStance = UnboundPickupStance();
+            Assert.That(replacementStance, Is.Not.SameAs(stance));
+            var replacement = Row(marker, Book);
+
+            Assert.That(Choose(marker, oldQuote), Is.False);
+            AssertPurchaseUnpaidAndCargoUntouched(Price, 0);
+            Assert.That(box.HasPart<LocalPorterReservationPart>(), Is.False);
+            Assert.That(oldQuote.Hint.ToLowerInvariant(), Does.Contain(PickupSide(stance)));
+            Assert.That(replacement.Hint.ToLowerInvariant(), Does.Contain(PickupSide(replacementStance)));
+            Assert.That(oldQuote.Command, Does.EndWith($"|{stance.X}|{stance.Y}"));
+            Assert.That(replacement.Command, Does.EndWith($"|{replacementStance.X}|{replacementStance.Y}"));
+            Assert.That(Choose(marker, replacement), Is.True);
+            AssertBookingHeld();
+            Assert.That((State<int>("PickupX"), State<int>("PickupY")),
+                Is.EqualTo((replacementStance.X, replacementStance.Y)));
+        }
+
+        [Test]
+        public void StewardStandingOnThePostBooksALegalNeighborInstead()
+        {
+            PackOneMeasureAndReadBooking();
+            Assert.That(Zone.MoveEntity(steward, post.X, post.Y), Is.True);
+            var quote = Row(marker, Book);
+
+            Assert.That(Choose(marker, quote), Is.True);
+            Assert.That(State<bool>("HasPickupStance"), Is.True);
+            var agreed = Zone.GetCell(State<int>("PickupX"), State<int>("PickupY"));
+            Assert.That(agreed, Is.Not.SameAs(post));
+            Assert.That(Distance(agreed, post), Is.EqualTo(1));
+            AssertPurchaseUnpaidAndCargoUntouched(0, Price);
+        }
+
+        [Test]
+        public void LegacyBookingWithoutAStanceCanUseAnAlternateArrival()
+        {
+            var booking = PackOneMeasureAndReadBooking();
+            var stance = UnboundPickupStance();
+            Assert.That(Choose(marker, booking), Is.True);
+            // Older saves have no value for this new field and hydrate with its default.
+            purchase.GetType().GetField("HasPickupStance")?.SetValue(purchase, false);
+            var obstacle = content.Factory.CreateEntity("Player");
+            Assert.That(Zone.AddEntity(obstacle, stance.X, stance.Y), Is.True);
+            Assert.That(UnboundPickupStance(), Is.Not.SameAs(stance));
+
+            StartClock();
+            for (int step = 0; step < 40 && Zone.GetEntityCell(box) == post; step++) WorkTurn();
+
+            Assert.That(Zone.GetEntityCell(steward), Is.Not.SameAs(stance));
+            Assert.That(Distance(Zone.GetEntityCell(steward), post), Is.LessThanOrEqualTo(1));
+            Assert.That(box.GetPart<PhysicsPart>().InInventory, Is.SameAs(steward), PickupFailure());
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(State<int>("Escrow"), Is.Zero);
+            Assert.That(State<int>("Payout"), Is.EqualTo(Price));
+        }
+
+        [Test]
         public void SaleBoxRefusesTwoMeasuresWhileThePublicBoxStillAcceptsThem()
         {
             var saleBox = post.Objects.Single(e => e.BlueprintName == "GleanersSaleBox");
@@ -346,6 +447,16 @@ namespace CavesOfOoo.Tests
         }
 
         private T State<T>(string name) => (T)purchase.GetType().GetField(name).GetValue(purchase);
+
+        private Cell UnboundPickupStance()
+        {
+            var routeMethod = typeof(LocalPorterPart).GetMethod("Route", BindingFlags.Static | BindingFlags.NonPublic);
+            var route = (List<Cell>)routeMethod.Invoke(null, new object[] { steward, marker, Zone, null });
+            Assert.That(route, Is.Not.Null, "The glade should still have an approach to the loading post.");
+            return route.LastOrDefault() ?? Zone.GetEntityCell(steward);
+        }
+
+        private string PickupSide(Cell stance) => SoundingRodPart.Bearing(stance.X - post.X, stance.Y - post.Y);
 
         private string PickupFailure() => $"Steward at {Zone.GetEntityPosition(steward)}, loading post at {(post.X, post.Y)}, "
             + $"purchase phase {State<object>("Phase")}. {State<string>("Note")}";

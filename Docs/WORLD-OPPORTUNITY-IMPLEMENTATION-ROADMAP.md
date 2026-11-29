@@ -97,6 +97,15 @@ information about unseen creatures and advances no game time. Whole-site
 certification and unattended collection remain separate.
 [Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 
+**An occupied loading square can hold up an agreed pickup for #21–27
+and #41–45.** The Gleaners’ clay sale names the exact square before the
+seller books. Standing on that square holds the same parcel and 16 drams
+through Continue. Moving aside lets the steward use the same booking.
+The money becomes available only after the buyer reaches the named
+square and takes the exact parcel. A field purchase tied to a producing
+machine still needs its own receiver and buyer.
+[Exact loading playtest](Verification/MachineSystems/ExactBuyerLanding20261129/README.md)
+
 **A funded buyer uses the existing route for #21–27 and #41–45.** The
 Gleaners’ steward buys one compatible measure to complete the actual well
 lining bill. The seller packs a real box, is paid at pickup, and can complete

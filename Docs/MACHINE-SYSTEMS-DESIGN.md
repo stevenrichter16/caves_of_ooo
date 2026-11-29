@@ -1,3 +1,13 @@
+**A funded pickup uses the agreed loading square.**
+The existing local porter route can require one exact adjacent endpoint.
+Gleaners’ steward names it before the seller accepts. A blocked spot
+holds the parcel and escrow until the same square is clear. Pickup
+checks carry capacity and the loaded return from that spot before funds
+change hands. Saved orders from before the new quote use their existing
+adjacent arrival rule. Field plans can reuse the exact endpoint rule
+once a real buyer and receiving use are available.
+[Gleaners’ exact pickup verification](Verification/MachineSystems/ExactBuyerLanding20261129/README.md)
+
 **Graded repair quotes use their actual payment rules.**
 Local repair previews show how many compatible carried units cover
 the bill. The same selection rule governs payment. Live refusal

@@ -1,3 +1,14 @@
+**Keep the agreed landing for a paid pickup — November 29, 2026, America/Chicago.**
+The Gleaners’ order quoted the northwest square at (28,18). The traveler
+stood there, leaving the same box and 16-dram escrow at the post. Fresh
+Continue kept the wait. After stepping clear, the same steward walked
+to the exact square and collected the original clay. A second Continue
+kept the paid delivery. The original measure and the steward’s stock
+then restored the well. Next qualify a production
+buyer at a real short-route site. The Peat Works repair bill is the
+candidate in the secure field sites design.
+[Native checks, play and screenshots](Verification/MachineSystems/ExactBuyerLanding20261129/README.md)
+
 **Mac field setup milestone — November 28, 2026, America/Chicago.**
 The universal Mac app from `acb0c547c` includes the braced intake, fitted
 guard and pickup survey. An Apple M5 play session continued the archived

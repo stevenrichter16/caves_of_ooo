@@ -220,6 +220,21 @@ Give sites different reasons to invest. A nearby lane on sound ground may alread
 
 ### First route trial at Gleaners’
 
+**Exact landing trial.** The seller’s quote names one legal square beside
+the post. The steward may take another way to that square. If a traveler,
+pool or other obstacle blocks it, the clay stays in its reserved box and
+the 16 drams stay in escrow. In play, a traveler occupied the square and
+kept that state through Continue. Stepping clear let the same order
+proceed. The steward checks the loaded route from that square before
+transferring the box or releasing payment. Existing bookings with no
+recorded stance use their prior adjacent pickup rule.
+[Exact loading proof](Verification/MachineSystems/ExactBuyerLanding20261129/README.md)
+
+This checks the same exact arrival that a field plan will need. The
+verified Causeway roster has a ferry post and wildlife. A real buyer
+and a place for the buyer to use the load still need to be established
+there. The trial used the Gleaners’ steward and the cracked well.
+
 **First funded purchase.** The steward now buys one compatible measure for
 16 drams from a finite work account. The sale box has its own one-measure
 intake. It uses the existing loading marker alongside the original public hire.
@@ -240,6 +255,23 @@ Use matched intact and open route branches. Compare both directions, actual move
 Implementation seam for the buyer trial: bind one purchase to the exact damaged well and close it before releasing repair stock. Recheck that the need still exists at pickup. A manual repair before pickup unwinds the booking and buyer escrow once. Use a separate finite work account because ordinary Villagers purses can be topped up even without shop stock. Use a private, nonstacking sale box with a one-measure intake policy. Existing one-measure freight recognizes the public shelf specifically. Reuse its payload, provenance, gross weight and route checks where applicable. Guard the box through the transfer and preserve the exact repair receipt. The path finder starts from the actor’s current cell, so preview or check the return from the actual post before settling. [Purse refill](../Assets/Scripts/Gameplay/Economy/TraderRestockSystem.cs) · [Parcel policy](../Assets/Scripts/Gameplay/Items/DeliveryStoragePart.cs) · [Currency and custody transaction](../Assets/Scripts/Gameplay/Inventory/InventoryTransaction.cs)
 
 Keep alternative anchors for a second pass. Orven’s Wayside kitchen already receives exact clay by porter and uses locally gathered claspbean in a real batch, which makes an eventual produce contract credible. Collection would need an admitted stand with two useful ways through. The pan requires Orven nearby and the native commission takes player-carried ingredients. Start with delivered produce entering real trade stock before testing direct kitchen intake. Gantry’s exact grain turn-ins support buyer demand, but the marked grain field is in another zone, normal camp placement refuses the POI, and the existing task credits an authored reward. Peat Works has a real drained shortcut and dry detour. Its generator’s eight-direction player route cannot certify the existing 32-step, cardinal carrier route. The Stump cascade has actual harvest and a downstream perch recipe, while the known stove is across zones at Morrowfast. [Wayside parcel](Verification/MachineSystems/PorterCausalTrace20261125/README.md) · [Wayside field meal](Verification/MachineSystems/KitchenOrdinaryContrast20261125/README.md) · [Gantry supply definition](../Assets/Scripts/Gameplay/World/RegionalSituations.cs) · [Peat route generation](../Assets/Scripts/Gameplay/World/SoddenWorksDrainage.cs)
+
+### Candidate production pickup at Peat Works
+
+The abandoned rig needs two measures of fire clay. A visiting Sumphold
+cutter could bring one measure and a finite work purse for the other. The
+player could make the second measure from local mire in a portable still.
+The cutter would walk to the exact loading spot, pay for the one measure,
+and bring it back for the existing rig repair. The traveler can still
+make or bring both measures and repair the rig directly.
+
+Qualify a dry work point and both walking legs before authoring the order.
+Use a separate mire source to make the clay, then compare the same order
+across the intact and drained shallow crossing. That lets the traveler
+choose between changing the ground and keeping a usable detour. The
+previous play verifies portable production and the repair. A visitor and
+their funded collection remain proposed.
+[Existing Peat Works playtest](Verification/MachineSystems/PeatWorksPortableClay20261128/README.md)
 
 ## Harvest, sale, and physical custody
 

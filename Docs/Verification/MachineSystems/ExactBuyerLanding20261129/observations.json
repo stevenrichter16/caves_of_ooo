@@ -1,0 +1,642 @@
+{
+  "setup": {
+    "seed": 65,
+    "zone": "Overworld.11.10.0",
+    "hardware": "Apple M5",
+    "unity": "6000.3.4f1",
+    "source": "GleanersPaidBuyer20261129/Booked",
+    "worldControlsDuringThisTrial": []
+  },
+  "quote": {
+    "Display": "sell one measure (16 drams)",
+    "key": "v",
+    "Command": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+    "IsDisabled": false,
+    "DisabledCode": "",
+    "DisabledReason": "",
+    "Hint": "Pickup is northwest of the post. The steward walks 24 steps here and 24 back. Collect payment here after pickup.",
+    "via": null
+  },
+  "observations": {
+    "legacy-loaded": {
+      "tick": 1070,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": false,
+      "PickupX": 0,
+      "PickupY": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": null,
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "legacy-cancelled": {
+      "tick": 1070,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Open",
+      "Budget": 16,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": false,
+      "PickupX": 0,
+      "PickupY": 0,
+      "OrderID": "GleanersClayBook:2696|2699|0|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24",
+      "Note": "The sale was cancelled and the clay was released.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": null
+    },
+    "exact-booked": {
+      "tick": 1080,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": "The steward's walking route is blocked.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "landing-occupied": {
+      "tick": 1150,
+      "x": 28,
+      "y": 18,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": "The agreed loading spot is blocked.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "occupied-after-continue": {
+      "tick": 1150,
+      "x": 28,
+      "y": 18,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": "The agreed loading spot is blocked.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "still-waiting-at-the-same-spot": {
+      "tick": 1180,
+      "x": 28,
+      "y": 18,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": "The agreed loading spot is blocked.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "traveler-steps-aside": {
+      "tick": 1190,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Collecting",
+      "Budget": 0,
+      "Escrow": 16,
+      "Payout": 0,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": "The agreed loading spot is blocked.",
+      "box": "7222",
+      "holder": null,
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Carrying",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "seller-paid-once": {
+      "tick": 1440,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 28,
+      "by": 18,
+      "buyerHP": 24,
+      "phase": "Carrying",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 59,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "at-exact-pickup": {
+      "tick": 1440,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 28,
+      "by": 18,
+      "buyerHP": 24,
+      "phase": "Carrying",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 16,
+      "drams": 43,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "delivered": {
+      "tick": 1690,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 59,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1"
+    },
+    "delivered-cargo-continued": {
+      "tick": 1690,
+      "x": 28,
+      "y": 19,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Delivered",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 59,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ]
+    },
+    "traveler-receives-both-measures": {
+      "tick": 2020,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 59,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": false,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        },
+        {
+          "ID": "7223",
+          "BlueprintName": "FireClay",
+          "count": 1
+        },
+        {
+          "ID": "03494ec22d874e6d937572e1f6fd4ef1",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ]
+    },
+    "well-restored-with-the-purchased-clay": {
+      "tick": 2030,
+      "x": 40,
+      "y": 7,
+      "hp": 40,
+      "buyer": "7221",
+      "bx": 40,
+      "by": 8,
+      "buyerHP": 24,
+      "phase": "Released",
+      "Budget": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "drams": 59,
+      "HasPickupStance": true,
+      "PickupX": 28,
+      "PickupY": 18,
+      "OrderID": "GleanersClayBook:2696|2699|2|7222|03494ec22d874e6d937572e1f6fd4ef1|24|24|28|18",
+      "Note": null,
+      "box": "7222",
+      "holder": "7221",
+      "contained": [],
+      "stock": "7223",
+      "well": "2689",
+      "wellReady": true,
+      "publicPhase": "Delivered",
+      "publicBox": "2694",
+      "cargo": "03494ec22d874e6d937572e1f6fd4ef1",
+      "inventory": [
+        {
+          "ID": "2706",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "alternateReachabilityObserved": {
+    "bound": [
+      28,
+      18
+    ],
+    "available": true,
+    "boundAlternative": [
+      28,
+      19
+    ],
+    "steps": 27,
+    "tick": 1150
+  },
+  "blockedReader": {
+    "open": true,
+    "title": "clay loading marker",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "The porter has the packed box. 6 drams held here. \nThe well steward will collect the clay northwest of the post. The agreed loading spot is blocked.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Carry one measure at a time or both loose without a fee. To hire the porter, pack one or two measures into the box and bring it here.\nCost and limits: A shorter clear walk can lower the next fare. The hire quote includes the current route and the weight of the packed box. Hard pack room is the remaining space under your pack limit. The weight on the HUD shows your strength allowance. The porter earns one dram at pickup and the rest on receipt. If the parcel returns, you get the remaining fare back. The porter pauses while you are away from this area. The order stays booked.\nRight now you can: cancel delivery.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Description",
+        "Text": "The porter takes a packed clay box from this spot to the shelf by the well. Speak here after packing. Carry it yourself if the route is unsafe or the fare is too dear.",
+        "DetailsOnly": false
+      }
+    ],
+    "page": 0,
+    "count": 2,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "The porter has the packed box. 6 drams held here. ",
+      "The well steward will collect the clay northwest of",
+      "the post. The agreed loading spot is blocked.",
+      "",
+      "HOW TO USE",
+      "",
+      "Carry one measure at a time or both loose without a",
+      "fee. To hire the porter, pack one or two measures",
+      "into the box and bring it here.",
+      "Cost and limits: A shorter clear walk can lower the",
+      "next fare. The hire quote includes the current",
+      "route and the weight of the packed box. Hard pack",
+      "room is the remaining space under your pack limit.",
+      "The weight on the HUD shows your strength",
+      "allowance. The porter earns one dram at pickup and",
+      "the rest on receipt. If the parcel returns, you get",
+      "the remaining fare back. The porter pauses while",
+      "you are away from this area. The order stays booked."
+    ],
+    "footer": "[Left] prev [Right] next [Enter] next  [Esc] back",
+    "tick": 1150
+  },
+  "saveArchives": {
+    "blocked": {
+      "archive": "/Users/steven/coo-verification/runs/ExactBuyerLanding20261129/archives/Blocked/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "dba810adba1891d85f028eb16d2eb022ff739b25215527b52132faf8fa89c12d",
+        "Quick.sav.gz": "a78c049f518b543559c6b30cff069596d121dc5f18a55933b6eb26c86f80f92d",
+        "Quick.json.bak": "fd2df67aa5c3b041eee7a17308c162cdb6eabdb451be1194376287e3db68f445",
+        "Quick.sav.gz.bak": "bc22c9bb573df27c2bedcf2adcb46df9fd51e1312f3a328d800de6f9d4ec9c46"
+      }
+    },
+    "delivered": {
+      "archive": "/Users/steven/coo-verification/runs/ExactBuyerLanding20261129/archives/Delivered/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "cea78ebe81fe807a3879cb118525f728131e4d57fb86a2f480e64e17cd383b26",
+        "Quick.sav.gz": "4463dd93e1ce8cf211a0350f91586fe60263bc98dee9cda26801e7617f3a47be",
+        "Quick.json.bak": "dba810adba1891d85f028eb16d2eb022ff739b25215527b52132faf8fa89c12d",
+        "Quick.sav.gz.bak": "a78c049f518b543559c6b30cff069596d121dc5f18a55933b6eb26c86f80f92d"
+      }
+    },
+    "repaired": {
+      "archive": "/Users/steven/coo-verification/runs/ExactBuyerLanding20261129/archives/Repaired/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "44b2ffe9fe6f25ef6d29a5cfb741f5e4c9fb0dd6e2dab4c1529fbc7199296fc3",
+        "Quick.sav.gz": "b3c1c2c016decdbef7701c32c9fbf7214fa7f45354ee5230c9138dcdd7ae14ed",
+        "Quick.json.bak": "cea78ebe81fe807a3879cb118525f728131e4d57fb86a2f480e64e17cd383b26",
+        "Quick.sav.gz.bak": "4463dd93e1ce8cf211a0350f91586fe60263bc98dee9cda26801e7617f3a47be"
+      }
+    }
+  },
+  "checks": {
+    "baseline": {
+      "total": "11",
+      "passed": "9",
+      "failed": "2",
+      "skipped": "0",
+      "duration": "9.8959093",
+      "nonpassing": [
+        "OccupiedBookedStanceKeepsEscrowUntilTheSameStanceReopens",
+        "StaleQuoteCannotBookADifferentPickupStance"
+      ],
+      "xmlSha256": "84a899413f552feca1cc1c221cf631ff936f4ff5ee0b83106f2ace42c77a4951"
+    },
+    "final": {
+      "total": "257",
+      "passed": "257",
+      "failed": "0",
+      "skipped": "0",
+      "duration": "56.2982246",
+      "nonpassing": [],
+      "xmlSha256": "b3a68cdd93cfd22dc4a2adc19074d4d413c83ac454f3465f139acff8376655fb"
+    }
+  },
+  "screenshots": {
+    "01-exact-booking-quote.png": "62ad06b5c105cda0d8a848caae6cb63dfd3efc9859f489c5b7e4a88060839f53",
+    "02-loading-spot-occupied.png": "e491f4a830f59e6bb6ec8273220b27f5b255bcebcb2307de279e14ccc987db8e",
+    "03-payment-after-exact-pickup.png": "a32889784db121b455b6b5747aca961a30aea2ca8f4e27bd12c7db5ca463d5d2",
+    "04-well-uses-the-paid-clay.png": "4b9de04ad5272ed01dd21b24d4ccb3c951d60b55ce80eab7794343badf148037"
+  },
+  "guardedFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  }
+}

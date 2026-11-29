@@ -20,6 +20,8 @@ namespace CavesOfOoo.Core
         public override string Name => "GleanersClayBuyer";
         public Entity Buyer, Well, Box, Stock, Seller, Cargo;
         public int Budget, Escrow, Payout, HomeX, HomeY, Revision;
+        public int PickupX, PickupY;
+        public bool HasPickupStance;
         public GleanersClayPurchasePhase Phase;
         public string Note, OrderID;
 
@@ -33,6 +35,9 @@ namespace CavesOfOoo.Core
         {
             string status = Phase switch
             {
+                GleanersClayPurchasePhase.Collecting when PickupCell(context.Zone) is { } stance
+                    && context.Zone.GetEntityCell(ParentEntity) is { } post
+                    => $"The well steward will collect the clay {PickupBearing(post, stance)} of the post.",
                 GleanersClayPurchasePhase.Collecting => "The well steward is coming to collect the clay.",
                 GleanersClayPurchasePhase.Carrying => "The steward is carrying the purchased clay back to the well.",
                 GleanersClayPurchasePhase.Delivered => "The steward has both measures for the well.",
@@ -75,9 +80,9 @@ namespace CavesOfOoo.Core
         {
             if (Phase == GleanersClayPurchasePhase.Open)
             {
-                if (Offer(actor, zone, out var quote, out int there, out int back, out string refusal))
+                if (Offer(actor, zone, out var quote, out var stance, out int there, out int back, out string refusal))
                     actions?.AddActionWithHint("Offer one measure of clay", $"sell one measure ({Price} drams)", quote,
-                        $"The steward walks {there} steps here and {back} back. Payment waits here after pickup.",
+                        $"Pickup is {PickupBearing(zone.GetEntityCell(ParentEntity), stance)} of the post. The steward walks {there} steps here and {back} back. Collect payment here after pickup.",
                         'v', 55, time: ActionTime.OneAction);
                 else
                     actions?.AddDisabled("Offer one measure of clay", "sell one measure", "steward-unavailable", refusal, 'v', 55);
@@ -107,9 +112,10 @@ namespace CavesOfOoo.Core
             return !e.Handled;
         }
 
-        private bool Offer(Entity actor, Zone zone, out string quote, out int there, out int back, out string refusal)
+        private bool Offer(Entity actor, Zone zone, out string quote, out Cell stance, out int there, out int back, out string refusal)
         {
             quote = null;
+            stance = null;
             there = back = 0;
             refusal = "The well steward has no funded need for another measure.";
             if (Phase != GleanersClayPurchasePhase.Open || Budget != Price || Escrow != 0 || Payout != 0
@@ -122,38 +128,43 @@ namespace CavesOfOoo.Core
                 || !ConnectedClayProvenance.CanMerge(Stock, clay)) return false;
 
             refusal = "The steward needs a clear walk in both directions and room to carry the box.";
-            var firstLeg = ToPost(zone);
-            var stand = firstLeg?.LastOrDefault() ?? zone.GetEntityCell(Buyer);
-            var secondLeg = ToWell(zone, stand);
-            if (!LocalPorterPart.CanDoLocalWork(Buyer, zone) || !Fits(zone, alreadyCarried: false)
-                || firstLeg == null || secondLeg == null)
-                return false;
+            if (!LocalPorterPart.CanDoLocalWork(Buyer, zone) || !Fits(zone, alreadyCarried: false)) return false;
+            var post = zone.GetEntityCell(ParentEntity);
+            var firstLeg = LocalPorterPart.Route(Buyer, ParentEntity, zone,
+                cell => cell != post && LocalPorterPart.ClearStep(Buyer, zone, cell));
+            if (firstLeg == null) return false;
+            stance = firstLeg.LastOrDefault() ?? zone.GetEntityCell(Buyer);
+            var secondLeg = ToWell(zone, stance);
+            if (secondLeg == null) return false;
             there = firstLeg.Count;
             back = secondLeg.Count;
-            quote = $"{Key(BookPrefix, actor)}|{Box.ID}|{clay.ID}|{there}|{back}";
+            quote = $"{Key(BookPrefix, actor)}|{Box.ID}|{clay.ID}|{there}|{back}|{stance.X}|{stance.Y}";
             refusal = null;
             return true;
         }
 
         private bool Book(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
-            if (!Offer(actor, zone, out string current, out _, out _, out _) || current != command) return false;
+            if (!Offer(actor, zone, out string current, out var stance, out _, out _, out _) || current != command) return false;
             var clay = MeasureInSaleBox(zone);
             if (!Claim(tx, actor) || !tx.TryClaim(clay, actor, BookPrefix)) return false;
             var mark = new LocalPorterReservationPart { Ledger = ParentEntity, OrderID = command };
             int oldRevision = Revision;
             var oldNote = Note;
             var oldId = OrderID;
+            var previousStance = (HasPickupStance, PickupX, PickupY);
             tx.Do(() =>
             {
                 Revision++; Budget -= Price; Escrow = Price; Seller = actor; Cargo = clay;
                 Phase = GleanersClayPurchasePhase.Collecting; Note = null; OrderID = command;
+                (HasPickupStance, PickupX, PickupY) = (true, stance.X, stance.Y);
                 Box.AddPart(mark);
             }, () =>
             {
                 Box.RemovePart(mark);
                 Budget = Price; Escrow = 0; Seller = null; Cargo = null;
                 Phase = GleanersClayPurchasePhase.Open; Revision = oldRevision; Note = oldNote; OrderID = oldId;
+                (HasPickupStance, PickupX, PickupY) = previousStance;
             });
             tx.BeforeCommit(() => AtPost(actor, zone) && ReadyOrder(zone));
             tx.AfterCommit(() => MessageLog.Add($"The steward will come for the clay. {Price} drams are set aside."));
@@ -177,12 +188,15 @@ namespace CavesOfOoo.Core
             if (Phase == GleanersClayPurchasePhase.Collecting)
             {
                 if (!ReadyOrder(zone)) return Execute(ReleaseReservation);
-                if (SpatialQuery.Distance(zone, Buyer, ParentEntity) <= 1)
+                var stance = PickupCell(zone);
+                if (stance != null && !LocalPorterPart.ClearStep(Buyer, zone, stance))
+                    return Pause("The agreed loading spot is blocked.");
+                if (AtPickup(zone))
                 {
                     if (ToWell(zone) == null) return Pause("The loaded return is blocked.");
                     return Execute(tx => PickUp(zone, tx));
                 }
-                return Step(zone, here, ToPost(zone), () => ReadyOrder(zone));
+                return Step(zone, here, ToPost(zone, stance), () => ReadyOrder(zone));
             }
             if (Phase is GleanersClayPurchasePhase.Carrying or GleanersClayPurchasePhase.Delivered)
             {
@@ -218,7 +232,7 @@ namespace CavesOfOoo.Core
 
         private bool PickUp(Zone zone, InventoryTransaction tx)
         {
-            bool Current() => ReadyOrder(zone) && SpatialQuery.Distance(zone, Buyer, ParentEntity) <= 1
+            bool Current() => ReadyOrder(zone) && AtPickup(zone)
                 && LocalPorterPart.CanDoLocalWork(Buyer, zone) && Fits(zone, alreadyCarried: false) && ToWell(zone) != null;
             if (!Current() || !Claim(tx, Buyer) || !PickupEvent(Buyer, "BeforePickup") || !Current()
                 || !PickupEvent(Box, "BeforeBeingPickedUp") || !Current()) return false;
@@ -238,7 +252,7 @@ namespace CavesOfOoo.Core
             tx.Do(() => { Phase = GleanersClayPurchasePhase.Carrying; Escrow = 0; Payout = Price; Note = null; },
                 () => { Phase = GleanersClayPurchasePhase.Collecting; Escrow = Price; Payout = 0; Note = oldNote; });
             tx.BeforeCommit(() => SiteCurrent(zone) && WellNeedsClay(zone) && Carrying(zone)
-                && SpatialQuery.Distance(zone, Buyer, ParentEntity) <= 1
+                && AtPickup(zone)
                 && LocalPorterPart.CanDoLocalWork(Buyer, zone) && Fits(zone, alreadyCarried: true) && ToWell(zone) != null);
             tx.AfterCommit(() =>
             {
@@ -287,15 +301,18 @@ namespace CavesOfOoo.Core
             var oldSeller = Seller;
             var oldCargo = Cargo;
             var oldNote = Note;
+            var previousStance = (HasPickupStance, PickupX, PickupY);
             RemoveMark(tx);
             tx.Do(() =>
             {
                 Budget = Price; Escrow = 0; Seller = null; Cargo = null; Phase = GleanersClayPurchasePhase.Open;
                 Revision++; Note = "The sale was cancelled and the clay was released.";
+                (HasPickupStance, PickupX, PickupY) = (false, 0, 0);
             }, () =>
             {
                 Budget = 0; Escrow = Price; Seller = oldSeller; Cargo = oldCargo;
                 Phase = GleanersClayPurchasePhase.Collecting; Revision--; Note = oldNote;
+                (HasPickupStance, PickupX, PickupY) = previousStance;
             });
             return true;
         }
@@ -358,7 +375,7 @@ namespace CavesOfOoo.Core
 
         private bool ReadyOrder(Zone zone) => Phase == GleanersClayPurchasePhase.Collecting && Escrow == Price
             && Budget == 0 && Payout == 0 && LocalGatheringClaims.Alive(Seller) && SiteCurrent(zone) && WellNeedsClay(zone)
-            && BoxAtPost(zone) && ReservedCargo(zone);
+            && BoxAtPost(zone) && ReservedCargo(zone) && ValidPickup(zone);
 
         private bool ReservedCargo(Zone zone) => Cargo != null && Box?.GetPart<LocalPorterReservationPart>() is { } mark
             && mark.ParentEntity == Box && mark.Ledger == ParentEntity && Is(OrderID, BookPrefix) && mark.OrderID == OrderID
@@ -401,7 +418,22 @@ namespace CavesOfOoo.Core
                 && Box.GetPart<DeliveryStoragePart>()?.ReadMeasures(zone) == 1 && container.Contents.Count == 1
                 ? container.Contents[0] : null;
 
-        private List<Cell> ToPost(Zone zone) => LocalPorterPart.Route(Buyer, ParentEntity, zone);
+        private Cell PickupCell(Zone zone) => HasPickupStance ? zone?.GetCell(PickupX, PickupY) : null;
+
+        private bool ValidPickup(Zone zone) => !HasPickupStance || PickupCell(zone) is { } stance
+            && zone.GetEntityCell(ParentEntity) is { } post && stance != post
+            && Math.Max(Math.Abs(stance.X - post.X), Math.Abs(stance.Y - post.Y)) == 1;
+
+        private bool AtPickup(Zone zone) => !HasPickupStance
+            ? SpatialQuery.Distance(zone, Buyer, ParentEntity) <= 1
+            : PickupCell(zone) is { } stance && zone.GetEntityCell(Buyer) == stance
+                && LocalPorterPart.ClearStep(Buyer, zone, stance);
+
+        private static string PickupBearing(Cell post, Cell stance)
+            => SoundingRodPart.Bearing(stance.X - post.X, stance.Y - post.Y);
+
+        private List<Cell> ToPost(Zone zone, Cell stance = null)
+            => LocalPorterPart.Route(Buyer, ParentEntity, zone, stance == null ? null : cell => cell == stance);
         private List<Cell> ToWell(Zone zone, Cell start = null)
             => LocalPorterPart.RouteToCell(Buyer, zone.GetCell(GleanersBuyerSite.WellX, GleanersBuyerSite.WellY), zone, AtHome, start);
         private bool AtHome(Cell cell) => cell?.X == HomeX && cell.Y == HomeY;
