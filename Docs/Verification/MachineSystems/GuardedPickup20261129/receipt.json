@@ -1,0 +1,59 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-46b7acebb-20261129/CavesOfOoo.app",
+  "source": "46b7acebb4568517c8338e557c56c3036f853113",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "universalBinaries": 6,
+  "hardware": "Apple M5",
+  "retainedApps": 28,
+  "fixture": {
+    "source": "Stocked",
+    "startTick": 5150,
+    "loading": [
+      55,
+      7
+    ],
+    "box": [
+      56,
+      7
+    ],
+    "still": [
+      54,
+      7
+    ],
+    "frame": [
+      55,
+      8
+    ],
+    "supplied": "one packed CampGuard; player starts on the recorded loading square",
+    "routeSteps": [
+      2,
+      2
+    ],
+    "reservedEscrow": 16,
+    "holdSavedTick": 5230,
+    "paidDrams": 16,
+    "paidSavedTick": 5300,
+    "health": "14/43"
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "09-hold-after-continue.png": "32e394752893f0da74eb924935e9814e508728cfcb3f0cf98b4fbd88b72ff4e9",
+    "12-after-the-single-payment.png": "26ddf21d7ded6c08c7af75f88efd4969fdafa52ac9725928a66dbd7259a07699",
+    "02-select-guard-requirement.png": "4cbbf00fe10872aa4b74c7d4e095978ae08165a1de7c191c511f2a6ee3231253"
+  }
+}

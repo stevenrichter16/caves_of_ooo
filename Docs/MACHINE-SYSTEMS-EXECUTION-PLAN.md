@@ -10,6 +10,12 @@ unloaded collection remain open.
 All 141 focused Unity checks passed. The new case covers a stale quote,
 guard release, the same clay and 16 drams on hold across a reload, and a
 single payout after reassigning the frame.
+The universal Mac `mac-46b7acebb-20261129/CavesOfOoo.app` verified the
+same hold and resumption through ordinary play. A real release stopped
+Ressa on approach. Fresh Continue kept the appointment and a reassigned
+frame let her finish the trip and pay once. Buyer trust is recorded as a
+possible standing-order mechanic for later design consideration.
+[Mac play, screenshots and preservation](Verification/MachineSystems/GuardedPickup20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
 
 **Outfit local carriers and grant recipe books to older characters — November 29, 2026, America/Chicago.**
@@ -25,15 +31,15 @@ Unity Edit Mode passed 225 carrier, shipment and field-site checks, a
 separate hired-porter equipment check, and 95 recipe, save and inventory
 checks. The carrier cases include an interrupted fitting and the same
 blocked and resumed paid pickup after reload.
-Current universal Mac `mac-374687411-20261129/CavesOfOoo.app` verified an
+The earlier universal Mac `mac-374687411-20261129/CavesOfOoo.app` verified an
 unread grant to the older Peat Works character, ordinary reading, an
 equipped Ressa's 19-step pickup each way, the 16-dram payment, and fresh
 Continue with both updates. The previous Mac remains available.
 [Mac play, screenshots and preservation](Verification/MachineSystems/CarrierOutfitRecipeBook20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Recipe book grant](CRAFTING-FROM-THE-PACK.md#recipe-books)
 
-**Current universal Mac with recipe book and ignition — November 29, 2026, America/Chicago.**
-Standalone source 44b75045e is current on Mac. A fresh Duelist read the
+**Universal Mac with recipe book and ignition — November 29, 2026, America/Chicago.**
+Standalone source 44b75045e verified this milestone on Mac. A fresh Duelist read the
 book, inspected a haft missing timber, and kept the known list through
 Continue. A private supplied camp verified free Back and exact
 fire-moss payment through Continue. Live play exposed an off-page Ignite
