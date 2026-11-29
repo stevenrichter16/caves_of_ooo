@@ -255,6 +255,12 @@ crust at two ordinary Brine Camp pools. The player brewed both into
 one tonic that kept both effects through a fresh Continue.
 [Brine Camp tool alternative and brew](Verification/MachineSystems/AcidBrineField20261128/README.md)
 
+The same earned brew now has an ordinary Brine Camp application
+receipt. A step onto dry ground and the throw preview let the player
+choose a position outside the splash. Nine finite acid films stayed
+through Continue. The original brine and crust quantities held.
+[Brine Camp throw and reload](Verification/MachineSystems/BrineTonicThrow20261129/README.md)
+
 For #31–#40, the Tools tab shows nearby and carried processing
 equipment with available work, setup and requirements. The actual
 standing tray's displayed catch can open the ordinary Gather action,

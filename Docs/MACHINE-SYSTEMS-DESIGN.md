@@ -323,6 +323,13 @@ gives a traveler carrying a blade a way to collect protective
 ingredients before buying or installing specialist equipment.
 [Brine Camp gathers and field brewing](Verification/MachineSystems/AcidBrineField20261128/README.md)
 
+The earned combined brew also has an actual throw receipt at the natural
+brine edge. The player aimed from dry ground outside the initial splash.
+The exact item paid for nine temporary surface films and the observed
+electrification. Save and Continue preserved film state and measured
+brine, showing how a loose surface effect can coexist with the deposit.
+[Brine Camp delivery of the earned tonic](Verification/MachineSystems/BrineTonicThrow20261129/README.md)
+
 **A tended road lamp can light a passing traveler's torch.**
 An authored fixture with a reachable wick can share a flame while its
 actual lamp is lit. The traveler chooses the lamp and a held dry torch

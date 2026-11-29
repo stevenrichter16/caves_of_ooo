@@ -1,3 +1,11 @@
+**Use the earned Brine Camp tonic in the field — November 29, 2026, America/Chicago.**
+One ordinary east step kept the traveler outside the known splash.
+The exact acidic and electrified brew landed on the source pool at
+tick 6880. Fresh Continue matched all nine films, and the tonic stayed
+spent. The two measured pools and their shared crust stock held. The game
+reported electrified pools and a pipe on impact.
+[Exact throw and fresh Continue](Verification/MachineSystems/BrineTonicThrow20261129/README.md)
+
 **Check the proofing trough’s bill and readiness — November 29, 2026, America/Chicago.**
 Examine shows the materials, +25 worn resistance and one actual blocker
 when proofing is unavailable. It keeps the observed local hazards visible.

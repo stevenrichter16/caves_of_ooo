@@ -1,0 +1,450 @@
+{
+  "start": {
+    "zone": "Overworld.15.8.0",
+    "x": 33,
+    "y": 19,
+    "tick": 6860,
+    "hp": 42,
+    "tonic": "Acidic:1;Electrified:1",
+    "form": "Tonic",
+    "pool": [
+      {
+        "ID": "12543",
+        "volume": 90,
+        "available": 4
+      },
+      {
+        "ID": "12544",
+        "volume": 74,
+        "available": null
+      }
+    ],
+    "film": [],
+    "area": [],
+    "dryEast": true,
+    "aim": null,
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You skim brine crust from the brine pool. It rings.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You set acid crust aside for crafting.",
+      "You set brine crust aside for crafting.",
+      "Discovery: A corrosive solvent that eats at flesh and armor.",
+      "Discovery: A charged tincture. Pair with corrosive for a galvanic draught.",
+      "You brew acidic & electrified tonic."
+    ]
+  },
+  "dryStandOff": {
+    "zone": "Overworld.15.8.0",
+    "x": 34,
+    "y": 19,
+    "tick": 6870,
+    "hp": 42,
+    "tonic": "Acidic:1;Electrified:1",
+    "form": "Tonic",
+    "pool": [
+      {
+        "ID": "12543",
+        "volume": 90,
+        "available": 4
+      },
+      {
+        "ID": "12544",
+        "volume": 74,
+        "available": null
+      }
+    ],
+    "film": [],
+    "area": [],
+    "dryEast": false,
+    "aim": null,
+    "log": [
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You skim brine crust from the brine pool. It rings.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You set acid crust aside for crafting.",
+      "You set brine crust aside for crafting.",
+      "Discovery: A corrosive solvent that eats at flesh and armor.",
+      "Discovery: A charged tincture. Pair with corrosive for a galvanic draught.",
+      "You brew acidic & electrified tonic.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "preview": {
+    "zone": "Overworld.15.8.0",
+    "x": 34,
+    "y": 19,
+    "tick": 6870,
+    "hp": 42,
+    "tonic": "Acidic:1;Electrified:1",
+    "form": "Tonic",
+    "pool": [
+      {
+        "ID": "12543",
+        "volume": 90,
+        "available": 4
+      },
+      {
+        "ID": "12544",
+        "volume": 74,
+        "available": null
+      }
+    ],
+    "film": [],
+    "area": [],
+    "dryEast": false,
+    "aim": {
+      "X": 32,
+      "Y": 20,
+      "ThrowGroundAim": true,
+      "Description": "Ground / 1 item / 1 action. First contact: ground; shatters at [32,20]. Broad initial splash; later reactions can spread. 9 contact units of acid film total, lasting up to 6 local turns. Each entry spends one; too little to collect. Blocked portions are lost. Adds 1 charge per splash cell for existing ground reactions. These inputs do not create a lasting trap on bare ground.",
+      "Uncertain": false,
+      "burst": [
+        32,
+        20
+      ],
+      "splash": [
+        [
+          32,
+          20
+        ],
+        [
+          32,
+          19
+        ],
+        [
+          33,
+          19
+        ],
+        [
+          33,
+          20
+        ],
+        [
+          33,
+          21
+        ],
+        [
+          32,
+          21
+        ],
+        [
+          31,
+          21
+        ],
+        [
+          31,
+          20
+        ],
+        [
+          31,
+          19
+        ]
+      ]
+    },
+    "log": [
+      "You skim brine crust from the brine pool. It rings.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You set acid crust aside for crafting.",
+      "You set brine crust aside for crafting.",
+      "Discovery: A corrosive solvent that eats at flesh and armor.",
+      "Discovery: A charged tincture. Pair with corrosive for a galvanic draught.",
+      "You brew acidic & electrified tonic.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Throw acidic & electrified tonic - choose a target (range 16)."
+    ]
+  },
+  "after": {
+    "zone": "Overworld.15.8.0",
+    "x": 34,
+    "y": 19,
+    "tick": 6880,
+    "hp": 42,
+    "tonic": null,
+    "form": null,
+    "pool": [
+      {
+        "ID": "12543",
+        "volume": 90,
+        "available": 4
+      },
+      {
+        "ID": "12544",
+        "volume": 74,
+        "available": null
+      }
+    ],
+    "film": [
+      {
+        "ID": "4ec8ddd8e6a14371ac23d45373a89abd",
+        "x": 31,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "7c56d038931442e8b66efe19172dd7a8",
+        "x": 32,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "7062027cb0c34b3e8bf92b9df4a0fe03",
+        "x": 33,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "af82e959e59646969c43d78b249c6234",
+        "x": 31,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "afa1dcd5a06a4bbeb635cd52a459d156",
+        "x": 32,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "be98d90458af410085fa792efd076fe3",
+        "x": 33,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "28225b1a129247599d2d887421d9649a",
+        "x": 31,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "0e3237bd8a154507aaee331aa5e03e45",
+        "x": 32,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "8ee8a3d4c1bb44c98e390693ad7aed76",
+        "x": 33,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      }
+    ],
+    "area": [],
+    "dryEast": false,
+    "aim": null,
+    "log": [
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "acidic & electrified tonic shatters, splashing 4 targets.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "copper pipe is electrified!"
+    ]
+  },
+  "freshContinue": {
+    "zone": "Overworld.15.8.0",
+    "x": 34,
+    "y": 19,
+    "tick": 6880,
+    "hp": 42,
+    "tonic": null,
+    "form": null,
+    "pool": [
+      {
+        "ID": "12543",
+        "volume": 90,
+        "available": 4
+      },
+      {
+        "ID": "12544",
+        "volume": 74,
+        "available": null
+      }
+    ],
+    "film": [
+      {
+        "ID": "4ec8ddd8e6a14371ac23d45373a89abd",
+        "x": 31,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "7c56d038931442e8b66efe19172dd7a8",
+        "x": 32,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "7062027cb0c34b3e8bf92b9df4a0fe03",
+        "x": 33,
+        "y": 19,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "af82e959e59646969c43d78b249c6234",
+        "x": 31,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "afa1dcd5a06a4bbeb635cd52a459d156",
+        "x": 32,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "be98d90458af410085fa792efd076fe3",
+        "x": 33,
+        "y": 20,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "28225b1a129247599d2d887421d9649a",
+        "x": 31,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "0e3237bd8a154507aaee331aa5e03e45",
+        "x": 32,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      },
+      {
+        "ID": "8ee8a3d4c1bb44c98e390693ad7aed76",
+        "x": 33,
+        "y": 21,
+        "liquid": "acid",
+        "units": 1,
+        "RemainingRounds": 5,
+        "ThrowSerial": "2699:1"
+      }
+    ],
+    "area": [],
+    "dryEast": false,
+    "aim": null,
+    "log": [
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "brine pool is coated in acid.",
+      "brine pool is electrified!",
+      "acidic & electrified tonic shatters, splashing 4 targets.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "copper pipe is electrified!"
+    ]
+  },
+  "savedGameplayFieldsMatch": true,
+  "nativeTests": {
+    "total": 122,
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "earnedSave": {
+    "archive": "/Users/steven/coo-verification/runs/AcidBrineField20261128/archives/GalvanicBrew/c6079358f8fc4e4d83fd8416612932e3",
+    "files": {
+      "Quick.json": "5a7837cf9db33aa81b5ed7da61d6148b3a7e869c59468c995b462a300dd0d25e",
+      "Quick.sav.gz": "2741db30b84ddad439484c7a6206c159b43da02aff7afd1c660f8cfbfb6867d7",
+      "Quick.json.bak": "21d8fe274d54a348d0f45fc990a9148bbe24900bfb875ecda2d8b423a60c546e",
+      "Quick.sav.gz.bak": "085c36b2cd809563283152a6deba6998527f1337d4e5881956fea75cb08603ac"
+    }
+  },
+  "outcomeSave": {
+    "path": "/Users/steven/coo-verification/runs/BrineTonicThrow20261129/archives/AfterThrow/c6079358f8fc4e4d83fd8416612932e3",
+    "files": {
+      "Quick.sav.gz": "3b4b3f0ebeed64c2ed89696cd9430551f1dea52b98ed34ef1056b12ad2d487e0",
+      "Quick.sav.gz.bak": "2741db30b84ddad439484c7a6206c159b43da02aff7afd1c660f8cfbfb6867d7",
+      "Quick.json.bak": "5a7837cf9db33aa81b5ed7da61d6148b3a7e869c59468c995b462a300dd0d25e",
+      "Quick.json": "a22095360834589ed9b93557b75c0f5f05b88a0b2c69855c5ac550c09c82a7aa"
+    }
+  },
+  "saveAndRepoGuard": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  },
+  "previewSha256": "0de0ff50b4c6a150ded49bc22e8752a59fbd76960536dfeb001249d320918f42"
+}

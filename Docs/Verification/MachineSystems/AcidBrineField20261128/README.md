@@ -23,9 +23,10 @@ GameBootstrap.
 
 Both gathers used one turn apiece. Fresh Continue restored the exact
 tonic at tick 6860, its Acidic 1 and Electrified 1 effects, both pool
-volumes and the remaining catches. The new playtest qualifies
-acquisition and brewing of the combined tonic. Its application and
-throwing remain open for a separate gameplay trial.
+volumes and the remaining catches. This playtest qualifies acquisition
+and brewing of the combined tonic. The later
+[natural brine throw](../BrineTonicThrow20261129/README.md) used the exact
+earned tonic and verified the film through Continue.
 
 ## Verification
 
