@@ -89,15 +89,14 @@ longer easy one. Include light and heavy loads, a compatible protection
 or treatment, and a mid-trip change. The reader, quote, and actual walk
 should agree about what the change did.
 
-Morrowfast’s western footbridge is the first shared-footing comparison.
-A live bridge supports six cells over the river. The porter currently
-rejects both the water pool and its permanent surface coating. Ordinary
-movement can cross, but pool contact can still wet the traveler. Use the
-live support to distinguish water under the deck from contact at foot
-level. Preserve the pool and account for a spill, cart, or hazard above
-it. Compare the intact deck, exposed bank and removed deck using a real
-loaded carrier in a controlled fixture. Morrowfast still needs a physical
-carrier service before an escorted shipment can demonstrate that route.
+Morrowfast’s western footbridge supports six cells over the river. An
+intact deck lets a walker or loaded porter cross dry. The footing rule
+reads the live bridge and leaves the underlying pools in place. Exposed
+pools, independent spills, obstacles and other hazards still affect the
+crossing. A partial view of the bridge cannot certify an unseen anchor.
+The controlled clay-delivery fixture uses the existing local porter
+service. An ordinary Morrowfast freight service is a separate slice.
+[Bridge footing verification](Verification/MachineSystems/MorrowfastBridgeFooting20261129/README.md)
 
 #### Registering and sharing a route
 
@@ -171,8 +170,8 @@ ordinary chunk crossing before the transition autosave. If the matching
 arrival is blocked, it records the actual landing and flags the gap. A
 vault, lift or other relocation also leaves a gap where normal walking
 stops. Waiting and refused steps add no points. The recording shows where
-the player walked. Carrier quotes will assess footing, load and eligibility,
-including the western bridge that the current porter check rejects.
+the player walked. Carrier quotes assess footing, load and eligibility
+independently of the journal.
 
 Wild sites come from the actual generated world. Candidate routes need
 reachable entrances, room for their intended load, and a useful destination.
@@ -343,6 +342,15 @@ reuse the receiver and payment rules. Cooking the delivered bulb
 requires a downstream handover.
 [Direct sale and Continue](Verification/MachineSystems/WestBankProduceOrder20261129/README.md)
 
+First qualify an exact town-side delivery using the same eight-dram
+offer. When the seller hands over one raw bulb, that unit and the existing
+offer become reserved together. The carrier takes possession in their
+ordinary pack. Payment happens once the exact bulb reaches the counter.
+The manual sale and carrier receipt share that stock and payout rule.
+Compare a blocked approach and a return with the same bulb and no payout.
+The recorded allotment walk has a required stop in the field. A town-side
+order can use ordinary local routing or a separate town walk.
+
 The intended escorted lane pairs the surveyed player step from (79,22)
 to (0,22) with a separate carrier step from (79,21) to (0,21). The
 carrier needs a real path to its source stance and then to within reach
@@ -368,10 +376,9 @@ and custody on each side. Qualify arrival with a blocked matching branch.
    hearthbulb shipment could reach a west-side receiver and go to an
    existing cooking use. Qualify the actual approach distance and keep
    Farra’s existing reserved provisions separate. Native play reached town
-   and crossed the footbridge with two earned bulbs. The local freight
-   check reached the west bank but rejected the water-bearing bridge tiles.
-   That makes the west bank the candidate first handover. Qualify shared
-   bridge footing before relying on a direct delivery to The Dry Hem.
+   and crossed the footbridge with two earned bulbs. The west bank is the
+   candidate first handover. A direct delivery to The Dry Hem also needs
+   a real kitchen receipt and its use of the bulb.
    [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md)
 
 3. **A field-to-town lot.** At one fishing or processing site, connect an

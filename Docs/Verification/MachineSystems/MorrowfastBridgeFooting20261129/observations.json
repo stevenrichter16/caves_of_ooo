@@ -1,0 +1,580 @@
+{
+  "checks": {
+    "red": {
+      "total": 7,
+      "passed": 1,
+      "failed": 6,
+      "skipped": 0
+    },
+    "final": {
+      "total": 246,
+      "passed": 245,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "saveArchives": {
+    "RemovedBridge": {
+      "Quick.json": "cacd6a68a9852fbdea0f77378660a08b91c621151a3c5cd513ac82b4ad1d7dc7",
+      "Quick.sav.gz": "b4245e992b202e54246535974305be5c558d0786217ff21d4d9ee786fc99be11",
+      "Quick.json.bak": "8ab53ab680ff0aee74949f6aa3aff25ee78c8599b3aa33f38fb7d07bd8fd646c",
+      "Quick.sav.gz.bak": "4055f2f8774247d3acd408b0b82ba4d6218a306cfe186dd50450f3deffc57970"
+    },
+    "CargoAtBridge": {
+      "Quick.json": "a873b576c4e7db7603e71bf4ada6faee7c4b16c8abc8fba157172e83e06226a4",
+      "Quick.sav.gz": "c605cda7aa8408414f1bb4a1fabae850992d13fcd9c0229161ac211d0b659f24",
+      "Quick.json.bak": "8ab53ab680ff0aee74949f6aa3aff25ee78c8599b3aa33f38fb7d07bd8fd646c",
+      "Quick.sav.gz.bak": "4055f2f8774247d3acd408b0b82ba4d6218a306cfe186dd50450f3deffc57970"
+    }
+  },
+  "normalSaveAndTrackedFileGuards": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editorRestored": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  },
+  "screenshots": {
+    "01-intact-deck.png": "a571cd17f3db2e9bcfd2c4d4329f6fc068148f52ae2451f3bd193aa51912dab6",
+    "02-loaded-porter.png": "dcd3dd7dfb3bb75d7e67d8d1088d3e160cc12393c510b3bda0507ddd781c214b",
+    "03-removed-crossing.png": "ef4ff18f6c779483a43ad9c183d347f359d72623b5c7bd766d3511ce51e4a598"
+  },
+  "world": {
+    "baseline-before": {
+      "tick": 1010,
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": "morrowfast-owner:western-footbridge",
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: water",
+      "deckBlocks": false,
+      "route": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "baseline-on-deck": {
+      "tick": 1030,
+      "X": 23,
+      "Y": 14,
+      "hp": 40,
+      "wet": true,
+      "coat": true,
+      "bridge": "morrowfast-owner:western-footbridge",
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: water",
+      "deckBlocks": false,
+      "route": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "intact-bank": {
+      "mode": "Normal",
+      "tick": 1010,
+      "X": 21,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": "morrowfast-owner:western-footbridge",
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: bridge deck",
+      "deckBlocks": false,
+      "route": [
+        {
+          "X": 22,
+          "Y": 14
+        },
+        {
+          "X": 23,
+          "Y": 14
+        },
+        {
+          "X": 24,
+          "Y": 14
+        },
+        {
+          "X": 25,
+          "Y": 14
+        },
+        {
+          "X": 26,
+          "Y": 14
+        }
+      ],
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "intact-deck": {
+      "mode": "Normal",
+      "tick": 1030,
+      "X": 23,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": "morrowfast-owner:western-footbridge",
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: bridge deck",
+      "deckBlocks": false,
+      "route": [
+        {
+          "X": 24,
+          "Y": 14
+        },
+        {
+          "X": 25,
+          "Y": 14
+        },
+        {
+          "X": 26,
+          "Y": 14
+        }
+      ],
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "intact-east": {
+      "mode": "Normal",
+      "tick": 1060,
+      "X": 26,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": "morrowfast-owner:western-footbridge",
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: bridge deck",
+      "deckBlocks": false,
+      "route": [],
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "bridge-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "morrowfast-owner:western-footbridge",
+      "picker": false,
+      "selected": "remove component",
+      "status": [
+        "On the ground: bridge deck"
+      ],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "remove component",
+          "Command": "ClearMorrowfastProp",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "removed": {
+      "mode": "LookMode",
+      "tick": 1030,
+      "X": 22,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": null,
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: water",
+      "deckBlocks": true,
+      "route": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "removed-blocked": {
+      "mode": "Normal",
+      "tick": 1030,
+      "X": 22,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": null,
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: water",
+      "deckBlocks": true,
+      "route": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "removed-fresh": {
+      "mode": "Normal",
+      "tick": 1030,
+      "X": 22,
+      "Y": 14,
+      "hp": 40,
+      "wet": false,
+      "coat": false,
+      "bridge": null,
+      "pool": "morrowfast-terrain:23:14",
+      "volume": 120,
+      "grounding": "On the ground: water",
+      "deckBlocks": true,
+      "route": null,
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ]
+    },
+    "cargo-fixture": {
+      "board": "9281",
+      "worker": "9284",
+      "shelf": "9283",
+      "box": "9282",
+      "clay": "9285",
+      "boxWeight": 5,
+      "controlled": true
+    },
+    "cargo-initial": {
+      "tick": 1010,
+      "X": 22,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Open",
+      "order": null,
+      "Fare": 0,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": null,
+      "receiving": [],
+      "escrow": 0,
+      "workerMoney": 0,
+      "playerMoney": 50
+    },
+    "cargo-offer": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "9281",
+      "picker": false,
+      "selected": "hire porter (5 drams)",
+      "status": [],
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "hire porter (5 drams)",
+          "Command": "LocalPorterHire::2699:9284:9283:9282:5:4:5:2:9285/PreparedLiningClay/2/",
+          "IsDisabled": false,
+          "Hint": "5 lb boxed, 2 lb loose. 4 steps, 1 action. Porter room 150 lb. Hard pack room 124 lb. One dram at pickup. Rest paid or refunded."
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "cargo-fresh": {
+      "tick": 1050,
+      "X": 24,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-turn-0": {
+      "tick": 1020,
+      "X": 22,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Booked",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": null,
+      "receiving": [],
+      "escrow": 5,
+      "workerMoney": 0,
+      "playerMoney": 45
+    },
+    "cargo-turn-1": {
+      "tick": 1030,
+      "X": 22,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-turn-2": {
+      "tick": 1040,
+      "X": 23,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-turn-3": {
+      "tick": 1050,
+      "X": 24,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-receipt-0": {
+      "tick": 1050,
+      "X": 24,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-receipt-1": {
+      "tick": 1060,
+      "X": 25,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-receipt-2": {
+      "tick": 1070,
+      "X": 26,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Carrying",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9284",
+      "receiving": [],
+      "escrow": 4,
+      "workerMoney": 1,
+      "playerMoney": 45
+    },
+    "cargo-receipt-3": {
+      "tick": 1080,
+      "X": 26,
+      "Y": 14,
+      "hp": 28,
+      "wet": false,
+      "coat": false,
+      "stage": "Delivered",
+      "order": "05285b71ee6540cea5f4c0f9ea30cef4",
+      "Fare": 5,
+      "board": "9281",
+      "box": "9282",
+      "clay": "9285",
+      "count": 2,
+      "holder": "9283",
+      "receiving": [
+        "9282"
+      ],
+      "escrow": 0,
+      "workerMoney": 5,
+      "playerMoney": 45
+    }
+  }
+}

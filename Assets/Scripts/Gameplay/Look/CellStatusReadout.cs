@@ -211,6 +211,8 @@ namespace CavesOfOoo.Core
             // so the signature no longer offers a way to desync.
             var state = zone.TileState.Get(cell.X, cell.Y);
             bool preparedBed = HasDisclosedPreparedBed(zone, cell);
+            bool deck = MorrowfastSceneRuntime.BridgeAnchorDisclosed(cell)
+                && MorrowfastSceneRuntime.BridgeDeckAt(cell)?.GetPart<RenderPart>()?.Visible == true;
             string poisonGas = includePoisonGas && HasDisclosedPoisonGas(zone, cell)
                 ? (withCounts ? PoisonGasAdvice : "poison gas") : null;
             var activity = includeFishActivity ? FishPond.VisibleActivity(zone, cell, WorldClock.CurrentTick) : FishPond.Activity.None;
@@ -223,8 +225,9 @@ namespace CavesOfOoo.Core
             };
             if (state == null)
             {
-                if (!preparedBed && fishActivity == null && poisonGas == null) return null;
+                if (!deck && !preparedBed && fishActivity == null && poisonGas == null) return null;
                 var visible = new List<string>();
+                if (deck) visible.Add("bridge deck");
                 if (poisonGas != null) visible.Add(poisonGas);
                 if (preparedBed) visible.Add("prepared planting bed");
                 if (fishActivity != null) visible.Add(fishActivity);
@@ -232,18 +235,23 @@ namespace CavesOfOoo.Core
             }
 
             var parts = new List<string>();
+            if (deck) parts.Add("bridge deck");
             if (poisonGas != null) parts.Add(poisonGas);
             bool gritted = LiquidSlipSystem.HasGrit(zone, cell.X, cell.Y);
             for (int i = 0; i < state.Coatings.Count; i++)
             {
                 var layer = state.Coatings[i]; bool duplicate = false;
-                for (int j = 0; j < i; j++) if (state.Coatings[j].Id == layer.Id) { duplicate = true; break; }
+                if (deck && MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, layer)) continue;
+                for (int j = 0; j < i; j++)
+                    if (state.Coatings[j].Id == layer.Id && (!deck || !MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[j])))
+                    { duplicate = true; break; }
                 if (duplicate) continue;
                 // Multiple finite owners share one named ground condition. Show the longest
                 // current lease, not repeated copies of the same liquid in the focus panel.
                 var longest = layer;
                 for (int j = i + 1; j < state.Coatings.Count; j++)
-                    if (state.Coatings[j].Id == layer.Id && state.Coatings[j].Turns > longest.Turns) longest = state.Coatings[j];
+                    if (state.Coatings[j].Id == layer.Id && state.Coatings[j].Turns > longest.Turns
+                        && (!deck || !MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[j]))) longest = state.Coatings[j];
                 parts.Add(DescribeLayer(longest, withCounts, gritted));
             }
             for (int i = 0; i < state.Residues.Count; i++)

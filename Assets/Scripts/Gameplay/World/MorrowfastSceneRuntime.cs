@@ -49,6 +49,24 @@ namespace CavesOfOoo.Core
         {
             var zone=cell?.ParentZone;if(!IsActive(zone))return null;
             var s=GetState(zone);
+            var list=FootprintsAt(cell,s);if(list==null)return null;
+            foreach(var o in list)
+            {
+                var owner=FindOwner(zone,o.id);
+                if(o.kind=="bridge")
+                {if(!opaqueOnly&&!BridgeAtAnchor(zone,o,owner))return s.ParentEntity;continue;}
+                if(owner==null||owner==ignoring)continue;
+                if(o.kind=="door"){if(!s.DoorIsOpen(o.id))return owner;continue;}
+                if(opaqueOnly||!o.blocksMovement)continue;
+                var at=zone.GetEntityPosition(owner);
+                if(at==(o.anchorX,o.anchorY))return owner;
+                // Moved furniture occupies its actual cell through PhysicsPart.
+            }
+            return null;
+        }
+
+        private static List<MorrowfastSceneDefinition.OwnerSpec> FootprintsAt(Cell cell, MorrowfastSceneStatePart s)
+        {
             if(s.Footprints==null)
             {
                 s.Footprints=new List<MorrowfastSceneDefinition.OwnerSpec>[Zone.Width*Zone.Height];
@@ -59,20 +77,61 @@ namespace CavesOfOoo.Core
                     foreach(var p in points){int k=p.y*Zone.Width+p.x;var l=s.Footprints[k]??(s.Footprints[k]=new List<MorrowfastSceneDefinition.OwnerSpec>());l.Add(o);}
                 }
             }
-            var list=s.Footprints[cell.Y*Zone.Width+cell.X];if(list==null)return null;
-            foreach(var o in list)
+            return s.Footprints[cell.Y*Zone.Width+cell.X];
+        }
+
+        private static bool BridgeAtAnchor(Zone zone, MorrowfastSceneDefinition.OwnerSpec spec, Entity owner)
+            => owner != null && owner.GetPart<MorrowfastPropPart>()?.ComponentId == spec.id
+                && owner.ID == OwnerPrefix + spec.id
+                && zone.GetEntityPosition(owner) == (spec.anchorX, spec.anchorY);
+
+        internal static Entity BridgeDeckAt(Cell cell)
+        {
+            var zone = cell?.ParentZone;
+            if (!IsActive(zone)) return null;
+            var footprints = FootprintsAt(cell, GetState(zone));
+            if (footprints == null) return null;
+            foreach (var spec in footprints)
             {
-                var owner=FindOwner(zone,o.id);
-                if(o.kind=="bridge")
-                {if(owner==null&&!opaqueOnly)return s.ParentEntity;continue;}
-                if(owner==null||owner==ignoring)continue;
-                if(o.kind=="door"){if(!s.DoorIsOpen(o.id))return owner;continue;}
-                if(opaqueOnly||!o.blocksMovement)continue;
-                var at=zone.GetEntityPosition(owner);
-                if(at==(o.anchorX,o.anchorY))return owner;
-                // Moved furniture occupies its actual cell through PhysicsPart.
+                if (spec.kind != "bridge") continue;
+                var bridge = FindOwner(zone, spec.id);
+                if (BridgeAtAnchor(zone, spec, bridge)) return bridge;
             }
             return null;
+        }
+
+        internal static bool BridgeAnchorDisclosed(Cell cell)
+        {
+            var zone = cell?.ParentZone;
+            if (!IsActive(zone)) return true;
+            var footprints = FootprintsAt(cell, GetState(zone));
+            if (footprints == null) return true;
+            foreach (var spec in footprints)
+                if (spec.kind == "bridge" && !CellStatusReadout.IsDisclosedCell(zone, zone.GetCell(spec.anchorX, spec.anchorY)))
+                    return false;
+            return true;
+        }
+
+        internal static bool RiverPoolBelowDeck(Cell cell, Entity owner)
+            => cell?.ParentZone?.ZoneID == ZoneID && owner?.HasTag(TerrainTag) == true
+                && owner.BlueprintName == "WaterPuddle" && owner.GetPart<LiquidPoolPart>()?.LiquidId == "water"
+                && !owner.HasPart<FiniteLiquidFilmPart>() && cell.ParentZone.GetEntityCell(owner) == cell
+                && BridgeDeckAt(cell) != null && owner.ID == $"morrowfast-terrain:{cell.X}:{cell.Y}";
+
+        internal static bool RiverCoatingBelowDeck(Cell cell, ZoneTileState.Layer layer)
+        {
+            if (cell?.ParentZone?.ZoneID != ZoneID || layer?.Id != "water" || layer.Turns != ZoneTileState.Permanent
+                || !string.IsNullOrEmpty(layer.ProjectionOwnerId)) return false;
+            bool river = false;
+            foreach (var owner in cell.Occupants)
+            {
+                if (owner.GetPart<LiquidPoolPart>()?.LiquidId != "water" || owner.HasPart<FiniteLiquidFilmPart>()) continue;
+                // Legacy permanent layers can represent more than one pool.
+                // A second, exposed pool keeps the shared coating at the surface.
+                if (!RiverPoolBelowDeck(cell, owner)) return false;
+                river = true;
+            }
+            return river;
         }
         public static bool TryMoveFurniture(Entity actor,Zone zone,string id,int x,int y)
         {

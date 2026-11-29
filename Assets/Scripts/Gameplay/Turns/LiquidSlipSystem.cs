@@ -136,7 +136,7 @@ namespace CavesOfOoo.Core
             if (state == null) return null;
             for (int i = 0; i < state.Coatings.Count; i++)
             {
-                if (state.Coatings[i].Turns <= 0) continue;
+                if (state.Coatings[i].Turns <= 0 || MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[i])) continue;
                 var def = LiquidRegistry.Get(state.Coatings[i].Id);
                 if (def != null && def.Slippery) return def;
             }

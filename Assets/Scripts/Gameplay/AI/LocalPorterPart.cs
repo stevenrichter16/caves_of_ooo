@@ -169,11 +169,17 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
-            && HasUsableFooting(zone.TileState.Get(step.X, step.Y))
+            && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
-        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step) => zone.CanPlaceFootprint(worker, step.X, step.Y)
-            && !step.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<TriggerOnStepPart>() || e != worker && e.HasTag("Creature"));
+        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step)
+        {
+            if (!zone.CanPlaceFootprint(worker, step.X, step.Y)) return false;
+            foreach (var owner in step.Occupants)
+                if (owner.HasPart<TriggerOnStepPart>() || (owner != worker && owner.HasTag("Creature"))
+                    || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner))) return false;
+            return true;
+        }
 
         internal static bool CanOpenStepWithGrit(Entity worker, Zone zone, Cell step, Entity target)
         {
@@ -182,9 +188,9 @@ namespace CavesOfOoo.Core
             if (step == null || at == null || end == null || step == end
                 || Math.Abs(step.X - at.X) + Math.Abs(step.Y - at.Y) != 1) return false;
             var state = zone.TileState.Get(step.X, step.Y);
-            return state != null && state.Coatings.Count > 0 && state.Residues.Count == 0
+            return state != null && HasSurfaceCoating(step, state) && state.Residues.Count == 0
                 && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 && string.IsNullOrEmpty(state.Cloud)
-                && SafeSlipperyCoatings(state) && UnobstructedStep(worker, zone, step)
+                && SafeSlipperyCoatings(step, state) && UnobstructedStep(worker, zone, step)
                 && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker, step) == 0
                 && Distance(at, end) <= MaximumSteps + 1
                 && RouteToCell(worker, end, zone, plannedStart: step) is { Count: < MaximumSteps };
@@ -196,15 +202,19 @@ namespace CavesOfOoo.Core
         {
             if (step == null) return false;
             if (!CellStatusReadout.IsDisclosedCell(zone, step)) return null;
-            if (!HasUsableFooting(zone.TileState.Get(step.X, step.Y))) return false;
+            if (!MorrowfastSceneRuntime.BridgeAnchorDisclosed(step)) return null;
+            bool deck = MorrowfastSceneRuntime.BridgeDeckAt(step)?.GetPart<RenderPart>()?.Visible == true;
+            Cell disclosedDeck = deck ? step : null;
+            if (!HasUsableFooting(disclosedDeck, zone.TileState.Get(step.X, step.Y))) return false;
             if (WorldResourceActions.DisclosedGroundOccupant(MorrowfastSceneRuntime.BlockingOwner(step, viewer), zone, step)) return false;
-            bool hasGround = false;
+            bool hasGround = deck;
             foreach (var owner in step.Occupants)
             {
                 if (owner == viewer || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, step)) continue;
                 if (owner.HasTag("Solid") || owner.GetPart<PhysicsPart>()?.Solid == true
                     || owner.GetPart<DoorPart>()?.IsClosed == true || owner.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
-                    || owner.HasTag("Creature") || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
+                    || owner.HasTag("Creature") || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(disclosedDeck, owner))
+                    || owner.HasPart<GasPoolPart>()
                     || owner.HasPart<TriggerOnStepPart>() || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true)
                     return false;
                 hasGround |= owner.HasTag("Terrain");
@@ -212,24 +222,33 @@ namespace CavesOfOoo.Core
             return hasGround;
         }
 
-        private static bool HasUsableFooting(ZoneTileState.TileState state)
+        private static bool HasSurfaceCoating(Cell step, ZoneTileState.TileState state)
+        {
+            foreach (var coating in state.Coatings)
+                if (!MorrowfastSceneRuntime.RiverCoatingBelowDeck(step, coating)) return true;
+            return false;
+        }
+
+        private static bool HasUsableFooting(Cell step, ZoneTileState.TileState state)
         {
             if (state == null || state.IsEmpty) return true;
             if (state.Heat != 0 || state.Cold != 0 || state.Charge != 0 || !string.IsNullOrEmpty(state.Cloud)
-                || state.Residues.Count != 1) return false;
+                || state.Residues.Count > 1) return false;
+            if (state.Residues.Count == 0) return !HasSurfaceCoating(step, state);
 
             // The normal movement resolver already suppresses slips over this grit.
             // The freight route retains its separate checks for ground hazards and contact.
             var grit = state.Residues[0];
             if (grit?.Id != CombatUtilityActions.GritResidue || grit.Turns <= 0
                 || grit.Turns == ZoneTileState.Permanent || !string.IsNullOrEmpty(grit.ProjectionOwnerId)) return false;
-            return SafeSlipperyCoatings(state);
+            return SafeSlipperyCoatings(step, state);
         }
 
-        private static bool SafeSlipperyCoatings(ZoneTileState.TileState state)
+        private static bool SafeSlipperyCoatings(Cell step, ZoneTileState.TileState state)
         {
             foreach (var coating in state.Coatings)
             {
+                if (MorrowfastSceneRuntime.RiverCoatingBelowDeck(step, coating)) continue;
                 if (coating == null || coating.Turns <= 0 || coating.Turns == ZoneTileState.Permanent
                     || !string.IsNullOrEmpty(coating.ProjectionOwnerId)) return false;
                 var liquid = LiquidRegistry.Get(coating.Id);

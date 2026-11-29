@@ -1,3 +1,15 @@
+**Western Morrowfast footbridge — November 29, 2026.**
+The live deck supports the ordinary traveler and local freight while
+leaving the river below. Native removal closed the route through
+Continue. A supplied local porter took a normal five-dram booking,
+crossed with a five-pound clay box and delivered the exact cargo after
+fresh Continue. All 245 focused cases passed, with one explicit save
+contract generator skipped. Next join Pell’s existing eight-dram
+produce order to a town-side physical handover, then qualify the carrier’s
+own chunk crossing for the recorded allotment walk. Keep the ordinary
+local path fallback and the player’s direct sale.
+[Bridge footing proof](Verification/MachineSystems/MorrowfastBridgeFooting20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **Route journal and fitting work — November 29, 2026.**
 F4 or Character → Route journal now records, marks, names and reviews
 real walks. Native play carried two raw hearthbulbs from the worked

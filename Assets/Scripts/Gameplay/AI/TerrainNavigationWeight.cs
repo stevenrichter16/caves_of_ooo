@@ -44,7 +44,7 @@ namespace CavesOfOoo.Core
                 for (int i = 0; i < state.Coatings.Count; i++)
                 {
                     var layer = state.Coatings[i];
-                    if (layer.Turns <= 0) continue;
+                    if (layer.Turns <= 0 || MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, layer)) continue;
                     var def = LiquidRegistry.Get(layer.Id);
                     if (def?.Slippery == true && def.SlipChance > 0)
                         max = Math.Max(max, BasePenalty + Math.Min(100, def.SlipChance) / 4);
@@ -57,6 +57,7 @@ namespace CavesOfOoo.Core
             {
                 var pool = owner?.GetPart<LiquidPoolPart>();
                 if (pool == null || pool.Volume <= 0 || owner.GetPart<FiniteLiquidFilmPart>()?.IsActive == false) continue;
+                if (MorrowfastSceneRuntime.RiverPoolBelowDeck(cell, owner)) continue;
                 var def = LiquidRegistry.Get(pool.LiquidId);
                 if (def == null) continue;
                 int weight = def.BlockAction ? MaxPenalty : 0;

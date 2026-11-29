@@ -136,6 +136,13 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            if (MorrowfastSceneRuntime.RiverPoolBelowDeck(e.GetParameter<Cell>("Cell"), ParentEntity))
+            {
+                Diag.Record("liquid", "CoatRejected", mover, ParentEntity,
+                    new { reason = "CoveredByDeck", liquidId = LiquidId, volume = Volume });
+                return true;
+            }
+
             // Items, projectiles, furniture — only creatures get coated.
             if (!mover.Tags.ContainsKey("Creature"))
             {

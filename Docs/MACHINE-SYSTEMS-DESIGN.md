@@ -441,6 +441,13 @@ scattering one coarse grit let the porter carrying paid clay cross a
 supplied slick and continue to the receiving shelf.
 [Porter footing trial](Verification/MachineSystems/PorterGritFooting20261128/README.md)
 
+**A supported crossing keeps travelers above the river.**
+Morrowfast’s live western footbridge supports ordinary walking and
+loaded local freight. The pool remains below the deck. Surface films
+and blockers still affect the approach, and removing the bridge closes
+the crossing. A crossing preview keeps a hidden anchor uncertain.
+[Western bridge footing](Verification/MachineSystems/MorrowfastBridgeFooting20261129/README.md)
+
 **A field crop has a finite buyer on Morrowfast’s west bank.**
 Pell’s counter pays eight drams for one exact raw hearthbulb. The
 player can carry an allotment harvest in person and keep the other
