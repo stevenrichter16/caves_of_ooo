@@ -158,6 +158,9 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            if (MireFieldSites.TryIdle(ParentEntity, CurrentZone))
+                return;
+
             // 7. At home and Staying → idle in place.
             // Important: do NOT push a child goal here. Pushing WaitGoal(1) would
             // block BoredGoal from re-running next tick, delaying hostile reactivity

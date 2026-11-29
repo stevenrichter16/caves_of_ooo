@@ -220,6 +220,7 @@ namespace CavesOfOoo.Core
                 || !sourceCell.Objects.Contains(source) || pool == null || pool.ParentEntity != source
                 || source.GetPart<LiquidPoolPart>() != pool || physics == null || physics.ParentEntity != source
                 || physics.Takeable || physics.InInventory != null || physics.Equipped != null || source.HasTag("Creature")) return;
+            MireFieldSites.RecordDraw(source, zone);
             RetireExhaustedPouredPool(zone, source, pool);
             if (source.SpatialZone == zone && zone.GetEntityCell(source) == sourceCell)
                 ZoneRenderHooks.MarkCellDirty(sourceCell, "LiquidVessel.SourceChanged");

@@ -37,9 +37,11 @@ namespace CavesOfOoo.Core
                 string bp=plan.ObjectAt(x,y);if(bp==null)continue;
                 var entity=BuilderSpawn.TryPlace(zone,factory,bp,x,y);
                 if(entity==null)return Reject("object-placement:"+bp);
+                MireFieldSites.MarkNativeSource(zone, entity);
                 entity.GetPart<TileStateSourcePart>()?.Seed(zone,x,y);objects++;
             }
             Plan=plan;
+            zone.GeneratedMireHabitat = true;
             Diag.Record("worldgen","SoddenCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
                 formation=plan.Formation.ToString(),condition=plan.Condition,objects,water});
             return true;

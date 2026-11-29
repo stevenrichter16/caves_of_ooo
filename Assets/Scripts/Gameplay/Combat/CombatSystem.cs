@@ -1400,6 +1400,9 @@ namespace CavesOfOoo.Core
         /// to the ground before the entity is removed.
         /// </summary>
         public static void HandleDeath(Entity target, Entity killer, Zone zone)
+            => HandleDeath(target, killer, zone, announce: true);
+
+        internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce)
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
@@ -1412,7 +1415,7 @@ namespace CavesOfOoo.Core
 
             string targetName = target.GetDisplayName();
             string killerName = killer?.GetDisplayName() ?? "something";
-            MessageLog.Add($"{targetName} is killed by {killerName}!");
+            if (announce) MessageLog.Add($"{targetName} is killed by {killerName}!");
 
             // Award XP: the player as killer, or as leader of the killer's party
             // (Qud parity — a companion's kill pays its leader). AwardKillXP decides.

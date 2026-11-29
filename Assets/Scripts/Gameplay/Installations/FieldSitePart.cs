@@ -4,13 +4,13 @@ using System.Linq;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Saved authority for one opt-in contact attack on an installed box.</summary>
+    /// <summary>Saved authority for one opt-in contact attack on an installed fixture.</summary>
     public sealed class FieldSitePart : Part, IDescribeState, IMenuStatus
     {
         public override string Name => "FieldSite";
-        public Entity SiteOwner, GroundAnchor, Attacker, Defense;
+        public Entity SiteOwner, GroundAnchor, Attacker, Defense, MireSource;
         public string AttackerID, InstallationID;
-        public int SetTick;
+        public int SetTick, PlacementSerial;
         public bool Attempted, Intercepted;
 
         public ReaderScope Scope => ReaderScope.Full;
@@ -18,6 +18,8 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
+            if (MireSource != null)
+                return context.Owner == ParentEntity && context.Viewer == SiteOwner ? DescribeMireContact(context.Zone) : null;
             var coverage = ReadCoverage(context);
             if (coverage == null) return null;
             string summary = CoverageSummary(coverage);
@@ -35,7 +37,24 @@ namespace CavesOfOoo.Core
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
         {
+            if (MireSource != null && context.Viewer == SiteOwner && Current(context.Zone))
+            {
+                lines.Add(MireFieldSites.ActiveDraw(MireSource) >= 0 ? "Mire disturbed by a recent draw." : "Mire intake with assigned guard frame.");
+                return;
+            }
             if (ReadCoverage(context) is { } coverage) lines.Add(CoverageSummary(coverage));
+        }
+
+        private string DescribeMireContact(Zone zone)
+        {
+            if (Intercepted) return "The guard stopped a bite. The braced intake held.";
+            if (Attempted) return "A maw-toad bit the braced intake.";
+            int draw = MireFieldSites.ActiveDraw(MireSource);
+            if (!string.IsNullOrEmpty(AttackerID) && (Attacker?.SpatialZone != zone || draw < 0
+                || Attacker?.GetPart<FieldSiteAttackerPart>()?.MireDrawTick != draw))
+                return "An investigation ended before a bite.";
+            if (!Current(zone)) return "The guard is assigned to a mire intake whose source is unavailable.";
+            return "This frame can stop a bite from ground it can reach. A recent draw can disturb an occupied mire pocket.";
         }
 
         private FieldSiteCoverage.Report ReadCoverage(DescribeContext context) =>
@@ -59,14 +78,26 @@ namespace CavesOfOoo.Core
         internal bool Current(Zone zone)
         {
             var box = ParentEntity;
-            if (box?.GetPart<FieldSitePart>() != this || !StandingBox(box, zone)
+            if (box?.GetPart<FieldSitePart>() != this || !StandingTarget(box, zone)
                 || box.GetPart<PackableFixturePart>()?.SetTick != SetTick || SetTick < 0
                 || string.IsNullOrEmpty(InstallationID)
                 || box.GetPart<InstallationMarkerPart>()?.InstallationId != InstallationID)
                 return false;
+            if (box.BlueprintName == "CampPumpIntake" && (box.GetPart<PackableFixturePart>()?.PlacementSerial != PlacementSerial
+                || !MireFieldSites.BoundSource(this, zone))) return false;
             return GroundAnchor?.HasTag("Terrain") == true && GroundAnchor.SpatialZone == zone
                 && zone.GetEntityCell(box) == zone.GetEntityCell(GroundAnchor);
         }
+
+        internal static bool StandingTarget(Entity target, Zone zone) => StandingBox(target, zone)
+            || target?.BlueprintName == "CampPumpIntake" && WorldResourceActions.Ground(target, zone)
+                && HeldFixtureActions.IsPlayerHeld(target)
+                && target.GetPart<CampPumpIntakePart>()?.ParentEntity == target
+                && target.GetPart<PackableFixturePart>() is { Kind: CampKinds.PumpIntake, SetTick: >= 0 }
+                && target.GetPart<InstallablePart>() is { State: InstallablePart.Installed, Mode: InstallablePart.Portable }
+                && target.GetPart<PhysicsPart>() is { Solid: false, Takeable: false }
+                && target.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+                && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
 
         internal static bool StandingBox(Entity box, Zone zone) => WorldResourceActions.Ground(box, zone)
             && box.BlueprintName == "CampBox" && HeldFixtureActions.IsPlayerHeld(box)
@@ -117,17 +148,24 @@ namespace CavesOfOoo.Core
                 && SpatialQuery.Distance(zone, attacker, defense) == DestructionSystem.StrikeReach
                 && FieldSiteAttackerPart.HasContactSight(attacker, defense, zone))
             {
-                CombatSystem.HandleDeath(attacker, defense, zone);
+                bool witness = MireSource == null || zone.GetEntityCell(attacker)?.IsVisible == true
+                    && zone.GetEntityCell(ParentEntity)?.IsVisible == true;
+                CombatSystem.HandleDeath(attacker, defense, zone, announce: witness);
                 Intercepted = CombatSystem.IsDeathHandled(attacker);
-                if (Intercepted && zone.GetEntityCell(ParentEntity)?.IsVisible == true)
-                    MessageLog.Add("A defense stopped the ground strike. The camp box is intact.");
+                if (Intercepted && witness && zone.GetEntityCell(ParentEntity)?.IsVisible == true)
+                    MessageLog.Add(MireSource == null ? "A defense stopped the ground strike. The camp box is intact."
+                        : "The camp guard stops the bite. The braced intake is intact.");
                 return true;
             }
 
             var brain = attacker.GetPart<BrainPart>();
-            DestructionSystem.StrikeStructure(ParentEntity, attacker, zone, brain.Rng);
-            if (zone.GetEntityCell(ParentEntity)?.IsVisible == true)
-                MessageLog.Add($"{attacker.GetDisplayName()} strikes the camp box.");
+            var target = ParentEntity;
+            bool mire = MireSource != null;
+            bool seen = zone.GetEntityCell(target)?.IsVisible == true
+                && (!mire || zone.GetEntityCell(attacker)?.IsVisible == true);
+            DestructionSystem.StrikeStructure(target, attacker, zone, brain.Rng, mire ? MireFieldSites.Bite(attacker) : null);
+            if (seen)
+                MessageLog.Add(mire ? "A maw-toad bites the braced intake." : $"{attacker.GetDisplayName()} strikes the camp box.");
             return true;
         }
     }
@@ -169,6 +207,7 @@ namespace CavesOfOoo.Core
         public Entity Site;
         public bool Natural;
         public int RemainingApproachActions;
+        public int MireDrawTick = -1;
         [NonSerialized] private bool _takingTurn;
 
         public override bool HandleEvent(GameEvent e)
@@ -180,7 +219,7 @@ namespace CavesOfOoo.Core
         internal bool TryIdle(Zone zone)
         {
             var actor = ParentEntity;
-            if (_takingTurn || Site == null || !ScheduledIdle(actor, zone)) return false;
+            if (_takingTurn || Site == null || !ScheduledIdle(actor, zone, MireDrawTick >= 0 ? "MawToad" : "SariSnake")) return false;
             _takingTurn = true;
             try
             {
@@ -207,6 +246,11 @@ namespace CavesOfOoo.Core
             var from = zone.GetEntityCell(actor);
             if (CanCommit(site, zone))
                 return site.TryResolveContact(this, zone);
+            if (MireDrawTick >= 0)
+            {
+                Stop();
+                return false;
+            }
 
             if (Natural) RemainingApproachActions--;
             var path = FieldSiteEncounters.ContactPath(zone, actor, Site);
@@ -229,9 +273,9 @@ namespace CavesOfOoo.Core
             && SpatialQuery.Distance(zone, ParentEntity, Site) == DestructionSystem.StrikeReach
             && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
 
-        internal static bool ScheduledIdle(Entity actor, Zone zone)
+        internal static bool ScheduledIdle(Entity actor, Zone zone, string blueprint = "SariSnake")
         {
-            return actor?.BlueprintName == "SariSnake" && WorldResourceActions.ActorCurrent(actor, zone)
+            return actor?.BlueprintName == blueprint && WorldResourceActions.ActorCurrent(actor, zone)
                 && !actor.HasTag("Player") && !actor.HasTag("Temporary") && !actor.HasTag("NoDropOnDeath")
                 && actor.GetStatValue("Hitpoints") > 0 && !actor.HasEffect<SittingEffect>()
                 && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
@@ -242,10 +286,11 @@ namespace CavesOfOoo.Core
 
         private bool Available(Entity actor, Zone zone, FieldSitePart site)
         {
-            if (!ScheduledIdle(actor, zone) || actor.GetPart<FieldSiteAttackerPart>() != this
+            if (!ScheduledIdle(actor, zone, MireDrawTick >= 0 ? "MawToad" : "SariSnake") || actor.GetPart<FieldSiteAttackerPart>() != this
                 || site == null || site.ParentEntity != Site || site.Attempted || site.Attacker != actor
-                || site.AttackerID != actor.ID || !site.Current(zone)
-                || site.SiteOwner?.HasTag("Player") != true || CombatSystem.IsDeathHandled(site.SiteOwner)
+                || site.AttackerID != actor.ID || !site.Current(zone)) return false;
+            if (MireDrawTick >= 0) return MireFieldSites.Available(this, site, zone);
+            if (site.MireSource != null || site.SiteOwner?.HasTag("Player") != true || CombatSystem.IsDeathHandled(site.SiteOwner)
                 || Natural && (!FieldSiteEncounters.MatchesRoster(actor, zone) || !FieldSiteAssignments.HasFittedFrame(site, zone))
                 || !FactionManager.IsHostile(actor, site.SiteOwner)
                 || !site.HasStock())

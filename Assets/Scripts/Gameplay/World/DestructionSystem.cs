@@ -255,9 +255,15 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static void StrikeStructure(Entity target, Entity striker,
             Zone zone, System.Random rng)
+            => StrikeStructure(target, striker, zone, rng, null);
+
+        internal static void StrikeStructure(Entity target, Entity striker, Zone zone, System.Random rng, MeleeWeaponPart naturalWeapon)
         {
-            var blow = new Damage(ComputeStructuralBlow(striker, rng));
-            blow.AddAttribute("Bludgeoning");
+            var blow = new Damage(ComputeStructuralBlow(striker, rng, naturalWeapon));
+            if (string.IsNullOrWhiteSpace(naturalWeapon?.Attributes)) blow.AddAttribute("Bludgeoning");
+            else
+                foreach (string attribute in naturalWeapon.Attributes.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
+                    blow.AddAttribute(attribute);
             RouteDamage(target, blow, striker, zone);
         }
 
@@ -299,11 +305,14 @@ namespace CavesOfOoo.Core
         /// with your hands is slow rather than impossible.</para>
         /// </summary>
         public static int ComputeStructuralBlow(Entity attacker, System.Random rng)
+            => ComputeStructuralBlow(attacker, rng, null);
+
+        private static int ComputeStructuralBlow(Entity attacker, System.Random rng, MeleeWeaponPart naturalWeapon)
         {
-            MeleeWeaponPart weapon = null;
+            MeleeWeaponPart weapon = naturalWeapon;
             var inventory = attacker?.GetPart<InventoryPart>();
             var equipped = inventory?.GetEquippedWithPart<MeleeWeaponPart>();
-            if (equipped != null)
+            if (weapon == null && equipped != null)
                 weapon = equipped.GetPart<MeleeWeaponPart>();
             // Fall back to a natural weapon (claws, a mutation) on the
             // attacker itself, mirroring CombatSystem's weapon lookup.

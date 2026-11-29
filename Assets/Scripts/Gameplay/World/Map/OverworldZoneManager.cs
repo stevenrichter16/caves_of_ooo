@@ -962,7 +962,11 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new ContainerBuilder(biome, tier,
                 ContainerPlacementService.ZoneKind.Wilderness));
             pipeline.AddBuilder(new PopulationBuilder(
-                PopulationTable.GetBiomeTable(biome, tier)) { HabitatFilter = StumpFaunaHabitat.Allows });
+                PopulationTable.GetBiomeTable(biome, tier))
+            {
+                HabitatFilter = StumpFaunaHabitat.Allows,
+                RecordNativePlacement = terrain is SoddenCompositionBuilder ? MireFieldSites.RecordResident : null
+            });
             pipeline.AddBuilder(new TradeStockBuilder(SettlementManager));
             // The heavy things the drag verb exists for. Sparse by design —
             // see HaulablePropBuilder.
@@ -1260,6 +1264,7 @@ namespace CavesOfOoo.Core
                 BrineRimStockPart.TryInstall(zone, this);
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);
+                MireFieldSites.SealRoster(zone);
             }
             return accepted;
         }

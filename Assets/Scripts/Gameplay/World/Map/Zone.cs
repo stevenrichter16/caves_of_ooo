@@ -395,6 +395,7 @@ namespace CavesOfOoo.Core
         /// time) and irrelevant to loaded zones.
         /// </summary>
         public readonly HashSet<(int x, int y)> GenReservedCells = new HashSet<(int x, int y)>();
+        internal bool GeneratedMireHabitat;
         /// <summary>
         /// PALIMPSEST P2 — durable per-tile state (coatings, residues,
         /// energy, clouds). Sparse: an untouched zone costs one empty

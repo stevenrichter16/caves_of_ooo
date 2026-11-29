@@ -35,6 +35,7 @@ namespace CavesOfOoo.Core
         /// <summary>Optional cold-generation habitat predicate. A rolled
         /// animal with no eligible unoccupied cell is skipped and diagnosed.</summary>
         public System.Func<string, Cell, bool> HabitatFilter;
+        internal System.Action<Zone, Entity, int, int> RecordNativePlacement;
 
         public PopulationBuilder(PopulationTable table)
         {
@@ -192,6 +193,7 @@ namespace CavesOfOoo.Core
 
                 if (spawned != null && spawned.BlueprintName == blueprintName && zone.GetEntityCell(spawned) != null)
                 {
+                    RecordNativePlacement?.Invoke(zone, spawned, x, y);
                     if (loose.Contains(blueprintName)) looseOwners?.Add(spawned);
                     if (ambient.Contains(blueprintName)) ambientOwners?.Add(spawned);
                     if (spawnIndex == replacementIndex) replacementOwners?.Add(spawned);

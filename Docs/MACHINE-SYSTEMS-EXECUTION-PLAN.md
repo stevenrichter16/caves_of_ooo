@@ -1,3 +1,22 @@
+**A Causeway maw-toad reacts to a mire draw — November 28, 2026, America/Chicago.**
+An assigned camp guard frame makes the braced pump intake eligible for one
+local contact. A flask or pump changes the same finite source and opens the
+same brief disturbance. An original resident must be idle at its home and
+already within dry bite reach. Day limits and spent resident records live
+with the saved world. In the Causeway pilot, a real toad ignored a ready
+intake until the first draw. The native guard stopped its next strike from
+the covered contact, keeping the brace at 12 HP. Moving the same frame out
+of reach let the same toad lower it to 9 HP. Both shots conserved the same
+40 in the mire bed and 20 at the outlet. Two traveling snakes were excluded
+after their pursuit killed the player on the initial run. A fixed sight
+screen was held constant to isolate the resident's ordinary idle behavior.
+The farther bank stayed quiet after a real draw. Fresh Continue kept the
+pending native contact and the resumed outcome yielded two frog oils by
+ordinary corpse harvest. Next, make potential contacts legible before
+work under both profiles and qualify a whole-site preview. Unattended work
+and older cached habitat enrollment remain separate.
+[Causeway play and native checks](Verification/MachineSystems/CausewayMawReaction20261129/README.md)
+
 **A working mire intake at the Sodden Causeway — November 28, 2026, America/Chicago.**
 One salvaged timber makes a braced intake for the carried hand pump. The
 player sets it on a dry bank and chooses a clear outlet from its world menu.
@@ -7,9 +26,7 @@ Continue kept the same brace, 40 at the inlet, 8 at the outlet and 12
 in the flask. The player then took up the exact brace.
 The native pool still has its wet peat and heat reaction at zero. A resident
 maw-toad was present at this bank on arrival and later moved during ordinary
-play. Its prospective response to pumping remains a separate design gate.
-Next, test one eligible local resident against this fitting using the shared
-committed draw and native bite, keeping the quiet Peat Works layout.
+play. That run provided the physical starting point for the later contact trial.
 [Live actions and regression checks](Verification/MachineSystems/SoddenMountedIntake20261129/README.md)
 
 **A funded Gleaners’ buyer walks the clay route — November 28, 2026, America/Chicago.**

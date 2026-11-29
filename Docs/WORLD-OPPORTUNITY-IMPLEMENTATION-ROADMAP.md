@@ -73,6 +73,14 @@ still uses its own box and receiving shelf. A displaced steward can return to
 the well when its normal safety behavior allows. Recurring or away work remains
 open. [One real clay purchase and repair](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md)
 
+**A mire draw can disturb a resident for #21–27 and #41–45.**
+A registered Causeway maw-toad turned toward the guarded pump intake after a
+real finite draw. It made one native bite attempt. Two ordinary frame positions
+on the same bank produced either an intact brace and one corpse, or a damaged
+brace and the living toad. Both runs transferred the same stock. Owner
+assignment and saved habitat limits keep the behavior bounded.
+[Causeway draw and contact trials](Verification/MachineSystems/CausewayMawReaction20261129/README.md)
+
 **Wildlife reacts to an exact stocked fixture for #21–27 and #41–45.**
 A traveler stocked the installed Stump box from the nearby fish trap. One
 existing snake finished pursuing the traveler, then chose the box and bit

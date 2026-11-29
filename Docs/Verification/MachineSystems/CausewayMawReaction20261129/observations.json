@@ -1,0 +1,969 @@
+{
+  "controls": {
+    "controlled-opaque-screen": {
+      "screen": "causeway-audit-screen",
+      "pos": "14,19",
+      "toad": "18104",
+      "home": "13,19",
+      "toadSeesPlayerStand": false,
+      "toadSeesBrace": true,
+      "toadSeesCoverFrame": true
+    },
+    "controlled-exact-two-snakes-excluded": {
+      "excluded": [
+        "urqu:-1:s0",
+        "urqu:-1:s1"
+      ],
+      "resident": "18104",
+      "tick": 5600
+    },
+    "crafted-from-four-timber": {
+      "timber": "15190",
+      "spent": true,
+      "brace": "15194",
+      "guard": "15195"
+    }
+  },
+  "samples": {
+    "earned-four-timber": {
+      "tick": 5220,
+      "zone": "Overworld.17.7.0",
+      "x": 28,
+      "y": 15,
+      "hp": 17,
+      "roster": null,
+      "lastClaim": -1,
+      "exactLocalOwners": [],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "15190",
+          "BlueprintName": "SalvagedTimber",
+          "units": 4,
+          "volume": null
+        }
+      ]
+    },
+    "new-causeway": {
+      "tick": 5280,
+      "zone": "Overworld.19.7.0",
+      "x": 40,
+      "y": 12,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": -1,
+      "exactLocalOwners": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "units": 1,
+          "volume": null
+        }
+      ]
+    },
+    "matched-common-brace": {
+      "tick": 5600,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": -1,
+      "exactLocalOwners": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "units": 1,
+          "volume": null
+        }
+      ]
+    },
+    "covering-no-draw": {
+      "tick": 5630,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": -1,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ]
+    },
+    "covering-native-0": {
+      "tick": 5640,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "reserved": "18104",
+          "spent": "18104",
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake."
+      ]
+    },
+    "covering-native-1": {
+      "tick": 5650,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "spent": "18104",
+          "attacked": true,
+          "stopped": true,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "18120",
+          "BlueprintName": "CreatureCorpse",
+          "x": 13,
+          "y": 19,
+          "draw": -1,
+          "corpseSource": "18104",
+          "killer": "15195"
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake.",
+        "The camp guard stops the bite. The braced intake is intact."
+      ]
+    },
+    "exposed-native-0": {
+      "tick": 5640,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "reserved": "18104",
+          "spent": "18104",
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 16,
+          "y": 19,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake."
+      ]
+    },
+    "exposed-native-1": {
+      "tick": 5650,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 9,
+          "spent": "18104",
+          "attacked": true,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 16,
+          "y": 19,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake.",
+        "A maw-toad bites the braced intake."
+      ]
+    },
+    "quiet-other-bank-after-draw": {
+      "tick": 5680,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": -1,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17259"
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": 5640,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 16,
+          "y": 19,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 16,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ]
+    },
+    "fresh-pending-contact": {
+      "tick": 5640,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "origin": "Overworld.19.7.0/13/19",
+          "draw": -1,
+          "hp": 22,
+          "goal": "BoredGoal"
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "reserved": "18104",
+          "spent": "18104",
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake."
+      ]
+    },
+    "resumed-native-interception": {
+      "tick": 5650,
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "spent": "18104",
+          "attacked": true,
+          "stopped": true,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        },
+        {
+          "ID": "18121",
+          "BlueprintName": "CreatureCorpse",
+          "x": 13,
+          "y": 19,
+          "draw": -1,
+          "corpseSource": "18104",
+          "killer": "15195"
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake.",
+        "The camp guard stops the bite. The braced intake is intact."
+      ]
+    },
+    "normal-frog-oil-recovery": {
+      "tick": 5670,
+      "zone": "Overworld.19.7.0",
+      "x": 14,
+      "y": 20,
+      "hp": 17,
+      "roster": "sealed",
+      "lastClaim": 5630,
+      "exactLocalOwners": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/14/17",
+          "draw": 5630,
+          "volume": 40,
+          "hp": 200
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "draw": -1,
+          "hp": 12,
+          "spent": "18104",
+          "attacked": true,
+          "stopped": true,
+          "guard": "15195",
+          "cause": "17257"
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "draw": -1,
+          "hp": 14
+        },
+        {
+          "ID": "17259",
+          "BlueprintName": "MirePool",
+          "x": 15,
+          "y": 17,
+          "sourceAnchor": "Overworld.19.7.0/15/17",
+          "draw": -1,
+          "volume": 60,
+          "hp": 200
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 15,
+          "y": 18,
+          "draw": -1,
+          "volume": 20
+        }
+      ],
+      "packSubset": [
+        {
+          "ID": "15189",
+          "BlueprintName": "HandPump",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "18122",
+          "BlueprintName": "FrogOil",
+          "units": 1,
+          "volume": null
+        },
+        {
+          "ID": "18123",
+          "BlueprintName": "FrogOil",
+          "units": 1,
+          "volume": null
+        }
+      ],
+      "worldLog": [
+        "A maw-toad turns toward the braced intake.",
+        "The camp guard stops the bite. The braced intake is intact.",
+        "You harvest maw-toad corpse: 2 x FrogOil."
+      ],
+      "experience": 115
+    }
+  },
+  "archive_sha256": {
+    "AtBank": {
+      "Quick.json": "c8ed2bf46ed08e34b4ef570f9ddfb3f0ab3e96b8385a607a872a25f4df4b5189",
+      "Quick.sav.gz": "204b9ad8fe455b8f7190997ac263d6d5b3733815649f7d3440909df4f2d2c565",
+      "Quick.json.bak": "5c9a3d7a6661f7905c28bdc22399c7d96ab5b1f2013c7c5a0ca6abdf801e944e",
+      "Quick.sav.gz.bak": "bfb7996b76bdb1e062af6fd66d596a8277e8359686e29b43621d03b906c790b6"
+    },
+    "ControlledAtBank": {
+      "Quick.json": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+      "Quick.sav.gz": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9",
+      "Quick.json.bak": "c8ed2bf46ed08e34b4ef570f9ddfb3f0ab3e96b8385a607a872a25f4df4b5189",
+      "Quick.sav.gz.bak": "204b9ad8fe455b8f7190997ac263d6d5b3733815649f7d3440909df4f2d2c565"
+    },
+    "ControlledCoverReserved": {
+      "Quick.json": "caf59e453a7c3dcf1b3f3cb448937fda9d1ea05857c4a59012c22ee921da7d41",
+      "Quick.sav.gz": "3a95b6be962e78443a868f307b4dbd63ef882c5eb8a138dbe0df69ac988ebf85",
+      "Quick.json.bak": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+      "Quick.sav.gz.bak": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9"
+    },
+    "CoverOutcome": {
+      "Quick.json": "1a4bd95c54f8f0fd9117fc8686a9ee4b88bf9af431dac472b0a45ccdbfe435f0",
+      "Quick.sav.gz": "8fbf5764d4a598bfecb92ae4e93314f49ca253effc398fb1a4888b1d9ba377cf",
+      "Quick.json.bak": "caf59e453a7c3dcf1b3f3cb448937fda9d1ea05857c4a59012c22ee921da7d41",
+      "Quick.sav.gz.bak": "3a95b6be962e78443a868f307b4dbd63ef882c5eb8a138dbe0df69ac988ebf85"
+    },
+    "CoverReserved": {
+      "Quick.json": "edaac3ffffc2857747f286ca33eaada4e44859af081a0fefcc3b653c5f12eee1",
+      "Quick.sav.gz": "af2c15d883c2f65af44e88ce3640307760776e8760382ab02fc6739819763bac",
+      "Quick.json.bak": "c8ed2bf46ed08e34b4ef570f9ddfb3f0ab3e96b8385a607a872a25f4df4b5189",
+      "Quick.sav.gz.bak": "204b9ad8fe455b8f7190997ac263d6d5b3733815649f7d3440909df4f2d2c565"
+    },
+    "ExposedOutcome": {
+      "Quick.json": "6138c046d9aa5c592e74d21484a2f600138bbf26f4c2e7500034b7db5ddd3c2d",
+      "Quick.sav.gz": "ec7dbb1f00a250a00e399004b3bd33099dcde43f5584b7c205065ed59a23e147",
+      "Quick.json.bak": "9afd58d42f840c025407e30dc7907a8b86d42ef6231e7c8f58ce82a01f2a31a2",
+      "Quick.sav.gz.bak": "f796003341fe2481807a76b5841a0d9a141065050331d5e924d4789b6e0ecfd1"
+    },
+    "ExposedReserved": {
+      "Quick.json": "9afd58d42f840c025407e30dc7907a8b86d42ef6231e7c8f58ce82a01f2a31a2",
+      "Quick.sav.gz": "f796003341fe2481807a76b5841a0d9a141065050331d5e924d4789b6e0ecfd1",
+      "Quick.json.bak": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+      "Quick.sav.gz.bak": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9"
+    },
+    "QuietOutcome": {
+      "Quick.json": "71635f4acb052167bc7783f34adc9eba9eab5a711396f22e1bc0b3c3c8f226d1",
+      "Quick.sav.gz": "cf43c772a477a1eaf25f6b48b5cb893ef0af4b36733837e4bb119f840a3f1c5d",
+      "Quick.json.bak": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+      "Quick.sav.gz.bak": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9"
+    },
+    "RecoveredOil": {
+      "Quick.json": "91372f71f75decd32fa43a8d7bc8dfe906fe0b53121ebfee049cc6673c87223d",
+      "Quick.sav.gz": "d90a64eeaf3e2063f75c29eac54f14078564c84503ecac7e0256bb1ac429de18",
+      "Quick.json.bak": "caf59e453a7c3dcf1b3f3cb448937fda9d1ea05857c4a59012c22ee921da7d41",
+      "Quick.sav.gz.bak": "3a95b6be962e78443a868f307b4dbd63ef882c5eb8a138dbe0df69ac988ebf85"
+    }
+  },
+  "native_tests": {
+    "red": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0
+    },
+    "exact": {
+      "total": 410,
+      "passed": 409,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "experienceAcrossMatch": 115
+}

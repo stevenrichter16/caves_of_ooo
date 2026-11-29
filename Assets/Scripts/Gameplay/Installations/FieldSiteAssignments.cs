@@ -3,7 +3,7 @@ using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Player assignment of one placed response to one camp box.</summary>
+    /// <summary>Player assignment of one placed response to one installed target.</summary>
     internal static class FieldSiteAssignments
     {
         internal const string GuardBlueprint = "CampGuard";
@@ -12,90 +12,111 @@ namespace CavesOfOoo.Core
         internal static bool IsCommand(string command) => command != null
             && (command.StartsWith(Assign, StringComparison.Ordinal) || command.StartsWith(Release, StringComparison.Ordinal));
 
-        internal static void AddActions(Entity actor, Entity box, Zone zone, InventoryActionList actions)
+        internal static void AddActions(Entity actor, Entity target, Zone zone, InventoryActionList actions)
         {
-            if (actions == null || !CanUse(actor, box, zone)) return;
-            var site = box.GetPart<FieldSitePart>();
+            if (actions == null || !CanUse(actor, target, zone)) return;
+            var site = target.GetPart<FieldSitePart>();
             if (!CanBind(site, actor))
             {
                 if (PlayerAssignment(site) is { } assigned && site.SiteOwner == actor)
-                    actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, box, assigned.ParentEntity, zone),
+                    actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, assigned.ParentEntity, zone),
                         "Remove the assignment. The frame stays in place.", '\0', 3, time: ActionTime.OneAction);
                 return;
             }
 
-            var center = zone.GetEntityCell(box);
+            bool intake = target.BlueprintName == "CampPumpIntake";
+            var source = intake ? MireFieldSites.FindSource(target, zone) : null;
+            if (intake && source == null) return;
+
+            var center = zone.GetEntityCell(target);
             foreach (var item in zone.GetReadOnlyEntitiesWithPart<FieldSiteDefensePart>())
             {
                 var response = item.GetPart<FieldSiteDefensePart>();
-                if (response?.Site != null || !Candidate(response, box, zone)) continue;
+                if (response?.Site != null || !Candidate(response, target, zone)) continue;
                 var at = zone.GetEntityCell(item);
                 string bearing = Direction(at.X - center.X, "west", "east") +
                     (at.X != center.X && at.Y != center.Y ? ", " : "") + Direction(at.Y - center.Y, "north", "south");
-                actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing, Quote(Assign, actor, box, item, zone),
-                    "Assign this frame and preview the possible ground approaches. One action.", '\0', 3, time: ActionTime.OneAction);
+                string hint = intake ? "Assign this frame to guard the intake. One action."
+                    : "Assign this frame and preview the possible ground approaches. One action.";
+                actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
+                    Quote(Assign, actor, target, item, zone, source: source), hint, '\0', 3, time: ActionTime.OneAction);
             }
         }
 
-        internal static bool TryAct(Entity actor, Entity box, Zone zone, string command, InventoryTransaction tx)
+        internal static bool TryAct(Entity actor, Entity target, Zone zone, string command, InventoryTransaction tx)
         {
-            if (tx == null || !CanUse(actor, box, zone)) return false;
-            var site = box.GetPart<FieldSitePart>();
+            if (tx == null || !IsCommand(command) || !CanUse(actor, target, zone)) return false;
+            var site = target.GetPart<FieldSitePart>();
+            bool intake = target.BlueprintName == "CampPumpIntake";
             if (command.StartsWith(Release, StringComparison.Ordinal))
             {
                 if (PlayerAssignment(site) is not { } assigned || site.SiteOwner != actor
-                    || command != Quote(Release, actor, box, assigned.ParentEntity, zone)
-                    || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(box, actor, command)
-                    || !TryDetach(box, actor, command, tx)) return false;
+                    || command != Quote(Release, actor, target, assigned.ParentEntity, zone)
+                    || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command)
+                    || !TryDetach(target, actor, command, tx)) return false;
                 var released = assigned.ParentEntity;
-                tx.BeforeCommit(() => CanUse(actor, box, zone) && assigned.ParentEntity == released
+                tx.BeforeCommit(() => CanUse(actor, target, zone) && assigned.ParentEntity == released
                     && assigned.Site == null && site.Defense == null
-                    && command == Quote(Release, actor, box, released, zone));
-                tx.AfterCommit(() => MessageLog.Add("You release the camp guard frame from this box."));
+                    && command == Quote(Release, actor, target, released, zone));
+                tx.AfterCommit(() => MessageLog.Add(intake ? "You release the camp guard frame from this intake."
+                    : "You release the camp guard frame from this box."));
                 return true;
             }
 
             if (!CanBind(site, actor)) return false;
+            var source = intake ? MireFieldSites.FindSource(target, zone) : null;
+            if (intake && source == null) return false;
             string[] parts = command.Split('|');
             if (parts.Length != 10) return false;
             var guard = WorldResourceActions.ExactGround(zone, parts[4]);
             var response = guard?.GetPart<FieldSiteDefensePart>();
-            if (response?.Site != null || !Candidate(response, box, zone) || command != Quote(Assign, actor, box, guard, zone)
-                || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(box, actor, command) || !tx.TryClaim(guard, actor, command)) return false;
+            if (response?.Site != null || !Candidate(response, target, zone)
+                || command != Quote(Assign, actor, target, guard, zone, source: source)
+                || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command) || !tx.TryClaim(guard, actor, command)
+                || source != null && !tx.TryClaim(source, actor, command)) return false;
 
-            var anchor = zone.GetEntityCell(box).Objects.Find(item => item.HasTag("Terrain"));
-            if (anchor == null || anchor.SpatialZone != zone || zone.GetEntityCell(anchor) != zone.GetEntityCell(box)) return false;
+            var center = zone.GetEntityCell(target);
+            var anchor = center.Objects.Find(item => item.HasTag("Terrain"));
+            if (anchor == null || anchor.SpatialZone != zone || zone.GetEntityCell(anchor) != center) return false;
             var binding = site ?? new FieldSitePart { SiteOwner = actor };
             var priorAnchor = binding.GroundAnchor;
+            var priorSource = binding.MireSource;
             string priorInstallation = binding.InstallationID;
-            int priorTick = binding.SetTick;
+            int priorTick = binding.SetTick, priorPlacementSerial = binding.PlacementSerial;
             int previousSerial = response.AssignmentSerial;
             int assignmentSerial = unchecked(previousSerial + 1);
             tx.Do(null, () =>
             {
-                if (response.Site == box) response.Site = null;
+                if (response.Site == target) response.Site = null;
                 if (response.AssignmentSerial == assignmentSerial) response.AssignmentSerial = previousSerial;
-                if (box.GetPart<FieldSitePart>() != binding) return;
-                if (site == null) box.RemovePart(binding);
+                if (target.GetPart<FieldSitePart>() != binding) return;
+                if (site == null) target.RemovePart(binding);
                 else
                 {
                     binding.Defense = null;
                     binding.GroundAnchor = priorAnchor;
+                    binding.MireSource = priorSource;
                     binding.InstallationID = priorInstallation;
                     binding.SetTick = priorTick;
+                    binding.PlacementSerial = priorPlacementSerial;
                 }
             });
+            var kit = target.GetPart<PackableFixturePart>();
             binding.GroundAnchor = anchor;
+            binding.MireSource = source;
             binding.Defense = guard;
-            binding.InstallationID = box.GetPart<InstallationMarkerPart>().InstallationId;
-            binding.SetTick = box.GetPart<PackableFixturePart>().SetTick;
-            if (site == null) box.AddPart(binding);
-            response.Site = box;
+            binding.InstallationID = target.GetPart<InstallationMarkerPart>().InstallationId;
+            binding.SetTick = kit.SetTick;
+            binding.PlacementSerial = kit.PlacementSerial;
+            if (site == null) target.AddPart(binding);
+            response.Site = target;
             response.AssignmentSerial = assignmentSerial;
-            tx.BeforeCommit(() => binding.Current(zone) && CanUse(actor, box, zone)
-                && PlayerAssignment(binding) == response && Candidate(response, box, zone)
-                && response.AssignmentSerial == assignmentSerial && command == Quote(Assign, actor, box, guard, zone, previousSerial));
-            tx.AfterCommit(() => MessageLog.Add("You assign the camp guard frame. Examine the box to see its coverage."));
+            tx.BeforeCommit(() => binding.Current(zone) && CanUse(actor, target, zone)
+                && (!intake || MireFieldSites.FindSource(target, zone) == source)
+                && PlayerAssignment(binding) == response && Candidate(response, target, zone)
+                && response.AssignmentSerial == assignmentSerial && command == Quote(Assign, actor, target, guard, zone, previousSerial, source));
+            tx.AfterCommit(() => MessageLog.Add(intake ? "You assign the camp guard frame. Examine the intake to see when the frame can respond."
+                : "You assign the camp guard frame. Examine the box to see its coverage."));
             return true;
         }
 
@@ -107,32 +128,32 @@ namespace CavesOfOoo.Core
             var site = fixture.GetPart<FieldSitePart>() ?? fixture.GetPart<FieldSiteDefensePart>()?.Site?.GetPart<FieldSitePart>();
             var response = PlayerAssignment(site);
             if (response == null || fixture != site.ParentEntity && fixture != response.ParentEntity) return true;
-            var box = site.ParentEntity;
+            var target = site.ParentEntity;
             var guard = response.ParentEntity;
-            if (tx != null && (!tx.TryClaim(box, actor, command) || !tx.TryClaim(guard, actor, command))) return false;
+            if (tx != null && (!tx.TryClaim(target, actor, command) || !tx.TryClaim(guard, actor, command))) return false;
 
-            var zone = box.SpatialZone;
-            var boxCell = zone?.GetEntityCell(box);
+            var zone = target.SpatialZone;
+            var targetCell = zone?.GetEntityCell(target);
             var guardCell = zone?.GetEntityCell(guard);
-            string boxPlacement = Placement(box), guardPlacement = Placement(guard);
+            string targetPlacement = Placement(target), guardPlacement = Placement(guard);
             var attacker = site.Attacker;
             var encounter = attacker?.GetPart<FieldSiteAttackerPart>();
-            bool exactEncounter = encounter != null && encounter.Site == box && site.AttackerID == attacker.ID;
+            bool exactEncounter = encounter != null && encounter.Site == target && site.AttackerID == attacker.ID;
             tx?.Do(null, () =>
             {
-                var current = box.GetPart<FieldSitePart>();
-                if (!FieldSitePart.StandingBox(box, zone) || !response.Standing(zone)
-                    || zone.GetEntityCell(box) != boxCell || zone.GetEntityCell(guard) != guardCell
-                    || site.GroundAnchor?.SpatialZone != zone || zone.GetEntityCell(site.GroundAnchor) != boxCell
-                    || Placement(box) != boxPlacement || Placement(guard) != guardPlacement
+                var current = target.GetPart<FieldSitePart>();
+                if (!FieldSitePart.StandingTarget(target, zone) || !response.Standing(zone)
+                    || zone.GetEntityCell(target) != targetCell || zone.GetEntityCell(guard) != guardCell
+                    || site.GroundAnchor?.SpatialZone != zone || zone.GetEntityCell(site.GroundAnchor) != targetCell
+                    || Placement(target) != targetPlacement || Placement(guard) != guardPlacement
                     || current != null && current != site || response.Site != null) return;
                 site.Defense = guard;
-                if (current == null) box.AddPart(site);
-                response.Site = box;
+                if (current == null) target.AddPart(site);
+                response.Site = target;
                 if (exactEncounter && encounter.Site == null && attacker.GetPart<FieldSiteAttackerPart>() == encounter
                     && WorldResourceActions.ActorCurrent(attacker, zone) && !site.Attempted && site.Attacker == null)
                 {
-                    encounter.Site = box;
+                    encounter.Site = target;
                     site.Attacker = attacker;
                 }
             });
@@ -140,8 +161,8 @@ namespace CavesOfOoo.Core
             site.Defense = null;
             if (exactEncounter) encounter.Stop();
             site.Attacker = null;
-            // Preserve history when the physical box is reinstalled or given a different frame.
-            if (!site.Attempted && string.IsNullOrEmpty(site.AttackerID)) box.RemovePart(site);
+            // Preserve history when the physical target is reinstalled or given a different frame.
+            if (!site.Attempted && string.IsNullOrEmpty(site.AttackerID)) target.RemovePart(site);
             return true;
         }
 
@@ -155,25 +176,29 @@ namespace CavesOfOoo.Core
         internal static bool HasFittedFrame(FieldSitePart site, Zone zone)
             => FittedFrame(PlayerAssignment(site), site.ParentEntity, zone);
 
-        private static bool CanUse(Entity actor, Entity box, Zone zone) => actor?.HasTag("Player") == true
+        private static bool CanUse(Entity actor, Entity target, Zone zone) => actor?.HasTag("Player") == true
             && !string.IsNullOrEmpty(actor.ID)
-            && WorldResourceActions.Nearby(actor, box, zone) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
-            && FieldSitePart.StandingBox(box, zone) && zone.GetEntityCell(box).IsVisible;
+            && WorldResourceActions.Nearby(actor, target, zone) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+            && FieldSitePart.StandingTarget(target, zone) && zone.GetEntityCell(target).IsVisible;
 
-        private static bool Candidate(FieldSiteDefensePart response, Entity box, Zone zone)
-            => FittedFrame(response, box, zone) && response.Ready(zone) && zone.GetEntityCell(response.ParentEntity).IsVisible;
+        private static bool Candidate(FieldSiteDefensePart response, Entity target, Zone zone)
+            => FittedFrame(response, target, zone) && response.Ready(zone) && zone.GetEntityCell(response.ParentEntity).IsVisible;
 
-        private static bool FittedFrame(FieldSiteDefensePart response, Entity box, Zone zone)
+        private static bool FittedFrame(FieldSiteDefensePart response, Entity target, Zone zone)
             => response is { Authored: true, Strength: FieldSiteCoverage.RequiredStrength, ParentEntity: not null }
                 && response.ParentEntity.BlueprintName == GuardBlueprint
                 && response.ParentEntity.GetPart<PackableFixturePart>() is { Kind: CampKinds.Guard, SetTick: >= 0 }
                 && response.Standing(zone)
-                && SpatialQuery.Distance(zone, box, response.ParentEntity) is >= 1 and <= 2;
+                && SpatialQuery.Distance(zone, target, response.ParentEntity) is >= 1 and <= 2;
 
-        private static string Quote(string prefix, Entity actor, Entity box, Entity guard, Zone zone, int? assignmentSerial = null)
-            => $"{prefix}{Uri.EscapeDataString(zone.ZoneID ?? "")}|{PreparationActions.Escaped(actor)}|{PreparationActions.Escaped(box)}|{PreparationActions.Escaped(guard)}|"
-                + $"{Position(zone.GetEntityCell(actor))}|{Position(zone.GetEntityCell(box))}|{Position(zone.GetEntityCell(guard))}|"
-                + $"{Placement(box)}|{Placement(guard)},{assignmentSerial ?? guard.GetPart<FieldSiteDefensePart>()?.AssignmentSerial}";
+        private static string Quote(string prefix, Entity actor, Entity target, Entity guard, Zone zone,
+            int? assignmentSerial = null, Entity source = null)
+        {
+            string sourceQuote = source == null ? "" : $",{PreparationActions.Escaped(source)},{Position(zone.GetEntityCell(source))}";
+            return $"{prefix}{Uri.EscapeDataString(zone.ZoneID ?? "")}|{PreparationActions.Escaped(actor)}|{PreparationActions.Escaped(target)}|{PreparationActions.Escaped(guard)}|"
+                + $"{Position(zone.GetEntityCell(actor))}|{Position(zone.GetEntityCell(target))}|{Position(zone.GetEntityCell(guard))}|"
+                + $"{Placement(target)}{sourceQuote}|{Placement(guard)},{assignmentSerial ?? guard.GetPart<FieldSiteDefensePart>()?.AssignmentSerial}";
+        }
 
         private static string Placement(Entity fixture)
         {
