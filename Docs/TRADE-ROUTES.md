@@ -91,31 +91,54 @@ should agree about what the change did.
 
 #### Registering and sharing a route
 
-A player should be able to save a named route and choose it when giving
-a porter an order. A route starts with a real pickup and drop-off. Add an
-agreed crossing or stop when it matters. Default to flexible walking
-between them, with the option to make a particular crossing required.
-The carrier applies their own walking, cargo and safety rules to those
-instructions. Handing over a route also explains what to do if the
-preferred way is closed. The payer can permit a detour around a named
-stretch, ask the porter to wait, or allow a safe return with the parcel.
+**Walk and record is the primary way to register a route.** Start recording
+at the pickup, walk the intended course, and name and save it at the
+drop-off. The recording continues across ordinary chunk boundaries and
+keeps the course within each chunk. It can describe a path that bends
+around a bank, doubles back to a gate, or follows a straight cleared lane.
+The review shows the course and lets the player mark the few waypoints
+that matter, such as a particular bridge or an authorized supply stop.
+Those points are required only when the player marks them. A one-off
+hire remains available without recording a route.
 
-| How the player can register it | What it gives the porter |
-| --- | --- |
-| **Choose two known places at the order counter.** Pick a known crossing or stop from the route preview, then save a name. | A reusable instruction with a fixed pickup and drop-off. This is the first version to qualify. |
-| **Walk the route and save it.** Mark the few places where the passage matters, such as the dry bank or the last gate. | A route learned from real exploration. The game can suggest waypoints from the walk and the player confirms them. |
-| **Mark waypoints on a map.** Pick from discovered roads, fittings, landmarks and crossings. | Control over branching routes and several ways to reach the same destination. The carrier still quotes the walk for the actual load. |
-| **Name a landmark at the site.** A sign or camp can become a known stop, with any supply permissions set separately. | A point both parties can identify in the world. Markers are useful when a stop matters and remain optional for everyday trips. |
+Keep the observed walk and the ordered chunk transitions as the route’s
+reference. The porter plans their own legal steps along that course.
+If the display simplifies the walk, preserve the winding stretches
+that make it useful and keep the actual traversed connection between
+chunks. A gap caused by a teleport or other unrecorded passage needs
+an explicit connection before it can be quoted as a continuous walk.
+The recorded course expresses where the player wants to go. The route
+quote checks what that carrier can do with their actual load and gear.
 
-For the first escorted trial, offer to register **Allotment to west-bank
-counter** from the two known places and the surveyed east crossing. Show
-the carrier’s agreed approach, the destination and a clear fallback if
-the landing is blocked. The player can hire for a one-off delivery
-through the same offer. Selecting a saved route copies the spoken terms
-into that contract. Later edits change future quotes. An active delivery
-keeps its agreed stops and permissions until the player and carrier agree
-to revise them. Keep route edits distinct from transfers of cargo,
-payment and supplies.
+**Allow small safe detours automatically.** If a cart blocks the lane
+or a creature occupies the route, the porter can skirt it and rejoin
+the course ahead of the obstruction. They check the actual ground,
+load clearance and observed danger. A local bypass must keep required
+stops in order and respect the agreed crossing. If the only alternative
+is a larger diversion, follow the permission agreed at booking. When
+there is no safe allowed bypass, the porter waits somewhere safe or
+returns with the parcel under the agreement. The delivery status shows
+the last confirmed place, the known reason and what the porter is doing.
+
+Clearing an obstruction or draining a flooded bank can make a more direct
+course worth taking. The player can re-record just that stretch and
+compare the revised route with the original using the same carrier and
+load. Selecting a saved route at booking records its agreed version and
+permissions with the shipment. Edits apply to later quotes. The player
+and carrier can explicitly agree to revise a current shipment.
+
+Choosing known endpoints at a counter, editing waypoints on a map and
+naming landmarks in the world remain useful complementary options. They
+can help adjust a recorded route or give instructions for a familiar
+short job. Supplies at any stop still need their own access permission.
+
+For the Morrowfast pilot, use the surveyed **Allotment to west-bank
+counter** lane as the first route to record. Qualify a winding approach
+across a boundary, a cart that the porter walks around, and a brief
+wildlife obstruction. Include a comparison where the required crossing
+closes and the carrier waits or returns with the same parcel. Save and
+Continue during a detour and after a blocked crossing to verify the route
+and order stay intact. Then compare a direct route the player opened.
 
 Wild sites come from the actual generated world. Candidate routes need
 reachable entrances, room for their intended load, and a useful destination.

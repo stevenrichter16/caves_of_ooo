@@ -1,3 +1,12 @@
+**Record a walk for a porter — November 29, 2026.**
+Make walk-and-record the primary route registration flow. Keep the
+winding course across chunks and let the player mark the few stops
+that must be visited. The carrier should take small safe detours and
+rejoin, or wait or return under the agreed terms when no safe bypass
+exists. A player can re-record just the stretch they improved. Use the
+allotment-to-west-bank shipment as the first recorded route trial.
+[Route recording and detours](TRADE-ROUTES.md#registering-and-sharing-a-route)
+
 **One finite purchase on Morrowfast’s west bank — November 29, 2026.**
 The counter before the bridge takes one raw hearthbulb from the pack
 and pays eight drams once. Native hand delivery from the earned

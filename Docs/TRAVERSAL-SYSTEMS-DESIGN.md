@@ -24,6 +24,11 @@ Existing foundations include persistent world-map visits, local travel that resp
 
 **The proposed loop:** choose a destination or personal objective; discover and physically demonstrate an alternative approach; decide whether to invest in access; record the connection and its actual limitations; choose an approach and return path on later expeditions. Record facts automatically. Do not require a survey button, repeated walking to maintain knowledge, or a route-experience meter.
 
+For a freight job, the player can deliberately save a walk as the course
+to give a porter. Starting the recording captures subsequent steps
+automatically as the player travels across chunks.
+[Freight route recording](TRADE-ROUTES.md#registering-and-sharing-a-route)
+
 The most valuable routes reach different local entry points or connect different levels. “Arrive at the known upper landing” is useful because it changes the local problem faced on arrival. It is more meaningful than “travel 8% faster.” Any alternate arrival must correspond to a real connected exit, with a valid destination and ordinary safety checks. Merely uncovering a tile does not authorize arbitrary teleportation into it. Underground links remain independent of overland map convenience.
 
 A compact planner might show: **upper landing — rigged, last crossed on day 6; main entrance — observed occupied; cutbank passage — one permit required.** An observed condition has a date. A proved connection is not a promise of permanent safety. The planner must not inspect hidden actors to calculate the “best” route.

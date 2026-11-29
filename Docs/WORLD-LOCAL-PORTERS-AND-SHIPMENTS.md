@@ -201,10 +201,12 @@ timber box; clay bank loading stone → workshop receiving bench; 32 clear
 walking steps; 20 weight free; 5 drams, of which 1 is earned at pickup."
 No paid order is silently split into extra trips or widened to nearby goods.
 
-The route is an agreement about endpoints and an allowed corridor, with a
-bounded walkable path recomputed inside it. A nearby obstacle may cause a
-detour; a dangerous or inaccessible route causes a visible pause and revised
-offer, not a surprise surcharge. A blocked doorstep cannot count as delivery.
+The same-zone service fixes the endpoints and recomputes a bounded walk.
+A nearby obstacle may cause a detour. A dangerous or inaccessible route
+causes a visible pause. Delivery requires an accessible handover. The
+planned extension lets the player record a preferred course across
+chunks and give it to a porter with agreed detour limits.
+[Route recording and detours](TRADE-ROUTES.md#registering-and-sharing-a-route)
 
 ## Reuse verified source, distinguish missing behavior
 
