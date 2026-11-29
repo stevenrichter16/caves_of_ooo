@@ -248,21 +248,23 @@ namespace CavesOfOoo.Tests
             var cell = Zone.GetEntityCell(intake);
             StateReader.CollectMenuStatus(intake, Zone, cell, Actor, menu);
             StateReader.Collect(intake, true, Zone, cell, Actor, full);
-            Assert.That(menu.Any(line => line.StartsWith("Mire contact preview", StringComparison.Ordinal)
-                && line.Contains("guard frame out of sight")), Is.True);
-            Assert.That(string.Join("\n", full), Does.Contain("guard frame out of sight").And.Not.Contain("south 0/6"));
+            Assert.That(menu, Does.Contain("The guard frame is out of sight."));
+            Assert.That(string.Join("\n", full), Does.Contain("guard frame is out of sight").And.Not.Contain("south 0/6"));
         }
 
         [Test]
         public void ConcealedMireSourceConditionsCannotChangeObservedContacts()
         {
-            var (_, _, site) = SetIntakeAndFrame();
+            var (intake, _, site) = SetIntakeAndFrame();
             var hidden = Zone.GetEntityCell(source);
             hidden.IsVisible = false;
             var sound = FieldSiteCoverage.Survey(site, Zone);
             Assert.That(sound, Is.Not.Null);
             Assert.That(sound.Incomplete, Is.True);
             Assert.That(sound.Contacts.Any(contact => contact.X == hidden.X && contact.Y == hidden.Y), Is.False);
+            var context = new DescribeContext { Owner = intake, Cell = Zone.GetEntityCell(intake), Zone = Zone, Viewer = Actor, Full = true };
+            var summary = site.DescribeState(context);
+            Assert.That(summary, Does.Contain("Some ground is out of sight."));
 
             // Change the source's eligibility without replacing or moving any world objects.
             source.GetPart<DestructiblePart>().HP = 0;
@@ -271,6 +273,7 @@ namespace CavesOfOoo.Tests
             Assert.That(damaged.Contacts, Is.EqualTo(sound.Contacts));
             Assert.That(damaged.WeakestStrength, Is.EqualTo(sound.WeakestStrength));
             Assert.That(damaged.Incomplete, Is.EqualTo(sound.Incomplete));
+            Assert.That(site.DescribeState(context), Is.EqualTo(summary));
         }
 
         [Test]
@@ -290,14 +293,14 @@ namespace CavesOfOoo.Tests
 
             var menu = new List<string>();
             var full = new List<string>();
-            const string prefix = "Mire contact preview";
+            const string prefix = "Guard covers";
             StateReader.CollectMenuStatus(intake, Zone, cell, Actor, menu);
             StateReader.Collect(intake, true, Zone, cell, Actor, full);
             Assert.That(menu.Count(line => line.StartsWith(prefix, StringComparison.Ordinal)), Is.EqualTo(1));
             string summary = menu.Single(line => line.StartsWith(prefix, StringComparison.Ordinal));
             int covered = afterDraw.Contacts.Count(contact => contact.Strength == 6);
-            Assert.That(summary, Does.Contain($"weakest observed {afterDraw.WeakestStrength}/6"));
-            Assert.That(summary, Does.Contain($"{covered}/{afterDraw.Contacts.Count}").And.Contain("covered"));
+            Assert.That(summary, Does.Contain($"{covered} of {afterDraw.Contacts.Count} checked approaches"));
+            Assert.That(summary, Does.Not.Contain("/6"));
             Assert.That(string.Join("\n", full), Does.Contain(summary).And.Contain("south 6/6"));
             var examine = ExamineDocumentBuilder.BuildWorld(intake, Zone, cell, Actor);
             Assert.That(examine.Sections.Single(section => section.Heading == "Current state").Text,

@@ -1,3 +1,12 @@
+**Show field coverage and the next sled action — November 29, 2026, America/Chicago.**
+The braced intake and camp box readers summarize checked coverage and
+exposed directions. Details keeps the individual ratings. The cargo sled
+explains fitting while carried and recovery from the ground. At the saved
+Causeway intake, the traveler read three of five covered with east and west
+exposed. At the saved pallet, letting go kept the sled on the ground.
+The separate recovery returned the original sled and left the pallet in place.
+[Native play and screenshots](Verification/MachineSystems/PlainFieldReaders20261129/README.md)
+
 **Universal Mac mending milestone — November 29, 2026, America/Chicago.**
 The app built from `5f370b7ed` includes the field rig and dressing
 bench readers and brewed civilian aid. On Apple M5, the standalone

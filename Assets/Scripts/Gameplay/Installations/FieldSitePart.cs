@@ -68,18 +68,22 @@ namespace CavesOfOoo.Core
 
         private static string CoverageSummary(FieldSiteCoverage.Report coverage)
         {
-            string summary = coverage.Mire ? "Mire contact preview · " : "Ground contact preview · ";
-            if (coverage.FrameOutOfSight) summary += "guard frame out of sight";
-            else if (coverage.WeakestStrength is int strength)
+            if (coverage.FrameOutOfSight) return "The guard frame is out of sight.";
+
+            var checkedApproaches = coverage.Contacts.Where(lane => lane.Known).ToArray();
+            string summary;
+            if (checkedApproaches.Length > 0)
             {
-                var weakest = coverage.Contacts.Where(lane => lane.Known && lane.Strength == strength).ToArray();
-                summary += $"weakest observed {strength}/{FieldSiteCoverage.RequiredStrength} · {weakest[0].Direction}";
-                if (weakest.Length > 1) summary += $" and {weakest.Length - 1} more";
-                summary += $" · {coverage.CoveredCount}/{coverage.Contacts.Count} covered";
+                string noun = checkedApproaches.Length == 1 ? "approach" : "approaches";
+                summary = $"Guard covers {coverage.CoveredCount} of {checkedApproaches.Length} checked {noun}.";
+                var exposed = checkedApproaches.Where(lane => lane.Strength < FieldSiteCoverage.RequiredStrength).ToArray();
+                if (exposed.Length == 1) summary += $" Exposed from the {exposed[0].Direction}.";
+                if (exposed.Length == 2) summary += $" Exposed from the {exposed[0].Direction} and {exposed[1].Direction}.";
+                if (exposed.Length > 2) summary += $" Exposed from the {exposed[0].Direction} and {exposed.Length - 1} other directions.";
             }
-            else if (coverage.Contacts.Count > 0) summary += "response paths out of sight";
-            else summary += coverage.Mire ? "no observed dry bite position" : "no observed outside approach";
-            if (coverage.GroundOutOfSight) summary += " · some ground out of sight";
+            else if (coverage.Contacts.Count > 0) summary = "The guard's reach is out of sight.";
+            else summary = coverage.Mire ? "No dry approach in sight." : "No outside approach in sight.";
+            if (coverage.GroundOutOfSight) summary += " Some ground is out of sight.";
             return summary;
         }
 

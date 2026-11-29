@@ -1,0 +1,318 @@
+{
+  "guard-overview": {
+    "open": true,
+    "title": "braced pump intake",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Guard covers 3 of 5 checked approaches. Exposed from the east and west.\nField site draft · storage camp box, 2 southeast · loading west of the box.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the intake with a working hand pump in your pack. Press C, then choose the intake's direction. Choose where to pump. Each stroke moves up to 20 units. Choose Fill at the outlet to collect mire in a compatible flask.\nCost and limits: Pumped mire is still hazardous.\nRight now you can: pump 20 units of mire to the east, pump 20 units of mire to the west.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The drained bed stays wet. The pool and outlet must be visible, and the outlet must be clear.\nUse the intake's C menu to move it, take it up or hand it over.",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Guard coverage",
+        "Text": "Response at possible contacts · east 0/6 · southeast 6/6 · south 6/6 · southwest 6/6 · west 0/6\nA local creature can bite from dry ground next to the intake.",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Pickup access",
+        "Text": "Box guard 0/8.\nNorth: open\nEast: blocked\nSouth: open\nWest: open",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A pegged timber brace steadies a pump hose at the edge of a mire bed.",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Guard covers 3 of 5 checked approaches. Exposed from the east and west.",
+      "Field site draft · storage camp box, 2 southeast · loading west of the",
+      "box.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the intake with a working hand pump in your pack. Press C,",
+      "then choose the intake's direction. Choose where to pump. Each stroke",
+      "moves up to 20 units. Choose Fill at the outlet to collect mire in a",
+      "compatible flask.",
+      "Cost and limits: Pumped mire is still hazardous.",
+      "Right now you can: pump 20 units of mire to the east, pump 20 units of",
+      "mire to the west.",
+      "",
+      "Type: Item",
+      "Structure: 12 / 12"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 5650
+  },
+  "guard-details": {
+    "open": true,
+    "title": "braced pump intake",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Guard covers 3 of 5 checked approaches. Exposed from the east and west.\nField site draft · storage camp box, 2 southeast · loading west of the box.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the intake with a working hand pump in your pack. Press C, then choose the intake's direction. Choose where to pump. Each stroke moves up to 20 units. Choose Fill at the outlet to collect mire in a compatible flask.\nCost and limits: Pumped mire is still hazardous.\nRight now you can: pump 20 units of mire to the east, pump 20 units of mire to the west.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The drained bed stays wet. The pool and outlet must be visible, and the outlet must be clear.\nUse the intake's C menu to move it, take it up or hand it over.",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Guard coverage",
+        "Text": "Response at possible contacts · east 0/6 · southeast 6/6 · south 6/6 · southwest 6/6 · west 0/6\nA local creature can bite from dry ground next to the intake.",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Pickup access",
+        "Text": "Box guard 0/8.\nNorth: open\nEast: blocked\nSouth: open\nWest: open",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A pegged timber brace steadies a pump hose at the edge of a mire bed.",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 2,
+    "lines": [
+      "USE NOTES",
+      "",
+      "The drained bed stays wet. The pool and outlet must be visible, and the",
+      "outlet must be clear.",
+      "Use the intake's C menu to move it, take it up or hand it over.",
+      "",
+      "GUARD COVERAGE",
+      "",
+      "Response at possible contacts · east 0/6 · southeast 6/6 · south 6/6 ·",
+      "southwest 6/6 · west 0/6",
+      "A local creature can bite from dry ground next to the intake.",
+      "",
+      "PICKUP ACCESS",
+      "",
+      "Box guard 0/8.",
+      "North: open",
+      "East: blocked",
+      "South: open",
+      "West: open",
+      ""
+    ],
+    "footer": "[Left] [Right] [Enter] next [Esc] [Tab] Overview",
+    "tick": 5650
+  },
+  "hauling-sled-overview": {
+    "open": true,
+    "title": "cargo sled",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Fitted beneath reclaimable timber pallet.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Choose Let go from the load's menu. At the load, choose Everything here, then the sled. Choose Recover cargo sled.\nCost and limits: Adds 6 lb and halves hauling slowdown.\nRight now: let go before recovering the sled.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "Fitting and recovering each take one action. The normal hauling limit and obstacles still apply. The sled follows the load during a local haul.\nA broken or frozen sled gives no assistance. If the load moves without being hauled, the sled stays behind.",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "Low timber runners bound with cord and iron fasteners. Fit this same sled beneath an ordinary nearby haulable load. It adds its own weight but halves hauling slowdown while sound; normal strength, doors and obstacles still matter.",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Fitted beneath reclaimable timber pallet.",
+      "",
+      "HOW TO USE",
+      "",
+      "Choose Let go from the load's menu. At the load, choose Everything",
+      "here, then the sled. Choose Recover cargo sled.",
+      "Cost and limits: Adds 6 lb and halves hauling slowdown.",
+      "Right now: let go before recovering the sled.",
+      "",
+      "Type: Tools"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 55
+  },
+  "sled-before": {
+    "tick": 55,
+    "hp": 40,
+    "speed": 81,
+    "grip": "2142",
+    "sled": "ground",
+    "sledX": 39,
+    "sledY": 12,
+    "load": "2142",
+    "loadX": 39,
+    "loadY": 12,
+    "linked": "2142",
+    "weight": 96
+  },
+  "sled-after-reading": {
+    "tick": 55,
+    "hp": 40,
+    "speed": 81,
+    "grip": "2142",
+    "sled": "ground",
+    "sledX": 39,
+    "sledY": 12,
+    "load": "2142",
+    "loadX": 39,
+    "loadY": 12,
+    "linked": "2142",
+    "weight": 96
+  },
+  "sled-released": {
+    "tick": 55,
+    "hp": 40,
+    "speed": 100,
+    "grip": null,
+    "sled": "ground",
+    "sledX": 39,
+    "sledY": 12,
+    "load": "2142",
+    "loadX": 39,
+    "loadY": 12,
+    "linked": "2142",
+    "weight": 96
+  },
+  "sled-recovered": {
+    "tick": 65,
+    "hp": 40,
+    "speed": 100,
+    "grip": null,
+    "sled": "pack",
+    "sledX": null,
+    "sledY": null,
+    "load": "2142",
+    "loadX": 39,
+    "loadY": 12,
+    "linked": null,
+    "weight": 90
+  },
+  "guard-menu-status": [
+    "Guard covers 3 of 5 checked approaches. Exposed from the east and west.",
+    "Field site draft · storage camp box, 2 southeast · loading west of the box.",
+    "Pickup survey · box guard 0/8 · loading approaches north, south, west"
+  ],
+  "unchangedAfterReading": {
+    "zone": true,
+    "x": true,
+    "y": true,
+    "tick": true,
+    "hp": true,
+    "xp": true,
+    "pack": true,
+    "local": true,
+    "roster": true,
+    "lastClaim": true
+  },
+  "nativeTests": {
+    "red": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0,
+      "inconclusive": 0,
+      "xml": "/Users/steven/coo-verification/results/plain-field-readers-red-20261129.xml",
+      "sha256": "1340d6b00582413a8f8fc3961e81fd90960f1932e02f20d4b873cf0c7fd3515e",
+      "failedNames": [
+        "CavesOfOoo.Tests.CargoSledTests.SledExamineShowsTheNextStepWithoutAnActionOrALongRulesParagraph",
+        "CavesOfOoo.Tests.FieldSiteCoverageTests.OwnersMenuAndFullReaderReportTheSameWeaknessWithoutAdvancingTime",
+        "CavesOfOoo.Tests.SoddenFieldSiteEncounterTests.AssignedMireFrameOutOfSightLeavesVisibleContactsWithUnknownCoverage",
+        "CavesOfOoo.Tests.SoddenFieldSiteEncounterTests.MireReadersShareThePreviewBeforeAndAfterADrawWithoutChangingSiteState"
+      ]
+    },
+    "release": {
+      "total": 378,
+      "passed": 374,
+      "failed": 4,
+      "skipped": 0,
+      "inconclusive": 0,
+      "xml": "/Users/steven/coo-verification/results/plain-field-readers-release-20261129.xml",
+      "sha256": "14dbefeed00d47f58f12ed671a0177bbaba167d9b40acdb5efae22a2d71832c8",
+      "failedNames": [
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,0,True)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(4,0,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,1,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,3,False)"
+      ]
+    },
+    "existingTravelFailures": {
+      "base": "4b3893a33718f59ad452a4f920978d1c96d58fee",
+      "xml": "/Users/steven/coo-verification/results/plain-field-readers-existing-travel-tests-20261129.xml",
+      "sha256": "bcd51172f7beff4ce7f6649bc69ff84d5ac3259f4347c137c7ebbbc45e1f7b60",
+      "matchingFailures": [
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,0,True)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(4,0,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,1,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,3,False)"
+      ]
+    }
+  },
+  "screenshots": {
+    "01-intake-overview.png": "a0603977744e7b7938a5e4f73bfdb5c18adee1767774b314397599a92dd7403d",
+    "02-intake-details.png": "25deb304e6f6fe88f33dc0dc582243a045a3547cafefe3a0a3b9a218af47cb55",
+    "03-sled-while-hauling.png": "86c4e387928ba3a9711758cecb9208ed4e56c4b62dd3d940e0f871ade672aeed"
+  },
+  "preservation": {
+    "files": {
+      "quick": {
+        "count": 880,
+        "changed": []
+      },
+      "tracked": {
+        "count": 87,
+        "changed": []
+      }
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "matched": true,
+        "ownedChangesRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ]
+      },
+      "com.DefaultCompany.2D-URP": {
+        "matched": true,
+        "ownedChangesRestored": []
+      }
+    },
+    "editorStopped": true,
+    "checkedUtc": "2026-11-29T10:34:08.221982+00:00"
+  }
+}

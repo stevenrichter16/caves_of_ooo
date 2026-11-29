@@ -15,16 +15,40 @@ namespace CavesOfOoo.Core
         public Entity Load;
         public int Order => 40;
         public ReaderScope Scope => ReaderScope.Both;
-        public string DescribeState(DescribeContext context) => Load == null
-            ? "Ready to fit beneath one nearby ordinary haulable load."
-            : CargoSledSupport.Paired(Load, ParentEntity)
-                ? "Beneath " + Load.GetDisplayName() + "; adds its own weight and halves hauling slowdown while sound."
-                : "Separated from its load; no hauling assistance. Recover this same sled from beside it.";
+        public string DescribeState(DescribeContext context) => Load == null ? null
+            : CargoSledSupport.Paired(Load, ParentEntity) ? "Fitted beneath " + Load.GetDisplayName() + "."
+            : "Separated from its load.";
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Carry it beside an ordinary heavy load, fit it underneath, then use the load's usual haul command. Release the haul to recover the same sled.");
-            guide.Limits.Add("One action to fit or recover. Adds 6 weight and halves only hauling Speed penalty; no extra strength, blocked-path bypass or general travel between zones. Broken or frozen sleds give no assistance.");
-            guide.WhyNot = "carry a sound sled beside an unowned single-cell load you can already haul";
+            bool paired = CargoSledSupport.Paired(Load, ParentEntity);
+            if (Load == null)
+            {
+                guide.How.Add("Carry this to a load you can already haul. In the load's menu, choose Fit sled beneath, then Haul.");
+                guide.WhyNot = "carry the sled beside a load you can haul";
+            }
+            else
+            {
+                var hauled = paired && DragSystem.IsBeingDragged(Load) ? Load : ParentEntity;
+                if (DragSystem.GetDragged(context.Viewer) == hauled)
+                {
+                    guide.How.Add("Choose Let go from the load's menu.");
+                    guide.WhyNot = "let go before recovering the sled";
+                }
+                else if (DragSystem.IsBeingDragged(hauled))
+                {
+                    guide.How.Add("Wait until the haul stops.");
+                    guide.WhyNot = "the sled is being hauled";
+                }
+                guide.How.Add(paired
+                    ? "At the load, choose Everything here, then the sled. Choose Recover cargo sled."
+                    : "Open the sled's menu and choose Recover cargo sled.");
+            }
+            if (Load == null || paired)
+                guide.Limits.Add(CargoSledSupport.Sound(ParentEntity)
+                    ? $"Adds {CargoSledSupport.SledWeight} lb and halves hauling slowdown."
+                    : $"Adds {CargoSledSupport.SledWeight} lb. In its current condition it gives no hauling assistance.");
+            guide.Notes.Add("Fitting and recovering each take one action. The normal hauling limit and obstacles still apply. The sled follows the load during a local haul.");
+            guide.Notes.Add("A broken or frozen sled gives no assistance. If the load moves without being hauled, the sled stays behind.");
         }
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CargoSledPart>() == this
             && command != null && (command.StartsWith("FitCargoSled|", StringComparison.Ordinal)
@@ -62,7 +86,7 @@ namespace CavesOfOoo.Core
                         && DragRules.CanDrag(actor,load)==DragVerdict.Ok
                         && !pack.Objects.Any(e=>e==sled || e?.ID==sled.ID);
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=at,Key="FitCargoSled|"+load.ID,
-                        Label="fit sled beneath "+load.GetDisplayName()+" (+6 weight; half hauling slowdown)",
+                        Label=$"fit sled beneath {load.GetDisplayName()} (+{CargoSledSupport.SledWeight} weight; half hauling slowdown)",
                         Hint="One action. The same load and sled remain on the ground; normal capacity and obstacles still apply.",
                         Claims=new[]{load},Before=Before,After=After,Apply=tx=>
                         {
@@ -128,9 +152,11 @@ namespace CavesOfOoo.Core
     }
     internal static class CargoSledSupport
     {
+        internal const int SledWeight = 6;
+
         internal static bool PlainSled(Entity sled)=>sled!=null && sled.GetPart<CargoSledPart>()?.ParentEntity==sled
             && sled.Parts.Count(p=>p is CargoSledPart)==1 && sled.GetPart<PhysicsPart>()?.ParentEntity==sled
-            && sled.GetPart<PhysicsPart>().Weight==6 && !sled.GetPart<PhysicsPart>().Solid && !sled.HasPart<StackerPart>()
+            && sled.GetPart<PhysicsPart>().Weight==SledWeight && !sled.GetPart<PhysicsPart>().Solid && !sled.HasPart<StackerPart>()
             && !sled.HasPart<HandlingPart>() && !sled.HasPart<ContainerPart>() && !sled.HasTag("Creature")
             && !sled.HasPart<SpatialFootprintPart>() && !sled.HasPart<MultiCellPilotPropPart>();
         internal static bool Sound(Entity sled)=>!sled.HasEffect<BrokenEffect>() && !sled.HasEffect<FrozenEffect>()
@@ -146,7 +172,7 @@ namespace CavesOfOoo.Core
             return zone!=null && Link(load,sled) && WorldResourceActions.Ground(load,zone)
                 && WorldResourceActions.Ground(sled,zone) && zone.GetEntityCell(load)==zone.GetEntityCell(sled);
         }
-        internal static int Weight(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)?6:0;
+        internal static int Weight(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)?SledWeight:0;
         internal static bool Assists(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)
             && Sound(load.GetPart<SledLoadPart>().Sled);
         internal static bool CanFit(Entity actor,Entity sled,Entity load,Zone zone)
@@ -160,7 +186,7 @@ namespace CavesOfOoo.Core
                 || load.GetPart<DestructiblePart>()?.Gone==true || load.HasPart<InventoryPart>()
                 || load.HasPart<ContainerPart>() && !load.HasPart<ContainerLoadPart>()
                 || DragSystem.IsDragging(actor) || DragSystem.IsBeingDragged(load) || DragSystem.IsDragging(load)
-                || DragRules.CanDrag(actor,load)!=DragVerdict.Ok || (long)HandlingService.GetWeight(load)+6>DragRules.MaxDragWeight(actor))return false;
+                || DragRules.CanDrag(actor,load)!=DragVerdict.Ok || (long)HandlingService.GetWeight(load)+SledWeight>DragRules.MaxDragWeight(actor))return false;
             var at=zone.GetEntityCell(load);
             return !at.BlocksMovement(load) && !at.Objects.Any(e=>e!=load && (e.HasTag("Creature") || e.HasPart<LiquidPoolPart>()))
                 && zone.GetReadOnlyEntities().Count(e=>e==load || e?.ID==load.ID)==1;

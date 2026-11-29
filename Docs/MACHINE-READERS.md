@@ -93,7 +93,16 @@ alternative controls, shared stock rules and other longer explanations in
 **Use notes** under **Details**. Read both from the same part snapshot.
 An installed intake should lead with pumping and filling. A guard frame
 should explain assignment from the box or intake menu. Keep observed guard
-coverage visible and put the individual approach readings in Details.
+coverage visible. The interaction menu and Examine name the number of checked
+approaches the guard covers and the exposed directions. Ground outside sight
+stays uncertain. Details gives the score for each visible approach.
+
+The cargo sled gives different instructions in the pack and under a load.
+The carried overview names **Fit sled beneath** and **Haul** on the load's
+menu. A fitted sled points to **Everything here** and **Recover cargo sled**.
+If you are hauling it, the guide puts **Let go** first. The extra weight and
+reduced hauling slowdown stay visible. Detailed limits and flavor sit behind
+**Details**.
 The pack can show the same short use instructions for a selected tool.
 
 For keyboard actions that ask for a direction, name the target after the C

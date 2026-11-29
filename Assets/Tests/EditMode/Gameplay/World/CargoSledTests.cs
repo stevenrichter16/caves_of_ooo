@@ -119,6 +119,41 @@ namespace CavesOfOoo.Tests
             var load=Load();var sled=Sled();Fit(sled);Assert.AreEqual(DragVerdict.Ok,DragSystem.TryGrab(Actor,load,Zone));
             Assert.False(Actions(sled).Any(a=>a.Command.StartsWith("TakeCargoSled|")));
         }
+
+        [Test] public void SledExamineShowsTheNextStepWithoutAnActionOrALongRulesParagraph()
+        {
+            var load = Load();
+            var sled = Sled();
+            var carried = ExamineDocumentBuilder.BuildInventory(sled, Actor);
+            Assert.That(SledGuide(carried), Does.Contain("Fit sled beneath").And.Contain("Haul")
+                .And.Contain("6 lb").And.Contain("halves hauling slowdown").And.Not.Contain("Recover cargo sled"));
+            var notes = carried.Sections.Single(section => section.Heading == UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            Assert.That(notes.Text, Does.Contain("normal hauling limit").And.Contain("obstacles"));
+            Assert.That(carried.Sections.Single(section => section.Heading == "Description").DetailsOnly, Is.True);
+
+            Fit(sled);
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            int tick = Clock.TickCount;
+            AnnouncementDocument GroundRead() => ExamineDocumentBuilder.BuildWorld(sled, Zone, Zone.GetEntityCell(sled), Actor);
+            Assert.That(SledGuide(GroundRead()), Does.Contain("Let go").And.Contain("Recover cargo sled")
+                .And.Not.Contain("Fit sled beneath"));
+            Assert.False(Actions(sled).Any(action => action.Command.StartsWith("TakeCargoSled|")));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(DragSystem.GetDragged(Actor), Is.SameAs(load));
+            Assert.False(Pack.Objects.Contains(sled));
+
+            DragSystem.Release(Actor);
+            Assert.That(SledGuide(GroundRead()), Does.Contain("Everything here").And.Contain("Recover cargo sled").And.Not.Contain("Let go"));
+            Assert.That(Choice(sled, "TakeCargoSled|"), Does.StartWith($"TakeCargoSled|{sled.ID}|"));
+            Assert.True(Zone.RemoveEntity(load));
+            Assert.That(SledGuide(GroundRead()), Does.Contain("Recover cargo sled").And.Not.Contain("Haul"));
+            Assert.True(Act(sled, Choice(sled, "TakeCargoSled|")));
+            Assert.That(Pack.Objects, Does.Contain(sled));
+        }
+
+        static string SledGuide(AnnouncementDocument document)
+            => document.Sections.Single(section => section.Heading == UseGuides.Heading).Text;
         [Test] public void StaleFittingQuoteDoesNotStealMovedLoad()
         {
             var load=Load();var sled=Sled();string command=Choice(sled,"FitCargoSled|");

@@ -1,3 +1,10 @@
+**Field equipment gives the next action and the visible coverage.**
+The pump intake and camp box say which checked approaches the guard covers.
+The same survey supplies the scores under Details. A fitted cargo sled
+shows how to select and recover it after letting go. The carried guide keeps
+the extra weight and hauling benefit visible. This is a reader change for
+existing Parts. Whole-site certification and general freight remain open.
+
 **Foraged mending can help a wounded neighbor.**
 An existing civilian aid action accepts the shipped plain brewed mending
 grades as well as a standard tonic. The existing wound, willingness and

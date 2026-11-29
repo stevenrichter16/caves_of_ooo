@@ -101,7 +101,8 @@ production reservations and paid visits remain separate.
 pump intake looks at immediate dry bite positions. A Stump box previews
 the ground contacts a roaming hunter could reach. Highlight the frame
 assignment to see its coverage before committing. The C and Examine
-readers agree on the weakest observed approach. A layout preview gives no
+readers agree on coverage and exposed approaches. Examine Details holds
+the individual scores. A layout preview gives no
 information about unseen creatures and advances no game time. Whole-site
 certification and unattended collection remain separate.
 [Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
