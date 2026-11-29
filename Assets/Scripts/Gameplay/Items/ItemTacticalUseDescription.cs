@@ -56,7 +56,7 @@ namespace CavesOfOoo.Core
                 case "Honeycomb":
                     return Hint("Spend one comb to smear an adjacent uncoated creature with sticky honey, lowering Agility and DV while coated and increasing fire vulnerability. Uninvited use provokes hostility; this gives up its food value.");
                 case "Torch":
-                    return Hint("Hold a lit, dry torch and touch nearby fuel to ignite it. Costs one fuel in addition to the action. Fire can spread; an unlit or stowed torch cannot do this.");
+                    return Hint("Use a lit, dry torch from your pack or hand to ignite a nearby flammable object. Costs one fuel and one action. Fire can spread.");
                 case "LampveinFan":
                     return Hint("Hold the fan to disperse up to five density from one nearby transient gas cloud per action. Stable clouds and the stationary sight-blocking veil remain; continued exposure is dangerous.");
                 case "GroundwireScreen":

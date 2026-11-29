@@ -47,18 +47,24 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(Zone.TileState.Get(12, 10));
         }
 
-        [Test] public void TorchCanIgniteActualCombustibleScenery()
+        [TestCase(true)] [TestCase(false)]
+        public void TorchCanIgniteActualCombustibleScenery(bool held)
         {
-            var torch = Wear("Torch"); var bush = Place("Bush");
-            Assert.True(Act(torch, At(torch, "TouchTorch|"))); Assert.NotNull(bush.GetEffect<BurningEffect>());
+            var torch = held ? Wear("Torch") : Carry("Torch"); var bush = Place("Bush");
+            var row = CellMenu(11, 10).Single(action => action.Name == "TouchTorch");
+            Assert.AreSame(torch, row.Via);
+            Assert.AreEqual(At(torch, "TouchTorch|"), row.Command);
+            float fuel = torch.GetPart<FuelPart>().FuelMass;
+            Assert.True(Act(torch, row.Command)); Assert.NotNull(bush.GetEffect<BurningEffect>());
+            Assert.AreEqual(fuel - 1f, torch.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(!held, Pack.Objects.Contains(torch));
             Assert.False(Actor.HasEffect<BurningEffect>(), "Ignition does not invent a self-burn; later spread remains real.");
         }
 
-        [TestCase("stowed")] [TestCase("unlit")] [TestCase("wet")] [TestCase("empty")]
-        public void TorchMustBeActuallyHeldLitDryAndFueled(string fault)
+        [TestCase("unlit")] [TestCase("wet")] [TestCase("empty")]
+        public void TorchMustBeAccessibleLitDryAndFueled(string fault)
         {
-            var torch = Wear("Torch"); Zone.TileState.WriteCoating(11, 10, "oil", 9);
-            if (fault == "stowed") Assert.True(InventorySystem.UnequipItem(Actor, torch));
+            var torch = Carry("Torch"); Zone.TileState.WriteCoating(11, 10, "oil", 9);
             if (fault == "unlit") torch.GetPart<LightSourcePart>().Enabled = false;
             if (fault == "wet") torch.ApplyEffect(new WetEffect(1));
             if (fault == "empty") torch.GetPart<FuelPart>().FuelMass = 0;

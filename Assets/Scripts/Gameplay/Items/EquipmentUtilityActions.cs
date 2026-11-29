@@ -44,14 +44,7 @@ namespace CavesOfOoo.Core
             return true;
         }
         static bool TorchReady(Entity actor, Entity item)
-        {
-            var light = item?.GetPart<LightSourcePart>(); var heat = item?.GetPart<ThermalPart>(); var fuel = item?.GetPart<FuelPart>();
-            return Equipped(actor, item, "Hand") && light?.ParentEntity == item && light.Enabled && heat?.ParentEntity == item
-                && WorldResourceActions.Finite(heat.Temperature) && WorldResourceActions.Finite(heat.FlameTemperature)
-                && heat.Temperature >= heat.FlameTemperature && fuel?.ParentEntity == item && WorldResourceActions.Finite(fuel.FuelMass)
-                && fuel.FuelMass >= 1 && !(item.GetEffect<FrozenEffect>()?.Cold > 0)
-                && !(item.GetEffect<WetEffect>() is WetEffect wet && (!WorldResourceActions.Finite(wet.Moisture) || wet.Moisture > .35f));
-        }
+            => FireStarting.UsableTorch(actor, item) && item.GetPart<FuelPart>().FuelMass >= 1;
         static bool Charged(Entity actor) => actor?.GetEffect<ElectrifiedEffect>() is ElectrifiedEffect charge
             && charge.Duration > 0 && WorldResourceActions.Finite(charge.Charge) && charge.Charge > 0;
         static int GroundChargeAmount(ElectrifiedEffect charge)
@@ -130,11 +123,14 @@ namespace CavesOfOoo.Core
             if (verb == "TouchTorch")
             {
                 var fuel = item.GetPart<FuelPart>(); float before = fuel.FuelMass;
+                var heat = item.GetPart<ThermalPart>();
                 // Only payment is staged. Heat and its irreversible consequences publish after the outer action accepts.
                 tx.Do(() => fuel.FuelMass -= 1, () => fuel.FuelMass += 1);
-                tx.BeforeCommit(() => current() && Equipped(actor,item,"Hand") && fuel.FuelMass == before-1
-                    && item.GetPart<LightSourcePart>()?.Enabled == true && item.GetPart<ThermalPart>().Temperature >= item.GetPart<ThermalPart>().FlameTemperature
-                    && !(item.GetEffect<WetEffect>()?.Moisture > .35f) && !(item.GetEffect<FrozenEffect>()?.Cold > 0));
+                tx.BeforeCommit(() => current() && FireStarting.TorchAccessible(actor, item) && fuel.FuelMass == before - 1
+                    && item.GetPart<LightSourcePart>()?.Enabled == true
+                    && WorldResourceActions.Finite(heat.Temperature) && WorldResourceActions.Finite(heat.FlameTemperature)
+                    && heat.Temperature >= heat.FlameTemperature && !item.HasEffect<FrozenEffect>() && !item.HasEffect<BrokenEffect>()
+                    && !(item.GetEffect<WetEffect>() is WetEffect wet && (!WorldResourceActions.Finite(wet.Moisture) || wet.Moisture > .35f)));
                 tx.AfterCommit(() => { if(target!=null) MaterialFieldActions.Kindle(actor,target,zone); else MaterialFieldActions.KindleTile(actor,zone,x,y); });
             }
             else

@@ -4,6 +4,19 @@ The source keeps its ordinary local conditions and finite yield. The action
 keeps the hatchet and checks the same tool through completion. Already loose
 timber remains ordinary pickup stock.
 
+Dead trees yield two timber and hollow logs yield one when chopped. Chopping
+removes the obstacle and spills the log’s existing contents on its tile.
+The spill keeps each item and stack intact, even with a full pack. A failed
+action rolls back the chop and spill together. Existing saves gain the
+action for intact dead trees and hollow logs.
+
+An already-lit torch in a hand or the pack can kindle nearby combustible
+objects, oil slicks, or fueled coals. The torch and the target still have
+to meet the ordinary flame and reach rules.
+
+The Recipes detail pane opens with a short description of what the result
+does. Effects and live availability stay below it.
+
 **Read the starting pond separately from its draw basin.** The visible reed
 water directs the player to the reed-bank basin, which owns the three drams
 of fillable water. The readout adds no supply or new draw action.

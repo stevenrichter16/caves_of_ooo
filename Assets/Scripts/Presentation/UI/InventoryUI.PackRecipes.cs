@@ -107,13 +107,14 @@ namespace CavesOfOoo.Rendering
             var action = row.RecipeAction;
             if (action == null) return "Carry materials to see their recipes.";
 
+            string purpose = string.IsNullOrEmpty(action.RecipePurpose) ? "" : action.RecipePurpose + "\n\n";
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
             string result = string.IsNullOrEmpty(action.RecipeResult) || action.RecipeResult == action.RecipeTitle
                 ? "" : "Makes " + action.RecipeResult + "\n\n";
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
             string instruction = action.RecipeInstructions ?? action.Display;
             if (!string.IsNullOrEmpty(instruction)) instruction = CapitalizeRecipeText(instruction) + "\n\n";
-            return effects + result + instruction + "Carried input: " + row.Item.GetDisplayName()
+            return purpose + effects + result + instruction + "Carried input: " + row.Item.GetDisplayName()
                 + (string.IsNullOrEmpty(note) ? "" : "\n\n" + note);
         }
 

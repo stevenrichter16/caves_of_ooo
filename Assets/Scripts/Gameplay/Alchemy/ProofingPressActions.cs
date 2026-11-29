@@ -65,12 +65,13 @@ namespace CavesOfOoo.Core
                 string[] highlights = { "+" + ProofingRules.CoatAmount + " " + element.Label.ToLowerInvariant() + " resist (coat)" };
                 string effect = "Each coat grants +" + ProofingRules.CoatAmount + " " + element.Label
                     + " resistance for " + ProofingRules.CoatTurns + " worn turns and blunts " + element.Status + ".";
+                string purpose = "Apply it to clothing for temporary protection against " + element.Label.ToLowerInvariant() + ".";
                 if (candidates.Count == 0)
                 {
                     if (shortOfRoom > 0) actions.AddDisabled("PressProofing", label, "no-room", "A flask needs room for " + units + " (" + CoatsText(units) + "); the best you carry has room for " + roomLeft + ".", '\0', 15)
-                        .AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName, effects: effect, highlights: highlights);
+                        .AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName, effects: effect, highlights: highlights, purpose: purpose);
                     else actions.AddDisabled("PressProofing", label, "no-flask", "You need a flask that is empty or already holds " + liquid.DisplayName + ".", '\0', 15)
-                        .AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName, effects: effect, highlights: highlights);
+                        .AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName, effects: effect, highlights: highlights, purpose: purpose);
                     continue;
                 }
                 candidates.Sort((a, b) => b.vessel.Volume.CompareTo(a.vessel.Volume));
@@ -82,7 +83,7 @@ namespace CavesOfOoo.Core
                         Prefix + element.Id + "|" + Uri.EscapeDataString(flask.ID),
                         "Spends one " + reagent.GetDisplayName() + ". Each coat later proofs one garment against " + element.Label + ": +" + ProofingRules.CoatAmount + " " + element.Label + " resistance for " + ProofingRules.CoatTurns + " worn turns, and it blunts " + element.Status + ". No fire or workbench needed." + seenNote,
                         '\0', 15, time: ActionTime.OneAction).AsRecipe(PackRecipeCategory.AlchemySupplies, liquid.DisplayName,
-                            highlights: highlights);
+                            highlights: highlights, purpose: purpose);
                 }
             }
         }

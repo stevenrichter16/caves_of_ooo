@@ -123,7 +123,9 @@ namespace CavesOfOoo.Rendering
             => !owner.HasPart<MaterialPart>() && !owner.HasPart<DestructiblePart>() && !owner.HasPart<ThermalPart>();
         static bool ForeignMeaning(Entity owner)
             => owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || owner.HasPart<HarvestablePart>() || owner.HasPart<LiquidPoolPart>() || owner.HasPart<WellPart>()
+                || (owner.HasPart<HarvestablePart>()
+                    && (owner.BlueprintName != "HollowLog" || Owned<HarvestablePart>(owner)?.IsTimberChop != true))
+                || owner.HasPart<LiquidPoolPart>() || owner.HasPart<WellPart>()
                 || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>() || owner.HasPart<ConversationPart>()
                 || owner.HasPart<TraderPart>() || owner.HasPart<RegionalSignpostPart>() || owner.HasPart<CampfirePart>()
                 || owner.HasPart<AlchemyStillPart>() || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<TriggerOnStepPart>()

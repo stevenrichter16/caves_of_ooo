@@ -155,21 +155,23 @@ namespace CavesOfOoo.Core
             finally { if (own) transaction.Rollback(); }
         }
 
-        /// <summary>Touches this held, burning torch to an adjacent cell that would catch (an oil slick). Free of any strike; the flame is not spent.</summary>
+        /// <summary>Touches this accessible burning torch to an adjacent cell that would catch. No flint strike is spent.</summary>
         private bool TryLightCell(Entity actor, Zone zone, string command, InventoryTransaction transaction)
         {
             if (zone == null || actor == null || !WorldResourceActions.ActorCurrent(actor, zone) || CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0)
                 || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return Reject(actor, "actor_dead", "You cannot light anything right now.");
             if (!FireStarting.ParseCell(command, out string zoneId, out int ox, out int oy, out int x, out int y, out string toolId)) return Reject(actor, "malformed_selection", "That is not something you can light.");
             var origin = zone.GetEntityCell(actor);
-            if (zoneId != zone.ZoneID || toolId != ParentEntity.ID || origin == null || origin.X != ox || origin.Y != oy || ParentEntity.GetPart<PhysicsPart>()?.Equipped != actor) return Reject(actor, "stale_selection", "You have moved since you chose that.");
-            if (!ControlledFlameActive) return Reject(actor, "not_lit", "The torch is not burning.");
+            if (zoneId != zone.ZoneID || toolId != ParentEntity.ID || origin == null || origin.X != ox || origin.Y != oy) return Reject(actor, "stale_selection", "You have moved since you chose that.");
+            if (!FireStarting.UsableTorch(actor, ParentEntity)) return Reject(actor, "not_lit", "You need a lit torch in your hand or pack.");
             if (!FireStarting.Ignitable(actor, zone, x, y)) return Reject(actor, "nothing_to_catch", "That would catch on nothing.");
             bool own = transaction == null; transaction ??= new InventoryTransaction();
             try
             {
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(ParentEntity, actor, command) || !transaction.TryClaimAction(actor)) return Reject(actor, "in_progress", "That torch is already being used.");
                 var owner = ParentEntity;
+                transaction.BeforeCommit(() => ParentEntity == owner && owner.ID == toolId && EquipmentUtilityActions.ActorReady(actor, zone)
+                    && zone.GetEntityCell(actor) == origin && FireStarting.UsableTorch(actor, owner) && FireStarting.Ignitable(actor, zone, x, y));
                 FireStarting.QueueIgnite(actor, zone, x, y, transaction, owner, "You touch the torch to it.", "Torch", "TorchLitCell", () => new { x, y });
                 if (own) transaction.Commit();
                 return true;

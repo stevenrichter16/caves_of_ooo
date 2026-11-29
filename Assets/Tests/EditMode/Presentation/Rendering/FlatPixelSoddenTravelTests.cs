@@ -357,6 +357,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Duckboard", "zero-stack")] [TestCase("DeadTree", "foreign-stack")]
         [TestCase("PeatBank", "wrong-material")] [TestCase("Duckboard", "solid")]
         [TestCase("PeatBank", "non-solid")] [TestCase("DeadTree", "gone")]
+        [TestCase("DeadTree", "non-timber")]
         [TestCase("Duckboard", "zero-hp")] [TestCase("PeatBank", "same-glyph-other-blueprint")]
         public void MalformedOrRepurposedOwnerDoesNotAcquireNeutralArt(string blueprint, string fault)
         {
@@ -383,6 +384,7 @@ namespace CavesOfOoo.Tests
                 case "solid": e.GetPart<PhysicsPart>().Solid = true; break;
                 case "non-solid": e.GetPart<PhysicsPart>().Solid = false; e.Tags.Remove("Solid"); break;
                 case "gone": e.GetPart<DestructiblePart>().Gone = true; break;
+                case "non-timber": e.GetPart<HarvestablePart>().YieldBlueprint = "Dagger"; break;
                 case "zero-hp": e.GetPart<DestructiblePart>().HP = 0; break;
                 case "same-glyph-other-blueprint": e.BlueprintName = "PeatBog"; break;
             }

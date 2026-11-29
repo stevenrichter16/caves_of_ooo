@@ -84,15 +84,17 @@ namespace CavesOfOoo.Core
             {
                 var preview = PackRecipeEffects.FromBlueprint(factory, products[0]);
                 return action.AsRecipe(category, OutputNames(factory, definition), Outputs(factory, definition),
-                    preview.Details, highlights: preview.Highlights);
+                    preview.Details, highlights: preview.Highlights, purpose: preview.Purpose);
             }
             var previews = products.Select(bp => (Name: Label(factory, bp), Preview: PackRecipeEffects.FromBlueprint(factory, bp))).ToArray();
             var details = previews.Where(product => !string.IsNullOrEmpty(product.Preview.Details))
                 .Select(product => product.Name + "\n" + product.Preview.Details);
             var highlights = previews.Where(product => product.Preview.Highlights != null)
                 .SelectMany(product => product.Preview.Highlights.Select(highlight => product.Name + ": " + highlight)).ToArray();
+            var purposes = previews.Where(product => !string.IsNullOrEmpty(product.Preview.Purpose))
+                .Select(product => product.Name + " — " + product.Preview.Purpose);
             return action.AsRecipe(category, OutputNames(factory, definition), Outputs(factory, definition),
-                string.Join("\n\n", details), highlights: highlights);
+                string.Join("\n\n", details), highlights: highlights, purpose: string.Join("\n", purposes));
         }
 
         // This describes material potential. The action checks the actual tool,
@@ -203,13 +205,12 @@ namespace CavesOfOoo.Core
                             row.Display = $"screen and pack both ({fine + coarse} lb, 1 action)";
                             row.Hint = "Makes " + outputs + ". Both grades go into your pack. Keep the sieve.";
                         }
-                        actions?.AddActionWithHint(leave.ActionId,
+                        var leaveRow = actions?.AddActionWithHint(leave.ActionId,
                             $"{label} (carry {fine} lb, leave {coarse} lb, 1 action)", Command(leave),
                             $"One action. {fine} lb of {Label(plan.Factory, d.OutputBlueprints[0])} into your pack. "
                             + $"{coarse} lb of {Label(plan.Factory, d.OutputBlueprints[1])} at your feet. Keep the sieve.",
-                            '\0',18,false,ActionTime.OneAction).AtCell(ground.X, ground.Y)
-                            .AsRecipe(PackRecipeCategory.Materials, OutputNames(plan.Factory, d), outputs)
-                            .WithRecipeTools(plan.WorkTool);
+                            '\0',18,false,ActionTime.OneAction).AtCell(ground.X, ground.Y);
+                        AsRecipe(leaveRow, plan.Factory, d)?.WithRecipeTools(plan.WorkTool);
                     }
                 }
                 return true;

@@ -24,7 +24,8 @@ namespace CavesOfOoo.Core
                 {
                     string output = MaterialProcessActions.Label(SeedPart.Factory, OutputBlueprint);
                     e.GetParameter<InventoryActionList>("Actions")?.AddAction(Command, ActionText, Command, 'p', 18)
-                        .AsRecipe(PackRecipeCategory.Materials, output, OutputCount + " " + output);
+                        .AsRecipe(PackRecipeCategory.Materials, output, OutputCount + " " + output,
+                            purpose: PackRecipeEffects.FromBlueprint(SeedPart.Factory, OutputBlueprint).Purpose);
                 }
                 return true;
             }

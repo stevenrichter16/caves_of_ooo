@@ -44,7 +44,7 @@ namespace CavesOfOoo.Core
             if (WoodStock)
             {
                 guide.How.Add(keepTool + "Stand beside a dry, exposed fallen branch and choose its cutting action.");
-                guide.Choices.Add("Choose the object's salvage action to take timber from a pallet, collapsed frame or field work rig.");
+                guide.Choices.Add("Choose Chop beside a dead tree or hollow log. Pallets, collapsed frames and field work rigs also have timber salvage actions.");
                 guide.Limits.Add("One action cuts one length of salvaged timber. The branch supplies one length and you keep the tool.");
             }
             if (!FlexibleStock)

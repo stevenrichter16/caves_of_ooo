@@ -54,7 +54,8 @@ namespace CavesOfOoo.Core
                 var stations = CookingService.StationsBeside(actor, zone);
                 if (stations.Count == 0)
                     actions.AddDisabled("Cook", label, "no_fire", CookingService.NoReadyFire, 'c', 19)
-                        .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details, highlights: preview.Highlights);
+                        .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
+                            highlights: preview.Highlights, purpose: preview.Purpose);
                 else
                 {
                     InventoryAction authored = null;
@@ -64,7 +65,8 @@ namespace CavesOfOoo.Core
                         if (station.HasPart<CampfirePart>())
                         {
                             authored ??= actions.AddAction("Cook", label, "Cook", 'c', 19).InGroup(ToolGroups.Cook)
-                                .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details, highlights: preview.Highlights);
+                                .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
+                                    highlights: preview.Highlights, purpose: preview.Purpose);
                             authored.AtEntity(zone, station);
                             key = '\0';
                             continue;
@@ -72,7 +74,7 @@ namespace CavesOfOoo.Core
                         var row = actions.AddAction("Cook", "cook this stack over " + station.GetDisplayName(),
                             CookingService.CookAt(zone, station), key, 18, time: ActionTime.OneAction)
                             .InGroup(ToolGroups.Cook).AsRecipe(PackRecipeCategory.Food, title, result,
-                                preview.Details, highlights: preview.Highlights);
+                                preview.Details, highlights: preview.Highlights, purpose: preview.Purpose);
                         key = '\0';
                         foreach (var cell in zone.GetOccupiedCells(station))
                             if (CookingService.VisibleContact(actor, cell)) row.AtCell(cell.X, cell.Y);

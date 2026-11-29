@@ -236,9 +236,12 @@ namespace CavesOfOoo.Tests
             s.RemoveEffect<WetEffect>(); s.GetPart<FlintStrikerPart>().Strikes = 0; StringAssert.Contains("worn", CellRows(Zone.GetCell(11, 10)).Single().DisabledReason);
         }
 
-        [Test] public void ALitTorchInHandLightsTheSlickForNothing_AndIsPreferredToTheStriker()
+        [TestCase(true)] [TestCase(false)]
+        public void AnAccessibleLitTorchLightsTheSlickAndIsPreferredToTheStriker(bool held)
         {
-            var s = Striker(); var torch = Carry("Torch"); Assert.True(InventorySystem.Equip(Actor, torch)); Assert.True(torch.GetPart<LightSourcePart>().Enabled);
+            var s = Striker(); var torch = Carry("Torch");
+            if (held) Assert.True(InventorySystem.Equip(Actor, torch));
+            Assert.True(torch.GetPart<LightSourcePart>().Enabled);
             var cell = OilCell(); var rows = CellRows(cell); Assert.AreEqual(1, rows.Length, "one way is enough; the free one"); var row = rows[0]; StringAssert.Contains("torch", row.Display); Assert.AreSame(torch, row.Via);
             Assert.True(InventorySystem.PerformAction(Actor, row.Via, row.Command, Zone), string.Join("|", MessageLog.GetRecent(2)));
             Assert.False(Zone.TileState.HasCoating(11, 10, Oil)); Assert.AreEqual(20, s.GetPart<FlintStrikerPart>().Strikes, "no strike spent"); Assert.True(torch.GetPart<LightSourcePart>().Enabled, "the torch is still lit");
@@ -266,6 +269,21 @@ namespace CavesOfOoo.Tests
         [Test] public void AnOutFireWithFuelButNoFlameShowsADisabledRelightRowThatSaysWhatToBring()
         {
             var h = Hearth(20, 25); var row = Actions(h).Single(a => a.Name == "RelightCookingFire"); Assert.True(row.IsDisabled); StringAssert.Contains("flame", row.DisabledReason.ToLowerInvariant());
+        }
+
+        [Test] public void APackedLitTorchRelightsFueledCoalsWithoutSpendingAFlintStrike()
+        {
+            var hearth = Hearth(20, 25);
+            var torch = Carry("Torch");
+            var striker = Striker();
+            var row = Actions(hearth).Single(action => action.Name == "RelightCookingFire");
+            Assert.False(row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(Actor, hearth, row.Command, Zone));
+            Assert.True(hearth.GetPart<ThermalPart>().IsAflame);
+            Assert.AreEqual(20, hearth.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(20, striker.GetPart<FlintStrikerPart>().Strikes);
+            Assert.AreSame(Actor, torch.GetPart<PhysicsPart>().InInventory);
+            Assert.True(torch.GetPart<LightSourcePart>().Enabled);
         }
 
         [Test] public void AFireThatIsAlreadyBurningWellOffersNoRelightRowAtAll_Counter()

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Lighting what is beside you from the interact (C) menu of the thing you are lighting, without opening the pack. A cell offers a "light it" row when one point of heat there would
-    /// ignite a combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it: a lit torch in hand (free, preferred) or a flint
+    /// ignite a combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it: an accessible lit torch or a flint
     /// striker (one strike). The row names the carried item that performs it (<see cref="InventoryAction.Via"/>), so the world menu runs the same command the pack menu runs.
     /// Fires and torches already light from their own menus through <see cref="IgnitionSources"/>; this is the same idea for a tile that has no object to hang a row on.
     /// </summary>
@@ -39,13 +39,19 @@ namespace CavesOfOoo.Core
         static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
         static bool Int(string text, out int value) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
 
-        /// <summary>A torch the actor holds (equipped) whose controlled flame is burning.</summary>
-        internal static Entity HeldLitTorch(Entity actor)
+        internal static bool TorchAccessible(Entity actor, Entity torch)
+            => WorldResourceActions.Carried(actor, torch) || EquipmentUtilityActions.Equipped(actor, torch, "Hand");
+
+        internal static bool UsableTorch(Entity actor, Entity torch)
+            => torch?.GetPart<TorchLightPart>()?.ControlledFlameActive == true && TorchAccessible(actor, torch)
+                && !torch.HasEffect<BrokenEffect>()
+                && !(torch.GetEffect<WetEffect>() is WetEffect wet && !WorldResourceActions.Finite(wet.Moisture));
+
+        /// <summary>Prefer a hand-held torch, then an accessible torch in the pack.</summary>
+        internal static Entity LitTorch(Entity actor, Entity exclude = null)
         {
             var pack = actor?.GetPart<InventoryPart>(); if (pack == null) return null;
-            foreach (var item in pack.EquippedItems.Values.Distinct())
-                if (item != null && item.GetPart<TorchLightPart>()?.ControlledFlameActive == true && item.GetPart<PhysicsPart>()?.Equipped == actor) return item;
-            return null;
+            return pack.EquippedItems.Values.Concat(pack.Objects).FirstOrDefault(item => item != exclude && UsableTorch(actor, item));
         }
 
         /// <summary>Queues the spark: heat goes into the cell through the routine every fire ability uses, once, after the action commits (tile heat cannot be undone).</summary>
@@ -77,7 +83,7 @@ namespace CavesOfOoo.Core
             var zone = cell?.ParentZone;
             if (rows == null || zone == null || actor == null || !WorldResourceActions.ActorCurrent(actor, zone) || !Ignitable(actor, zone, cell.X, cell.Y)) return;
             var origin = zone.GetEntityCell(actor);
-            var torch = HeldLitTorch(actor);
+            var torch = LitTorch(actor);
             string warning = Warning(zone, cell);
             if (torch != null)
             {

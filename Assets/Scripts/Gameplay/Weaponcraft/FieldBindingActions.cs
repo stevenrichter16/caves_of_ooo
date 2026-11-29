@@ -110,7 +110,8 @@ namespace CavesOfOoo.Core
                     e.GetParameter<InventoryActionList>("Actions")?.AddAction("field-binding","replace binding with "+InventoryPart.GetUnitDisplayName(replacement)+"; old binding destroyed (1 action, cutter kept)",Prefix+token,'\0',19,false,ActionTime.OneAction)
                         .AsRecipe(PackRecipeCategory.EquipmentWork, InventoryPart.GetUnitDisplayName(weapon), "",
                             effects: string.IsNullOrEmpty(preview.Details) ? null : "Replacement binding\n" + preview.Details,
-                            highlights: preview.Highlights?.Select(highlight => highlight + " (binding)").ToArray());
+                            highlights: preview.Highlights?.Select(highlight => highlight + " (binding)").ToArray(),
+                            purpose: "Replace this weapon's binding.");
                 }
                 return true;
             }

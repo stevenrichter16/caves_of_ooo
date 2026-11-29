@@ -127,7 +127,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void WrongMeaningReskinsCustodyAndInvalidSpatialStateStayFallback()
         {
-            foreach(var fault in new[]{"glyph","layer","visual","variant","variants","carried","equipped","takeable","material","thermal","structure","brain","well","source","terrain","zeroStack","foreignLock","foreignEffects","multicell","staleFootprint"})
+            foreach(var fault in new[]{"glyph","layer","visual","variant","variants","carried","equipped","takeable","material","thermal","structure","brain","well","source","terrain","zeroStack","foreignLock","foreignEffects","multicell","staleFootprint","non-timber"})
             {
                 zone=Attach("Overworld.12.11.0");var log=Add("HollowLog");NativeOwner(log);var render=log.GetPart<RenderPart>();var physics=log.GetPart<PhysicsPart>();
                 switch(fault)
@@ -136,6 +136,7 @@ namespace CavesOfOoo.Tests
                     case "carried":physics.InInventory=new Entity();break;case "equipped":physics.Equipped=new Entity();break;case "takeable":physics.Takeable=true;break;
                     case "material":log.GetPart<MaterialPart>().MaterialID="Stone";break;case "thermal":log.AddPart(new ThermalPart());break;case "structure":log.AddPart(new DestructiblePart());break;
                     case "brain":log.AddPart(new BrainPart());break;case "well":log.AddPart(new WellPart());break;case "source":log.AddPart(new TileStateSourcePart());break;case "terrain":log.SetTag("Terrain");break;
+                    case "non-timber":log.GetPart<HarvestablePart>().YieldBlueprint="Dagger";break;
                     case "zeroStack":log.AddPart(new StackerPart{StackCount=0});break;case "foreignLock":var key=new LockPart();log.AddPart(key);key.ParentEntity=new Entity();break;case "foreignEffects":var effects=new StatusEffectsPart();log.AddPart(effects);effects.ParentEntity=new Entity();break;
                     case "multicell":case "staleFootprint":var footprint=new SpatialFootprintPart{CellsRaw="0,0"};log.AddPart(footprint);Assert.True(zone.TryChangeFootprint(log,"0,0;1,0"));if(fault=="staleFootprint")footprint.CellsRaw="0,0";break;
                 }

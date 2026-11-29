@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// <summary>Read the authored product's effects without creating an item or running its events.</summary>
     internal static class PackRecipeEffects
     {
-        internal static (string Details, IReadOnlyList<string> Highlights) FromBlueprint(EntityFactory factory, string product)
+        internal static (string Details, IReadOnlyList<string> Highlights, string Purpose) FromBlueprint(EntityFactory factory, string product)
         {
             if (string.IsNullOrEmpty(product) || factory?.Blueprints.TryGetValue(product, out var blueprint) != true)
                 return default;
@@ -73,7 +73,44 @@ namespace CavesOfOoo.Core
                     highlights.Add("+" + bonus + " " + label + " (" + duration + " turns)");
                 }
             }
-            return (lines.Count == 0 ? null : string.Join("\n", lines), highlights.Count == 0 ? null : highlights);
+            return (lines.Count == 0 ? null : string.Join("\n", lines), highlights.Count == 0 ? null : highlights,
+                Purpose(blueprint, product));
+        }
+
+        private static string Purpose(Blueprint blueprint, string product)
+        {
+            if (product == "SerratedEdgeComponent") return "Fit it to a weapon for a chance to cause bleeding on damaging hits.";
+            if (blueprint.Parts.TryGetValue("WeaponComponent", out var component))
+            {
+                string slot = Read(component, "Slot");
+                if (WeaponForgingService.IsHaftSlot(slot)) return "Use it as the handle when making a weapon.";
+                if (WeaponForgingService.IsBindingSlot(slot)) return "Use it to fasten a weapon's head to its handle.";
+                if (WeaponForgingService.IsBladeSlot(slot)) return "Use it as the striking part when making a weapon.";
+            }
+            if (blueprint.Parts.ContainsKey("Food")) return "Eat it as a prepared meal.";
+            return product switch
+            {
+                "CampBox" => "Store supplies at camp.",
+                "CampGuard" => "Set it near camp equipment to protect the site.",
+                "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",
+                "KnotflaxBandage" => "Apply it to a bleeding wound.",
+                "ConcentratedMendleaf" or "CleansedGrovePulp" => "Use it as an ingredient in healing tonics.",
+                "HandPump" => "Move liquid from a pool to a nearby outlet.",
+                "HandSieve" => "Separate loose material by grain size.",
+                "CargoSled" => "Haul heavy supplies in one load.",
+                "HandBellows" => "Move a thin gas cloud aside or blow chaff out of a sieve.",
+                "HearthNozzle" => "Direct heat from a hearth onto a nearby tile.",
+                "DischargeRod" => "Store a spark and release it onto a nearby tile.",
+                "SteamCondenser" => "Collect water from steam venting nearby.",
+                "PaleSalt" => "Use it at a forge to enhance equipment.",
+                "SilverSand" => "Use it to repair a well's filtration ring.",
+                "CuredLeatherOffcut" => "Cut it into a weapon binding.",
+                "RecoveredIronBlank" => "Shape it into an iron spike.",
+                "SalvagedTimber" => "Use it to make camp equipment or repair woodwork.",
+                "FireClay" => "Use it to line or repair equipment that handles heat.",
+                "KnotflaxSeed" => "Plant it in a prepared bed to grow knotflax.",
+                _ => null
+            };
         }
 
         private static void AddBonus(List<string> lines, List<string> highlights, string name, string shortName, int bonus)

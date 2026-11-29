@@ -507,7 +507,9 @@ namespace CavesOfOoo.Rendering
         }
         static bool HasForeignMeaning(Entity owner, bool mire)
             => owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || owner.HasPart<HarvestablePart>() || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()
+                || (owner.HasPart<HarvestablePart>()
+                    && (owner.BlueprintName != "DeadTree" || Owned<HarvestablePart>(owner)?.IsTimberChop != true))
+                || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()
                 || owner.HasPart<CampfirePart>() || owner.HasPart<TorchLightPart>() || owner.HasPart<AlchemyStillPart>()
                 || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<ContainerPart>()
                 || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>()

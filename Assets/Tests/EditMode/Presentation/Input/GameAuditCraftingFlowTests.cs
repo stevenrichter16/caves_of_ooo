@@ -155,9 +155,11 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(binding.Action.RecipeHighlights);
             CollectionAssert.AreEqual(new[] { "Stops bleeding" }, bandage.Action.RecipeHighlights);
             Set("_craftCursorIndex", haft.Index);
-            Assert.That((string)Call("SelectedPackRecipeDetails"), Does.Match(@"(?i)(?:str|strength) cap\s*:?\s*1"));
+            Assert.That((string)Call("PackRecipeDetailsBody"),
+                Does.StartWith("Use it as the handle when making a weapon.").And.Match(@"(?i)(?:str|strength) cap\s*:?\s*1"));
             Set("_craftCursorIndex", bandage.Index);
-            Assert.That((string)Call("SelectedPackRecipeDetails"), Does.Contain("Stops bleeding when applied. Restores no health."));
+            Assert.That((string)Call("PackRecipeDetailsBody"),
+                Does.StartWith("Apply it to a bleeding wound.").And.Contain("Stops bleeding when applied. Restores no health."));
             Assert.False(UI.ConsumePendingEverydayTurn());
         }
 
@@ -257,7 +259,7 @@ namespace CavesOfOoo.Tests
                 Assert.That(recipe.Text, Is.EqualTo("roasted starapple").IgnoreCase);
                 CollectionAssert.AreEqual(new[] { "Heals 3d4 HP", "+1 DV (100 turns)" }, recipe.Action.RecipeHighlights);
                 Set("_craftCursorIndex", recipe.Index);
-                Assert.That((string)Call("SelectedPackRecipeDetails"), Does.Contain("Heals 3d4 HP when eaten.")
+                Assert.That((string)Call("PackRecipeDetailsBody"), Does.StartWith("Eat it as a prepared meal.").And.Contain("Heals 3d4 HP when eaten.")
                     .And.Contain("+1 DV for 100 of your turns.").And.Contain("No usable fire within reach."));
 
                 Call("ExecuteCraft", false);

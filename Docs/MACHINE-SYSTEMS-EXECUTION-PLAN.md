@@ -1,3 +1,21 @@
+**Chop field timber, use a packed torch, and read recipe purposes — November 29, 2026, America/Chicago.**
+Use a sound hatchet from the pack or hand to chop dead trees for two
+timber or hollow logs for one. Chopping a log drops its exact contents
+on the log’s tile. The tree and log keep their existing sprites up to
+the chop, and intact scenery in older saves gains the action. A lit
+packed torch can kindle nearby objects, an oil slick, or fueled coals.
+Selected Recipes entries start with a short purpose above the effects,
+requirements, and live availability.
+
+The broad Edit Mode batch passed 770 of 771 cases. The relight message
+case was corrected and passed in the final batch of 285 of 285. The final
+batch includes chop, exact stack spill, rollback, save compatibility,
+rendering, packed ignition, and recipe detail checks. Results are
+`dead-tree-log-torch-recipes-20261129-v2.xml` and
+`field-chop-packed-torch-recipe-v4-20261129.xml` in the local clone
+verification results. This is automated evidence. Live play and a
+standalone package for this change are unverified.
+
 **Carry the hatchet and read the reed pond — November 29, 2026, America/Chicago.**
 Existing finite world sources of salvaged timber now use the same sound
 hatchet check, including fallen branches, pallets, collapsed frames, and

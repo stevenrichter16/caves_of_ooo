@@ -60,6 +60,8 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(Pallet, null)] [TestCase(Rig, null)]
+        [TestCase("DeadTree", null)] [TestCase("DeadTree", "Hatchet")]
+        [TestCase("HollowLog", null)] [TestCase("HollowLog", "Hatchet")]
         [TestCase("RepairTimberPile", null)] [TestCase("SoddenWorksSalvage", null)]
         [TestCase(Pallet, "Dagger")] [TestCase(Pallet, "Battleaxe")]
         [TestCase(Pallet, "Hatchet")]
@@ -83,6 +85,8 @@ namespace CavesOfOoo.Tests
 
         [TestCase(Pallet, true, 2)] [TestCase(Rig, false, 2)]
         [TestCase("RepairTimberPile", false, 4)] [TestCase("SoddenWorksSalvage", false, 4)]
+        [TestCase("DeadTree", false, 2)]
+        [TestCase("HollowLog", false, 1)]
         public void UsableHatchetIsKeptWhenDismantling(string blueprint, bool equipped, int timber)
         {
             var hatchet = Carry("Hatchet");
@@ -93,6 +97,28 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(actor, equipped ? hatchet.GetPart<PhysicsPart>().Equipped : hatchet.GetPart<PhysicsPart>().InInventory);
             Assert.AreEqual(timber, Packed);
             Assert.Null(zone.GetEntityCell(source));
+        }
+
+        [Test]
+        public void DeadTreeHasAChopActionAndClearsOnlyItsOwnObstacle()
+        {
+            var hatchet = Carry("Hatchet");
+            var dagger = Carry("Dagger");
+            Assert.True(InventorySystem.Equip(actor, dagger));
+            var ground = Place("Grass");
+            var tree = Place("DeadTree");
+            var cell = zone.GetEntityCell(tree);
+            Assert.True(cell.BlocksMovement());
+            Assert.AreSame(tree, WorldInteractionSystem.ResolveTarget(cell, actor));
+            var row = WorldInteractionSystem.GatherCellActions(tree, cell, actor).Single(a => a.Command == "Harvest");
+            StringAssert.Contains("chop", row.Display);
+            Assert.True(Harvest(tree));
+            Assert.False(cell.BlocksMovement());
+            Assert.AreSame(cell, zone.GetEntityCell(ground));
+            Assert.False(Harvest(tree));
+            Assert.AreEqual(2, Packed + Ground);
+            Assert.Contains(hatchet, Inventory.Objects);
+            Assert.AreSame(actor, dagger.GetPart<PhysicsPart>().Equipped);
         }
 
         sealed class BreakToolAfterAction : Part
@@ -106,17 +132,60 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void ToolBrokenDuringDismantlingLeavesThePalletAndItsTimberIntact()
+        [TestCase(Pallet)] [TestCase("HollowLog")]
+        public void ToolBrokenDuringDismantlingLeavesTheSourceAndItsContentsIntact(string blueprint)
         {
             var hatchet = Carry("Hatchet");
-            var pallet = Place();
+            var source = Place(blueprint);
+            var container = source.GetPart<ContainerPart>();
+            Entity[] items = container == null ? Array.Empty<Entity>() : new[]
+                { Factory.CreateEntity("KnotflaxCord"), Factory.CreateEntity("Dagger") };
+            foreach (var item in items) Assert.True(container.AddItem(item));
             actor.AddPart(new BreakToolAfterAction { Tool = hatchet });
-            Assert.False(Harvest(pallet));
+            Assert.False(Harvest(source));
             Assert.True(hatchet.HasEffect<BrokenEffect>());
-            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(pallet));
-            Assert.False(pallet.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(source));
+            Assert.False(source.GetPart<HarvestablePart>().Harvested);
+            if (container != null) CollectionAssert.AreEqual(items, container.Contents);
+            foreach (var item in items)
+            {
+                Assert.AreSame(source, item.GetPart<PhysicsPart>().InInventory);
+                Assert.IsNull(zone.GetEntityCell(item));
+            }
             Assert.Zero(Packed + Ground);
+        }
+
+        [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
+        public void ExistingSceneryInSavesGainsTheChopAction(string blueprint, int yield)
+        {
+            var oldSource = Factory.CreateEntity(blueprint);
+            oldSource.RemovePart(oldSource.GetPart<HarvestablePart>());
+            oldSource.IntProperties.Remove("ChopSalvageDefinitionSeen");
+            var loaded = PartRoundTripHelper.RoundTripEntityWithFactory(oldSource, Factory);
+            Assert.True(zone.AddEntity(loaded, 11, 10));
+            Carry("Hatchet");
+            Assert.True(Harvest(loaded));
+            Assert.AreEqual(yield, Packed);
+        }
+
+        [Test]
+        public void ChoppingAKnownLogPacksTimberAndDropsItsContentsForOrdinaryPickup()
+        {
+            Carry("Hatchet");
+            var log = Place("HollowLog");
+            var container = log.GetPart<ContainerPart>();
+            var dagger = Factory.CreateEntity("Dagger");
+            Assert.True(container.AddItem(dagger));
+            var cell = zone.GetEntityCell(log);
+            Assert.True(cell.BlocksMovement());
+            var row = WorldInteractionSystem.GatherCellActions(log, cell, actor).Single(a => a.Command == "Harvest");
+            Assert.AreEqual("chop for timber (1)", row.Display);
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(log, row.Command), actor, zone).Success);
+            Assert.AreEqual(1, Packed);
+            Assert.False(cell.BlocksMovement());
+            Assert.IsEmpty(container.Contents);
+            Assert.AreSame(cell, zone.GetEntityCell(dagger));
+            CollectionAssert.DoesNotContain(Inventory.Objects, dagger);
         }
 
         [Test]
@@ -200,13 +269,29 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(speed, actor.GetStatValue("Speed"));
         }
 
-        [Test]
-        public void ConsumedSourceAndExactGroundTimberStayConsumedAcrossASessionReplacement()
+        [TestCase(Pallet, 2)] [TestCase("HollowLog", 1)]
+        public void ChopAndExactGroundContentsPersistAcrossASessionReplacement(string blueprint, int timberCount)
         {
             Carry("Hatchet");
-            var pallet = Place(); string id = pallet.ID;
+            var source = Place(blueprint);
+            string id = source.ID;
+            var container = source.GetPart<ContainerPart>();
+            var cord = container == null ? null : Factory.CreateEntity("KnotflaxCord");
+            if (cord != null)
+            {
+                cord.GetPart<StackerPart>().StackCount = 3;
+                Assert.True(container.AddItem(cord));
+            }
             Inventory.MaxWeight = 0;
-            Assert.True(Harvest(pallet)); Assert.AreEqual(2, Ground);
+            Assert.True(Harvest(source));
+            Assert.AreEqual(timberCount, Ground);
+            if (cord != null)
+            {
+                Assert.IsEmpty(container.Contents);
+                Assert.AreEqual((11, 10), zone.GetEntityPosition(cord));
+                Assert.Null(cord.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(3, cord.GetPart<StackerPart>().StackCount);
+            }
             var timberIds = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == Product)
                 .Select(e => e.ID).ToArray();
             var manager = new OverworldZoneManager(null, 729490642);
@@ -219,16 +304,23 @@ namespace CavesOfOoo.Tests
             var restored = loaded.ZoneManager.ActiveZone;
             Assert.AreNotSame(zone, restored);
             Assert.False(restored.GetReadOnlyEntities().Any(e => e.ID == id));
-            Assert.AreEqual(2, Units(restored.GetReadOnlyEntities()));
+            Assert.AreEqual(timberCount, Units(restored.GetReadOnlyEntities()));
             CollectionAssert.AreEquivalent(timberIds, restored.GetReadOnlyEntities()
                 .Where(e => e.BlueprintName == Product).Select(e => e.ID));
             foreach (var timber in restored.GetReadOnlyEntities().Where(e => e.BlueprintName == Product))
                 Assert.AreEqual((11, 10), restored.GetEntityPosition(timber));
-            var spent = PartRoundTripHelper.RoundTripEntity(pallet);
+            if (cord != null)
+            {
+                var spilled = restored.GetReadOnlyEntities().Single(e => e.ID == cord.ID);
+                Assert.AreEqual((11, 10), restored.GetEntityPosition(spilled));
+                Assert.AreEqual(3, spilled.GetPart<StackerPart>().StackCount);
+                Assert.Null(spilled.GetPart<PhysicsPart>().InInventory);
+            }
+            var spent = PartRoundTripHelper.RoundTripEntity(source);
             Assert.True(restored.AddEntity(spent, 11, 10));
             Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(spent, "Harvest"),
                 loaded.Player, restored).Success, "Explicit stale-reference probe cannot mint new output.");
-            Assert.AreEqual(2, Units(restored.GetReadOnlyEntities()));
+            Assert.AreEqual(timberCount, Units(restored.GetReadOnlyEntities()));
         }
     }
 }

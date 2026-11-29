@@ -30,10 +30,49 @@ namespace CavesOfOoo.Core
 
         // The authored yield is saved with the source, including in older games.
         private bool NeedsHatchet => YieldBlueprint == "SalvagedTimber";
+        internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
         private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
+        private const string ChopSalvageSeen = "ChopSalvageDefinitionSeen";
+        public override void Initialize()
+        {
+            if (ParentEntity?.BlueprintName is "DeadTree" or "HollowLog") ParentEntity.IntProperties[ChopSalvageSeen] = 1;
+        }
+
+        internal static void RestoreChopSalvage(Entity owner, EntityFactory factory)
+        {
+            if (owner.BlueprintName is not ("DeadTree" or "HollowLog") || owner.IntProperties.ContainsKey(ChopSalvageSeen)
+                || owner.HasPart<HarvestablePart>()
+                || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false, InInventory: null, Equipped: null }
+                || owner.GetPart<MaterialPart>()?.MaterialID != "Wood"
+                || (owner.BlueprintName == "DeadTree" && (!owner.HasTag("Terrain") || !owner.HasTag("Vegetation")
+                    || owner.GetPart<DestructiblePart>() is not { Gone: false, Indestructible: false, HP: > 0 }))
+                || (owner.BlueprintName == "HollowLog" && !owner.HasPart<ContainerPart>())
+                || factory?.Blueprints.TryGetValue(owner.BlueprintName, out var blueprint) != true
+                || !blueprint.Parts.TryGetValue("Harvestable", out var fields)
+                || !fields.TryGetValue(nameof(YieldBlueprint), out string product) || product != "SalvagedTimber"
+                || !fields.TryGetValue(nameof(YieldMin), out string minimum) || !int.TryParse(minimum, out int count)
+                || count < 1 || count > MaximumYieldCount || !fields.TryGetValue(nameof(YieldMax), out string maximum) || maximum != minimum
+                || !fields.TryGetValue(nameof(YieldChance), out string chance) || chance != "100"
+                || !fields.TryGetValue(nameof(ActionText), out string action) || string.IsNullOrWhiteSpace(action)) return;
+
+            owner.AddPart(new HarvestablePart { YieldBlueprint = product, YieldMin = count, YieldMax = count, ActionText = action });
+        }
+
+        private string TimberBlocker()
+        {
+            if (!NeedsHatchet) return null;
+            if (ParentEntity?.GetPart<DestructiblePart>() is { } structure && (structure.Gone || structure.HP <= 0 || structure.Indestructible))
+                return "This source cannot be cut for timber.";
+            if (ParentEntity?.HasEffect<BurningEffect>() == true || ParentEntity?.GetPart<ThermalPart>()?.IsAflame == true)
+                return "The wood is burning.";
+            return null;
+        }
         ReaderScope IDescribeState.Scope => ReaderScope.Both;
         int IDescribeState.Order => 38;
-        string IDescribeState.DescribeState(DescribeContext context) => NeedsHatchet && !Harvested ? HatchetRequired : null;
+        string IDescribeState.DescribeState(DescribeContext context)
+            => !NeedsHatchet || Harvested ? null : ParentEntity?.HasPart<ContainerPart>() == true
+                ? HatchetRequired + " Chopping spills the contents onto the ground."
+                : HatchetRequired;
 
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
             => factory != null && !string.IsNullOrEmpty(blueprint) && factory.Blueprints.TryGetValue(blueprint, out var product)
@@ -60,10 +99,11 @@ namespace CavesOfOoo.Core
                 if (!Harvested && canGather)
                 {
                     var actions = e.GetParameter<InventoryActionList>("Actions");
-                    if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
+                    string blocker = TimberBlocker();
+                    if (blocker != null) actions?.AddDisabled("Harvest", ActionText, "timber-unavailable", blocker, 'h', 20);
+                    else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
                         actions.AddDisabled("Harvest", ActionText, "missing-hatchet", HatchetRequired, 'h', 20);
-                    else
-                        actions?.AddAction("Harvest", ActionText, "Harvest", 'h', 20);
+                    else actions?.AddAction("Harvest", ActionText, "Harvest", 'h', 20);
                 }
                 return true;
             }
@@ -80,6 +120,7 @@ namespace CavesOfOoo.Core
             carried = false; sourceCell = dropCell = null;
             if (FieldWorkRigRules.IsRig(ParentEntity) && !FieldWorkRigRules.Available(actor, ParentEntity, zone, true)) return "rig-unavailable";
             if (actor == null || ParentEntity == null) return "missing-context";
+            if (TimberBlocker() != null) return "timber-unavailable";
             if (this is SeasonalHarvestPart seasonal)
             {
                 if (!seasonal.Ready(zone, selectedSeason)) return "seasonal-source-unavailable";
@@ -145,11 +186,20 @@ namespace CavesOfOoo.Core
             if (!CanCreateYield(factory, product) || exactYield && outputTemplate == null)
                 return Reject(actor, "invalid-product");
 
+            var container = needsHatchet && !RetainsFixedSource ? source.GetPart<ContainerPart>() : null;
+            var contents = container?.Contents.ToArray() ?? Array.Empty<Entity>();
+            if (container != null && (sourceCell == null || contents.Any(item =>
+                item?.GetPart<PhysicsPart>() is not { Equipped: null } physics
+                || physics.InInventory != source || item.SpatialZone != null)
+                || contents.Select(item => item.ID).Distinct().Count() != contents.Length))
+                return Reject(actor, "invalid-container-contents");
+
             bool ownTransaction = transaction == null;
             transaction ??= new InventoryTransaction();
             var inventory = actor.GetPart<InventoryPart>();
             InventoryTransferSnapshot receipt = null;
             var droppedItems = new List<Entity>();
+            int detached = 0;
             bool removedFromZone = false, restored = false;
             Entity hauler = null;
             DragPart grip = null;
@@ -162,6 +212,15 @@ namespace CavesOfOoo.Core
                 foreach (var item in droppedItems) zone?.RemoveEntity(item);
                 receipt?.Restore();
                 if (removedFromZone && source.SpatialZone == null && source.GetPart<DestructiblePart>()?.Gone != true) zone.AddEntity(source, sourceCell.X, sourceCell.Y);
+                for (int i = detached - 1; i >= 0; i--)
+                {
+                    var item = contents[i];
+                    if (item.GetPart<PhysicsPart>() is not { InInventory: null, Equipped: null } physics) continue;
+                    if (zone.GetEntityCell(item) == sourceCell) zone.RemoveEntity(item);
+                    if (item.SpatialZone != null) continue;
+                    container.Contents.Insert(0, item);
+                    physics.InInventory = source;
+                }
                 // Zone removal releases hauling immediately. If this transfer
                 // rolls back, restore its exact grip and only the penalty that
                 // removal refunded; never take over a later replacement grip.
@@ -185,8 +244,11 @@ namespace CavesOfOoo.Core
             {
                 if (!transaction.TryClaim(actor, actor, "Harvest") || !transaction.TryClaim(source, actor, "Harvest"))
                     return Reject(actor, "in-progress");
+                foreach (var item in contents)
+                    if (!transaction.TryClaim(item, actor, "Harvest")) return Reject(actor, "contents-in-progress");
                 if (hatchet != null && !hatchet.Begin(transaction, "Harvest"))
                     return Reject(actor, "hatchet-unavailable");
+                if (hatchet != null) transaction.BeforeCommit(() => ParentEntity == source && TimberBlocker() == null);
                 if (FieldWorkRigRules.IsRig(source) && !FieldWorkRigRules.BeginChange(actor, source, zone, transaction, true)) return Reject(actor, "rig-unavailable");
                 var audio=WorldAudioWork.Harvest(actor,this,zone);
                 // Claim before factory/weight callbacks. Rollback restores this flag;
@@ -231,6 +293,8 @@ namespace CavesOfOoo.Core
                 int packed = 0;
                 bool Transfer()
                 {
+                    if (container != null && (container.ParentEntity != source || !container.Contents.SequenceEqual(contents)))
+                        return false;
                     if (carried)
                     { if (!inventory.RemoveObject(source)) return false; }
                     else if (!RetainsFixedSource)
@@ -246,6 +310,13 @@ namespace CavesOfOoo.Core
                         }
                         if (!zone.RemoveEntity(source)) return false;
                         removedFromZone = true;
+                    }
+                    foreach (var item in contents)
+                    {
+                        if (item.GetPart<PhysicsPart>()?.InInventory != source || item.SpatialZone != null
+                            || !container.RemoveItem(item)) return false;
+                        detached++;
+                        if (!zone.AddEntity(item, sourceCell.X, sourceCell.Y)) return false;
                     }
                     foreach (var item in products)
                     {
@@ -270,6 +341,10 @@ namespace CavesOfOoo.Core
                 }
                 bool applied = receipt == null ? Transfer() : receipt.Apply(Transfer);
                 if (!applied || (receipt != null && !receipt.ClaimChanges(transaction, actor, "Harvest"))) return Fail("transfer-refused");
+                if (container != null)
+                    transaction.BeforeCommit(() => container.ParentEntity == source && container.Contents.Count == 0
+                        && source.SpatialZone == null && contents.All(item => zone.GetEntityCell(item) == sourceCell
+                            && item.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }));
                 if (seasonalProof != null) transaction.BeforeCommit(seasonalProof);
                 if (fixedProof != null)
                 {
@@ -295,6 +370,7 @@ namespace CavesOfOoo.Core
                         ? $"You harvest {sourceName}: {packed} x {yieldName} packed, {dropped} left on the ground."
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."
                         : $"You harvest {sourceName}, but find nothing worth keeping.");
+                    if (contents.Length > 0) MessageLog.Add("Its contents spill onto the ground.");
                 });
                 if (ownTransaction) transaction.Commit();
                 return true;

@@ -1,4 +1,3 @@
-using System.Linq;
 namespace CavesOfOoo.Core
 {
     internal static class IgnitionSources
@@ -9,16 +8,8 @@ namespace CavesOfOoo.Core
             foreach (var source in zone.GetReadOnlyEntities())
                 if (source != exclude && WorldResourceActions.Ground(source, zone) && SpatialQuery.Distance(zone, actor, source) <= 1 && Hot(source)) return source;
             var pack = actor.GetPart<InventoryPart>(); if (pack == null) return null;
-            foreach (var source in pack.EquippedItems.Values.Distinct())
-            {
-                var physics = source?.GetPart<PhysicsPart>();
-                if (source == exclude || source == null || source.SpatialZone != null || physics?.ParentEntity != source
-                    || physics.Equipped != actor || physics.InInventory != null || pack.Objects.Contains(source)
-                    || actor.HasPart<Body>() && pack.FindEquippedBodyPart(source) == null
-                    || source.GetPart<TorchLightPart>()?.ParentEntity != source || source.GetPart<LightSourcePart>()?.Enabled != true
-                    || (source.GetPart<StackerPart>()?.StackCount ?? 1) != 1) continue;
-                if (Hot(source)) return source;
-            }
+            var torch = FireStarting.LitTorch(actor, exclude);
+            if (torch != null) return torch;
             // No flame in reach: a carried flint striker can make one. Real fires always win above, so a strike is never spent while a fire burns beside the actor. The most worn
             // usable striker is spent first (ties by ID), so a pack of them is used up in a stable order.
             Entity striker = null; int least = int.MaxValue;
@@ -38,7 +29,14 @@ namespace CavesOfOoo.Core
         internal static bool Consume(Entity actor, Entity source, CavesOfOoo.Core.Inventory.InventoryTransaction tx, string use)
         {
             var striker = source?.GetPart<FlintStrikerPart>();
-            return striker == null || striker.Spend(actor, tx, use);
+            if (striker != null) return striker.Spend(actor, tx, use);
+            if (source?.SpatialZone != null) return Hot(source);
+            if (!FireStarting.UsableTorch(actor, source)) return false;
+            var zone = actor.SpatialZone;
+            var origin = zone?.GetEntityCell(actor);
+            tx.BeforeCommit(() => origin != null && zone.GetEntityCell(actor) == origin
+                && FireStarting.UsableTorch(actor, source));
+            return true;
         }
         /// <summary>Every burning fire standing on the ground beside (or under) the actor: the places a torch could be lit at. Looks only at the cells around the actor, so it costs the same in any size of zone.</summary>
         internal static System.Collections.Generic.List<Entity> GroundFiresBeside(Entity actor, Zone zone, Entity exclude)

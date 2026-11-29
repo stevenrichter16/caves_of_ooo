@@ -90,7 +90,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(8,hook.Duration,"Removing an earlier stance during reverse effect iteration must not tick Hooked twice.");
             Assert.AreEqual((10,10),Zone.GetEntityPosition(Actor));Assert.False(Braced);
         }
-        [TestCase("Torch", "TouchTorch|")] [TestCase("LampveinFan", "FanGas|")]
+        [TestCase("LampveinFan", "FanGas|")]
         [TestCase("GroundwireScreen", "GroundCharge|")] [TestCase("GripfrondWrap", "BraceGrip|")]
         [TestCase("IronshodBoots", "BraceBoots|")]
         public void MerelyCarryingEquipmentDoesNotGrantItsActiveVerb(string blueprint, string prefix)
@@ -99,18 +99,24 @@ namespace CavesOfOoo.Tests
             Actor.ApplyEffect(new ElectrifiedEffect(1)); Actor.RemoveEffect<StunnedEffect>();
             Assert.False(Actions(Carry(blueprint)).Any(a => a.Command.StartsWith(prefix)));
         }
-        [TestCase("moved")] [TestCase("unequipped")] [TestCase("unlit")]
+        [TestCase("moved")] [TestCase("dropped")] [TestCase("unlit")]
         public void StaleTorchSelectionPreservesFuelAndTarget(string fault)
         {
             var torch = Wear("Torch"); var bush = Place("Bush"); string command = At(torch, "TouchTorch|"); float fuel = torch.GetPart<FuelPart>().FuelMass;
             if (fault == "moved") Assert.True(Zone.MoveEntity(Actor, 9, 10));
-            if (fault == "unequipped") Assert.True(InventorySystem.UnequipItem(Actor, torch));
+            if (fault == "dropped")
+            {
+                Assert.True(InventorySystem.UnequipItem(Actor, torch));
+                Assert.True(Actor.GetPart<InventoryPart>().RemoveObject(torch));
+                Assert.True(Zone.AddEntity(torch, 10, 10));
+            }
             if (fault == "unlit") torch.GetPart<LightSourcePart>().Enabled = false;
             Assert.False(Act(torch, command)); Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass); Assert.IsNull(bush.GetEffect<BurningEffect>());
         }
-        [Test] public void FailedTorchActionDoesNotPublishFireOrLoseFuel()
+        [TestCase(true)] [TestCase(false)]
+        public void FailedTorchActionDoesNotPublishFireOrLoseFuel(bool equipped)
         {
-            var torch = Wear("Torch"); var bush = Place("Bush"); string command = At(torch, "TouchTorch|"); float fuel = torch.GetPart<FuelPart>().FuelMass; FailAfter();
+            var torch = equipped ? Wear("Torch") : Carry("Torch"); var bush = Place("Bush"); string command = At(torch, "TouchTorch|"); float fuel = torch.GetPart<FuelPart>().FuelMass; FailAfter();
             Assert.False(Act(torch, command)); Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass); Assert.IsNull(bush.GetEffect<BurningEffect>());
         }
         [TestCase(12)] [TestCase(3)]

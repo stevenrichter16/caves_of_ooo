@@ -33655,6 +33655,31 @@
           ]
         },
         {
+          "Name": "Harvestable",
+          "Params": [
+            {
+              "Key": "YieldBlueprint",
+              "Value": "SalvagedTimber"
+            },
+            {
+              "Key": "YieldMin",
+              "Value": "1"
+            },
+            {
+              "Key": "YieldMax",
+              "Value": "1"
+            },
+            {
+              "Key": "YieldChance",
+              "Value": "100"
+            },
+            {
+              "Key": "ActionText",
+              "Value": "chop for timber (1)"
+            }
+          ]
+        },
+        {
           "Name": "Examinable",
           "Params": [
             {
@@ -37256,6 +37281,16 @@
           "Params": [
             { "Key": "HP", "Value": "12" },
             { "Key": "MaxHP", "Value": "12" }
+          ]
+        },
+        {
+          "Name": "Harvestable",
+          "Params": [
+            { "Key": "YieldBlueprint", "Value": "SalvagedTimber" },
+            { "Key": "YieldMin", "Value": "2" },
+            { "Key": "YieldMax", "Value": "2" },
+            { "Key": "YieldChance", "Value": "100" },
+            { "Key": "ActionText", "Value": "chop for timber (2)" }
           ]
         },
         {

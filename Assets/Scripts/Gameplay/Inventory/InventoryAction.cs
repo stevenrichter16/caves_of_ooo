@@ -69,6 +69,7 @@ namespace CavesOfOoo.Core
         public string RecipeEffects { get; private set; }
         public IReadOnlyList<string> RecipeHighlights { get; private set; }
         public string RecipeInstructions { get; private set; }
+        public string RecipePurpose { get; private set; }
 
         // A material-owned recipe can use a particular tool without making that
         // tool the owner of the command. The Tools view uses this read-only link.
@@ -83,7 +84,7 @@ namespace CavesOfOoo.Core
         }
 
         public InventoryAction AsRecipe(PackRecipeCategory category, string title, string result = null,
-            string effects = null, string instructions = null, IReadOnlyList<string> highlights = null)
+            string effects = null, string instructions = null, IReadOnlyList<string> highlights = null, string purpose = null)
         {
             RecipeCategory = category;
             RecipeResult = result ?? title;
@@ -91,6 +92,7 @@ namespace CavesOfOoo.Core
             RecipeEffects = effects;
             RecipeHighlights = highlights;
             RecipeInstructions = instructions;
+            RecipePurpose = purpose;
             return this;
         }
 

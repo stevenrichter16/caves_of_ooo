@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
                 + (recipe.Still && !row.IsDisabled ? " Work beside an alchemy still." : "");
             var preview = PackRecipeEffects.FromBlueprint(SeedPart.Factory, recipe.Output);
             row.AsRecipe(recipe.Category, MaterialProcessActions.Label(SeedPart.Factory, recipe.Output),
-                effects: preview.Details, instructions: instructions, highlights: preview.Highlights);
+                effects: preview.Details, instructions: instructions, highlights: preview.Highlights, purpose: preview.Purpose);
         }
     }
     internal static class PreparationRecipeService
