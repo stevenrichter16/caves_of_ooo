@@ -1,3 +1,12 @@
+**Show which frame can serve a pickup — November 29, 2026, America/Chicago.**
+The box shows which available frame can reach its still's planned loading
+square. The fitting preview uses the same reach and intervening-ground rule
+as the real pickup. Releasing the frame shows the effect on the actual
+booked order. All 114 focused Unity checks passed, including the hidden
+loading square and the same held order resuming with a longer spar at a
+different pad. Buyer trust remains a written proposal.
+[Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
+
 **Require a guard at the loading square — November 29, 2026, America/Chicago.**
 A camp still's saved pickup plan can require its box's assigned guard to
 reach the exact loading square. Ressa checks coverage at booking, while

@@ -434,6 +434,9 @@ namespace CavesOfOoo.Core
             && WorldClock.CurrentTick < ExpiresAt && CurrentAccount(zone) && LocalGatheringClaims.Alive(Buyer)
             && ExactGround(Buyer, zone) && PeatWorksCutterSite.DamagedRig(Rig, zone) && LayoutCurrent(zone)
             && ExactCarried(Buyer, Stock) && CountClay(Buyer) == 1 && OneClay(Box, zone) == Cargo && OwnMark() != null;
+        internal bool HasReservedGuardedPickup(FieldPickupPlanPart plan, Zone zone) => RequiresLoadingGuard
+            && plan.ParentEntity == Still && plan.SiteOwner == Seller && plan.Storage == Box
+            && PendingStockCurrent(zone);
         private bool LayoutCurrent(Zone zone) => Still?.GetPart<FieldPickupPlanPart>() is { } plan && plan.Revision == DraftRevision
             && plan.RequireLoadingGuard == RequiresLoadingGuard
             && plan.Storage == Box && plan.LoadingGround == LoadingGround && plan.TryGetStillPickupLayout(Seller, zone, out var landing)

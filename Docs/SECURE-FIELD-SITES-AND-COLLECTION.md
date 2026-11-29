@@ -274,6 +274,15 @@ The player can also arrange an ordinary pickup before booking or cancel
 and change the terms. This checks readiness at the loading square for one
 loaded appointment. Site-wide certification and away work are separate.
 
+**See the effect before choosing a frame.** The linked box's assignment
+choices say whether each candidate reaches the planned loading square.
+The longer spar shows the same prediction for an assigned frame before
+the player spends timber. Hidden loading ground or a hidden midpoint
+leaves the result uncertain. Releasing a frame shows when it will pause a
+booked pickup and keep the stock and payment in reserve. A frame farther
+from the loading square can resume the same appointment after a spar is
+fitted, provided there is a clear dry line to the square.
+
 **Outfit a carrier at their post.** Visit Ressa at the old rig or a
 local porter at their loading post while they are free. Use Interact to
 give them a piece of protective armor from the pack. The worker wears

@@ -223,14 +223,15 @@ namespace CavesOfOoo.Core
 
         /// <summary>Use the same short response line for the terrain preview and a live strike.
         /// Null means that the player cannot see the middle of a distance-two line.</summary>
-        internal bool? ReachesContact(Zone zone, Cell contact, bool observed)
+        internal bool? ReachesContact(Zone zone, Cell contact, bool observed, bool withSpar = false)
         {
             var frame = zone?.GetEntityCell(ParentEntity);
             if (contact == null || frame == null || contact.ParentZone != zone) return false;
             int dx = frame.X - contact.X, dy = frame.Y - contact.Y;
             int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
             if (distance == DestructionSystem.StrikeReach) return true;
-            if (distance != ExtendedReach || distance > Reach) return false;
+            int reach = withSpar && CanonicalFrame ? ExtendedReach : Reach;
+            if (distance != ExtendedReach || distance > reach) return false;
 
             // The first Bresenham step from contact to frame advances only on axes
             // that are two cells apart. At this range there is exactly one midpoint.
@@ -278,8 +279,11 @@ namespace CavesOfOoo.Core
                 rows.AddDisabled("FitFieldGuardSpar", "fit guard spar", "no-sound-timber", "Carry one sound salvaged timber.", '\0', 4);
                 return;
             }
+            string hint = $"Reach up to {ExtendedReach} cells over clear, dry ground. One action.";
+            if (Site?.GetPart<FieldSitePart>() is { } site && FieldSiteAssignments.PlayerAssignment(site) == this
+                && FieldPickupPlanPart.GuardChoiceHint(actor, Site, zone, this, withSpar: true) is string pickup) hint = pickup + " " + hint;
             rows.AddActionWithHint("FitFieldGuardSpar", "fit guard spar · 1 timber", Quote(actor, zone, timber),
-                $"Reach up to {ExtendedReach} cells over clear, dry ground. One action.", '\0', 4, time: ActionTime.OneAction);
+                hint, '\0', 4, time: ActionTime.OneAction);
         }
 
         private string Placement(Zone zone)

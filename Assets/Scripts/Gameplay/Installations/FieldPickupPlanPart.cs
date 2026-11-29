@@ -125,6 +125,48 @@ namespace CavesOfOoo.Core
 
         internal bool LoadingGuardReady(Zone zone, Cell loading) => LoadingGuardReaches(zone, loading, observed: false) == true;
 
+        internal static string GuardChoiceHint(Entity actor, Entity box, Zone zone, FieldSiteDefensePart response, bool withSpar = false)
+        {
+            if (FindForBox(actor, box, zone, out var loading) == null) return null;
+            if (!RouteWorkMenu.Visible(loading)) return "Loading square is out of sight.";
+            return response.ReachesContact(zone, loading, observed: true, withSpar: withSpar) switch
+            {
+                true => withSpar ? "With the spar, this frame reaches the planned loading square." : "Reaches the planned loading square.",
+                false => withSpar ? "Even with the spar, this frame falls short or its line is blocked." : "Cannot reach the planned loading square.",
+                null => "The line to the loading square is partly out of sight."
+            };
+        }
+
+        internal static string GuardReleaseHint(Entity actor, Entity box, Zone zone)
+        {
+            var plan = FindForBox(actor, box, zone, out var loading);
+            var order = box.GetPart<LocalPorterReservationPart>()?.Ledger?.GetPart<PeatWorksClayOrderPart>();
+            if (plan?.RequireLoadingGuard != true || order?.HasReservedGuardedPickup(plan, zone) != true) return null;
+            string consequence = RouteWorkMenu.Visible(loading) ? plan.LoadingGuardReaches(zone, loading, observed: true) switch
+            {
+                true => "Pauses the booked pickup.",
+                false => "The booked pickup is already waiting for coverage.",
+                null => "The booked pickup requires coverage."
+            } : "The booked pickup requires coverage.";
+            return consequence + " Its clay and payment stay reserved.";
+        }
+
+        private static FieldPickupPlanPart FindForBox(Entity actor, Entity box, Zone zone, out Cell loading)
+        {
+            loading = null;
+            if (actor == null || box == null || zone == null) return null;
+            FieldPickupPlanPart result = null;
+            foreach (var machine in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
+            {
+                var plan = machine.GetPart<FieldPickupPlanPart>();
+                if (plan?.Storage != box || !plan.TryGetStillPickupLayout(actor, zone, out var spot)) continue;
+                if (result != null) return null;
+                result = plan;
+                loading = spot;
+            }
+            return result;
+        }
+
         private bool? LoadingGuardReaches(Zone zone, Cell loading, bool observed)
         {
             var site = Storage?.GetPart<FieldSitePart>();

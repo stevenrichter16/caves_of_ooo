@@ -26,6 +26,7 @@ namespace CavesOfOoo.Core
                     string hint = coverage?.CoveredCount > 0
                         ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
                         : "Remove the assignment. The frame stays in place.";
+                    if (FieldPickupPlanPart.GuardReleaseHint(actor, target, zone) is string pickup) hint = pickup + " " + hint;
                     actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, assigned.ParentEntity, zone),
                         hint, '\0', 3, time: ActionTime.OneAction);
                 }
@@ -44,8 +45,10 @@ namespace CavesOfOoo.Core
                 var at = zone.GetEntityCell(item);
                 string bearing = Direction(at.X - center.X, "west", "east") +
                     (at.X != center.X && at.Y != center.Y ? ", " : "") + Direction(at.Y - center.Y, "north", "south");
+                string hint = AssignmentHint(target, zone, response);
+                if (FieldPickupPlanPart.GuardChoiceHint(actor, target, zone, response) is string pickup) hint = pickup + " " + hint;
                 actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
-                    Quote(Assign, actor, target, item, zone, source: source), AssignmentHint(target, zone, response),
+                    Quote(Assign, actor, target, item, zone, source: source), hint,
                     '\0', 3, time: ActionTime.OneAction);
             }
         }

@@ -179,21 +179,37 @@ namespace CavesOfOoo.Tests
             Assert.False(LocalPorterReservationPart.Blocks(box));
 
             Assert.True(works.MoveEntity(player, 41, 3));
-            // Give this controlled camp a legal, dry guard pad east of the recorded landing.
-            foreach (var (x, y) in new[] { (42, 3), (42, 2), (42, 4), (43, 3) })
+            // Give this controlled camp two dry pads at different distances from the landing.
+            foreach (var (x, y) in new[] { (42, 3), (42, 2), (42, 4), (43, 3), (41, 5), (40, 5), (42, 5), (41, 6) })
             {
                 foreach (var owner in works.GetCell(x, y).Objects.ToArray())
                     Assert.True(works.RemoveEntity(owner));
                 Assert.True(works.AddEntity(scope.Factory.CreateEntity("StoneFloor"), x, y));
                 works.GetCell(x, y).IsVisible = works.GetCell(x, y).Explored = true;
             }
-            var frame = Carry("CampGuard");
-            var placements = InventorySystem.GetActions(player, frame);
-            var place = placements.FirstOrDefault(row => row.Name == "SetDownFixture" && !row.IsDisabled
-                && row.Display == "set down east");
-            Assert.NotNull(place, string.Join(", ", placements.Select(row => row.Display + " " + row.DisabledReason)));
-            Assert.True(InventorySystem.PerformAction(player, frame, place.Command, works));
-            var assign = Menu(box).Single(row => row.Name == "AssignFieldGuard" && !row.IsDisabled);
+            Entity SetFrame(string direction)
+            {
+                var frame = Carry("CampGuard");
+                var placements = InventorySystem.GetActions(player, frame);
+                var place = placements.FirstOrDefault(row => row.Name == "SetDownFixture" && !row.IsDisabled
+                    && row.Display == "set down " + direction);
+                Assert.NotNull(place, string.Join(", ", placements.Select(row => row.Display + " " + row.DisabledReason)));
+                Assert.True(InventorySystem.PerformAction(player, frame, place.Command, works));
+                return frame;
+            }
+
+            SetFrame("east");
+            Assert.True(works.MoveEntity(player, 41, 4));
+            var farFrame = SetFrame("south");
+            Carry("SalvagedTimber");
+            Assert.True(works.MoveEntity(player, 41, 3));
+            var assign = Menu(box).Single(row => row.Name == "AssignFieldGuard" && row.Display.Contains("2 east"));
+            Assert.That(assign.Hint, Does.Contain("Reaches the planned loading square."));
+            works.GetCell(41, 3).IsVisible = false;
+            var uncertain = Menu(box).Single(row => row.Name == "AssignFieldGuard" && row.Display.Contains("2 east"));
+            Assert.That(uncertain.Hint, Does.Contain("Loading square is out of sight."));
+            Assert.That(uncertain.Hint, Does.Not.Contain("Reaches the planned loading square."));
+            works.GetCell(41, 3).IsVisible = true;
             Assert.True(InventorySystem.PerformAction(player, box, assign.Command, works));
             Assert.True(works.MoveEntity(player, 55, 4));
             var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
@@ -202,6 +218,8 @@ namespace CavesOfOoo.Tests
 
             Assert.True(works.MoveEntity(player, 41, 3));
             var release = Menu(box).Single(row => row.Name == "ReleaseFieldGuard");
+            Assert.That(release.Hint, Does.Contain("Pauses the booked pickup."));
+            Assert.That(release.Hint, Does.Contain("clay and payment stay reserved"));
             Assert.True(InventorySystem.PerformAction(player, box, release.Command, works));
             Assert.True(works.MoveEntity(player, 44, 1));
             for (int i = 0; i < 5; i++) AIBoredEvent.Check(cutter);
@@ -228,8 +246,14 @@ namespace CavesOfOoo.Tests
             Assert.That((restoredOrder.Phase, restoredOrder.Escrow, restoredOrder.Payout), Is.EqualTo((PeatClayOrderPhase.AwaitingPickup, 16, 0)));
             Assert.True(works.MoveEntity(player, 41, 3));
             Assert.That(Menu(restoredStill).Single(row => row.Name == "SetPickupGuard").DisabledReason, Does.Contain("cancel"));
-            var restore = Menu(restoredBox).Single(row => row.Name == "AssignFieldGuard" && !row.IsDisabled);
+            var restore = Menu(restoredBox).Single(row => row.Name == "AssignFieldGuard" && row.Display.Contains("2 south"));
+            Assert.That(restore.Hint, Does.Contain("Cannot reach the planned loading square."));
             Assert.True(InventorySystem.PerformAction(player, restoredBox, restore.Command, works));
+            Assert.True(works.MoveEntity(player, 41, 4));
+            var restoredFrame = works.GetReadOnlyEntities().Single(e => e.ID == farFrame.ID);
+            var spar = Menu(restoredFrame).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+            Assert.That(spar.Hint, Does.Contain("With the spar, this frame reaches the planned loading square."));
+            Assert.True(InventorySystem.PerformAction(player, restoredFrame, spar.Command, works));
             Assert.True(works.MoveEntity(player, 44, 1));
             for (int i = 0; i < 80; i++) AIBoredEvent.Check(restoredCutter);
             Assert.False(LocalPorterReservationPart.Blocks(restoredBox));
