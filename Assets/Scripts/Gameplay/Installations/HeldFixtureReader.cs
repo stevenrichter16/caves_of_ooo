@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
             if (def == null) return "You cannot tell how this was meant to be moved. It can be left where it is.";
             if (!standing) return "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.";
             if (installable?.State == InstallablePart.Installed && fixture.GetPart<InstallationMarkerPart>()?.Origin == HeldFixtureActions.PlayerOrigin)
-                return "You set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good.";
+                return "You set this down. You can take it up or hand it over.";
             return null; // standing but no longer held: an ordinary object of the zone, so no extra line
         }
 

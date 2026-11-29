@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Reflection;
+using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -37,6 +38,48 @@ namespace CavesOfOoo.Tests
             method.Invoke(ui,new object[]{x-1,y});Assert.True(ui.IsOpen);Assert.AreEqual(1,ui.CurrentPage);
             int close=ui.FooterText.IndexOf("[Esc]");Assert.Greater(close,0);
             method.Invoke(ui,new object[]{x+2+close,y});Assert.False(ui.IsOpen);
+        }
+
+        [Test] public void DetailsKeepOptionalTextOffTheOverviewAndReturnToThePageYouWereReading()
+        {
+            var summary = string.Join("\n", Enumerable.Range(0, 30).Select(i => "Use step " + i));
+            var document = new AnnouncementDocument("Tool", "EXAMINE", new[]
+            {
+                new AnnouncementSection("How to use", summary),
+                new AnnouncementSection("Description", "An old workshop story.", detailsOnly: true),
+            });
+            ui.OpenDocument(document);
+            Assert.True(ui.GoToPage(1));
+            CollectionAssert.DoesNotContain(ui.VisibleLines, "An old workshop story.");
+
+            ClickFooter("[Tab]");
+            Assert.AreSame(document, ui.Document);
+            Assert.AreEqual(0, ui.CurrentPage);
+            CollectionAssert.AreEqual(new[] { "An old workshop story." }, ui.VisibleLines);
+
+            ClickFooter("[Esc]");
+            Assert.AreEqual(1, ui.CurrentPage);
+            CollectionAssert.Contains(ui.VisibleLines, "Use step 28");
+            ui.Open("Another notice.");
+            Assert.That(ui.FooterText, Does.Not.Contain("Details"));
+            CollectionAssert.AreEqual(new[] { "Another notice." }, ui.VisibleLines);
+        }
+
+        [Test] public void OptionalOnlyDescriptionIsNotLeakedThroughTheDefaultMessage()
+        {
+            ui.OpenDocument(new AnnouncementDocument("Tool", "EXAMINE", new[]
+            {
+                new AnnouncementSection("Description", "An old workshop story.", detailsOnly: true),
+            }));
+            CollectionAssert.AreEqual(new[] { "Tool" }, ui.VisibleLines);
+        }
+
+        void ClickFooter(string key)
+        {
+            int column = ui.FooterText.IndexOf(key, System.StringComparison.Ordinal);
+            Assert.GreaterOrEqual(column, 0);
+            typeof(AnnouncementUI).GetMethod("HandlePointerCell", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(ui, new object[] { Field("_worldOriginX") + 2 + column, Field("_worldTopY") - Field("_popupH") + 3 });
         }
         [Test] public void GenericNotice_UsesBronzeFrameAndNormalProportionHudGlyphs()
         {

@@ -12,13 +12,17 @@ namespace CavesOfOoo.Core
         public string Heading { get; }
         public string Text { get; }
         public AnnouncementTone Tone { get; }
+        public bool DetailsOnly { get; }
         /// <summary>Complete short overview captured with the full text, never inferred by
         /// clipping conditional prose during repaint. An empty overview means full-reader only.</summary>
         public string OverviewText { get; }
-        public AnnouncementSection(string heading,string text,AnnouncementTone tone=AnnouncementTone.Normal)
-            : this(heading,text,tone,text) { }
-        public AnnouncementSection(string heading,string text,AnnouncementTone tone,string overviewText)
-        { Heading=heading??"";Text=text??"";Tone=tone;OverviewText=overviewText??""; }
+        public AnnouncementSection(string heading,string text,AnnouncementTone tone=AnnouncementTone.Normal,bool detailsOnly=false)
+            : this(heading,text,tone,text,detailsOnly) { }
+        public AnnouncementSection(string heading,string text,AnnouncementTone tone,string overviewText,bool detailsOnly=false)
+        {
+            Heading=heading??"";Text=text??"";Tone=tone;
+            DetailsOnly=detailsOnly;OverviewText=detailsOnly?"":overviewText??"";
+        }
     }
 
     /// <summary>A named, already-established subject fact, not a prediction or an action.</summary>
@@ -40,6 +44,7 @@ namespace CavesOfOoo.Core
         public string GlyphColor { get; }
         public IReadOnlyList<AnnouncementSection> Sections { get; }
         public IReadOnlyList<AnnouncementFact> Facts { get; }
+        public bool HasDetails { get; }
         // Portraits may consult current visual state but must revalidate the owner before drawing.
         // These references convey no permission to expose inventory, hidden owners or new actions.
         internal Entity Subject { get; }
@@ -59,6 +64,7 @@ namespace CavesOfOoo.Core
             if(sections!=null)foreach(var section in sections)
                 if(section!=null&&!string.IsNullOrWhiteSpace(section.Text))sectionCopy.Add(section);
             Sections=sectionCopy.AsReadOnly();
+            HasDetails=sectionCopy.Exists(section=>section.DetailsOnly);
             var factCopy=new List<AnnouncementFact>();
             if(facts!=null)foreach(var fact in facts)
                 if(fact!=null&&!string.IsNullOrWhiteSpace(fact.Label)&&!string.IsNullOrWhiteSpace(fact.Value))factCopy.Add(fact);

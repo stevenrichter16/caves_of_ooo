@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
     /// The only Part home/base owns (design 5.2): the definition key and the one timestamp readers need. Primitives and strings only. It hosts the verbs:
     /// a carried kit offers "set down" in the pack menu, a standing fixture offers "take up" and "hand over" in the world menu.
     /// </summary>
-    public sealed class PackableFixturePart : Part, IDescribeState, IStationReadinessGuard, IDescribeUse, IInventoryActionReceiptOwner
+    public sealed class PackableFixturePart : Part, IDescribeState, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         public string Kind = "";
 
@@ -177,16 +177,18 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
-            if (installed && !HeldFixtureActions.IsPlayerHeld(ParentEntity)) return;   // a fixture of the world, or one you handed over: it cannot be taken up, and its own Parts say what it does
+            bool pumpIntake = Kind == CampKinds.PumpIntake;
+            if (installed && (pumpIntake || !HeldFixtureActions.IsPlayerHeld(ParentEntity))) return;
             if (!installed)
             {
-                guide.How.Add("Press C on an open cell beside you and choose set down, or choose set down from the pack. With two or more kits, make camp here sets down every kit you carry that has room.");
+                if (!pumpIntake) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Needs.Add(GroundNeeds(def));
-                guide.Limits.Add("It does its work only where it is set down. You can keep " + PlacementCheck.ZoneCap + " things standing in one area and " + PlacementCheck.WorldCap + " in the world.");
+                guide.Limits.Add($"Kits work where you set them down. You can keep {PlacementCheck.ZoneCap} standing in one area and {PlacementCheck.WorldCap} in the world.");
+                guide.Limits.Add("With two or more kits, make camp here sets down those with room.");
                 if (ParentEntity?.SpatialZone != null) guide.WhyNot = "it lies on the ground: pick it up first";
                 return;
             }
-            guide.How.Add("To take it up, move it, name this camp or hand it over, press C beside it. Pack up camp takes up every kit of yours within " + HeldFixtureActions.PackUpReach + " cells in one action.");
+            guide.How.Add("Press C beside it to take it up, move it, name this camp or hand it over.");
             if (ParentEntity.GetPart<ContainerPart>() is ContainerPart box) guide.How.Add("Open it from its menu to put things in or take them out" + (box.MaxItems >= 0 ? " (it takes up to " + box.MaxItems + " separate things; a stack counts as one)." : "."));
             if (Kind == CampKinds.Box && ParentEntity.BlueprintName == "CampBox")
             {
@@ -194,30 +196,44 @@ namespace CavesOfOoo.Core
                 guide.How.Add("An oil flask stored here can refill an unlit torch in your pack. The flask stays in the box.");
                 guide.Limits.Add("Each shown work action spends its declared materials and one action.");
             }
-            guide.Limits.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing, and you can no longer take it up.");
+            guide.Limits.Add($"With two or more nearby kits, pack up camp takes up yours within {HeldFixtureActions.PackUpReach} cells in one action.");
+            guide.Limits.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.");
             guide.WhyNot = "you are not beside it";
         }
 
         /// <summary>What the ground must be, from the placement rules' own constants.</summary>
         static string GroundNeeds(PackableFixtureDefinition def)
         {
-            string country = string.Join(", ", HeldPlaceZones.AllowedBiomes.Select(b => "the " + b)); int comma = country.LastIndexOf(", ", StringComparison.Ordinal); if (comma >= 0) country = country.Substring(0, comma) + " or" + country.Substring(comma + 1);
+            var biomes = HeldPlaceZones.AllowedBiomes.Select(b => "the " + b).ToArray();
+            string country = string.Join(", ", biomes.Take(biomes.Length - 1)) + " or " + biomes.Last();
+            string location = $"Use unprotected surface ground in {country}. Stay off roads, at least {PlacementCheck.EdgeCells} cells from the area edge and more than {PlacementCheck.DoorStairReach} cells from doors, stairs and wells";
             if (def.GroundClass == PlacementCheck.IntakeGround)
-                return "an open dry bank one step north, east, south or west of a single visible mire pool, with the other sides clear";
-            string common = "a cell with nothing on it but ground, and nothing solid or hazardous on " + (def.Solid ? "any of the eight cells around it" : "the four cells beside it") + "; not a road; not within " + PlacementCheck.DoorStairReach + " cells of a door, stair or well; at least " + PlacementCheck.EdgeCells + " cells from the edge of the area; in " + country + "; not in a village or other protected ground, and not underground";
-            if (def.GroundClass == PlacementCheck.ShoreGround) return "ground right beside water it can fish (a wide pool of falling water, such as a cascade basin): " + common;
-            if (def.GroundClass == PlacementCheck.BareGround) return "bare ground with nothing growing on it: " + common;
-            return "open ground: " + common;
+                return "one mire pool with the other sides clear. You need to see the bank and all four sides. " + location;
+            if (def.GroundClass == PlacementCheck.ShoreGround)
+                return "open ground right beside water it can fish, such as a cascade basin. Keep the other sides clear. " + location;
+            string ground = def.GroundClass == PlacementCheck.BareGround ? "bare ground with nothing growing on it" : "an empty spot on open ground";
+            string sides = def.Solid ? "all eight surrounding cells" : "the four cells beside it";
+            return ground + " with " + sides + " clear of solids and hazards. " + location;
+        }
+
+        void IDescribeUseRows.AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
+        {
+            // An installed intake's Examine status is about pumping. The interaction menu still offers its camp actions.
+            if (Kind == CampKinds.PumpIntake && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed) return;
+            AddActions(actor, rows);
+        }
+
+        void AddActions(Entity actor, InventoryActionList rows)
+        {
+            HeldFixtureActions.AddActions(actor, ParentEntity, rows);
+            if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
         }
 
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
             {
-                var actor = e.GetParameter<Entity>("Actor");
-                var actions = e.GetParameter<InventoryActionList>("Actions");
-                HeldFixtureActions.AddActions(actor, ParentEntity, actions);
-                if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, actions);
+                AddActions(e.GetParameter<Entity>("Actor"), e.GetParameter<InventoryActionList>("Actions"));
                 return true;
             }
             if (e.ID == "InventoryAction")

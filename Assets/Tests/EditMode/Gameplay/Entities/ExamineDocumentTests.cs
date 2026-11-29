@@ -148,6 +148,32 @@ namespace CavesOfOoo.Tests
             StringAssert.DoesNotContain("null",Text(document));
         }
 
+        [TestCase("HandPump", true)]
+        [TestCase("Dagger", true)]
+        [TestCase("MarlrootClod", false)]
+        [TestCase("SealbarkSlat", false)]
+        [TestCase("RawMeat", false)]
+        [TestCase("FilterHood", false)]
+        [TestCase("SpurgrassSpine", false)]
+        public void AnItemsOnlyPracticalDescriptionStaysVisible(string blueprint, bool optional)
+        {
+            var item = factory.CreateEntity(blueprint);
+            var document = ExamineDocumentBuilder.BuildInventory(item, Carry(item));
+            var description = document.Sections.Single(section => section.Heading == "Description");
+            Assert.AreEqual(optional, description.DetailsOnly);
+            StringAssert.Contains(description.Text, document.ToPlainText());
+        }
+
+        [Test] public void AGuardsNativeEquipmentDoesNotHideDirections()
+        {
+            var guard = factory.CreateEntity("SoddenPassageGuard");
+            var zone = Place(guard);
+            var document = ExamineDocumentBuilder.BuildWorld(guard, zone, zone.GetCell(10, 10));
+            var description = document.Sections.Single(section => section.Heading == "Description");
+            StringAssert.Contains("Pay before entering", description.Text);
+            Assert.False(description.DetailsOnly);
+        }
+
         [Test]
         public void VisibleGroveRedGrowthAddsThePreparationClueToBothReadersWithoutChangingItsWarning()
         {

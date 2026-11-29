@@ -112,6 +112,18 @@ namespace CavesOfOoo.Tests
    string text="Quoted text\n\nwith  two spaces.";Add(text,new AnnouncementDocument("Title"));
    Assert.AreEqual(text,MessageLog.GetLast());CollectionAssert.AreEqual(new[]{text},MessageLog.GetPendingAnnouncementsSnapshot());Assert.AreEqual(text,Consume()[0]);
   }
+  [Test] public void ExamineWithDetailsKeepsLoreInTheReaderAndOutOfTheSidebar()
+  {
+   var document=new AnnouncementDocument("tool","EXAMINE",new[]
+   {
+    new AnnouncementSection("Description","An old workshop story.",detailsOnly:true),
+   });
+   Add(document.ToPlainText(),document);
+   Assert.AreEqual("Examined tool.",MessageLog.GetLast());
+   var entry=Consume();
+   StringAssert.Contains("An old workshop story.",(string)entry[0]);
+   Assert.AreSame(document,entry[2]);
+  }
   [Test] public void PlainEntryAfterStructuredEntryHasNoStaleSubject()
   {
    Add("first",new AnnouncementDocument("A"));MessageLog.AddAnnouncement("second");Assert.NotNull(Consume()[2]);Assert.Null(Consume()[2]);

@@ -24,14 +24,15 @@ namespace CavesOfOoo.Core
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
-            guide.How.Add("Stand one cardinal step from both a finite pool or released oil tray and a clear outlet. Carry the sound pump and choose the source and outlet shown.");
-            guide.How.Add("To recover what you moved, stand beside the liquid at the outlet, press C toward it and choose Fill. A flask needs room and must be empty or hold the same liquid.");
-            guide.Needs.Add("visible short hose ends, an admitted inlet and bare floor or one matching pool at the outlet");
-            guide.Limits.Add("One action moves up to 20 units. Liquid remains hazardous at its outlet. Empty pools disappear, while an emptied tray stays in place for clean recovery.");
-            guide.Limits.Add("The outlet follows its own temperature and terrain rules.");
-            guide.WhyNot="carry the pump between an admitted liquid source and a clear visible outlet";
+            guide.How.Add("With the pump in your pack, stand one step north, east, south or west of both the source and the outlet.");
+            guide.How.Add($"Press C toward the source and choose a pump row to move up to {StrokeVolume} units in one action.");
+            guide.How.Add("Then stand beside the outlet, press C toward it and choose fill to collect the liquid in a flask.");
+            guide.Needs.Add("a visible, finite pool or released oil tray, and a visible outlet on bare ground or in one pool of the same liquid");
+            guide.Limits.Add("Use an empty flask or one with room for more of the same liquid. Empty pools disappear. An emptied tray stays in place. Liquid at the outlet remains hazardous and reacts to the ground and temperature there.");
+            guide.WhyNot="carry the working pump between a suitable liquid source and a clear, visible outlet";
         }
-        static readonly (int x,int y)[] Directions={(0,-1),(1,0),(0,1),(-1,0)};
+        static readonly (int x, int y, string name)[] Directions =
+        { (0, -1, "north"), (1, 0, "east"), (0, 1, "south"), (-1, 0, "west") };
         static bool Clear(Cell cell,Entity stock,Entity ignoring,bool needsTerrain=true)
             =>RouteWorkMenu.Visible(cell) && !cell.BlocksMovement(ignoring)
             && (!needsTerrain || cell.Objects.Any(e=>e!=stock && e.HasTag("Terrain")))
@@ -109,7 +110,9 @@ namespace CavesOfOoo.Core
                         && Clear(to,output,actor) && LiquidSourceSafety.IsUnmixedCell(zone,to.X,to.Y,stock.Liquid);
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=from,
                         Key="PumpLiquid|"+source.ID+"|"+to.X+"|"+to.Y,
-                        Label="pump "+amount+" "+stock.Liquid+(tray?" from tray at ":" from ")+from.X+","+from.Y+" to "+to.X+","+to.Y,
+                        Label=intake==null
+                            ? "pump "+amount+" "+stock.Liquid+(tray?" from tray at ":" from ")+from.X+","+from.Y+" to "+to.X+","+to.Y
+                            : $"pump {amount} {(amount == 1 ? "unit" : "units")} of mire to the {direction.name}",
                         Hint=RecoverAtOutlet + (stock is MireReceipt ? " The mire bed stays wet. Outlet hazards remain."
                             : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
                         Claims=intake==null
@@ -345,10 +348,16 @@ namespace CavesOfOoo.Core
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Set the brace on dry ground next to a mire pool. Stand beside it, press C toward it and choose an outlet.");
-            guide.Needs.Add("A sound hand pump in your pack, liquid mire and a clear outlet beside the brace.");
-            guide.Limits.Add("One action moves up to 20 units. The drained mire bed stays wet. The outlet holds real liquid you can collect in a flask.");
-            guide.WhyNot="stand beside the installed brace with a sound hand pump and visible inlet and outlet";
+            bool installed = ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed;
+            if (!installed)
+                guide.How.Add("Press C toward a clear, dry bank and choose set down, or set the intake down from your pack. The bank must be one step north, east, south or west of a mire pool.");
+            guide.How.Add("Stand beside the intake with a working hand pump in your pack. Press C toward it and choose where to pump.");
+            guide.How.Add($"Each action moves up to {DirectLiquidPumpPart.StrokeVolume} units. Choose fill at the outlet to collect the mire in a flask.");
+            if (installed)
+                guide.Needs.Add("a visible mire pool and a clear outlet beside the intake");
+            guide.Limits.Add("The drained bed stays wet. Pumped mire is still hazardous.");
+            guide.WhyNot = installed ? "pumping needs a working hand pump, a visible mire pool and a clear, visible outlet"
+                : "set the intake down beside a mire pool first";
         }
     }
 }

@@ -24,6 +24,7 @@ namespace CavesOfOoo.Rendering
 
         private const int POPUP_W = 56;
         private const int MAX_TEXT_WIDTH = POPUP_W - 4; // 2 chars padding each side
+        private const int LedgerExamineTextWidth = 72;
         public const int PageLineCapacity = 20;
         private const int PAGE_LINES = PageLineCapacity; // Leave space above the underlying inventory action rows.
         private static readonly Color PopupBgColor = new Color(.035f, .044f, .038f, 1f);
@@ -38,7 +39,7 @@ namespace CavesOfOoo.Rendering
         private const int LedgerInset = 24;
         private const int LedgerLineHeight = 23;
         private LedgerModalView _ledgerView;
-        private Rect _ledgerPrevious, _ledgerNext, _ledgerContinue, _ledgerBack;
+        private Rect _ledgerPrevious, _ledgerNext, _ledgerContinue, _ledgerBack, _ledgerDetails;
         private int _ledgerActionsY;
         private bool _ledgerHasPortrait;
         private readonly List<LedgerLine> _ledgerLines = new List<LedgerLine>();
@@ -64,6 +65,10 @@ namespace CavesOfOoo.Rendering
         private string _message;
         private readonly List<string> _wrappedLines = new List<string>();
         private int _pageIndex;
+        private int _overviewPage;
+        private bool HasDetails => Document?.HasDetails == true;
+        private bool _showDetails;
+        private int TextWidth => UseLedgerView && HasDetails ? LedgerExamineTextWidth : MAX_TEXT_WIDTH;
 
         private int _worldOriginX;
         private int _worldTopY;
@@ -123,23 +128,35 @@ namespace CavesOfOoo.Rendering
             _message = message;
             Document = document;
             _isOpen = true;
-            _wrappedLines.Clear(); _ledgerLines.Clear(); _titleLines.Clear();
-            _pageIndex = 0;
+            _showDetails = false;
+            _pageIndex = _overviewPage = 0;
+            _titleLines.Clear();
             WrapText(document?.Title ?? "Field notes", 32, _titleLines);
-            if (document == null) AddLines(message, Ivory);
+            BuildPages();
+            _portrait = default;
+            if (Application.isPlaying) RefreshPortrait();
+            else _portraitRenderer?.Clear();
+            Render();
+        }
+
+        private void BuildPages()
+        {
+            _wrappedLines.Clear(); _ledgerLines.Clear();
+            var document = Document;
+            if (document == null) AddLines(_message, Ivory);
             else
             {
                 foreach (var section in document.Sections)
                 {
-                    if (string.IsNullOrEmpty(section.Text)) continue;
+                    if (section.DetailsOnly != _showDetails || string.IsNullOrEmpty(section.Text)) continue;
                     if (_ledgerLines.Count > 0) AddLines("", Ivory);
                     if (!string.IsNullOrEmpty(section.Heading) && section.Heading != "Description")
                     {
-                        var heading = new List<string>(); WrapText(section.Heading.ToUpperInvariant(), MAX_TEXT_WIDTH, heading);
+                        var heading = new List<string>(); WrapText(section.Heading.ToUpperInvariant(), TextWidth, heading);
                         // Reserve heading + spacer + the first nonempty body line.
                         // Very long authored headings can span pages as ordinary prose.
                         int keep = heading.Count + 2;
-                        var body = new List<string>(); WrapText(section.Text, MAX_TEXT_WIDTH, body);
+                        var body = new List<string>(); WrapText(section.Text, TextWidth, body);
                         for (int i = 0; i < body.Count && string.IsNullOrWhiteSpace(body[i]); i++) keep++;
                         int remaining = PAGE_LINES - _ledgerLines.Count % PAGE_LINES;
                         if (keep <= PAGE_LINES && remaining < keep)
@@ -150,25 +167,34 @@ namespace CavesOfOoo.Rendering
                     }
                     AddLines(section.Text, section.Tone == AnnouncementTone.Warning ? Amber : Ivory);
                 }
-                if (document.Facts.Count > 0 && _ledgerLines.Count > 0) AddLines("", Ivory);
-                foreach (var fact in document.Facts)
+                if (!_showDetails)
                 {
-                    var values = new List<string>(); WrapText(fact.Value, MAX_TEXT_WIDTH - 15, values);
-                    for (int i = 0; i < values.Count; i++)
+                    if (document.Facts.Count > 0 && _ledgerLines.Count > 0) AddLines("", Ivory);
+                    foreach (var fact in document.Facts)
                     {
-                        string label = i == 0 ? fact.Label : "";
-                        // Long labels are wrapped as ordinary text, never silently clipped.
-                        if (label.Length > 13) { AddLines(label, SeaGreen, heading: true); label = ""; }
-                        _ledgerLines.Add(new LedgerLine(values[i], Ivory, label));
-                        _wrappedLines.Add((label.Length == 0 ? "" : label + ": ") + values[i]);
+                        var values = new List<string>(); WrapText(fact.Value, TextWidth - 15, values);
+                        for (int i = 0; i < values.Count; i++)
+                        {
+                            string label = i == 0 ? fact.Label : "";
+                            // Long labels are wrapped as ordinary text, never silently clipped.
+                            if (label.Length > 13) { AddLines(label, SeaGreen, heading: true); label = ""; }
+                            _ledgerLines.Add(new LedgerLine(values[i], Ivory, label));
+                            _wrappedLines.Add((label.Length == 0 ? "" : label + ": ") + values[i]);
+                        }
                     }
+                    if (_ledgerLines.Count == 0) AddLines(HasDetails ? document.Title : _message, Ivory);
+                    if (_titleLines.Count > 2) { AddLines("Full name", SeaGreen, heading: true); AddLines(document.Title, Ivory); }
                 }
-                if (_ledgerLines.Count == 0) AddLines(message, Ivory);
-                if (_titleLines.Count > 2) { AddLines("Full name", SeaGreen, heading: true); AddLines(document.Title, Ivory); }
             }
-            _portrait = default;
-            if (Application.isPlaying) RefreshPortrait();
-            else _portraitRenderer?.Clear();
+        }
+
+        private void ToggleDetails()
+        {
+            if (!HasDetails) return;
+            if (!_showDetails) _overviewPage = _pageIndex;
+            _showDetails = !_showDetails;
+            _pageIndex = _showDetails ? 0 : _overviewPage;
+            BuildPages();
             Render();
         }
 
@@ -198,7 +224,7 @@ namespace CavesOfOoo.Rendering
 
         private void AddLines(string text, Color color, bool heading = false)
         {
-            var lines = new List<string>(); WrapText(text, MAX_TEXT_WIDTH, lines);
+            var lines = new List<string>(); WrapText(text, TextWidth, lines);
             foreach (var line in lines) { _ledgerLines.Add(new LedgerLine(line, color, heading: heading)); _wrappedLines.Add(line); }
         }
 
@@ -221,7 +247,12 @@ namespace CavesOfOoo.Rendering
 
             if (InputHelper.GetKeyDown(KeyCode.Escape))
             {
-                Close();
+                Back();
+                return;
+            }
+            if (HasDetails && InputHelper.GetKeyDown(KeyCode.Tab))
+            {
+                ToggleDetails();
                 return;
             }
 
@@ -260,7 +291,8 @@ namespace CavesOfOoo.Rendering
 
         private void HandleLedgerPointer(Vector2 point)
         {
-            if (_ledgerBack.Contains(point)) Close();
+            if (_ledgerDetails.Contains(point)) ToggleDetails();
+            else if (_ledgerBack.Contains(point)) Back();
             else if (_ledgerPrevious.Contains(point)) GoToPage(_pageIndex - 1);
             else if (_ledgerNext.Contains(point)) GoToPage(_pageIndex + 1);
             else if (_ledgerContinue.Contains(point) || point.y < _ledgerActionsY) AdvanceOrClose();
@@ -268,7 +300,13 @@ namespace CavesOfOoo.Rendering
 
         private void AdvanceOrClose()
         {
-            if (!GoToPage(_pageIndex + 1)) Close();
+            if (!GoToPage(_pageIndex + 1)) Back();
+        }
+
+        private void Back()
+        {
+            if (_showDetails) ToggleDetails();
+            else Close();
         }
 
         private void HandlePointerCell(int gx,int gy)
@@ -280,7 +318,9 @@ namespace CavesOfOoo.Rendering
                 int back=footer.IndexOf(_controllerHints?"[B]":"[Esc]");
                 int confirm=footer.IndexOf(_controllerHints?"[A]":"[Enter]");
                 int next=footer.IndexOf(_controllerHints?"[RB]":"[Right]");
-                if(x>=back && back>=0){Close();return;}
+                int details=footer.IndexOf(_controllerHints?"[Y]":"[Tab]");
+                if(x>=details && details>=0){ToggleDetails();return;}
+                if(x>=back && back>=0){Back();return;}
                 if(PageCount>1 && x>=0 && x<next){GoToPage(_pageIndex-1);return;}
                 if(PageCount>1 && x>=next && x<confirm){GoToPage(_pageIndex+1);return;}
                 if(x<confirm)return;
@@ -384,6 +424,13 @@ namespace CavesOfOoo.Rendering
         private string BuildFooter(bool controller)
         {
             bool last = _pageIndex + 1 >= PageCount;
+            if (HasDetails)
+            {
+                string pages = PageCount > 1 ? (controller ? "[LB] [RB] " : "[Left] [Right] ") : "";
+                string action = last ? (_showDetails ? "overview" : "close") : "next";
+                string keys = controller ? "[A] " + action + " [B] [Y] " : "[Enter] " + action + " [Esc] [Tab] ";
+                return pages + keys + (_showDetails ? "Overview" : "Details");
+            }
             if (controller) return PageCount > 1
                 ? "[LB] prev [RB] next [A] " + (last ? "close" : "next") + "  [B] back"
                 : "[A] Close   [B] Back";
@@ -419,7 +466,7 @@ namespace CavesOfOoo.Rendering
             DrawChar(POPUP_W - 1, 0, CP437TilesetGenerator.BoxTopRight, Bronze);
             DrawChar(0, _popupH - 1, CP437TilesetGenerator.BoxBottomLeft, Bronze);
             DrawChar(POPUP_W - 1, _popupH - 1, CP437TilesetGenerator.BoxBottomRight, Bronze);
-            DrawText(2, 1, HudHotbarPresentation.Fit(Document?.Kind ?? "NOTICE", 40), SeaGreen);
+            DrawText(2, 1, HudHotbarPresentation.Fit(_showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", 40), SeaGreen);
             for (int i = 0; i < System.Math.Min(2,_titleLines.Count); i++)
                 DrawText(2, 3 + i*2, i == 1 && _titleLines.Count > 2 ? HudHotbarPresentation.Fit(_titleLines[i] + ">",32) : _titleLines[i], Amber, 2.1f, 1.25f);
             DrawRule(7);
@@ -459,7 +506,7 @@ namespace CavesOfOoo.Rendering
             if (_titleLines.Count > 2) title += "…";
             _ledgerView.Card(title, BuildFooter(_controllerHints));
             _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
-                Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
+                _showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
             if (hasPortrait)
             {
                 var portraitFrame = new Rect(LedgerWidth - LedgerInset - 92, 73, 92, 78);
@@ -492,13 +539,25 @@ namespace CavesOfOoo.Rendering
                 _ledgerNext = new Rect(_ledgerPrevious.xMax + 8, _ledgerActionsY, 132, 31);
                 DrawLedgerAction(_ledgerPrevious, "‹  Previous", _pageIndex > 0);
                 DrawLedgerAction(_ledgerNext, "Next page  ›", _pageIndex + 1 < PageCount);
-                _ledgerView.Label(new Rect(306, _ledgerActionsY, 248, 31), $"{_pageIndex + 1} / {PageCount}",
+                _ledgerView.Label(new Rect(306, _ledgerActionsY, HasDetails ? 84 : 248, 31), $"{_pageIndex + 1} / {PageCount}",
                     LMuted, 16, TextAnchor.MiddleCenter);
             }
-            _ledgerBack = new Rect(LedgerWidth - LedgerInset - 100, _ledgerActionsY, 100, 31);
-            _ledgerContinue = new Rect(_ledgerBack.xMin - 142, _ledgerActionsY, 134, 31);
-            DrawLedgerAction(_ledgerContinue, _pageIndex + 1 == PageCount ? "Close" : "Continue", true, true);
-            DrawLedgerAction(_ledgerBack, "Back", true);
+            _ledgerDetails = Rect.zero;
+            if (HasDetails && !_showDetails)
+            {
+                _ledgerDetails = new Rect(400, _ledgerActionsY, 126, 31);
+                DrawLedgerAction(_ledgerDetails, "Details", true);
+            }
+            bool last = _pageIndex + 1 == PageCount;
+            int backWidth = _showDetails ? 126 : 100;
+            _ledgerBack = new Rect(LedgerWidth - LedgerInset - backWidth, _ledgerActionsY, backWidth, 31);
+            _ledgerContinue = Rect.zero;
+            if (!_showDetails || !last)
+            {
+                _ledgerContinue = new Rect(_ledgerBack.xMin - 142, _ledgerActionsY, 134, 31);
+                DrawLedgerAction(_ledgerContinue, last ? "Close" : "Continue", true, true);
+            }
+            DrawLedgerAction(_ledgerBack, _showDetails ? "Overview" : "Back", true, _showDetails && last);
             _ledgerView.End();
         }
 

@@ -117,9 +117,10 @@ namespace CavesOfOoo.Core
             =>EnqueueAnnouncement(message,null,presentation);
         private static void EnqueueAnnouncement(string message,DocumentReadAudio reading,AnnouncementDocument presentation)
         {
-            // Announcements include authored lore and quoted documents. Preserve
-            // their exact bytes in both the log and the popup queue.
-            AddRaw(message);
+            // The popup queue retains the full fallback text. For an Examine with
+            // optional details, the sidebar records the action instead of repeating the reader.
+            AddRaw(presentation?.HasDetails == true && presentation.Kind == "EXAMINE"
+                ? $"Examined {presentation.Title}." : message);
             // Historical test/diagnostic snapshots can directly restore the
             // private string queue. Any mismatch loses audio authority safely.
             if(AnnouncementOrigins.Count!=Announcements.Count)

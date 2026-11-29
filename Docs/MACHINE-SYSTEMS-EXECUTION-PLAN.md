@@ -1,3 +1,13 @@
+**Examine leads with practical use — November 28, 2026, America/Chicago.**
+The braced intake now explains the hand pump, directional outlet choices,
+stroke limit and how to fill a flask. Shared camp instructions are shorter.
+The default Examine keeps condition, actual uses and sole clues visible.
+Details opens reviewed flavor for the intake, camp kits and 18 common tools
+and gear. The existing inventory Full details reader remains a direct route.
+Carry this rule into each future machine and item guide. Field-site
+enrollment and whole-site coverage remain the next implementation slice.
+[Reader contract](MACHINE-READERS.md#examine-essentials-and-optional-descriptions) · [Intake play and screenshots](Verification/MachineSystems/ExamineEssentials20261129/README.md)
+
 **See field guard coverage before work — November 28, 2026, America/Chicago.**
 The assignment row previews observed contacts before using an action. The C
 menu and Examine share the same report for a Stump box and a Causeway intake.

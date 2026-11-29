@@ -4937,7 +4937,7 @@ namespace CavesOfOoo.Rendering
                 var sections = new List<AnnouncementSection>(document.Sections);
                 // Keep current warnings and status ahead of extra surface details and long flavor.
                 int position = sections.FindIndex(section => section.Heading == "Description");
-                sections.Insert(position < 0 ? 0 : position, new AnnouncementSection("Surface details", surface));
+                sections.Insert(position < 0 ? sections.Count : position, new AnnouncementSection("Surface details", surface));
                 document = new AnnouncementDocument(document.Title,document.Kind,sections,document.Facts,
                     document.BlueprintName,document.Glyph,document.GlyphColor,document.Subject,document.SubjectZone,document.SubjectCell,document.SubjectViewer);
             }

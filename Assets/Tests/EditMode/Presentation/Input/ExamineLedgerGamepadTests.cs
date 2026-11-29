@@ -1,4 +1,5 @@
 using System.Linq;
+using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -30,5 +31,23 @@ namespace CavesOfOoo.Tests
   }
   [Test]public void ShortNoticeShowsDeckHintsAndACloses()
   {ui.Open("Level up");StringAssert.Contains("[A] Close",ui.FooterText);StringAssert.Contains("[B] Back",ui.FooterText);StringAssert.DoesNotContain("Enter",ui.FooterText);State(new GamepadState().WithButton(GamepadButton.South));ui.HandleInput();Assert.False(ui.IsOpen);}
+
+  [Test] public void DetailsUseYAndBackReturnsToTheOverview()
+  {
+   ui.OpenDocument(new AnnouncementDocument("Tool", "EXAMINE", new[]
+   {
+    new AnnouncementSection("How to use", "Choose a direction."),
+    new AnnouncementSection("Description", "An old workshop story.", detailsOnly: true),
+   }));
+   StringAssert.Contains("[Y] Details", ui.FooterText);
+   State(new GamepadState().WithButton(GamepadButton.North)); ui.HandleInput();
+   CollectionAssert.Contains(ui.VisibleLines, "An old workshop story.");
+   State(new GamepadState().WithButton(GamepadButton.North)); ui.HandleInput();
+   CollectionAssert.Contains(ui.VisibleLines, "An old workshop story.");
+   State(new GamepadState());
+   State(new GamepadState().WithButton(GamepadButton.East)); ui.HandleInput();
+   Assert.True(ui.IsOpen);
+   CollectionAssert.Contains(ui.VisibleLines, "Choose a direction.");
+  }
  }
 }

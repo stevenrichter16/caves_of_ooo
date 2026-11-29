@@ -129,12 +129,19 @@ namespace CavesOfOoo.Core
                 Add(state,owner.GetPart<CropPart>()?.DescribeGrowth(zone,cell));
             }
             Add(sections,"Current state",string.Join("\n",state));
-            Add(sections,UseGuides.Heading,UseGuides.SectionText(owner,zone,cell,viewer));   // machines and tools: how to use it, what it needs, whether it can be used now
+            string guide = UseGuides.SectionText(owner,zone,cell,viewer);
+            Add(sections,UseGuides.Heading,guide);
 
             var examine=owner.GetPart<ExaminablePart>();
             string flavor=examine?.GetDescriptionText();
-            Add(sections,"Description",!string.IsNullOrWhiteSpace(flavor)
-                ?flavor.Trim():"You see "+Article(owner.GetDisplayName())+owner.GetDisplayName()+".");
+            if (!string.IsNullOrWhiteSpace(flavor))
+            {
+                // Some old descriptions are the only source for a use or clue. Defer only
+                // reviewed flavor, or camp-kit descriptions whose operation has its own guide.
+                bool hasKitGuide = !string.IsNullOrWhiteSpace(guide)
+                    && (owner.HasPart<PackableFixturePart>() || owner.HasPart<DirectLiquidPumpPart>());
+                sections.Add(new AnnouncementSection("Description",flavor.Trim(), detailsOnly: hasKitGuide || ReviewedFlavor(owner)));
+            }
 
             var uses=new List<string>();
             if(owner.HasPart<CultivatedSoilPart>())Add(uses,"Tilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.");
@@ -216,16 +223,20 @@ namespace CavesOfOoo.Core
             facts.Add(new AnnouncementFact("Repair", repair.Bill(recipe)));
         }
 
+        static bool ReviewedFlavor(Entity owner)
+        {
+            const string tag = "ExamineFlavor";
+            string id = owner.BlueprintName;
+            if (string.IsNullOrEmpty(id)) return false;
+            // An inherited review must not apply to a different blueprint's prose.
+            if (owner.GetTag(tag) == id) return true;
+            // Use current authored metadata for an instance loaded from an older save.
+            return HarvestablePart.Factory?.Blueprints.TryGetValue(id, out var blueprint) == true
+                && blueprint.Tags.TryGetValue(tag, out string reviewed) && reviewed == id;
+        }
+
         static void Add(List<string> values,string text) { if(!string.IsNullOrWhiteSpace(text))values.Add(text); }
         static void Add(List<AnnouncementSection> values,string heading,string text,AnnouncementTone tone=AnnouncementTone.Normal)
         { if(!string.IsNullOrWhiteSpace(text))values.Add(new AnnouncementSection(heading,text,tone)); }
-        static string Article(string name)
-        {
-            if(string.IsNullOrEmpty(name)||char.IsUpper(name[0]))return "";
-            string lower=name.ToLowerInvariant();
-            foreach(string prefix in new[]{"a ","an ","the ","some ","your ","his ","her ","their "})
-                if(lower.StartsWith(prefix,StringComparison.Ordinal))return "";
-            return "aeiou".IndexOf(lower[0])>=0?"an ":"a ";
-        }
     }
 }

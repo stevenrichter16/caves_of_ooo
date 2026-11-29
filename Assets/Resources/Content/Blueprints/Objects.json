@@ -3438,6 +3438,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "Dagger"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -6612,7 +6616,7 @@
         }
       ],
       "Stats": [],
-      "Tags": [ { "Key": "Item", "Value": "true" }, { "Key": "Tier", "Value": "2" } ]
+      "Tags": [ { "Key": "ExamineFlavor", "Value": "Scraper" }, { "Key": "Item", "Value": "true" }, { "Key": "Tier", "Value": "2" } ]
     },
     {
       "Name": "SpringTrap",
@@ -6638,7 +6642,7 @@
         }
       ],
       "Stats": [],
-      "Tags": [ { "Key": "Item", "Value": "true" }, { "Key": "Tier", "Value": "2" } ]
+      "Tags": [ { "Key": "ExamineFlavor", "Value": "SpringTrap" }, { "Key": "Item", "Value": "true" }, { "Key": "Tier", "Value": "2" } ]
     },
     {
       "Name": "SpringTrapLaid",
@@ -6730,6 +6734,10 @@
       ],
       "Stats": [],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "SoundingRod"
+        },
         { "Key": "Item", "Value": "true" },
         { "Key": "Tier", "Value": "1" }
       ]
@@ -9113,6 +9121,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "LeatherArmor"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -10615,6 +10627,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "LongSword"
+        },
+        {
           "Key": "Tier",
           "Value": "2"
         }
@@ -10946,6 +10962,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "Greatsword"
+        },
         {
           "Key": "Tier",
           "Value": "3"
@@ -11283,6 +11303,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "ShortSword"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -11436,6 +11460,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "Mace"
+        },
+        {
           "Key": "Tier",
           "Value": "2"
         }
@@ -11567,6 +11595,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "Spear"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -11656,6 +11688,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "Hatchet"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -12281,6 +12317,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "LeatherGloves"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -12374,6 +12414,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "LeatherCap"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -12746,6 +12790,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "PlateArmor"
+        },
+        {
           "Key": "Tier",
           "Value": "3"
         }
@@ -12839,6 +12887,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "Cloak"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -45301,6 +45353,10 @@
       "Stats": [],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "Waterskin"
+        },
+        {
           "Key": "Item",
           "Value": "true"
         },
@@ -46053,6 +46109,10 @@
       ],
       "Stats": [],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "LiquidFlask"
+        },
         {
           "Key": "Item",
           "Value": "true"
@@ -62154,6 +62214,10 @@
       ],
       "Stats": [],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "FlintStriker"
+        },
         {
           "Key": "Item",
           "Value": "true"

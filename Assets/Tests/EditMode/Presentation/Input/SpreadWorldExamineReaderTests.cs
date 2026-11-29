@@ -109,7 +109,10 @@ namespace CavesOfOoo.Tests
             var one=Put("Dagger"); var two=Put("LeatherCap"); one.GetPart<ExaminablePart>().Text="ONE-PRIVATE-DETAIL"; two.GetPart<ExaminablePart>().Text="TWO-PRIVATE-DETAIL";
             State("_worldActionMenuReturnState","LookMode"); Invoke(input,"OpenWorldActionMenuOrThrow",15,4); Assert.True(menu.SelectedCellIsPile); Examine();
             string summary=AllText(); StringAssert.Contains("A pile of items",summary); StringAssert.Contains(one.GetDisplayName(),summary); StringAssert.Contains(two.GetDisplayName(),summary); StringAssert.DoesNotContain("ONE-PRIVATE-DETAIL",summary);
-            Close(); Open(one); Examine(); string detail=AllText(); StringAssert.Contains("ONE-PRIVATE-DETAIL",detail); StringAssert.DoesNotContain("TWO-PRIVATE-DETAIL",detail);
+            Close(); Open(one); Examine();
+            StringAssert.DoesNotContain("ONE-PRIVATE-DETAIL",AllText());
+            Invoke(reader,"ToggleDetails");
+            string detail=AllText(); StringAssert.Contains("ONE-PRIVATE-DETAIL",detail); StringAssert.DoesNotContain("TWO-PRIVATE-DETAIL",detail);
         }
         [Test] public void EmptyCellDoesNotInventAnOwnerOrQueueAReader()
         { State("_worldActionMenuReturnState","LookMode"); Invoke(input,"OpenWorldActionMenuOrThrow",22,20); Assert.False(reader.IsOpen); Assert.False(MessageLog.HasPendingAnnouncement); }
