@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests
         Zone zone;
         Entity actor;
         const string Pallet = "GleanersTimberPallet";
+        const string Rig = "AbandonedFieldWorkRig";
         const string Product = "SalvagedTimber";
         const string ActionLabel = "dismantle for timber (2)";
         EntityFactory Factory => scope.Factory;
@@ -51,10 +52,77 @@ namespace CavesOfOoo.Tests
         int Packed => Units(Inventory.Objects);
         int Ground => Units(zone.GetReadOnlyEntities());
 
+        Entity Carry(string blueprint)
+        {
+            var item = Factory.CreateEntity(blueprint);
+            Assert.True(Inventory.AddObject(item));
+            return item;
+        }
+
+        [TestCase(Pallet, null)] [TestCase(Rig, null)]
+        [TestCase("RepairTimberPile", null)] [TestCase("SoddenWorksSalvage", null)]
+        [TestCase(Pallet, "Dagger")] [TestCase(Pallet, "Battleaxe")]
+        [TestCase(Pallet, "Hatchet")]
+        public void TimberDismantlingShowsTheHatchetRequirementAndRefusesWithoutASoundOne(string blueprint, string tool)
+        {
+            var source = Place(blueprint);
+            if (tool != null)
+            {
+                var item = Carry(tool);
+                if (tool == "Hatchet") Assert.True(item.ApplyEffect(new BrokenEffect()));
+            }
+            var row = WorldInteractionSystem.GatherActions(source, actor).Single(a => a.Name == "Harvest");
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain("hatchet"));
+            Assert.That(source.GetPart<ExaminablePart>().BuildExamineLine(), Does.Contain("hatchet"));
+            Assert.False(Harvest(source));
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(source));
+            Assert.False(source.GetPart<HarvestablePart>().Harvested);
+            Assert.Zero(Packed + Ground);
+        }
+
+        [TestCase(Pallet, true, 2)] [TestCase(Rig, false, 2)]
+        [TestCase("RepairTimberPile", false, 4)] [TestCase("SoddenWorksSalvage", false, 4)]
+        public void UsableHatchetIsKeptWhenDismantling(string blueprint, bool equipped, int timber)
+        {
+            var hatchet = Carry("Hatchet");
+            if (equipped) Assert.True(InventorySystem.Equip(actor, hatchet));
+            var source = Place(blueprint);
+            Assert.False(WorldInteractionSystem.GatherActions(source, actor).Single(a => a.Command == "Harvest").IsDisabled);
+            Assert.True(Harvest(source));
+            Assert.AreSame(actor, equipped ? hatchet.GetPart<PhysicsPart>().Equipped : hatchet.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(timber, Packed);
+            Assert.Null(zone.GetEntityCell(source));
+        }
+
+        sealed class BreakToolAfterAction : Part
+        {
+            public override string Name => "BreakToolAfterAction";
+            public Entity Tool;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") Tool.ApplyEffect(new BrokenEffect());
+                return true;
+            }
+        }
+
+        [Test]
+        public void ToolBrokenDuringDismantlingLeavesThePalletAndItsTimberIntact()
+        {
+            var hatchet = Carry("Hatchet");
+            var pallet = Place();
+            actor.AddPart(new BreakToolAfterAction { Tool = hatchet });
+            Assert.False(Harvest(pallet));
+            Assert.True(hatchet.HasEffect<BrokenEffect>());
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(pallet));
+            Assert.False(pallet.GetPart<HarvestablePart>().Harvested);
+            Assert.Zero(Packed + Ground);
+        }
+
         [Test]
         public void RealPalletOffersOneExplicitDismantleAlongsideHaulingAndExistingHarvestStaysNamed()
         {
-            var control = Place("RepairTimberPile", 12);
+            var control = Place("RepairClayBank", 12);
             var oldAction = WorldInteractionSystem.GatherActions(control, actor).Single(a => a.Command == "Harvest");
             Assert.AreEqual("harvest", oldAction.Display);
             var pallet = Place();
@@ -70,6 +138,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Product, harvest.YieldBlueprint);
             Assert.AreEqual(2, harvest.YieldMin); Assert.AreEqual(2, harvest.YieldMax);
             Assert.AreEqual(100, harvest.YieldChance); Assert.False(harvest.Harvested);
+            Carry("Hatchet");
             var actions = WorldInteractionSystem.GatherActions(pallet, actor);
             var action = actions.Single(a => a.Command == "Harvest");
             Assert.AreEqual("Harvest", action.Name); Assert.AreEqual(ActionLabel, action.Display);
@@ -81,6 +150,7 @@ namespace CavesOfOoo.Tests
         public void HaulingHasAnHonestStrengthBoundaryButDismantlingDoesNot(int strength, bool canHaul)
         {
             actor.Statistics["Strength"].BaseValue = strength;
+            Carry("Hatchet");
             var pallet = Place();
             Assert.AreEqual(canHaul, DragRules.CanDrag(actor, pallet) == DragVerdict.Ok);
             Assert.AreEqual(canHaul, WorldInteractionSystem.GatherActions(pallet, actor)
@@ -94,6 +164,7 @@ namespace CavesOfOoo.Tests
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void EveryTimberUnitIsPackedOrLeftAtTheConsumedPalletCell(int freeWeight)
         {
+            Carry("Hatchet");
             var pallet = Place();
             var unrelated = Factory.CreateEntity("Bone"); Assert.True(zone.AddEntity(unrelated, 11, 10));
             int initial = Packed;
@@ -112,6 +183,7 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void DismantlingHeldPalletReleasesGripAndNeverPullsConsumedOwnerBack(bool held)
         {
+            Carry("Hatchet");
             var pallet = Place();
             int speed = actor.GetStatValue("Speed");
             if (held)
@@ -131,6 +203,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void ConsumedSourceAndExactGroundTimberStayConsumedAcrossASessionReplacement()
         {
+            Carry("Hatchet");
             var pallet = Place(); string id = pallet.ID;
             Inventory.MaxWeight = 0;
             Assert.True(Harvest(pallet)); Assert.AreEqual(2, Ground);

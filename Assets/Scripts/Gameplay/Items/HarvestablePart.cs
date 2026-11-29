@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// or stand within one cell of its physical footprint. Products and source
     /// consumption join the calling inventory transaction; overflow stays on
     /// the source cell. A failed roll still spends a valid source exactly once.</summary>
-    public class HarvestablePart : Part
+    public class HarvestablePart : Part, IDescribeState
     {
         public override string Name => "Harvestable";
         public static EntityFactory Factory;
@@ -28,6 +28,13 @@ namespace CavesOfOoo.Core
         public bool Harvested;
         public const int MaximumYieldCount = 64;
 
+        // The authored yield is saved with the source, including in older games.
+        private bool NeedsHatchet => YieldBlueprint == "SalvagedTimber";
+        private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
+        ReaderScope IDescribeState.Scope => ReaderScope.Both;
+        int IDescribeState.Order => 38;
+        string IDescribeState.DescribeState(DescribeContext context) => NeedsHatchet && !Harvested ? HatchetRequired : null;
+
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
             => factory != null && !string.IsNullOrEmpty(blueprint) && factory.Blueprints.TryGetValue(blueprint, out var product)
                 && !product.Tags.ContainsKey("Creature") && product.Parts.TryGetValue("Physics", out var physics)
@@ -40,7 +47,6 @@ namespace CavesOfOoo.Core
         internal virtual bool RetainsFixedSource => false;
         internal virtual bool CanGatherFixedSource(Entity actor, Zone zone) => true;
         internal virtual Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell) => null;
-        internal virtual bool BeginFixedGathering(Entity actor, Zone zone, InventoryTransaction transaction) => true;
         internal virtual string AlternateFixedYield(string choice) => null;
 
         public override bool HandleEvent(GameEvent e)
@@ -52,7 +58,13 @@ namespace CavesOfOoo.Core
                 bool canGather = CanGatherFixedSource(actor, zone) && SeasonalAccess(zone)
                     && (this is not SeasonalHarvestPart || SeasonalHarvestPart.ActorCanGather(actor, zone));
                 if (!Harvested && canGather)
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("Harvest", ActionText, "Harvest", 'h', 20);
+                {
+                    var actions = e.GetParameter<InventoryActionList>("Actions");
+                    if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
+                        actions.AddDisabled("Harvest", ActionText, "missing-hatchet", HatchetRequired, 'h', 20);
+                    else
+                        actions?.AddAction("Harvest", ActionText, "Harvest", 'h', 20);
+                }
                 return true;
             }
             if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != "Harvest") return true;
@@ -105,6 +117,13 @@ namespace CavesOfOoo.Core
                 return Reject(actor, "invalid-fixed-yield");
             string reason = Validate(actor, zone, seasonalYield?.Season, out bool carried, out var sourceCell, out var dropCell);
             if (reason != null) return Reject(actor, reason);
+            bool needsHatchet = NeedsHatchet;
+            var hatchet = needsHatchet ? MaterialCuttingWorkReceipt.Resolve(actor, source, zone, woodStock: true) : null;
+            if (needsHatchet && hatchet == null)
+            {
+                MessageLog.Add(HatchetRequired);
+                return Reject(actor, "missing-hatchet");
+            }
             var seasonalProof = (this as SeasonalHarvestPart)?.CaptureSeason(zone, sourceCell, seasonalYield?.Season);
             var rainSeam = this is RainSeamHarvestPart { PreparesWetClay: true } clay ? clay : null;
             var fixedProof = CaptureFixedGathering(actor, zone, sourceCell);
@@ -166,8 +185,8 @@ namespace CavesOfOoo.Core
             {
                 if (!transaction.TryClaim(actor, actor, "Harvest") || !transaction.TryClaim(source, actor, "Harvest"))
                     return Reject(actor, "in-progress");
-                if (!BeginFixedGathering(actor, zone, transaction))
-                    return Reject(actor, "fixed-tool-unavailable");
+                if (hatchet != null && !hatchet.Begin(transaction, "Harvest"))
+                    return Reject(actor, "hatchet-unavailable");
                 if (FieldWorkRigRules.IsRig(source) && !FieldWorkRigRules.BeginChange(actor, source, zone, transaction, true)) return Reject(actor, "rig-unavailable");
                 var audio=WorldAudioWork.Harvest(actor,this,zone);
                 // Claim before factory/weight callbacks. Rollback restores this flag;
@@ -202,7 +221,8 @@ namespace CavesOfOoo.Core
                 }
                 reason = Validate(actor, zone, seasonalYield?.Season, out bool stillCarried, out var stillSource, out var stillDrop);
                 if (reason != null || stillCarried != carried || !ReferenceEquals(sourceCell, stillSource) || !ReferenceEquals(dropCell, stillDrop)
-                    || actor.GetPart<InventoryPart>() != inventory || YieldBlueprint != declaredProduct || YieldMin != declaredMin
+                    || actor.GetPart<InventoryPart>() != inventory || hatchet?.Current() == false
+                    || YieldBlueprint != declaredProduct || YieldMin != declaredMin
                     || YieldMax != declaredMax || YieldChance != declaredChance || fixedChoice != null && AlternateFixedYield(fixedChoice) != fixedProduct)
                     return Fail("source-changed");
 

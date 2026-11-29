@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
@@ -53,7 +52,7 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context) => State(context.Zone ?? ParentEntity?.SpatialZone) switch
         {
             StockState.Covered => "The fallen branch needs dry ground and fair weather early in the growing cycle.",
-            StockState.Workable => "One dry length protrudes from the fallen branch. Use a sound wood-cutting tool to take one salvaged timber.",
+            StockState.Workable => "Cut one length of salvaged timber with a sound hatchet from your pack or hand.",
             StockState.Spent => "A trimmed end marks where the usable length was cut.",
             _ => null
         };
@@ -64,11 +63,7 @@ namespace CavesOfOoo.Core
             && SeasonalHarvestPart.ActorCanGather(actor, zone) && RouteWorkMenu.Visible(zone.GetEntityCell(ParentEntity))
             && SpatialQuery.Distance(zone, actor, ParentEntity) <= 1;
 
-        internal override bool CanGatherFixedSource(Entity actor, Zone zone)
-            => InReach(actor, zone) && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) != null;
-
-        internal override bool BeginFixedGathering(Entity actor, Zone zone, InventoryTransaction transaction)
-            => MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true)?.Begin(transaction, "Harvest") == true;
+        internal override bool CanGatherFixedSource(Entity actor, Zone zone) => InReach(actor, zone);
 
         internal override Func<bool> CaptureFixedGathering(Entity actor, Zone zone, Cell cell)
         {

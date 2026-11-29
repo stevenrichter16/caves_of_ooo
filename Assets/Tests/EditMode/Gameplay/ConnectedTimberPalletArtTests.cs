@@ -27,7 +27,10 @@ namespace CavesOfOoo.Tests
                 Assert.True(f.Rendered(pallet));
                 Assert.True(f.Find(pallet, out var view, out _)); Assert.NotNull(view);
                 if (dismantle)
+                {
+                    Assert.True(f.Player.GetPart<InventoryPart>().AddObject(f.Factory.CreateEntity("Hatchet")));
                     Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(pallet, "Harvest"), f.Player, f.Zone).Success);
+                }
                 // Normal empty-dirty refresh must observe the owner's removal;
                 // the control proves a still-present owner is not hidden wholesale.
                 f.Refresh(new HashSet<int>());

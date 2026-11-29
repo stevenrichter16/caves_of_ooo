@@ -141,10 +141,15 @@ namespace CavesOfOoo.Tests
             var pallet = cellar.GetReadOnlyEntities().Single(e => e.BlueprintName == "GleanersTimberPallet");
             var anchor = cellar.GetEntityPosition(pallet);
             Assert.True(glade.TryTransferEntityTo(actor, cellar, anchor.x + 1, anchor.y)); manager.SetActiveZone(cellar); SettlementRuntime.ActiveZone = cellar;
+            var hatchet = content.Factory.CreateEntity("Hatchet");
+            var pack = actor.GetPart<InventoryPart>();
+            pack.MaxWeight = -1;
+            Assert.True(pack.AddObject(hatchet));
+            pack.MaxWeight = pack.GetCarriedWeight();
             Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(pallet, "Harvest"), actor, cellar).Success);
             Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(pallet, "Harvest"), actor, cellar).Success);
             Assert.AreEqual(2, cellar.GetCell(anchor.x, anchor.y).Objects.Where(e => e.BlueprintName == "SalvagedTimber").Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1));
-            Assert.Zero(actor.GetPart<InventoryPart>().Objects.Count);
+            Assert.That(pack.Objects, Is.EqualTo(new[] { hatchet }));
             var session = GameSessionState.Capture("fieldwork-finite-save", "controlled-native-commands", manager, null, actor);
             GameSessionState saved;
             using (var bytes = new MemoryStream())

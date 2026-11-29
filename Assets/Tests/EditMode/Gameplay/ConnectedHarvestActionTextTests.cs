@@ -13,8 +13,8 @@ namespace CavesOfOoo.Tests
             using (var scope = new DensityLootTestScope())
             {
                 string expected = custom ? "dismantle for timber (2)" : "harvest";
-                if (custom) scope.Factory.Blueprints["RepairTimberPile"].Parts["Harvestable"]["ActionText"] = expected;
-                var owner = scope.Factory.CreateEntity("RepairTimberPile");
+                if (custom) scope.Factory.Blueprints["RepairClayBank"].Parts["Harvestable"]["ActionText"] = expected;
+                var owner = scope.Factory.CreateEntity("RepairClayBank");
                 var actor = scope.Factory.CreateEntity("Player");
                 foreach (var source in new[] { owner, PartRoundTripHelper.RoundTripEntity(owner) })
                 {

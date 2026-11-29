@@ -44,7 +44,7 @@ namespace CavesOfOoo.Tests
             var rig = Rig(); Assert.False(ForgePart.IsNearForge(Actor, Zone));
             Assert.False(Actions(rig).Any(a => a.Command == "CraftKit"));
             Assert.True(Actions(rig).Any(a => a.Command == RepairablePart.RepairCommand));
-            Assert.True(Actions(rig).Any(a => a.Command == "Harvest"));
+            Assert.That(Actions(rig).Single(a => a.Name == "Harvest").DisabledCode, Is.EqualTo("missing-hatchet"));
         }
         [Test] public void OrdinaryForgeStillWorksAndSinglePackCraftNeedsNoForge()
         {
@@ -57,6 +57,7 @@ namespace CavesOfOoo.Tests
             var rig = Rig(); Carry("FireClay"); Carry("FireClay"); Carry("FireClay");
             Assert.True(Act(rig, RepairablePart.RepairCommand)); Assert.AreEqual(1, Count("FireClay"));
             Assert.True(ForgePart.IsNearForge(Actor, Zone)); Assert.False(Act(rig, RepairablePart.RepairCommand));
+            Carry("Hatchet");
             Assert.True(Act(rig, "Harvest")); Assert.AreEqual(2, Count("SalvagedTimber")); Assert.AreEqual(1, Count("FireClay"));
             Assert.False(ForgePart.IsNearForge(Actor, Zone)); Assert.False(Act(rig, "Harvest"));
             Assert.AreEqual(2, Count("SalvagedTimber"));
@@ -108,7 +109,7 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void ReclamationOverflowStaysAtTheSourceAndSpentStateSurvivesGraphReload()
         {
-            var rig = Rig(); Pack.MaxWeight = 0; Assert.True(Act(rig, "Harvest"));
+            var rig = Rig(); Carry("Hatchet"); Pack.MaxWeight = Pack.GetCarriedWeight(); Assert.True(Act(rig, "Harvest"));
             Assert.AreEqual(2, Zone.GetCell(11, 10).Objects.Count(e => e.BlueprintName == "SalvagedTimber"));
             var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(rig);
             Assert.True(copy.GetPart<HarvestablePart>().Harvested); Assert.AreEqual(0, Pack.Objects.Count(e => e.BlueprintName == "SalvagedTimber"));
@@ -183,6 +184,7 @@ namespace CavesOfOoo.Tests
         public void RepairOrDismantleRefusesActorMovementInOuterCallback(bool dismantle)
         {
             var rig=Rig();Carry("FireClay");Carry("FireClay");
+            if (dismantle) Carry("Hatchet");
             Actor.AddPart(new RigAfterCallback { Callback=()=> { Zone.RemoveEntity(Actor);Zone.AddEntity(Actor,40,20); } });
             Assert.False(Act(rig,dismantle?"Harvest":RepairablePart.RepairCommand));
             Assert.False(rig.GetPart<RepairablePart>().Repaired);Assert.False(rig.GetPart<HarvestablePart>().Harvested);
@@ -213,6 +215,7 @@ namespace CavesOfOoo.Tests
         [Test] public void LateHarvestPartReplacementRestoresOriginalSourceWithoutOverwritingReplacement()
         {
             var rig=Rig();var old=rig.GetPart<HarvestablePart>();var replacement=new HarvestablePart();
+            Carry("Hatchet");
             Actor.AddPart(new RigAfterCallback { Callback=()=> { rig.RemovePart(old);rig.AddPart(replacement); } });
             Assert.False(Act(rig,"Harvest"));Assert.AreEqual(0,Count("SalvagedTimber"));
             Assert.AreEqual((11,10),Zone.GetEntityPosition(rig));Assert.AreSame(replacement,rig.GetPart<HarvestablePart>());

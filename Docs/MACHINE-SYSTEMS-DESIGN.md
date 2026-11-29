@@ -1,3 +1,13 @@
+**Timber salvage uses a sound hatchet.** Existing world sources that yield
+salvaged timber use the wood-cutting capability from the pack or a hand.
+The source keeps its ordinary local conditions and finite yield. The action
+keeps the hatchet and checks the same tool through completion. Already loose
+timber remains ordinary pickup stock.
+
+**Read the starting pond separately from its draw basin.** The visible reed
+water directs the player to the reed-bank basin, which owns the three drams
+of fillable water. The readout adds no supply or new draw action.
+
 **Pack descriptions answer the immediate decision first.** Food shows the
 amount eaten, healing, and any effect on a current meal. Cookable food
 gives one instruction and reads readiness from the same actions as the menu.

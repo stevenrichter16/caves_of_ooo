@@ -37,7 +37,13 @@ namespace CavesOfOoo.Core
             var parts = Collect(zone, cell, withCounts: true, includeFishActivity, includePoisonGas);
             if (parts == null || parts.Count == 0)
                 return null;
-            return "On the ground: " + string.Join(", ", parts);
+            string line = "On the ground: " + string.Join(", ", parts);
+            // The starting pond is authored as permanent wet ground. Its basin owns the finite fillable supply.
+            if (ReferenceGladePlan.IsActive(zone) && ReferenceGladePlan.IsPond(cell.X, cell.Y)
+                && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Exists(layer => layer.Id == "water"
+                    && layer.Turns == ZoneTileState.Permanent && string.IsNullOrEmpty(layer.ProjectionOwnerId)) == true)
+                line += "\nThe shallow reed pond cannot fill a flask. Draw from the reed-bank water basin.";
+            return line;
         }
 
         internal static string PoisonGasLine(Zone zone, Cell cell)

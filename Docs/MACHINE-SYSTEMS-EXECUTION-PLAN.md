@@ -1,3 +1,10 @@
+**Carry the hatchet and read the reed pond — November 29, 2026, America/Chicago.**
+Existing finite world sources of salvaged timber now use the same sound
+hatchet check, including fallen branches, pallets, collapsed frames, and
+the field rig. A hatchet in the pack is sufficient. Missing or broken tools
+leave the source intact. The spawn pond’s readout points to the reed-bank
+basin for its three drams. All 295 focused Unity Edit Mode cases passed.
+
 **Keep food and repair essentials visible — November 29, 2026, America/Chicago.**
 Food in the pack shows healing, meal changes, and a short live Cook result.
 Full details retains secondary rules and flavor. A damaged selection

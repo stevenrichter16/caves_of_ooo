@@ -61,6 +61,7 @@ namespace CavesOfOoo.Tests
     {
      HarvestablePart.Factory=scope.Factory;
      Assert.False(WorldInteractionSystem.GatherActions(load,actor).Any(a=>a.Command==HandlingPart.HaulCommand));
+     Assert.True(actor.GetPart<InventoryPart>().AddObject(scope.Factory.CreateEntity("Hatchet")));
      Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(load,"Harvest"),actor,zone).Success);
      Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(load,"Harvest"),actor,zone).Success);
     }

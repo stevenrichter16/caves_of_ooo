@@ -73,6 +73,7 @@ namespace CavesOfOoo.Tests
         public void ALoadedPalletRoundsTheBendAndRemainsOneTimberSource()
         {
             Actor.GetStat("Strength").BaseValue = 12;
+            Assert.True(Pack.AddObject(Factory.CreateEntity("Hatchet")));
             var pallet = Load("GleanersTimberPallet");
             var sled = Sled();
             Fit(sled);

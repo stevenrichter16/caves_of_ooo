@@ -17,6 +17,25 @@ namespace CavesOfOoo.Tests
         { var z=new Zone(ReferenceGladePlan.ZoneID);Assert.IsTrue(new ReferenceGladeBuilder(seed).BuildZone(z,Factory(),new System.Random(8)));return z; }
         [Test] public void AddressIsOrdinarySpreadBesideSill()
         { Assert.AreEqual("Overworld.11.10.0",ReferenceGladePlan.ZoneID);Assert.AreEqual(BiomeType.Spread,WorldMapAuthoring.BiomeAt(11,10));Assert.IsNull(WorldMapAuthoring.PlaceAt(11,10));Assert.IsFalse(SinkholeSites.IsMouth(11,10)); }
+
+        [Test] public void ReedPondReadoutDirectsThePlayerToItsBasinOnlyOnDisclosedPondWater()
+        {
+            var zone = Build();
+            var pond = zone.GetCell(34, 5);
+            var basin = zone.GetCell(36, 9);
+            pond.Explored = pond.IsVisible = basin.Explored = basin.IsVisible = true;
+            string hint = "Draw from the reed-bank water basin.";
+            Assert.That(CellStatusReadout.GroundLine(zone, pond), Does.Contain("cannot fill a flask").And.Contain(hint));
+            Assert.That(CellStatusReadout.GroundSummary(zone, pond), Is.EqualTo("water"));
+            Assert.That(CellStatusReadout.GroundLine(zone, basin) ?? "", Does.Not.Contain(hint));
+            Assert.That(basin.Objects.Single(e => e.BlueprintName == "SpreadDrawPoint").GetPart<LiquidPoolPart>().Volume, Is.EqualTo(3));
+            zone.TileState.RemoveCoating(pond.X, pond.Y, "water");
+            zone.TileState.WriteCoating(pond.X, pond.Y, "water", 5);
+            Assert.That(CellStatusReadout.GroundLine(zone, pond), Does.Not.Contain(hint));
+            zone.TileState.WriteCoating(pond.X, pond.Y, "water", ZoneTileState.Permanent);
+            pond.IsVisible = false;
+            Assert.Null(CellStatusReadout.GroundLine(zone, pond));
+        }
         [Test] public void LayoutRepeatsWithoutRandomStateAndVariesOnlyDressing()
         { var a=ReferenceGladePlan.Create(64);Assert.AreEqual(a.Signature(),ReferenceGladePlan.Create(64).Signature());Assert.AreNotEqual(a.Signature(),ReferenceGladePlan.Create(65).Signature()); }
         [Test] public void EveryPlacementIsInBoundsAndGroundCoversTheMap()
