@@ -1,3 +1,13 @@
+**Follow Ressa across the drained Peat Works bend — November 29, 2026, America/Chicago.**
+The traveler moved the exact stocked camp to a north-side landing.
+A snake still followed the safer southern return. Once the immediate
+threat was cleared, Ressa booked the order and paced while shaken.
+The buyer then walked the dry bend on both legs. The adjacent pool
+remained full. The traveler claimed 16 drams and used both measures
+on the original rig. Fresh Continue kept the result. Next simplify the
+carried and set-down camp still guides using the paired native saves.
+[Actual route, stock and repair](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md)
+
 **Universal Mac field reader milestone — November 29, 2026, America/Chicago.**
 The app built from f7fa2cab1 includes the shorter field equipment readers,
 the restored scenario travel entry and the missing Fill explanation.

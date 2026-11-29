@@ -261,6 +261,15 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**A loaded buyer uses the original drained bend.** The traveler moved the
+same stocked box and still to a north-side landing. A shorter player
+return led the snakes through the bend and caused bleeding. A longer
+return saved health. A snake still followed, and its death left Ressa
+shaken. She kept the booking intact while pacing near the rig, then
+crossed the opened cell outward and with both measures on the return.
+The neighboring twelve-unit pool remained in place.
+[Native crossing and loaded order](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md)
+
 **Original wilderness sale verified in loaded play.** A traveler can
 prepare the same order with an acquired still and heat, local mire and
 a box crafted from the local drying frame. Ressa collected from the

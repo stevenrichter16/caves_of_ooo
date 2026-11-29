@@ -1,3 +1,12 @@
+**One finite draw opens a real buyer route — November 29, 2026.**
+For #4, #8, #21–27, #36, #40 and #41–45, the same clay supply also
+left a dry step that the original cutter used in both directions. The
+traveler carried already-stocked fixtures to a different landing. The
+same saved layout produced two different personal risks on the return.
+The buyer paused after a visible witness reaction and kept the sale
+intact while settling.
+[Native route, conditions and exact freight](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md)
+
 **Paid work with local equipment and live wildlife — November 29, 2026.**
 For #2, #4, #8, #21–27, #36, #40 and #41–45, Peat Works now has
 native evidence of the entire loaded repair order using acquired
