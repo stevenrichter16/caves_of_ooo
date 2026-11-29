@@ -4,7 +4,12 @@ vessel offers a distinct pour. Open it to choose the liquid and amount.
 A single vessel keeps its direct actions. Both new input tests failed at
 baseline and passed with this change. The focused run passed 308 of 311
 checks. Its three camp-reader failures also reproduce on the prior source.
+The universal Mac `mac-af1f75988-20261129/CavesOfOoo.app` verified a
+fill from the Causeway mire pool, both liquids in the chooser and a
+one-unit brine pour. Fresh Continue kept the puddle and the two flask
+amounts at 11 brine and 12 mire.
 [World tool menus](WORLD-TOOL-ROWS.md#why-this-shape)
+[Mac play and screenshots](Verification/MachineSystems/PourChooser20261129/README.md)
 
 **Move a booked loading square — November 29, 2026, America/Chicago.**
 Ressa's seller can choose another dry square within reach of the same

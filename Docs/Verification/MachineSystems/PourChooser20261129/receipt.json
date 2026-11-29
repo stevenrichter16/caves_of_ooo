@@ -1,0 +1,70 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-af1f75988-20261129/CavesOfOoo.app",
+  "source": "af1f75988bb462be7fa109c1f31c8ce61d18ee81",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "hardware": "Apple M5",
+  "universalBinaries": 6,
+  "retainedApps": 32,
+  "tests": {
+    "comparison": {
+      "total": 311,
+      "passed": 306,
+      "failed": 5
+    },
+    "focused": {
+      "total": 311,
+      "passed": 308,
+      "failed": 3
+    }
+  },
+  "existingFailures": [
+    "AStandingKitOffersOneMoveRowThatOpensThePicker_NotARowPerDirection",
+    "AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing",
+    "TheKitVerbsSayWhatTheyDoInSmallText"
+  ],
+  "fixture": {
+    "zone": "Overworld.19.7.0",
+    "startTick": 5690,
+    "continuedTick": 5710,
+    "player": [
+      15,
+      19
+    ],
+    "mireSource": [
+      15,
+      18
+    ],
+    "brinePourDestination": [
+      15,
+      20
+    ],
+    "brinePoured": 1,
+    "brineRemaining": 11,
+    "mireRemaining": 12,
+    "healthBefore": "17/41",
+    "healthAfter": "17/41",
+    "newSupplies": []
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "02-pour-entry.png": "a28d89fb7e7f9dc31b4cd44a6a6a36265fd20213c50c8f6a064414a81bfd77be",
+    "03-pour-choices.png": "31aa71dbb6b048a65e4f87c6c664a142f65ea0321ac9e0e8be13ceaac9445b8a",
+    "07-brine-after-continue.png": "ed98d776e22e42f9d6eaa6dad8425d7bc8925560ccf4d2efd8aac02cbcbe018b",
+    "09-mire-after-continue.png": "baea4276053da8e7db88bf77b119c167ea94c7a991bf4b63468bc0e7dc64e461"
+  }
+}
