@@ -1,0 +1,54 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-f76ccd97f-20261129/CavesOfOoo.app",
+  "source": "f76ccd97f7ec16d7f564048ad90f5d4d7851bb49",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "universalBinaries": 6,
+  "hardware": "Apple M5",
+  "retainedApps": 30,
+  "fixture": {
+    "beforeTick": 5650,
+    "afterTick": 5690,
+    "zone": "Overworld.19.7.0",
+    "stockMoved": 20,
+    "intakeHPBefore": 12,
+    "intakeHPAfter": 12,
+    "observedDryBitesBefore": "3/5",
+    "observedDryBitesAfter": "3/4",
+    "outlet": [
+      15,
+      18
+    ],
+    "loading": [
+      15,
+      19
+    ],
+    "walkedAlternate": [
+      15,
+      20
+    ],
+    "priorControl": "inherited sight screen, removed pursuers and supplied box",
+    "newSupplies": []
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "06-intake-after-continue.png": "1a2a65ffc72dc4d64e97f18487335d60dc9da0422ec698566e30c22c3b1bacc7",
+    "02-east-warning.png": "0d400dd7b3525e79a54ca4a60dd6a5c196fbf45ae1612e21bea3de64905cb1f4",
+    "05-guard-stop-and-open-entry.png": "198264c98c1109957a7d4caf31d25183c65809c2b2f583a4b98922106e6523fd",
+    "03-west-alternative.png": "b2dc653ca22a1ea97e805c7e380afb43fb8ffeadf555009a768327d321ae2076"
+  }
+}

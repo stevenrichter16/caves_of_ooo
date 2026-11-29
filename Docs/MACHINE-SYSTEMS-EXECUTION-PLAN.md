@@ -4,6 +4,13 @@ put a pool on an exact owned loading square. A guarded mire intake also
 forecasts the observed dry bite coverage after the stroke. The pool can
 change both the dry contact positions and the line of a longer spar. The
 new test failed at baseline and all 138 focused Unity checks passed.
+The universal Mac `mac-f76ccd97f-20261129/CavesOfOoo.app` verified the
+east outlet warning in actual Causeway play. One 20-mire stroke closed
+the north loading approach. The assigned frame stopped the real local
+maw-toad bite, kept the intake at 12/12, and matched the forecast of three
+of four observed dry contacts. The player used the remaining south step.
+Fresh Continue at tick 5690 kept the pool, bite outcome and survey.
+[Mac play and screenshots](Verification/MachineSystems/CausewayOutletForecast20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#survey-the-box-and-loading-spot)
 
 **Show which frame can serve a pickup — November 29, 2026, America/Chicago.**

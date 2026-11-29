@@ -81,6 +81,14 @@ same visible source and carried-vessel checks as regular collection. It
 clears when one eligible flask can fill. The liquid transfer is unchanged.
 [Peat Works liquid reader](Verification/MachineSystems/PoolFillReadability20261129/README.md)
 
+**A pump outlet can change both guard coverage and loading access.**
+At the Causeway, one stroke put a pool on the north approach. The frame
+still stopped the resident's bite and the traveler reached the same
+loading square from the south. Pump choices preview these local effects.
+The sump pump and field guard evidence covers one loaded site and one
+resident. Site-wide certification and a paid Causeway shipment remain open.
+[Causeway outlet, bite and Continue](Verification/MachineSystems/CausewayOutletForecast20261129/README.md)
+
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.
