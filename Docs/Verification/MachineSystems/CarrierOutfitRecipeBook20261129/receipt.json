@@ -1,0 +1,49 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-374687411-20261129/CavesOfOoo.app",
+  "source": "374687411ea4ed99f0f7c3d07c7c107b9061312e",
+  "result": "Succeeded",
+  "seconds": 19.665274,
+  "errors": 0,
+  "warnings": 4,
+  "committedInputs": 32366,
+  "stagingImportChanges": 84,
+  "universalBinaries": 6,
+  "hardware": "Apple M5",
+  "verifiedNativeBranches": [
+    "older character receives one unread book",
+    "read reveals full catalogue",
+    "Ressa wears exact supplied leather armor",
+    "19 steps each way on drained approach",
+    "paid 16 drams",
+    "fresh Continue retained armor, payment, one book and reading"
+  ],
+  "fixture": {
+    "archive": "SouthApproachCleared",
+    "startingTick": 5260,
+    "supplied": "one LeatherArmor",
+    "savedTick": 6150,
+    "health": "30/43",
+    "bookExistedBeforeLoad": false
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "retainedApps": 27,
+  "screenshots": {
+    "04-outfit-offer.png": "d37b63958ef49c5038012ee486b850c69815ed782e047e6ea4143cde5f06e402",
+    "01-older-pack-book.png": "903190b8b5093a0714fccc1c32f8f94903a59b0b7fb86fef03df3a7295c66a1e",
+    "11-carrier-after-continue.png": "3c05f5086d0eb8fd7d4f43edbaeba02fbf3cdea1479abcbb934b4755acdaec2e",
+    "12-book-after-continue.png": "88fc3c69323d38aeda8902c1f7f49eaf2d1036ebf347ef0609d6417d156000d9"
+  }
+}

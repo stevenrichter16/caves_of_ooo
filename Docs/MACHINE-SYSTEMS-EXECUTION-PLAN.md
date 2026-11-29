@@ -11,6 +11,11 @@ Unity Edit Mode passed 225 carrier, shipment and field-site checks, a
 separate hired-porter equipment check, and 95 recipe, save and inventory
 checks. The carrier cases include an interrupted fitting and the same
 blocked and resumed paid pickup after reload.
+Current universal Mac `mac-374687411-20261129/CavesOfOoo.app` verified an
+unread grant to the older Peat Works character, ordinary reading, an
+equipped Ressa's 19-step pickup each way, the 16-dram payment, and fresh
+Continue with both updates. The previous Mac remains available.
+[Mac play, screenshots and preservation](Verification/MachineSystems/CarrierOutfitRecipeBook20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Recipe book grant](CRAFTING-FROM-THE-PACK.md#recipe-books)
 
 **Current universal Mac with recipe book and ignition — November 29, 2026, America/Chicago.**
