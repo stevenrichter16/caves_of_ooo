@@ -150,6 +150,13 @@ namespace CavesOfOoo.Tests
 
         [TestCase("HandPump", true)]
         [TestCase("Dagger", true)]
+        [TestCase("Torch", true)]
+        [TestCase("HealingTonic", true)]
+        [TestCase("Buckler", true)]
+        [TestCase("IronshodBoots", true)]
+        [TestCase("LeatherBoots", true)]
+        [TestCase("Cudgel", true)]
+        [TestCase("VenomDagger", true)]
         [TestCase("MarlrootClod", false)]
         [TestCase("SealbarkSlat", false)]
         [TestCase("RawMeat", false)]

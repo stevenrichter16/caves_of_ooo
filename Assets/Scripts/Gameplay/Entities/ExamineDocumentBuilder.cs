@@ -121,16 +121,25 @@ namespace CavesOfOoo.Core
             if(effects!=null)for(int i=0;i<effects.Count;i++)
                 if(effects[i]!=null&&effects[i].Owner==owner&&effects[i].Duration!=0)Add(state,EffectDescriber.Describe(effects[i]));
             if(inWorld)Add(state,CellStatusReadout.GroundLine(zone,cell));
+            // Keep the current coverage result in view and the individual approaches in Details.
+            var site = inWorld ? owner.GetPart<FieldSitePart>() : null;
+            string approachDetails = null;
+            if (site != null)
+            {
+                var context = new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = true };
+                Add(state, site.DescribeCoverage(context, out approachDetails));
+            }
             StateReader.Collect(owner,true,zone,cell,viewer,state,
-                part => repair == null || !(part is RepairablePart || part is PlaceSiteObjectPart));
+                part => !ReferenceEquals(part, site) && (repair == null || !(part is RepairablePart || part is PlaceSiteObjectPart)));
             if(inWorld)
             {
                 Add(state,owner.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone,cell));
                 Add(state,owner.GetPart<CropPart>()?.DescribeGrowth(zone,cell));
             }
             Add(sections,"Current state",string.Join("\n",state));
-            string guide = UseGuides.SectionText(owner,zone,cell,viewer);
-            Add(sections,UseGuides.Heading,guide);
+            bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections);
+            if (!string.IsNullOrWhiteSpace(approachDetails))
+                sections.Add(new AnnouncementSection("Guard coverage", approachDetails, detailsOnly: true));
 
             var examine=owner.GetPart<ExaminablePart>();
             string flavor=examine?.GetDescriptionText();
@@ -138,7 +147,7 @@ namespace CavesOfOoo.Core
             {
                 // Some old descriptions are the only source for a use or clue. Defer only
                 // reviewed flavor, or camp-kit descriptions whose operation has its own guide.
-                bool hasKitGuide = !string.IsNullOrWhiteSpace(guide)
+                bool hasKitGuide = hasGuide
                     && (owner.HasPart<PackableFixturePart>() || owner.HasPart<DirectLiquidPumpPart>());
                 sections.Add(new AnnouncementSection("Description",flavor.Trim(), detailsOnly: hasKitGuide || ReviewedFlavor(owner)));
             }
@@ -223,7 +232,7 @@ namespace CavesOfOoo.Core
             facts.Add(new AnnouncementFact("Repair", repair.Bill(recipe)));
         }
 
-        static bool ReviewedFlavor(Entity owner)
+        internal static bool ReviewedFlavor(Entity owner)
         {
             const string tag = "ExamineFlavor";
             string id = owner.BlueprintName;

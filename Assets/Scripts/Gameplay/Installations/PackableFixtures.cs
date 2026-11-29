@@ -164,7 +164,10 @@ namespace CavesOfOoo.Core
         // ── reader contract (Docs/MACHINE-READERS.md): one state line in both the quick and the full Examine ──
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 80;
-        public string DescribeState(DescribeContext context) => HeldFixtureReader.Describe(ParentEntity, this);
+        public string DescribeState(DescribeContext context)
+            => context.Full && Kind == CampKinds.PumpIntake
+                && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed
+                ? null : HeldFixtureReader.Describe(ParentEntity, this);
 
         /// <summary>A kit being carried explains how to set it down first; a standing one explains what it does first and how to move it last.</summary>
         int IDescribeUse.Order => HeldFixtureActions.IsPlayerHeld(ParentEntity) ? 100 : 0;
@@ -182,12 +185,22 @@ namespace CavesOfOoo.Core
             if (installed && (pumpIntake || !HeldFixtureActions.IsPlayerHeld(ParentEntity))) return;
             if (!installed)
             {
-                if (!pumpIntake) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
-                guide.Needs.Add(GroundNeeds(def));
-                guide.Limits.Add($"Kits work where you set them down. You can keep {PlacementCheck.ZoneCap} standing in one area and {PlacementCheck.WorldCap} in the world.");
-                guide.Limits.Add("With two or more kits, make camp here sets down those with room.");
+                if (Kind == CampKinds.Guard)
+                {
+                    guide.How.Add($"Set it down within {FieldSiteAssignments.MaximumFrameOffset} cells of your camp box or braced pump intake.");
+                    guide.How.Add(GuardAssignmentInstructions);
+                }
+                else if (!pumpIntake) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
+                guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");
+                guide.Notes.Add($"You can keep {PlacementCheck.ZoneCap} standing in one area and {PlacementCheck.WorldCap} in the world.");
+                guide.Notes.Add("With two or more kits, make camp here sets down those with room.");
                 if (ParentEntity?.SpatialZone != null) guide.WhyNot = "it lies on the ground: pick it up first";
                 return;
+            }
+            if (Kind == CampKinds.Guard)
+            {
+                guide.How.Add($"It can cover your camp box or braced pump intake within {FieldSiteAssignments.MaximumFrameOffset} cells.");
+                guide.How.Add(GuardAssignmentInstructions);
             }
             guide.How.Add("Press C beside it to take it up, move it, name this camp or hand it over.");
             if (ParentEntity.GetPart<ContainerPart>() is ContainerPart box) guide.How.Add("Open it from its menu to put things in or take them out" + (box.MaxItems >= 0 ? " (it takes up to " + box.MaxItems + " separate things; a stack counts as one)." : "."));
@@ -197,10 +210,12 @@ namespace CavesOfOoo.Core
                 guide.How.Add("An oil flask stored here can refill an unlit torch in your pack. The flask stays in the box.");
                 guide.Limits.Add("Each shown work action spends its declared materials and one action.");
             }
-            guide.Limits.Add($"With two or more nearby kits, pack up camp takes up yours within {HeldFixtureActions.PackUpReach} cells in one action.");
-            guide.Limits.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.");
+            guide.Notes.Add($"With two or more nearby kits, pack up camp takes up yours within {HeldFixtureActions.PackUpReach} cells in one action.");
+            guide.Notes.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.");
             guide.WhyNot = "you are not beside it";
         }
+
+        const string GuardAssignmentInstructions = "Open that fixture's C menu. Check the coverage on Assign camp guard frame before choosing it.";
 
         /// <summary>What the ground must be, from the placement rules' own constants.</summary>
         static string GroundNeeds(PackableFixtureDefinition def)

@@ -18,22 +18,30 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
+            string summary = DescribeCoverage(context, out string details);
+            return details == null ? summary : summary + "\n" + details;
+        }
+
+        internal string DescribeCoverage(DescribeContext context, out string details)
+        {
+            details = null;
             var coverage = ReadCoverage(context);
             if (coverage == null) return null;
             string summary = CoverageSummary(coverage);
             if (coverage.Contacts.Count > 0 && !coverage.FrameOutOfSight)
             {
                 var lanes = coverage.Contacts.Select(lane => $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}");
-                summary += "\nResponse at possible contacts · " + string.Join(" · ", lanes);
+                details = "Response at possible contacts · " + string.Join(" · ", lanes);
             }
+            string conditions = coverage.Mire ? "A local creature can bite from dry ground next to the intake."
+                : "Doors, water, and temporary obstructions can change how an attacker reaches these contacts.";
+            details = details == null ? conditions : details + "\n" + conditions;
             if (coverage.Mire)
             {
-                summary += "\nA resident can bite from dry ground right beside this intake.";
                 if (Intercepted) summary += "\nThe guard stopped a bite. The braced intake held.";
                 else if (Attempted) summary += "\nA ground bite reached the braced intake.";
                 return summary;
             }
-            summary += "\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.";
             if (Intercepted) summary += "\nA defense stopped the ground strike. The camp box stayed intact.";
             else if (Attempted) summary += "\nA ground attacker challenged this box.";
             else if (!string.IsNullOrEmpty(AttackerID) && Attacker == null) summary += "\nThe investigation ended before a ground strike.";

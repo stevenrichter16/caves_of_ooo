@@ -85,11 +85,12 @@ namespace CavesOfOoo.Core
         /// <summary>How to use it, what it needs and what it costs, from the live constants (the owner, 2026-11-21); the "right now" line is built from <see cref="AddRow"/>'s own row.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Stand beside a visible source, open its interact (C) menu and choose scrape. The pack quotes the nearest visible source within " + ProofingSources.Reach + " cells with a clear path.");
-            guide.Needs.Add("a source within one step for Interact: a steam vent or ash bed (heat), a frost vent or ice sheet (cold), or a pool of brine, acid or mire");
-            guide.Needs.Add("the scraper in your pack");
-            guide.Limits.Add("One grain a scrape, from the source's own supply (" + SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity + " grains, one more each day), the same supply a settling tray there draws on.");
-            guide.Limits.Add("Every scrape rings through the stone: eyeless hunters hear it. What you scrape cannot be sold.");
+            guide.How.Add("Carry it to a visible source. Open the source's C menu and choose Scrape.");
+            guide.Needs.Add("a steam vent, ash bed, frost vent, ice sheet, or a pool of brine, acid or mire within one step");
+            guide.Limits.Add("Each scrape takes one grain and makes noise that eyeless hunters can hear.");
+            guide.Notes.Add("The pack offers the nearest visible source within " + ProofingSources.Reach + " cells with a clear path.");
+            guide.Notes.Add("A source holds " + SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity
+                + " grains and recovers one each day. A settling tray draws on the same supply. What you scrape cannot be sold.");
             var actor = context.Viewer; if (actor == null) return;
             guide.WhyNot = !UseGuides.CarriedBy(actor, ParentEntity) ? UseGuides.PickUpFirst : actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "you cannot act just now"
                 : "no steam vent, ash bed, frost vent, ice sheet or pool of brine, acid or mire is within " + ProofingSources.Reach + " cells that you can see and reach";

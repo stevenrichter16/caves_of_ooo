@@ -284,7 +284,7 @@ namespace CavesOfOoo.Rendering
                 StateReader.Collect(item, false, zone, cell, actor, lines);
                 StateReader.CollectMenuStatus(item, zone, cell, actor, lines);
             }
-            if (!UseGuides.Collect(item, zone, cell, actor, lines))
+            if (!UseGuides.Collect(item, zone, cell, actor, lines, includeNotes: false))
             {
                 string description = Description(item);
                 if (!string.IsNullOrWhiteSpace(description)) lines.Add(description);
@@ -292,7 +292,8 @@ namespace CavesOfOoo.Rendering
             return lines;
         }
 
-        static string Description(Entity item) => item.GetPart<ExaminablePart>()?.Text ?? "";
+        static string Description(Entity item) => ExamineDocumentBuilder.ReviewedFlavor(item)
+            ? "" : item.GetPart<ExaminablePart>()?.GetDescriptionText() ?? "";
 
         static string FirstText(params string[] options)
             => options.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)) ?? "";

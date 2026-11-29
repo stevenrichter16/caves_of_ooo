@@ -34,7 +34,7 @@ namespace CavesOfOoo.Rendering
             var zone = CurrentZone;
             if (_inputState != InputState.InventoryOpen || inventory == null
                 || inventory.PlayerEntity != viewer || inventory.CurrentZone != zone) return;
-            var document = inventory.SelectedDecisionPresentation(out string text);
+            var document = inventory.SelectedDecisionPresentation(out string text, includeAllDetails: true);
             // Description providers may invalidate the selected owner or replace the reader's
             // live context. Do not publish the old text into that new context.
             if (_inputState != InputState.InventoryOpen || InventoryUI != inventory

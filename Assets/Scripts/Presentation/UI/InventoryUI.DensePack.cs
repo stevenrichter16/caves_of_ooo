@@ -280,7 +280,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if (overviewY < pane.yMax - 46)
-                RenderItemSectionOverview(new Rect(pane.x + 12, overviewY, pane.width - 24, pane.yMax - 46 - overviewY), document, decision);
+                RenderItemSectionOverview(new Rect(pane.x + 12, overviewY, pane.width - 24, pane.yMax - 46 - overviewY), document, decision, item.State);
             RenderDenseDetailsButton(pane);
         }
         void RenderDenseDetailsButton(Rect pane)

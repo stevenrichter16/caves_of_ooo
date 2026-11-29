@@ -196,6 +196,39 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(false)] [TestCase(true)]
+        public void PackToolsShowLiveContentsBeforeTheirUseInstructions(bool flat)
+        {
+            using (var r = new Rig(flat))
+            {
+                var skin = r.Factory.CreateEntity("Waterskin");
+                var water = skin.GetPart<WaterskinPart>();
+                water.Charges = 2;
+                Assert.That(r.Pack.AddObject(skin), Is.True);
+                r.Open(); r.Select(skin);
+                RequireView(r);
+                string current = water.Charges + "/" + water.Capacity;
+                var overview = VisibleLabels(r).Single(label => label.Content.StartsWith(current + "\n", StringComparison.Ordinal));
+                Assert.That(overview.Content, Does.Contain("fill"));
+                AssertTextFits(overview);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ASecondaryCookingGuideDoesNotReplaceThePacksEatingAndHealingFacts(bool flat)
+        {
+            using (var r = new Rig(flat))
+            {
+                var raw = r.Carry("LakePerch");
+                r.Open(); r.Select(raw);
+                RequireView(r);
+                var overview = VisibleLabels(r).Single(label => label.Content.Contains("Eat one unit."));
+                Assert.That(overview.Content, Does.Contain("Heals 2d4 HP."));
+                AssertTextFits(overview);
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
         public void EquippedMarkerFollowsWeightAndIsAbsentForUnequippedItems(bool equipped)
         {
             using (var r = new Rig())

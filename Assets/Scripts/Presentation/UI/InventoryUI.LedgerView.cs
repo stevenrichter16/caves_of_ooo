@@ -366,12 +366,18 @@ namespace CavesOfOoo.Rendering
 
         // A partial pane is explicitly an overview. Never cut off a conditional
         // probability or an armor-coverage qualification to make it look complete.
-        void RenderItemSectionOverview(Rect bounds, AnnouncementDocument document, string fallback)
+        void RenderItemSectionOverview(Rect bounds, AnnouncementDocument document, string fallback, string state = null)
         {
             bool structured = document.Sections.Any(section => section.Heading == "Combat" || section.Heading == "Protection");
             if (!structured)
             {
-                LLabel(bounds, SkillScreenText.Fit(fallback, Mathf.Max(1, (int)(bounds.width / 9)),
+                // Take the short operation from the same snapshot as Full details.
+                // The visible pane should never lead with optional prose or placement notes.
+                string guide = document.Sections.Any(section => section.Heading == "Decision details") ? null
+                    : document.Sections.FirstOrDefault(section => section.Heading == UseGuides.Heading)?.OverviewText;
+                string overview = string.IsNullOrWhiteSpace(guide) ? fallback
+                    : string.IsNullOrWhiteSpace(state) ? guide : state + "\n" + guide;
+                LLabel(bounds, SkillScreenText.Fit(overview, Mathf.Max(1, (int)(bounds.width / 9)),
                     Mathf.Max(1, (int)(bounds.height / 22))), LInk, 18);
                 return;
             }
@@ -422,7 +428,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             LLabel(new Rect(448, 495, 790, 52), SkillScreenText.Fit(subject.GetDisplayName(), 71, 2), LGold, 22);
-            RenderItemSectionOverview(new Rect(448, 553, 790, 108), document, decision);
+            string itemState = _panel == PANEL_INVENTORY ? _rows[_cursorIndex].Item?.State : null;
+            RenderItemSectionOverview(new Rect(448, 553, 790, 108), document, decision, itemState);
             // This is a current, authorized owner in the existing renderer, never
             // a blueprint guess or an offscreen model capture. Texture stays borrowed.
             var renderer = Tilemap != null ? Tilemap.GetComponent<ZoneRenderer>() : null;

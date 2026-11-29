@@ -1,3 +1,13 @@
+**Shorter tool instructions — November 28, 2026, America/Chicago.**
+The installed intake puts its required pump, directional choices, flask
+collection and mire warning on one page. Details holds placement and
+management notes, per-approach guard readings and lore. The guard frame
+explains assignment from a camp box or intake. The scraper puts its yield,
+valid sources and noise alongside its instructions. The pack uses the same
+short guides while retaining live vessel levels and food effects. F1 opens
+the full item read in one action. Keep this presentation rule in new guides.
+[Native checks, play and screenshots](Verification/MachineSystems/ItemUseOverview20261129/README.md)
+
 **Plan what a field pickup would use — November 28, 2026, America/Chicago.**
 From a dry position beside an installed braced intake, choose an exact camp
 box and record where a visitor would stand. C and Examine show the two roles

@@ -8,6 +8,7 @@ namespace CavesOfOoo.Core
     internal static class FieldSiteAssignments
     {
         internal const string GuardBlueprint = "CampGuard";
+        internal const int MaximumFrameOffset = 2;
         private const string Assign = "AssignFieldGuard|", Release = "ReleaseFieldGuard|";
 
         internal static bool IsCommand(string command) => command != null
@@ -211,7 +212,7 @@ namespace CavesOfOoo.Core
                 && response.ParentEntity.BlueprintName == GuardBlueprint
                 && response.ParentEntity.GetPart<PackableFixturePart>() is { Kind: CampKinds.Guard, SetTick: >= 0 }
                 && response.Standing(zone)
-                && SpatialQuery.Distance(zone, target, response.ParentEntity) is >= 1 and <= 2;
+                && SpatialQuery.Distance(zone, target, response.ParentEntity) is >= 1 and <= MaximumFrameOffset;
 
         private static string Quote(string prefix, Entity actor, Entity target, Entity guard, Zone zone,
             int? assignmentSerial = null, Entity source = null)

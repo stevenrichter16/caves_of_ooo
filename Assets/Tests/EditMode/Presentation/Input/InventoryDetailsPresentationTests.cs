@@ -112,6 +112,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(energy, turns.GetEnergy(player));
         }
 
+        [TestCase("CampPumpIntake", "working hand pump", "doors, stairs and wells")]
+        [TestCase("Scraper", "choose Scrape", "settling tray")]
+        public void PackToolsCaptureBriefInstructionsAndKeepLongerRulesInDetails(string blueprint,
+            string instruction, string optionalRule)
+        {
+            var item = Select(blueprint, false);
+            var document = UI.SelectedDecisionPresentation(out string text);
+            Assert.That(ExamineDocumentBuilder.IsCurrentSubject(document), Is.True);
+            Assert.That(document.BlueprintName, Is.EqualTo(item.BlueprintName));
+            Assert.That(text, Does.Contain(optionalRule));
+            Assert.That(document.Sections.Single(section => section.Heading == UseGuides.Heading).OverviewText,
+                Does.Contain(instruction).And.Not.Contain(optionalRule));
+            Assert.That(document.Sections.Single(section => section.Heading == "Use notes").DetailsOnly, Is.True);
+            Assert.That(document.Sections.Single(section => section.Heading == "Description").DetailsOnly, Is.True);
+
+            Call(input, "OpenInventoryDetailsReader");
+            var full = input.AnnouncementUI.Document;
+            Assert.That(full.HasDetails, Is.False, "F1 opens the complete reader in one action");
+            Assert.That(full.Sections.Single(section => section.Heading == "Use notes").Text, Does.Contain(optionalRule));
+            Assert.That(full.Sections.Any(section => section.Heading == "Handling"), Is.True);
+        }
+
         [Test] public void KeyboardF1DispatchesTheRealInventoryRouteWithItemIdentity()
         {
             var item = Select("HealingTonic", false); var devices = new InputTestFixture(); devices.Setup();

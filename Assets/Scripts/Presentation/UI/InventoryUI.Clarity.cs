@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
         /// <summary>Preserves the selected decision prose while borrowing current examine
         /// metadata for a single owned item. Composite previews remain neutral. An invalidated
         /// item returns neither a document nor stale fallback text.</summary>
-        public AnnouncementDocument SelectedDecisionPresentation(out string text)
+        public AnnouncementDocument SelectedDecisionPresentation(out string text, bool includeAllDetails = false)
         {
             var viewer = PlayerEntity;
             var zone = CurrentZone;
@@ -40,6 +40,9 @@ namespace CavesOfOoo.Rendering
             var repair = visibleSections.FirstOrDefault(section => section.Heading == RepairExamine.Heading);
             if (repair != null && text.IndexOf(repair.Heading.ToUpperInvariant() + "\n", StringComparison.Ordinal) < 0)
                 text = repair.Heading.ToUpperInvariant() + "\n" + repair.Text + "\n\n" + text;
+            if (includeAllDetails && identity.HasDetails)
+                visibleSections = visibleSections.Select(section => section.DetailsOnly
+                    ? new AnnouncementSection(section.Heading, section.Text, section.Tone) : section).ToArray();
             return new AnnouncementDocument(identity.Title, identity.Kind,
                 visibleSections, identity.Facts,
                 identity.BlueprintName, identity.Glyph, identity.GlyphColor,
@@ -197,6 +200,19 @@ namespace CavesOfOoo.Rendering
                     sections = new[] { new AnnouncementSection("Decision details", details),
                         new AnnouncementSection(UseGuides.Heading, use) };
                 return details;
+            }
+            if (!item.HasPart<EquippablePart>() && item.Parts.Any(part => part is IDescribeUse))
+            {
+                var inspection = ExamineDocumentBuilder.BuildInventory(item, PlayerEntity);
+                if (inspection == null) return null;
+                var toolSections = new List<AnnouncementSection>(inspection.Sections);
+                string toolHandling = InventoryDecisionDetails.Handling(PlayerEntity, item);
+                if (!string.IsNullOrWhiteSpace(toolHandling))
+                    toolSections.Add(new AnnouncementSection("Handling", toolHandling, detailsOnly: true));
+                if (item.HasPart<TinkerItemPart>() || item.HasPart<MeleeWeaponPart>())
+                    toolSections.Add(new AnnouncementSection("Disassembly", InventoryDecisionDetails.Disassembly(PlayerEntity, item), detailsOnly: true));
+                sections = toolSections.AsReadOnly();
+                return string.Join("\n\n", toolSections.Select(section => section.Heading + "\n" + section.Text));
             }
             // Equipment captures full prose and compact overviews in one validated pass.
             if (!item.HasPart<EquippablePart>() || item.HasPart<FoodPart>()) return DetailsForItem(item);

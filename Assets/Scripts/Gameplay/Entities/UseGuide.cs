@@ -18,6 +18,8 @@ namespace CavesOfOoo.Core
         public readonly List<string> Needs = new List<string>();
         /// <summary>What it costs or risks, as sentences: finite supply, noise, time, what it refuses.</summary>
         public readonly List<string> Limits = new List<string>();
+        /// <summary>Longer instructions and secondary rules that can wait until Details.</summary>
+        public readonly List<string> Notes = new List<string>();
         /// <summary>Why the thing offers nothing at this moment, said only when none of its Parts shows a row (a vent is not near; the ground is wrong). Computed by the Part from the same rule that withholds the row.
         /// The first reason given stands, so the Part that owns the broadest condition (a kit still being carried) is not overruled by a machine's narrower one.</summary>
         public string WhyNot { get => _whyNot; set { if (_whyNot == null && !string.IsNullOrWhiteSpace(value)) _whyNot = value; } }
@@ -54,6 +56,7 @@ namespace CavesOfOoo.Core
         public const string HowLabel = "How to use: ", NeedsLabel = "Needs: ", LimitsLabel = "Cost and limits: ", NowCan = "Right now you can: ", NowCannot = "Right now you cannot: ", NowNot = " Not now: ", NowReason = "Right now: ";
         /// <summary>The heading of the full reader's section.</summary>
         public const string Heading = "How to use";
+        public const string NotesHeading = "Use notes";
         const int ShownRows = 4;
         /// <summary>What a carried tool says when it lies on the ground or in someone else's keeping: its rows are the carrier's, so nothing is offered until it is picked up.</summary>
         public const string PickUpFirst = "you are not carrying it: pick it up first";
@@ -67,8 +70,17 @@ namespace CavesOfOoo.Core
         /// Adds the guide's lines to <paramref name="into"/> (how, needs, limits, then the live line) and returns whether the entity describes its use at all. A carried thing is asked about its carrier;
         /// pass the viewer when the reader knows who is looking. With no viewer there is no "right now" line, only the facts.
         /// </summary>
-        public static bool Collect(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into)
+        public static bool Collect(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, bool includeNotes = true)
         {
+            if (!CollectOverview(owner, zone, cell, viewer, into, out var guide)) return false;
+            if (includeNotes && guide.Notes.Count > 0)
+                into.Add(NotesHeading + ": " + string.Join(" ", guide.Notes));
+            return true;
+        }
+
+        static bool CollectOverview(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, out UseGuide guide)
+        {
+            guide = null;
             if (owner == null || into == null) return false;
             var parts = owner.Parts; var users = new List<(int order, int index, IDescribeUse part)>();
             for (int i = 0; i < parts.Count; i++) if (parts[i] is IDescribeUse use) users.Add((SafeOrder(use), i, use));
@@ -78,7 +90,7 @@ namespace CavesOfOoo.Core
             zone = zone ?? owner.SpatialZone ?? viewer?.SpatialZone;
             cell = cell ?? (zone != null ? zone.GetEntityCell(owner) ?? zone.GetEntityCell(viewer) : null);
             var context = new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = false };
-            var guide = new UseGuide();
+            guide = new UseGuide();
             AddGroveRedGuide(context, guide);
             for (int i = 0; i < users.Count; i++)
             {
@@ -124,10 +136,24 @@ namespace CavesOfOoo.Core
         /// <summary>The Examine document's section text for the same block, or null when the entity describes no use.</summary>
         public static string SectionText(Entity owner, Zone zone, Cell cell, Entity viewer)
         {
-            var lines = new List<string>(); if (!Collect(owner, zone, cell, viewer, lines)) return null;
+            var sections = new List<AnnouncementSection>();
+            if (!AppendSections(owner, zone, cell, viewer, sections)) return null;
+            return string.Join("\n", sections.ConvertAll(section => section.DetailsOnly
+                ? section.Heading + ": " + section.Text : section.Text));
+        }
+
+        internal static bool AppendSections(Entity owner, Zone zone, Cell cell, Entity viewer, List<AnnouncementSection> sections)
+        {
+            var lines = new List<string>();
+            if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide)) return false;
             // The section's heading already says "How to use", so its first line does not repeat the label.
             if (lines.Count > 0 && lines[0].StartsWith(HowLabel, StringComparison.Ordinal)) lines[0] = lines[0].Substring(HowLabel.Length);
-            return string.Join("\n", lines);
+            var overview = lines.FindAll(line => !line.StartsWith("Right now", StringComparison.Ordinal));
+            sections.Add(new AnnouncementSection(Heading, string.Join("\n", lines),
+                AnnouncementTone.Normal, string.Join("\n", overview)));
+            if (guide.Notes.Count > 0)
+                sections.Add(new AnnouncementSection(NotesHeading, string.Join("\n", guide.Notes), detailsOnly: true));
+            return true;
         }
 
         /// <summary>Who is carrying or wearing it, when that is the player: a thing lying in a chest, or in a merchant's stock being previewed, is not being asked about by the chest or the merchant.</summary>

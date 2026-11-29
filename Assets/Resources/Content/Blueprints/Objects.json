@@ -4883,6 +4883,10 @@
       "Stats": [],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "HealingTonic"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -11919,6 +11923,10 @@
       ],
       "Tags": [
         {
+          "Key": "ExamineFlavor",
+          "Value": "Cudgel"
+        },
+        {
           "Key": "Tier",
           "Value": "1"
         }
@@ -12012,6 +12020,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "Buckler"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -12222,6 +12234,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "LeatherBoots"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -12516,6 +12532,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "IronshodBoots"
+        },
         {
           "Key": "Tier",
           "Value": "2"
@@ -16752,6 +16772,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "VenomDagger"
+        },
         {
           "Key": "Tier",
           "Value": "2"
@@ -26554,6 +26578,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "ExamineFlavor",
+          "Value": "Torch"
+        },
         {
           "Key": "Tier",
           "Value": "1"
@@ -62505,7 +62533,7 @@
           { "Key": "Value", "Value": "9" }
         ] },
         { "Name": "Examinable", "Params": [
-          { "Key": "Description", "Value": "A pegged timber frame. Set it down and assign it from a nearby camp box to preview the ground approaches it can cover." }
+          { "Key": "Description", "Value": "A pegged timber frame with a crossbar set low to the ground." }
         ] },
         { "Name": "PackableFixture", "Params": [
           { "Key": "Kind", "Value": "camp-guard" }

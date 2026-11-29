@@ -159,6 +159,14 @@ namespace CavesOfOoo.Tests
             Assert.That(summary, Does.Contain($"weakest observed {afterDraw.WeakestStrength}/6"));
             Assert.That(summary, Does.Contain($"{covered}/{afterDraw.Contacts.Count}").And.Contain("covered"));
             Assert.That(string.Join("\n", full), Does.Contain(summary).And.Contain("south 6/6"));
+            var examine = ExamineDocumentBuilder.BuildWorld(intake, Zone, cell, Actor);
+            Assert.That(examine.Sections.Single(section => section.Heading == "Current state").Text,
+                Does.Contain(summary).And.Not.Contain("south 6/6"));
+            var details = examine.Sections.Single(section => section.Heading == "Guard coverage");
+            Assert.That(details.DetailsOnly, Is.True);
+            Assert.That(details.Text, Does.Contain("south 6/6"));
+            var publicExamine = ExamineDocumentBuilder.BuildWorld(intake, Zone, cell);
+            Assert.That(publicExamine.Sections.Any(section => section.Heading == "Guard coverage"), Is.False);
 
             Assert.That(Clock.TickCount, Is.EqualTo(tick));
             Assert.That(source.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(stock));
