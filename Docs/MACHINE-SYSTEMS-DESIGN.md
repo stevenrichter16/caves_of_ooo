@@ -1,8 +1,18 @@
+**A camp still can supply one paid local repair.**
+The saved Peat Works order reserves one compatible measure from the exact
+planned box. Ressa checks both walking legs and loads at the recorded square.
+Only pickup makes her finite 16-dram payment available. She returns with
+both measures for ordinary Repair. The traveler can still repair directly.
+The box keeps its identity. Work stock stays outside the cutter's retail
+stock until the repair handoff or the bill closes. The shed trial qualifies
+a local camping and logistics use. Full fractionating still acceptance,
+repeated purchases and away collection remain open.
+[Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md)
+
 **A visiting cutter reads the Peat Works rig.**
 Ressa stands on dry ground near the original damaged rig at newly visited
 Peat Works. Examining her gives the same clay bill as the rig itself.
-The next collection slice can use this exact carrier and the existing
-porter rules. Paid custody, delivery and repair remain separate gates.
+The paid pickup uses this exact carrier and the existing porter rules.
 [Peat Works visitor and route qualification](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
 
 **Salvaged timber can become a camp box.**

@@ -1,3 +1,12 @@
+**A portable still supplies an actual repair buyer for #21–27 and #41–45.**
+At Peat Works the traveler boxed one compatible clay measure. Ressa held
+16 drams while the exact landing was occupied, kept the booking through
+Continue and collected it when the player moved. Her two returned measures
+repaired the original rig through the ordinary action. The clear shed replay
+used an additional empty box and excluded the four pursuers recorded during
+the first attempt. Natural interruptions on a paid long route remain open.
+[Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md)
+
 **Second pass, repair-stock feedback — November 28, 2026.**
 For #2 and #36, the shared clay repair bill shows the current compatible
 count in the nearby action card and on an attempted shortfall. Peat Works

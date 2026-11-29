@@ -410,6 +410,7 @@ namespace CavesOfOoo.Core
                 actor.FireEventAndRelease(endTurn);
                 LocalPorterLedgerPart.Reconcile(actor, zone);
                 GleanersClayBuyerPart.Reconcile(actor, zone);
+                PeatWorksClayOrderPart.Reconcile(actor, zone);
                 SeventhPositionPart.OnPlayerTurnEnded(actor, zone);
                 WorldAmbience.OnPlayerTurnEnded(actor, zone);
 

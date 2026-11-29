@@ -1,0 +1,464 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Diagnostics;
+
+namespace CavesOfOoo.Core
+{
+    public enum PeatClayOrderPhase { Open, AwaitingPickup, Returning, Delivered, HandedOver, Lost, KeptAfterRepair }
+
+    /// <summary>One local clay purchase retained by the original cutters' notice.</summary>
+    public sealed class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    {
+        internal const int Price = 16;
+        internal const string BookPrefix = "PeatClayBook|";
+        private const string CancelPrefix = "PeatClayCancel|";
+        private const string PayoutPrefix = "PeatClayPayout|";
+        private const string HandoverPrefix = "PeatClayHandover|";
+
+        public override string Name => "PeatWorksClayOrder";
+        public Entity Buyer, Rig, Seller, Still, Box, Cargo, Stock, LoadingGround;
+        public int Budget, Escrow, Payout, Revision, DraftRevision, LoadingX, LoadingY, ExpiresAt;
+        public string OrderID;
+        public PeatClayOrderPhase Phase;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 37;
+
+        private static Entity Notice(Zone zone)
+        {
+            if (zone?.ZoneID != SoddenDistrictPlan.WorksZoneID) return null;
+            var notices = zone.GetCell(8, 11).Objects.Where(owner => owner.BlueprintName == "SoddenRouteNotice"
+                && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice" && ExactGround(owner, zone)).Take(2).ToArray();
+            return notices.Length == 1 ? notices[0] : null;
+        }
+
+        internal static PeatWorksClayOrderPart At(Zone zone) => Notice(zone)?.GetPart<PeatWorksClayOrderPart>();
+        internal static bool ReservesTradeStock(Entity buyer, Entity item, Zone zone)
+            => item != null && At(zone) is { } order && order.Buyer == buyer
+                && (order.Phase is PeatClayOrderPhase.Open or PeatClayOrderPhase.AwaitingPickup or PeatClayOrderPhase.Returning or PeatClayOrderPhase.Delivered)
+                && (item == order.Stock || item == order.Cargo);
+
+        internal static bool AcceptsClay(Entity item, Zone zone)
+            => RepairMaterialPart.ReadPayment(WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory,
+                item, RepairRecipeRegistry.Get(FieldWorkRigRules.Recipe), out _);
+
+        private bool CurrentAccount(Zone zone) => At(zone) == this && ParentEntity?.GetPart<PeatWorksClayOrderPart>() == this;
+        private static Cell Home(Zone zone) => zone.GetCell(PeatWorksCutterSite.HomeX, PeatWorksCutterSite.HomeY);
+        private Cell Landing(Zone zone) => zone.GetCell(LoadingX, LoadingY);
+
+        internal static bool RoleCommand(string command) => command != null && (command.StartsWith(BookPrefix, StringComparison.Ordinal)
+            || command.StartsWith(CancelPrefix, StringComparison.Ordinal) || command.StartsWith(PayoutPrefix, StringComparison.Ordinal)
+            || command.StartsWith(HandoverPrefix, StringComparison.Ordinal));
+
+        public bool OwnsInventoryReceipt(string command) => command != null
+            && (command.StartsWith(PayoutPrefix, StringComparison.Ordinal) || command.StartsWith(CancelPrefix, StringComparison.Ordinal));
+
+        public string DescribeState(DescribeContext context) => context.Viewer == Seller && CurrentAccount(context.Zone) ? Phase switch
+        {
+            PeatClayOrderPhase.AwaitingPickup => $"Ressa will collect one measure from the camp box at the agreed loading spot. {Escrow} drams set aside.",
+            PeatClayOrderPhase.Returning => "Ressa has the clay and is returning to the rig.",
+            PeatClayOrderPhase.Delivered => "Ressa has two measures for the rig.",
+            PeatClayOrderPhase.HandedOver => Rig?.GetPart<RepairablePart>()?.Repaired == true
+                ? "The rig is repaired." : "Ressa handed you both measures for the rig.",
+            PeatClayOrderPhase.KeptAfterRepair => "Ressa kept the clay when the rig stopped needing the order.",
+            PeatClayOrderPhase.Lost => "The clay did not reach the rig.",
+            _ => null
+        } : null;
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID is not ("GetInventoryActions" or "InventoryAction")) return true;
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+            return AtNotice(actor, zone) ? HandleAccountAction(actor, zone, e, atBuyer: false) : true;
+        }
+
+        internal static bool HandleCutter(PeatWorksCutterPart role, GameEvent e)
+        {
+            if (e.ID is not ("GetInventoryActions" or "InventoryAction" or "Died") && e.ID != AIBoredEvent.ID) return true;
+            var buyer = role.ParentEntity;
+            var zone = e.GetParameter<Zone>("Zone") ?? buyer?.SpatialZone;
+            var order = At(zone);
+            if (order?.Buyer == buyer && e.ID == "Died" && e.GetParameter<Entity>("Target") == buyer)
+            {
+                order.ResolveInvalid(zone);
+                return true;
+            }
+            if (order?.Buyer == buyer && e.ID == AIBoredEvent.ID && order.BuyerTurn(zone))
+            {
+                e.Handled = true;
+                return false;
+            }
+            if (e.ID is not ("GetInventoryActions" or "InventoryAction")) return true;
+            var seller = e.GetParameter<Entity>("Actor");
+            if (!AtCutter(seller, buyer, zone)) return true;
+            if (e.ID == "GetInventoryActions")
+            {
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                if (rows != null && (order == null || order.Phase == PeatClayOrderPhase.Open) && role.IsCurrent(zone))
+                    AddBookingRows(role, seller, zone, order, rows);
+                return order?.Buyer == buyer ? order.HandleAccountAction(seller, zone, e, atBuyer: true) : true;
+            }
+            string command = e.GetStringParameter("Command");
+            if (command?.StartsWith(BookPrefix, StringComparison.Ordinal) != true)
+                return order?.Buyer == buyer ? order.HandleAccountAction(seller, zone, e, atBuyer: true) : true;
+            if (e.GetParameter<InventoryTransaction>("InventoryTransaction") is { } tx)
+                e.Handled = Book(role, seller, zone, command, tx);
+            return !e.Handled;
+        }
+
+        private static void AddBookingRows(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, InventoryActionList rows)
+        {
+            bool offered = false;
+            foreach (var still in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
+            {
+                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out int there, out int back)) continue;
+                string key = BookingKey(seller, role.ParentEntity, plan, clay, landing, order?.Revision ?? 0, there, back);
+                rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams)", key,
+                    $"Ressa walks {there} steps to the agreed loading spot and {back} back. The box stays in place. Collect payment from Ressa or at the cutters' notice.",
+                    'v', 55, time: ActionTime.OneAction);
+                offered = true;
+            }
+            if (!offered)
+                rows.AddDisabled("BookPeatClay", "sell one measure of clay", "pickup-not-ready",
+                    "Plan a pickup from your camp still. Put one measure of clay in its box and leave both walking legs clear.", 'v', 55);
+        }
+
+        private static bool Quote(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, Entity still,
+            out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out int there, out int back)
+        {
+            plan = still.GetPart<FieldPickupPlanPart>(); clay = null; landing = null; there = back = 0;
+            var buyer = role.ParentEntity;
+            if (!role.IsCurrent(zone) || Notice(zone) == null || !AtCutter(seller, buyer, zone)
+                || !LocalPorterPart.CanDoLocalWork(buyer, zone) || zone.GetEntityCell(buyer) != Home(zone)
+                || (order != null && (order.Phase != PeatClayOrderPhase.Open || order.Buyer != buyer || order.Rig != role.Rig
+                    || order.Budget != Price || order.Escrow != 0 || order.Payout != 0 || order.Revision == int.MaxValue
+                    || !ExactCarried(buyer, order.Stock))) || CountClay(buyer) != (order == null ? 0 : 1)) return false;
+            if (plan == null || !plan.TryGetStillPickupLayout(seller, zone, out landing) || LocalPorterReservationPart.Blocks(plan.Storage)
+                || !LocalPorterPart.ClearStep(buyer, zone, landing) || PlacementCheck.Hazard(zone, landing, buyer)) return false;
+            clay = OneClay(plan.Storage, zone);
+            if (clay == null || !Fits(buyer, clay)) return false;
+            var stop = landing;
+            var outward = LocalPorterPart.Route(buyer, plan.Storage, zone, cell => cell == stop);
+            var inward = RouteHome(buyer, zone, stop);
+            if (outward == null || inward == null) return false;
+            there = outward.Count; back = inward.Count;
+            return true;
+        }
+
+        private static bool Book(PeatWorksCutterPart role, Entity seller, Zone zone, string command, InventoryTransaction tx)
+        {
+            var bits = command.Split('|');
+            if (bits.Length != 11) return false;
+            var still = WorldResourceActions.ExactGround(zone, bits[3]);
+            var anchor = Notice(zone);
+            var account = At(zone);
+            if (still == null || anchor == null || !Quote(role, seller, zone, account, still, out var plan, out var clay,
+                    out var landing, out int there, out int back)
+                || command != BookingKey(seller, role.ParentEntity, plan, clay, landing, account?.Revision ?? 0, there, back)) return false;
+            var buyer = role.ParentEntity;
+            var box = plan.Storage;
+            if (!tx.TryClaim(anchor, seller, BookPrefix) || !tx.TryClaim(buyer, seller, BookPrefix)
+                || !tx.TryClaim(box, seller, BookPrefix) || !tx.TryClaim(clay, seller, BookPrefix)
+                || !tx.TryClaim(still, seller, BookPrefix)) return false;
+
+            // Opening the work purse assigns one finite measure once to this exact native visitor.
+            // Cancellation reuses this saved purse and stock.
+            if (account == null)
+            {
+                var factory = WorldLocationContext.For(zone)?.Factory;
+                var stock = factory?.CreateEntity("FireClay");
+                var inventory = buyer.GetPart<InventoryPart>();
+                if (stock?.BlueprintName != "FireClay" || stock.ID == clay.ID || stock.SpatialZone != null || !IsOneClay(stock, zone)
+                    || stock.GetPart<PhysicsPart>()?.InInventory != null || !Fits(buyer, stock)
+                    || zone.GetReadOnlyEntities().Any(owner => owner.ID == stock.ID || owner.GetPart<InventoryPart>()?.Objects.Any(item => item.ID == stock.ID) == true
+                        || owner.GetPart<ContainerPart>()?.Contents.Any(item => item.ID == stock.ID) == true)
+                    || Notice(zone) != anchor || At(zone) != null || CountClay(buyer) != 0 || !tx.TryClaim(stock, seller, BookPrefix)) return false;
+                account = new PeatWorksClayOrderPart { Buyer = buyer, Rig = role.Rig, Budget = Price, Stock = stock };
+                var issued = account;
+                tx.Do(() => anchor.AddPart(issued), () => anchor.RemovePart(issued));
+                var pack = InventoryTransferSnapshot.Capture(inventory, stock);
+                tx.Do(null, pack.Restore);
+                if (!pack.Apply(() => inventory.AddRetrievedObject(stock)) || !ExactCarried(buyer, stock) || !Fits(buyer, clay)) return false;
+            }
+            return account.Begin(seller, still, plan, clay, landing, command, zone, tx);
+        }
+
+        private bool Begin(Entity seller, Entity still, FieldPickupPlanPart plan, Entity cargo, Cell landing, string command, Zone zone, InventoryTransaction tx)
+        {
+            var box = plan.Storage;
+            var mark = new LocalPorterReservationPart { Ledger = ParentEntity, OrderID = command };
+            int revision = Revision;
+            tx.Do(() =>
+            {
+                Box = box; Still = still; Seller = seller; Cargo = cargo; LoadingGround = plan.LoadingGround;
+                LoadingX = landing.X; LoadingY = landing.Y; DraftRevision = plan.Revision;
+                ExpiresAt = (int)Math.Min(int.MaxValue, (long)WorldClock.CurrentTick + WorldClock.DayLengthTicks);
+                Budget = 0; Escrow = Price; Revision = revision + 1; OrderID = command;
+                Phase = PeatClayOrderPhase.AwaitingPickup;
+                box.AddPart(mark);
+            }, () =>
+            {
+                box.RemovePart(mark);
+                ClearDraft(); Budget = Price; Escrow = 0; Revision = revision; Phase = PeatClayOrderPhase.Open;
+            });
+            tx.BeforeCommit(() => AtCutter(seller, Buyer, zone) && PendingStockCurrent(zone)
+                && LocalPorterPart.CanDoLocalWork(Buyer, zone) && CanLoad(zone));
+            tx.AfterCommit(() => MessageLog.Add($"Ressa sets aside {Price} drams and will collect one measure at the agreed spot."));
+            return true;
+        }
+
+        private bool HandleAccountAction(Entity actor, Zone zone, GameEvent e, bool atBuyer)
+        {
+            if (actor != Seller || !CurrentAccount(zone)) return true;
+            if (e.ID == "GetInventoryActions")
+            {
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                if (Phase == PeatClayOrderPhase.AwaitingPickup)
+                    rows?.AddActionWithHint("CancelPeatClay", "cancel clay sale", Key(CancelPrefix),
+                        "Release the reserved measure and leave it in the same box.", '\0', 56, time: ActionTime.Free);
+                if (Payout == Price)
+                    rows?.AddActionWithHint("CollectPeatClay", $"collect clay payment ({Price} drams)", Key(PayoutPrefix),
+                        "Take the money Ressa set aside at pickup.", '\0', 57, time: ActionTime.Free);
+                if (atBuyer && AtRepairHandoff(zone))
+                    rows?.AddActionWithHint("TakePeatWorkClay", "take two measures for the rig", Key(HandoverPrefix),
+                        "Use Repair on the rig with these two measures.", 'v', 55, time: ActionTime.OneAction);
+                return true;
+            }
+            string command = e.GetStringParameter("Command");
+            if (!RoleCommand(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx) return true;
+            bool Near() => atBuyer ? AtCutter(actor, Buyer, zone) : AtNotice(actor, zone);
+            e.Handled = command == Key(CancelPrefix) ? Near() && Cancel(actor, zone, tx, Near)
+                : command == Key(PayoutPrefix) ? Near() && Pay(actor, zone, tx, Near)
+                : atBuyer && command == Key(HandoverPrefix) && Near() && Handover(actor, zone, tx);
+            return !e.Handled;
+        }
+
+        private bool Pay(Entity actor, Zone zone, InventoryTransaction tx, Func<bool> nearby)
+        {
+            if (Payout != Price || (long)TradeSystem.GetDrams(actor) + Price > int.MaxValue
+                || !tx.TryClaim(ParentEntity, actor, PayoutPrefix)) return false;
+            tx.Do(() => Payout = 0, () => Payout = Price);
+            tx.DeferCurrencyCredit(actor, Price);
+            tx.BeforeCommit(() => CurrentAccount(zone) && Seller == actor && nearby());
+            tx.AfterCommit(() => MessageLog.Add($"You collect {Price} drams for the clay."));
+            return true;
+        }
+
+        private bool Cancel(Entity actor, Zone zone, InventoryTransaction tx, Func<bool> nearby = null)
+        {
+            if (Phase != PeatClayOrderPhase.AwaitingPickup || Escrow != Price || Budget != 0
+                || !tx.TryClaim(ParentEntity, actor, CancelPrefix)) return false;
+            var box = Box; var mark = OwnMark();
+            var saved = (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID);
+            tx.Do(() =>
+            {
+                if (mark != null) box.RemovePart(mark);
+                ClearDraft(); Budget = Price; Escrow = 0; Phase = PeatClayOrderPhase.Open;
+            }, () =>
+            {
+                (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID) = saved;
+                if (mark != null) box.AddPart(mark);
+                Budget = 0; Escrow = Price; Phase = PeatClayOrderPhase.AwaitingPickup;
+            });
+            tx.BeforeCommit(() => CurrentAccount(zone) && Phase == PeatClayOrderPhase.Open && (nearby == null || nearby()));
+            tx.AfterCommit(() => MessageLog.Add("Ressa releases the reserved clay."));
+            return true;
+        }
+
+        private void ClearDraft()
+        {
+            Seller = Still = Box = Cargo = LoadingGround = null;
+            LoadingX = LoadingY = DraftRevision = ExpiresAt = 0;
+            OrderID = null;
+        }
+
+        private bool BuyerTurn(Zone zone)
+        {
+            if (!CurrentAccount(zone) || !LocalPorterPart.CanDoLocalWork(Buyer, zone)) return false;
+            var here = zone.GetEntityCell(Buyer);
+            if (Phase == PeatClayOrderPhase.AwaitingPickup)
+            {
+                if (!PendingStockCurrent(zone))
+                {
+                    Execute(tx => Cancel(Buyer, zone, tx));
+                    return true;
+                }
+                if (!LandingSafe(zone)) return true;
+                if (here == Landing(zone))
+                {
+                    Execute(tx => Collect(zone, tx));
+                    return true;
+                }
+                var landing = Landing(zone);
+                var route = LocalPorterPart.Route(Buyer, Box, zone, cell => cell == landing);
+                return Step(zone, route, () => PendingStockCurrent(zone) && LandingSafe(zone));
+            }
+            if (Phase != PeatClayOrderPhase.Returning) return false;
+            if (!CarryingBoth()) return Execute(MarkLost);
+            if (!FitsWhileLoaded()) return true;
+            if (here == Home(zone))
+            {
+                Phase = PeatWorksCutterSite.DamagedRig(Rig, zone) ? PeatClayOrderPhase.Delivered : PeatClayOrderPhase.KeptAfterRepair;
+                if (here.IsVisible) MessageLog.Add(Phase == PeatClayOrderPhase.Delivered
+                    ? "Ressa brings the clay back to the rig." : "Ressa returns and keeps the clay she bought.");
+                return true;
+            }
+            return Step(zone, RouteHome(Buyer, zone), () => CarryingBoth() && FitsWhileLoaded());
+        }
+
+        private bool Step(Zone zone, List<Cell> route, Func<bool> stillAllowed)
+        {
+            if (route is not { Count: > 0 }) return true;
+            var here = zone.GetEntityCell(Buyer);
+            var next = route[0];
+            MovementSystem.TryMoveChecked(Buyer, zone, next.X - here.X, next.Y - here.Y,
+                () => CurrentAccount(zone) && zone.GetEntityCell(Buyer) == here && LocalPorterPart.CanDoLocalWork(Buyer, zone)
+                    && stillAllowed() && LocalPorterPart.ClearStep(Buyer, zone, next));
+            return true;
+        }
+
+        private bool Collect(Zone zone, InventoryTransaction tx)
+        {
+            bool AtPickup() => zone.GetEntityCell(Buyer) == Landing(zone) && LocalPorterPart.CanDoLocalWork(Buyer, zone) && CanLoad(zone);
+            if (!PendingStockCurrent(zone) || !AtPickup() || !ClaimParticipants(Buyer, tx)
+                || !tx.TryClaim(Box, Buyer, BookPrefix)) return false;
+            var box = Box.GetPart<ContainerPart>();
+            var mark = OwnMark();
+            var source = InventoryTransferSnapshot.Capture(box);
+            var inventory = Buyer.GetPart<InventoryPart>();
+            tx.Do(null, source.Restore);
+            if (!source.Apply(() => box.RemoveItem(Cargo))) return false;
+            var destination = InventoryTransferSnapshot.Capture(inventory, Cargo);
+            tx.Do(null, destination.Restore);
+            if (!destination.Apply(() => inventory.AddRetrievedObject(Cargo)) || !CarryingBoth()) return false;
+            tx.Do(() => { Box.RemovePart(mark); Phase = PeatClayOrderPhase.Returning; Escrow = 0; Payout = Price; },
+                () => { Box.AddPart(mark); Phase = PeatClayOrderPhase.AwaitingPickup; Escrow = Price; Payout = 0; });
+            tx.BeforeCommit(() => CurrentAccount(zone) && LayoutCurrent(zone) && Box.GetPart<ContainerPart>() == box
+                && !box.Contents.Contains(Cargo) && CarryingBoth() && zone.GetEntityCell(Buyer) == Landing(zone)
+                && FitsWhileLoaded() && LandingSafe(zone) && LocalPorterPart.CanDoLocalWork(Buyer, zone)
+                && RouteHome(Buyer, zone) != null);
+            tx.AfterCommit(() =>
+            {
+                if (Landing(zone).IsVisible) MessageLog.Add("Ressa takes the clay from the box. Your payment is ready.");
+            });
+            return true;
+        }
+
+        private bool Handover(Entity actor, Zone zone, InventoryTransaction tx)
+        {
+            var pack = actor.GetPart<InventoryPart>();
+            var source = Buyer.GetPart<InventoryPart>();
+            if (!AtRepairHandoff(zone) || !CarriedStorage.FitsCombinedLoad(pack, (long)InventoryPart.GetItemWeight(Cargo)
+                + InventoryPart.GetItemWeight(Stock)) || !ClaimParticipants(actor, tx)) return false;
+            var withdraw = InventoryTransferSnapshot.Capture(source);
+            var receive = InventoryTransferSnapshot.Capture(pack, Cargo, Stock);
+            tx.Do(null, withdraw.Restore);
+            if (!withdraw.Apply(() => source.RemoveObject(Cargo) && source.RemoveObject(Stock))) return false;
+            tx.Do(null, receive.Restore);
+            if (!receive.Apply(() => pack.AddRetrievedObject(Cargo) && pack.AddRetrievedObject(Stock))) return false;
+            tx.Do(() => Phase = PeatClayOrderPhase.HandedOver, () => Phase = PeatClayOrderPhase.Delivered);
+            tx.BeforeCommit(() => CurrentAccount(zone) && Seller == actor && AtCutter(actor, Buyer, zone)
+                && PeatWorksCutterSite.DamagedRig(Rig, zone) && zone.GetEntityCell(Buyer) == Home(zone)
+                && ExactCarried(actor, Cargo) && ExactCarried(actor, Stock));
+            tx.AfterCommit(() => MessageLog.Add("Ressa hands you both clay measures for the rig."));
+            return true;
+        }
+
+        internal static void Reconcile(Entity player, Zone zone)
+        {
+            if (player?.HasTag("Player") == true && player.SpatialZone == zone) At(zone)?.ResolveInvalid(zone);
+        }
+
+        private void ResolveInvalid(Zone zone)
+        {
+            if (!CurrentAccount(zone)) return;
+            if (Phase == PeatClayOrderPhase.AwaitingPickup && !PendingStockCurrent(zone)) Execute(tx => Cancel(Seller ?? Buyer, zone, tx));
+            if ((Phase is PeatClayOrderPhase.Returning or PeatClayOrderPhase.Delivered) && !CarryingBoth()) Execute(MarkLost);
+            else if (Phase == PeatClayOrderPhase.Delivered && !PeatWorksCutterSite.DamagedRig(Rig, zone))
+                Phase = PeatClayOrderPhase.KeptAfterRepair;
+        }
+
+        private bool MarkLost(InventoryTransaction tx)
+        {
+            if (!tx.TryClaim(ParentEntity, Seller ?? Buyer, BookPrefix)) return false;
+            var previous = Phase;
+            tx.Do(() => Phase = PeatClayOrderPhase.Lost, () => Phase = previous);
+            return true;
+        }
+
+        private bool AtRepairHandoff(Zone zone) => Phase == PeatClayOrderPhase.Delivered && CarryingBoth() && FitsWhileLoaded()
+            && PeatWorksCutterSite.DamagedRig(Rig, zone) && zone.GetEntityCell(Buyer) == Home(zone);
+        private bool AtNotice(Entity actor, Zone zone) => CurrentAccount(zone) && PlayerCanUse(actor, ParentEntity, zone);
+        private static bool AtCutter(Entity actor, Entity buyer, Zone zone) => LocalGatheringClaims.Alive(buyer)
+            && PlayerCanUse(actor, buyer, zone) && !FactionManager.IsHostile(buyer, actor);
+        private static bool PlayerCanUse(Entity actor, Entity target, Zone zone) => actor?.HasTag("Player") == true
+            && PreparationActions.CurrentActor(actor, zone) && WorldResourceActions.Nearby(actor, target, zone)
+            && RouteWorkMenu.Visible(zone.GetEntityCell(target)) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
+        private bool PendingStockCurrent(Zone zone) => Phase == PeatClayOrderPhase.AwaitingPickup && Escrow == Price && Budget == 0
+            && WorldClock.CurrentTick < ExpiresAt && CurrentAccount(zone) && LocalGatheringClaims.Alive(Buyer)
+            && ExactGround(Buyer, zone) && PeatWorksCutterSite.DamagedRig(Rig, zone) && LayoutCurrent(zone)
+            && ExactCarried(Buyer, Stock) && CountClay(Buyer) == 1 && OneClay(Box, zone) == Cargo && OwnMark() != null;
+        private bool LayoutCurrent(Zone zone) => Still?.GetPart<FieldPickupPlanPart>() is { } plan && plan.Revision == DraftRevision
+            && plan.Storage == Box && plan.LoadingGround == LoadingGround && plan.TryGetStillPickupLayout(Seller, zone, out var landing)
+            && landing == Landing(zone);
+        private bool LandingSafe(Zone zone) => LocalPorterPart.ClearStep(Buyer, zone, Landing(zone))
+            && !PlacementCheck.Hazard(zone, Landing(zone), Buyer);
+        private bool CanLoad(Zone zone) => LandingSafe(zone) && Fits(Buyer, Cargo) && RouteHome(Buyer, zone, Landing(zone)) != null;
+        private bool FitsWhileLoaded() => LocalPorterPart.FitsWeight(Buyer, Cargo, InventoryPart.GetItemWeight(Cargo), true, out _)
+            && LocalPorterPart.FitsWeight(Buyer, Stock, InventoryPart.GetItemWeight(Stock), true, out _);
+        private bool CarryingBoth() => LocalGatheringClaims.Alive(Buyer) && Cargo != Stock && ExactCarried(Buyer, Cargo) && ExactCarried(Buyer, Stock);
+        private bool ClaimParticipants(Entity actor, InventoryTransaction tx) => tx.TryClaim(ParentEntity, actor, BookPrefix)
+            && tx.TryClaim(Buyer, actor, BookPrefix) && tx.TryClaim(Cargo, actor, BookPrefix) && tx.TryClaim(Stock, actor, BookPrefix);
+        private LocalPorterReservationPart OwnMark() => Box?.GetPart<LocalPorterReservationPart>() is { } mark
+            && mark.Ledger == ParentEntity && mark.OrderID == OrderID && !string.IsNullOrEmpty(OrderID) ? mark : null;
+        private static bool ExactGround(Entity entity, Zone zone) => WorldResourceActions.Ground(entity, zone)
+            && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(entity)) == entity;
+        private static bool ExactCarried(Entity actor, Entity item) => IsOneClay(item, actor?.SpatialZone) && PreparationActions.Carried(actor, item)
+            && WorldResourceActions.ExactCarried(actor, PreparationActions.Escaped(item)) == item;
+        private static bool IsOneClay(Entity item, Zone zone) => item?.GetPart<StackerPart>() is { StackCount: 1 } stack && stack.ParentEntity == item
+            && item.HasTag("Item") && !item.HasPart<ContainerPart>() && !item.HasPart<InstallablePart>()
+            && item.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Equipped: null } physics && physics.ParentEntity == item
+            && AcceptsClay(item, zone);
+        private static Entity OneClay(Entity box, Zone zone)
+        {
+            if (!ExactGround(box, zone) || box.GetPart<ContainerPart>() is not { IsLocked: false } contents || contents.ParentEntity != box) return null;
+            var candidates = contents.Contents.Where(item => IsOneClay(item, zone) && item.SpatialZone == null
+                && item.GetPart<PhysicsPart>().InInventory == box && !LocalPorterReservationPart.Blocks(item)).Take(2).ToArray();
+            if (candidates.Length != 1) return null;
+            var candidate = candidates[0];
+            return contents.Contents.Count(item => item?.ID == candidate.ID) == 1
+                && !zone.GetReadOnlyEntities().Any(owner => owner.ID == candidate.ID) ? candidate : null;
+        }
+        private static bool Fits(Entity buyer, Entity item) => LocalPorterPart.FitsWeight(buyer, item, InventoryPart.GetItemWeight(item), false, out _);
+        private static List<Cell> RouteHome(Entity buyer, Zone zone, Cell from = null)
+            => LocalPorterPart.RouteToCell(buyer, zone.GetCell(PeatWorksCutterSite.RigX, PeatWorksCutterSite.RigY), zone, cell => cell == Home(zone), from);
+        private static long CountClay(Entity actor) => actor.GetPart<InventoryPart>().Objects
+            .Where(item => AcceptsClay(item, actor.SpatialZone))
+            .Sum(item => (long)Math.Max(0, item.GetPart<StackerPart>()?.StackCount ?? 1));
+        private string Key(string prefix) => $"{prefix}{ParentEntity.ID}|{Seller.ID}|{Revision}";
+        private static string BookingKey(Entity seller, Entity buyer, FieldPickupPlanPart plan, Entity cargo, Cell stop,
+            int revision, int there, int back)
+            => FormattableString.Invariant($"{BookPrefix}{seller.ID}|{buyer.ID}|{PreparationActions.Escaped(plan.ParentEntity)}|{plan.Storage.ID}|{cargo.ID}|{plan.Revision}|{revision}|{stop.X},{stop.Y}|{there}|{back}");
+
+        private bool Execute(Func<InventoryTransaction, bool> apply)
+        {
+            var transaction = new InventoryTransaction();
+            try
+            {
+                if (!apply(transaction)) return false;
+                transaction.Commit();
+                return transaction.IsCommitted;
+            }
+            catch (Exception error)
+            {
+                Diag.Record("ai", "PeatClayOrderInterrupted", Buyer, Box,
+                    payload: new { phase = Phase.ToString(), error = error.GetType().Name });
+                return transaction.IsCommitted;
+            }
+            finally { if (!transaction.IsCommitted) transaction.Rollback(); }
+        }
+    }
+}

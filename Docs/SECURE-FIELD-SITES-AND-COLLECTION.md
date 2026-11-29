@@ -259,6 +259,16 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**Finite shed pickup verified in controlled play.** Ressa buys one
+compatible measure from the selected still's exact box for 16 drams. An
+occupied landing pauses the same booking and keeps the escrow. She collects
+only at the named square and leaves the box standing. The seller claims the
+one payment from Ressa or the cutters' notice. If the traveler repairs the
+rig independently after purchase, Ressa can keep the stock and the seller
+still receives the payment. The earlier longer paths and the live pursuit
+remain separate evidence. The short paid replay excluded the four pursuers.
+[Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md)
+
 **Layout verified.** The installed still at (41,4) points to the box at
 (40,3) and loading ground at (41,3). The traveler used separate mire from
 the main cut and put the resulting fire clay into that exact box. Both
@@ -278,20 +288,16 @@ same placement and contents rules.
 
 The abandoned rig needs two compatible measures of clay. Ressa, a
 visiting Sumphold cutter, is present at a newly generated works and
-explains the rig's existing bill. The proposed appointment gives her
-one measure and a finite work purse for the other. The player could make
-the second measure from local mire in a portable still. Ressa would walk
-to the exact loading spot, pay for the one measure, and return with it.
-The traveler can also make or bring both measures and repair the rig
-directly.
+explains the rig's existing bill. The first appointment assigns one
+measure and a finite work purse for the other. The traveler can make
+the second measure from local mire in a portable still or bring a
+compatible measure. They can also bring both and repair the rig directly.
 [Native visitor at the rig](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
 
-Qualify a dry work point and both walking legs before authoring the order.
-Use a separate mire source to make the clay, then compare the same order
-across the intact and drained shallow crossing. That lets the traveler
-choose between changing the ground and keeping a usable detour. The
-previous play verifies portable production and the repair. The funded
-collection remains proposed.
+The earlier play verifies portable production and direct repair. The
+next comparison can use the same order across the intact and drained
+shallow crossing while wildlife remains active. The traveler can change
+the ground, keep the dry detour, or set up closer to the buyer.
 [Existing Peat Works playtest](Verification/MachineSystems/PeatWorksPortableClay20261128/README.md)
 
 ## Harvest, sale, and physical custody

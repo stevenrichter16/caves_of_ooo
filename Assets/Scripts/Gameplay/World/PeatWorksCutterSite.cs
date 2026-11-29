@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
     }
 
     /// <summary>Binds a visiting cutter to the original rig at Peat Works.</summary>
-    public sealed class PeatWorksCutterPart : Part, IDescribeState
+    public sealed class PeatWorksCutterPart : Part, IDescribeState, IInventoryActionReceiptOwner, ITraderStockPolicy
     {
         public override string Name => "PeatWorksCutter";
         public Entity Rig;
@@ -89,9 +89,23 @@ namespace CavesOfOoo.Core
             && LocalGatheringClaims.Alive(ParentEntity)
             && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(ParentEntity)) == ParentEntity;
 
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<PeatWorksCutterPart>() == this
+            && PeatWorksClayOrderPart.RoleCommand(command);
+
+        public bool AllowsTrade(Entity item, bool fromTrader) => ParentEntity?.SpatialZone is not { } zone
+            || zone.ZoneID != SoddenDistrictPlan.WorksZoneID
+            || (fromTrader ? !PeatWorksClayOrderPart.ReservesTradeStock(ParentEntity, item, zone)
+                : !PeatWorksClayOrderPart.AcceptsClay(item, zone));
+
+        public override bool HandleEvent(GameEvent e) => PeatWorksClayOrderPart.HandleCutter(this, e);
+
         public string DescribeState(DescribeContext context)
-            => IsCurrent(context.Zone) && RepairRecipeRegistry.Get(FieldWorkRigRules.Recipe) is { } recipe
+        {
+            var order = PeatWorksClayOrderPart.At(context.Zone);
+            if (order?.Buyer == ParentEntity && order.DescribeState(context) is string orderStatus) return orderStatus;
+            return IsCurrent(context.Zone) && RepairRecipeRegistry.Get(FieldWorkRigRules.Recipe) is { } recipe
                 ? $"{PeatWorksCutterSite.CutterName} cuts peat in Sumphold. She is looking over the old rig. Repair it with {Rig.GetPart<RepairablePart>().Bill(recipe)}."
                 : null;
+        }
     }
 }

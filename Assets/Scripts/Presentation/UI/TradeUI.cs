@@ -146,7 +146,7 @@ namespace CavesOfOoo.Rendering
                 for (int i = 0; i < playerInv.Objects.Count; i++)
                 {
                     var item = playerInv.Objects[i];
-                    if (item.GetPart<CommercePart>() != null)
+                    if (item.GetPart<CommercePart>() != null && TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))
                     {
                         int price = TradeSystem.GetSellPrice(item, _performance, _trader);
                         _rightRows.Add(BuildRow(item, price));

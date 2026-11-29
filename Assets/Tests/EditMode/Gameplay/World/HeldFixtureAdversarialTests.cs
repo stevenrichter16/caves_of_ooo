@@ -138,6 +138,80 @@ namespace CavesOfOoo.Tests
             CollectionAssert.Contains(kit.GetPart<ContainerPart>().Contents, heavy);
         }
 
+        [Test]
+        public void AReservedCampBoxCannotBeTakenMovedHandedOverOrPackedWithTheCamp()
+        {
+            PackableFixtureRegistry.ResetForTests();
+            var box = Carry("CampBox");
+            var still = Carry("CampStill");
+            Assert.True(Act(box, Row(box)));
+            Assert.True(Act(still, Row(still, "west")));
+            var cargo = Factory.CreateEntity("FireClay");
+            Assert.True(box.GetPart<ContainerPart>().AddItem(cargo));
+            var reservation = new LocalPorterReservationPart { Ledger = still, OrderID = "reserved-clay" };
+            box.AddPart(reservation);
+            int tick = Clock.TickCount;
+
+            foreach (string name in new[] { "TakeUpFixture", "MoveFixture", "HandOverFixture" })
+            {
+                var row = Actions(box).Single(action => action.Name == name);
+                Assert.That(row.DisabledCode, Is.EqualTo("pickup-reserved"));
+                Assert.That(row.DisabledReason, Does.Contain("Cancel the pickup"));
+            }
+            var packUp = Actions(still).Single(action => action.Name == "PackUpCamp");
+            Assert.That(packUp.IsDisabled, Is.True);
+            Assert.That(packUp.DisabledCode, Is.EqualTo("pickup-reserved"));
+
+            Assert.False(HeldFixtureActions.CanMoveTo(Actor, box, wild, AX + 2, AY, out string refusal));
+            Assert.That(refusal, Is.EqualTo("pickup-reserved"));
+            Assert.False(Act(box, "TakeUp|" + Tail(box)));
+            Assert.False(Act(box, HeldFixtureActions.MoveCommand(wild, box, AX + 2, AY)));
+            Assert.False(Act(box, "HandOver|" + Tail(box)));
+            Assert.False(Act(still, "PackUp|" + Tail(still)));
+
+            Assert.That(wild.GetEntityPosition(box), Is.EqualTo((AX + 1, AY)));
+            Assert.That(wild.GetEntityPosition(still), Is.EqualTo((AX - 1, AY)));
+            Assert.That(PlacementCheck.CountInZone(wild), Is.EqualTo(2));
+            Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(reservation));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+
+            Assert.True(box.RemovePart(reservation));
+            Assert.True(Act(still, "PackUp|" + Tail(still)));
+            CollectionAssert.Contains(Pack.Objects, box);
+            CollectionAssert.Contains(Pack.Objects, still);
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+        }
+
+        [Test]
+        public void AReservationAddedDuringBeforeUninstallKeepsTheOriginalInstalledBox()
+        {
+            PackableFixtureRegistry.ResetForTests();
+            var box = Carry("CampBox");
+            Assert.True(Act(box, Row(box)));
+            var reservation = new LocalPorterReservationPart { Ledger = Actor, OrderID = "new-reservation" };
+            var probe = new ReserveBeforeUninstall { Reservation = reservation };
+            box.AddPart(probe);
+
+            Assert.False(Act(box, "TakeUp|" + Tail(box)));
+            Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(reservation));
+            Assert.That(wild.GetEntityPosition(box), Is.EqualTo((AX + 1, AY)));
+            Assert.That(HeldFixtureActions.IsPlayerHeld(box), Is.True);
+            CollectionAssert.DoesNotContain(Pack.Objects, box);
+        }
+
+        private sealed class ReserveBeforeUninstall : Part
+        {
+            public LocalPorterReservationPart Reservation;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == InstallEvents.BeforeUninstall && Reservation.ParentEntity == null)
+                    ParentEntity.AddPart(Reservation);
+                return true;
+            }
+        }
+
         [Test] public void MarkerIdentityIsDerivedFromTheEntityAndStableAcrossTakeUpAndReSetDown()
         {
             var kit = Kit(); Assert.True(Act(kit, Row(kit))); string first = kit.GetPart<InstallationMarkerPart>().InstallationId; Assert.True(Act(kit, "TakeUp|" + Tail(kit)));

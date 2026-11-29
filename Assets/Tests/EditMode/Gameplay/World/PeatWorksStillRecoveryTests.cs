@@ -134,6 +134,151 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((55, 5), site.GetEntityPosition(cutter));
         }
 
+        private (Entity Cutter, Entity Still, Entity Box, Entity Clay) PrepareClaySale(string clayBlueprint = "FireClay")
+        {
+            ApproachTheCase();
+            var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            foreach (var threat in works.GetReadOnlyEntities().Where(entity => entity.HasTag("Creature")
+                && entity != player && entity != cutter).ToArray())
+                Assert.True(works.RemoveEntity(threat));
+            foreach (var (x, y) in new[] { (41, 3), (41, 4), (40, 3), (55, 4), (55, 5), (56, 5) })
+                works.GetCell(x, y).IsVisible = works.GetCell(x, y).Explored = true;
+            Assert.True(works.MoveEntity(player, 41, 3));
+
+            Entity Install(string blueprint, string direction)
+            {
+                var kit = Carry(blueprint);
+                var row = InventorySystem.GetActions(player, kit).Single(action => action.Name == "SetDownFixture"
+                    && !action.IsDisabled && action.Display == "set down " + direction);
+                Assert.True(InventorySystem.PerformAction(player, kit, row.Command, works));
+                return kit;
+            }
+
+            var still = Install("CampStill", "south");
+            var box = Install("CampBox", "west");
+            var plan = Menu(still).Single(row => row.Name == "PlanFieldPickup" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, still, plan.Command, works));
+            var clay = Carry(clayBlueprint);
+            Assert.True(InventorySystem.PutInContainer(player, box, clay));
+            Assert.True(works.MoveEntity(player, 55, 4));
+            return (cutter, still, box, clay);
+        }
+
+        [TestCase("FireClay")]
+        [TestCase("PreparedLiningClay")]
+        public void PeatClaySaleWaitsForTheExactLandingAndPaysOnlyOnce(string clayBlueprint)
+        {
+            var (cutter, _, box, cargo) = PrepareClaySale(clayBlueprint);
+            int before = TradeSystem.GetDrams(player);
+            var quote = Menu(cutter).SingleOrDefault(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.That(quote, Is.Not.Null, "The cutter quotes one exact compatible measure in the planned box.");
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before));
+            Assert.True(LocalPorterReservationPart.Blocks(box));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(Menu(cutter).Any(row => row.Name == "CollectPeatClay"), Is.False);
+            var stock = cutter.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "FireClay");
+            Assert.False(TradeSystem.CanBeTraded(stock, player, cutter, "Buy"));
+            CollectionAssert.DoesNotContain(TradeSystem.GetTraderStock(cutter), stock);
+
+            Assert.True(works.MoveEntity(player, 41, 3));
+            Assert.False(InventorySystem.TakeFromContainer(player, box, cargo));
+            for (int i = 0; i < 4; i++) Assert.False(AIBoredEvent.Check(cutter));
+            Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 80; i++) AIBoredEvent.Check(cutter);
+            Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
+            Assert.That(works.GetEntityPosition(box), Is.EqualTo((40, 3)));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(cutter));
+            Assert.False(TradeSystem.CanBeTraded(cargo, player, cutter, "Buy"));
+
+            Assert.True(works.MoveEntity(player, 55, 4));
+            string pay = Menu(cutter).Single(row => row.Name == "CollectPeatClay").Command;
+            Assert.True(InventorySystem.PerformAction(player, cutter, pay, works));
+            Assert.False(InventorySystem.PerformAction(player, cutter, pay, works));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before + 16));
+            string take = Menu(cutter).Single(row => row.Name == "TakePeatWorkClay").Command;
+            Assert.True(InventorySystem.PerformAction(player, cutter, take, works));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            CollectionAssert.Contains(Pack.Objects, cargo);
+            Assert.False(InventorySystem.PerformAction(player, cutter, take, works));
+            var rig = cutter.GetPart<PeatWorksCutterPart>().Rig;
+            Assert.True(InventorySystem.PerformAction(player, rig, RepairablePart.RepairCommand, works));
+            Assert.True(rig.GetPart<RepairablePart>().Repaired);
+            CollectionAssert.DoesNotContain(Pack.Objects, cargo);
+        }
+
+        [Test]
+        public void PeatClaySaleCancellationReleasesTheBoxWithoutIssuingASecondStockMeasure()
+        {
+            var (cutter, _, box, cargo) = PrepareClaySale();
+            int before = TradeSystem.GetDrams(player);
+            var quote = Menu(cutter).SingleOrDefault(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.That(quote, Is.Not.Null);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            var stock = cutter.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "FireClay");
+            string cancel = Menu(cutter).Single(row => row.Name == "CancelPeatClay").Command;
+            Assert.True(InventorySystem.PerformAction(player, cutter, cancel, works));
+            Assert.False(InventorySystem.PerformAction(player, cutter, cancel, works));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before));
+
+            var fresh = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.That(fresh.Command, Is.Not.EqualTo(quote.Command));
+            Assert.True(InventorySystem.PerformAction(player, cutter, fresh.Command, works));
+            Assert.That(cutter.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "FireClay"), Is.SameAs(stock));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void PeatClaySaleUsesTheOrderForCompatibleClayAndKeepsOrdinaryGoodsTradable()
+        {
+            ApproachTheCase();
+            var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            var dagger = cutter.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "Dagger");
+            Assert.True(TradeSystem.CanBeTraded(dagger, player, cutter, "Buy"));
+            Assert.False(TradeSystem.CanBeTraded(Carry("FireClay"), player, cutter, "Sell"));
+            Assert.False(TradeSystem.CanBeTraded(Carry("PreparedLiningClay"), player, cutter, "Sell"));
+        }
+
+        [Test]
+        public void PeatClaySalePaysAfterADirectRepairAndReturnsItsUnneededStockToTrade()
+        {
+            var (cutter, _, box, cargo) = PrepareClaySale();
+            int before = TradeSystem.GetDrams(player);
+            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            var notice = works.GetCell(8, 11).Objects.Single(entity => entity.BlueprintName == "SoddenRouteNotice");
+            var order = notice.GetPart<PeatWorksClayOrderPart>();
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.AwaitingPickup; i++) AIBoredEvent.Check(cutter);
+            Assert.That(order.Phase, Is.EqualTo(PeatClayOrderPhase.Returning));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(order.Payout, Is.EqualTo(16));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(cutter));
+
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var direct = Carry("FireClay");
+            direct.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(InventorySystem.PerformAction(player, order.Rig, RepairablePart.RepairCommand, works));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.Returning; i++) AIBoredEvent.Check(cutter);
+            Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
+            Assert.True(TradeSystem.CanBeTraded(cargo, player, cutter, "Buy"), "The arrived order no longer needs to hide its clay.");
+            Assert.True(works.MoveEntity(player, 55, 4));
+            Assert.False(Menu(cutter).Any(row => row.Name == "TakePeatWorkClay"));
+            string claim = Menu(cutter).Single(row => row.Name == "CollectPeatClay").Command;
+            Assert.True(InventorySystem.PerformAction(player, cutter, claim, works));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before + 16));
+            Assert.False(InventorySystem.PerformAction(player, cutter, claim, works));
+        }
+
         [Test]
         public void FreshWorksKeepsTheOldLockerAndOnePackedStillInASeparateCase()
         {

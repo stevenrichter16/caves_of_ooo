@@ -6,6 +6,12 @@ using CavesOfOoo.Core.Inventory.Commands;
 
 namespace CavesOfOoo.Core
 {
+    /// <summary>Allows a trader to reserve work stock independently of its retail stock.</summary>
+    internal interface ITraderStockPolicy
+    {
+        bool AllowsTrade(Entity item, bool fromTrader);
+    }
+
     /// <summary>
     /// Handles trade between entities (player ↔ merchant).
     /// Mirrors Qud's trade system: value from CommercePart, performance from Ego stat,
@@ -411,7 +417,16 @@ namespace CavesOfOoo.Core
             // own trade eligibility and prices, so empty the vessel first.
             if (CarriedStorage.UsesCarriedContents(item) && item.GetPart<ContainerPart>()?.Contents?.Count != 0)
                 return false;
-            return AllowsOwnershipChange(item, actor, trader, direction);
+            return AllowsOwnershipChange(item, actor, trader, direction)
+                && (direction != "Buy" && direction != "Sell" || AllowsTraderItem(trader, item, direction == "Buy"));
+        }
+
+        internal static bool AllowsTraderItem(Entity trader, Entity item, bool fromTrader)
+        {
+            if (trader == null) return true;
+            foreach (var part in trader.Parts)
+                if (part.ParentEntity == trader && part is ITraderStockPolicy policy && !policy.AllowsTrade(item, fromTrader)) return false;
+            return true;
         }
 
         // The carriage validates the whole container and its children itself.
@@ -450,7 +465,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < inv.Objects.Count; i++)
             {
                 var item = inv.Objects[i];
-                if (item.GetPart<CommercePart>() != null)
+                if (item.GetPart<CommercePart>() != null && AllowsTraderItem(trader, item, fromTrader: true))
                     result.Add(item);
             }
             return result;

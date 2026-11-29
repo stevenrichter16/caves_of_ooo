@@ -1,3 +1,13 @@
+**Sell locally processed clay to Ressa — November 29, 2026, America/Chicago.**
+The traveler baked and boxed one measure from the main cut. The original
+cutter quoted 16 drams and walked the two-step shed route. Occupying the
+landing kept the box, clay and funds in place through Continue. Moving
+aside allowed collection, payout and ordinary repair with two measures.
+This controlled replay retained earned materials and equipment, excluded
+four pursuing animals and supplied an empty shed box. Next package this
+playable set and qualify a paid route with live wildlife.
+[Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md)
+
 **Read common materials at a glance — November 29, 2026, America/Chicago.**
 Fire clay, silver sand, salvaged timber, knotflax cord and ward oil show
 their main field uses and relevant guide availability on the first page.

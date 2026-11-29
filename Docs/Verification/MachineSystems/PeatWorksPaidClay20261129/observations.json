@@ -1,0 +1,680 @@
+{
+  "nativeFixture": "Apple M5, Unity 6000.3.4f1 Editor, GameBootstrap",
+  "nativeRemovals": [
+    {
+      "ID": "17440",
+      "BlueprintName": "MawToad",
+      "x": 40,
+      "y": 4
+    },
+    {
+      "ID": "urqu:-1:s0",
+      "BlueprintName": "SariSnake",
+      "x": 39,
+      "y": 3
+    },
+    {
+      "ID": "urqu:-1:s1",
+      "BlueprintName": "SariSnake",
+      "x": 40,
+      "y": 2
+    },
+    {
+      "ID": "urqu:-1:s2",
+      "BlueprintName": "SariSnake",
+      "x": 39,
+      "y": 2
+    }
+  ],
+  "setupBox": {
+    "ID": "17867",
+    "BlueprintName": "CampBox",
+    "contents": 0
+  },
+  "world": {
+    "baked": {
+      "tick": 5150,
+      "player": [
+        55,
+        7
+      ],
+      "hp": 14,
+      "drams": 0,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": null,
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "stocked": {
+      "tick": 5150,
+      "player": [
+        55,
+        7
+      ],
+      "hp": 14,
+      "drams": 0,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [
+        {
+          "ID": "17868",
+          "BlueprintName": "FireClay",
+          "units": 1,
+          "volume": null,
+          "liquid": null,
+          "held": "17867"
+        }
+      ],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": null,
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "waiting": {
+      "tick": 5210,
+      "player": [
+        55,
+        7
+      ],
+      "hp": 14,
+      "drams": 0,
+      "buyer": [
+        55,
+        6
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": "PeatClayBook|2699|17836|17835|17867|17868|1|0|55,7|2|2",
+      "contents": [
+        {
+          "ID": "17868",
+          "BlueprintName": "FireClay",
+          "units": 1,
+          "volume": null,
+          "liquid": null,
+          "held": "17867"
+        }
+      ],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "AwaitingPickup",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 16,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "continued": {
+      "tick": 5210,
+      "player": [
+        55,
+        7
+      ],
+      "hp": 14,
+      "drams": 0,
+      "buyer": [
+        55,
+        6
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": "PeatClayBook|2699|17836|17835|17867|17868|1|0|55,7|2|2",
+      "contents": [
+        {
+          "ID": "17868",
+          "BlueprintName": "FireClay",
+          "units": 1,
+          "volume": null,
+          "liquid": null,
+          "held": "17867"
+        }
+      ],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "AwaitingPickup",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 16,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "payout": {
+      "tick": 5280,
+      "player": [
+        55,
+        4
+      ],
+      "hp": 14,
+      "drams": 16,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "Delivered",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 0,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "handed": {
+      "tick": 5290,
+      "player": [
+        55,
+        4
+      ],
+      "hp": 14,
+      "drams": 16,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "HandedOver",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 0,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": false
+      },
+      "nativeMire": 48
+    },
+    "fixed": {
+      "tick": 5300,
+      "player": [
+        55,
+        4
+      ],
+      "hp": 14,
+      "drams": 16,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "HandedOver",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 0,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": true
+      },
+      "nativeMire": 48
+    },
+    "resumed": {
+      "tick": 5300,
+      "player": [
+        55,
+        4
+      ],
+      "hp": 14,
+      "drams": 16,
+      "buyer": [
+        55,
+        5
+      ],
+      "buyerHP": 20,
+      "box": [
+        56,
+        7
+      ],
+      "still": [
+        54,
+        7
+      ],
+      "reserved": null,
+      "contents": [],
+      "plan": {
+        "Revision": 1,
+        "storage": "17867",
+        "location": [
+          55,
+          7
+        ]
+      },
+      "order": {
+        "phase": "HandedOver",
+        "Budget": 0,
+        "Payout": 0,
+        "Escrow": 0,
+        "Revision": 1,
+        "cargo": "17868",
+        "stock": "17869",
+        "ExpiresAt": 6360,
+        "buyer": "17836",
+        "rig": "15864",
+        "box": "17867",
+        "still": "17835",
+        "landing": [
+          55,
+          7
+        ]
+      },
+      "rig": {
+        "ID": "15864",
+        "repaired": true
+      },
+      "nativeMire": 48
+    }
+  },
+  "oldSeedInput": {
+    "tick": 4730,
+    "player": [
+      40,
+      4
+    ],
+    "hp": 35,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 12,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17857",
+        "BlueprintName": "HandPump",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2067",
+        "BlueprintName": "Torch",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17835",
+        "BlueprintName": "CampStill",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      40,
+      3
+    ],
+    "still": null,
+    "reserved": null,
+    "contents": [],
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 48,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          41,
+          3
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          41,
+          4
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          40,
+          2
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          40,
+          5
+        ]
+      }
+    ],
+    "log": [
+      "maw-toad sees you again.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake hits you in the left hand for 6 damage! (35 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You [left hand: dagger] hit sari-snake in the body for 8 damage! (6 HP remaining)",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake misses you!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake hits you in the right arm but fails to penetrate!",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "beforeAfterGuards": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "archives": {
+    "KitRecovered": {
+      "Quick.json": "33b005bad58053b88488a58b499563fbcfd2c8dce86b7856b6603f4f76de44fd",
+      "Quick.sav.gz": "68ec4b0bb31c0bd18964a876396c40e6720d990b6b09c2a45c9fd67cfbd7eccc",
+      "Quick.json.bak": "98efaaf7c71e839dabfc61a2c9897d5942fb118ebec0ed1c37ef723a93b4e730",
+      "Quick.sav.gz.bak": "3fdf930b2f1cd9886995e37b1a8d3c590009c0ff9a9367ab8d3c680fb99cecdc"
+    },
+    "Stocked": {
+      "Quick.json": "59db52eeb5403c061a5e2ff758d3b209ba82e5075149ee409440b3e8ced3974f",
+      "Quick.sav.gz": "d29f0b7dd2756ee898a503b3d99ddeb2bf6c70a57fb2effecfc7e60743de2251",
+      "Quick.json.bak": "33b005bad58053b88488a58b499563fbcfd2c8dce86b7856b6603f4f76de44fd",
+      "Quick.sav.gz.bak": "68ec4b0bb31c0bd18964a876396c40e6720d990b6b09c2a45c9fd67cfbd7eccc"
+    },
+    "Booked": {
+      "Quick.json": "7380beffa95bf04b9c99dcb385f4a74ee5752be0f0468410a38abadd66efe756",
+      "Quick.sav.gz": "9b2ec2edac446adfe27bba300ad2791441f65497664d1c6467773b7fbb820de9",
+      "Quick.json.bak": "59db52eeb5403c061a5e2ff758d3b209ba82e5075149ee409440b3e8ced3974f",
+      "Quick.sav.gz.bak": "d29f0b7dd2756ee898a503b3d99ddeb2bf6c70a57fb2effecfc7e60743de2251"
+    },
+    "Collected": {
+      "Quick.json": "6b12128a29b1a454da5a917389907e6642afd5aa9ff3e06f5fbdefa7685ee799",
+      "Quick.sav.gz": "9f1e019d9c21e1e7fe73aa1eac0bda2c339ad1304c16c053d68be77ee6748ca4",
+      "Quick.json.bak": "7380beffa95bf04b9c99dcb385f4a74ee5752be0f0468410a38abadd66efe756",
+      "Quick.sav.gz.bak": "9b2ec2edac446adfe27bba300ad2791441f65497664d1c6467773b7fbb820de9"
+    },
+    "Delivered": {
+      "Quick.json": "cc5e54545d8e08f9fa04ec346a802da9a27895e2d91bb7218fae3527715a7eca",
+      "Quick.sav.gz": "058c382a8394dd40b9405b3de1e8b39b843fda46c7c3ac34fce265c843710421",
+      "Quick.json.bak": "6b12128a29b1a454da5a917389907e6642afd5aa9ff3e06f5fbdefa7685ee799",
+      "Quick.sav.gz.bak": "9f1e019d9c21e1e7fe73aa1eac0bda2c339ad1304c16c053d68be77ee6748ca4"
+    },
+    "Repaired": {
+      "Quick.json": "7dd032f94c8cd3a8a8e5e83a45933d7ed901a76d6155d63185734611174a6df1",
+      "Quick.sav.gz": "cecb990662e680a44ebfde1a6ed3ea3f7fab980e992c4846f6583c54be220c1d",
+      "Quick.json.bak": "cc5e54545d8e08f9fa04ec346a802da9a27895e2d91bb7218fae3527715a7eca",
+      "Quick.sav.gz.bak": "058c382a8394dd40b9405b3de1e8b39b843fda46c7c3ac34fce265c843710421"
+    }
+  },
+  "screens": {
+    "01-bake-clay-at-peat-works.png": "0f609d7c71b28132bc5490c3883f9590b2b7350f9bc9afbf888d96ebc9df5d8e",
+    "02-book-exact-peat-works-clay.png": "a71f6915e650ce546a3bb57ca2a8bd69821d51c541305730baddf5bdfdf09176",
+    "03-box-stays-while-landing-is-occupied.png": "8388452f5e3bea2ea78c47460c4ffc20404e285f434d9ae8a897a10ba8344744",
+    "03-collect-clay-payment.png": "acfd17088c81ae69a12ce2962d2ddd8976a1cafb490bedebf9ceb762f18d5875",
+    "04-repair-the-same-rig.png": "e5572320ed03b844b2c0648a58e8fcb4d70248e411bb694c8ec64b6ab61711eb"
+  },
+  "nativeTests": {
+    "firstRed": 5,
+    "terminalRed": 1,
+    "finalPassed": 230
+  }
+}

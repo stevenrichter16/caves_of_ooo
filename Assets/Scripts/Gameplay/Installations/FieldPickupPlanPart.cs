@@ -98,6 +98,23 @@ namespace CavesOfOoo.Core
             && StorageGround != null && GroundAt(zone, zone.GetEntityCell(Storage)) == StorageGround
             && Placement(Storage, zone) == StoragePlacement && UniqueGround(Storage, zone);
 
+        // The buyer uses the saved physical arrangement. A temporary hazard or
+        // occupant belongs to the route check and can pause the same order.
+        internal bool TryGetStillPickupLayout(Entity seller, Zone zone, out Cell loading)
+        {
+            loading = null;
+            if (seller == null || seller != SiteOwner || zone == null
+                || ParentEntity?.GetPart<FieldPickupPlanPart>() != this
+                || !IsOwnedStandingStill(ParentEntity, zone) || !MachineCurrent(zone) || !StorageCurrent(zone)) return false;
+            var spot = zone.GetCell(LoadingX, LoadingY);
+            var box = zone.GetEntityCell(Storage);
+            if (spot == null || LoadingGround == null || GroundAt(zone, spot) != LoadingGround
+                || Math.Max(Math.Abs(spot.X - box.X), Math.Abs(spot.Y - box.Y)) != 1
+                || SpatialQuery.Distance(zone, ParentEntity, Storage) > 2) return false;
+            loading = spot;
+            return true;
+        }
+
         private const string Plan = "PlanFieldPickup|";
         private const string Clear = "ClearFieldPickup|";
 

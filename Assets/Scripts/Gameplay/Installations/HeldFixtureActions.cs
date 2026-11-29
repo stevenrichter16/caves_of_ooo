@@ -24,6 +24,7 @@ namespace CavesOfOoo.Core
         /// <summary>The order "make camp" places kits in: the fire first, then what must be beside it, then the rest; unknown kinds last.</summary>
         static readonly string[] CampOrder = { CampKinds.Hearth, CampKinds.Still, CampKinds.Bench, CampKinds.Box };
         public const string OwnedTag = "Owned", PlayerOrigin = "Player";
+        const string PickupReserved = "pickup-reserved";
         static readonly (int x, int y, string label)[] Directions =
         {
             (0,-1,"north"),(1,-1,"northeast"),(1,0,"east"),(1,1,"southeast"),
@@ -67,6 +68,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.ClassSpecific: return "That cannot be set on this kind of ground.";
                 case PlacementCheck.IntakeOutOfSight: return "You need a clear view of the bank and the ground on each side.";
                 case "overweight-load": return "You cannot carry that load.";
+                case PickupReserved: return "The camp box holds a reserved pickup. Cancel the pickup first.";
                 case "out-of-reach": return "That is too far from you to move it there.";
                 case "same-cell": return "It is already there.";
                 case "unknown-kind": return "You cannot tell how this was meant to be moved.";
@@ -96,15 +98,28 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
             if (origin == null || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return;
             string tail = Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID;
-            if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
+            bool reserved = IsReservedCampBox(fixture);
+            if (reserved)
+                actions.AddDisabled("TakeUpFixture", "take up", PickupReserved, Reason(PickupReserved), '\0', 22);
+            else if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
                 actions.AddDisabled("TakeUpFixture", "take up", "overweight-load",
                     "The storage and its contents would put you over your carry limit.", '\0', 22);
             else
                 actions.AddAction("TakeUpFixture", "take up", TakeUpPrefix + tail, '\0', 22, false, ActionTime.OneAction);
             // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
-            actions.AddAction("HandOverFixture", "hand over (you can no longer take it up)", HandOverPrefix + tail, '\0', 3, false, ActionTime.OneAction);
-            int near = HeldWithin(zone, origin, PackUpReach).Count;
-            if (near >= 2) actions.AddActionWithHint("PackUpCamp", "pack up camp (" + near + " things)", PackUpPrefix + tail, "Takes up every kit of yours within " + PackUpReach + " cells in one action. All or nothing; a burning fire goes out.", '\0', 21, false, ActionTime.OneAction);
+            if (reserved)
+                actions.AddDisabled("HandOverFixture", "hand over", PickupReserved, Reason(PickupReserved), '\0', 3);
+            else
+                actions.AddAction("HandOverFixture", "hand over (you can no longer take it up)", HandOverPrefix + tail, '\0', 3, false, ActionTime.OneAction);
+            var camp = HeldWithin(zone, origin, PackUpReach);
+            if (camp.Count >= 2)
+            {
+                string label = "pack up camp (" + camp.Count + " things)";
+                if (camp.Any(IsReservedCampBox))
+                    actions.AddDisabled("PackUpCamp", label, PickupReserved, Reason(PickupReserved), '\0', 21);
+                else
+                    actions.AddActionWithHint("PackUpCamp", label, PackUpPrefix + tail, "Takes up every kit of yours within " + PackUpReach + " cells in one action. All or nothing; a burning fire goes out.", '\0', 21, false, ActionTime.OneAction);
+            }
             AddMoveRows(actor, fixture, zone, part, cell, actions);
             string next = HeldFixtureReader.NextCampName(HeldFixtureReader.CampNameOf(HeldFixtureReader.ClusterOf(zone, fixture)));
             actions.AddActionWithHint("NameCamp", next == "" ? "clear this camp's name" : "name this camp: " + next, NameCampPrefix + tail,
@@ -126,6 +141,16 @@ namespace CavesOfOoo.Core
             found.Sort((a, b) => string.CompareOrdinal(a.ID, b.ID)); return found;
         }
 
+        static bool IsCampBox(Entity fixture) => fixture?.BlueprintName == "CampBox"
+            && fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box;
+
+        static bool IsReservedCampBox(Entity fixture) => IsCampBox(fixture) && LocalPorterReservationPart.Blocks(fixture);
+
+        static void WatchCampBoxReservation(Entity fixture, InventoryTransaction tx)
+        {
+            if (IsCampBox(fixture)) tx.BeforeCommit(() => !LocalPorterReservationPart.Blocks(fixture));
+        }
+
         /// <summary>A placement that fails only on the world and zone caps is fine for a move: taking the kit up frees the slot it is about to take again.</summary>
         static bool OkForMove(PlacementResult r) => r.Ok || r.Reasons.All(reason => reason == PlacementCheck.CapZone || reason == PlacementCheck.CapWorld);
 
@@ -145,6 +170,7 @@ namespace CavesOfOoo.Core
             var origin = actor == null || zone == null ? null : zone.GetEntityCell(actor); var cell = fixture == null || zone == null ? null : zone.GetEntityCell(fixture);
             if (def == null || def.Class != PackableFixtureDefinition.Carried || zone == null || !WorldResourceActions.ActorCurrent(actor, zone) || origin == null || cell == null
                 || fixture.SpatialZone != zone || !IsPlayerHeld(fixture) || Math.Abs((long)cell.X - origin.X) > 1 || Math.Abs((long)cell.Y - origin.Y) > 1) { code = "stale-selection"; return false; }
+            if (IsReservedCampBox(fixture)) { code = PickupReserved; return false; }
             if (!zone.InBounds(x, y) || Math.Abs((long)x - origin.X) > MoveReach || Math.Abs((long)y - origin.Y) > MoveReach) { code = "out-of-reach"; return false; }
             if (x == cell.X && y == cell.Y) { code = "same-cell"; return false; }
             if (!CanLift(actor, fixture)) { code = "overweight-load"; return false; }
@@ -165,6 +191,7 @@ namespace CavesOfOoo.Core
         static void AddMoveRows(Entity actor, Entity fixture, Zone zone, PackableFixturePart part, Cell cell, InventoryActionList actions)
         {
             var def = PackableFixtureRegistry.Get(part.Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
+            if (IsReservedCampBox(fixture)) { actions.AddDisabled("MoveFixture", "move", PickupReserved, Reason(PickupReserved), 'm', 2); return; }
             if (!CanLift(actor, fixture)) { actions.AddDisabled("MoveFixture", "move", "overweight-load", "You cannot carry that load, so you cannot lift it to move it.", 'm', 2); return; }
             actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID,
                 "Pick a cell with the arrow keys: green fits, red does not. It keeps its fuel; a burning fire goes out.", 'm', 2);
@@ -347,6 +374,7 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor); var pack = actor.GetPart<InventoryPart>();
             if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != fixture.ID || cell == null || origin == null || pack == null
                 || fixture.SpatialZone != zone || !IsPlayerHeld(fixture) || Math.Abs(cell.X - origin.X) > reach || Math.Abs(cell.Y - origin.Y) > reach) return Reject(actor, fixture, command, "stale-selection");
+            if (IsReservedCampBox(fixture)) return Reject(actor, fixture, command, PickupReserved);
             var def = PackableFixtureRegistry.Get(part.Kind);
             if (def == null || def.Class != PackableFixtureDefinition.Carried) return Reject(actor, fixture, command, "unknown-kind");
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(fixture, actor, command)) return Reject(actor, fixture, command, "in-progress");
@@ -356,6 +384,8 @@ namespace CavesOfOoo.Core
                 || zone.GetEntityCell(actor) != origin || zone.GetEntityCell(fixture) != cell
                 || fixture.GetPart<PackableFixturePart>() != part || !IsPlayerHeld(fixture))
                 return Reject(actor, fixture, command, "stale-selection");
+            if (IsReservedCampBox(fixture)) return Reject(actor, fixture, command, PickupReserved);
+            WatchCampBoxReservation(fixture, tx);
             if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
                 return Reject(actor, fixture, command, "overweight-load");
 
@@ -407,7 +437,9 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
             if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != fixture.ID || cell == null || origin == null || fixture.SpatialZone != zone
                 || !IsPlayerHeld(fixture) || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, fixture, command, "stale-selection");
+            if (IsReservedCampBox(fixture)) return Reject(actor, fixture, command, PickupReserved);
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(fixture, actor, command)) return Reject(actor, fixture, command, "in-progress");
+            WatchCampBoxReservation(fixture, tx);
             if (!FieldSiteAssignments.TryDetach(fixture, actor, command, tx))
                 return Reject(actor, fixture, command, "in-progress");
             var marker = fixture.GetPart<InstallationMarkerPart>(); bool hadOwned = fixture.HasTag(OwnedTag); string ownedValue = fixture.GetTag(OwnedTag);
@@ -483,6 +515,7 @@ namespace CavesOfOoo.Core
             if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != trigger.ID || origin == null || cell == null || !IsPlayerHeld(trigger)
                 || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, trigger, command, "stale-selection");
             var camp = HeldWithin(zone, origin, PackUpReach); if (camp.Count < 2) return Reject(actor, trigger, command, "stale-selection");
+            if (camp.Any(IsReservedCampBox)) return Reject(actor, trigger, command, PickupReserved);
             var pack = actor.GetPart<InventoryPart>();
             bool carriesStorage = camp.Any(CarriedStorage.UsesCarriedContents);
             if (carriesStorage && !CarriedStorage.FitsCombinedLoad(pack, camp.Sum(fixture => (long)InventoryPart.GetItemWeight(fixture))))
