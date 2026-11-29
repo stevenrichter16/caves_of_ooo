@@ -1,0 +1,1048 @@
+{
+  "baseRuntime": "261eb0e8242270ed1a3ddfce31140d982d1419b8",
+  "engine": "6000.3.4f1",
+  "device": "Apple Silicon Editor",
+  "verifiedMacRuntime": "c216af284",
+  "seed": 65,
+  "ordinaryObservations": {
+    "original-guard": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9080,
+      "x": 44,
+      "y": 14,
+      "hp": 15,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 43,
+        "y": 14,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you",
+        "playerSight": true,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "ordinary-fish-catch": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9110,
+      "x": 46,
+      "y": 13,
+      "hp": 13,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        },
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 45,
+        "y": 14,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you",
+        "playerSight": true,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "ordinary-stocked-box": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9110,
+      "x": 46,
+      "y": 13,
+      "hp": 13,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 45,
+        "y": 14,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you",
+        "playerSight": true,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "left-stump-normal": {
+      "zone": "WorldMap",
+      "tick": 9120,
+      "x": 32,
+      "y": 8,
+      "hp": 13,
+      "xp": 28,
+      "box": null,
+      "boxHP": null,
+      "stock": null,
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": null,
+      "intercepted": null,
+      "defense": null,
+      "defenseAt": null,
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 2
+        }
+      ],
+      "corpses": [],
+      "originalSnake": null
+    },
+    "reentry-far-from-box": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9660,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 45,
+        "y": 14,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-01": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9670,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=5",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-02": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9680,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=4",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-03": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9690,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=3",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-04": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9700,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=2",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-05": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9710,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": "2695",
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=1",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-06": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9720,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": null,
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": null,
+        "goal": "KillGoal",
+        "details": "target=you | searching=(46,13) | actions=0",
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": null,
+        "remaining": null
+      }
+    },
+    "observer-wait-07": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9730,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": "urqu:-1:s2",
+      "AttackerID": "urqu:-1:s2",
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": null,
+        "goal": "BoredGoal",
+        "details": null,
+        "playerSight": false,
+        "boxSight": true,
+        "field": "71584",
+        "natural": true,
+        "remaining": 6
+      }
+    },
+    "observer-wait-08": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9740,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 13,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": "urqu:-1:s2",
+      "attempted": true,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": null,
+        "goal": "BoredGoal",
+        "details": null,
+        "playerSight": false,
+        "boxSight": true,
+        "field": null,
+        "natural": true,
+        "remaining": 6
+      }
+    },
+    "pending-fresh-continue": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9730,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": "urqu:-1:s2",
+      "AttackerID": "urqu:-1:s2",
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(43, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": null,
+        "goal": "BoredGoal",
+        "details": null,
+        "playerSight": false,
+        "boxSight": true,
+        "field": "71584",
+        "natural": true,
+        "remaining": 6
+      }
+    },
+    "protected-matched-start": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9730,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": "urqu:-1:s2",
+      "AttackerID": "urqu:-1:s2",
+      "attempted": false,
+      "intercepted": false,
+      "defense": "71585",
+      "defenseAt": "(47, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "x": 46,
+        "y": 13,
+        "target": null,
+        "goal": "BoredGoal",
+        "details": null,
+        "playerSight": false,
+        "boxSight": true,
+        "field": "71584",
+        "natural": true,
+        "remaining": 6
+      }
+    },
+    "protected-terminal": {
+      "zone": "Overworld.2.5.0",
+      "tick": 9740,
+      "x": 79,
+      "y": 12,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": "urqu:-1:s2",
+      "attempted": true,
+      "intercepted": true,
+      "defense": "71585",
+      "defenseAt": "(47, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [
+        {
+          "ID": "73595",
+          "x": 46,
+          "y": 13,
+          "source": "urqu:-1:s2",
+          "killer": "71585",
+          "yield": "VenomGland",
+          "spent": false
+        }
+      ],
+      "originalSnake": null
+    },
+    "gland-recovery-stance": {
+      "zone": "Overworld.2.5.0",
+      "tick": 10060,
+      "x": 47,
+      "y": 13,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": "urqu:-1:s2",
+      "attempted": true,
+      "intercepted": true,
+      "defense": "71585",
+      "defenseAt": "(47, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        }
+      ],
+      "corpses": [
+        {
+          "ID": "73595",
+          "x": 46,
+          "y": 13,
+          "source": "urqu:-1:s2",
+          "killer": "71585",
+          "yield": "VenomGland",
+          "spent": false
+        }
+      ],
+      "originalSnake": null
+    },
+    "recovered-gland": {
+      "zone": "Overworld.2.5.0",
+      "tick": 10070,
+      "x": 47,
+      "y": 13,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": "urqu:-1:s2",
+      "attempted": true,
+      "intercepted": true,
+      "defense": "71585",
+      "defenseAt": "(47, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        },
+        {
+          "ID": "73596",
+          "BlueprintName": "VenomGland",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": null
+    },
+    "recovered-fresh-continue": {
+      "zone": "Overworld.2.5.0",
+      "tick": 10070,
+      "x": 47,
+      "y": 13,
+      "hp": 29,
+      "xp": 28,
+      "box": "71584",
+      "boxHP": 14,
+      "stock": [
+        {
+          "ID": "71586",
+          "BlueprintName": "LakePerch",
+          "count": 2
+        }
+      ],
+      "attackActor": null,
+      "AttackerID": "urqu:-1:s2",
+      "attempted": true,
+      "intercepted": true,
+      "defense": "71585",
+      "defenseAt": "(47, 13)",
+      "pack": [
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "count": 1
+        },
+        {
+          "ID": "73596",
+          "BlueprintName": "VenomGland",
+          "count": 1
+        }
+      ],
+      "corpses": [],
+      "originalSnake": null
+    }
+  },
+  "controlledGuardPosition": {
+    "guard": "71585",
+    "from": "43,13",
+    "to": "(47, 13)",
+    "tick": 9730,
+    "actor": "urqu:-1:s2",
+    "actorAt": "(46, 13)",
+    "nativePlacementCheck": true
+  },
+  "nativeCorpseChooser": {
+    "mode": "WorldActionMenuOpen",
+    "selected": "raw meat",
+    "rows": [
+      {
+        "Display": "raw meat",
+        "key": "\u0000",
+        "Command": "PickTarget:73594",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      },
+      {
+        "Display": "sari-snake corpse",
+        "key": "\u0000",
+        "Command": "PickTarget:73595",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      },
+      {
+        "Display": "pink stone",
+        "key": "\u0000",
+        "Command": "PickTarget:59324",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      }
+    ]
+  },
+  "nativeHarvestMenu": {
+    "mode": "WorldActionMenuOpen",
+    "selected": "take",
+    "rows": [
+      {
+        "Display": "take",
+        "key": "g",
+        "Command": "Take",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      },
+      {
+        "Display": "harvest",
+        "key": "h",
+        "Command": "Harvest",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": ""
+      }
+    ]
+  },
+  "freshPack": {
+    "rows": [
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "73596",
+        "name": "venom gland",
+        "bp": "VenomGland"
+      }
+    ],
+    "cursor": 1,
+    "panel": 1,
+    "popupCursor": null,
+    "actions": null
+  },
+  "native": {
+    "base": {
+      "xmlName": "field-site-encounter-exact-red-20261129.xml",
+      "sha256": "5cac4d118d56d8062d8d7d9f895b065c736de85e91cb59ce93e4547247020e2a",
+      "counts": {
+        "total": 7,
+        "passed": 3,
+        "failed": 4,
+        "skipped": 0
+      },
+      "newCases": {
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s1\",False,32)": "Passed",
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s7\",True,32)": "Passed",
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s2\",True,15)": "Passed",
+        "OrdinaryIdleHookCanConsumeATurnEvenWhenRegisteredAfterThePendingEncounter": "Failed",
+        "ReleasingAReservedFrameClearsTheEncounterAndReassignmentCannotRenewIt": "Failed",
+        "ResolvedSiteAndSurvivingSnakeCannotClaimAgainEvenBesideAnotherFreshSite": "Failed",
+        "UnscriptedIdleSnakeReservesThenUsesDryContactAndTheGuardProtectsTheExactFish": "Failed"
+      }
+    },
+    "candidate": {
+      "xmlName": "field-site-encounter-final-20261129.xml",
+      "sha256": "6a6114437985eac12cc12997c19d4bcd9c88133a2692700698a4870c050250f5",
+      "counts": {
+        "total": 319,
+        "passed": 318,
+        "failed": 0,
+        "skipped": 1
+      },
+      "newCases": {
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s1\",False,32)": "Passed",
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s7\",True,32)": "Passed",
+        "EmptyBoxWrongActorAndNormalPlayerPursuitNeverReserveABox(\"urqu:-1:s2\",True,15)": "Passed",
+        "OrdinaryIdleHookCanConsumeATurnEvenWhenRegisteredAfterThePendingEncounter": "Passed",
+        "ReleasingAReservedFrameClearsTheEncounterAndReassignmentCannotRenewIt": "Passed",
+        "ResolvedSiteAndSurvivingSnakeCannotClaimAgainEvenBesideAnotherFreshSite": "Passed",
+        "UnscriptedIdleSnakeReservesThenUsesDryContactAndTheGuardProtectsTheExactFish": "Passed"
+      }
+    }
+  },
+  "archiveFiles": {
+    "Stocked": {
+      "game": "50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "e6a2972f22043e667313032bfce782a74f1fa539a6b88fd57226d6a44811ec15",
+        "Quick.sav.gz": "5cb49d6ebfd2ce5f6431bab8b89019270c7b6fc62f3451242739230034cf0e27",
+        "Quick.json.bak": "a62a79e5232348bf1ce5e0352c5468f4b0bcc5885e780a7aaf5981956ad33f08",
+        "Quick.sav.gz.bak": "4ea642368116fea87767aed62186d872704c5f3a74b454a6ec3f9601a63d746f"
+      }
+    },
+    "Pending": {
+      "game": "50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "7a1fdb71ea79c0b86e444af29c17b5133156535cd051ad16449b9ff4897fa490",
+        "Quick.sav.gz": "01f5917cac54af927f7b9196ec7b4a5c11d857f00fd8892b268d78f8542ac7c5",
+        "Quick.json.bak": "feb2369166ee70cc6ea632036c1f86525d1c3e8b984cdb6854ae77cd29a7c1c1",
+        "Quick.sav.gz.bak": "cb691c36662ef54270f77b036b936cc00f3527cef22ae5d25d8a97ddd52a5c15"
+      }
+    },
+    "FirstTerminal": {
+      "game": "50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "31c7b56f2c278738b68c840f216ef0973c4fade605cb1846e52ed8a4e44dc7a4",
+        "Quick.sav.gz": "8dbacaeda13e9986e2c402f289b4c39e19a3512ac80c33e4a92d7947dc55bb8f",
+        "Quick.json.bak": "7a1fdb71ea79c0b86e444af29c17b5133156535cd051ad16449b9ff4897fa490",
+        "Quick.sav.gz.bak": "01f5917cac54af927f7b9196ec7b4a5c11d857f00fd8892b268d78f8542ac7c5"
+      }
+    },
+    "ProtectedTerminal": {
+      "game": "50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "0278555904d0cc55be3aa57a84a8dd9931afa9ebbe979b9f5a9dbf5db26d7f02",
+        "Quick.sav.gz": "88cb927a2d01bb623defd0994f18eeba7d75284eb2327c0f59e0c07d6c7531fb",
+        "Quick.json.bak": "7a1fdb71ea79c0b86e444af29c17b5133156535cd051ad16449b9ff4897fa490",
+        "Quick.sav.gz.bak": "01f5917cac54af927f7b9196ec7b4a5c11d857f00fd8892b268d78f8542ac7c5"
+      }
+    },
+    "Recovered": {
+      "game": "50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "1563bcc04400f4179037a2bb0e59c0047172a882685dc586c409f3fab9fcad2c",
+        "Quick.sav.gz": "c4f7a7b9fc17183a964e706f5754867fe10de8d31174fee7add60f8e7bd20915",
+        "Quick.json.bak": "0278555904d0cc55be3aa57a84a8dd9931afa9ebbe979b9f5a9dbf5db26d7f02",
+        "Quick.sav.gz.bak": "88cb927a2d01bb623defd0994f18eeba7d75284eb2327c0f59e0c07d6c7531fb"
+      }
+    }
+  },
+  "screenshots": {
+    "01-stocked-box.png": "290027dcf9fe46672fedfa47f6608f6c9ba7b1679656cee569266487f358af8f",
+    "02-recover-from-exact-snake.png": "bc3dc2818d23141964ddcb888f3c5b7aefc9e8de32d61e824f1595462aa15449",
+    "03-gland-recovered.png": "bccfc8267eacdd3a71ee5b08f55a3b769d0539bfb1290dcefdd3ad41aa3a4513",
+    "04-recovered-continue.png": "c67d5beb00bf2b11e4c9d7db3c8c0ad6c25b831138f9e229a257a25ae1a041e5"
+  },
+  "normalEnvironment": {
+    "final": {
+      "playing": false,
+      "compiling": false,
+      "owned": false,
+      "root": null,
+      "player": null,
+      "zone": null,
+      "seed": null,
+      "requestedSeed": 0,
+      "pendingScenario": false
+    },
+    "files": {
+      "quick": {
+        "count": 880,
+        "changed": []
+      },
+      "tracked": {
+        "count": 87,
+        "changed": []
+      }
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "matched": true,
+        "ownedChangesRestored": [
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ]
+      },
+      "com.DefaultCompany.2D-URP": {
+        "matched": true,
+        "ownedChangesRestored": []
+      }
+    }
+  }
+}

@@ -60,7 +60,8 @@ namespace CavesOfOoo.Core
         /// null (default) preserves searches without hazard weighting.</param>
         /// <param name="avoidHazards">Reject steps with any actor-specific hazard weight, for optional actions.</param>
         public static FindPath Search(Zone zone, int startX, int startY, int goalX, int goalY,
-            int maxNodes = 2000, bool ignoreCreatures = false, Entity actor = null, Entity contactTarget = null, bool avoidHazards = false)
+            int maxNodes = 2000, bool ignoreCreatures = false, Entity actor = null, Entity contactTarget = null,
+            bool avoidHazards = false, Func<Cell, bool> canContact = null)
         {
             var result = new FindPath { Usable = false, Steps = new List<(int, int)>() };
 
@@ -114,7 +115,8 @@ namespace CavesOfOoo.Core
                 int cy = Pool[currentIdx].Y;
 
                 // Goal reached
-                if (contactTarget == null ? currentIdx == goalIdx : SpatialQuery.DistanceAt(zone,actor,cx,cy,contactTarget) == 1)
+                if (contactTarget == null ? currentIdx == goalIdx : SpatialQuery.DistanceAt(zone,actor,cx,cy,contactTarget) == 1
+                    && (canContact == null || canContact(zone.GetCell(cx, cy))))
                 {
                     result.Usable = true;
                     ReconstructPath(result, startIdx, currentIdx);
@@ -235,12 +237,13 @@ namespace CavesOfOoo.Core
 
         /// <summary>Finds any reachable, non-overlapping body contact. One A*
         /// search considers all edges, including when the nearest edge is enclosed.</summary>
-        public static FindPath ToContact(Zone zone, Entity actor, Entity target, int maxNodes = 2000, bool avoidHazards = false)
+        public static FindPath ToContact(Zone zone, Entity actor, Entity target, int maxNodes = 2000, bool avoidHazards = false,
+            Func<Cell, bool> canContact = null)
         {
             var from=actor==null ? null : zone?.GetEntityCell(actor);
             var to=target==null ? null : zone?.GetEntityCell(target);
             if(from==null || to==null) return new FindPath {Usable=false,Steps=new List<(int,int)>()};
-            return Search(zone, from.X, from.Y, to.X, to.Y, maxNodes, false, actor, target, avoidHazards);
+            return Search(zone, from.X, from.Y, to.X, to.Y, maxNodes, false, actor, target, avoidHazards, canContact);
         }
         private static int GoalHeuristic(Zone zone,Entity actor,Entity target,int x,int y,int goalX,int goalY)
         {

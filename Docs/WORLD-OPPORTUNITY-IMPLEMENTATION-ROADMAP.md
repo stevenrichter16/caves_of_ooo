@@ -65,6 +65,15 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Wildlife reacts to an exact stocked fixture for #21–27 and #41–45.**
+A traveler stocked the installed Stump box from the nearby fish trap. One
+existing snake finished pursuing the traveler, then chose the box and bit
+from the uncovered east approach. In the matched replay an east frame
+protected both fish and produced an ordinary corpse to harvest one gland.
+The guard placement was the only controlled geometry change. The whole site,
+away activity, and a buyer’s actual collection keep their own gates.
+[Stump admission, damage and physical harvest](Verification/MachineSystems/FieldSiteNatural20261129/README.md)
+
 **Ordinary response assignment for #21–27 and #41–45.** Salvaged timber
 gives the pack a field guard frame that uses ordinary camp placement. The
 box menu selects one exact visible frame and explains which ground contacts

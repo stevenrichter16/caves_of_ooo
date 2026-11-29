@@ -1,3 +1,16 @@
+**A Stump snake investigates a stocked camp box — November 28, 2026, America/Chicago.**
+Ordinary trap harvest and deposit stocked the assigned box with two lake perch.
+The original snake finished its native player search, chose the box from an
+idle turn, and bit the uncovered east approach, reducing the box from 14 HP
+to 13. A fresh Continue kept the pending investigation. Moving only the frame
+in a matched private fork covered the east contact and preserved 14 HP and
+the two fish. The traveler walked back and harvested one venom gland from
+the resulting corpse. The known clutch and each box have finite local
+opportunities. Site-wide certification and away work remain open. Proceed
+with the separate funded Gleaners’ buyer, then use the marked layouts for
+whole-site scoring and the quiet versus exposed comparison.
+[Ordinary admission and matched guard placement](Verification/MachineSystems/FieldSiteNatural20261129/README.md)
+
 **Player-built camp guard frame — November 28, 2026, America/Chicago.**
 Three sound salvaged timbers make one guard frame in pack Recipes.
 Set it down and choose that exact frame from an installed camp box’s

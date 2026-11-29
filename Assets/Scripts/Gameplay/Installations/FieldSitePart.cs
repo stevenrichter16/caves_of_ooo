@@ -29,6 +29,7 @@ namespace CavesOfOoo.Core
             summary += "\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.";
             if (Intercepted) summary += "\nA defense stopped the ground strike. The camp box stayed intact.";
             else if (Attempted) summary += "\nA ground attacker challenged this box.";
+            else if (!string.IsNullOrEmpty(AttackerID) && Attacker == null) summary += "\nThe investigation ended before a ground strike.";
             return summary;
         }
 
@@ -96,7 +97,11 @@ namespace CavesOfOoo.Core
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
+            {
                 FieldSiteAssignments.TryDetach(ParentEntity);
+                Attacker?.GetPart<FieldSiteAttackerPart>()?.Stop();
+                Attacker = null;
+            }
             return true;
         }
 
@@ -162,38 +167,60 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "FieldSiteAttacker";
         public Entity Site;
+        public bool Natural;
+        public int RemainingApproachActions;
         [NonSerialized] private bool _takingTurn;
 
         public override bool HandleEvent(GameEvent e)
         {
-            if (e.ID != AIBoredEvent.ID || _takingTurn) return true;
+            if (e.ID == "Died" && e.GetParameter<Entity>("Target") == ParentEntity) Stop();
+            return true;
+        }
+
+        internal bool TryIdle(Zone zone)
+        {
+            var actor = ParentEntity;
+            if (_takingTurn || Site == null || !ScheduledIdle(actor, zone)) return false;
             _takingTurn = true;
             try
             {
-                if (!TryTakeTurn()) return true;
-                e.Handled = true;
-                return false;
+                var site = Site.GetPart<FieldSitePart>();
+                if (!Available(actor, zone, site) || Natural && RemainingApproachActions <= 0 && !CanCommit(site, zone))
+                {
+                    if (Natural) Stop();
+                    return false;
+                }
+                return TryTakeTurn(actor, zone, site);
             }
             finally { _takingTurn = false; }
         }
 
-        private bool TryTakeTurn()
+        internal void Stop()
         {
-            var actor = ParentEntity;
-            var zone = actor?.SpatialZone;
             var site = Site?.GetPart<FieldSitePart>();
-            if (!Available(actor, zone, site)) return false;
+            if (site != null && site.Attacker == ParentEntity && site.AttackerID == ParentEntity?.ID) site.Attacker = null;
+            Site = null;
+        }
 
+        private bool TryTakeTurn(Entity actor, Zone zone, FieldSitePart site)
+        {
             var from = zone.GetEntityCell(actor);
-            if (DestructionSystem.IsWithinStrikeReach(actor, Site, zone))
+            if (CanCommit(site, zone))
                 return site.TryResolveContact(this, zone);
 
-            var path = FindPath.ToContact(zone, actor, Site, maxNodes: 128, avoidHazards: true);
-            if (!path.Usable || path.Steps.Count == 0) return false;
+            if (Natural) RemainingApproachActions--;
+            var path = FieldSiteEncounters.ContactPath(zone, actor, Site);
+            if (!path.Usable || path.Steps.Count == 0)
+            {
+                if (Natural) Stop();
+                return false;
+            }
             var next = path.Steps[0];
             var dest = zone.GetCell(from.X + next.dx, from.Y + next.dy);
             return MovementSystem.TryMoveChecked(actor, zone, next.dx, next.dy,
                 () => zone.GetEntityCell(actor) == from && Available(actor, zone, site)
+                    && zone.CanPlaceFootprint(actor, dest.X, dest.Y)
+                    && (next.dx == 0 || next.dy == 0 || !zone.GetCell(dest.X, from.Y).IsSolid() || !zone.GetCell(from.X, dest.Y).IsSolid())
                     && TerrainNavigationWeight.ForStep(zone, dest.X, dest.Y, actor) == 0);
         }
 
@@ -202,24 +229,29 @@ namespace CavesOfOoo.Core
             && SpatialQuery.Distance(zone, ParentEntity, Site) == DestructionSystem.StrikeReach
             && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
 
+        internal static bool ScheduledIdle(Entity actor, Zone zone)
+        {
+            return actor?.BlueprintName == "SariSnake" && WorldResourceActions.ActorCurrent(actor, zone)
+                && !actor.HasTag("Player") && !actor.HasTag("Temporary") && !actor.HasTag("NoDropOnDeath")
+                && actor.GetStatValue("Hitpoints") > 0 && !actor.HasEffect<SittingEffect>()
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+                && TurnManager.Active is { } turns && turns.CurrentActor == actor && turns.IsRegistered(actor)
+                && actor.GetPart<BrainPart>() is { Target: null, PartyLeader: null, Passive: false } brain
+                && brain.PeekGoal() is BoredGoal;
+        }
+
         private bool Available(Entity actor, Zone zone, FieldSitePart site)
         {
-            if (actor?.BlueprintName != "SariSnake" || actor.GetPart<FieldSiteAttackerPart>() != this
-                || !WorldResourceActions.ActorCurrent(actor, zone)
-                || actor.HasTag("Player") || actor.HasTag("Temporary") || actor.HasTag("NoDropOnDeath")
-                || actor.GetStatValue("Hitpoints") <= 0 || actor.HasEffect<SittingEffect>()
-                || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
-                || TurnManager.Active is not { } turns || turns.CurrentActor != actor || !turns.IsRegistered(actor)
-                || actor.GetPart<BrainPart>() is not { } brain || brain.Target != null || brain.PartyLeader != null
-                || brain.Passive || brain.PeekGoal() is not BoredGoal
+            if (!ScheduledIdle(actor, zone) || actor.GetPart<FieldSiteAttackerPart>() != this
                 || site == null || site.ParentEntity != Site || site.Attempted || site.Attacker != actor
                 || site.AttackerID != actor.ID || !site.Current(zone)
                 || site.SiteOwner?.HasTag("Player") != true || CombatSystem.IsDeathHandled(site.SiteOwner)
+                || Natural && (!FieldSiteEncounters.MatchesRoster(actor, zone) || !FieldSiteAssignments.HasFittedFrame(site, zone))
                 || !FactionManager.IsHostile(actor, site.SiteOwner)
                 || !site.HasStock())
                 return false;
 
-            return SpatialQuery.Distance(zone, actor, Site) <= brain.SightRadius
+            return SpatialQuery.Distance(zone, actor, Site) <= actor.GetPart<BrainPart>().SightRadius
                 && HasContactSight(actor, Site, zone);
         }
 

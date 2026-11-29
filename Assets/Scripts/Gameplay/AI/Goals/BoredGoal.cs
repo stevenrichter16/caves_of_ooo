@@ -111,6 +111,8 @@ namespace CavesOfOoo.Core
             // 3. Fire AIBoredEvent — let behavior parts handle custom idle behavior
             if (!AIBoredEvent.Check(ParentEntity))
                 return;
+            if (FieldSiteEncounters.TryIdle(ParentEntity, CurrentZone))
+                return;
 
             // 4. Check one-shot return destination
             string returnOnce = null;
