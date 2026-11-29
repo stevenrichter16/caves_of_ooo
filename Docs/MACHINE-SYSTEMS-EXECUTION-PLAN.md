@@ -1,3 +1,13 @@
+**Current universal Mac reader release — November 29, 2026, America/Chicago.**
+The app built from 7477468e0 includes the camp still, strainer, forge
+and fish trap guides. On Apple M5, reading the Stump trap stayed at
+tick 8450 and 38 HP. One ordinary action took a perch at tick 8460.
+A sky-sari hit left 25 HP. Fresh Continue showed the empty trap and
+the perch in the pack. Six binaries carry both architectures. The
+package verified with zero errors, four warnings and 24 prior apps
+preserved. The f7fa2cab1 package is the latest rollback.
+[Mac package and native play](Verification/MachineSystems/StumpFishTrapReader20261129/mac-package.json)
+
 **Check the Stump fish trap in one page — November 29, 2026, America/Chicago.**
 The placed trap shows the catch and next expected time. The carried trap
 explains shore placement and shows its retained fish. An existing catch
@@ -13,7 +23,6 @@ Details. At the original Cinderhold forge, the live menu offered Craft
 and Examine explained the missing supplies. Reading preserved the
 earned save state. The Torch renderer regression now checks carried
 custody before Equip. All 490 native regression cases passed.
-Next use the earned Stump trap saves to shorten the fish trap's guide.
 [Native forge readers and regression](Verification/MachineSystems/CinderholdForgeReader20261129/README.md)
 
 **See what the Peat Works strainer needs — November 29, 2026, America/Chicago.**

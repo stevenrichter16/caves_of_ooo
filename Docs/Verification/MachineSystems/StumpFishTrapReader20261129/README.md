@@ -38,3 +38,20 @@ trap then reports that it has no fishable pond. All 655 focused native
 checks passed, including the earlier 490 forge, oil, torch and reader cases.
 
 [Placed](01-placed-trap.png) · [Carried](02-carried-trap.png) · [Actions](03-placed-trap-actions.png) · [Details](04-trap-details.png) · [Observations](observations.json)
+
+## Universal Mac release
+
+The app built from 7477468e0 includes the camp still, oil strainer,
+forge and fish trap guides. Build verification found six universal
+binaries, zero errors and four warnings. The signing check passed.
+Twenty-four retained apps matched their original files.
+
+On Apple M5, native Continue opened the same Stump save and Examine
+showed one fish and a next catch around Dusk. A private F5 kept tick
+8450 and 38 HP. The ordinary Take the fish action gave one perch and
+cost one action. A sky-sari hit for 13 damage. A fresh standalone
+process continued at tick 8460 with 25 HP, an empty trap and the perch
+in the pack. The starting archive and normal saves matched their
+original files. Intel slices were verified in the package.
+
+[Mac overview](mac-stump-trap-overview.png) · [Package and play receipt](mac-package.json)
