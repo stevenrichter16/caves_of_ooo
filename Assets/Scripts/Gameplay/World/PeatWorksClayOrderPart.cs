@@ -36,6 +36,10 @@ namespace CavesOfOoo.Core
         }
 
         internal static PeatWorksClayOrderPart At(Zone zone) => Notice(zone)?.GetPart<PeatWorksClayOrderPart>();
+
+        internal static PeatWorksClayOrderPart PendingForPlan(FieldPickupPlanPart plan, Entity actor, Zone zone)
+            => plan != null && At(zone) is { } order && order.Still == plan.ParentEntity && order.Seller == actor
+                && order.PendingStockCurrent(zone) ? order : null;
         internal static bool ReservesTradeStock(Entity buyer, Entity item, Zone zone)
             => item != null && At(zone) is { } order && order.Buyer == buyer
                 && (order.Phase is PeatClayOrderPhase.Open or PeatClayOrderPhase.AwaitingPickup or PeatClayOrderPhase.Returning or PeatClayOrderPhase.Delivered)
@@ -437,6 +441,21 @@ namespace CavesOfOoo.Core
         internal bool HasReservedGuardedPickup(FieldPickupPlanPart plan, Zone zone) => RequiresLoadingGuard
             && plan.ParentEntity == Still && plan.SiteOwner == Seller && plan.Storage == Box
             && PendingStockCurrent(zone);
+
+        internal bool TryStageLandingMove(FieldPickupPlanPart prior, FieldPickupPlanPart next, Entity seller, Zone zone, InventoryTransaction tx)
+        {
+            var mark = OwnMark();
+            if (mark == null || PendingForPlan(prior, seller, zone) != this || next.Storage != Box
+                || next.RequireLoadingGuard != RequiresLoadingGuard || !ClaimParticipants(seller, tx)) return false;
+            var previous = (LoadingGround, LoadingX, LoadingY, DraftRevision);
+            var moved = (next.LoadingGround, next.LoadingX, next.LoadingY, next.Revision);
+            string id = OrderID;
+            int deadline = ExpiresAt;
+            tx.Do(() => (LoadingGround, LoadingX, LoadingY, DraftRevision) = moved,
+                () => (LoadingGround, LoadingX, LoadingY, DraftRevision) = previous);
+            tx.BeforeCommit(() => OrderID == id && ExpiresAt == deadline && OwnMark() == mark && PendingStockCurrent(zone));
+            return true;
+        }
         private bool LayoutCurrent(Zone zone) => Still?.GetPart<FieldPickupPlanPart>() is { } plan && plan.Revision == DraftRevision
             && plan.RequireLoadingGuard == RequiresLoadingGuard
             && plan.Storage == Box && plan.LoadingGround == LoadingGround && plan.TryGetStillPickupLayout(Seller, zone, out var landing)

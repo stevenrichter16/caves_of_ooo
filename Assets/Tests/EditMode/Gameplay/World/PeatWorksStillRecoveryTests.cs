@@ -165,6 +165,63 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void MovingABookedLandingKeepsTheExactCargoEscrowAndDeadline()
+        {
+            var (cutter, still, box, clay) = PrepareClaySale();
+            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            var mark = box.GetPart<LocalPorterReservationPart>();
+            string orderId = order.OrderID;
+            int deadline = order.ExpiresAt;
+            var wall = scope.Factory.CreateEntity("StoneWall");
+            Assert.True(works.AddEntity(wall, 41, 3));
+
+            foreach (var existing in works.GetCell(40, 4).Objects.ToArray()) Assert.True(works.RemoveEntity(existing));
+            var ground = scope.Factory.CreateEntity("StoneFloor");
+            Assert.True(works.AddEntity(ground, 40, 4));
+            works.GetCell(40, 4).IsVisible = works.GetCell(40, 4).Explored = true;
+            Assert.True(works.MoveEntity(player, 40, 4));
+            var retarget = Menu(still).Single(row => row.Name == "MoveBookedPickup" && !row.IsDisabled);
+            Assert.That(retarget.Hint, Does.Contain("same clay and payment"));
+            Assert.True(Menu(still).Single(row => row.Name == "ClearFieldPickup").IsDisabled);
+            var observer = new MoveDuringFitting { PositionChanged = () => works.MoveEntity(player, 44, 1) };
+            player.AddPart(observer);
+            Assert.False(InventorySystem.PerformAction(player, still, retarget.Command, works));
+            Assert.That((order.LoadingX, order.LoadingY, order.Escrow), Is.EqualTo((41, 3, 16)));
+            Assert.That(still.GetPart<FieldPickupPlanPart>().LoadingY, Is.EqualTo(3));
+            Assert.True(player.RemovePart(observer));
+            Assert.True(works.MoveEntity(player, 40, 4));
+            Assert.True(InventorySystem.PerformAction(player, still, retarget.Command, works));
+            Assert.False(InventorySystem.PerformAction(player, still, retarget.Command, works));
+            Assert.That(order.OrderID, Is.EqualTo(orderId));
+            Assert.That(order.ExpiresAt, Is.EqualTo(deadline));
+            Assert.That((order.LoadingX, order.LoadingY), Is.EqualTo((40, 4)));
+            Assert.That(order.LoadingGround, Is.SameAs(ground));
+            Assert.That(order.Escrow, Is.EqualTo(16));
+            Assert.That(order.Payout, Is.Zero);
+            Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(mark));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
+
+            using var archive = new MemoryStream();
+            GameSessionState.Capture("moved-booked-landing", "traveler", manager, null, player).Save(new SaveWriter(archive));
+            archive.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+            works = resumed.ZoneManager.ActiveZone;
+            SettlementRuntime.ActiveZone = works;
+            player = resumed.Player;
+            var restored = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            Assert.That((restored.OrderID, restored.ExpiresAt, restored.LoadingX, restored.LoadingY), Is.EqualTo((orderId, deadline, 40, 4)));
+            Assert.That(restored.Escrow, Is.EqualTo(16));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 80; i++) AIBoredEvent.Check(restored.Buyer);
+            Assert.That(restored.Phase, Is.EqualTo(PeatClayOrderPhase.Delivered));
+            Assert.That(restored.Cargo.ID, Is.EqualTo(clay.ID));
+            Assert.That(restored.Payout, Is.EqualTo(16));
+            Assert.False(LocalPorterReservationPart.Blocks(restored.Box));
+        }
+
+        [Test]
         public void RequiredLoadingGuardHoldsTheSamePaidOrderAcrossReloadUntilRestored()
         {
             var (cutter, still, box, clay) = PrepareClaySale();

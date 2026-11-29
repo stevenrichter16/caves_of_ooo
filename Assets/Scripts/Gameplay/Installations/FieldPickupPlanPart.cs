@@ -206,19 +206,26 @@ namespace CavesOfOoo.Core
         private const string Plan = "PlanFieldPickup|";
         private const string Clear = "ClearFieldPickup|";
         private const string SetGuard = "SetPickupGuard|";
+        private const string MoveBooked = "MoveBookedPickup|";
 
         internal static bool IsCommand(string command) => command != null
             && (command.StartsWith(Plan, StringComparison.Ordinal) || command.StartsWith(Clear, StringComparison.Ordinal)
-                || command.StartsWith(SetGuard, StringComparison.Ordinal));
+                || command.StartsWith(SetGuard, StringComparison.Ordinal) || command.StartsWith(MoveBooked, StringComparison.Ordinal));
 
         internal static void AddActions(Entity actor, Entity machine, Zone zone, InventoryActionList rows)
         {
             if (rows == null || !CanPlan(actor, machine, zone)) return;
             var prior = machine.GetPart<FieldPickupPlanPart>();
             if (prior != null && (prior.SiteOwner != actor || prior.Revision == int.MaxValue)) return;
+            var booking = PeatWorksClayOrderPart.PendingForPlan(prior, actor, zone);
             if (prior?.Storage != null)
-                rows.AddActionWithHint("ClearFieldPickup", "clear pickup plan", Quote(Clear, actor, machine, null, null, zone),
-                    "Remove the plan. Everything stays where it is.", '\0', 4, time: ActionTime.Free);
+            {
+                if (booking != null)
+                    rows.AddDisabled("ClearFieldPickup", "clear pickup plan", "pickup-reserved", "First cancel the booked pickup.", priority: 4);
+                else
+                    rows.AddActionWithHint("ClearFieldPickup", "clear pickup plan", Quote(Clear, actor, machine, null, null, zone),
+                        "Remove the plan. Everything stays where it is.", '\0', 4, time: ActionTime.Free);
+            }
             if (prior?.TryGetStillPickupLayout(actor, zone, out _) == true)
             {
                 string display = prior.RequireLoadingGuard ? "allow pickup without a loading guard" : "require a guard at loading";
@@ -233,6 +240,18 @@ namespace CavesOfOoo.Core
             var loading = zone.GetEntityCell(actor);
             var ground = ObservedLoadingGround(zone, loading);
             if (ground == null || loading == zone.GetEntityCell(machine)) return;
+            if (booking != null)
+            {
+                if (!Candidate(actor, machine, prior.Storage, zone) || prior.SamePlan(zone, prior.Storage, ground, loading)) return;
+                const string display = "move booked loading square here";
+                if (prior.RequireLoadingGuard && prior.LoadingGuardReaches(zone, loading, observed: true) != true)
+                    rows.AddDisabled("MoveBookedPickup", display, "loading-guard-needed",
+                        "The box's guard must reach this square. Check its reach or choose another spot.", priority: 8);
+                else
+                    rows.AddActionWithHint("MoveBookedPickup", display, MoveQuote(actor, machine, prior.Storage, ground, zone, booking),
+                        "Keep the same clay and payment. Ressa checks the route when you step aside.", priority: 8, time: ActionTime.Free);
+                return;
+            }
             var at = zone.GetEntityCell(machine);
             foreach (var storage in zone.GetReadOnlyEntitiesWithPart<ContainerPart>())
             {
@@ -253,6 +272,9 @@ namespace CavesOfOoo.Core
             var prior = machine.GetPart<FieldPickupPlanPart>();
             if (prior != null && (prior.SiteOwner != actor || prior.Revision == int.MaxValue)) return false;
             if (command.StartsWith(SetGuard, StringComparison.Ordinal)) return ToggleGuard(prior, actor, machine, zone, command, tx);
+            bool moveBooked = command.StartsWith(MoveBooked, StringComparison.Ordinal);
+            var booking = PeatWorksClayOrderPart.PendingForPlan(prior, actor, zone);
+            if (moveBooked != (booking != null)) return false;
             bool clear = command.StartsWith(Clear, StringComparison.Ordinal);
             var next = new FieldPickupPlanPart
             {
@@ -266,13 +288,16 @@ namespace CavesOfOoo.Core
             else
             {
                 string[] fields = command.Split('|');
-                if (fields.Length != 9) return false;
+                if (fields.Length != (moveBooked ? 10 : 9)) return false;
                 var storage = WorldResourceActions.ExactGround(zone, fields[4]);
                 var loading = zone.GetEntityCell(actor);
                 var ground = LoadingGroundAt(zone, loading, actor);
+                if (moveBooked && (storage != prior.Storage || prior.RequireLoadingGuard && !prior.LoadingGuardReady(zone, loading))) return false;
+                string expected = moveBooked ? MoveQuote(actor, machine, storage, ground, zone, booking)
+                    : Quote(Plan, actor, machine, storage, ground, zone);
                 if (ground == null || loading == zone.GetEntityCell(machine) || !Candidate(actor, machine, storage, zone)
                     || prior?.SamePlan(zone, storage, ground, loading) == true
-                    || command != Quote(Plan, actor, machine, storage, ground, zone)
+                    || command != expected
                     || !tx.TryClaim(storage, actor, command) || !tx.TryClaim(ground, actor, command)) return false;
                 next.MachinePlacement = Placement(machine, zone);
                 next.StoragePlacement = Placement(storage, zone);
@@ -285,6 +310,7 @@ namespace CavesOfOoo.Core
             }
 
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(machine, actor, command)) return false;
+            if (moveBooked && !booking.TryStageLandingMove(prior, next, actor, zone, tx)) return false;
             var origin = zone.GetEntityCell(actor);
             var placement = Placement(machine, zone);
             var recorded = Snapshot(next);
@@ -302,11 +328,16 @@ namespace CavesOfOoo.Core
                 && zone.GetEntityCell(actor) == origin && Placement(machine, zone) == placement
                 && Snapshot(next) == recorded
                 && (clear || next.MachineCurrent(zone) && next.StorageCurrent(zone) && Candidate(actor, machine, next.Storage, zone)
-                    && LoadingGroundAt(zone, origin, actor) == next.LoadingGround));
+                    && LoadingGroundAt(zone, origin, actor) == next.LoadingGround
+                    && (!moveBooked || !next.RequireLoadingGuard || next.LoadingGuardReady(zone, origin))));
             tx.AfterCommit(() => MessageLog.Add(clear ? "You clear the pickup plan."
+                : moveBooked ? "You move the booked loading square. The clay and payment stay reserved."
                 : "You plan to use this box for storage and this spot for loading."));
             return true;
         }
+
+        private static string MoveQuote(Entity actor, Entity machine, Entity storage, Entity ground, Zone zone, PeatWorksClayOrderPart order)
+            => Quote(MoveBooked, actor, machine, storage, ground, zone) + "|" + Uri.EscapeDataString(order.OrderID);
 
         private static bool ToggleGuard(FieldPickupPlanPart plan, Entity actor, Entity machine, Zone zone, string command, InventoryTransaction tx)
         {

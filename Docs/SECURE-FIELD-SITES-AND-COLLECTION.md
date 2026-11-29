@@ -292,6 +292,15 @@ booked pickup and keep the stock and payment in reserve. A frame farther
 from the loading square can resume the same appointment after a spar is
 fitted, provided there is a clear dry line to the square.
 
+**Move a booked loading square.** If the agreed spot becomes obstructed,
+stand on another dry square beside the same box and still. Choose **Move
+booked loading square here** at the still. This moves the landing for
+Ressa's pending order and keeps its clay, payment and deadline. If the
+appointment requires a guard, the frame must also reach the new square.
+Step aside and Ressa checks her route to the new spot and back. Cancel the
+order first if you want to clear the plan or choose a different box. After
+pickup, the clay is already in transit and the landing stays on the receipt.
+
 **Outfit a carrier at their post.** Visit Ressa at the old rig or a
 local porter at their loading post while they are free. Use Interact to
 give them a piece of protective armor from the pack. The worker wears

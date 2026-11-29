@@ -1,3 +1,12 @@
+**Move a booked loading square — November 29, 2026, America/Chicago.**
+Ressa's seller can choose another dry square within reach of the same
+box and still while their clay awaits pickup. The plan and agreement
+update together. The actual clay, deadline and escrow stay in place.
+Ressa still checks the route and any required guard. Clear or replace
+the plan after cancelling the active order. All 93 focused Unity checks
+passed, including a late interruption, stale action and save/reload.
+[Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
+
 **Forecast water across the loading approach — November 29, 2026, America/Chicago.**
 Pump choices now show if an outlet would close a currently open step or
 put a pool on an exact owned loading square. A guarded mire intake also
