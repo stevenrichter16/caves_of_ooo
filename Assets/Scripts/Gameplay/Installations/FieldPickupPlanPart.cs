@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core
         public Entity SiteOwner, Storage, MachineGround, StorageGround, LoadingGround;
         public string MachinePlacement, StoragePlacement;
         public int LoadingX, LoadingY, Revision;
+        public bool RequireLoadingGuard;
 
         public ReaderScope Scope => ReaderScope.Full;
         public int Order => 31;
@@ -34,7 +35,14 @@ namespace CavesOfOoo.Core
             loading = spot;
             var machine = zone.GetEntityCell(ParentEntity);
             var box = zone.GetEntityCell(Storage);
-            return draft + $"storage {Storage.GetDisplayName()}, {Offset(machine, box)} · loading {Bearing(box, loading)} of the box.";
+            string summary = draft + $"storage {Storage.GetDisplayName()}, {Offset(machine, box)} · loading {Bearing(box, loading)} of the box.";
+            if (!RequireLoadingGuard) return summary;
+            return summary + "\n" + (LoadingGuardReaches(zone, loading, observed: true) switch
+            {
+                true => "Required guard reaches the loading square.",
+                false => "Pickup waits until the box's guard reaches the loading square.",
+                null => "Check the required guard from the loading square. Some ground is out of sight."
+            });
         }
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
@@ -115,11 +123,29 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal bool LoadingGuardReady(Zone zone, Cell loading) => LoadingGuardReaches(zone, loading, observed: false) == true;
+
+        private bool? LoadingGuardReaches(Zone zone, Cell loading, bool observed)
+        {
+            var site = Storage?.GetPart<FieldSitePart>();
+            if (site?.SiteOwner != SiteOwner || FieldSiteAssignments.PlayerAssignment(site) is not { } response)
+                return false;
+            var frame = response.ParentEntity;
+            if (observed && !Visible(frame, zone)) return null;
+            var at = zone.GetEntityCell(frame);
+            if (!site.Current(zone) || !UniqueGround(frame, zone) || !FieldSiteAssignments.HasFittedFrame(site, zone)) return false;
+            bool ready = observed ? !frame.HasEffect<BrokenEffect>() && !PlacementCheck.ObservedGroundHazard(zone, at)
+                : response.Ready(zone);
+            return ready ? response.ReachesContact(zone, loading, observed) : false;
+        }
+
         private const string Plan = "PlanFieldPickup|";
         private const string Clear = "ClearFieldPickup|";
+        private const string SetGuard = "SetPickupGuard|";
 
         internal static bool IsCommand(string command) => command != null
-            && (command.StartsWith(Plan, StringComparison.Ordinal) || command.StartsWith(Clear, StringComparison.Ordinal));
+            && (command.StartsWith(Plan, StringComparison.Ordinal) || command.StartsWith(Clear, StringComparison.Ordinal)
+                || command.StartsWith(SetGuard, StringComparison.Ordinal));
 
         internal static void AddActions(Entity actor, Entity machine, Zone zone, InventoryActionList rows)
         {
@@ -129,6 +155,16 @@ namespace CavesOfOoo.Core
             if (prior?.Storage != null)
                 rows.AddActionWithHint("ClearFieldPickup", "clear pickup plan", Quote(Clear, actor, machine, null, null, zone),
                     "Remove the plan. Everything stays where it is.", '\0', 4, time: ActionTime.Free);
+            if (prior?.TryGetStillPickupLayout(actor, zone, out _) == true)
+            {
+                string display = prior.RequireLoadingGuard ? "allow pickup without a loading guard" : "require a guard at loading";
+                if (LocalPorterReservationPart.Blocks(prior.Storage))
+                    rows.AddDisabled("SetPickupGuard", display, "pickup-reserved", "First cancel the booked pickup.", priority: 4);
+                else
+                    rows.AddActionWithHint("SetPickupGuard", display, Quote(SetGuard, actor, machine, prior.Storage, prior.LoadingGround, zone),
+                        prior.RequireLoadingGuard ? "Allow collection when the walking route is usable."
+                            : "Collection waits unless the box's assigned guard can reach the loading square.", priority: 4, time: ActionTime.Free);
+            }
 
             var loading = zone.GetEntityCell(actor);
             var ground = ObservedLoadingGround(zone, loading);
@@ -152,8 +188,13 @@ namespace CavesOfOoo.Core
             if (tx == null || !IsCommand(command) || !CanPlan(actor, machine, zone)) return false;
             var prior = machine.GetPart<FieldPickupPlanPart>();
             if (prior != null && (prior.SiteOwner != actor || prior.Revision == int.MaxValue)) return false;
-            var next = new FieldPickupPlanPart { SiteOwner = actor, Revision = (prior?.Revision ?? 0) + 1 };
+            if (command.StartsWith(SetGuard, StringComparison.Ordinal)) return ToggleGuard(prior, actor, machine, zone, command, tx);
             bool clear = command.StartsWith(Clear, StringComparison.Ordinal);
+            var next = new FieldPickupPlanPart
+            {
+                SiteOwner = actor, Revision = (prior?.Revision ?? 0) + 1,
+                RequireLoadingGuard = !clear && prior?.RequireLoadingGuard == true
+            };
             if (clear)
             {
                 if (prior?.Storage == null || command != Quote(Clear, actor, machine, null, null, zone)) return false;
@@ -203,9 +244,28 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private static (Entity, Entity, Entity, Entity, Entity, string, string, int, int, int) Snapshot(FieldPickupPlanPart plan)
+        private static bool ToggleGuard(FieldPickupPlanPart plan, Entity actor, Entity machine, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (plan?.TryGetStillPickupLayout(actor, zone, out _) != true || LocalPorterReservationPart.Blocks(plan.Storage)
+                || command != Quote(SetGuard, actor, machine, plan.Storage, plan.LoadingGround, zone)
+                || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(machine, actor, command)
+                || !tx.TryClaim(plan.Storage, actor, command)) return false;
+            bool prior = plan.RequireLoadingGuard;
+            int revision = plan.Revision;
+            var origin = zone.GetEntityCell(actor);
+            tx.Do(() => { plan.RequireLoadingGuard = !prior; plan.Revision++; },
+                () => { plan.RequireLoadingGuard = prior; plan.Revision = revision; });
+            var recorded = Snapshot(plan);
+            tx.BeforeCommit(() => Snapshot(plan) == recorded && CanPlan(actor, machine, zone) && zone.GetEntityCell(actor) == origin
+                && plan.TryGetStillPickupLayout(actor, zone, out _) && !LocalPorterReservationPart.Blocks(plan.Storage));
+            tx.AfterCommit(() => MessageLog.Add(prior ? "A clear route is enough for this pickup."
+                : "You require the box's guard to reach the loading square before pickup."));
+            return true;
+        }
+
+        private static (Entity, Entity, Entity, Entity, Entity, string, string, int, int, int, bool) Snapshot(FieldPickupPlanPart plan)
             => (plan.SiteOwner, plan.Storage, plan.MachineGround, plan.StorageGround, plan.LoadingGround,
-                plan.MachinePlacement, plan.StoragePlacement, plan.LoadingX, plan.LoadingY, plan.Revision);
+                plan.MachinePlacement, plan.StoragePlacement, plan.LoadingX, plan.LoadingY, plan.Revision, plan.RequireLoadingGuard);
 
         private static bool CanPlan(Entity actor, Entity machine, Zone zone) => actor?.HasTag("Player") == true
             && !string.IsNullOrEmpty(actor.ID) && WorldResourceActions.Nearby(actor, machine, zone)

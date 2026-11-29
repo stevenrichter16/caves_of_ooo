@@ -261,6 +261,19 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**Require a guard at loading.** After planning a pickup from a camp still,
+choose **Require a guard at loading** on the still. The assigned frame must
+be ready and able to reach the exact loading square from where it stands.
+A closer frame or a fitted guard spar with a clear line can meet the same
+requirement. Ressa still needs a usable route and enough room for the load.
+The still and notice explain a guard hold. Releasing or losing coverage
+before pickup makes Ressa wait. The clay and escrow stay with the live
+booking until coverage is restored, the seller cancels, or the appointment
+expires. A replacement frame can resume the trip from the same square.
+The player can also arrange an ordinary pickup before booking or cancel
+and change the terms. This checks readiness at the loading square for one
+loaded appointment. Site-wide certification and away work are separate.
+
 **Outfit a carrier at their post.** Visit Ressa at the old rig or a
 local porter at their loading post while they are free. Use Interact to
 give them a piece of protective armor from the pack. The worker wears

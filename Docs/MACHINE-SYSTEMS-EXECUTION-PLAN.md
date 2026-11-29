@@ -1,3 +1,17 @@
+**Require a guard at the loading square — November 29, 2026, America/Chicago.**
+A camp still's saved pickup plan can require its box's assigned guard to
+reach the exact loading square. Ressa checks coverage at booking, while
+approaching, and at transfer. If coverage fails before pickup, the same
+booking holds its clay and escrow. Restore a valid frame or cancel the
+appointment. The still and order readers explain the hold. Ordinary loaded
+pickups remain available without this condition. The route, cargo and site
+protection each use their existing rules. Full site certification and
+unloaded collection remain open.
+All 141 focused Unity checks passed. The new case covers a stale quote,
+guard release, the same clay and 16 drams on hold across a reload, and a
+single payout after reassigning the frame.
+[Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
+
 **Outfit local carriers and grant recipe books to older characters — November 29, 2026, America/Chicago.**
 Visit Ressa at her rig or a local porter at their post and give them a
 carried piece of armor to wear in a free slot. The offer previews armor,

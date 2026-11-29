@@ -81,6 +81,13 @@ same visible source and carried-vessel checks as regular collection. It
 clears when one eligible flask can fill. The liquid transfer is unchanged.
 [Peat Works liquid reader](Verification/MachineSystems/PoolFillReadability20261129/README.md)
 
+**A guarded loading square can be a pickup condition.** A camp still's
+pickup plan can require its linked box's frame to reach the loading square.
+Ressa waits with her paid appointment intact if that coverage falls away.
+The existing reach and obstruction rules support both relocating the
+frame and fitting a longer spar. The courier still needs a usable route.
+[Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md)
+
 **Carrier armor is a physical item.** Ressa and local porters can accept
 protective armor while free at their posts. Real fit, carry weight and
 combat rules govern the item. The player can still clear a route, choose

@@ -22,6 +22,7 @@ namespace CavesOfOoo.Core
         public int Budget, Escrow, Payout, Revision, DraftRevision, LoadingX, LoadingY, ExpiresAt;
         public string OrderID;
         public PeatClayOrderPhase Phase;
+        public bool RequiresLoadingGuard;
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 37;
@@ -57,6 +58,8 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context) => context.Viewer == Seller && CurrentAccount(context.Zone) ? Phase switch
         {
+            PeatClayOrderPhase.AwaitingPickup when RequiresLoadingGuard && LayoutCurrent(context.Zone) && !LoadingGuardReady(context.Zone)
+                => $"Ressa is waiting for the loading guard. The clay stays reserved and {Escrow} drams stay set aside.",
             PeatClayOrderPhase.AwaitingPickup => $"Ressa will collect one measure from the camp box at the agreed loading spot. {Escrow} drams set aside.",
             PeatClayOrderPhase.Returning => "Ressa has the clay and is returning to the rig.",
             PeatClayOrderPhase.Delivered => "Ressa has two measures for the rig.",
@@ -129,8 +132,9 @@ namespace CavesOfOoo.Core
                     continue;
                 }
                 string key = BookingKey(seller, role.ParentEntity, plan, clay, landing, order?.Revision ?? 0, there, back);
+                string guard = plan.RequireLoadingGuard ? " Ressa waits if the guard can no longer reach the loading square." : "";
                 rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams)", key,
-                    $"Ressa walks {there} steps to the agreed loading spot and {back} back. The box stays in place. Collect payment from Ressa or at the cutters' notice.",
+                    $"Ressa walks {there} steps to the agreed loading spot and {back} back. The box stays in place. Collect payment from Ressa or at the cutters' notice.{guard}",
                     'v', 55, time: ActionTime.OneAction);
                 offered = true;
             }
@@ -156,6 +160,8 @@ namespace CavesOfOoo.Core
             clay = OneClay(plan.Storage, zone);
             if (clay == null) return Hold("Put one compatible measure of clay in the planned box.", out refusal);
             if (!Fits(buyer, clay)) return Hold("Ressa cannot carry this load with her current gear.", out refusal);
+            if (plan.RequireLoadingGuard && !plan.LoadingGuardReady(zone, landing))
+                return Hold("Assign a guard to the box that can reach the loading square.", out refusal);
             if (!LocalPorterPart.ClearStep(buyer, zone, landing) || PlacementCheck.Hazard(zone, landing, buyer))
                 return Hold("Ressa needs a clear loading square. Clear it or choose a different one at the still.", out refusal);
             var stop = landing;
@@ -220,6 +226,7 @@ namespace CavesOfOoo.Core
             {
                 Box = box; Still = still; Seller = seller; Cargo = cargo; LoadingGround = plan.LoadingGround;
                 LoadingX = landing.X; LoadingY = landing.Y; DraftRevision = plan.Revision;
+                RequiresLoadingGuard = plan.RequireLoadingGuard;
                 ExpiresAt = (int)Math.Min(int.MaxValue, (long)WorldClock.CurrentTick + WorldClock.DayLengthTicks);
                 Budget = 0; Escrow = Price; Revision = revision + 1; OrderID = command;
                 Phase = PeatClayOrderPhase.AwaitingPickup;
@@ -277,14 +284,14 @@ namespace CavesOfOoo.Core
             if (Phase != PeatClayOrderPhase.AwaitingPickup || Escrow != Price || Budget != 0
                 || !tx.TryClaim(ParentEntity, actor, CancelPrefix)) return false;
             var box = Box; var mark = OwnMark();
-            var saved = (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID);
+            var saved = (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID, RequiresLoadingGuard);
             tx.Do(() =>
             {
                 if (mark != null) box.RemovePart(mark);
                 ClearDraft(); Budget = Price; Escrow = 0; Phase = PeatClayOrderPhase.Open;
             }, () =>
             {
-                (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID) = saved;
+                (Seller, Still, Box, Cargo, LoadingGround, LoadingX, LoadingY, DraftRevision, ExpiresAt, OrderID, RequiresLoadingGuard) = saved;
                 if (mark != null) box.AddPart(mark);
                 Budget = 0; Escrow = Price; Phase = PeatClayOrderPhase.AwaitingPickup;
             });
@@ -298,6 +305,7 @@ namespace CavesOfOoo.Core
             Seller = Still = Box = Cargo = LoadingGround = null;
             LoadingX = LoadingY = DraftRevision = ExpiresAt = 0;
             OrderID = null;
+            RequiresLoadingGuard = false;
         }
 
         private bool BuyerTurn(Zone zone)
@@ -427,10 +435,13 @@ namespace CavesOfOoo.Core
             && ExactGround(Buyer, zone) && PeatWorksCutterSite.DamagedRig(Rig, zone) && LayoutCurrent(zone)
             && ExactCarried(Buyer, Stock) && CountClay(Buyer) == 1 && OneClay(Box, zone) == Cargo && OwnMark() != null;
         private bool LayoutCurrent(Zone zone) => Still?.GetPart<FieldPickupPlanPart>() is { } plan && plan.Revision == DraftRevision
+            && plan.RequireLoadingGuard == RequiresLoadingGuard
             && plan.Storage == Box && plan.LoadingGround == LoadingGround && plan.TryGetStillPickupLayout(Seller, zone, out var landing)
             && landing == Landing(zone);
+        private bool LoadingGuardReady(Zone zone) => !RequiresLoadingGuard
+            || Still?.GetPart<FieldPickupPlanPart>()?.LoadingGuardReady(zone, Landing(zone)) == true;
         private bool LandingSafe(Zone zone) => LocalPorterPart.ClearStep(Buyer, zone, Landing(zone))
-            && !PlacementCheck.Hazard(zone, Landing(zone), Buyer);
+            && !PlacementCheck.Hazard(zone, Landing(zone), Buyer) && LoadingGuardReady(zone);
         private bool CanLoad(Zone zone) => LandingSafe(zone) && Fits(Buyer, Cargo) && RouteHome(Buyer, zone, Landing(zone)) != null;
         private bool FitsWhileLoaded() => LocalPorterPart.FitsWeight(Buyer, Cargo, InventoryPart.GetItemWeight(Cargo), true, out _)
             && LocalPorterPart.FitsWeight(Buyer, Stock, InventoryPart.GetItemWeight(Stock), true, out _);
