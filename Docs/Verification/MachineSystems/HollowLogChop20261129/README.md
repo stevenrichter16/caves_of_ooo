@@ -17,8 +17,19 @@ equipped the knot. The traveler saved again at tick 2160 at 40/40 HP.
 
 A read-only Unity comparison matched the exact log, hatchet, timber
 and both item identities across the three saves. The earlier 285 focused
-checks remain the coverage for interrupted chopping and dead trees. This
+checks cover interrupted chopping and older save compatibility. This
 playtest used the current Mac app on Apple M5 and preserved 866 normal
 saves, both preference files and the existing app bundles.
 
 [Chop offer](01-chop-offer.png) · [Contents inside the log](02-log-stock.png) · [On the ground after Continue](06-after-continue.png) · [Recovered items](07-recovered.png) · [Save and verification receipt](receipt.json)
+
+## Walk through a cleared dead-tree square
+
+The same traveler took the atlas one square east into Sodden `17.8.0`.
+From `(41,12)`, **Chop for timber (2)** removed the solid dead tree at
+`(42,12)`. The traveler then walked onto its former square. The original
+water stayed there. Fresh Continue at tick 2230 kept the cleared square,
+the water and the three timber in one stack. The same hatchet was in the
+pack and HP stayed at 40/40.
+
+[Dead tree and Chop offer](tree-02-offer.png) · [Standing on the cleared square after Continue](tree-05-after-continue.png)

@@ -145,6 +145,13 @@ Players can buy a stocked box or build one from local salvage. Both
 follow the ordinary carry and installation rules.
 [Peat Works box craft](Verification/MachineSystems/CampBoxCraft20261129/README.md)
 
+Sodden offers two more ordinary sources. One loaded hollow log yielded
+one timber and left its contents to pick up on the ground. A dead tree
+yielded two timber and opened its square for walking. Both used the same
+packed hatchet from Tine. Continue kept the recovered goods, timber and
+cleared square with its original water.
+[Sodden log and tree playtest](Verification/MachineSystems/HollowLogChop20261129/README.md)
+
 **A camp still can supply a planned pickup for #21–27 and #41–45.**
 Peat Works links one placed still, an exact camp box and the dry loading
 square. The traveler draws separate mire, bakes one measure of fire

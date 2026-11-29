@@ -1,10 +1,12 @@
-**A loaded hollow log drops its contents — November 29, 2026, America/Chicago.**
+**A loaded log and a dead tree yield field timber — November 29, 2026, America/Chicago.**
 In the existing Mac app, a traveler used the hatchet bought in Tine
 without equipping it. A generated Sodden log yielded one timber and
 dropped the exact duelist’s knot and fire-moss onto its square. Fresh
-Continue kept both there and **Take all** recovered both. Unity checked
-the saved identities from before and after. Dead-tree live play remains
-open. [Mac play and screenshots](Verification/MachineSystems/HollowLogChop20261129/README.md)
+Continue kept both there and **Take all** recovered both. The same tool
+then yielded two timber from a dead tree in the neighboring Sodden area.
+The traveler walked onto the cleared square. Continue kept the original
+water and the stack of three timber. Unity checked both sets of saves.
+[Mac play and screenshots](Verification/MachineSystems/HollowLogChop20261129/README.md)
 
 **Choosing what to pour — November 29, 2026, America/Chicago.**
 The Interact menu shows one **Pour** entry when more than one carried
@@ -112,10 +114,8 @@ fire-moss payment through Continue. Live play exposed an off-page Ignite
 row. The ordering fix passed 223 focused checks and showed Ignite on the
 first page in the rebuilt app. The same camp and tick lit from a torch
 with all three moss retained. Normal save hashes and 26 retained apps
-matched. The app includes tree and log chopping, with their interactive
-proof still open. A weaponsmith or the Gleaners cellar can provide an
-ordinary hatchet for the next chopping check. Keep that evidence scoped
-to the source actually acquired.
+matched. The app includes tree and log chopping. The later Sodden
+playtest above used the hatchet bought in Tine to verify both.
 [Play, screenshots and package receipt](Verification/MachineSystems/RecipeBookIgnitionMac20261129/README.md)
 
 **Choose an ignition source from Interact — November 29, 2026, America/Chicago.**
@@ -167,7 +167,7 @@ rendering, packed ignition, and recipe detail checks. Results are
 `dead-tree-log-torch-recipes-20261129-v2.xml` and
 `field-chop-packed-torch-recipe-v4-20261129.xml` in the local clone
 verification results. The current standalone Mac includes all four
-changes. [Hollow-log salvage was verified in live play](Verification/MachineSystems/HollowLogChop20261129/README.md).
+changes. [Hollow-log and dead-tree salvage were verified in live play](Verification/MachineSystems/HollowLogChop20261129/README.md).
 
 **Carry the hatchet and read the reed pond — November 29, 2026, America/Chicago.**
 Existing finite world sources of salvaged timber now use the same sound

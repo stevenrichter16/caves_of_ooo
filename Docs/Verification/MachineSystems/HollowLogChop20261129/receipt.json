@@ -88,6 +88,69 @@
     "01-chop-offer.png": "9c68b06e6b3d0f9b7dc7ab83e14b0e9fbc83cec4c4b53158d7f4ddc4b3d8f806",
     "02-log-stock.png": "59a978989aa5951692d2786bb9a58f10795eb1edcc23a30126c882b94f71c549",
     "06-after-continue.png": "886fa7e2504b11719e3353082f03363aa13fb8be16c9234586a6b24afdf91e71",
-    "07-recovered.png": "290950c2da4bc1798b9d0e46b865882236d1b2d5df87302a0d368ce658c3add1"
+    "07-recovered.png": "290950c2da4bc1798b9d0e46b865882236d1b2d5df87302a0d368ce658c3add1",
+    "tree-02-offer.png": "6a02fdc8b5ae6880a279cc890c67e90deb31fa8986c824c325672225d63b7ba4",
+    "tree-05-after-continue.png": "51ee5f3cfe34574e93595b7345260429c89a9129ac3b92c3ca996ba3df8495ef"
+  },
+  "deadTree": {
+    "zone": "Overworld.17.8.0",
+    "tree": "11423",
+    "treeCell": [
+      42,
+      12
+    ],
+    "originalPlayer": [
+      41,
+      12
+    ],
+    "continuedPlayer": [
+      42,
+      12
+    ],
+    "hatchet": "7420",
+    "hatchetCarried": true,
+    "heldTimberStack": "10345",
+    "timberBefore": 1,
+    "timberAfter": 3,
+    "waterCoating": "permanent",
+    "wakeHealth": "40/40",
+    "archiveVerification": {
+      "test": "CompareOrdinaryDeadTreeArchives",
+      "passed": 1
+    },
+    "checkpoints": {
+      "BeforeTree": {
+        "tick": 2210,
+        "sha256": {
+          "Quick.json": "fbdd4813f5ca671162ee1c17981f6a317332c26612da9ce7c8cd32347660f8ef",
+          "Quick.json.bak": "d739b0ffe8480323028a45eab98587a620a8d2268dad182f9d1ffff98b83b6c3",
+          "Quick.sav.gz": "c119fee46b73435d4fe13d608e01cd2dd706af103fd9ad73b19b7a74e23d79e2",
+          "Quick.sav.gz.bak": "faf4ae8954b946f9fd8bde513583d981ef7db92cc93de6c7f5a9b4f6777f6bc1"
+        }
+      },
+      "AfterTree": {
+        "tick": 2230,
+        "sha256": {
+          "Quick.json": "72a87c1772a7ed09b7066f42ff10347c8ac34ce9ecfaa13f95333e6d98924198",
+          "Quick.json.bak": "fbdd4813f5ca671162ee1c17981f6a317332c26612da9ce7c8cd32347660f8ef",
+          "Quick.sav.gz": "485725a99ad54307e6b0019336f347ff882fa51e46d9144a8f06839ac1b9a7e6",
+          "Quick.sav.gz.bak": "c119fee46b73435d4fe13d608e01cd2dd706af103fd9ad73b19b7a74e23d79e2"
+        }
+      }
+    },
+    "preservation": {
+      "normalSaveFiles": 866,
+      "normalPrefsIdentical": {
+        "com.DefaultCompany.2D-URP": true,
+        "unity.DefaultCompany.caves-of-ooo": true
+      },
+      "pinnedNormalPreferenceFilesMatchBytes": {
+        "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+        "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+      },
+      "playerStopped": true,
+      "privateFixtureUnchanged": true,
+      "publishedAppAndRetainedAppsExact": true
+    }
   }
 }
