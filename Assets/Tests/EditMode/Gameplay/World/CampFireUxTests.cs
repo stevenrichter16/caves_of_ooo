@@ -236,15 +236,90 @@ namespace CavesOfOoo.Tests
             s.RemoveEffect<WetEffect>(); s.GetPart<FlintStrikerPart>().Strikes = 0; StringAssert.Contains("worn", CellRows(Zone.GetCell(11, 10)).Single().DisabledReason);
         }
 
-        [TestCase(true)] [TestCase(false)]
-        public void AnAccessibleLitTorchLightsTheSlickAndIsPreferredToTheStriker(bool held)
+        [TestCase(true, true)] [TestCase(false, false)]
+        public void AccessibleTorchAndFlintOpenOneIgnitionChoiceAndSpendOnlyTheChosenSource(bool held, bool chooseTorch)
         {
             var s = Striker(); var torch = Carry("Torch");
             if (held) Assert.True(InventorySystem.Equip(Actor, torch));
             Assert.True(torch.GetPart<LightSourcePart>().Enabled);
-            var cell = OilCell(); var rows = CellRows(cell); Assert.AreEqual(1, rows.Length, "one way is enough; the free one"); var row = rows[0]; StringAssert.Contains("torch", row.Display); Assert.AreSame(torch, row.Via);
+            var cell = OilCell();
+            var rows = WorldInteractionSystem.GatherCellActions(WorldInteractionSystem.ResolveTarget(cell, Actor), cell, Actor);
+            var group = rows.Single(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + "ignite");
+            Assert.IsNull(group.Via);
+            Assert.False(rows.Any(action => action.Via == torch || action.Via == s));
+            var picks = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, "ignite");
+            CollectionAssert.AreEquivalent(new[] { torch, s }, picks.Where(action => action.Via != null).Select(action => action.Via));
+            var row = picks.Single(action => action.Via == (chooseTorch ? torch : s));
             Assert.True(InventorySystem.PerformAction(Actor, row.Via, row.Command, Zone), string.Join("|", MessageLog.GetRecent(2)));
-            Assert.False(Zone.TileState.HasCoating(11, 10, Oil)); Assert.AreEqual(20, s.GetPart<FlintStrikerPart>().Strikes, "no strike spent"); Assert.True(torch.GetPart<LightSourcePart>().Enabled, "the torch is still lit");
+            Assert.False(Zone.TileState.HasCoating(11, 10, Oil));
+            Assert.AreEqual(chooseTorch ? 20 : 19, s.GetPart<FlintStrikerPart>().Strikes);
+            Assert.True(torch.GetPart<LightSourcePart>().Enabled);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TwoMatchingTorchesAreSeparateChoicesForOneBush(bool carryMoss)
+        {
+            var bush = Place("Bush", 11, 10);
+            var cell = Zone.GetEntityCell(bush);
+            cell.IsVisible = cell.Explored = true;
+            var first = Carry("Torch");
+            Assert.True(InventorySystem.Equip(Actor, first), "Equip the first torch so equivalent torches stay separate.");
+            var second = Carry("Torch");
+            var moss = carryMoss ? Carry("FireMoss") : null;
+            float before = first.GetPart<FuelPart>().FuelMass;
+            var rows = WorldInteractionSystem.GatherCellActions(bush, cell, Actor);
+            Assert.AreEqual(1, rows.Count(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite));
+            Assert.False(rows.Any(action => action.Name == "TouchTorch"));
+            var picks = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, ToolGroups.Ignite, bush);
+            Assert.AreEqual(carryMoss ? 3 : 2, picks.Where(action => action.Via != null).Select(action => action.Display).Distinct().Count());
+            if (carryMoss) Assert.True(picks.Any(action => action.Via == moss));
+            var chosen = picks.Single(action => action.Via == second);
+            Assert.True(InventorySystem.PerformAction(Actor, second, chosen.Command, Zone));
+            Assert.AreEqual(before, first.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(before - 1, second.GetPart<FuelPart>().FuelMass);
+            Assert.NotNull(bush.GetEffect<BurningEffect>());
+        }
+
+        [Test]
+        public void LooseTorchCanUseFireMossEvenWithFlintAvailable()
+        {
+            var target = Place("Torch", 11, 10);
+            target.GetPart<LightSourcePart>().Enabled = false;
+            target.GetPart<ThermalPart>().Temperature = 25;
+            var cell = Zone.GetEntityCell(target);
+            cell.IsVisible = cell.Explored = true;
+            var striker = Striker();
+            var moss = Carry("FireMoss");
+            var rows = WorldInteractionSystem.GatherCellActions(target, cell, Actor);
+            Assert.AreEqual(1, rows.Count(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite));
+            Assert.False(rows.Any(action => action.Command == "LightTorch"));
+            var picks = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, ToolGroups.Ignite, target);
+            var chosen = picks.Single(action => action.Command.StartsWith("KindleWithMoss|"));
+            Assert.True(Act(target, chosen.Command));
+            Assert.True(target.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(20, striker.GetPart<FlintStrikerPart>().Strikes);
+            Assert.False(Actor.GetPart<InventoryPart>().Objects.Contains(moss));
+        }
+
+        [Test]
+        public void DroppingAChosenStrikerRefusesRelightRatherThanUsingTheTorch()
+        {
+            var hearth = Hearth();
+            var cell = Zone.GetEntityCell(hearth);
+            cell.IsVisible = cell.Explored = true;
+            var striker = Striker();
+            Carry("Torch");
+            var picks = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, ToolGroups.Ignite, hearth);
+            var stale = picks.Single(action => action.Display.Contains("flint"));
+            Assert.True(Actor.GetPart<InventoryPart>().RemoveObject(striker));
+            Assert.True(Zone.AddEntity(striker, 10, 10));
+            Assert.False(Act(hearth, stale.Command));
+            Assert.AreEqual(25f, hearth.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(20, striker.GetPart<FlintStrikerPart>().Strikes);
+            var remaining = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, ToolGroups.Ignite, hearth);
+            Assert.AreEqual(2, remaining.Count, "The torch and Back remain in the freshly opened chooser.");
+            StringAssert.Contains("torch", remaining[0].Display);
         }
 
         [Test] public void AStaleOrForgedCellLightCommandIsRefusedAndCostsNothing()

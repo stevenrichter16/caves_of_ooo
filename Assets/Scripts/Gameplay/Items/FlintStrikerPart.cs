@@ -58,7 +58,7 @@ namespace CavesOfOoo.Core
             return part != null && part.ParentEntity == item && part.Strikes > 0 && WorldResourceActions.Carried(actor, item, false) && Dry(item);
         }
 
-        static bool Dry(Entity item) => !(item.GetEffect<WetEffect>()?.Moisture > WetLimit) && !(item.GetEffect<FrozenEffect>()?.Cold > 0);
+        internal static bool Dry(Entity item) => !(item.GetEffect<WetEffect>()?.Moisture > WetLimit) && !(item.GetEffect<FrozenEffect>()?.Cold > 0);
 
         /// <summary>Spends one strike inside the caller's transaction, undone with it. The message and diag run only on commit.</summary>
         internal bool Spend(Entity actor, InventoryTransaction tx, string use)
@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
         /// <summary>How to use it, what it needs and costs, from the live constants (the owner, 2026-11-21). The "right now" line is built from <see cref="AddActions"/>'s own rows.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Press C on a cell beside you that is coated with oil or another liquid that burns and choose light it with the flint striker (or choose strike a spark from the pack).");
+            guide.How.Add("Press C on a flammable slick beside you. Choose the flint striker under Ignite if several items are available. You can also strike a spark from the pack.");
             guide.How.Add("It also lights a torch or a camp hearth when no fire is near: use their light row and the striker gives the flame.");
             guide.How.Add("When the flint is worn, choose knap an edge with an iron spike in your pack.");
             guide.How.Add("An accessible cold-work bench or forge can restore up to " + BenchStrikes + " strikes from the same spike.");
@@ -263,6 +263,10 @@ namespace CavesOfOoo.Core
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(ParentEntity, actor, command) || !transaction.TryClaimAction(actor)) return Reject(actor, "in_progress", "The flint is already in use.");
                 int before = Strikes; var owner = ParentEntity;
                 transaction.Do(() => Strikes = before - 1, () => Strikes = before);
+                transaction.BeforeCommit(() => owner.GetPart<FlintStrikerPart>() == this && ParentEntity == owner
+                    && EquipmentUtilityActions.ActorReady(actor, zone) && zone.GetEntityCell(actor) == origin
+                    && WorldResourceActions.Carried(actor, owner, false) && Dry(owner)
+                    && Strikes == before - 1 && FireStarting.Ignitable(actor, zone, x, y));
                 // The world write happens once, after the action commits: tile heat cannot be undone, so an outer failure must never leave a fire with the strike returned.
                 FireStarting.QueueIgnite(actor, zone, x, y, transaction, owner, "You strike a spark.", "FlintStriker", "StrikerSpark", () => new { x, y, remaining = Strikes });
                 if (own) transaction.Commit();

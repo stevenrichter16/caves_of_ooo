@@ -121,6 +121,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Group = "";
 
+        /// <summary>The exact ignition source when the target, rather than a carried tool, owns the command.</summary>
+        internal Entity IgnitionSource;
+
         /// <summary>Puts this row under the heading <paramref name="heading"/> (see <see cref="ToolGroups"/>); returns the row so a producer can chain.</summary>
         public InventoryAction InGroup(string heading) { Group = heading ?? ""; return this; }
 
@@ -176,7 +179,7 @@ namespace CavesOfOoo.Core
     public static class ToolGroups
     {
         public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour out a liquid here", Spread = "spread a material here",
-            Fill = "fill a flask from here", Plant = "plant a seed here", Cook = "cook food here";
+            Fill = "fill a flask from here", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite";
     }
 
     /// <summary>

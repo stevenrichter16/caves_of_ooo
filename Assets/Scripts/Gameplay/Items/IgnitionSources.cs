@@ -1,7 +1,36 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
 namespace CavesOfOoo.Core
 {
     internal static class IgnitionSources
     {
+        internal static IEnumerable<Entity> Choices(Entity actor, Zone zone, Entity exclude)
+        {
+            if (!WorldResourceActions.ActorCurrent(actor, zone)) yield break;
+            foreach (var flame in GroundFiresBeside(actor, zone, exclude))
+                if (WorldResourceActions.DisclosedGroundOccupant(flame, zone, zone.GetEntityCell(flame)))
+                    yield return flame;
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null) yield break;
+            foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
+                if (item != exclude && (FireStarting.UsableTorch(actor, item) || FlintStrikerPart.Usable(actor, item)))
+                    yield return item;
+        }
+
+        internal static string Label(Entity source)
+        {
+            string name = source.GetDisplayName();
+            if (source.GetPart<FlintStrikerPart>() is { } striker)
+                return name + " (1 strike, " + striker.Strikes + " left)";
+            if (source.SpatialZone != null) return name + " (nearby)";
+            if (source.GetPart<TorchLightPart>() != null && source.GetPart<FuelPart>() is { } fuel)
+                return name + (source.GetPart<PhysicsPart>()?.Equipped == null ? " (pack, " : " (in hand, ")
+                    + fuel.FuelMass.ToString("0.##", CultureInfo.InvariantCulture) + " fuel left)";
+            return name;
+        }
+
         internal static Entity Find(Entity actor, Zone zone, Entity exclude)
         {
             if (!WorldResourceActions.ActorCurrent(actor, zone)) return null;
@@ -52,7 +81,7 @@ namespace CavesOfOoo.Core
             return found;
         }
 
-        static bool Hot(Entity source)
+        internal static bool Hot(Entity source)
         {
             var heat = source.GetPart<ThermalPart>(); var fuel = source.GetPart<FuelPart>();
             return heat?.ParentEntity == source && WorldResourceActions.Finite(heat.Temperature) && heat.IsAflame

@@ -31,6 +31,17 @@ What the dispatcher does to a row before the player sees it:
 - **Crowds collapse into one row that opens.** Rows that are the same kind of work share a heading (`InventoryAction.Group`, headings in `ToolGroups`: "set down a kit here", "pour out a liquid here", "lay a device here", "spread a material here", "fill a flask from here", "plant a seed here", "cook food here"). Once three or more rows share a heading the menu shows one row, `set down a kit here (6) >>`, whose hint names the tools ("Choose from: camp hearth, camp still, ..."). Choosing it opens a short list of exactly those rows under a title, ending in `<< back`, which returns to the menu it came from (a pile summary included). Rows about one particular thing (scrape *this* vent, douse *this* fire) carry no heading and stay inline, and two rows are not a crowd.
 - **Nothing for an actor who cannot act**, nothing for a row meant to fire on the actor, and nothing is changed or recorded by asking.
 
+## Choosing an ignition source
+
+Use **C** on the thing you want to light. Two or more usable sources give
+one **Ignite** entry. Open it to see the items, their costs, and what each
+action lights. A single usable choice stays directly in the menu.
+
+The submenu uses the same world action routing as the other tool groups.
+It rebuilds its choices from the selected cell and target. Opening it or
+going back is free. The selected command rechecks the exact source before
+lighting, so a dropped or spent item cannot silently switch to another.
+
 ## Which tools, and where they appear
 
 | Tool (carried or held) | Row | Offered on | Tagged in |

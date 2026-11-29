@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
@@ -6,12 +7,15 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    // Existing fire-moss kindling, adapted to controlled tool fuel. Legacy light
-    // commands stay flame/flint-only: a consumable always needs its own preview.
+    // Controlled ignition of an existing fuel supply. Explicit world choices
+    // quote their source and use the same target and payment rules as kindling.
     internal static class PortableKindling
     {
         const string Prefix = "KindleFuel|";
-        internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+        const string ChosenMoss = "KindleWithMoss|", ChosenFlame = "KindleFrom|";
+        internal static bool IsCommand(string command) => command != null
+            && (command.StartsWith(Prefix, StringComparison.Ordinal) || command.StartsWith(ChosenMoss, StringComparison.Ordinal)
+                || command.StartsWith(ChosenFlame, StringComparison.Ordinal));
         internal static bool OwnsReceipt(Entity target, string command) => IsCommand(command)
             && target != null && (target.GetPart<TorchLightPart>()?.ParentEntity == target || target.GetPart<CampfirePart>()?.ParentEntity == target);
         static string E(string s) => Uri.EscapeDataString(s ?? "");
@@ -81,6 +85,34 @@ namespace CavesOfOoo.Core
                 "Spends one dry fire-moss to start the existing fuel. Adds no fuel; a nearby flame or usable flint is preferred.", '\0', 18, false, ActionTime.OneAction);
             if (WorldResourceActions.Ground(target, zone)) row.AtEntity(zone, target);
         }
+
+        internal static void AddWorldChoices(List<InventoryAction> rows, Entity actor, Entity target, Cell cell, bool showSingle)
+        {
+            var zone = cell?.ParentZone;
+            if (target == null || (!target.HasPart<TorchLightPart>() && !target.HasPart<CampfirePart>())
+                || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                || !TargetState.TryCapture(actor, target, zone, out var state)) return;
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null) return;
+            var sources = IgnitionSources.Choices(actor, zone, target)
+                .Concat(pack.Objects.Where(moss => moss != target && Usable(actor, moss, zone))).ToArray();
+            if (sources.Length < (showSingle ? 1 : 2)) return;
+
+            rows.RemoveAll(row => row.Name == "RelightCookingFire" || row.Command == TorchLightPart.LightCommand
+                || row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true);
+            foreach (var source in sources)
+            {
+                bool moss = source.BlueprintName == "FireMoss";
+                string label = "use " + (moss ? source.GetDisplayName() + " (spends 1)" : IgnitionSources.Label(source))
+                    + " on the " + target.GetDisplayName();
+                string command = (moss ? ChosenMoss : ChosenFlame) + E(zone.ZoneID) + "|" + state.Origin.X + "|"
+                    + state.Origin.Y + "|" + E(target.ID) + "|" + E(source.ID) + "|" + (moss ? Count(source).ToString(CultureInfo.InvariantCulture) : "-")
+                    + "|" + E(state.Key);
+                rows.Add(new InventoryAction("KindleWith", label, command, '\0', 18)
+                    { Time = ActionTime.OneAction, Group = ToolGroups.Ignite, IgnitionSource = source });
+            }
+        }
+
         internal static bool TryAct(Entity actor, Entity target, Zone zone, string command, InventoryTransaction tx)
         {
             if (tx == null || !TargetState.TryCapture(actor, target, zone, out var state)) return false;
@@ -88,9 +120,13 @@ namespace CavesOfOoo.Core
             if (f.Length != 8 || WorldResourceActions.Decode(f[1]) != zone.ZoneID
                 || f[2] != at.X.ToString(CultureInfo.InvariantCulture) || f[3] != at.Y.ToString(CultureInfo.InvariantCulture)
                 || WorldResourceActions.Decode(f[4]) != target.ID || WorldResourceActions.Decode(f[7]) != state.Key) return false;
+            if (command.StartsWith(ChosenFlame, StringComparison.Ordinal))
+                return TryChosenFlame(state, command, WorldResourceActions.Decode(f[5]), tx);
             var moss = WorldResourceActions.ExactCarried(actor, f[5]);
             if (!Usable(actor, moss, zone) || f[6] != Count(moss).ToString(CultureInfo.InvariantCulture)
-                || Select(actor, target, zone) != moss) return false;
+                || (command.StartsWith(Prefix, StringComparison.Ordinal) ? Select(actor, target, zone) != moss
+                    : state.TargetCell == null || !TorchDisclosed(target, zone)))
+                return false;
             var pack = actor.GetPart<InventoryPart>(); var physics = moss.GetPart<PhysicsPart>();
             var parts = moss.Parts.ToArray(); int count = Count(moss);
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command) || !tx.TryClaim(moss, actor, command)) return false;
@@ -143,6 +179,44 @@ namespace CavesOfOoo.Core
                 else { target.GetPart<HearthGlowPart>()?.SyncLight(); ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target), "KindlingLit"); }
                 MessageLog.Add("You spend one fire-moss to light the " + (state.Torch != null ? "torch" : "coals") + ". Its own fuel keeps it burning.");
                 Diag.Record("event", "KindlingLit", actor, target, new { source = moss.ID, remaining = count - 1 });
+            });
+            return true;
+        }
+
+        static bool TryChosenFlame(TargetState state, string command, string sourceId, InventoryTransaction tx)
+        {
+            var actor = state.Actor;
+            var zone = state.Zone;
+            var target = state.Target;
+            if (state.TargetCell == null || !TorchDisclosed(target, zone)) return false;
+            var candidates = IgnitionSources.Choices(actor, zone, target).Where(source => source.ID == sourceId).Take(2).ToArray();
+            if (candidates.Length != 1) return false;
+            var source = candidates[0];
+            var anchor = zone.GetEntityCell(source);
+            var striker = source.GetPart<FlintStrikerPart>();
+            int remaining = (striker?.Strikes ?? 0) - 1;
+            if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(target, actor, command) || !tx.TryClaim(source, actor, command)
+                || !IgnitionSources.Consume(actor, source, tx, "kindling")) return false;
+
+            StageFlame(state, tx);
+            tx.BeforeCommit(() => TorchDisclosed(target, zone) && EquipmentUtilityActions.ActorReady(actor, zone)
+                && state.Current(state.LightingTemperature, state.Torch != null)
+                && (striker != null
+                    ? source.GetPart<FlintStrikerPart>() == striker && striker.Strikes == remaining
+                        && WorldResourceActions.Carried(actor, source, false) && FlintStrikerPart.Dry(source)
+                    : anchor != null ? zone.GetEntityCell(source) == anchor
+                        && WorldResourceActions.DisclosedGroundOccupant(source, zone, anchor) && IgnitionSources.Hot(source)
+                        : FireStarting.UsableTorch(actor, source)));
+            tx.AfterCommit(() =>
+            {
+                if (state.Torch != null) state.Torch.NotifyKindling(actor);
+                else
+                {
+                    target.GetPart<HearthGlowPart>()?.SyncLight();
+                    ZoneRenderHooks.MarkCellDirty(state.TargetCell, "KindlingLit");
+                }
+                MessageLog.Add("You light the " + target.GetDisplayName() + " with " + source.GetDisplayName() + ".");
+                Diag.Record("event", "KindlingLit", actor, target, new { source = source.ID });
             });
             return true;
         }

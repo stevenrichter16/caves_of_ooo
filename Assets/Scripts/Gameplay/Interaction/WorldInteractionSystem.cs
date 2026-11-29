@@ -270,6 +270,9 @@ namespace CavesOfOoo.Core
         /// an empty list.</para>
         /// </summary>
         public static List<InventoryAction> BuildPileSummaryActions(Cell cell, Entity actor)
+            => ComposePileActions(cell, actor, groupIgnition: true);
+
+        private static List<InventoryAction> ComposePileActions(Cell cell, Entity actor, bool groupIgnition)
         {
             // InventoryActionList, not a bare List — InventoryAction is not
             // IComparable, so List.Sort() would throw. The list type owns the
@@ -291,7 +294,9 @@ namespace CavesOfOoo.Core
             rows.Sort();
             AppendUnderfootActions(rows.Actions, cell, actor);
             LocalShipmentReceiverPart.AppendWitnessActions(rows.Actions, cell, actor, null);
+            AppendIgnitionActions(rows.Actions, cell, actor);
             AppendToolActions(rows.Actions, cell, actor);
+            if (groupIgnition) GroupIgnitionRows(rows.Actions);
             return rows.Actions;
         }
 
@@ -329,7 +334,8 @@ namespace CavesOfOoo.Core
             if (rows == null) return;
             var offered = CollectToolRows(cell, actor); if (offered == null) return;
             // Rows that are the same kind of work (a heading) collapse into one row that opens them once there are enough to make a wall; a row with no heading, or a heading with few rows, stays where it is.
-            var crowded = offered.Where(o => !string.IsNullOrEmpty(o.row.Group)).GroupBy(o => o.row.Group).Where(g => g.Count() >= ToolGroupAt).ToDictionary(g => g.Key, g => g.ToList());
+            var crowded = offered.Where(o => !string.IsNullOrEmpty(o.row.Group) && o.row.Group != ToolGroups.Ignite)
+                .GroupBy(o => o.row.Group).Where(g => g.Count() >= ToolGroupAt).ToDictionary(g => g.Key, g => g.ToList());
             var opened = new HashSet<string>();
             foreach (var (row, _) in offered)
             {
@@ -358,12 +364,42 @@ namespace CavesOfOoo.Core
         /// The rows a grouped row opens: every tool row of the cell under that heading, in menu order, then a row that goes back. Built from the same collection as the menu itself, so the list always agrees with the
         /// count the grouped row showed, and a row that is no longer possible is simply not in it.
         /// </summary>
-        public static List<InventoryAction> BuildToolGroupActions(Cell cell, Entity actor, string heading)
+        public static List<InventoryAction> BuildToolGroupActions(Cell cell, Entity actor, string heading,
+            Entity target = null, bool pileSummary = false)
         {
-            var result = new List<InventoryAction>(); var offered = CollectToolRows(cell, actor);
-            if (offered != null) foreach (var (row, _) in offered) if (row.Group == heading) result.Add(row);
+            List<InventoryAction> result;
+            if (heading == ToolGroups.Ignite)
+            {
+                var rows = pileSummary ? ComposePileActions(cell, actor, groupIgnition: false)
+                    : ComposeCellActions(target ?? ResolveTarget(cell, actor), cell, actor, groupIgnition: false);
+                result = rows.Where(IsIgnitionChoice).ToList();
+                foreach (var sameLabel in result.GroupBy(row => row.Display).Where(group => group.Count() > 1).ToArray())
+                {
+                    int number = 1;
+                    foreach (var row in sameLabel) row.Display += " #" + number++;
+                }
+            }
+            else
+            {
+                result = new List<InventoryAction>();
+                var offered = CollectToolRows(cell, actor);
+                if (offered != null) foreach (var (row, _) in offered) if (row.Group == heading) result.Add(row);
+            }
             result.Add(new InventoryAction("ToolGroupBack", "<< back", ToolGroupBackPrefix + heading, '\0', 0));
             return result;
+        }
+
+        static bool IsIgnitionChoice(InventoryAction row)
+            => row.Group == ToolGroups.Ignite && !row.IsDisabled && (row.IgnitionSource ?? row.Via) != null;
+
+        static void GroupIgnitionRows(List<InventoryAction> rows)
+        {
+            var choices = rows.Where(IsIgnitionChoice).ToList();
+            if (choices.Select(row => row.IgnitionSource ?? row.Via).Distinct().Count() < 2) return;
+            int first = rows.FindIndex(IsIgnitionChoice);
+            rows.RemoveAll(IsIgnitionChoice);
+            rows.Insert(first, new InventoryAction("ToolGroup", "ignite >>", ToolGroupPrefix + ToolGroups.Ignite,
+                '\0', choices.Max(row => row.Priority)) { Hint = "Choose what to use to start the fire." });
         }
 
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
@@ -411,7 +447,9 @@ namespace CavesOfOoo.Core
             // Four flasks of the same mire all read "pour bog mire east (12) [liquid flask]": the same choice four times. Rows that read alike collapse to the first (lowest id), so a full pack does not multiply a menu. A shared
             // row ("make camp here") is offered by every kit and is one choice whichever runs it.
             var seen = new HashSet<string>(); var kept = new List<(InventoryAction row, Entity item)>();
-            foreach (var pair in offered) if (seen.Add(pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display)) kept.Add(pair);
+            foreach (var pair in offered)
+                if (pair.row.Group == ToolGroups.Ignite
+                    || seen.Add(pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display)) kept.Add(pair);
             return kept;
         }
 
@@ -432,12 +470,17 @@ namespace CavesOfOoo.Core
         /// what the tools you carry can do to the cell). The input handler builds the live menu only through this, so a row added here reaches the player and a row added anywhere else does not.
         /// </summary>
         public static List<InventoryAction> GatherCellActions(Entity target, Cell cell, Entity actor)
+            => ComposeCellActions(target, cell, actor, groupIgnition: true);
+
+        private static List<InventoryAction> ComposeCellActions(Entity target, Cell cell, Entity actor, bool groupIgnition)
         {
             var actions = GatherActions(target, actor);
+            PortableKindling.AddWorldChoices(actions, actor, target, cell, showSingle: !groupIgnition);
             AppendUnderfootActions(actions, cell, actor, target);
             LocalShipmentReceiverPart.AppendWitnessActions(actions, cell, actor, target);
             AppendIgnitionActions(actions, cell, actor);
             AppendToolActions(actions, cell, actor);
+            if (groupIgnition) GroupIgnitionRows(actions);
             return actions;
         }
 

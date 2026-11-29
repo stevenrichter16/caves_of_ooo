@@ -96,7 +96,12 @@ namespace CavesOfOoo.Core
                 : verb == "GroundCharge" ? "ground held charge" : verb == "BraceGrip" ? "brace against wall (one shove, 3 turns)"
                 : verb == "BraceBoots" ? "plant feet (one shove, 3 turns)" : "crack quartz light (1 mineral, 30 turns)";
             var row = actions.AddAction(verb,label + (target != null ? " - " + target.GetDisplayName() : "") + " [" + x + "," + y + "]",command,'\0',18);
-            if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";
+            if (verb == "TouchTorch" && target != null)
+            {
+                row.InGroup(ToolGroups.Ignite);
+                row.Display += " (1 fuel, " + N(item.GetPart<FuelPart>().FuelMass) + " left)";
+            }
+            else if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";
             else if (verb == "GroundCharge")
                 row.Hint = $"Clears held charge in 1 turn. Sends up to {GroundChargeAmount(actor.GetEffect<ElectrifiedEffect>())} here. Wet or metal can carry it.";
             // Bracing the feet is about you, not a place; the rest act on the cell or the thing at [x,y]. A bare film of oil under a lit torch is already offered as "light it" (FireStarting), so the torch's own row stays for things.

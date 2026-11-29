@@ -1,3 +1,19 @@
+**Choose an ignition source from Interact — November 29, 2026, America/Chicago.**
+Multiple usable sources now share one **Ignite** entry in the C menu.
+The list names each source and its cost, and keeps distinct torches
+selectable. It includes carried flame, flint, compatible fire-moss work,
+and other tools that can ignite the selected surface. Fueled coals and loose
+torches can use a specific nearby flame or item. Navigation is free.
+A stale selection refuses before charging another source.
+
+Both baseline choice cases failed before implementation. All 501 tests
+passed in `ignition-chooser-final-20261129.xml`. Coverage includes native
+C-menu navigation and Back, exact flint payment, distinct torches on a
+bush, fire-moss on a loose torch, and dropping a selected striker.
+This was an Edit Mode run. Interactive play and a standalone build
+for this change remain open.
+[Interact menu design](WORLD-TOOL-ROWS.md#choosing-an-ignition-source)
+
 **Read the God Recipe Book — November 29, 2026, America/Chicago.**
 Every new character starts with one book and an empty Recipes list.
 Read the book in the pack to learn the ordinary crafting catalogue.

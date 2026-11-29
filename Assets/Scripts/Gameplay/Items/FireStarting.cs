@@ -9,8 +9,8 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Lighting what is beside you from the interact (C) menu of the thing you are lighting, without opening the pack. A cell offers a "light it" row when one point of heat there would
-    /// ignite a combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it: an accessible lit torch or a flint
-    /// striker (one strike). The row names the carried item that performs it (<see cref="InventoryAction.Via"/>), so the world menu runs the same command the pack menu runs.
+    /// ignite a combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it.
+    /// Each row names the exact carried item that performs it (<see cref="InventoryAction.Via"/>).
     /// Fires and torches already light from their own menus through <see cref="IgnitionSources"/>; this is the same idea for a tile that has no object to hang a row on.
     /// </summary>
     internal static class FireStarting
@@ -83,26 +83,33 @@ namespace CavesOfOoo.Core
             var zone = cell?.ParentZone;
             if (rows == null || zone == null || actor == null || !WorldResourceActions.ActorCurrent(actor, zone) || !Ignitable(actor, zone, cell.X, cell.Y)) return;
             var origin = zone.GetEntityCell(actor);
-            var torch = LitTorch(actor);
             string warning = Warning(zone, cell);
-            if (torch != null)
+            Entity unusableStriker = null;
+            bool offered = false;
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null || !EquipmentUtilityActions.ActorReady(actor, zone)) return;
+            foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
             {
-                rows.Add(new InventoryAction("LightCell", "light it with the torch" + warning, CellCommand(TorchCellPrefix, zone, origin, cell.X, cell.Y, torch), '\0', 40) { Time = ActionTime.OneAction, Via = torch });
-                return;
+                string label, command;
+                if (UsableTorch(actor, item))
+                {
+                    label = "light the surface with " + IgnitionSources.Label(item);
+                    command = CellCommand(TorchCellPrefix, zone, origin, cell.X, cell.Y, item);
+                }
+                else if (item?.GetPart<FlintStrikerPart>() is { } striker && WorldResourceActions.Carried(actor, item, false))
+                {
+                    if (!FlintStrikerPart.Usable(actor, item)) { unusableStriker ??= item; continue; }
+                    label = "light the surface with " + IgnitionSources.Label(item);
+                    command = FlintStrikerPart.SparkCommand(zone, origin, cell.X, cell.Y, item);
+                }
+                else continue;
+                rows.Add(new InventoryAction("LightCell", label + warning, command, '\0', 40)
+                    { Time = ActionTime.OneAction, Via = item, Group = ToolGroups.Ignite });
+                offered = true;
             }
-            Entity best = null, any = null;
-            foreach (var item in actor.GetPart<InventoryPart>()?.Objects.ToArray() ?? new Entity[0])
-            {
-                var part = item?.GetPart<FlintStrikerPart>(); if (part == null) continue;
-                any ??= item;
-                if (!FlintStrikerPart.Usable(actor, item)) continue;
-                if (best == null || part.Strikes < best.GetPart<FlintStrikerPart>().Strikes) best = item;
-            }
-            if (best != null)
-                rows.Add(new InventoryAction("LightCell", "light it with the flint striker (1 strike, " + best.GetPart<FlintStrikerPart>().Strikes + " left)" + warning, FlintStrikerPart.SparkCommand(zone, origin, cell.X, cell.Y, best), '\0', 40) { Time = ActionTime.OneAction, Via = best });
-            else if (any != null)
+            if (!offered && unusableStriker != null)
                 rows.Add(new InventoryAction("LightCell", "light it with the flint striker", InventoryAction.DisabledCommandPrefix + "striker_unusable", '\0', 40)
-                { DisabledCode = "striker_unusable", DisabledReason = any.GetPart<FlintStrikerPart>().Strikes <= 0 ? "The flint is worn smooth." : "The flint will not spark while it is wet or frozen." });
+                { DisabledCode = "striker_unusable", DisabledReason = unusableStriker.GetPart<FlintStrikerPart>().Strikes <= 0 ? "The flint is worn smooth." : "The flint will not spark while it is wet or frozen." });
         }
     }
 }

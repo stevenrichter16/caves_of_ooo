@@ -3034,7 +3034,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             string heading = WorldInteractionSystem.ToolGroupHeading(action.Command);
-            var rows = WorldInteractionSystem.BuildToolGroupActions(cell, PlayerEntity, heading);
+            var rows = WorldInteractionSystem.BuildToolGroupActions(cell, PlayerEntity, heading, target, isPileCell);
             if (WorldActionMenuUI == null || rows.Count <= 1)   // only the back row is left: nothing to choose any more
             {
                 MessageLog.Add("There is nothing left to choose here.");
@@ -4792,7 +4792,8 @@ namespace CavesOfOoo.Rendering
 
         private List<InventoryAction> GatherActionReaderRows(WorldActionReaderContext context)
         {
-            if (context.ToolGroup != null) return WorldInteractionSystem.BuildToolGroupActions(context.Cell, PlayerEntity, context.ToolGroup);
+            if (context.ToolGroup != null)
+                return WorldInteractionSystem.BuildToolGroupActions(context.Cell, PlayerEntity, context.ToolGroup, context.Owner, _toolGroupFromPile);
             if (context.Pile) return WorldInteractionSystem.BuildPileSummaryActions(context.Cell, PlayerEntity);
             if (context.Picker) return WorldInteractionSystem.BuildTargetPickerActions(context.Cell, PlayerEntity);
             // The same composition the menu was opened with, so the details reader (and the menu it restores) keeps the tool and ignition rows.

@@ -34,7 +34,7 @@ namespace CavesOfOoo.Tests
                 Menu = Ui.Root.AddComponent<WorldActionMenuUI>(); Ui.Input.WorldActionMenuUI = Menu;
                 var returnState = typeof(InputHandler).GetField("_worldActionMenuReturnState", Private); returnState.SetValue(Ui.Input, Enum.Parse(returnState.FieldType, "Normal"));
             }
-            public void Open() => typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", Private).Invoke(Ui.Input, new object[] { Grass, Cell, false });
+            public void Open(Entity target = null) => typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", Private).Invoke(Ui.Input, new object[] { target ?? Grass, Cell, false });
             public List<InventoryAction> Actions => (List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", Private).GetValue(Menu);
             public void Choose(InventoryAction action) => typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", Private).Invoke(Ui.Input, new object[] { action, Menu.SelectedTarget, Menu.SelectedCell, Menu.SelectedCellIsPile });
             public void Dispose() { Content?.Dispose(); Ui?.Dispose(); HarvestablePart.Factory = oldHarvest; }
@@ -107,6 +107,39 @@ namespace CavesOfOoo.Tests
         // ── grouped rows: a crowd of the same kind of work is one row that opens the list ──
 
         const string Heading = "do a thing here";
+
+        [Test] public void IgnitePickerAndBackAreFreeAndSelectingFlintLightsTheHearth()
+        {
+            using (var s = new Scene())
+            {
+                var hearth = s.Content.Factory.CreateEntity("CampHearth");
+                hearth.GetPart<PhysicsPart>().Takeable = false;
+                hearth.GetPart<ThermalPart>().Temperature = 25;
+                hearth.GetPart<FuelPart>().FuelMass = 20;
+                Assert.True(s.Zone.AddEntity(hearth, s.Cell.X, s.Cell.Y));
+                var torch = s.Content.Factory.CreateEntity("Torch");
+                var striker = s.Content.Factory.CreateEntity("FlintStriker");
+                var pack = s.Player.GetPart<InventoryPart>();
+                Assert.True(pack.AddObject(torch));
+                Assert.True(pack.AddObject(striker));
+                int strikes = striker.GetPart<FlintStrikerPart>().Strikes;
+                int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+                s.Open(hearth);
+                s.Choose(s.Actions.Single(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite));
+                Assert.AreEqual(ToolGroups.Ignite, s.Menu.ToolGroupHeading);
+                s.Choose(s.Actions.Last());
+                Assert.AreSame(hearth, s.Menu.SelectedTarget);
+                s.Choose(s.Actions.Single(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Ignite));
+                Assert.AreEqual(tick, s.Turns.TickCount);
+                Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+                Assert.AreEqual(strikes, striker.GetPart<FlintStrikerPart>().Strikes);
+                s.Choose(s.Actions.Single(action => action.Display.Contains("flint")));
+                Assert.True(hearth.GetPart<ThermalPart>().IsAflame);
+                Assert.AreEqual(strikes - 1, striker.GetPart<FlintStrikerPart>().Strikes);
+                Assert.True(s.Turns.TickCount > tick || s.Turns.GetEnergy(s.Player) < energy);
+            }
+        }
+
         static WorldToolProbePart[] GroupedTools(Scene s)
         {
             var probes = new List<WorldToolProbePart>();

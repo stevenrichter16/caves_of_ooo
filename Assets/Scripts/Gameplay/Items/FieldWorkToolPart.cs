@@ -238,7 +238,11 @@ namespace CavesOfOoo.Core
                         && p.Claims.SequenceEqual(quote.Claims) && p.Label==quote.Label && p.Hint==quote.Hint && p.Before())??quote;
                     menu.Quotes[offered.Command]=offered;
                 }
-                rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction).AtCell(offered.Target.X,offered.Target.Y);
+                var row = rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
+                    .AtCell(offered.Target.X,offered.Target.Y);
+                if (offered.Command.StartsWith(Heat, StringComparison.Ordinal)
+                    && FireStarting.Ignitable(actor, zone, offered.Target.X, offered.Target.Y))
+                    row.InGroup(ToolGroups.Ignite);
             }
         }
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>Rows(actor,zone,rows,false);
