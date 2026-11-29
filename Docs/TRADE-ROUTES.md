@@ -386,6 +386,26 @@ remain available for their own use. This one purchase draws on Pell’s
 original eight drams and makes one meal.
 [Kitchen delivery and serving](Verification/MachineSystems/DryHemProduce20261129/README.md)
 
+### Proposed Peat Works supply stop
+
+The north-shed bend has native shallow mire pools that ordinary liquid
+actions can empty. Player pumping already opened a crossing used by Ressa
+while carrying clay. Trial a player-owned camp box on the dry bank with
+one empty vessel set aside for the named pickup. On a loaded trip, Ressa
+may fill it from a specific reachable shallow pool if her planned walk
+can then use the exposed square. The player can keep the dry detour, do
+the work directly, or retrieve the unused vessel. A full vessel or a pool
+whose removal would still leave unsafe footing gives Ressa no work to do.
+
+Use the ordinary liquid transfer and movement rules. The removed mire
+stays in the exact vessel and can feed the existing still. Compare both
+walks with the same wildlife, load and settlement terms. Keep water that
+belongs to a permanent bed, the paid clay, and the stop’s contents in
+their own custody. Show the one-action stop and any change in the plan
+before the player authorizes it. The existing pickup quote and reliable
+dry route remain available.
+[Drained crossing used by Ressa](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md)
+
 ### Route acceptance sequence
 
 1. **One existing load and one optional stop.** The Gleaners’ trial

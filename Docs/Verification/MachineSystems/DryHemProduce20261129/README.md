@@ -40,3 +40,18 @@ one opt-in save contract generator skipped. An independent review
 checked the archived play states, screenshots and end-to-end custody.
 
 [State snapshots and archive hashes](observations.json) · [Baseline Unity report](native-baseline.xml.gz) · [Final Unity report](native-verified.xml.gz)
+
+## Standalone Mac
+
+The app was built at `3f5a412c1` from 32,390 pinned inputs. The
+Player build took 22.81 seconds with zero errors and four warnings.
+Signature validation passed and all six Mach-O binaries contain arm64
+and x86_64 slices. Apple M5 native play loaded the exact stove checkpoint,
+took its serving, saved at tick 2450 and closed the app. A fresh launch
+showed the serving in the pack and cleared the take action at the stove.
+All 866 regular files under the two save directories and both preference
+plists matched their starting hashes. The protected rollback packages and
+M3c matched their starting hashes too. Intel execution and a full regression
+remain open.
+
+[Packaged stove](05-mac-stove-ready.png) · [Pack after restart](06-mac-serving-after-restart.png) · [Build and preservation receipt](mac-receipt.json)

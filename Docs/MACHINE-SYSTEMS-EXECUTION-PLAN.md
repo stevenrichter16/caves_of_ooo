@@ -5,9 +5,12 @@ let her cross the bridge and cook one serving at the existing warming
 stove. The seller collected it after another Continue and ate it for
 four health and temporary cold resistance. The eight-dram sale, spare
 crop, seed and Farra’s provisions stayed intact. The focused Unity suite
-passed 246 cases with one explicit generator skipped. Next qualify a
-route supply stop or fitting that helps a real delivery and distinguish
-difficult safe ground from hazards. Keep ordinary pathfinding, player
+passed 246 cases with one explicit generator skipped. The universal Mac
+app at `3f5a412c1` also passed collection, quicksave and fresh restart on
+Apple M5. Next survey a dry camp-box pad at the Peat Works north-shed
+bend. Try one authorized empty vessel for Ressa to use on an actual
+shallow pool that blocks a shorter clay route. Compare with the dry
+detour under matched conditions. Keep ordinary pathfinding, player
 carriage and clear custody available. Porter spectating is parked.
 [Cooking and delivery proof](Verification/MachineSystems/DryHemProduce20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
 

@@ -1,0 +1,124 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-3f5a412c1-20261129/CavesOfOoo.app",
+  "host": "Apple M5, macOS",
+  "build": {
+    "commit": "3f5a412c1d45b89b593ac427be79b8cb74451b59",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365778829,
+    "seconds": 22.807720999999997
+  },
+  "buildReportSha256": "50c4b25b2ed0e54160fdb31c478135b01b39a08f07473fb7079ecb2dd725a266",
+  "inputManifestSha256": "84c77b640bd3059f9e422f296ee68bed0bc2004b75267efca95d9650713762e5",
+  "files": {
+    "inputs": 32390,
+    "app": 186,
+    "retainedAppFiles": {
+      "/Users/steven/coo-verification/builds/mac-06e8aa4c4-20261129/CavesOfOoo.app": 186,
+      "/Users/steven/coo-verification/builds/mac-253092776-20261129/CavesOfOoo.app": 186,
+      "/Users/steven/caves-of-ooo/Builds/Verification/2026-11-17-machines-c600701d0-current/CavesOfOoo.app": 186
+    }
+  },
+  "buildGeneratedSettings": [
+    "Assets/Settings/UniversalRP.asset",
+    "Assets/UniversalRenderPipelineGlobalSettings.asset",
+    "ProjectSettings/ProjectSettings.asset",
+    "ProjectSettings/UnityConnectSettings.asset"
+  ],
+  "buildGeneratedMetadataCount": 80,
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "stoveTick": 2440,
+  "afterCollect": {
+    "metadata": {
+      "SaveVersion": 8,
+      "GameVersion": "1.0",
+      "GameID": "c6079358f8fc4e4d83fd8416612932e3",
+      "PlayerName": "Player",
+      "PlayerDisplayName": "you",
+      "PlayerLevel": 1,
+      "ActiveZoneID": "Overworld.3.6.0",
+      "ActiveZoneDisplayLabel": "Overworld.3.6.0",
+      "Turn": 2450,
+      "SaveTimestampUtc": "2026-11-29T22:41:29.4448660Z",
+      "HPSummary": "13/40",
+      "Glyph": "@",
+      "Color": "&Y"
+    },
+    "files": {
+      "Quick.json": "a5f1b36b80896ed3d493d5812ae78f2c5d8df4df0e5c45d43b7dfbc43f0cb71d",
+      "Quick.json.bak": "63d1e758302980c43a99c868d5974924b9d86e5d336f918eabedcd88815ce335",
+      "Quick.sav.gz": "04b25f390630f7a79bc9930aeea4b32892e37e0854d3f7a73f6b9e707af87b2a",
+      "Quick.sav.gz.bak": "79bd7ade2f4f9faad280ca3ed693dd9bee2ba379aa1811be014530f3f4397f03"
+    }
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalSaveRoots": [
+      "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+      "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+    ],
+    "normalPreferences": {
+      "com.DefaultCompany.2D-URP": {
+        "changedKeys": [
+          "CavesOfOoo.LastGameID",
+          "Screenmanager Fullscreen mode",
+          "Screenmanager Resolution Height",
+          "Screenmanager Resolution Use Native",
+          "Screenmanager Resolution Width",
+          "Screenmanager Window Position Y",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.mega_session_id",
+          "unity_connect.session_id"
+        ],
+        "logicalRestoration": true,
+        "plistBytesRestored": true
+      },
+      "unity.DefaultCompany.caves-of-ooo": {
+        "changedKeys": [],
+        "logicalRestoration": true,
+        "plistBytesRestored": true
+      }
+    },
+    "originalFixtureExact": true,
+    "applicationsExact": true,
+    "privateSlotAfter": {
+      "Quick.json": "a5f1b36b80896ed3d493d5812ae78f2c5d8df4df0e5c45d43b7dfbc43f0cb71d",
+      "Quick.json.bak": "63d1e758302980c43a99c868d5974924b9d86e5d336f918eabedcd88815ce335",
+      "Quick.sav.gz": "04b25f390630f7a79bc9930aeea4b32892e37e0854d3f7a73f6b9e707af87b2a",
+      "Quick.sav.gz.bak": "79bd7ade2f4f9faad280ca3ed693dd9bee2ba379aa1811be014530f3f4397f03"
+    },
+    "playerStopped": true
+  },
+  "screenshots": {
+    "05-mac-stove-ready.png": "3ebd2ba812da441290334b89f29bb5ac50eff770df9d904ca2b337c1b5228ece",
+    "06-mac-serving-after-restart.png": "e2da44acc38a8326c7102f0f04f43a36704644330d4d15d1fccf441ae114b047"
+  },
+  "localNativeEvidence": "/Users/steven/coo-verification/runs/DryHemProduce20261129/packaged-dry-hem-zjg_fxoj"
+}
