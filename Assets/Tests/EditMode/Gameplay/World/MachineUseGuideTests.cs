@@ -173,9 +173,43 @@ namespace CavesOfOoo.Tests
         [Test] public void TheWaterskinAndTheFlaskSayHowToFillAndPour()
         {
             var skin = Skin(2, 3); var lines = Guide(skin, true);
-            StringAssert.Contains("fill the waterskin", Line(lines, "How to use")); StringAssert.Contains("holds 3 drinks and holds 2 now", Line(lines, "Cost and limits")); StringAssert.Contains("fresh water", Line(lines, "Needs"));
+            StringAssert.Contains("fill the waterskin", Line(lines, "How to use"));
+            StringAssert.Contains("2/3 drinks", Line(lines, "Cost and limits"));
+            StringAssert.Contains("fresh water", Line(lines, "How to use"));
             var flask = Flask(5, "oil", 12); var f = Guide(flask, true);
-            StringAssert.Contains("choose pour or pour one", Line(f, "How to use")); StringAssert.Contains("holds up to 12 units and holds 5 now", Line(f, "Cost and limits"));
+            StringAssert.Contains("Pour or Pour one", Line(f, "How to use"));
+            StringAssert.Contains("5/12", Line(f, "Cost and limits"));
+        }
+
+        [TestCase("", 0, "Empty", false, false)]
+        [TestCase("oil", 5, "5/12", true, false)]
+        [TestCase("water", 2, "2/12", false, true)]
+        public void FlaskOverviewShowsContentsAndUsesThatMatchTheLiquid(string liquid, int amount, string contents, bool fuels, bool rinses)
+        {
+            var document = ExamineDocumentBuilder.BuildInventory(Flask(amount, liquid, 12), Actor);
+            string overview = Section(document, UseGuides.Heading).OverviewText;
+            StringAssert.Contains(contents, overview);
+            StringAssert.Contains("Fill", overview);
+            StringAssert.Contains("Draw water into flask", overview);
+            StringAssert.Contains("Pour or Pour one", overview);
+            Assert.That(overview.Contains("unlit torch"), Is.EqualTo(fuels));
+            Assert.That(overview.Contains("Feed coals"), Is.EqualTo(fuels));
+            Assert.That(overview.Contains("Rinse acid"), Is.EqualTo(rinses));
+            StringAssert.DoesNotContain("conducts electricity", overview);
+            var notes = Section(document, UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            StringAssert.Contains("conducts electricity", notes.Text);
+            Assert.That(Section(document, "Description").DetailsOnly, Is.True);
+        }
+
+        [Test] public void WaterskinOverviewKeepsWaterLevelAndImmediateUsesTogether()
+        {
+            var document = ExamineDocumentBuilder.BuildInventory(Skin(2, 3), Actor);
+            string overview = Section(document, UseGuides.Heading).OverviewText;
+            foreach (string fact in new[] { "2/3 drinks", "Drink water", "fresh water", "Douse", "Rinse acid" })
+                StringAssert.Contains(fact, overview);
+            StringAssert.DoesNotContain("conducts electricity", overview);
+            Assert.That(Section(document, UseGuides.NotesHeading).DetailsOnly, Is.True);
         }
 
         // ── kits ──
@@ -192,17 +226,18 @@ namespace CavesOfOoo.Tests
             Assert.That(Line(carried, "Right now"), Does.StartWith("Right now you cannot: set down ("), "this world has no ground a kit can stand on, and the line says so with the placement rule's own reason");
 
             var standing = Guide(Standing("CampBox"));
-            StringAssert.Contains("take it up", Line(standing, "How to use")); StringAssert.Contains("takes up to 12 separate things", Line(standing, "How to use")); Assert.AreEqual("", Line(standing, "Needs"), "a standing kit needs nothing more");
+            StringAssert.Contains("take it up", Line(standing, UseGuides.NotesHeading)); StringAssert.Contains("takes up to 12 separate things", Line(standing, "How to use")); Assert.AreEqual("", Line(standing, "Needs"), "a standing kit needs nothing more");
         }
 
-        [Test] public void TheKitSentenceComesFirstWhileCarriedAndLastWhileStanding()
+        [Test] public void ACarriedHearthExplainsPlacementAndAStandingHearthExplainsFuel()
         {
             var carried = Line(Guide(Carry("CampHearth"), true), "How to use");
             Assert.That(carried, Does.StartWith("How to use: Press C toward open ground beside you and choose set down"), "the kit sentence is first while it is carried: " + carried);
             StringAssert.Contains("Once it is set down", carried); Assert.That(carried, Does.Not.Contain("Feed coals"), "a carried hearth cannot be fed: its how-to is how to set it down");
-            var standing = Line(Guide(Standing("CampHearth")), "How to use");
-            Assert.That(standing.IndexOf("Feed coals", System.StringComparison.Ordinal), Is.GreaterThanOrEqualTo(0), standing);
-            Assert.That(standing.IndexOf("take it up", System.StringComparison.Ordinal), Is.GreaterThan(standing.IndexOf("Feed coals", System.StringComparison.Ordinal)), "what it does first, how to move it last: " + standing);
+            var standing = Guide(Standing("CampHearth"));
+            StringAssert.Contains("Feed coals", Line(standing, "How to use"));
+            StringAssert.DoesNotContain("take it up", Line(standing, "How to use"));
+            StringAssert.Contains("take it up", Line(standing, UseGuides.NotesHeading));
         }
 
         [Test] public void ACarriedStillExplainsSettingDownNotSettling_Counter()
@@ -214,7 +249,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AHandedOverOrWorldFixtureDoesNotSayItCanBeTakenUp()
         {
-            var kit = Standing("CampBox"); StringAssert.Contains("take it up", Line(Guide(kit), "How to use"));
+            var kit = Standing("CampBox"); StringAssert.Contains("take it up", Line(Guide(kit), UseGuides.NotesHeading));
             kit.RemovePart(kit.GetPart<InstallationMarkerPart>());   // handed over: it stands, and is no longer yours to lift
             Assert.IsEmpty(Guide(kit), "a fixture that is not yours to take up has no kit guide, and a box has no verbs of its own to describe");
         }
@@ -268,7 +303,7 @@ namespace CavesOfOoo.Tests
         {
             var carried = Line(Guide(Carry("CampPumpIntake"), true), "How to use");
             StringAssert.Contains("clear, dry bank", carried);
-            StringAssert.Contains("Set down the intake", carried);
+            StringAssert.Contains("Choose Set down from your pack", carried);
             StringAssert.Contains("working hand pump in your pack", carried);
             StringAssert.Contains($"up to {DirectLiquidPumpPart.StrokeVolume} units", carried);
             StringAssert.Contains("choose fill at the outlet", carried.ToLowerInvariant());
@@ -277,6 +312,7 @@ namespace CavesOfOoo.Tests
             intake.GetPart<PhysicsPart>().Takeable = false;
             var standing = Guide(intake);
             StringAssert.DoesNotContain("set down", Line(standing, "How to use"));
+            StringAssert.Contains("Press C, then choose the intake's direction.", Line(standing, "How to use"));
             StringAssert.Contains("Choose Fill", Line(standing, "How to use"));
             StringAssert.Contains("pumping needs a working hand pump", Line(standing, "Right now"));
 
@@ -307,7 +343,7 @@ namespace CavesOfOoo.Tests
             string overview = Section(document, "How to use").OverviewText;
             foreach (string step in new[] { "set down", "dry bank", "clear", "working hand pump", "outlet", "fill" })
                 Assert.That(overview, Does.Contain(step).IgnoreCase);
-            Assert.That(overview, Does.Match("(?i)choose[^.]*pump"));
+            StringAssert.Contains("Choose where to pump", overview);
 
             var notes = Section(document, "Use notes");
             Assert.That(document.HasDetails, Is.True);
@@ -365,8 +401,10 @@ namespace CavesOfOoo.Tests
                 Assert.That(Line(carried, "How to use"), Does.Match("(?i)set (it )?down"), def.Kind + ": carried");
                 Assert.That(Line(carried, UseGuides.NotesHeading), Does.Contain("Placement needs"), def.Kind + ": placement");
                 var standing = Guide(Standing(def.Blueprint, 11, 9 + seen));
-                string how = Line(standing, "How to use");
-                Assert.That(how, Does.Contain(def.Kind == CampKinds.PumpIntake ? "choose where to pump" : "take it up"), def.Kind + ": standing");
+                if (def.Kind == CampKinds.PumpIntake)
+                    StringAssert.Contains("Choose where to pump", Line(standing, "How to use"), def.Kind);
+                else
+                    StringAssert.Contains("take it up", Line(standing, UseGuides.NotesHeading), def.Kind);
             }
             Assert.That(seen, Is.GreaterThanOrEqualTo(8), "the eight camp kits");
         }
@@ -406,9 +444,25 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("+" + ProofingRules.PermanentAmount + " resistance", Line(t, "Cost and limits")); StringAssert.Contains("Nothing you carry fits", Line(t, "Right now"), "beside it: its own take-up rows come first, and the refused proofing is named with its reason");
 
             var tray = Standing("CampSettlingTray", 11, 9); var g = Guide(tray);
-            StringAssert.Contains("within " + ProofingSources.Reach + " cells", Line(g, "Needs")); StringAssert.Contains("choose gather", Line(g, "How to use")); StringAssert.DoesNotContain("Set it down", Line(g, "How to use"), "standing, it is already set down");
-            StringAssert.Contains("Set it down within " + ProofingSources.Reach + " cells of a source", Line(Guide(Carry("CampSettlingTray"), true), "How to use")); StringAssert.Contains("up to " + SettlingTrayPart.MaxHeld + " at a time", Line(g, "Cost and limits"));
-            StringAssert.Contains(SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity + " grains", Line(g, "Cost and limits")); StringAssert.Contains("nothing near enough to settle from", Line(g, "Right now"));
+            StringAssert.Contains("choose Gather", Line(g, "How to use"));
+            StringAssert.DoesNotContain("Set it down", Line(g, "How to use"), "standing, it is already set down");
+            StringAssert.Contains("Set it down within " + ProofingSources.Reach + " cells of a source", Line(Guide(Carry("CampSettlingTray"), true), "How to use"));
+            StringAssert.Contains("up to " + SettlingTrayPart.MaxHeld, Line(g, "Cost and limits"));
+            StringAssert.Contains(SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity + " grains", Line(g, UseGuides.NotesHeading));
+            StringAssert.Contains("nothing near enough to settle from", Line(g, "Right now"));
+        }
+
+        [Test] public void InstalledTrayShowsGatherAndCapacityWithSourceTableInDetails()
+        {
+            var document = StandingExamine(Standing("CampSettlingTray"));
+            string overview = Section(document, UseGuides.Heading).OverviewText;
+            StringAssert.Contains("choose Gather", overview);
+            StringAssert.Contains("up to " + SettlingTrayPart.MaxHeld, overview);
+            StringAssert.DoesNotContain("rime flakes", overview);
+            var notes = Section(document, UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            foreach (string reagent in new[] { "vent scale", "rime flakes", "brine crust", "acid crust" })
+                StringAssert.Contains(reagent, notes.Text);
         }
 
         [Test] public void TheFishTrapAndTheAwningSayWhatTheyNeedAndWhatTheyGive()

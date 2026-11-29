@@ -179,10 +179,16 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             bool standing = !PackableFixturePart.IsInertKit(ParentEntity) && ParentEntity?.SpatialZone != null;
-            guide.How.Add(standing ? "Wait while it settles, then press C beside it and choose gather."
-                : "Set it down within " + ProofingSources.Reach + " cells of a source (the set-down row names what each cell would catch), wait, then press C beside it and choose gather.");
-            guide.Needs.Add("a source within " + ProofingSources.Reach + " cells: a steam vent or ash bed (vent scale), a frost vent or ice sheet (rime flake), a pool of brine (brine crust), acid or mire (acid crust); one element to a tray");
-            guide.Limits.Add("It settles one reagent about every half day, up to " + MaxHeld + " at a time, from the source's own supply (" + SourceStockPart.MinCapacity + " to " + SourceStockPart.MaxCapacity + " grains, one more each day), shared with the scraper and every other tray there. The catch cannot be sold.");
+            if (!standing)
+            {
+                guide.How.Add($"Set it down within {ProofingSources.Reach} cells of a source. The Set down menu shows what it will catch.");
+                guide.Needs.Add("a steam vent, ash bed, frost vent, ice sheet, or pool of brine, acid or mire");
+            }
+            guide.How.Add("When the tray is ready, press C, point toward it and choose Gather.");
+            guide.Limits.Add($"It collects about one reagent every half day and holds up to {MaxHeld}.");
+            guide.Notes.Add("Steam vents and ash beds give vent scale. Frost vents and ice sheets give rime flakes. Brine gives brine crust. Acid and mire give acid crust.");
+            guide.Notes.Add($"A source holds {SourceStockPart.MinCapacity} to {SourceStockPart.MaxCapacity} grains and recovers one per day. Scraping and settling draw from the same supply.");
+            guide.Notes.Add("A tray collects one kind of reagent at a time. Its catch cannot be sold.");
             guide.WhyNot = "you are not beside it";
         }
 

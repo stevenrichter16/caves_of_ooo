@@ -17,6 +17,7 @@ namespace CavesOfOoo.Core
         static readonly ConditionalWeakTable<object, Token> Tokens = new ConditionalWeakTable<object, Token>();
         static string Identity(object value) => Tokens.GetValue(value, _ => new Token()).Value;
         public static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+        internal static string UseSummary => $"From the pack, choose Rinse acid for yourself or a visible companion beside you. It uses {WaterCost} clean water and leaves the target wet.";
         public static string UseText => "Rinse acid from yourself or a visible companion beside you: " + WaterCost
             + " clean water removes up to " + MaximumAmount + " acid coating and leaves the recipient wet. Other conditions remain; wetness conducts electricity.";
 

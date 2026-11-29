@@ -192,7 +192,7 @@ namespace CavesOfOoo.Core
                     guide.How.Add(GuardAssignmentInstructions);
                     guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
-                else if (!pumpIntake) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
+                else if (!pumpIntake && Kind != CampKinds.Tray) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");
                 guide.Notes.Add($"You can keep {PlacementCheck.ZoneCap} standing in one area and {PlacementCheck.WorldCap} in the world.");
                 guide.Notes.Add("With two or more kits, make camp here sets down those with room.");
@@ -206,7 +206,6 @@ namespace CavesOfOoo.Core
                 if (ParentEntity.GetPart<FieldSiteDefensePart>()?.Extended == false)
                     guide.Notes.Add("Use Fit guard spar from this frame's C menu. It takes one salvaged timber and one action.");
             }
-            guide.How.Add("Press C beside it to take it up, move it, name this camp or hand it over.");
             if (ParentEntity.GetPart<ContainerPart>() is ContainerPart box) guide.How.Add("Open it from its menu to put things in or take them out" + (box.MaxItems >= 0 ? " (it takes up to " + box.MaxItems + " separate things; a stack counts as one)." : "."));
             if (Kind == CampKinds.Box && ParentEntity.BlueprintName == "CampBox")
             {
@@ -214,6 +213,7 @@ namespace CavesOfOoo.Core
                 guide.How.Add("An oil flask stored here can refill an unlit torch in your pack. The flask stays in the box.");
                 guide.Limits.Add("Each shown work action spends its declared materials and one action.");
             }
+            guide.Notes.Add("Press C, then point toward the fixture to take it up, move it, name the camp or hand it over.");
             guide.Notes.Add($"With two or more nearby kits, pack up camp takes up yours within {HeldFixtureActions.PackUpReach} cells in one action.");
             guide.Notes.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.");
             guide.WhyNot = "you are not beside it";

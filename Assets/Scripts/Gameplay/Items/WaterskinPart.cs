@@ -32,12 +32,13 @@ namespace CavesOfOoo.Core
         /// <summary>How to use it (the owner, 2026-11-21): drink, fill, douse. The "right now" line is built from the rows the pack menu shows for it.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Choose drink water from the pack (a drink relieves one layer of parch). To fill it, stand beside a well, cistern or standing fresh water, press C on the water and choose fill the waterskin.");
-            guide.How.Add("To put a fire out, press C on the burning thing and choose douse.");
-            guide.How.Add(AcidRinseActions.UseText);
-            guide.Needs.Add("fresh water within reach to fill it: a well, a cistern or a pool of fresh water");
-            guide.Needs.Add("a charge in it to drink or douse");
-            guide.Limits.Add("It holds " + Capacity + " drinks and holds " + Charges + " now. It carries water only.");
+            guide.How.Add("Choose Drink water from your pack to relieve parch.");
+            guide.How.Add("Press C, then point toward fresh water and choose fill the waterskin.");
+            guide.How.Add("Use Douse on a nearby fire.");
+            if (Charges >= AcidRinseActions.WaterCost && Charges <= Capacity) guide.How.Add(AcidRinseActions.UseSummary);
+            guide.Limits.Add(Capacity > 0 && Charges >= 0 && Charges <= Capacity ? $"Water {ToolMenuState()} drinks." : "Water level unavailable.");
+            guide.Notes.Add("A well, cistern or fresh pool can refill it. One drink relieves one layer of parch. Dousing uses one water.");
+            guide.Notes.Add(AcidRinseActions.UseText);
             if (context.Viewer != null && !UseGuides.CarriedBy(context.Viewer, ParentEntity)) guide.WhyNot = UseGuides.PickUpFirst;
         }
 

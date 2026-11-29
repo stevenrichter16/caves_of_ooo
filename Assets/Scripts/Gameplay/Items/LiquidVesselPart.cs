@@ -43,13 +43,18 @@ namespace CavesOfOoo.Core
         /// <summary>How to use a flask (the owner, 2026-11-21). The "right now" line is built from the rows the pack menu shows for it (fill, pour, douse, coat).</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("To fill it, stand beside a pool, well or other liquid, press C on it and choose fill (or choose fill from the pack). To pour, press C on your own cell or a cell beside you and choose pour or pour one.");
-            guide.How.Add(AcidRinseActions.UseText);
-            guide.Needs.Add("an unmixed liquid within reach to fill it: it takes one kind at a time");
-            guide.How.Add("Oil can refill an unlit torch in your pack: use this flask and choose the torch. One oil adds up to 25 fuel; lamp-oil measures remain another option.");
-            if (LiquidId == "oil" && Volume > 0)
-                guide.How.Add("To feed finite coals, press C beside the hearth. Up to three whole oil units add one fuel each. Cold coals stay cold.");
-            guide.Limits.Add("It holds up to " + Capacity + " units" + (Volume > 0 ? " and holds " + Volume + " now" : "") + ". What you pour acts on the ground it lands on: oil burns and slicks, water carries a charge and damps fire.");
+            guide.How.Add("Press C, then point toward a nearby pool and choose Fill. At a well, choose Draw water into flask.");
+            guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
+            if (HasOilContents(ParentEntity, allowEmpty: false))
+                guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");
+            if (LiquidId == "water" && Volume >= AcidRinseActions.WaterCost && Volume <= Capacity)
+                guide.How.Add(AcidRinseActions.UseSummary);
+            string contents = ToolMenuState();
+            guide.Limits.Add(contents == "empty" ? $"Empty. Holds {Capacity} units of one liquid." : $"Contents {contents}.");
+            guide.Notes.Add("Fill from the pack or from the source's menu. An empty flask takes one kind of liquid. A partly filled flask takes more of that same liquid.");
+            guide.Notes.Add("Poured oil burns and makes the ground slick. Water conducts electricity and damps fire.");
+            guide.Notes.Add(AcidRinseActions.UseText);
+            guide.Notes.Add("Oil from the flask can refuel an unlit torch or feed hearth coals. You can use a lamp-oil measure for the torch too. Adding fuel leaves a cold hearth cold.");
             if (context.Viewer != null && !UseGuides.CarriedBy(context.Viewer, ParentEntity)) guide.WhyNot = UseGuides.PickUpFirst;
         }
 

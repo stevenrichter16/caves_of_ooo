@@ -24,11 +24,11 @@ namespace CavesOfOoo.Core
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
-            guide.How.Add("Carry the pump and stand between a visible pool and a clear outlet.");
-            guide.How.Add($"Press C on the pool. Choose a Pump action to move up to {StrokeVolume} units.");
+            guide.How.Add("Carry the pump. Stand one step north, east, south or west of both a visible pool and a clear outlet.");
+            guide.How.Add($"Press C, then point toward the pool. Choose a Pump action to move up to {StrokeVolume} units.");
             guide.How.Add("Choose Fill at the outlet to collect liquid in a flask.");
             guide.Limits.Add("Pumping keeps the liquid's hazards.");
-            guide.Notes.Add("You must stand directly north, east, south or west of both the source and the outlet. A released oil tray also works as a source.");
+            guide.Notes.Add("A released oil tray also works as a source.");
             guide.Notes.Add("Use a visible outlet on bare ground or in a pool of the same liquid. An emptied pool disappears. An emptied tray stays in place.");
             guide.Notes.Add("Use an empty flask or one with room for more of the same liquid. The liquid can react to the ground and temperature at the outlet.");
             guide.WhyNot="carry the working pump between a suitable liquid source and a clear, visible outlet";
@@ -352,11 +352,12 @@ namespace CavesOfOoo.Core
         {
             bool installed = ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed;
             if (!installed)
-                guide.How.Add("Set down the intake on a clear, dry bank beside a mire pool.");
-            guide.How.Add("Stand beside the intake with a working hand pump in your pack. Press C on the intake and choose where to pump.");
-            guide.How.Add($"Each pump moves up to {DirectLiquidPumpPart.StrokeVolume} units. Choose Fill at the outlet to collect mire in a flask.");
+                guide.How.Add("Choose Set down from your pack. Place the intake on a clear, dry bank beside a mire pool.");
+            guide.How.Add("Stand beside the intake with a working hand pump in your pack.");
+            guide.How.Add("Press C, then choose the intake's direction. Choose where to pump.");
+            guide.How.Add($"Each stroke moves up to {DirectLiquidPumpPart.StrokeVolume} units. Choose Fill at the outlet to collect mire in a compatible flask.");
             if (!installed)
-                guide.Notes.Add("Use Set down from your pack or the bank's C menu. The bank must be directly north, east, south or west of the pool.");
+                guide.Notes.Add("You can also choose Set down from the bank's C menu. The bank must be directly north, east, south or west of the pool.");
             guide.Limits.Add("Pumped mire is still hazardous.");
             guide.Notes.Add("The drained bed stays wet. The pool and outlet must be visible, and the outlet must be clear.");
             if (installed && HeldFixtureActions.IsPlayerHeld(ParentEntity))
