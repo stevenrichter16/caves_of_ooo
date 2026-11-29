@@ -101,6 +101,15 @@ that matter, such as a particular bridge or an authorized supply stop.
 Those points are required only when the player marks them. A one-off
 hire remains available without recording a route.
 
+**Use ordinary pathfinding when the payer selects no saved route.** For
+a same-zone job, the existing bounded breadth-first search finds the
+shortest clear walk to the agreed handover. The porter starts each
+recheck from their current position and follows the existing pause
+policy if the way closes. For future cross-zone jobs, the default
+planner first needs real, eligible chunk transitions, then plans each
+local leg with the same fallback. Keep the unsaved-route option when
+terrain-aware pathfinding is introduced.
+
 Keep the observed walk and the ordered chunk transitions as the route’s
 reference. The porter plans their own legal steps along that course.
 If the display simplifies the walk, preserve the winding stretches
