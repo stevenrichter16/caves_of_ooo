@@ -103,7 +103,7 @@ frame and fitting a longer spar. The courier still needs a usable route.
 An installed spare can take over without releasing the site. A guarded
 booking uses the replacement's same physical reach before allowing the
 swap. No new attack, contract, or stock is created.
-[Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md)
+[Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Peat Works guard swap](Verification/MachineSystems/SwitchFieldGuard20261129/README.md)
 
 **Carrier armor is a physical item.** Ressa and local porters can accept
 protective armor while free at their posts. Real fit, carry weight and

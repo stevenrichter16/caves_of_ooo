@@ -7,8 +7,12 @@ The focused checks cover a rolled-back swap, a stale selection, an
 unseen response line, an actual queued Causeway bite, and the same
 Peat Works clay and escrow reaching payout after fitting the spare.
 The final run passed 147 of 148. The same hearth-reader expectation
-fails on the earlier source. Standalone play is pending.
+fails on the earlier source. The new universal Mac package verified a
+Peat Works swap from two to five checked approaches. Fresh Continue at
+5300 retained that coverage and the booked clay. Ressa completed the
+same pickup and the traveler collected one 16-dram payment by 5370.
 [Field guard design](SECURE-FIELD-SITES-AND-COLLECTION.md#change-an-assigned-frame)
+[Mac play and screenshots](Verification/MachineSystems/SwitchFieldGuard20261129/README.md)
 
 **A loaded log and a dead tree yield field timber — November 29, 2026, America/Chicago.**
 In the existing Mac app, a traveler used the hatchet bought in Tine

@@ -121,6 +121,11 @@ Fitting the spare with a longer spar or moving it to a better pad may make
 that possible. Deliberate release is still available when you want to pause
 the pickup and keep its reservation.
 
+At Peat Works, a longer spar on the spare increased coverage from two to
+five of eight checked box approaches. It still reached the same loading
+square. The assignment survived Continue and Ressa collected the same
+clay. [Guard swap playtest](Verification/MachineSystems/SwitchFieldGuard20261129/README.md)
+
 ### How Secure is calculated
 
 Start with one stable local threat profile. The first Stump trial would cover a small ground attacker that needs contact to bite a fixture. Give that profile an illustrative requirement of **6**. The profile describes what the attacker can reach, cross, and strike. It does not use the number of nearby enemies or their current alert state. Add other attack capabilities only when their approach and response can be evaluated honestly.

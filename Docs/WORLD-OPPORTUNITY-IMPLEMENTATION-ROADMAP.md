@@ -4,7 +4,7 @@ frame in one action. The player can keep the original frame, fit a longer
 spar to the spare, or use a different pad. A guarded pickup checks reach
 to the same loading square before allowing the swap, and its exact clay
 and payment stay reserved. The single-contact limit remains in force.
-[Field guard design](SECURE-FIELD-SITES-AND-COLLECTION.md#change-an-assigned-frame)
+[Field guard design](SECURE-FIELD-SITES-AND-COLLECTION.md#change-an-assigned-frame) · [Peat Works guard swap](Verification/MachineSystems/SwitchFieldGuard20261129/README.md)
 
 **One finite draw opens a real buyer route — November 29, 2026.**
 For #4, #8, #21–27, #36, #40 and #41–45, the same clay supply also

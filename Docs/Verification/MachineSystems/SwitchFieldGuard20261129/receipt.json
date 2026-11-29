@@ -1,0 +1,113 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-253092776-20261129/CavesOfOoo.app",
+  "source": "2530927765f6d7d7a364a6f968865293d20315f3",
+  "build": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "hardware": "Apple M5",
+  "universalBinaries": 6,
+  "retainedApps": 33,
+  "tests": {
+    "red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "resultSha256": "edc5caf4a04e6c30e761163103c1f8be6890467864f7e561752424170cb1c1a5"
+    },
+    "baseline-reader": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "resultSha256": "e0ac3811ed24423ae4d9b950a283dff747dd096294f96a80623ed12d1cab3439"
+    },
+    "final": {
+      "total": 148,
+      "passed": 147,
+      "failed": 1,
+      "resultSha256": "eb3522e6ae007837cde0dc323660618e48c0e2cf98194fcd19c502f3786ca097"
+    },
+    "replay-audit": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "resultSha256": "e9893a472586fc9fd82f90cc08a09c312307166bb1665f20fbecc23d1a1b4985"
+    }
+  },
+  "baselineFailure": "TheHearthExplainsFeedingLightingAndCooking_AndOnlyTheCampHearthDoes",
+  "replay": {
+    "zone": "Overworld.17.7.0",
+    "startTick": 5230,
+    "switchedTick": 5300,
+    "paidTick": 5370,
+    "deadline": 6380,
+    "keptLoadingSquare": [
+      55,
+      7
+    ],
+    "box": "17867",
+    "clay": "17868",
+    "buyer": "17836",
+    "oldFrame": {
+      "id": "17869",
+      "cell": [
+        55,
+        8
+      ],
+      "covered": 2
+    },
+    "replacement": {
+      "id": "17872",
+      "cell": [
+        56,
+        9
+      ],
+      "covered": 5,
+      "fittedSpar": true
+    },
+    "checkedApproaches": 8,
+    "payout": 16,
+    "hp": "14/43",
+    "inputFixture": {
+      "archive": "/Users/steven/coo-verification/builds/mac-8edd824df-20261129/fixture",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "569a6bcc0b56cb1e1c6a7db0beea46a8d3c02be52d72499a797518f892a01d46",
+        "Quick.sav.gz": "e61bf62c0200a66d96fc30201acc2916cf00dd37ff433ca20c347a7ce366b6a3"
+      }
+    },
+    "archives": {
+      "AfterSwitch": {
+        "Quick.sav.gz": "94a359492fafc748659f79d8513c698d6a7ed98fe61f1026ae16a96d0a794c65",
+        "Quick.sav.gz.bak": "e61bf62c0200a66d96fc30201acc2916cf00dd37ff433ca20c347a7ce366b6a3",
+        "Quick.json.bak": "569a6bcc0b56cb1e1c6a7db0beea46a8d3c02be52d72499a797518f892a01d46",
+        "Quick.json": "fbb94050613fab1b4402e46660783711e488f15a62ba1596fb8bb754801a6251"
+      },
+      "Paid": {
+        "Quick.sav.gz": "6b96235e219fd566c13d92d44683ad815ee9cf1f4c355455e2fd828250da145e",
+        "Quick.sav.gz.bak": "94a359492fafc748659f79d8513c698d6a7ed98fe61f1026ae16a96d0a794c65",
+        "Quick.json.bak": "fbb94050613fab1b4402e46660783711e488f15a62ba1596fb8bb754801a6251",
+        "Quick.json": "29b81d0e859a21cc53e8e5aa58f44cc931d9a1daaca70db392f2784f7e404781"
+      }
+    }
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "02-switch-offer.png": "d33830ef061eae0e84a254592a822e301f8496f6aacdfbd1605151f3156bb2c6",
+    "03-after-continue.png": "203167a787250e73f32458425598fd586dd908d7ebe8b47b4952eebfe8bb7e43",
+    "04-route-complete.png": "2dcc46418ded3934da12e9d00cc1b3795628e5d0b4b7f798ae2db83c38625877",
+    "05-paid-once.png": "89bcc3b843bd81fb735053e25294feacb4d9b1cdd0c080ff18522cd75963994c"
+  }
+}
