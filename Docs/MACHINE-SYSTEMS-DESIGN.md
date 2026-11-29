@@ -1,3 +1,10 @@
+**A pool explains a missing Fill action.**
+The pool menu gives a brief reason and next action when eligible carried
+flasks are full or already hold a different liquid. The hint follows the
+same visible source and carried-vessel checks as regular collection. It
+clears when one eligible flask can fill. The liquid transfer is unchanged.
+[Peat Works liquid reader](Verification/MachineSystems/PoolFillReadability20261129/README.md)
+
 **A local repair order pays for work in the original Peat Works.**
 The traveler recovered the portable still and heat, made fire clay from
 local mire and built the actual loading box from the drying frame. The

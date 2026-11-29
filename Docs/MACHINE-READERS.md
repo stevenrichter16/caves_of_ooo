@@ -113,6 +113,11 @@ the well's **Draw water into flask** action. A waterskin shows its current water
 and the actions for drinking, filling, dousing and rinsing acid. Longer camp
 management instructions are available in Use notes.
 
+An accessible pool's interaction menu explains why the Fill row is missing
+when all usable flasks are full or contain a different liquid. It names the
+liquid and gives the immediate next step. The line clears as soon as a
+carried flask can fill from that exact pool.
+
 The first read for fire clay, silver sand, salvaged timber, knotflax cord
 and ward oil shows their main field uses. Settlement repair rows state
 whether the appropriate guide is carried. **Details** holds the full

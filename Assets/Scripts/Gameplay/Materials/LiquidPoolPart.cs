@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
     /// the reflection save path with no <c>FormatVersion</c> bump
     /// (plan §A5), the same way <see cref="MaterialPart"/> does.</para>
     /// </summary>
-    public class LiquidPoolPart : Part
+    public class LiquidPoolPart : Part, IMenuStatus
     {
         public override string Name => "LiquidPool";
 
@@ -87,6 +87,12 @@ namespace CavesOfOoo.Core
         {
             if (Volume < 0) Volume = 0;
             ApplyDefinitionRender();
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            string blocker = LiquidVesselService.DescribePoolFillBlocker(context, this);
+            if (blocker != null) lines.Add(blocker);
         }
 
         /// <summary>

@@ -1,0 +1,359 @@
+{
+  "runtime": {
+    "fork-continue": {
+      "saw": true,
+      "player": "2699",
+      "zone": "Overworld.17.7.0"
+    },
+    "before": {
+      "tick": 3410,
+      "flask": 12,
+      "liquid": "water",
+      "pool": 12,
+      "hp": 29,
+      "pouredWater": 0
+    },
+    "blocked": {
+      "cursor": 0,
+      "target": "17832",
+      "status": [
+        "Your flasks are full. Use an empty flask to collect bog mire.",
+        "On the ground: bog mire"
+      ],
+      "mode": "WorldActionMenuOpen",
+      "selected": "examine",
+      "rows": [
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": null
+        },
+        {
+          "Display": "scatter grit northwest (1 item) [silver sand]",
+          "key": "\u0000",
+          "Command": "ScatterGrit|Overworld.17.7.0|53|4|52|3|1",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": "10241"
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": null
+        }
+      ]
+    },
+    "after-reading": {
+      "tick": 3410,
+      "flask": 12,
+      "liquid": "water",
+      "pool": 12,
+      "hp": 29,
+      "pouredWater": 0
+    },
+    "spill-water": {
+      "rows": [
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "2703",
+          "name": "dagger",
+          "bp": "Dagger"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "2704",
+          "name": "buckler",
+          "bp": "Buckler"
+        },
+        {
+          "id": "2705",
+          "name": "cloak",
+          "bp": "Cloak"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "2707",
+          "name": "dried meat",
+          "bp": "DriedMeat"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "2706",
+          "name": "healing tonic",
+          "bp": "HealingTonic"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "10241",
+          "name": "silver sand",
+          "bp": "SilverSand"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "9873",
+          "name": "liquid flask",
+          "bp": "LiquidFlask"
+        },
+        {
+          "id": null,
+          "name": null,
+          "bp": null
+        },
+        {
+          "id": "15246",
+          "name": "spring trap",
+          "bp": "SpringTrap"
+        }
+      ],
+      "cursor": 12,
+      "panel": 1,
+      "popupCursor": 0,
+      "actions": [
+        {
+          "command": "examine_material",
+          "display": "Examine"
+        },
+        {
+          "command": "DrenchCreature|Overworld.17.7.0|53|4|2699|53|4|12",
+          "display": "drench yourself (1 water)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|54|4",
+          "display": "pour water east (12)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|53|4",
+          "display": "pour water here (12)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|53|5",
+          "display": "pour water south (12)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|54|5",
+          "display": "pour water southeast (12)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|52|5",
+          "display": "pour water southwest (12)"
+        },
+        {
+          "command": "PourLiquidVessel|water|12|Overworld.17.7.0|52|4",
+          "display": "pour water west (12)"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|54|4",
+          "display": "pour one water east"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|53|4",
+          "display": "pour one water here"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|53|5",
+          "display": "pour one water south"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|54|5",
+          "display": "pour one water southeast"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|52|5",
+          "display": "pour one water southwest"
+        },
+        {
+          "command": "PourOneLiquidVessel|water|12|Overworld.17.7.0|52|4",
+          "display": "pour one water west"
+        },
+        {
+          "command": "throw",
+          "display": "Throw"
+        },
+        {
+          "command": "edit_storage_label",
+          "display": "Label item"
+        },
+        {
+          "command": "drop",
+          "display": "Drop"
+        }
+      ]
+    },
+    "emptied": {
+      "tick": 3420,
+      "flask": 0,
+      "liquid": "",
+      "pool": 12,
+      "hp": 29,
+      "pouredWater": 12
+    },
+    "fill-available-row": {
+      "cursor": 1,
+      "target": "17832",
+      "status": [
+        "On the ground: bog mire"
+      ],
+      "mode": "WorldActionMenuOpen",
+      "selected": "fill with bog mire (52,3) [liquid flask]",
+      "rows": [
+        {
+          "Display": "examine",
+          "key": "x",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": null
+        },
+        {
+          "Display": "fill with bog mire (52,3) [liquid flask]",
+          "key": "\u0000",
+          "Command": "FillLiquidVessel|17832|bog-mire",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Draw 12 bog mire. 0 left in the source.",
+          "via": "9873"
+        },
+        {
+          "Display": "scatter grit northwest (1 item) [silver sand]",
+          "key": "\u0000",
+          "Command": "ScatterGrit|Overworld.17.7.0|53|4|52|3|1",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": "10241"
+        },
+        {
+          "Display": "<< everything here",
+          "key": "\u0000",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": null
+        }
+      ]
+    },
+    "filled": {
+      "tick": 3430,
+      "flask": 12,
+      "liquid": "bog-mire",
+      "pool": 0,
+      "hp": 29,
+      "pouredWater": 12
+    }
+  },
+  "tests": {
+    "red": {
+      "total": "19",
+      "passed": "14",
+      "failed": "5",
+      "inconclusive": "0",
+      "skipped": "0",
+      "duration": "1.2503113",
+      "readerCases": {
+        "PoolMenuDoesNotOfferAnEmptyFlaskAsTheFixForAnUnavailablePool": "Passed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"bog-mire\",12,\"Your flasks are full.\")": "Failed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"water\",12,\"Your flasks are full.\")": "Failed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"water\",5,\"Your flasks hold another liquid.\")": "Failed",
+        "PoolMenuUsesOneBlockerAndRemovesItWhenAnyFlaskCanFill(False)": "Failed",
+        "PoolMenuUsesOneBlockerAndRemovesItWhenAnyFlaskCanFill(True)": "Failed"
+      },
+      "xmlSha256": "ee10dd1cf85829cbb53f3a97fe167e4c76fe966d7246a5479481379f51fc1f06",
+      "compileErrors": 0
+    },
+    "green": {
+      "total": "400",
+      "passed": "400",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "duration": "25.1329807",
+      "readerCases": {
+        "PoolMenuDoesNotOfferAnEmptyFlaskAsTheFixForAnUnavailablePool": "Passed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"bog-mire\",12,\"Your flasks are full.\")": "Passed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"water\",12,\"Your flasks are full.\")": "Passed",
+        "PoolMenuExplainsFlaskBlockerWithoutChangingContents(\"water\",5,\"Your flasks hold another liquid.\")": "Passed",
+        "PoolMenuUsesOneBlockerAndRemovesItWhenAnyFlaskCanFill(False)": "Passed",
+        "PoolMenuUsesOneBlockerAndRemovesItWhenAnyFlaskCanFill(True)": "Passed"
+      },
+      "xmlSha256": "dc54aa20a005b15d8fc7d1e764f1a26b842afc05d8e1c5513221208d220e86d2",
+      "compileErrors": 0
+    }
+  },
+  "privateArchiveSha256": {
+    "Quick.json": "56cace6ae94ec683dff8dd34068bdff4fa08ac6042113d88f8b5c6fe7f343627",
+    "Quick.sav.gz": "d68bfc86f76d4525e42a66fb2f6858beea7aa6de110b5e633f375e1119ce1966",
+    "Quick.json.bak": "85b7839ee0b0ebb2f600df6ab003586252815539d0823f089b8df27492f44cbb",
+    "Quick.sav.gz.bak": "8e5990c48a4e9ad08714add1b4d0fa3b18a6be3b7b78c3c02f780546c2de0d3d"
+  },
+  "normalFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  }
+}

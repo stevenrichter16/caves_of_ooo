@@ -1,3 +1,10 @@
+**Explain a blocked fill at the pool — November 29, 2026, America/Chicago.**
+The pool menu tells the player when carried flasks are full or hold a
+different liquid. It gives one short next step. The message clears when a
+flask can fill. Native play at Peat Works checked the full-water flask,
+the ordinary pour and the restored Fill row. All 400 targeted tests passed.
+[Native play and screenshots](Verification/MachineSystems/PoolFillReadability20261129/README.md)
+
 **Complete the paid Peat Works repair in the original wilderness — November 29, 2026, America/Chicago.**
 The traveler recovered the still, baked local mire and made the pickup
 box from the drying frame. Ressa walked seven steps each way for the exact

@@ -30,6 +30,64 @@ namespace CavesOfOoo.Tests
   string Fill(Entity flask,Entity pool)=>InventorySystem.GetActions(actor,flask).Single(a=>a.Name=="FillLiquid"&&a.Command.Split('|')[1]==Uri.EscapeDataString(pool.ID)).Command;
   string Pour(Entity flask,int x,int y)=>InventorySystem.GetActions(actor,flask).Single(a=>a.Name=="PourLiquid"&&a.Command.EndsWith("|"+x+"|"+y)).Command;
   bool Act(Entity e,string command)=>InventorySystem.PerformAction(actor,e,command,zone);
+
+  List<string> PoolMenuStatus(Entity pool, bool visible = true)
+  {
+   var cell = zone.GetEntityCell(pool);
+   cell.Explored = true;
+   cell.IsVisible = visible;
+   var lines = new List<string>();
+   StateReader.CollectMenuStatus(pool, zone, cell, actor, lines);
+   return lines;
+  }
+
+  [TestCase("bog-mire", 12, "Your flasks are full.")]
+  [TestCase("water", 12, "Your flasks are full.")]
+  [TestCase("water", 5, "Your flasks hold another liquid.")]
+  public void PoolMenuExplainsFlaskBlockerWithoutChangingContents(string liquid, int amount, string reason)
+  {
+   var pool = Pool("bog-mire", 20);
+   var flask = Flask(liquid, amount);
+
+   Assert.That(InventorySystem.GetActions(actor, flask).Any(a => a.Name == "FillLiquid"), Is.False);
+   Assert.That(PoolMenuStatus(pool), Is.EqualTo(new[] { reason + " Use an empty flask to collect bog mire." }));
+   Assert.That(Get<int>(flask, "Volume"), Is.EqualTo(amount));
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(20));
+  }
+
+  [TestCase(false)]
+  [TestCase(true)]
+  public void PoolMenuUsesOneBlockerAndRemovesItWhenAnyFlaskCanFill(bool empty)
+  {
+   var pool = Pool("bog-mire", 20);
+   Flask("bog-mire", 12);
+   Flask("oil", 2);
+   Assert.That(PoolMenuStatus(pool), Is.EqualTo(new[]
+   {
+    "Your flasks are full or hold another liquid. Use an empty flask to collect bog mire."
+   }));
+
+   var available = empty ? Flask() : Flask("bog-mire", 3);
+   Assert.That(PoolMenuStatus(pool), Is.Empty);
+   Assert.That(Fill(available, pool), Is.Not.Empty);
+  }
+
+  [Test]
+  public void PoolMenuDoesNotOfferAnEmptyFlaskAsTheFixForAnUnavailablePool()
+  {
+   var nearby = Pool("bog-mire", 20);
+   Assert.That(PoolMenuStatus(nearby), Is.Empty);
+   var stack = Flask("water", 12);
+   stack.AddPart(new StackerPart { StackCount = 2 });
+   Assert.That(PoolMenuStatus(nearby), Is.Empty);
+   Flask("water", 12);
+   Assert.That(PoolMenuStatus(nearby, visible: false), Is.Empty);
+   Assert.That(PoolMenuStatus(Pool("bog-mire", 20, 14, 10)), Is.Empty);
+   Assert.That(PoolMenuStatus(Pool("bog-mire", 0, 10, 11)), Is.Empty);
+   Pool("acid", 5);
+   Assert.That(PoolMenuStatus(nearby), Is.Empty);
+  }
+
   [TestCase("water")][TestCase("oil")][TestCase("acid")]
   public void ActualSelectedPoolFillsVesselWithoutChangingIdentityOrCreatingVolume(string id){var f=Flask();var p=Pool(id,20);Assert.True(Act(f,Fill(f,p)));Assert.AreEqual(id,Get<string>(f,"LiquidId"));Assert.AreEqual(12,Get<int>(f,"Volume"));Assert.AreEqual(8,p.GetPart<LiquidPoolPart>().Volume);Assert.False(InventorySystem.GetActions(actor,f).Any(a=>a.Command.Contains("Drink")));}
   [Test]public void FillPartialVolumeAndPourGroundConserveBothSides(){var f=Flask();var p=Pool("oil",5);Assert.True(Act(f,Fill(f,p)));Assert.True(Act(f,Pour(f,10,11)));var poured=zone.GetCell(10,11).Objects.Single(e=>e.BlueprintName=="PouredLiquidPool");Assert.AreEqual("oil",poured.GetPart<LiquidPoolPart>().LiquidId);Assert.AreEqual(5,poured.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(0,p.GetPart<LiquidPoolPart>().Volume);Assert.AreEqual(0,Get<int>(f,"Volume"));Assert.AreEqual("",Get<string>(f,"LiquidId"));Assert.True(zone.TileState.HasCoating(10,11,"oil"));}

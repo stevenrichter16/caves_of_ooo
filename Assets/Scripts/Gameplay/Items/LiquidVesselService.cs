@@ -378,6 +378,35 @@ namespace CavesOfOoo.Core
             ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
         }
 
+        internal static string DescribePoolFillBlocker(DescribeContext context, LiquidPoolPart pool)
+        {
+            var actor = context.Viewer;
+            var zone = context.Zone;
+            var source = context.Owner;
+            var pack = actor?.GetPart<InventoryPart>();
+            if (pack == null || !WorldResourceActions.DisclosedGroundOccupant(source, zone, context.Cell)
+                || ValidSource(zone, actor, source, pool, null) != null) return null;
+
+            bool full = false, otherLiquid = false;
+            foreach (var vessel in pack.Objects)
+            {
+                if (Validate(actor, vessel, zone, out var part) != null || !PoolRecipient(actor, vessel, zone, part))
+                    continue;
+                if (part.Volume == part.Capacity) full = true;
+                else if (part.Volume == 0 || part.LiquidId == pool.LiquidId) return null;
+                else otherLiquid = true;
+            }
+
+            string reason = (full, otherLiquid) switch
+            {
+                (true, true) => "Your flasks are full or hold another liquid.",
+                (true, false) => "Your flasks are full.",
+                (false, true) => "Your flasks hold another liquid.",
+                _ => null
+            };
+            return reason == null ? null : $"{reason} Use an empty flask to collect {LiquidName(pool.LiquidId)}.";
+        }
+
         static string Validate(Entity actor, Entity vessel, Zone zone, out LiquidVesselPart part)
         {
             part = vessel?.GetPart<LiquidVesselPart>();
@@ -408,7 +437,7 @@ namespace CavesOfOoo.Core
             if (LiquidRegistry.Get(pool.LiquidId) == null) return "unknown-liquid";
             if ((pool.LiquidId == "water" || LiquidRegistry.Get(pool.LiquidId)?.GroundReactionFamily == "water")
                 && !LiquidSourcePhase.CanDrawWater(zone, source)) return "frozen-water";
-            if (vessel.Volume > 0 && vessel.LiquidId != pool.LiquidId) return "unlike-liquids";
+            if (vessel?.Volume > 0 && vessel.LiquidId != pool.LiquidId) return "unlike-liquids";
             if (!LiquidSourceSafety.IsUnmixedSource(zone, source, pool.LiquidId)) return "mixed-source";
             return null;
         }
