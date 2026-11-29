@@ -1,3 +1,15 @@
+**Ressa uses an authorized flask stop — November 29, 2026.**
+Native play at Peat Works placed a separate supply box on the dry bank
+and authorized the original empty flask for the 12-unit east pool.
+Ressa drained the pool in one action and crossed the opened step with
+the exact clay on her return. The same 16 drams paid once and the
+original rig repaired. Continue kept both the repair and the full flask.
+The focused suite passed 244 cases with one explicit generator skipped.
+Compare further safe and difficult footing on live routes. The equipment
+redesign requested separately should preserve its own tab when the pointer
+enters the gear pane. The Choir dispatch proposal is for later work.
+[Flask stop proof](Verification/MachineSystems/PeatWorksSupply20261129/README.md) · [Trade routes](TRADE-ROUTES.md)
+
 **The Dry Hem uses the west-bank delivery — November 29, 2026.**
 Nell took Pell’s exact paid bulb from the counter and waited outside
 the closed guesthouse with the load through Continue. Opening the door

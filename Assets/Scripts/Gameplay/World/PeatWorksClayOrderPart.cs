@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     public enum PeatClayOrderPhase { Open, AwaitingPickup, Returning, Delivered, HandedOver, Lost, KeptAfterRepair }
 
     /// <summary>One local clay purchase retained by the original cutters' notice.</summary>
-    public sealed class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed partial class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState
     {
         internal const int Price = 16;
         internal const string BookPrefix = "PeatClayBook|";
@@ -64,8 +64,8 @@ namespace CavesOfOoo.Core
         {
             PeatClayOrderPhase.AwaitingPickup when RequiresLoadingGuard && LayoutCurrent(context.Zone) && !LoadingGuardReady(context.Zone)
                 => $"Ressa is waiting for the loading guard. The clay stays reserved and {Escrow} drams stay set aside.",
-            PeatClayOrderPhase.AwaitingPickup => $"Ressa will collect one measure from the camp box at the agreed loading spot. {Escrow} drams set aside.",
-            PeatClayOrderPhase.Returning => "Ressa has the clay and is returning to the rig.",
+            PeatClayOrderPhase.AwaitingPickup => $"Ressa will collect one measure from the camp box at the agreed loading spot. {Escrow} drams set aside." + SupplyStatus(context.Zone),
+            PeatClayOrderPhase.Returning => "Ressa has the clay and is returning to the rig." + SupplyStatus(context.Zone),
             PeatClayOrderPhase.Delivered => "Ressa has two measures for the rig.",
             PeatClayOrderPhase.HandedOver => Rig?.GetPart<RepairablePart>()?.Repaired == true
                 ? "The rig is repaired." : "Ressa handed you both measures for the rig.",
@@ -331,7 +331,8 @@ namespace CavesOfOoo.Core
                 }
                 var landing = Landing(zone);
                 var route = LocalPorterPart.Route(Buyer, Box, zone, cell => cell == landing);
-                return Step(zone, route, () => PendingStockCurrent(zone) && LandingSafe(zone));
+                bool OutwardCurrent() => PendingStockCurrent(zone) && LandingSafe(zone);
+                return TrySupplyStop(zone, route, OutwardCurrent) || Step(zone, route, OutwardCurrent);
             }
             if (Phase != PeatClayOrderPhase.Returning) return false;
             if (!CarryingBoth()) return Execute(MarkLost);
@@ -343,7 +344,9 @@ namespace CavesOfOoo.Core
                     ? "Ressa brings the clay back to the rig." : "Ressa returns and keeps the clay she bought.");
                 return true;
             }
-            return Step(zone, RouteHome(Buyer, zone), () => CarryingBoth() && FitsWhileLoaded());
+            var inward = RouteHome(Buyer, zone);
+            bool ReturnCurrent() => Phase == PeatClayOrderPhase.Returning && CarryingBoth() && FitsWhileLoaded();
+            return TrySupplyStop(zone, inward, ReturnCurrent) || Step(zone, inward, ReturnCurrent);
         }
 
         private bool Step(Zone zone, List<Cell> route, Func<bool> stillAllowed)

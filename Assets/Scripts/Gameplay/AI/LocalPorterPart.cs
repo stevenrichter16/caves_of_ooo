@@ -138,16 +138,22 @@ namespace CavesOfOoo.Core
             Cell plannedStart = null)
             => FindRoute(worker, target, zone, plannedStart, MaximumSteps, false, suitableEndpoint);
 
+        internal static List<Cell> RouteToCellAfterDrain(Entity worker, Cell target, Zone zone,
+            Func<Cell, bool> suitableEndpoint, Cell plannedStart, Entity drainedPool)
+            => FindRoute(worker, target, zone, plannedStart, MaximumSteps, false, suitableEndpoint, drainedPool);
+
         internal static List<Cell> RouteToExactCell(Entity worker, Cell target, Zone zone, int maximumSteps)
             => FindRoute(worker, target, zone, null, Math.Min(maximumSteps, MaximumSteps), true, null);
 
         private static List<Cell> FindRoute(Entity worker, Cell target, Zone zone, Cell plannedStart, int maximumSteps,
-            bool exact, Func<Cell, bool> suitableEndpoint)
+            bool exact, Func<Cell, bool> suitableEndpoint, Entity drainedPool = null)
         {
             if (zone == null || maximumSteps < 0) return null;
             var start = plannedStart ?? zone.GetEntityCell(worker);
             if (start?.ParentZone != zone || target?.ParentZone != zone
                 || Distance(start, target) > maximumSteps + (exact ? 0 : 1)) return null;
+            var opening = drainedPool == null ? null : zone.GetEntityCell(drainedPool);
+            if (drainedPool != null && !StepAfterDrain(worker, zone, opening, drainedPool)) return null;
             bool CanStopAt(Cell cell) => exact ? cell == target
                 : Distance(cell, target) <= 1 && suitableEndpoint?.Invoke(cell) != false;
             if (CanStopAt(start)) return new List<Cell>();
@@ -169,7 +175,8 @@ namespace CavesOfOoo.Core
                 foreach (var (dx, dy) in Directions)
                 {
                     var next = zone.GetCell(at.X + dx, at.Y + dy);
-                    if (next == null || (!exact && next == target) || visited.ContainsKey(next) || !ClearStep(worker, zone, next)) continue;
+                    if (next == null || (!exact && next == target) || visited.ContainsKey(next)
+                        || (next != opening && !ClearStep(worker, zone, next))) continue;
                     visited.Add(next, (at, steps));
                     pending.Enqueue(next);
                 }
@@ -181,13 +188,34 @@ namespace CavesOfOoo.Core
             && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
-        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step)
+        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step, Entity ignoredPool = null)
         {
-            if (!zone.CanPlaceFootprint(worker, step.X, step.Y)) return false;
+            if (!zone.CanPlaceFootprint(worker, step.X, step.Y, ignoring: ignoredPool)) return false;
             foreach (var owner in step.Occupants)
+            {
+                if (owner == ignoredPool) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || (owner != worker && owner.HasTag("Creature"))
                     || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner))) return false;
+            }
             return true;
+        }
+
+        // Ordinary poured pools remove their single legacy coating when the
+        // last owner draws empty. Everything else remains after the draw.
+        private static bool StepAfterDrain(Entity worker, Zone zone, Cell step, Entity pool)
+        {
+            if (step == null || pool.BlueprintName != LiquidVesselService.PoolBlueprint
+                || pool.HasPart<FiniteLiquidFilmPart>() || pool.HasPart<TileStateSourcePart>() || pool.HasPart<SpatialFootprintPart>()
+                || pool.GetPart<LiquidPoolPart>() is not { } liquid || !UnobstructedStep(worker, zone, step, pool)
+                || SteamContact.ForCell(step, worker) != 0
+                || step.Occupants.Any(other => other != pool && (other.HasPart<LiquidPoolPart>() || other.HasPart<GasPoolPart>()
+                    || other.HasEffect<BurningEffect>() || other.GetPart<ThermalPart>()?.IsAflame == true))) return false;
+            var state = zone.TileState.Get(step.X, step.Y);
+            return state == null || state.Heat == 0 && state.Cold == 0 && state.Charge == 0
+                && string.IsNullOrEmpty(state.Cloud) && state.Residues.Count == 0
+                && (state.Coatings.Count == 0 || state.Coatings is { Count: 1 } coats && coats[0] is { } coat
+                    && coat.Turns == ZoneTileState.Permanent && string.IsNullOrEmpty(coat.ProjectionOwnerId)
+                    && coat.Id == liquid.LiquidId);
         }
 
         internal static bool CanOpenStepWithGrit(Entity worker, Zone zone, Cell step, Entity target)

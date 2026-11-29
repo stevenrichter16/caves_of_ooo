@@ -124,15 +124,58 @@ namespace CavesOfOoo.Core
             if (invalid != null) return Reject(actor, vessel, command, invalid);
             if (pool.LiquidId != expectedLiquid) return Reject(actor, vessel, command, "source-liquid-changed");
             if (part.Volume == part.Capacity) return Reject(actor, vessel, command, "full");
-            if (!transaction.TryClaimAction(actor) || !transaction.TryClaim(source, actor, command))
-                return Reject(actor, vessel, command, "source-in-use");
             var pack = actor.GetPart<InventoryPart>();
+            if (!StagePoolDraw(actor, vessel, part, source, pool, zone, command, transaction,
+                    () => actor.GetPart<InventoryPart>() == pack && PoolRecipient(actor, vessel, zone, part), announceCarriedFill: true))
+                return Reject(actor, vessel, command, "source-in-use");
+            if (own) transaction.Commit();
+            return true;
+        }
+
+        /// <summary>Read whether one empty vessel can retire this exact pool from a prospective stance.
+        /// Box authorization and footing are the caller's separate checks.</summary>
+        internal static bool CanDrainToEmptyVessel(Entity source, Entity vessel, Zone zone, Cell stance)
+        {
+            var part = vessel?.GetPart<LiquidVesselPart>();
+            var pool = source?.GetPart<LiquidPoolPart>();
+            return stance != null && StoredRecipient(vessel, part) && part.Volume == 0 && string.IsNullOrEmpty(part.LiquidId)
+                && pool is { Volume: > 0 } && pool.Volume <= part.Capacity && RetiringSource(source, zone)
+                && ValidSource(zone, null, source, pool, part, stance: stance) == null;
+        }
+
+        /// <summary>Stage one complete ordinary draw while the exact vessel stays in authorized storage.
+        /// The custody check must remain valid when the vessel contains the drawn liquid.</summary>
+        internal static bool TryDrainStoredVessel(Entity actor, Entity vessel, Entity source, Zone zone,
+            Func<bool> custodyCurrent, InventoryTransaction transaction)
+        {
+            if (transaction == null || custodyCurrent == null || !RouteWorkMenu.ActorReady(actor, zone)
+                || vessel?.GetPart<PhysicsPart>()?.InInventory is not { } holder || holder == actor
+                || !CanDrainToEmptyVessel(source, vessel, zone, zone.GetEntityCell(actor))) return false;
+
+            const string command = "FillStoredLiquidVessel";
+            var part = vessel.GetPart<LiquidVesselPart>();
+            var pool = source.GetPart<LiquidPoolPart>();
+            var holderCell = zone.GetEntityCell(holder);
+            bool RecipientCurrent() => custodyCurrent() && RouteWorkMenu.ActorReady(actor, zone) && StoredRecipient(vessel, part)
+                && vessel.GetPart<PhysicsPart>()?.InInventory == holder && zone.GetEntityCell(holder) == holderCell
+                && WorldResourceActions.Nearby(actor, holder, zone) && RetiringSource(source, zone);
+            if (!RecipientCurrent() || part.Volume != 0 || !string.IsNullOrEmpty(part.LiquidId) || pool.Volume > part.Capacity
+                || ValidSource(zone, actor, source, pool, part) != null
+                || !transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(vessel, actor, command)) return false;
+            return StagePoolDraw(actor, vessel, part, source, pool, zone, command, transaction,
+                RecipientCurrent, announceCarriedFill: false);
+        }
+
+        private static bool StagePoolDraw(Entity actor, Entity vessel, LiquidVesselPart part, Entity source, LiquidPoolPart pool,
+            Zone zone, string command, InventoryTransaction transaction, Func<bool> recipientCurrent, bool announceCarriedFill)
+        {
+            if (!transaction.TryClaimAction(actor) || !transaction.TryClaim(source, actor, command)) return false;
             var actorCell = zone.GetEntityCell(actor);
             var sourceCell = zone.GetEntityCell(source);
             var sourcePhysics = source.GetPart<PhysicsPart>();
             var vesselPhysics = vessel.GetPart<PhysicsPart>();
             var actorPhysics = actor.GetPart<PhysicsPart>();
-            string actorId = actor.ID, vesselId = vessel.ID, liquidId = pool.LiquidId;
+            string actorId = actor.ID, vesselId = vessel.ID, id = source.ID, liquidId = pool.LiquidId;
             int before = part.Volume, oldPool = pool.Volume, capacity = part.Capacity;
             int amount = Math.Min(capacity - before, oldPool);
 
@@ -155,9 +198,9 @@ namespace CavesOfOoo.Core
             });
             part.Volume += amount; part.LiquidId = liquidId; pool.Volume -= amount;
 
-            bool Current() => PoolRecipient(actor, vessel, zone, part)
+            bool Current() => recipientCurrent()
                 && actor.ID == actorId && vessel.ID == vesselId && source.ID == id
-                && actor.GetPart<InventoryPart>() == pack && actor.GetPart<PhysicsPart>() == actorPhysics
+                && actor.GetPart<PhysicsPart>() == actorPhysics
                 && vessel.GetPart<PhysicsPart>() == vesselPhysics && source.GetPart<PhysicsPart>() == sourcePhysics
                 && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(source) == sourceCell
                 && zone.GetCell(actorCell.X, actorCell.Y) == actorCell && zone.GetCell(sourceCell.X, sourceCell.Y) == sourceCell
@@ -173,8 +216,8 @@ namespace CavesOfOoo.Core
             transaction.AfterCommit(() => PublishCommittedPoolDraw(zone, source, pool, sourceCell));
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselFilled", actor, vessel,
                 new { source = source.ID, liquidId, amount, remaining = oldPool - amount }));
-            transaction.AfterCommit(() => MessageLog.Add("You fill the flask with " + LiquidName(liquidId) + ". (" + (before + amount) + "/" + capacity + ")"));
-            if (own) transaction.Commit();
+            if (announceCarriedFill)
+                transaction.AfterCommit(() => MessageLog.Add("You fill the flask with " + LiquidName(liquidId) + ". (" + (before + amount) + "/" + capacity + ")"));
             return true;
         }
 
@@ -425,21 +468,45 @@ namespace CavesOfOoo.Core
                 && WorldResourceActions.Carried(actor, vessel) && part.ParentEntity == vessel
                 && vessel.GetPart<LiquidVesselPart>() == part && vessel.Parts.Count(candidate => candidate is LiquidVesselPart) == 1;
 
+        private static bool StoredRecipient(Entity vessel, LiquidVesselPart part)
+            => part != null && vessel != null && part.ParentEntity == vessel && vessel.GetPart<LiquidVesselPart>() == part
+                && vessel.Parts.Count(candidate => candidate is LiquidVesselPart) == 1 && part.Capacity > 0
+                && vessel.SpatialZone == null && !string.IsNullOrEmpty(vessel.ID) && !vessel.HasTag("Creature")
+                && !vessel.HasTag("Terrain") && !vessel.HasPart<WaterskinPart>() && !vessel.HasPart<ContainerPart>()
+                && vessel.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Equipped: null } physics && physics.ParentEntity == vessel
+                && (vessel.GetPart<StackerPart>() is not { } stack || stack.ParentEntity == vessel && stack.StackCount == 1)
+                && LiquidRegistry.IsInitialized;
+
+        private static bool RetiringSource(Entity source, Zone zone)
+            => source?.BlueprintName == PoolBlueprint && WorldResourceActions.Ground(source, zone)
+                && source.GetPart<PhysicsPart>() is { Solid: false, Takeable: false } && !source.HasTag("Solid")
+                && !source.HasPart<TileStateSourcePart>() && !source.HasPart<SpatialFootprintPart>()
+                && zone.GetEntityCell(source) is { } cell && cell.Occupants.Count(owner => owner.HasPart<LiquidPoolPart>()) == 1
+                && zone.GetReadOnlyEntities().Count(owner => owner.ID == source.ID) == 1;
+
         static string ValidSource(Zone zone, Entity actor, Entity source, LiquidPoolPart pool, LiquidVesselPart vessel,
-            bool requireVolume = true)
+            bool requireVolume = true, Cell stance = null)
         {
             if (pool == null || pool.ParentEntity != source || source.GetPart<LiquidPoolPart>() != pool
                 || source.Parts.Count(candidate => candidate is LiquidPoolPart) != 1
                 || pool.Volume < 0 || (requireVolume && pool.Volume == 0)
                 || source.HasPart<FiniteLiquidFilmPart>() || source.HasPart<WellPart>() || source.HasPart<ContainedLiquidSourcePart>()
                 || source.HasTag("Creature") || source.GetPart<PhysicsPart>()?.Takeable != false
-                || !WorldResourceActions.Nearby(actor, source, zone)) return "source-unavailable";
+                || !PoolReachable(zone, actor, source, stance)) return "source-unavailable";
             if (LiquidRegistry.Get(pool.LiquidId) == null) return "unknown-liquid";
             if ((pool.LiquidId == "water" || LiquidRegistry.Get(pool.LiquidId)?.GroundReactionFamily == "water")
                 && !LiquidSourcePhase.CanDrawWater(zone, source)) return "frozen-water";
             if (vessel?.Volume > 0 && vessel.LiquidId != pool.LiquidId) return "unlike-liquids";
             if (!LiquidSourceSafety.IsUnmixedSource(zone, source, pool.LiquidId)) return "mixed-source";
             return null;
+        }
+
+        private static bool PoolReachable(Zone zone, Entity actor, Entity source, Cell stance)
+        {
+            if (stance == null) return WorldResourceActions.Nearby(actor, source, zone);
+            return WorldResourceActions.Ground(source, zone) && stance.ParentZone == zone
+                && zone.GetCell(stance.X, stance.Y) == stance && zone.GetEntityCell(source) is { } sourceCell
+                && Math.Max(Math.Abs(stance.X - sourceCell.X), Math.Abs(stance.Y - sourceCell.Y)) == 1;
         }
         static string ValidDestination(Zone zone, Entity actor, string liquidId, int x, int y, out Entity pool)
         {

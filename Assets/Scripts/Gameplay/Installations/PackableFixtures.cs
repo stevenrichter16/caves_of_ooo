@@ -136,7 +136,8 @@ namespace CavesOfOoo.Core
         private bool SupportsGuardAssignment => Kind is CampKinds.Box or CampKinds.PumpIntake;
         private bool SupportsPickupPlan => Kind is CampKinds.PumpIntake or CampKinds.Still;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
-            || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command);
+            || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command)
+            || Kind == CampKinds.Box && PeatWorksClayOrderPart.IsSupplyCommand(command);
 
         /// <summary>
         /// A carried-class kit that is not set down is inert: carried, dropped, or taken up it is no station and offers no work rows. Only the set-down state (and a handed-over
@@ -254,6 +255,7 @@ namespace CavesOfOoo.Core
             HeldFixtureActions.AddActions(actor, ParentEntity, rows);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
+            if (Kind == CampKinds.Box) PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
         }
 
         public override bool HandleEvent(GameEvent e)
@@ -272,7 +274,9 @@ namespace CavesOfOoo.Core
                 {
                     e.Handled = FieldPickupPlanPart.IsCommand(command)
                         ? FieldPickupPlanPart.TryAct(actor, ParentEntity, zone, command, transaction)
-                        : FieldSiteAssignments.TryAct(actor, ParentEntity, zone, command, transaction);
+                        : PeatWorksClayOrderPart.IsSupplyCommand(command)
+                            ? PeatWorksClayOrderPart.TrySetSupply(actor, ParentEntity, zone, command, transaction)
+                            : FieldSiteAssignments.TryAct(actor, ParentEntity, zone, command, transaction);
                     return !e.Handled;
                 }
                 if (!HeldFixtureActions.IsCommand(command)) return true;

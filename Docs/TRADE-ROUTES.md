@@ -420,25 +420,23 @@ remain available for their own use. This one purchase draws on Pell’s
 original eight drams and makes one meal.
 [Kitchen delivery and serving](Verification/MachineSystems/DryHemProduce20261129/README.md)
 
-### Proposed Peat Works supply stop
+### A flask stop at Peat Works
 
-The north-shed bend has native shallow mire pools that ordinary liquid
-actions can empty. Player pumping already opened a crossing used by Ressa
-while carrying clay. Trial a player-owned camp box on the dry bank with
-one empty vessel set aside for the named pickup. On a loaded trip, Ressa
-may fill it from a specific reachable shallow pool if her planned walk
-can then use the exposed square. The player can keep the dry detour, do
-the work directly, or retrieve the unused vessel. A full vessel or a pool
-whose removal would still leave unsafe footing gives Ressa no work to do.
+Put one empty flask in a separate installed camp box beside a shallow
+pool. During Ressa’s booked clay trip, the seller can give her permission
+to draw from that specific visible pool. Ressa uses the box only if she
+can stand beside both the box and the pool and open a quicker safe walk.
+The draw takes one action. The bog mire stays in the same flask and the
+next walk checks the exposed square again. The player can withdraw
+permission, retrieve the flask or do the work directly. The dry route and
+the original clay payment remain available.
 
-Use the ordinary liquid transfer and movement rules. The removed mire
-stays in the exact vessel and can feed the existing still. Compare both
-walks with the same wildlife, load and settlement terms. Keep water that
-belongs to a permanent bed, the paid clay, and the stop’s contents in
-their own custody. Show the one-action stop and any change in the plan
-before the player authorizes it. The existing pickup quote and reliable
-dry route remain available.
-[Drained crossing used by Ressa](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md)
+The native trial placed the box on the dry inside bank. Ressa drained the
+12-unit pool outward, then used the same exposed tile again carrying the
+ordered clay. The player kept the filled flask and collected the original
+16 drams. The purchased clay repaired the existing rig. A filled flask of
+bog mire also matches the existing still’s clay input.
+[Drained crossing used by Ressa](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md) · [Stocked stop and dry comparison](Verification/MachineSystems/PeatWorksSupply20261129/README.md)
 
 ### Route acceptance sequence
 

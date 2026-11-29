@@ -474,6 +474,14 @@ post closes a booked route. The treatment uses an action and ordinary
 movement resumes on a later turn.
 [Supply-stop design](TRADE-ROUTES.md#gleaners-supply-stop-trial)
 
+**Route work preserves the material it clears.**
+At Peat Works, the seller can authorize a flask in an installed box for
+one clay order and a specific shallow pool. Ressa uses one normal action
+to fill it when the draw opens a shorter safe path. She resumes ordinary
+walking and leaves the exact captured mire in the box. The dry detour,
+the player's own pumping and the same clay purchase remain available.
+[Peat Works flask stop](Verification/MachineSystems/PeatWorksSupply20261129/README.md)
+
 **Campfires show the moisture change before drying gear.**
 One action beside a hot fire removes up to 25 points of moisture from
 one eligible carried item. The action names the item and shows both
