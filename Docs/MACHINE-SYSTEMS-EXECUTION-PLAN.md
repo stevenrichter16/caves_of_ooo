@@ -1,3 +1,11 @@
+**Survey the western approach to Morrowfast — November 29, 2026.**
+Native play carried two earned hearthbulbs across the field edge and the
+western footbridge at full health. The local freight route check reached
+the west bank in 28 steps using the traveler’s body as a stand-in. It
+rejected the six bridge cells that carry water owners. Start the escorted
+carrier trial with one funded west-bank handover, then qualify shared bridge
+footing and downstream use. [Route survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md)
+
 **A booked porter can use grit left at Gleaners’ — November 29, 2026.**
 The payer can leave one real dose at the loading post and reclaim it
 unused. A loaded porter in reach tries ordinary walking first. One

@@ -226,7 +226,12 @@ and still unsafe approaches preserve the supply and the booked cargo.
    ordinary turn, party membership and movement rules. A funded
    hearthbulb shipment could reach a west-side receiver and go to an
    existing cooking use. Qualify the actual approach distance and keep
-   Farra’s existing reserved provisions separate.
+   Farra’s existing reserved provisions separate. Native play reached town
+   and crossed the footbridge with two earned bulbs. The local freight
+   check reached the west bank but rejected the water-bearing bridge tiles.
+   That makes the west bank the candidate first handover. Qualify shared
+   bridge footing before relying on a direct delivery to The Dry Hem.
+   [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md)
 3. **A field-to-town lot.** At one fishing or processing site, connect an
    earned output to a consumer. The Stump trap already fills its adjacent
    box, and Morrowfast already cooks the fish. Qualify a buyer with a

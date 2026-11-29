@@ -1,0 +1,466 @@
+{
+  "states": {
+    "field": {
+      "zone": "Overworld.2.6.0",
+      "tick": 560,
+      "player": "2699",
+      "X": 59,
+      "Y": 11,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "7159",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 18,
+          "Y": 19
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 59,
+          "Y": 11
+        },
+        {
+          "ID": "7191",
+          "BlueprintName": "HearthbulbCrop",
+          "name": "hearthbulb crop",
+          "X": 62,
+          "Y": 11
+        },
+        {
+          "ID": "7194",
+          "BlueprintName": "HearthbulbCrop",
+          "name": "hearthbulb crop",
+          "X": 62,
+          "Y": 12
+        },
+        {
+          "ID": "7158",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 76,
+          "Y": 11
+        }
+      ]
+    },
+    "crop-menu": {
+      "mode": "WorldActionMenuOpen",
+      "open": true,
+      "target": "7191",
+      "picker": false,
+      "selected": "harvest",
+      "cursor": 0,
+      "rows": [
+        {
+          "display": "harvest",
+          "Command": "HarvestCultivatedCrop",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "gather into pack",
+          "Command": "GatherCrop",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "harvest: 3x seeds, no produce",
+          "Command": "HarvestCropSeeds",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "examine",
+          "Command": "Examine",
+          "IsDisabled": false,
+          "Hint": ""
+        },
+        {
+          "display": "<< everything here",
+          "Command": "PickCell",
+          "IsDisabled": false,
+          "Hint": ""
+        }
+      ]
+    },
+    "harvest": {
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ],
+      "zone": "Overworld.2.6.0",
+      "tick": 590,
+      "player": "2699",
+      "X": 61,
+      "Y": 11,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "7159",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 17,
+          "Y": 20
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 61,
+          "Y": 11
+        },
+        {
+          "ID": "7194",
+          "BlueprintName": "HearthbulbCrop",
+          "name": "hearthbulb crop",
+          "X": 62,
+          "Y": 12
+        },
+        {
+          "ID": "7158",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 78,
+          "Y": 10
+        }
+      ]
+    },
+    "leg-3": {
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ],
+      "zone": "Overworld.2.6.0",
+      "tick": 870,
+      "player": "2699",
+      "X": 79,
+      "Y": 22,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "7159",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 14,
+          "Y": 23
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 79,
+          "Y": 22
+        },
+        {
+          "ID": "7194",
+          "BlueprintName": "HearthbulbCrop",
+          "name": "hearthbulb crop",
+          "X": 62,
+          "Y": 12
+        },
+        {
+          "ID": "7158",
+          "BlueprintName": "Mosshulk",
+          "name": "mosshulk",
+          "X": 79,
+          "Y": 6
+        }
+      ]
+    },
+    "town-arrival": {
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ],
+      "zone": "Overworld.3.6.0",
+      "tick": 880,
+      "player": "2699",
+      "X": 0,
+      "Y": 22,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "morrowfast-owner:western-bank-frog",
+          "BlueprintName": "GlasspaneFrog",
+          "name": "Stream-bank glasspane frog",
+          "X": 22,
+          "Y": 18
+        },
+        {
+          "ID": "morrowfast-owner:southwest-craftsperson",
+          "BlueprintName": "MorrowfastOrrit",
+          "name": "Orrit Coilstitch",
+          "X": 32,
+          "Y": 21
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 0,
+          "Y": 22
+        }
+      ]
+    },
+    "town-approach": {
+      "X": 0,
+      "Y": 22,
+      "tick": 880,
+      "reports": [
+        {
+          "target": "Before the bridge",
+          "X": 22,
+          "Y": 14,
+          "porterSteps": 28,
+          "ordinarySteps": 22
+        },
+        {
+          "target": "Bridge",
+          "X": 24,
+          "Y": 14,
+          "porterSteps": null,
+          "ordinarySteps": 24
+        },
+        {
+          "target": "Beyond the bridge",
+          "X": 29,
+          "Y": 14,
+          "porterSteps": null,
+          "ordinarySteps": 29
+        },
+        {
+          "target": "Dry Hem approach",
+          "X": 34,
+          "Y": 14,
+          "porterSteps": null,
+          "ordinarySteps": 34
+        }
+      ],
+      "bridge": [
+        {
+          "x": 23,
+          "y": 13,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:23:13",
+              "pool": true
+            }
+          ]
+        },
+        {
+          "x": 24,
+          "y": 13,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:24:13",
+              "pool": true
+            }
+          ]
+        },
+        {
+          "x": 25,
+          "y": 13,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:25:13",
+              "pool": true
+            }
+          ]
+        },
+        {
+          "x": 23,
+          "y": 14,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:23:14",
+              "pool": true
+            }
+          ]
+        },
+        {
+          "x": 24,
+          "y": 14,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:24:14",
+              "pool": true
+            },
+            {
+              "BlueprintName": "MorrowfastSceneProp",
+              "ID": "morrowfast-owner:western-footbridge",
+              "pool": false
+            }
+          ]
+        },
+        {
+          "x": 25,
+          "y": 14,
+          "blocked": false,
+          "owners": [
+            {
+              "BlueprintName": "WaterPuddle",
+              "ID": "morrowfast-terrain:25:14",
+              "pool": true
+            }
+          ]
+        }
+      ]
+    },
+    "on-bridge": {
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ],
+      "zone": "Overworld.3.6.0",
+      "tick": 1110,
+      "player": "2699",
+      "X": 23,
+      "Y": 14,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "morrowfast-owner:western-bank-frog",
+          "BlueprintName": "GlasspaneFrog",
+          "name": "Stream-bank glasspane frog",
+          "X": 22,
+          "Y": 16
+        },
+        {
+          "ID": "morrowfast-owner:southwest-craftsperson",
+          "BlueprintName": "MorrowfastOrrit",
+          "name": "Orrit Coilstitch",
+          "X": 32,
+          "Y": 21
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 23,
+          "Y": 14
+        }
+      ]
+    },
+    "east-of-bridge": {
+      "pack": [
+        {
+          "ID": "7204",
+          "BlueprintName": "Hearthbulb",
+          "count": 2
+        },
+        {
+          "ID": "7206",
+          "BlueprintName": "HearthbulbSeed",
+          "count": 1
+        }
+      ],
+      "zone": "Overworld.3.6.0",
+      "tick": 1170,
+      "player": "2699",
+      "X": 29,
+      "Y": 14,
+      "hp": 40,
+      "near": [
+        {
+          "ID": "morrowfast-owner:western-bank-frog",
+          "BlueprintName": "GlasspaneFrog",
+          "name": "Stream-bank glasspane frog",
+          "X": 21,
+          "Y": 17
+        },
+        {
+          "ID": "morrowfast-owner:southwest-craftsperson",
+          "BlueprintName": "MorrowfastOrrit",
+          "name": "Orrit Coilstitch",
+          "X": 32,
+          "Y": 21
+        },
+        {
+          "ID": "2699",
+          "BlueprintName": "Player",
+          "name": "you",
+          "X": 29,
+          "Y": 14
+        }
+      ]
+    }
+  },
+  "privateSavePins": {
+    "archives/TownArrival880/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz": "09da59d7b87071c9bfaef072ba5dcfb32920973d456af66fe1b860a71939c45b",
+    "archives/TownArrival880/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz.bak": "aca9dd7d658b4e8f1534d3980dfda55fe8feb2f0d5b2aa1c983f1834c365ff91",
+    "archives/TownArrival880/c6079358f8fc4e4d83fd8416612932e3/Quick.json.bak": "ebc2ced75001ebb075c73aa717fe50aa72f63f8bb6978112e68a1750b49bf6c0",
+    "archives/TownArrival880/c6079358f8fc4e4d83fd8416612932e3/Quick.json": "e8d7ad60a21fc2f97b4bbde95f06f56b76db8d16ef7988b8f1b97e9ba7c23c9b",
+    "archives/AcrossBridge/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz": "f5db8e843790fdbfb38eb958400133cf4c6d3c268316f42068f0e2bdfcac479f",
+    "archives/AcrossBridge/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz.bak": "09da59d7b87071c9bfaef072ba5dcfb32920973d456af66fe1b860a71939c45b",
+    "archives/AcrossBridge/c6079358f8fc4e4d83fd8416612932e3/Quick.json.bak": "e8d7ad60a21fc2f97b4bbde95f06f56b76db8d16ef7988b8f1b97e9ba7c23c9b",
+    "archives/AcrossBridge/c6079358f8fc4e4d83fd8416612932e3/Quick.json": "6d9c4fd3ac2ff12120d03c2a90ee8cf8f2f868637fb3fb28e1c57b6972c59aa5"
+  },
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "editor": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false
+  }
+}
