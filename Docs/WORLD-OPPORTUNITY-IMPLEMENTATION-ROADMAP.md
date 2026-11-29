@@ -683,6 +683,12 @@ Quiet and recovering water read from the same finite stock. Actual
 play connected one marked basin to a trap catch, retreat and meal.
 [Fish activity and catch](Verification/MachineSystems/FishActivityCue20261127/README.md)
 
+The Stump trap now gives the next step at each point in that loop.
+The installed trap shows the ready catch and expected next catch.
+The same trap in the pack says that it still holds its catch and must
+be set down to collect it. Pond-stock rules live in Details.
+[Placed and carried trap readers](Verification/MachineSystems/StumpFishTrapReader20261129/README.md)
+
 For #34 and #36, each clean public seed frame shows when its dry
 mesh can save chaff. At the Morrowfast allotment, one ordinary wait
 after a shower changed both cues. The exact same earned bundle

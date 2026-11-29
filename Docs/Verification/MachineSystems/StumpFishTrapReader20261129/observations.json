@@ -1,0 +1,327 @@
+{
+  "placed": {
+    "continue": {
+      "saw": true,
+      "player": "2695",
+      "zone": "Overworld.2.5.0"
+    },
+    "state": {
+      "zone": "Overworld.2.5.0",
+      "position": [
+        44,
+        12
+      ],
+      "tick": 8450,
+      "hp": 38,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "units": 1
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "units": 4
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "units": 2
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "units": 2
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "units": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "units": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "units": 3
+        },
+        {
+          "ID": "51793",
+          "BlueprintName": "GroveRed",
+          "units": 1
+        },
+        {
+          "ID": "69509",
+          "BlueprintName": "Tepuibone",
+          "units": 1
+        }
+      ],
+      "trap": {
+        "ID": "71547",
+        "position": [
+          45,
+          12
+        ],
+        "carried": false,
+        "Held": 0,
+        "Progress": 0,
+        "LastTick": -1,
+        "projected": 1,
+        "setTick": 7800
+      },
+      "stock": null
+    },
+    "beforeAfterIdentical": true,
+    "overview": [
+      "CURRENT STATE",
+      "",
+      "Holds 1 fish. The pond looks full of fish. The next fish is due around",
+      "Dusk.",
+      "You set this down. You can take it up or hand it over.",
+      "",
+      "HOW TO USE",
+      "",
+      "Press C beside the trap, then choose its direction. Choose Take the",
+      "fish.",
+      "Cost and limits: Catches up to one fish every half day while placed",
+      "beside water with fish. Holds up to 4 fish.",
+      "Right now you can: take the fish (1).",
+      "",
+      "Type: Item"
+    ],
+    "overviewRestoredExactly": true,
+    "useNotes": {
+      "Heading": "Use notes",
+      "Text": "It needs no bait or fuel. Traps on the same pond share the same stock. The pond recovers one fish per day.\nTaking it up keeps the catch. It stops fishing until set down again.\nPress C, then point toward the fixture to take it up, move it, name the camp or hand it over.\nWith two or more nearby kits, pack up camp takes up yours within 4 cells in one action.\nHanding it over leaves it standing and gives up the right to take it up.",
+      "OverviewText": "",
+      "DetailsOnly": true
+    },
+    "actions": [
+      {
+        "Display": "take up",
+        "key": "\u0000",
+        "Command": "TakeUp|Overworld.2.5.0|71547",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "take the fish (1)",
+        "key": "t",
+        "Command": "TakeTrapFish",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Moves as many fish as you can carry to your pack.",
+        "via": null
+      },
+      {
+        "Display": "move",
+        "key": "m",
+        "Command": "MovePick|Overworld.2.5.0|71547",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Choose a new spot. Green squares fit. Red squares are blocked. The trap keeps its catch.",
+        "via": null
+      }
+    ]
+  },
+  "carried": {
+    "continue": {
+      "saw": true,
+      "player": "2695",
+      "zone": "Overworld.2.5.0"
+    },
+    "state": {
+      "zone": "Overworld.2.5.0",
+      "position": [
+        44,
+        12
+      ],
+      "tick": 8460,
+      "hp": 20,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "units": 1
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "units": 4
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "units": 2
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "units": 2
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "units": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "units": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "units": 3
+        },
+        {
+          "ID": "51793",
+          "BlueprintName": "GroveRed",
+          "units": 1
+        },
+        {
+          "ID": "69509",
+          "BlueprintName": "Tepuibone",
+          "units": 1
+        },
+        {
+          "ID": "71547",
+          "BlueprintName": "CampFishTrap",
+          "units": 1
+        }
+      ],
+      "trap": {
+        "ID": "71547",
+        "position": null,
+        "carried": true,
+        "Held": 1,
+        "Progress": 50,
+        "LastTick": 8450,
+        "projected": 1,
+        "setTick": -1
+      },
+      "stock": {
+        "Available": 6,
+        "Capacity": 7,
+        "LastTick": 8450
+      }
+    },
+    "beforeAfterIdentical": true,
+    "overview": [
+      "CURRENT STATE",
+      "",
+      "It holds 1 fish. Set the trap down to collect them.",
+      "",
+      "HOW TO USE",
+      "",
+      "Choose Set down from your pack. Place it on open shore beside fishable",
+      "water, such as a cascade basin.",
+      "Once placed, use its C menu to Take the fish.",
+      "Cost and limits: Catches up to one fish every half day while placed",
+      "beside water with fish. Holds up to 4 fish.",
+      "Right now you can: set down east.",
+      "",
+      "Type: Item",
+      "Weight: 14 lb each"
+    ],
+    "overviewRestoredExactly": true,
+    "useNotes": {
+      "Heading": "Use notes",
+      "Text": "Placement needs open ground right beside water it can fish, such as a cascade basin. Keep the other sides clear. Use unprotected surface ground in the Spread, the Sodden, the Beating or the Stump. Stay off roads, at least 3 cells from the area edge and more than 2 cells from doors, stairs and wells.\nYou can keep 8 standing in one area and 32 in the world.\nWith two or more kits, make camp here sets down those with room.\nYou can also press C toward suitable shoreline and choose Set down.\nIt needs no bait or fuel. Traps on the same pond share the same stock. The pond recovers one fish per day.\nTaking it up keeps the catch. It stops fishing until set down again.",
+      "OverviewText": "",
+      "DetailsOnly": true
+    },
+    "actions": [
+      {
+        "command": "SetDown|Overworld.2.5.0|44|12|45|12|71547",
+        "display": "set down east"
+      },
+      {
+        "command": "Examine",
+        "display": "examine"
+      },
+      {
+        "command": "edit_storage_label",
+        "display": "Label item"
+      },
+      {
+        "command": "drop",
+        "display": "Drop"
+      }
+    ]
+  },
+  "archivePins": {
+    "Due8450": {
+      "Quick.json": "533f978ee0aafee71a1e37952aaab59cb61b6469d34c17fedabb30b796ec4f49",
+      "Quick.json.bak": "356f53b40d45d4cc51a77ffe46ff5ccb5f5c4f6bbf1da971a15de394210d3af2",
+      "Quick.sav.gz": "45a86d6c1f668f544197d1446f6c04ece6f522b38dcb88860b0fbc6d2382234a",
+      "Quick.sav.gz.bak": "24e9f59462f4d65d542d8b141fe99b68b9d90b4498de9a95c8588d97a9f5eae3"
+    },
+    "Carried8460": {
+      "Quick.json": "1bb85feb708770bdb0fcd143d738655a8d316907262d8a09ba494736d5598e85",
+      "Quick.json.bak": "533f978ee0aafee71a1e37952aaab59cb61b6469d34c17fedabb30b796ec4f49",
+      "Quick.sav.gz": "1019f45092a1ccb76826419359d228903fbcbdd17194b706fbab70a98e18da6a",
+      "Quick.sav.gz.bak": "45a86d6c1f668f544197d1446f6c04ece6f522b38dcb88860b0fbc6d2382234a"
+    }
+  },
+  "red": {
+    "total": 5,
+    "passed": 2,
+    "failed": 3,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "final": {
+    "total": 655,
+    "passed": 655,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "priorCasesVerified": 490,
+    "addedCases": 165
+  },
+  "saveAndRepoGuard": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  },
+  "captures": {
+    "01-placed-trap.png": "84f8a7281522adfe608a7fa705c9714afac19dfe40870f38937f3ecf05660fdc",
+    "02-carried-trap.png": "fecf489a6a025adedef0b4ba43ea135c725ba2ae30b79cab186410bb961f47f6",
+    "03-placed-trap-actions.png": "766440972103649594e892d5f72bc79bbd84725f4a17ee3da8e614de6c4b9c6c",
+    "04-trap-details.png": "6c54b152d6659e7b7da2c89606332299586eb9367eaf867d1faf075e47c091e8"
+  }
+}

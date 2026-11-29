@@ -193,8 +193,10 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(part.Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             if (IsReservedCampBox(fixture)) { actions.AddDisabled("MoveFixture", "move", PickupReserved, Reason(PickupReserved), 'm', 2); return; }
             if (!CanLift(actor, fixture)) { actions.AddDisabled("MoveFixture", "move", "overweight-load", "You cannot carry that load, so you cannot lift it to move it.", 'm', 2); return; }
-            actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID,
-                "Pick a cell with the arrow keys: green fits, red does not. It keeps its fuel; a burning fire goes out.", 'm', 2);
+            string hint = "Choose a new spot. Green squares fit. Red squares are blocked.";
+            if (fixture.HasPart<HearthGlowPart>()) hint += " A burning fire goes out. The hearth keeps its fuel.";
+            if (fixture.HasPart<FishTrapPart>()) hint += " The trap keeps its catch.";
+            actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, hint, 'm', 2);
         }
 
         static void AddSetDownRows(Entity actor, Entity kit, Zone zone, PackableFixturePart part, InventoryActionList actions)

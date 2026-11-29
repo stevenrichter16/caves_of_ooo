@@ -1,3 +1,11 @@
+**Check the Stump fish trap in one page — November 29, 2026, America/Chicago.**
+The placed trap shows the catch and next expected time. The carried trap
+explains shore placement and shows its retained fish. An existing catch
+stays visible if the pond becomes unfishable. Move explains that the trap
+keeps its catch. Both native views kept the same trap, stock, clock and pack
+state through Details and back. All 655 focused native checks passed.
+[Exact placed and carried readers](Verification/MachineSystems/StumpFishTrapReader20261129/README.md)
+
 **Read the public forge in one page — November 29, 2026, America/Chicago.**
 The first view gives forging, re-forging, tempering and the pack route
 for reclamation. Exact recipes and workshop descriptions open from

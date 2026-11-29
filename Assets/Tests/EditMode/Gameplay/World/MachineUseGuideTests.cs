@@ -515,9 +515,21 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheFishTrapAndTheAwningSayWhatTheyNeedAndWhatTheyGive()
         {
-            var trap = Standing("CampFishTrap"); var f = Guide(trap);
-            StringAssert.Contains("take the fish", Line(f, "How to use")); StringAssert.Contains("cascade basin", Line(f, "Needs")); StringAssert.Contains("up to " + FishTrapPart.MaxHeld + " at a time", Line(f, "Cost and limits"));
-            StringAssert.Contains("not beside a pond", Line(f, "Right now"));
+            var trap = Standing("CampFishTrap");
+            var installed = StandingExamine(trap);
+            var how = Section(installed, UseGuides.Heading);
+            Assert.That(how.OverviewText, Does.Contain("choose its direction").And.Contain("Take the fish")
+                .And.Contain("one fish every half day").And.Contain($"Holds up to {FishTrapPart.MaxHeld} fish")
+                .And.Not.Contain("one fish per day").And.Not.Contain("Set down from your pack"));
+            Assert.That(how.Text, Does.Contain("take the fish (It is not beside a pond").And.Not.Contain("hand over"));
+            var notes = Section(installed, UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            Assert.That(notes.Text, Does.Contain("same stock").And.Contain("one fish per day").And.Contain("keeps the catch")
+                .And.Contain("Handing it over leaves it standing").And.Not.Contain("contents and fuel"));
+            Assert.That(Section(installed, "Description").DetailsOnly, Is.True);
+            var carried = ExamineDocumentBuilder.BuildInventory(Carry("CampFishTrap"), Actor);
+            Assert.That(Section(carried, UseGuides.Heading).OverviewText, Does.Contain("Choose Set down from your pack")
+                .And.Contain("cascade basin").And.Contain("Take the fish").And.Not.Contain("Press C toward open ground"));
             var awning = Standing("CampAwning"); var a = Guide(awning); int reach = System.Math.Min(awning.GetPart<ShadePart>().Radius, ShadePart.MaxRadius);
             StringAssert.Contains("within " + reach + " of it", Line(a, "How to use")); StringAssert.Contains("every " + BeatingGlareSystem.ExposureTurnsPerStack + " turns", Line(a, "Cost and limits"));
         }

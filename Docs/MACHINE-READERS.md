@@ -93,6 +93,12 @@ The braced intake guide names the working hand pump, the action and its
 limit, and how to fill a flask at the outlet. Its pump rows name compass
 directions. Camp-management actions are available in the interaction menu.
 
+The fish trap's carried guide names a suitable shore and the set-down step.
+The placed guide shows the current catch, whether more fish can be caught,
+and the same collection action offered in the live menu. An existing catch
+stays visible if the adjacent water stops supporting fishing. Details keeps
+pond recovery, storage and the wicker description.
+
 Keep the first read focused on the next action, any prerequisite that
 changes that action, and meaningful hazards. Put placement specifications,
 alternative controls, shared stock rules and other longer explanations in

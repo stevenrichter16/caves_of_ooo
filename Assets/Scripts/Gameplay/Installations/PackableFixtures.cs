@@ -166,8 +166,9 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 80;
         public string DescribeState(DescribeContext context)
-            => context.Full && Kind == CampKinds.PumpIntake
-                && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed
+            => (context.Full && Kind == CampKinds.PumpIntake
+                && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed)
+                || (Kind == CampKinds.FishTrap && ParentEntity?.SpatialZone == null)
                 ? null : HeldFixtureReader.Describe(ParentEntity, this);
 
         /// <summary>A kit being carried explains how to set it down first; a standing one explains what it does first and how to move it last.</summary>
@@ -192,7 +193,7 @@ namespace CavesOfOoo.Core
                     guide.How.Add(GuardAssignmentInstructions);
                     guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
-                else if (!pumpIntake && Kind != CampKinds.Tray) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
+                else if (!pumpIntake && Kind != CampKinds.Tray && Kind != CampKinds.FishTrap) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");
                 guide.Notes.Add($"You can keep {PlacementCheck.ZoneCap} standing in one area and {PlacementCheck.WorldCap} in the world.");
                 guide.Notes.Add("With two or more kits, make camp here sets down those with room.");
@@ -215,7 +216,8 @@ namespace CavesOfOoo.Core
             }
             guide.Notes.Add("Press C, then point toward the fixture to take it up, move it, name the camp or hand it over.");
             guide.Notes.Add($"With two or more nearby kits, pack up camp takes up yours within {HeldFixtureActions.PackUpReach} cells in one action.");
-            guide.Notes.Add("Taking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.");
+            if (Kind != CampKinds.FishTrap) guide.Notes.Add("Taking it up keeps its contents and fuel.");
+            guide.Notes.Add("Handing it over leaves it standing and gives up the right to take it up.");
             guide.WhyNot = "you are not beside it";
         }
 
@@ -238,8 +240,9 @@ namespace CavesOfOoo.Core
 
         void IDescribeUseRows.AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
         {
-            // An installed intake's Examine status is about pumping. The interaction menu still offers its camp actions.
-            if (Kind == CampKinds.PumpIntake && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed) return;
+            // An installed intake or fish trap previews its work. The actual menu still offers camp actions.
+            if ((Kind == CampKinds.PumpIntake || Kind == CampKinds.FishTrap)
+                && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed) return;
             AddActions(actor, rows);
             if (Kind == CampKinds.Guard) ParentEntity?.GetPart<FieldSiteDefensePart>()?.AddSparAction(actor, zone, rows);
         }

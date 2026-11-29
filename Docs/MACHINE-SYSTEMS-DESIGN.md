@@ -1,3 +1,11 @@
+**The fish trap shows the catch and the next step.**
+The placed trap shows its projected catch and collection action. A packed
+trap shows where to set it down and whether fish are already inside.
+Fish already caught stay visible if the water dries or freezes. The live
+projection and shared finite stock still govern fishing. Details explains
+pond recovery, taking the trap up, and placement limits.
+[Native Stump readers](Verification/MachineSystems/StumpFishTrapReader20261129/README.md)
+
 **The public forge and placed bench explain the work in one read.**
 Separate lines describe new weapons, replacement parts and quench brews.
 Re-forging returns the old part and clears temper. Tool work starts from

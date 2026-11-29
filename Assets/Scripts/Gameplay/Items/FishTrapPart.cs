@@ -103,22 +103,29 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             var zone = context.Zone ?? ParentEntity?.SpatialZone;
-            if (!Standing(zone)) return Held > 0 ? "It holds " + Held + " fish, and you can take them once it is set down beside a pond." : null;
+            if (!Standing(zone)) return Held > 0 ? $"It holds {Held} fish. Set the trap down to collect them." : null;
             int now = WorldClock.CurrentTick; var p = Project(zone, now);
-            if (!p.Pond) return "It is not beside water it can fish, so it catches nothing here.";
+            if (!p.Pond) return p.Held > 0 ? $"Holds {p.Held} fish. No new fish can be caught here." : "No fishable water beside the trap.";
             // A pond nobody has fished has no stock record yet and is full.
             string look = p.StockLeft < 0 ? FishStockPart.Look(1, 1) : FishStockPart.Look(p.StockLeft, p.Capacity);
             string next = p.Held >= MaxHeld ? " It is full: it catches no more until you empty it." : NextFish(zone, now, p, " The next fish is ");
-            return "Holds " + p.Held + " fish (it takes " + MaxHeld + "). The water beside it looks " + look + "." + next;
+            return $"Holds {p.Held} fish. The pond looks {look}." + next;
         }
 
         /// <summary>How to use the trap, what it needs and what it gives, from the live constants (the owner, 2026-11-21). The "right now" line is built from <see cref="AddRows"/>'s rows.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            bool standing = !PackableFixturePart.IsInertKit(ParentEntity) && ParentEntity?.SpatialZone != null;
-            guide.How.Add(standing ? "Wait while it fills, then press C beside it and choose take the fish." : "Set it down on the shore of a pond, wait, then press C beside it and choose take the fish.");
-            if (standing) guide.Needs.Add("a pond beside it big enough to fish: a wide pool of falling water, such as a cascade basin");   // a carried kit's ground text already says it
-            guide.Limits.Add("It catches about one fish every half day, up to " + MaxHeld + " at a time, from the pond's own supply, which every trap on that water shares; it uses nothing up. A fished-out pond gives one fish a day again.");
+            if (Standing(ParentEntity?.SpatialZone))
+                guide.How.Add("Press C beside the trap, then choose its direction. Choose Take the fish.");
+            else
+            {
+                guide.How.Add("Choose Set down from your pack. Place it on open shore beside fishable water, such as a cascade basin.");
+                guide.Choices.Add("Once placed, use its C menu to Take the fish.");
+                guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");
+            }
+            guide.Limits.Add($"Catches up to one fish every half day while placed beside water with fish. Holds up to {MaxHeld} fish.");
+            guide.Notes.Add("It needs no bait or fuel. Traps on the same pond share the same stock. The pond recovers one fish per day.");
+            guide.Notes.Add("Taking it up keeps the catch. It stops fishing until set down again.");
             guide.WhyNot = "you are not beside it";
         }
 
@@ -157,7 +164,7 @@ namespace CavesOfOoo.Core
         {
             if (actions == null || actor == null || zone == null || !Standing(zone) || !WorldResourceActions.Nearby(actor, ParentEntity, zone)) return;
             var p = Project(zone, WorldClock.CurrentTick);
-            const string hint = "Empties the trap into your pack. It catches again while it stands, up to four at a time, from the pond's own supply.";
+            const string hint = "Moves as many fish as you can carry to your pack.";
             if (p.Held > 0) actions.AddActionWithHint("TakeTrapFish", "take the fish (" + p.Held + ")", Command, hint, 't', 20, false, ActionTime.OneAction);
             else if (!p.Pond) actions.AddDisabled("TakeTrapFish", "take the fish", "no-pond", "It is not beside a pond big enough to fish. Move it to the shore of fishable water, a cascade basin.", 't', 20);
             else actions.AddDisabled("TakeTrapFish", "take the fish", "empty", p.StockLeft == 0 ? "The pond is fished out for now. It fills slowly, one fish a day." : "Nothing in it yet. It catches at most one fish every half day." + NextFish(zone, WorldClock.CurrentTick, p, " The next is "), 't', 20);

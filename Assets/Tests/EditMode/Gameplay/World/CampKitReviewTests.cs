@@ -79,6 +79,8 @@ namespace CavesOfOoo.Tests
             var h = Carry("CampHearth"); Assert.True(Act(h, SetDownRow(h)));
             var fuel = h.GetPart<FuelPart>(); var heat = h.GetPart<ThermalPart>(); var light = h.GetPart<LightSourcePart>();
             fuel.FuelMass = 10; heat.Temperature = 450; Turn(h); Assert.True(light.Enabled, "burning"); float before = fuel.FuelMass;
+            var move = WorldInteractionSystem.GatherActions(h, Actor).Single(a => a.Name == "MoveFixture");
+            Assert.That(move.Hint, Does.Contain("fire goes out").And.Contain("keeps its fuel").And.Not.Contain("catch"));
             Assert.True(Act(h, "TakeUp|" + Tail(h)));
             Assert.AreEqual(before, fuel.FuelMass, 0.001f, "the timber is still in it"); Assert.Less(heat.Temperature, CookingService.MinimumFiniteCookingTemperature, "the flame is out");
             Assert.False(light.Enabled, "and a carried pan lights nothing");

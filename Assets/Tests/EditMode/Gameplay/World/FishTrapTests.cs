@@ -379,6 +379,25 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Part(trap).HeldNow(wild, WorldClock.CurrentTick));
         }
 
+        [Test] public void TheReaderKeepsTheExistingCatchVisibleWhenTheWaterGoes()
+        {
+            var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east");
+            Days(0.5);
+            Assert.AreEqual(1, Part(trap).Reconcile(wild, WorldClock.CurrentTick));
+            foreach (var water in wild.GetReadOnlyEntities().Where(e => e.BlueprintName == "SprayPool").ToList())
+                wild.RemoveEntity(water);
+
+            string line = trap.GetPart<ExaminablePart>().BuildWorldExamineLine(wild, wild.GetEntityCell(trap), Actor);
+            Assert.That(line, Does.Contain("Holds 1 fish").And.Contain("No new fish can be caught here").And.Not.Contain("next fish is due"));
+            Assert.That(line, Does.Not.Contain("one fish per day"), "quick read keeps optional replenishment in Details");
+            var row = TakeRow(trap);
+            Assert.That(row.IsDisabled, Is.False);
+            Assert.True(Act(trap, row.Command));
+            Assert.AreEqual(1, Perch());
+            Assert.AreEqual(0, Part(trap).Held);
+            Assert.AreEqual("no-pond", TakeRow(trap).DisabledCode);
+        }
+
         [Test] public void TakingTheTrapUpBringsItUpToDateFirst_ItKeepsItsFishAndFishesNoMoreUntilSetDownAgain()
         {
             var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east"); Days(1.1); Assert.AreEqual(0, Part(trap).Held, "fixture: nothing has reconciled the trap yet");
@@ -597,6 +616,8 @@ namespace CavesOfOoo.Tests
         [Test] public void TheMovePickerCannotPutTheTrapInWaterOrOffTheShore_Counter()
         {
             var trap = SetTrap(PondX0 - 2, PondY0 + 2, "east");
+            var move = World(trap).Single(a => a.Name == "MoveFixture");
+            Assert.That(move.Hint, Does.Contain("keeps its catch").And.Not.Contain("fuel"));
             Assert.False(PlacementCheck.Evaluate(manager, wild, PondX0, PondY0 + 2, Shore, trap).Ok, "not into the water");
             Assert.False(PlacementCheck.Evaluate(manager, wild, PondX0 - 3, PondY0 + 2, Shore, trap).Ok, "not onto ground with no pond beside it");
             Assert.True(PlacementCheck.Evaluate(manager, wild, PondX0 - 1, PondY0 + 3, Shore, trap).Ok, "along the shore is fine");
