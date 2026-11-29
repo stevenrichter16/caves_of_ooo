@@ -1,3 +1,20 @@
+**Read the God Recipe Book — November 29, 2026, America/Chicago.**
+Every new character starts with one book and an empty Recipes list.
+Read the book in the pack to learn the ordinary crafting catalogue.
+References remain visible without ingredients, while craftable rows use
+the existing item-action checks. Knowledge lives in the character save.
+Future books can teach stable recipe IDs. Existing characters keep their
+previous pack-driven listing until they read a recipe book. Forge and Brew
+retain their existing combination workflows, with reference entries in
+Recipes. Developer-only Tinkering remains separate.
+
+The starter book fixture failed before implementation. All 181 focused
+Unity Edit Mode tests passed in `god-recipe-book-final-20261129.xml`,
+including unread and learned lists, a missing-material reference, a
+single-lesson book, and knowledge surviving save and reload without the
+physical book. Interactive play and a standalone package remain open.
+[Recipe book design](CRAFTING-FROM-THE-PACK.md#recipe-books)
+
 **Chop field timber, use a packed torch, and read recipe purposes — November 29, 2026, America/Chicago.**
 Use a sound hatchet from the pack or hand to chop dead trees for two
 timber or hollow logs for one. Chopping a log drops its exact contents

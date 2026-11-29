@@ -387,6 +387,8 @@ namespace CavesOfOoo
                     // else: the build picker supplies the kit and spells after the
                     // player chooses (StartingBuildService; Classic reproduces this
                     // exact kit). If it cannot open, the post-boot flow applies Classic.
+                    if (!RecipeBookPart.GrantStarter(_player, _factory))
+                        Debug.LogError("[Bootstrap] Could not grant the starting recipe book.");
                     GivePlayerFarmingStarterKit();
                     if (!_awaitingBuildChoice)
                         GivePlayerStartingSpells();

@@ -56,6 +56,8 @@ namespace CavesOfOoo.Core
         {
             LoadDefaults(); return id != null && Recipes.TryGetValue(id, out var recipe) ? recipe : null;
         }
+        internal static IEnumerable<RepairRecipe> All()
+        { LoadDefaults(); return Recipes.Values; }
         public static IReadOnlyList<string> InitializeFromJson(string json)
         {
             Recipes.Clear(); Errors.Clear(); _loaded=true;

@@ -67,7 +67,24 @@ namespace CavesOfOoo.Core
         private static string OutputNames(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
             => string.Join(" + ", definition.OutputBlueprints.Select(bp => Label(factory, bp)));
 
-        private static InventoryAction AsRecipe(InventoryAction action, CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
+        private static string RecipeRequirements(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
+        {
+            string source = definition.InputCount + " × " + Label(factory, definition.SourceBlueprint);
+            var supplies = definition.AdditionalInputBlueprints.Select((bp, i) =>
+                definition.AdditionalInputCounts[i] + " × " + Label(factory, bp));
+            string work = definition.WorkKind switch
+            {
+                "ForgeCold" => AnvilPointWorkReceipt.Supports(definition)
+                    ? "Use a ready forge, or an anvil and a sound hammer." : "Use a ready forge.",
+                "HandCutting" => "Carry a usable cutting tool.",
+                "Screening" => "Carry a sound hand sieve.",
+                SeedFramePart.WorkKind => "Use a sound hand sieve or an intact public seed frame.",
+                _ => ""
+            };
+            return ("Uses " + string.Join(", ", supplies.Prepend(source)) + ". " + work).TrimEnd();
+        }
+
+        internal static InventoryAction AsRecipe(InventoryAction action, CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
         {
             if (action == null || definition == null) return action;
             var category = definition.Mode == "Reclaim" || definition.Mode == "Dismantle"
@@ -80,11 +97,14 @@ namespace CavesOfOoo.Core
                     _ => AnvilPointWorkReceipt.Supports(definition) ? PackRecipeCategory.WeaponParts : PackRecipeCategory.Materials
                 };
             var products = definition.OutputBlueprints;
+            string recipeId = definition.Id == SiftableStockPart.ProcessId
+                ? definition.Id + ":" + definition.SourceBlueprint : definition.Id;
+            string instructions = action.IsDisabled ? RecipeRequirements(factory, definition) : null;
             if (products.Count == 1)
             {
                 var preview = PackRecipeEffects.FromBlueprint(factory, products[0]);
                 return action.AsRecipe(category, OutputNames(factory, definition), Outputs(factory, definition),
-                    preview.Details, highlights: preview.Highlights, purpose: preview.Purpose);
+                    preview.Details, instructions, preview.Highlights, preview.Purpose, recipeId);
             }
             var previews = products.Select(bp => (Name: Label(factory, bp), Preview: PackRecipeEffects.FromBlueprint(factory, bp))).ToArray();
             var details = previews.Where(product => !string.IsNullOrEmpty(product.Preview.Details))
@@ -94,7 +114,7 @@ namespace CavesOfOoo.Core
             var purposes = previews.Where(product => !string.IsNullOrEmpty(product.Preview.Purpose))
                 .Select(product => product.Name + " — " + product.Preview.Purpose);
             return action.AsRecipe(category, OutputNames(factory, definition), Outputs(factory, definition),
-                string.Join("\n\n", details), highlights: highlights, purpose: string.Join("\n", purposes));
+                string.Join("\n\n", details), instructions, highlights, string.Join("\n", purposes), recipeId);
         }
 
         // This describes material potential. The action checks the actual tool,

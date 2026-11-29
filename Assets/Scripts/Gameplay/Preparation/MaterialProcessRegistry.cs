@@ -70,6 +70,8 @@ namespace CavesOfOoo.Core
         {LoadDefaults();return Definitions.Values.Where(d=>d.WorkKind==kind).OrderBy(d=>d.Id,StringComparer.Ordinal).ToArray();}
         public static MaterialProcessDefinition Get(string id)
         {LoadDefaults();return id!=null && Definitions.TryGetValue(id,out var found)?found:null;}
+        internal static IEnumerable<MaterialProcessDefinition> All()
+        {LoadDefaults();return Definitions.Values;}
         internal static string[] ForPreparation(Entity source)
         {LoadDefaults();return source==null?Array.Empty<string>():Definitions.Values.Where(d=>d.SourceBlueprint==source.BlueprintName && d.SourceRecipeId.Length>0).Select(d=>d.Id).ToArray();}
         internal static string[] ForReclamation(Entity source)

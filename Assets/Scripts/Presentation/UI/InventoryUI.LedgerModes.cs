@@ -107,7 +107,8 @@ namespace CavesOfOoo.Rendering
             LSecondaryButton(new Rect(42, 148, 164, 34), "FORGE", LedgerHitKind.CraftMode, (int)CraftingMode.Forge, forge);
             LSecondaryButton(new Rect(216, 148, 164, 34), "BREW", LedgerHitKind.CraftMode, (int)CraftingMode.Brew, brew);
             LSecondaryButton(new Rect(390, 148, 164, 34), "RECIPES", LedgerHitKind.CraftMode, (int)CraftingMode.Recipes, recipes);
-            LLabel(new Rect(42, 204, 520, 20), recipes ? "FROM YOUR PACK" : forge ? "CARRIED COMPONENTS" : "CARRIED REAGENTS", LGold);
+            string recipeHeading = PlayerEntity?.HasPart<RecipeKnowledgePart>() == true ? "KNOWN RECIPES" : "FROM YOUR PACK";
+            LLabel(new Rect(42, 204, 520, 20), recipes ? recipeHeading : forge ? "CARRIED COMPONENTS" : "CARRIED REAGENTS", LGold);
             LLabel(recipes ? new Rect(578, 204, 114, 20) : new Rect(638, 204, 54, 20),
                 recipes ? "STATUS" : "QTY", LMuted, 18);
 
@@ -157,7 +158,7 @@ namespace CavesOfOoo.Rendering
             }
             if (_craftRows.Count == 0)
                 LSecondaryText(new Rect(44, 242, 644, 100), recipes
-                    ? "Carry crafting materials or tools to see their recipes." : "Nothing carried can be used in this mode.", LMuted);
+                    ? PackRecipeEmptyText : "Nothing carried can be used in this mode.", LMuted);
             if (!recipes) LSecondaryButton(new Rect(42, 658, 200, 32), "CLEAR PICKS", LedgerHitKind.ClearPicks, 0);
             LSecondaryRange(recipes ? new Rect(44, 664, 644, 20) : new Rect(264, 664, 428, 20), _craftScrollOffset,
                 LedgerCraftVisibleRows, _craftRows.Count);

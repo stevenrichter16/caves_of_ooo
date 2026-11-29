@@ -11,13 +11,17 @@ namespace CavesOfOoo.Rendering
         {
             var recipes = new List<CraftRow>();
             if (_state == null) return;
+            var knowledge = PlayerEntity?.GetPart<RecipeKnowledgePart>();
+            bool Knows(InventoryAction action) => knowledge == null || knowledge.Knows(action.RecipeId);
+            var represented = new HashSet<string>(StringComparer.Ordinal);
             foreach (var group in _state.Categories)
             foreach (var item in group.Items)
             {
                 if (item.Actions == null) continue;
                 foreach (var action in item.Actions)
                 {
-                    if (action.RecipeCategory == PackRecipeCategory.None || string.IsNullOrEmpty(action.RecipeTitle)) continue;
+                    if (action.RecipeCategory == PackRecipeCategory.None || string.IsNullOrEmpty(action.RecipeTitle) || !Knows(action)) continue;
+                    represented.Add(action.RecipeId);
                     recipes.Add(new CraftRow
                     {
                         Text = CapitalizeRecipeText(action.RecipeTitle),
@@ -28,13 +32,26 @@ namespace CavesOfOoo.Rendering
                     });
                 }
             }
+            if (knowledge != null && (knowledge.KnowsAll || knowledge.KnownIds.Length > 0))
+            {
+                foreach (var reference in PackRecipeCatalog.Build(EntityFactory).Actions)
+                {
+                    if (!Knows(reference) || !represented.Add(reference.RecipeId)) continue;
+                    recipes.Add(new CraftRow
+                    {
+                        Text = CapitalizeRecipeText(reference.RecipeTitle),
+                        IsSelectable = true,
+                        RecipeAction = reference
+                    });
+                }
+            }
             recipes.Sort((a, b) =>
             {
                 int category = a.RecipeAction.RecipeCategory.CompareTo(b.RecipeAction.RecipeCategory);
                 if (category != 0) return category;
                 int name = string.Compare(a.Text, b.Text, StringComparison.OrdinalIgnoreCase);
                 if (name != 0) return name;
-                int source = string.CompareOrdinal(a.Item.ID, b.Item.ID);
+                int source = string.CompareOrdinal(a.Item?.ID, b.Item?.ID);
                 return source != 0 ? source : string.CompareOrdinal(a.RecipeAction.Display, b.RecipeAction.Display);
             });
 
@@ -94,6 +111,9 @@ namespace CavesOfOoo.Rendering
 
         private bool PackRecipeReady => SelectedPackRecipe.RecipeAction is { IsDisabled: false };
 
+        private string PackRecipeEmptyText => PlayerEntity?.HasPart<RecipeKnowledgePart>() == true
+            ? "Read a recipe book to learn recipes." : "Carry materials to see their recipes.";
+
         private string PackRecipeCommitLabel => SelectedPackRecipe.RecipeAction?.RecipeCategory == PackRecipeCategory.Food
             ? "Cook stack" : "Make";
 
@@ -105,7 +125,7 @@ namespace CavesOfOoo.Rendering
         {
             var row = SelectedPackRecipe;
             var action = row.RecipeAction;
-            if (action == null) return "Carry materials to see their recipes.";
+            if (action == null) return PackRecipeEmptyText;
 
             string purpose = string.IsNullOrEmpty(action.RecipePurpose) ? "" : action.RecipePurpose + "\n\n";
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
@@ -114,8 +134,8 @@ namespace CavesOfOoo.Rendering
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
             string instruction = action.RecipeInstructions ?? action.Display;
             if (!string.IsNullOrEmpty(instruction)) instruction = CapitalizeRecipeText(instruction) + "\n\n";
-            return purpose + effects + result + instruction + "Carried input: " + row.Item.GetDisplayName()
-                + (string.IsNullOrEmpty(note) ? "" : "\n\n" + note);
+            string input = row.Item == null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
+            return (purpose + effects + result + instruction + input + note).TrimEnd();
         }
 
         private static string CapitalizeRecipeText(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);

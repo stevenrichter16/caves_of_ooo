@@ -131,6 +131,66 @@ namespace CavesOfOoo.Tests
         const string Bandage = "PrepareRecipe|bandage";
 
         [Test]
+        public void StarterBookIsAReadableInventoryItem()
+        {
+            Assert.True(RecipeBookPart.GrantStarter(Player, Factory));
+            Assert.False(RecipeBookPart.GrantStarter(Player, Factory));
+            var book = Inventory.Objects.Single(item => item.BlueprintName == RecipeBookPart.StarterBlueprint);
+            Assert.AreEqual(ItemCategory.Books, ItemCategory.GetCategory(book));
+            Assert.That(InventorySystem.GetActions(Player, book).Any(action => action.Command == RecipeBookPart.ReadCommand));
+        }
+
+        [Test]
+        public void ReadingTheBookUnlocksReferencesAndLiveActionsThenSurvivesContinue()
+        {
+            var timber = Carry("SalvagedTimber");
+            Assert.True(RecipeBookPart.GrantStarter(Player, Factory));
+            var book = Inventory.Objects.Single(item => item.BlueprintName == RecipeBookPart.StarterBlueprint);
+            OpenRecipes();
+            Assert.IsEmpty((IList)Get("_craftRows"), "Even carried timber should not reveal its recipes yet.");
+            StringAssert.Contains("Read a recipe book", (string)Call("PackRecipeDetailsBody"));
+
+            Assert.True(InventorySystem.PerformAction(Player, book, RecipeBookPart.ReadCommand, Zone));
+            Assert.False(InventorySystem.PerformAction(Player, book, RecipeBookPart.ReadCommand, Zone));
+            Assert.True(Inventory.RemoveObject(book), "The physical book survives reading.");
+            Assert.True(Inventory.RemoveObject(Iron));
+            Call("Rebuild");
+            FindRecipe(timber, Haft);
+            var rows = ((IList)Get("_craftRows")).Cast<object>()
+                .Select(row => (InventoryAction)Field(row, "RecipeAction")).Where(action => action != null).ToArray();
+            var pump = rows.Single(action => action.RecipeId == "make_hand_pump");
+            Assert.True(pump.IsDisabled, "With no clay or binding the reference remains visible without an executable quote.");
+            StringAssert.Contains("fire clay", pump.RecipeInstructions);
+            Assert.AreEqual("recipe-reference", pump.DisabledCode);
+            Assert.That(rows.Any(action => action.RecipeId == "cook:Starapple"));
+            Assert.That(rows.Any(action => action.RecipeId == "brew:brew_burning"));
+            Assert.That(rows.Any(action => action.RecipeId == "forge:assembly"));
+            Assert.That(rows.Any(action => action.RecipeId.StartsWith("repair:", StringComparison.Ordinal)));
+
+            var replacement = PartRoundTripHelper.RoundTripEntityWithBodies(Player);
+            Assert.True(replacement.GetPart<RecipeKnowledgePart>().KnowsAll);
+            Assert.False(replacement.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == RecipeBookPart.StarterBlueprint));
+        }
+
+        [Test]
+        public void ABookCanTeachOneLessonWithoutRevealingTheOthers()
+        {
+            var timber = Carry("SalvagedTimber");
+            Assert.True(RecipeBookPart.GrantStarter(Player, Factory));
+            var book = Inventory.Objects.Single(item => item.BlueprintName == RecipeBookPart.StarterBlueprint);
+            var text = book.GetPart<RecipeBookPart>();
+            text.TeachAll = false;
+            text.RecipeIds = "shape_haft";
+            Assert.True(InventorySystem.PerformAction(Player, book, RecipeBookPart.ReadCommand, Zone));
+            OpenRecipes();
+            FindRecipe(timber, Haft);
+            Assert.AreEqual(2, ((IList)Get("_craftRows")).Count, "One category and one learned recipe.");
+            var restored = PartRoundTripHelper.RoundTripEntityWithBodies(Player).GetPart<RecipeKnowledgePart>();
+            Assert.True(restored.Knows("shape_haft"));
+            Assert.False(restored.Knows("make_camp_box"));
+        }
+
+        [Test]
         public void PackRecipesGroupTheSameActionsOfferedOnTimberAndCord()
         {
             var timber = Carry("SalvagedTimber");

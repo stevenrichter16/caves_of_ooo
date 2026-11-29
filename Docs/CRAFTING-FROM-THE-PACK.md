@@ -2,10 +2,27 @@
 
 ## Recipes subtab
 
-Open **Pack & Equipment → Crafting → Recipes** to find the recipes offered
-by the things you carry. The list groups work by weapon parts, medical
+### Recipe books
+
+Every new build starts with one God Recipe Book. Choose **Read** on the
+book to learn all ordinary recipes. Learned recipes stay in the character
+save after the book leaves the pack. Smaller books can teach a list of
+stable recipe IDs. Study carries no ingredient or station cost.
+
+New characters start with an empty Recipes list. Once learned, a recipe
+shows its reference and requirements even with none of its materials in
+the pack. Available actions still come from the existing inventory
+providers, which check the exact ingredients, tools, stations and capacity
+at use time. A reference entry is read-only. Variable crafts such as
+weapon assembly and brewing get instructions for the method, while their
+own panels still preview individual combinations. The older developer
+Tinkering system keeps its own schematic learning and access rules.
+Existing characters retain their pack-driven list until they read a book.
+
+Open **Pack & Equipment → Crafting → Recipes** to browse what you have
+learned and see what the things you carry can make. The list groups work by weapon parts, medical
 supplies, tools and gear, food, alchemy supplies, field supplies, materials,
-reclamation and equipment work. Categories appear as the pack offers work.
+reclamation and equipment work. Categories appear when there are recipes in them.
 The list shows each crafted item's name, short stat and effect labels where
 applicable, and whether the recipe is available. These labels describe the
 output, so an unavailable meal can still show its healing and temporary bonus.
@@ -15,7 +32,7 @@ keyboard, **P** opens Recipes from Crafting and **Enter** makes the selected
 recipe. The controller's **X** command menu offers Recipes, with **A** to
 choose and make. Mouse users can select the tab and choose **Make**.
 
-The original item action contributes each row, including its station or
+The original item action contributes each executable row, including its station or
 tool requirements, losses, quantities and failure reason. The tab uses the
 same command on the same carried entity and shares the inventory menu's
 turn receipt. Cooking says **Cook stack** and previews the whole yield.

@@ -30351,6 +30351,42 @@
       ]
     },
     {
+      "Name": "GodRecipeBook",
+      "Inherits": "Item",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "God Recipe Book" },
+            { "Key": "RenderString", "Value": "?" },
+            { "Key": "ColorString", "Value": "&Y" },
+            { "Key": "RenderLayer", "Value": "5" }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Weight", "Value": "0" }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [{ "Key": "Value", "Value": "0" }]
+        },
+        {
+          "Name": "RecipeBook",
+          "Params": [{ "Key": "TeachAll", "Value": "true" }]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            { "Key": "Description", "Value": "Read this book to learn every recipe. Find learned recipes under Crafting, even when you have none of the ingredients." }
+          ]
+        }
+      ]
+    },
+    {
       "Name": "SchematicHonedEdge",
       "Inherits": "Item",
       "Parts": [

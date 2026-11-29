@@ -134,7 +134,7 @@ namespace CavesOfOoo.Core
             if (entity.HasPart<LiquidVesselPart>() || entity.HasPart<WaterskinPart>()) return Containers;
             if (entity.HasPart<GasGrenadePart>()) return Grenades;
             if (entity.HasPart<TonicPart>() || entity.HasPart<CureTonicPart>() || entity.HasPart<StatusTonicPart>()) return Tonics;
-            if (entity.HasPart<GrimoirePart>()) return Books;
+            if (entity.HasPart<GrimoirePart>() || entity.HasPart<RecipeBookPart>()) return Books;
             if (entity.HasPart<ReadableDocumentPart>() || entity.HasPart<SchematicPart>() || DocumentItems.Contains(entity.BlueprintName ?? "")) return Documents;
             if (entity.HasPart<ScraperPart>() || entity.HasPart<SpringTrapKitPart>() || entity.HasPart<SoundingRodPart>()
                 || entity.HasPart<FlintStrikerPart>() || entity.HasPart<FieldWorkToolPart>() || entity.HasPart<LayableDevicePart>()

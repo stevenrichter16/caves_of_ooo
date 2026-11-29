@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
 {
     public sealed class WeaponSalvagePart : Part, IInventoryActionReceiptOwner
     {
-        const string SalvageCommand = "SalvageForgedWeapon";
+        internal const string SalvageCommand = "SalvageForgedWeapon";
         const string CutPrefix = "CutBindingForHead|";
         FieldQuote fieldQuote;
 
