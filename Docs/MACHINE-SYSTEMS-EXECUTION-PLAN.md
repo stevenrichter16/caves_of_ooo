@@ -1,3 +1,14 @@
+**Fit a longer guard spar — November 28, 2026, America/Chicago.**
+One sound salvaged timber extends the same frame's reach to two cells
+over clear, dry ground. At the southern Causeway placement the preview
+rose from three to five observed contacts. In matched play the same
+native resident bit the unprotected intake down to eight HP. The fitted
+frame intercepted from two cells and kept twelve HP through Continue.
+Both pump strokes transferred twenty units, and exact camp box stock
+and the loading draft stayed in place. Next qualify storage and loading
+exposure with the same local threat rules before a real buyer visit.
+[Native tests, matched play and screenshots](Verification/MachineSystems/FieldGuardSpar20261129/README.md)
+
 **Shorter tool instructions — November 28, 2026, America/Chicago.**
 The installed intake puts its required pump, directional choices, flask
 collection and mire warning on one page. Details holds placement and

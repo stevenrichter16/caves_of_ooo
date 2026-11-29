@@ -220,7 +220,8 @@ namespace CavesOfOoo.Core
             string sourceQuote = source == null ? "" : $",{PreparationActions.Escaped(source)},{Position(zone.GetEntityCell(source))}";
             return $"{prefix}{Uri.EscapeDataString(zone.ZoneID ?? "")}|{PreparationActions.Escaped(actor)}|{PreparationActions.Escaped(target)}|{PreparationActions.Escaped(guard)}|"
                 + $"{Position(zone.GetEntityCell(actor))}|{Position(zone.GetEntityCell(target))}|{Position(zone.GetEntityCell(guard))}|"
-                + $"{Placement(target)}{sourceQuote}|{Placement(guard)},{assignmentSerial ?? guard.GetPart<FieldSiteDefensePart>()?.AssignmentSerial}";
+                + $"{Placement(target)}{sourceQuote}|{Placement(guard)},{assignmentSerial ?? guard.GetPart<FieldSiteDefensePart>()?.AssignmentSerial},"
+                + $"{guard.GetPart<FieldSiteDefensePart>()?.Reach}";
         }
 
         private static string Placement(Entity fixture)

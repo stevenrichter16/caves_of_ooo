@@ -66,6 +66,23 @@ or a site-wide defense score. The eventual survey still needs a clear
 boundary and a supported response for every admitted approach. The site
 also needs a real carrier path before booking a pickup.
 
+### Fit a longer guard spar
+
+A frame that covers only one side can still be useful beside a narrow bank.
+For an open bank, fit one sound salvaged timber from the pack to the standing
+camp guard frame. The player spends one action. The spar reaches up to two
+cells while keeping the same stopping strength. It stays fitted when the
+frame moves or goes back into the pack. Any assignment still follows its
+existing placement rules.
+
+The second cell needs clear, dry ground between the frame and the attack.
+The approach follows the same single line as the existing contact check,
+read from the contact toward the frame. The coverage preview flags an unseen
+intermediate cell. The actual response checks the world at the time of the
+strike. The fitting applies to the existing single grounded contact and its
+local attack cause. A coverage result for the intake alone leaves the storage,
+loading approach and wider site guarantee open.
+
 ### How Secure is calculated
 
 Start with one stable local threat profile. The first Stump trial would cover a small ground attacker that needs contact to bite a fixture. Give that profile an illustrative requirement of **6**. The profile describes what the attacker can reach, cross, and strike. It does not use the number of nearby enemies or their current alert state. Add other attack capabilities only when their approach and response can be evaluated honestly.

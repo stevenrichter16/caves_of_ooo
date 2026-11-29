@@ -16,13 +16,15 @@ namespace CavesOfOoo.Core
             public int Y { get; }
             public int Strength { get; }
             public string Direction { get; }
+            public bool Known { get; }
 
-            internal Contact(Cell cell, string direction, int strength)
+            internal Contact(Cell cell, string direction, int strength, bool known)
             {
                 X = cell.X;
                 Y = cell.Y;
                 Direction = direction;
                 Strength = strength;
+                Known = known;
             }
         }
 
@@ -98,12 +100,15 @@ namespace CavesOfOoo.Core
                 if (mire ? ObservedPermanentBlocks(cell).destination || PlacementCheck.ObservedGroundHazard(zone, cell)
                     : !reached[Radius + dx, Radius + dy]) continue;
 
-                int strength = ready && AIHelpers.ChebyshevDistance(cell.X, cell.Y, frameCell.X, frameCell.Y) == DestructionSystem.StrikeReach
+                bool? reaches = ready ? response.ReachesContact(zone, cell, observed: true) : false;
+                bool known = !frameOutOfSight && reaches.HasValue;
+                if (!reaches.HasValue) groundOutOfSight = true;
+                int strength = reaches == true
                     ? Math.Min(RequiredStrength, Math.Max(0, response.Strength)) : 0;
                 string name = dy < 0 ? "north" : dy > 0 ? "south" : "";
                 name += dx < 0 ? "west" : dx > 0 ? "east" : "";
-                contacts.Add(new Contact(cell, name, strength));
-                if (frameOutOfSight) continue;
+                contacts.Add(new Contact(cell, name, strength, known));
+                if (!known) continue;
                 if (strength == RequiredStrength) covered++;
                 weakest = weakest.HasValue ? Math.Min(weakest.Value, strength) : strength;
             }

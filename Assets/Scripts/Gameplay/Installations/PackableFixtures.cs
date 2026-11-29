@@ -189,6 +189,7 @@ namespace CavesOfOoo.Core
                 {
                     guide.How.Add($"Set it down within {FieldSiteAssignments.MaximumFrameOffset} cells of your camp box or braced pump intake.");
                     guide.How.Add(GuardAssignmentInstructions);
+                    guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
                 else if (!pumpIntake) guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");
@@ -201,6 +202,8 @@ namespace CavesOfOoo.Core
             {
                 guide.How.Add($"It can cover your camp box or braced pump intake within {FieldSiteAssignments.MaximumFrameOffset} cells.");
                 guide.How.Add(GuardAssignmentInstructions);
+                if (ParentEntity.GetPart<FieldSiteDefensePart>()?.Extended == false)
+                    guide.Notes.Add("Use Fit guard spar from this frame's C menu. It takes one salvaged timber and one action.");
             }
             guide.How.Add("Press C beside it to take it up, move it, name this camp or hand it over.");
             if (ParentEntity.GetPart<ContainerPart>() is ContainerPart box) guide.How.Add("Open it from its menu to put things in or take them out" + (box.MaxItems >= 0 ? " (it takes up to " + box.MaxItems + " separate things; a stack counts as one)." : "."));
@@ -237,6 +240,7 @@ namespace CavesOfOoo.Core
             // An installed intake's Examine status is about pumping. The interaction menu still offers its camp actions.
             if (Kind == CampKinds.PumpIntake && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed) return;
             AddActions(actor, rows);
+            if (Kind == CampKinds.Guard) ParentEntity?.GetPart<FieldSiteDefensePart>()?.AddSparAction(actor, zone, rows);
         }
 
         void AddActions(Entity actor, InventoryActionList rows)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
@@ -30,7 +31,8 @@ namespace CavesOfOoo.Core
             string summary = CoverageSummary(coverage);
             if (coverage.Contacts.Count > 0 && !coverage.FrameOutOfSight)
             {
-                var lanes = coverage.Contacts.Select(lane => $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}");
+                var lanes = coverage.Contacts.Select(lane => lane.Known
+                    ? $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}" : $"{lane.Direction} out of sight");
                 details = "Response at possible contacts · " + string.Join(" · ", lanes);
             }
             string conditions = coverage.Mire ? "A local creature can bite from dry ground next to the intake."
@@ -70,11 +72,12 @@ namespace CavesOfOoo.Core
             if (coverage.FrameOutOfSight) summary += "guard frame out of sight";
             else if (coverage.WeakestStrength is int strength)
             {
-                var weakest = coverage.Contacts.Where(lane => lane.Strength == strength).ToArray();
+                var weakest = coverage.Contacts.Where(lane => lane.Known && lane.Strength == strength).ToArray();
                 summary += $"weakest observed {strength}/{FieldSiteCoverage.RequiredStrength} · {weakest[0].Direction}";
                 if (weakest.Length > 1) summary += $" and {weakest.Length - 1} more";
                 summary += $" · {coverage.CoveredCount}/{coverage.Contacts.Count} covered";
             }
+            else if (coverage.Contacts.Count > 0) summary += "response paths out of sight";
             else summary += coverage.Mire ? "no observed dry bite position" : "no observed outside approach";
             if (coverage.GroundOutOfSight) summary += " · some ground out of sight";
             return summary;
@@ -152,12 +155,13 @@ namespace CavesOfOoo.Core
             Attacker = null;
             origin.Site = null;
             var defense = ReadyDefense(zone);
-            if (defense?.GetPart<FieldSiteDefensePart>().Strength >= FieldSiteCoverage.RequiredStrength
-                && SpatialQuery.Distance(zone, attacker, defense) == DestructionSystem.StrikeReach
-                && FieldSiteAttackerPart.HasContactSight(attacker, defense, zone))
+            var response = defense?.GetPart<FieldSiteDefensePart>();
+            if (response?.Strength >= FieldSiteCoverage.RequiredStrength
+                && response.ReachesContact(zone, zone.GetEntityCell(attacker), observed: false) == true)
             {
-                bool witness = MireSource == null || zone.GetEntityCell(attacker)?.IsVisible == true
-                    && zone.GetEntityCell(ParentEntity)?.IsVisible == true;
+                bool ordinaryStumpContact = MireSource == null && SpatialQuery.Distance(zone, attacker, defense) == DestructionSystem.StrikeReach;
+                bool witness = ordinaryStumpContact || zone.GetEntityCell(attacker)?.IsVisible == true
+                    && zone.GetEntityCell(ParentEntity)?.IsVisible == true && attacker.GetPart<RenderPart>()?.Visible == true;
                 CombatSystem.HandleDeath(attacker, defense, zone, announce: witness);
                 Intercepted = CombatSystem.IsDeathHandled(attacker);
                 if (Intercepted && witness && zone.GetEntityCell(ParentEntity)?.IsVisible == true)
@@ -179,13 +183,26 @@ namespace CavesOfOoo.Core
     }
 
     /// <summary>A placed, exact response for the admitted contact attack.</summary>
-    public sealed class FieldSiteDefensePart : Part
+    public sealed class FieldSiteDefensePart : Part, IInventoryActionReceiptOwner, IDescribeState
     {
+        const string FitSpar = "FitFieldGuardSpar|";
+        internal const int ExtendedReach = 2;
         public override string Name => "FieldSiteDefense";
         public Entity Site;
         public int Strength;
         public bool Authored;
         public int AssignmentSerial;
+        public bool Extended;
+
+        private bool CanonicalFrame => Authored && Strength == FieldSiteCoverage.RequiredStrength
+            && ParentEntity?.BlueprintName == FieldSiteAssignments.GuardBlueprint
+            && ParentEntity.GetPart<PackableFixturePart>()?.Kind == CampKinds.Guard
+            && ParentEntity.GetPart<FieldSiteDefensePart>() == this;
+        internal int Reach => CanonicalFrame && Extended ? ExtendedReach : DestructionSystem.StrikeReach;
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 33;
+        public string DescribeState(DescribeContext context) => CanonicalFrame
+            ? Extended ? $"Guard spar fitted. Reach {Reach} cells." : "Guard reach is 1 cell." : null;
 
         internal bool Standing(Zone zone)
         {
@@ -200,8 +217,144 @@ namespace CavesOfOoo.Core
         internal bool Ready(Zone zone) => Standing(zone) && !ParentEntity.HasEffect<BrokenEffect>()
             && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
 
+        /// <summary>Use the same short response line for the terrain preview and a live strike.
+        /// Null means that the player cannot see the middle of a distance-two line.</summary>
+        internal bool? ReachesContact(Zone zone, Cell contact, bool observed)
+        {
+            var frame = zone?.GetEntityCell(ParentEntity);
+            if (contact == null || frame == null || contact.ParentZone != zone) return false;
+            int dx = frame.X - contact.X, dy = frame.Y - contact.Y;
+            int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (distance == DestructionSystem.StrikeReach) return true;
+            if (distance != ExtendedReach || distance > Reach) return false;
+
+            // The first Bresenham step from contact to frame advances only on axes
+            // that are two cells apart. At this range there is exactly one midpoint.
+            var middle = zone.GetCell(contact.X + (Math.Abs(dx) == ExtendedReach ? Math.Sign(dx) : 0),
+                contact.Y + (Math.Abs(dy) == ExtendedReach ? Math.Sign(dy) : 0));
+            if (middle == null) return false;
+            if (observed && !middle.IsVisible) return null;
+            if (observed ? PlacementCheck.ObservedGroundHazard(zone, middle) : PlacementCheck.Hazard(zone, middle)) return false;
+            if (!observed && middle.IsSolid()) return false;
+            foreach (var owner in middle.Occupants)
+            {
+                if (observed && owner.GetPart<RenderPart>()?.Visible != true) continue;
+                if (owner.HasTag("Solid") || owner.GetPart<DoorPart>()?.IsClosed == true
+                    || owner.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
+                    || !owner.HasTag("Creature") && owner.GetPart<PhysicsPart>()?.Solid == true) return false;
+            }
+            return true;
+        }
+
+        public bool OwnsInventoryReceipt(string command) => CanonicalFrame
+            && command?.StartsWith(FitSpar, StringComparison.Ordinal) == true;
+
+        private bool CanFit(Entity actor, Zone zone, bool observed = false) => CanonicalFrame && actor?.HasTag("Player") == true
+            && !string.IsNullOrEmpty(actor.ID)
+            && PreparationActions.CurrentActor(actor, zone) && WorldResourceActions.Nearby(actor, ParentEntity, zone)
+            && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+            && RouteWorkMenu.Visible(zone.GetEntityCell(ParentEntity)) && ParentEntity.GetPart<RenderPart>()?.Visible == true
+            && ParentEntity.GetPart<InstallablePart>() is { State: InstallablePart.Installed, Mode: InstallablePart.Portable }
+            && ParentEntity.GetPart<PackableFixturePart>()?.SetTick >= 0 && !ParentEntity.HasPart<StackerPart>()
+            && !string.IsNullOrEmpty(ParentEntity.GetPart<InstallationMarkerPart>()?.InstallationId)
+            && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(ParentEntity)) == ParentEntity
+            && (observed ? Standing(zone) && !ParentEntity.HasEffect<BrokenEffect>()
+                && !PlacementCheck.ObservedGroundHazard(zone, zone.GetEntityCell(ParentEntity)) : Ready(zone));
+
+        private static bool SoundTimber(Entity actor, Entity item) => item?.BlueprintName == "SalvagedTimber"
+            && PreparationActions.Carried(actor, item) && PreparationRecipeService.SoundTimberReady(item)
+            && actor.GetPart<InventoryPart>().CanConsumeOne(item);
+
+        internal void AddSparAction(Entity actor, Zone zone, InventoryActionList rows)
+        {
+            if (rows == null || Extended || !CanFit(actor, zone, observed: true)) return;
+            var timber = actor.GetPart<InventoryPart>().Objects.Find(item => SoundTimber(actor, item));
+            if (timber == null)
+            {
+                rows.AddDisabled("FitFieldGuardSpar", "fit guard spar", "no-sound-timber", "Carry one sound salvaged timber.", '\0', 4);
+                return;
+            }
+            rows.AddActionWithHint("FitFieldGuardSpar", "fit guard spar · 1 timber", Quote(actor, zone, timber),
+                $"Reach up to {ExtendedReach} cells over clear, dry ground. One action.", '\0', 4, time: ActionTime.OneAction);
+        }
+
+        private string Placement(Zone zone)
+        {
+            var frame = ParentEntity;
+            var kit = frame.GetPart<PackableFixturePart>();
+            var at = zone.GetEntityCell(frame);
+            return $"{PreparationActions.Escaped(frame)}|{at.X},{at.Y}|{kit.SetTick},{kit.PlacementSerial}|"
+                + Uri.EscapeDataString(frame.GetPart<InstallationMarkerPart>().InstallationId);
+        }
+
+        private string Quote(Entity actor, Zone zone, Entity timber)
+        {
+            var at = zone.GetEntityCell(actor);
+            return $"{FitSpar}{PreparationActions.Escaped(timber)}|{timber.GetPart<StackerPart>()?.StackCount ?? 1}|"
+                + $"{Uri.EscapeDataString(zone.ZoneID ?? "")}|{PreparationActions.Escaped(actor)}|{at.X},{at.Y}|{Placement(zone)}";
+        }
+
+        private bool TryFit(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (tx == null || Extended || !CanFit(actor, zone)) return false;
+            var fields = command.Split('|');
+            if (fields.Length != 10) return false;
+            var timber = WorldResourceActions.ExactCarried(actor, fields[1]);
+            var frame = ParentEntity;
+            if (!SoundTimber(actor, timber) || command != Quote(actor, zone, timber) || !tx.TryClaimAction(actor)
+                || !tx.TryClaim(actor, actor, command) || !tx.TryClaim(frame, actor, command) || !tx.TryClaim(timber, actor, command)) return false;
+
+            var origin = zone.GetEntityCell(actor);
+            var placement = Placement(zone);
+            var pack = actor.GetPart<InventoryPart>();
+            var physics = timber.GetPart<PhysicsPart>();
+            var stack = timber.GetPart<StackerPart>();
+            int units = stack?.StackCount ?? 1;
+            string timberId = timber.ID;
+            bool SameTimber() => timber.ID == timberId && timber.GetPart<PhysicsPart>() == physics
+                && timber.GetPart<StackerPart>() == stack;
+            var receipt = InventoryTransferSnapshot.Capture(pack);
+            tx.Do(null, () =>
+            {
+                bool moved = timber.SpatialZone != null || physics.Equipped != null
+                    || (physics.InInventory != null && physics.InInventory != actor);
+                if (SameTimber() && !moved && !pack.Objects.Any(item => item != timber && item?.ID == timberId))
+                {
+                    receipt.Restore();
+                    return;
+                }
+                // Keep independently moved material in its new custody. Return only the staged unit.
+                if (SameTimber() && moved && units > 1 && stack.StackCount == units - 1)
+                {
+                    stack.StackCount = units;
+                    (physics.InInventory ?? physics.Equipped)?.GetPart<InventoryPart>()?.RefreshHandlingCarryPenalty();
+                }
+                receipt.RestoreExcept(new HashSet<Entity> { timber });
+            });
+            if (!receipt.Apply(() => pack.TryStageConsumeOne(timber, tx)) || !receipt.ClaimChanges(tx, actor, command)) return false;
+            receipt.WatchChangedOwners(tx);
+            tx.Do(() => Extended = true, () => Extended = false);
+            tx.BeforeCommit(() => ParentEntity == frame && Extended && CanFit(actor, zone) && zone.GetEntityCell(actor) == origin
+                && Placement(zone) == placement && actor.GetPart<InventoryPart>() == pack
+                && SameTimber() && timber.BlueprintName == "SalvagedTimber" && PreparationRecipeService.SoundTimberReady(timber)
+                && (units > 1 ? PreparationActions.Carried(actor, timber) && stack.StackCount == units - 1
+                    : timber.SpatialZone == null && physics.InInventory == null && physics.Equipped == null
+                        && !pack.Objects.Any(item => item?.ID == timberId) && !pack.EquippedItems.Values.Any(item => item?.ID == timberId)));
+            tx.AfterCommit(() => MessageLog.Add("You fit a longer spar to the camp guard frame."));
+            return true;
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == "GetInventoryActions")
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                AddSparAction(actor, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
+            }
+            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
+                && TryFit(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone"), e.GetStringParameter("Command"),
+                    e.GetParameter<InventoryTransaction>("InventoryTransaction")))
+            { e.Handled = true; return false; }
             if (Authored && e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
                 FieldSiteAssignments.TryDetach(ParentEntity);
             return true;

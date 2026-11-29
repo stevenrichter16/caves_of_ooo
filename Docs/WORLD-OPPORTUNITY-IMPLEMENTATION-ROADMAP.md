@@ -65,6 +65,13 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Fit a longer response for #21–27 and #41–45.** One sound timber extends
+an installed guard frame. The field preview checks where the spar can
+actually reach over clear, dry ground. Unseen response paths are uncertain.
+The lesser investment of moving a standard frame can still suit a narrow
+site. The pickup draft still describes only the exact roles and positions.
+[Causeway fit, matched strike and restored state](Verification/MachineSystems/FieldGuardSpar20261129/README.md)
+
 **A field pickup draft has exact physical roles for #21–27 and #41–45.**
 An installed intake records one standing camp box and a dry loading place.
 The player chooses the box from the machine menu while standing where a

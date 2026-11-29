@@ -69,6 +69,145 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ExtendedFramePreviewDoesNotInferCoverageThroughHiddenGround()
+        {
+            var (_, guard, site) = SetIntakeAndFrame();
+            EnableExtendedReach(guard);
+            Assert.True(Zone.MoveEntity(Actor, 15, 20));
+            Assert.True(Zone.MoveEntity(guard, 15, 19));
+            var between = Zone.GetCell(14, 19);
+            Assert.That(PlacementCheck.Hazard(Zone, between), Is.False, "The Causeway route starts dry.");
+
+            var open = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(open.Incomplete, Is.False);
+            Assert.That(SouthStrength(open), Is.EqualTo(FieldSiteCoverage.RequiredStrength));
+
+            var screen = Place("FrontierClothScreen", between.X, between.Y);
+            var blocked = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(blocked.Incomplete, Is.False);
+            Assert.That(SouthStrength(blocked), Is.Zero);
+
+            between.IsVisible = false;
+            var hiddenScreen = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(hiddenScreen.GroundOutOfSight, Is.True);
+            Assert.That(hiddenScreen.FrameOutOfSight, Is.False);
+            Assert.That(SouthStrength(hiddenScreen), Is.Zero);
+
+            Assert.True(Zone.RemoveEntity(screen));
+            var hiddenGap = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(hiddenGap.Incomplete, Is.True);
+            Assert.That(hiddenGap.Contacts, Is.EqualTo(hiddenScreen.Contacts));
+            Assert.That(hiddenGap.CoveredCount, Is.EqualTo(hiddenScreen.CoveredCount));
+
+            static int SouthStrength(FieldSiteCoverage.Report report) =>
+                report.Contacts.Single(contact => contact.X == 13 && contact.Y == 19).Strength;
+        }
+
+        [Test]
+        public void ExtendedSouthernFrameForecastAndAssignmentCoverFiveNativeCausewayContacts()
+        {
+            Assert.True(Zone.MoveEntity(Actor, 13, 18));
+            var intake = SetDown("CampPumpIntake", 14, 18);
+            Assert.True(Zone.MoveEntity(Actor, 15, 19));
+            var guard = SetDown("CampGuard", 14, 20);
+            Assert.True(Zone.MoveEntity(Actor, 15, 18));
+            Assert.True(Zone.MoveEntity(toad, 32, 18));
+            EnableExtendedReach(guard);
+
+            var assign = CellMenu(14, 18).Single(action => !action.IsDisabled
+                && action.Command.StartsWith("AssignFieldGuard|", StringComparison.Ordinal));
+            Assert.That(assign.Hint, Does.Contain("5/5 observed contacts"));
+            Assert.That(intake.GetPart<FieldSitePart>(), Is.Null);
+            Assert.True(ChooseRow(assign, 14, 18));
+            var site = intake.GetPart<FieldSitePart>();
+            Assert.That(site.Defense, Is.SameAs(guard));
+            var report = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(report.Incomplete, Is.False);
+            Assert.That(report.Contacts.Select(contact => contact.Direction), Is.EquivalentTo(new[]
+            {
+                "east", "southeast", "south", "southwest", "west"
+            }));
+            Assert.That(report.CoveredCount, Is.EqualTo(5));
+            Assert.That(report.WeakestStrength, Is.EqualTo(FieldSiteCoverage.RequiredStrength));
+        }
+
+        [Test]
+        public void FittingASparSpendsOneExactTimberAndKeepsTheSameGuardThroughContinue()
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            Assert.True(Zone.MoveEntity(Actor, 12, 20));
+            Assert.That(CellMenu(12, 19).Single(row => row.Name == "FitFieldGuardSpar").IsDisabled, Is.True);
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 2;
+            var quote = SparRow();
+            Assert.That(quote.Hint, Does.Contain("2 cells"));
+            timber.GetPart<StackerPart>().StackCount++;
+            Assert.False(ChooseRow(quote, 12, 19), "The menu did not quote this quantity.");
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(3));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Extended, Is.False);
+
+            var current = SparRow();
+            Assert.True(ChooseRow(current, 12, 19));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Extended, Is.True);
+            Assert.That(site.Defense, Is.SameAs(guard));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
+            Assert.False(ChooseRow(current, 12, 19));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(CellMenu(12, 19).Any(row => row.Name == "FitFieldGuardSpar"), Is.False);
+
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("spar-test", "field-guard-spar", manager, Clock, Actor,
+                world: TurnManager.World).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var restored = GameSessionState.Load(new SaveReader(bytes, Factory));
+            var restoredGuard = restored.ZoneManager.ActiveZone.GetReadOnlyEntities().Single(item => item.ID == guard.ID);
+            var restoredTimber = restored.Player.GetPart<InventoryPart>().Objects.Single(item => item.ID == timber.ID);
+            Assert.That(restoredGuard.GetPart<FieldSiteDefensePart>().Extended, Is.True);
+            Assert.That(restoredGuard.GetPart<FieldSiteDefensePart>().Site.ID, Is.EqualTo(intake.ID));
+            Assert.That(restoredTimber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+
+            InventoryAction SparRow() => CellMenu(12, 19).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+        }
+
+        [Test]
+        public void AChangedFramePlacementCancelsTheStagedFittingAndReturnsItsTimber()
+        {
+            var (_, guard, _) = SetIntakeAndFrame();
+            Assert.True(Zone.MoveEntity(Actor, 12, 20));
+            var timber = Carry("SalvagedTimber");
+            var quote = CellMenu(12, 19).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+            var kit = guard.GetPart<PackableFixturePart>();
+            int serial = kit.PlacementSerial;
+            var observer = new MoveSparPlacement { Kit = kit };
+            Actor.AddPart(observer);
+
+            Assert.False(ChooseRow(quote, 12, 19));
+            Assert.That(kit.PlacementSerial, Is.EqualTo(serial + 1));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Extended, Is.False);
+            Assert.That(Pack.Objects, Does.Contain(timber));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ARelocatedTimberRemainderKeepsItsNewCustodyAndRecoversTheStagedUnit()
+        {
+            var (_, guard, _) = SetIntakeAndFrame();
+            Assert.True(Zone.MoveEntity(Actor, 12, 20));
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 2;
+            var quote = CellMenu(12, 19).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+            Actor.AddPart(new RelocateSparMaterial { Timber = timber, ActiveZone = Zone });
+
+            Assert.False(ChooseRow(quote, 12, 19));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Extended, Is.False);
+            Assert.That(Pack.Objects.Contains(timber), Is.False);
+            Assert.That(timber.GetPart<PhysicsPart>().InInventory, Is.Null);
+            Assert.That(Zone.GetEntityPosition(timber), Is.EqualTo((12, 20)));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+        }
+
+        [Test]
         public void ConcealedOccupantsAndHazardsCannotChangeVisibleMireContacts()
         {
             var (_, _, site) = SetIntakeAndFrame();
@@ -434,6 +573,39 @@ namespace CavesOfOoo.Tests
             Assert.That(source.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(60 - drawn));
         }
 
+        [TestCase(false, false, "open", true)]
+        [TestCase(true, false, "open", true)]
+        [TestCase(false, true, "open", false)]
+        [TestCase(true, true, "open", true)]
+        [TestCase(true, true, "screen", false)]
+        [TestCase(true, true, "wet", false)]
+        [TestCase(true, true, "hidden", true)]
+        [TestCase(true, true, "hidden screen", false)]
+        public void NativeMireInterceptionAtTwoCellsRequiresExtendedReachAndClearDryVisibleGround(
+            bool extended, bool twoCells, string intermediate, bool intercepted)
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            if (extended) EnableExtendedReach(guard);
+            if (twoCells) Assert.True(Zone.MoveEntity(guard, 15, 19));
+            Assert.That(SpatialQuery.Distance(Zone, guard, toad), Is.EqualTo(twoCells ? 2 : 1));
+            int health = intake.GetPart<DestructiblePart>().HP;
+            DrawMire(mounted: false);
+            BeginTurns(32, 18);
+            Assert.That(site.Attacker, Is.SameAs(toad));
+
+            var between = Zone.GetCell(14, 19);
+            if (intermediate == "screen" || intermediate == "hidden screen") Place("FrontierClothScreen", between.X, between.Y);
+            if (intermediate == "wet") Zone.TileState.WriteCoating(between.X, between.Y, "water", 4);
+            if (intermediate.StartsWith("hidden", StringComparison.Ordinal)) between.IsVisible = false;
+            NextTurn();
+
+            Assert.That(site.Attempted, Is.True);
+            Assert.That(site.Intercepted, Is.EqualTo(intercepted));
+            Assert.That(CombatSystem.IsDeathHandled(toad), Is.EqualTo(intercepted));
+            Assert.That(intake.GetPart<DestructiblePart>().HP, intercepted ? Is.EqualTo(health) : Is.LessThan(health));
+            Assert.That(Zone.GetEntityPosition(guard), Is.EqualTo(twoCells ? (15, 19) : (12, 19)));
+        }
+
         [Test]
         public void OrdinaryPlayerCombatPrecedesAReservationAfterTheNativeDraw()
         {
@@ -488,6 +660,10 @@ namespace CavesOfOoo.Tests
             Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
             return (intake, guard, site);
         }
+
+        // A baseline without the option still runs the behavioral test and fails the extended positive cases.
+        private static void EnableExtendedReach(Entity guard) =>
+            typeof(FieldSiteDefensePart).GetField("Extended")?.SetValue(guard.GetPart<FieldSiteDefensePart>(), true);
 
         private (Entity Intake, Entity Guard) PlaceIntakeAndFrame()
         {
@@ -585,6 +761,33 @@ namespace CavesOfOoo.Tests
                     StagedPlan = plan;
                     plan.LoadingX++;
                 }
+                return true;
+            }
+        }
+
+        private sealed class MoveSparPlacement : Part
+        {
+            internal PackableFixturePart Kit;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command")?.StartsWith("FitFieldGuardSpar|", StringComparison.Ordinal) == true)
+                    Kit.PlacementSerial++;
+                return true;
+            }
+        }
+
+        private sealed class RelocateSparMaterial : Part
+        {
+            internal Entity Timber;
+            internal Zone ActiveZone;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction" || e.GetStringParameter("Command")?.StartsWith("FitFieldGuardSpar|", StringComparison.Ordinal) != true)
+                    return true;
+                var actor = ParentEntity;
+                var at = ActiveZone.GetEntityCell(actor);
+                Assert.True(actor.GetPart<InventoryPart>().RemoveObject(Timber));
+                Assert.True(ActiveZone.AddEntity(Timber, at.X, at.Y));
                 return true;
             }
         }
