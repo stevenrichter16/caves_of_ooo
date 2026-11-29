@@ -416,6 +416,55 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void EquipmentRowsAndSelectedPaneShowOwnedStatsAndElementalEffects()
+        {
+            using (var r = new Rig(false))
+            {
+                var sword = r.Carry("FlamingSword");
+                var cloak = r.Carry("ColdwardCloak");
+                var torch = r.Carry("Torch");
+                r.Open();
+
+                void Highlight(Entity item)
+                {
+                    Set(r.UI, "_equipmentGearFocus", true);
+                    Set(r.UI, "_equipmentGearItem", item);
+                    Call(r.UI, "Render");
+                    RequireView(r);
+                }
+                string PanelText() => string.Join("\n", VisibleLabels(r).Select(label => label.Content));
+
+                Highlight(sword);
+                string swordText = PanelText();
+                StringAssert.Contains("DMG 1d8  PEN +2", swordText);
+                StringAssert.Contains("AV +0  DV -1", swordText);
+                StringAssert.Contains("Damage: 1d8 per penetration.\nHit bonus: +0.\nPenetration bonus: +2.", swordText);
+                StringAssert.Contains("Damage type: heat.", swordText);
+                StringAssert.Contains("ON DAMAGING HITS (TARGET MAY RESIST)\n30%: Set ablaze", swordText);
+                Assert.False(VisibleLabels(r).Any(label => label.Content == "Fits"));
+
+                Highlight(cloak);
+                string cloakText = PanelText();
+                StringAssert.Contains("Armor value (AV): +0.\nDodge value (DV): -1.", cloakText);
+                StringAssert.Contains("Cold resistance +50", cloakText);
+                StringAssert.DoesNotContain("Set ablaze", cloakText);
+
+                Highlight(torch);
+                string torchText = PanelText();
+                StringAssert.Contains("FLAME AND FUEL", torchText);
+                StringAssert.Contains("50/50", torchText);
+                StringAssert.Contains("hand or pack", torchText);
+                StringAssert.DoesNotContain("Cold resistance +50", torchText);
+                var full = r.UI.SelectedDecisionPresentation(out _, includeAllDetails: true);
+                Assert.That(full.Sections.Any(section => section.Heading == "Field use"
+                    && section.Text.Contains("Costs one fuel and one action.")));
+                Assert.That(full.Sections.Any(section => section.Heading == "Equipment comparison"));
+                Assert.That(new[] { sword, cloak, torch }.All(item => r.Pack.Contains(item)));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
         public void SelectedDetailsShowTheFullActualNameAndRefreshItsExistingCombatFacts()
         {
             using (var r = new Rig())

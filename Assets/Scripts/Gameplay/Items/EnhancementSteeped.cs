@@ -47,6 +47,12 @@ namespace CavesOfOoo.Core
                 + ". It also blunts " + status + ". " + char.ToUpperInvariant(Label[0]) + Label.Substring(1) + " still does at least 1 damage per hit until your resistance reaches 100.";
         }
 
+        public override string GetEffectOverview(string description)
+            => Amount > 0 && TurnsTotal > 0 && TurnsLeft >= 0 && TurnsLeft <= TurnsTotal
+                ? TurnsLeft > 0 ? $"+{Amount} {Label} resistance. {TurnsLeft} worn turns left. Blunts {ProofingRegistry.ById(Kind)?.Status ?? "corrosion"}."
+                    : $"The {Label} coat is spent."
+                : "Coat unavailable.";
+
         public override void OnEquipped(Entity actor, Entity item)
         {
             if (actor == null || item == null) return;

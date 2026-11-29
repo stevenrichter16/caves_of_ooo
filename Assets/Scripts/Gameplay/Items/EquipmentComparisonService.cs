@@ -20,12 +20,12 @@ namespace CavesOfOoo.Core
 
         public static bool TryDescribeSections(Entity actor, Entity candidate,
             out IReadOnlyList<AnnouncementSection> sections, out string reason,
-            Func<IReadOnlyList<AnnouncementSection>> captureContext = null)
-            => TryCapture(actor, candidate, out _, out sections, out reason, captureContext);
+            Func<IReadOnlyList<AnnouncementSection>> captureContext = null, bool factsOnly = false)
+            => TryCapture(actor, candidate, out _, out sections, out reason, captureContext, factsOnly);
 
         private static bool TryCapture(Entity actor, Entity candidate, out string text,
             out IReadOnlyList<AnnouncementSection> sections, out string reason,
-            Func<IReadOnlyList<AnnouncementSection>> captureContext = null)
+            Func<IReadOnlyList<AnnouncementSection>> captureContext = null, bool factsOnly = false)
         {
             text = null;
             sections = null;
@@ -66,14 +66,14 @@ namespace CavesOfOoo.Core
             lines.Add("");
             int comparisonStart = lines.Count;
             var facts = new List<Entity>();
-            if (candidate.GetPart<PhysicsPart>().Equipped == actor)
+            if (!factsOnly && candidate.GetPart<PhysicsPart>().Equipped == actor)
             {
                 var equippedParts = parts.Where(p => p._Equipped == candidate).ToList();
                 lines.Add("Currently equipped: " + (equippedParts.Count > 0 ? PartNames(equippedParts)
                     : string.Join(", ", inventory.EquippedItems.Where(p => p.Value == candidate).Select(p => p.Key))) + ".");
                 AddWornArmorCoverage(candidate, equippedParts, lines);
             }
-            else
+            else if (!factsOnly)
             {
                 var planner = new EquipPlanner();
                 var automatic = planner.Build(actor, candidate);
@@ -92,8 +92,9 @@ namespace CavesOfOoo.Core
                     }
                 }
             }
-            captured.Add(new AnnouncementSection("Equipment comparison", string.Join("\n", lines.Skip(comparisonStart)),
-                AnnouncementTone.Normal, "Actual slots and displaced gear: see full details."));
+            if (!factsOnly)
+                captured.Add(new AnnouncementSection("Equipment comparison", string.Join("\n", lines.Skip(comparisonStart)),
+                    AnnouncementTone.Normal, "Actual slots and displaced gear: see full details."));
             foreach (var current in facts)
             {
                 lines.Add("");
@@ -326,16 +327,19 @@ namespace CavesOfOoo.Core
                 foreach (var section in details) { lines.Add(section.Text); captured?.Add(section); }
             lines.Add("Weight per item: " + HandlingService.GetWeight(item).ToString(CultureInfo.InvariantCulture) + ".");
             var enhancements = new List<string>();
+            var overviews = new List<string>();
             // Extensible descriptions are captured once and validated by TryCapture.
             foreach (var part in readParts[item])
                 if (part.ParentEntity == item && part is IItemEnhancement enhancement)
                 {
-                    string description = "Conditional enhancement: " + enhancement.GetEffectDescription();
-                    lines.Add(description); enhancements.Add(description);
+                    string description = enhancement.GetEffectDescription();
+                    string full = "Conditional enhancement: " + description;
+                    lines.Add(full); enhancements.Add(full);
+                    if (captured != null) overviews.Add(enhancement.GetEffectOverview(description));
                 }
             if (enhancements.Count > 0)
                 captured?.Add(new AnnouncementSection("Conditional effects", string.Join("\n", enhancements),
-                    AnnouncementTone.Normal, "Conditional effects: see full details."));
+                    AnnouncementTone.Normal, string.Join("\n", overviews)));
         }
     }
 }

@@ -1,0 +1,476 @@
+{
+  "fixtureTurn": 5980,
+  "authoredToolSpareSetup": {
+    "note": "Test-supplied detail subjects only: authored FlamingSword, ColdwardCloak, and Torch. The original worn items were unchanged.",
+    "spares": [
+      {
+        "ID": "17880",
+        "BlueprintName": "FlamingSword"
+      },
+      {
+        "ID": "17881",
+        "BlueprintName": "ColdwardCloak"
+      },
+      {
+        "ID": "17882",
+        "BlueprintName": "Torch"
+      }
+    ]
+  },
+  "normalEditorSettingsPreserved": true,
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "reports": {
+    "native-tests": {
+      "counts": {
+        "passed": 535,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failures": {
+        "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+      }
+    },
+    "icon-control": {
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failures": {
+        "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+      }
+    }
+  },
+  "views": {
+    "01-flaming-sword": {
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17880",
+        "blueprint": "FlamingSword",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "WEAPONS",
+            "x": 812.0,
+            "y": 187.999969,
+            "width": 426.0,
+            "height": 17.99997
+          },
+          {
+            "Content": "flaming sword",
+            "x": 838.000061,
+            "y": 211.000031,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 213.0,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 240.000015,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 263.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 265.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "EQUIPMENT",
+            "x": 812.0,
+            "y": 292.0,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "torch",
+            "x": 838.000061,
+            "y": 315.0,
+            "width": 395.999939,
+            "height": 19.9999924
+          },
+          {
+            "Content": "flaming sword",
+            "x": 812.0,
+            "y": 404.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 6 lb",
+            "x": 1146.0,
+            "y": 407.0,
+            "width": 89.99997,
+            "height": 19.99999
+          },
+          {
+            "Content": "COMBAT",
+            "x": 812.0,
+            "y": 433.0,
+            "width": 424.000061,
+            "height": 19.9999924
+          },
+          {
+            "Content": "Damage: 1d8 per penetration.\nHit bonus: +0.\nPenetration bonus: +2.\nDamage type: heat.",
+            "x": 812.0,
+            "y": 453.0,
+            "width": 424.000061,
+            "height": 80.0000153
+          },
+          {
+            "Content": "ON DAMAGING HITS (TARGET MAY RESIST)",
+            "x": 812.0,
+            "y": 537.0,
+            "width": 424.000061,
+            "height": 20.0000153
+          },
+          {
+            "Content": "30%: Set ablaze - burning at intensity 1 until\ndoused.",
+            "x": 812.0,
+            "y": 557.0,
+            "width": 424.000061,
+            "height": 40.0
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces dagger.",
+            "x": 812.0,
+            "y": 630.0,
+            "width": 424.000061,
+            "height": 42.0000153
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "screenshotSha256": "3eccd7eae87a749b58d1cbce1b030b3df1fa6d3d2c1cc911deb5670d1505245a"
+    },
+    "02-coldward-cloak": {
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17881",
+        "blueprint": "ColdwardCloak",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "WEAPONS",
+            "x": 812.0,
+            "y": 187.999969,
+            "width": 426.0,
+            "height": 17.99997
+          },
+          {
+            "Content": "flaming sword",
+            "x": 838.000061,
+            "y": 211.000031,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 213.0,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 240.000015,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 263.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 265.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "EQUIPMENT",
+            "x": 812.0,
+            "y": 292.0,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "torch",
+            "x": 838.000061,
+            "y": 315.0,
+            "width": 395.999939,
+            "height": 19.9999924
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 812.0,
+            "y": 404.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 4 lb",
+            "x": 1146.0,
+            "y": 407.0,
+            "width": 89.99997,
+            "height": 19.99999
+          },
+          {
+            "Content": "PROTECTION",
+            "x": 812.0,
+            "y": 433.0,
+            "width": 424.000061,
+            "height": 19.9999924
+          },
+          {
+            "Content": "Armor value (AV): +0.\nDodge value (DV): -1.",
+            "x": 812.0,
+            "y": 453.0,
+            "width": 424.000061,
+            "height": 40.0000153
+          },
+          {
+            "Content": "EQUIPPED BONUSES",
+            "x": 812.0,
+            "y": 497.0,
+            "width": 424.000061,
+            "height": 20.0000076
+          },
+          {
+            "Content": "Cold resistance +50",
+            "x": 812.0,
+            "y": 517.0,
+            "width": 424.000061,
+            "height": 20.0
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces cloak.",
+            "x": 812.0,
+            "y": 630.0,
+            "width": 424.000061,
+            "height": 42.0000153
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "screenshotSha256": "164d92183eb1c6a9cd7cd1f2641cde4b034e44f3140335ebe8c0382bee55fd10"
+    },
+    "03-torch": {
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17882",
+        "blueprint": "Torch",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "WEAPONS",
+            "x": 812.0,
+            "y": 187.999969,
+            "width": 426.0,
+            "height": 17.99997
+          },
+          {
+            "Content": "flaming sword",
+            "x": 838.000061,
+            "y": 211.000031,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 213.0,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 240.000015,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 263.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 265.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "EQUIPMENT",
+            "x": 812.0,
+            "y": 292.0,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "torch",
+            "x": 838.000061,
+            "y": 315.0,
+            "width": 395.999939,
+            "height": 19.9999924
+          },
+          {
+            "Content": "torch",
+            "x": 812.0,
+            "y": 404.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 3 lb",
+            "x": 1146.0,
+            "y": 407.0,
+            "width": 89.99997,
+            "height": 19.99999
+          },
+          {
+            "Content": "FLAME AND FUEL",
+            "x": 812.0,
+            "y": 433.0,
+            "width": 424.000061,
+            "height": 19.9999924
+          },
+          {
+            "Content": "Controlled flame: Lit. Fuel: 50/50 per torch.\nHold it lit for light. A lit, dry torch can ignite\nobjects from your hand or pack.",
+            "x": 812.0,
+            "y": 453.0,
+            "width": 424.000061,
+            "height": 60.0000076
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces dagger.",
+            "x": 812.0,
+            "y": 630.0,
+            "width": 424.000061,
+            "height": 42.0000153
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "screenshotSha256": "ff1962317d01eb7c0b52d30b4beac4cc00967aac5bc9f6cef47ae575ea1f76a1"
+    }
+  }
+}

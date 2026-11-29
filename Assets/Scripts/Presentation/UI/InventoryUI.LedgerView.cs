@@ -325,9 +325,8 @@ namespace CavesOfOoo.Rendering
             Entity selected = null;
             if (!_inventorySearchActive && _panel == PANEL_INVENTORY && _cursorIndex >= 0 && _cursorIndex < _rows.Count)
                 selected = _rows[_cursorIndex].Item?.Item;
-            else if (!_inventorySearchActive && _panel == PANEL_EQUIPMENT && _equipSlots != null
-                && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count)
-                selected = _equipSlots[_equipCursorIndex].EquippedItem;
+            else if (!_inventorySearchActive && _panel == PANEL_EQUIPMENT)
+                selected = SelectedEquipmentItem;
             text = null;
             if (selected == null)
             {
@@ -347,7 +346,7 @@ namespace CavesOfOoo.Rendering
                 _ledgerSelectionState = _state; _ledgerSelectionOwner = selected;
                 _ledgerSelectionViewer = PlayerEntity; _ledgerSelectionZone = CurrentZone;
                 _ledgerSelectionDescription = selected.GetPart<ExaminablePart>();
-                _ledgerSelectionDocument = SelectedDecisionPresentation(out _ledgerSelectionText);
+                _ledgerSelectionDocument = SelectedDecisionPresentation(out _ledgerSelectionText, equipmentOverviewOnly: _panel == PANEL_EQUIPMENT);
             }
             var document = _ledgerSelectionDocument;
             if (document == null || document.Subject != selected || _ledgerSelectionState != _state

@@ -20,11 +20,11 @@ namespace CavesOfOoo.Rendering
         /// <summary>Preserves the selected decision prose while borrowing current examine
         /// metadata for a single owned item. Composite previews remain neutral. An invalidated
         /// item returns neither a document nor stale fallback text.</summary>
-        public AnnouncementDocument SelectedDecisionPresentation(out string text, bool includeAllDetails = false)
+        public AnnouncementDocument SelectedDecisionPresentation(out string text, bool includeAllDetails = false, bool equipmentOverviewOnly = false)
         {
             var viewer = PlayerEntity;
             var zone = CurrentZone;
-            text = BuildSelectedDecisionSnapshot(out var subject, out var sections);
+            text = BuildSelectedDecisionSnapshot(out var subject, out var sections, equipmentOverviewOnly);
             if (string.IsNullOrWhiteSpace(text) || subject == null) return null;
             var identity = sections == null ? ExamineDocumentBuilder.BuildInventory(subject, viewer)
                 : ExamineDocumentBuilder.BuildInventorySnapshot(subject, viewer, sections);
@@ -53,7 +53,7 @@ namespace CavesOfOoo.Rendering
         private string BuildSelectedDecisionDetails(out Entity subject)
             => BuildSelectedDecisionSnapshot(out subject, out _);
 
-        private string BuildSelectedDecisionSnapshot(out Entity subject, out IReadOnlyList<AnnouncementSection> sections)
+        private string BuildSelectedDecisionSnapshot(out Entity subject, out IReadOnlyList<AnnouncementSection> sections, bool equipmentOverviewOnly = false)
         {
             sections = null;
             subject = null;
@@ -172,14 +172,14 @@ namespace CavesOfOoo.Rendering
                 subject = _rows[_cursorIndex].Item?.Item;
                 return DetailsForItemSnapshot(subject, out sections);
             }
-            if (_panel == PANEL_EQUIPMENT && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count)
+            if (_panel == PANEL_EQUIPMENT)
             {
-                subject = _equipmentGearFocus ? _equipmentGearItem : _equipSlots[_equipCursorIndex].EquippedItem;
-                return DetailsForItemSnapshot(subject, out sections);
+                subject = SelectedEquipmentItem;
+                return DetailsForItemSnapshot(subject, out sections, equipmentOverviewOnly);
             }
             return null;
         }
-        private string DetailsForItemSnapshot(Entity item, out IReadOnlyList<AnnouncementSection> sections)
+        private string DetailsForItemSnapshot(Entity item, out IReadOnlyList<AnnouncementSection> sections, bool equipmentOverviewOnly = false)
         {
             sections = null;
             if (item == null || !InventoryDecisionDetails.Owned(PlayerEntity, item)) return null;
@@ -226,11 +226,12 @@ namespace CavesOfOoo.Rendering
                 if (state.Count > 0)
                     context.Add(new AnnouncementSection("Current condition", string.Join("\n", state),
                         AnnouncementTone.Normal, "Condition: see full details."));
-                string use = UseGuides.SectionText(item, null, null, PlayerEntity);
-                if (!string.IsNullOrWhiteSpace(use))
-                    context.Add(new AnnouncementSection(UseGuides.Heading, use, AnnouncementTone.Normal, "How to use: see full details."));
+                UseGuides.AppendSections(item, null, null, PlayerEntity, context);
+                string tacticalUse = ItemTacticalUseDescription.Describe(item);
+                if (!string.IsNullOrWhiteSpace(tacticalUse))
+                    context.Add(new AnnouncementSection("Field use", tacticalUse, detailsOnly: torch));
                 return context.AsReadOnly();
-            })) return null;
+            }, factsOnly: equipmentOverviewOnly)) return null;
             var captured = new List<AnnouncementSection>(equipment);
             string handling = InventoryDecisionDetails.Handling(PlayerEntity, item);
             if (!string.IsNullOrWhiteSpace(handling))

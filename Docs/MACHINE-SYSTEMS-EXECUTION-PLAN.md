@@ -1,3 +1,10 @@
+**Equipment quick read — November 29, 2026.**
+Available Gear shows damage and penetration or armor and dodge on
+the item row. The selected-item pane shows core stats, elemental
+effects, weight, and practical use while keeping the replacement
+preview. Full details retains the complete rules and equip options.
+[Equipment quick read verification](Verification/EquipmentQuickRead20261129/README.md)
+
 **Anatomical Equipment tab — November 29, 2026.**
 The body map shows the character’s actual equipment slots and uses the
 space formerly occupied by the selected-slot summary. The adjacent pane

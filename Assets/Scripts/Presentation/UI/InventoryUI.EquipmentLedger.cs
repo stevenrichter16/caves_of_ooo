@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
     {
         private static readonly EquipPlanner EquipmentPlanner = new EquipPlanner();
         private const int VisibleBodyRows = 7;
-        private const int VisibleGearRows = 10;
+        private const int VisibleGearRows = 7;
         private static readonly Rect GearBounds = new Rect(796, 132, 460, 572);
         private static readonly Rect BodyBounds = new Rect(24, 132, 756, 572);
 
@@ -25,6 +25,7 @@ namespace CavesOfOoo.Rendering
 
         private InventoryScreenData.EquipmentSlot CurrentEquipmentSlot => _equipSlots != null
             && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count ? _equipSlots[_equipCursorIndex] : null;
+        private Entity SelectedEquipmentItem => _equipmentGearFocus ? _equipmentGearItem : CurrentEquipmentSlot?.EquippedItem;
 
         private BodyPart RealEquipmentPart(InventoryScreenData.EquipmentSlot slot)
             => slot?.BodyPartID > 0 ? PlayerEntity?.GetPart<Body>()?.GetParts().FirstOrDefault(part => part.ID == slot.BodyPartID) : null;
@@ -136,68 +137,103 @@ namespace CavesOfOoo.Rendering
             LLabel(new Rect(1079, 147, 153, 18), _equipmentFitsOnly ? "Fits selected slot" : "All gear", LInk, 16);
             LHit(filter, LedgerHitKind.EquipmentGearFilter);
             LBox(new Rect(812, 176, 428, 1), LBorder);
-            int visibleRows = _equipmentGearFocus ? VisibleGearRows : VisibleGearRows - 1;
-            _equipmentGearOffset = KeepEquipmentVisible(_equipmentGearIndex, _equipmentGearOffset, visibleRows, _equipmentGear.Count);
+            _equipmentGearOffset = KeepEquipmentVisible(_equipmentGearIndex, _equipmentGearOffset, VisibleGearRows, _equipmentGear.Count);
             if (_equipmentGear.Count == 0)
                 LLabel(new Rect(812, 196, 428, 36), _equipmentFitsOnly ? "Nothing in the pack fits this slot." : "No spare gear in your pack.", LMuted, 18);
-            for (int line = 0; line < visibleRows && _equipmentGearOffset + line < _equipmentGear.Count; line++)
+            for (int line = 0; line < VisibleGearRows && _equipmentGearOffset + line < _equipmentGear.Count; line++)
             {
                 int index = _equipmentGearOffset + line;
                 var row = _equipmentGear[index];
-                float y = 182 + line * 30;
+                float y = 182 + line * 26;
                 if (row.item == null)
                 {
                     LLabel(new Rect(812, y + 6, 426, 18), row.heading.ToUpperInvariant(), LMuted, 16);
                     continue;
                 }
-                var bounds = new Rect(806, y, 436, 29);
+                var bounds = new Rect(806, y, 436, 25);
                 bool selected = _equipmentGearFocus && _equipmentGearIndex == index;
                 if (selected) LFrame(bounds, LGold, LSelected);
-                var text = DrawItemRowIcon(new Rect(814, y + 4, 345, 20), row.item);
+                string stats = GearRowStats(row.item);
+                var text = DrawItemRowIcon(new Rect(814, y + 3, stats.Length == 0 ? 420 : 222, 20), row.item);
                 LLabel(text, SkillScreenText.Fit(row.item.GetDisplayName(), (int)(text.width / 9), 1), selected ? LGold : LInk, 18);
-                if (row.fits) LLabel(new Rect(1184, y + 6, 54, 18), "Fits", LGreen, 16);
+                if (stats.Length > 0)
+                    LLabel(new Rect(1040, y + 5, 198, 18), SkillScreenText.Fit(stats, 24, 1), row.fits ? LGreen : LMuted, 16);
                 LHit(bounds, LedgerHitKind.EquipmentGear, index);
             }
-            float divider = _equipmentGearFocus ? 513 : 478;
-            if (_equipmentGear.Count > visibleRows)
-                LLabel(new Rect(812, divider - 26, 428, 18), $"{_equipmentGearOffset + 1}-{Mathf.Min(_equipmentGearOffset + visibleRows, _equipmentGear.Count)} / {_equipmentGear.Count} rows", LMuted, 16);
-            LBox(new Rect(812, divider, 428, 1), LBorder);
-            RenderGearComparison(active, divider + 9);
+            if (_equipmentGear.Count > VisibleGearRows)
+                LLabel(new Rect(812, 370, 428, 18), $"{_equipmentGearOffset + 1}-{Mathf.Min(_equipmentGearOffset + VisibleGearRows, _equipmentGear.Count)} / {_equipmentGear.Count} rows", LMuted, 16);
+            LBox(new Rect(812, 395, 428, 1), LBorder);
+            RenderSelectedEquipment(active);
         }
 
-        private void RenderGearComparison(InventoryScreenData.EquipmentSlot active, float detailsTop)
+        private void RenderSelectedEquipment(InventoryScreenData.EquipmentSlot active)
         {
-            if (!_equipmentGearFocus || _equipmentGearItem == null)
+            var document = LedgerSelectionPresentation(out _);
+            if (document != null)
             {
-                var worn = !_equipmentGearFocus ? LedgerSelectionPresentation(out _) : null;
-                if (worn != null)
-                {
-                    RenderItemSectionOverview(new Rect(812, detailsTop, 424, 672 - detailsTop), worn, null);
-                    RenderEquipmentDetailsButton();
-                }
-                else if (_equipmentGearItem != null)
-                    LLabel(new Rect(812, 532, 416, 24), "Compare with the selected slot.", LMuted, 18);
-                return;
+                LLabel(new Rect(812, 404, 328, 24), SkillScreenText.Fit(document.Title, 32, 1), LGold, 20);
+                LLabel(new Rect(1146, 407, 90, 20), $"Wgt {HandlingService.GetWeight(document.Subject)} lb", LMuted, 16);
+                RenderEquipmentFacts(document, _equipmentGearFocus ? 625 : 665);
+                RenderEquipmentDetailsButton();
             }
+            if (!_equipmentGearFocus || _equipmentGearItem == null) return;
             var item = _equipmentGearItem;
-            LLabel(new Rect(812, 528, 424, 24), SkillScreenText.Fit(item.GetDisplayName(), 42, 1), LGold, 20);
-            string compare = GearStats(active?.EquippedItem, item);
-            LLabel(new Rect(812, 558, 424, 65), compare, LInk, 18);
             var bodyPart = RealEquipmentPart(active);
             var plan = bodyPart == null ? null : EquipmentPlanner.Build(PlayerEntity, item, bodyPart);
-            string result = plan?.IsValid == true ? plan.Displacements.Count == 0 ? "Fits the selected slot."
-                : "Replaces " + string.Join(", ", plan.Displacements.Select(move => move.Item.GetDisplayName()).Distinct()) + "."
-                : GearFits(item, active) ? "Fits the selected slot." : "Choose a compatible body slot.";
-            LLabel(new Rect(812, 635, 424, 52), SkillScreenText.Fit(result, 43, 2),
-                GearFits(item, active) ? LGreen : LMuted, 18);
-            if (GearFits(item, active))
+            bool fits = plan?.IsValid ?? GearFits(item, active);
+            string result = plan?.IsValid == true && plan.Displacements.Count > 0
+                ? "Replaces " + string.Join(", ", plan.Displacements.Select(move => move.Item.GetDisplayName()).Distinct()) + "."
+                : fits ? "" : "Choose a compatible body slot.";
+            if (result.Length > 0)
+                LLabel(new Rect(812, 630, 424, 42), SkillScreenText.Fit(result, 53, 2), fits ? LGreen : LMuted, 16);
+            if (fits)
             {
                 var equip = new Rect(812, 674, 128, 23);
                 LFrame(equip, LGold, LSelected);
                 LLabel(new Rect(823, 678, 106, 17), "Equip", LGold, 16);
                 LHit(equip, LedgerHitKind.EquipmentGearEquip);
             }
-            RenderEquipmentDetailsButton();
+        }
+
+        private static readonly string[] EquipmentFactHeadings =
+        {
+            RepairExamine.Heading, "Combat", "Protection", "Flame and fuel", "On-hit effects",
+            "Equipped bonuses", "Conditional effects", UseGuides.Heading, "Field use"
+        };
+
+        private void RenderEquipmentFacts(AnnouncementDocument document, float bottom)
+        {
+            const float step = 20;
+            float y = 433;
+            foreach (string heading in EquipmentFactHeadings)
+            {
+                var section = document.Sections.FirstOrDefault(row => row.Heading == heading);
+                if (string.IsNullOrWhiteSpace(section?.OverviewText)) continue;
+                string label = heading == "On-hit effects" ? "ON DAMAGING HITS (TARGET MAY RESIST)" : heading.ToUpperInvariant();
+                var lines = SkillScreenText.Wrap(section.OverviewText, 53);
+                int available = (int)((bottom - y) / step) - 1;
+                if (available < 1) break;
+                // Keep complete facts where possible. The reader retains every
+                // qualifier and any sections that do not fit in this pane.
+                if (lines.Count > available)
+                {
+                    if (heading != "On-hit effects") continue;
+                    var attempts = section.OverviewText.Split('\n');
+                    lines.Clear();
+                    foreach (string attempt in attempts)
+                    {
+                        var wrapped = SkillScreenText.Wrap(attempt, 53);
+                        if (wrapped.Count > available - lines.Count) break;
+                        lines.AddRange(wrapped);
+                    }
+                    if (lines.Count == 0) continue;
+                }
+                LLabel(new Rect(812, y, 424, step), label, LGold, 16);
+                y += step;
+                LLabel(new Rect(812, y, 424, lines.Count * step), string.Join("\n", lines),
+                    section.Tone == AnnouncementTone.Warning ? LGold : LInk, 16);
+                y += lines.Count * step + 4;
+            }
         }
 
         private void RenderEquipmentDetailsButton()
@@ -208,21 +244,17 @@ namespace CavesOfOoo.Rendering
             LHit(details, LedgerHitKind.Details);
         }
 
-        private static string GearStats(Entity current, Entity candidate)
+        private static string GearRowStats(Entity item)
         {
-            if (candidate.GetPart<ArmorPart>() is { } armor)
-            {
-                var worn = current?.GetPart<ArmorPart>();
-                return $"Armor value   {worn?.AV ?? 0} > {armor.AV}\nDodge value   {worn?.DV ?? 0} > {armor.DV}";
-            }
-            if (candidate.GetPart<MeleeWeaponPart>() is { } blade)
-            {
-                var worn = current?.GetPart<MeleeWeaponPart>();
-                return $"Damage   {worn?.BaseDamage ?? "-"} > {blade.BaseDamage}\nHit bonus   {worn?.HitBonus ?? 0} > {blade.HitBonus}"
-                    + $"\nPenetration bonus   {worn?.PenBonus ?? 0} > {blade.PenBonus}";
-            }
-            return "Currently worn   " + (current?.GetDisplayName() ?? "Empty");
+            var weapon = item.GetPart<MeleeWeaponPart>();
+            var armor = item.GetPart<ArmorPart>();
+            if (weapon != null && armor != null)
+                return $"{weapon.BaseDamage} P{Signed(weapon.PenBonus)} AV{Signed(armor.AV)} DV{Signed(armor.DV)}";
+            if (weapon != null) return $"DMG {weapon.BaseDamage}  PEN {Signed(weapon.PenBonus)}";
+            return armor == null ? "" : $"AV {Signed(armor.AV)}  DV {Signed(armor.DV)}";
         }
+
+        private static string Signed(int value) => value >= 0 ? "+" + value : value.ToString();
 
         private static int KeepEquipmentVisible(int index, int offset, int available, int count)
         {

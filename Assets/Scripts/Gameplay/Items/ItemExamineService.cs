@@ -128,14 +128,25 @@ namespace CavesOfOoo.Core
             if (item.HasTag("Item")) DescribeTorch(item, lines);
             if (lines.Count > 0)
                 result.Add(new AnnouncementSection("Flame and fuel", string.Join("\n", lines),
-                    AnnouncementTone.Normal, lines[0]));
+                    AnnouncementTone.Normal, lines[0] + (lines.Count > 1
+                        ? "\nHold it lit for light. A lit, dry torch can ignite objects from your hand or pack."
+                        : "")));
 
             var weapon = item.GetPart<MeleeWeaponPart>();
             if (weapon != null)
             {
                 lines.Clear(); DescribeWeapon(weapon, lines);
+                var damage = new Damage(0);
+                damage.AddAttributes(weapon.Attributes);
+                var elements = new List<string>();
+                if (damage.IsHeatDamage()) elements.Add("heat");
+                if (damage.IsColdDamage()) elements.Add("cold");
+                if (damage.IsElectricDamage()) elements.Add("shock");
+                if (damage.IsAcidDamage()) elements.Add("acid");
+                string overview = string.Join("\n", lines.GetRange(0, 3));
+                if (elements.Count > 0) overview += "\nDamage type: " + string.Join(", ", elements) + ".";
                 result.Add(new AnnouncementSection("Combat", string.Join("\n", lines),
-                    AnnouncementTone.Normal, lines[0] + "\n" + lines[1] + "\n" + lines[2]));
+                    AnnouncementTone.Normal, overview));
             }
             var armor = item.GetPart<ArmorPart>();
             if (armor != null)
@@ -154,22 +165,24 @@ namespace CavesOfOoo.Core
             if (equipment != null)
             {
                 result.Add(new AnnouncementSection("Equip slots", "Equip slots: " + string.Join(",", equipment.GetSlotArray()) + "."));
-                lines.Clear(); DescribeEquipBonuses(equipment.EquipBonuses, lines);
+                lines.Clear();
+                var bonuses = DescribeEquipBonuses(equipment.EquipBonuses, lines);
                 string skills = DescribeSkillBonuses(equipment.EquipSkillBonuses);
+                if (skills.Length > 0) bonuses.Add("Skills: " + skills);
                 if (skills.Length > 0)
                     lines.Add("Skills while equipped: " + skills
                         + ". Grants unlearned skills; ranks stop at each skill's maximum."
                         + " Does not spend or grant skill points.");
                 if (lines.Count > 0)
                     result.Add(new AnnouncementSection("Equipped bonuses", string.Join("\n", lines),
-                        AnnouncementTone.Normal, "Bonuses and requirements: see full details."));
+                        AnnouncementTone.Normal, string.Join("\n", bonuses)));
             }
             if (weapon != null)
             {
-                lines.Clear(); DescribeWeaponEffects(weapon, lines);
+                lines.Clear(); DescribeWeaponEffects(weapon, lines, out string overview);
                 if (lines.Count > 0)
                     result.Add(new AnnouncementSection("On-hit effects", string.Join("\n", lines),
-                        AnnouncementTone.Normal, "Independent attempts on damaging hits; targets may resist. See full details."));
+                        AnnouncementTone.Normal, overview));
             }
             if (result.Count == 0) return false;
             sections = result.AsReadOnly();
@@ -190,7 +203,7 @@ namespace CavesOfOoo.Core
 
         }
 
-        private static void DescribeWeaponEffects(MeleeWeaponPart weapon, List<string> lines)
+        private static void DescribeWeaponEffects(MeleeWeaponPart weapon, List<string> lines, out string overview)
         {
             var attempts = new List<string>();
             var damage = new Damage(0);
@@ -212,6 +225,7 @@ namespace CavesOfOoo.Core
                 AddAttempt(attempts, OnHitClassEffects.PIERCING_CONFUSE_CHANCE_PERCENT,
                     new ConfusedEffect(OnHitClassEffects.PIERCING_CONFUSE_DURATION));
 
+            int classEffects = attempts.Count;
             // Parse on inspection rather than mutating the weapon's combat
             // cache. The shared parser preserves combat's invalid-row policy.
             foreach (var spec in OnHitEffectSpec.Parse(weapon.OnHitEffectsRaw))
@@ -228,6 +242,9 @@ namespace CavesOfOoo.Core
                 // with ExaminablePart's existing enhancement bullet contract.
                 foreach (string attempt in attempts) lines.Add("  " + attempt);
             }
+            var displayed = attempts.GetRange(classEffects, attempts.Count - classEffects);
+            displayed.AddRange(attempts.GetRange(0, classEffects));
+            overview = string.Join("\n", displayed);
         }
 
         private static void AddAttempt(List<string> attempts, int chance, Effect effect)
@@ -239,16 +256,26 @@ namespace CavesOfOoo.Core
                 + "%: " + EffectDescriber.Describe(effect));
         }
 
-        private static void DescribeEquipBonuses(string raw, List<string> lines)
+        private static List<string> DescribeEquipBonuses(string raw, List<string> lines)
         {
-            if (string.IsNullOrEmpty(raw)) return;
             var bonuses = new List<string>();
+            var overview = new List<string>();
             foreach (var modifier in StatModifiers.Parse(raw))
             {
                 bonuses.Add(modifier.StatName + " " + Signed(modifier.Amount));
+                string label = modifier.StatName switch
+                {
+                    "HeatResistance" => "Heat resistance",
+                    "ColdResistance" => "Cold resistance",
+                    "ElectricResistance" => "Shock resistance",
+                    "AcidResistance" => "Acid resistance",
+                    _ => modifier.StatName
+                };
+                overview.Add(label + " " + Signed(modifier.Amount));
             }
             if (bonuses.Count > 0)
                 lines.Add("Equip bonuses (if the stat exists): " + string.Join(", ", bonuses) + ".");
+            return overview;
         }
 
         private static string Signed(long value)

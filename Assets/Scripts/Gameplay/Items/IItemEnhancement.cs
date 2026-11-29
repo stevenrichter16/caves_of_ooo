@@ -131,6 +131,9 @@ namespace CavesOfOoo.Core
             return GetDisplayName();
         }
 
+        /// <summary>A compact readout for an effect whose full rules need more space.</summary>
+        public virtual string GetEffectOverview(string description) => description;
+
         // ── Content hooks (E.2 — concrete enhancements override) ───
 
         /// <summary>Called when the parent item is the weapon used in a

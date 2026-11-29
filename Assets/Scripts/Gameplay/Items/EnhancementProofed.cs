@@ -30,6 +30,10 @@ namespace CavesOfOoo.Core
                 + char.ToUpperInvariant(Label[0]) + Label.Substring(1) + " still does at least 1 damage per hit until your resistance reaches 100.";
         }
 
+        public override string GetEffectOverview(string description)
+            => Amount > 0 ? $"+{Amount} {Label} resistance while worn. Blunts {ProofingRegistry.ById(Kind)?.Status ?? "corrosion"}."
+                : "Proofing unavailable.";
+
         public override bool Applicable(Entity item) => base.Applicable(item) && item != null && item.GetPart<ArmorPart>() != null && !item.HasTag("Creature");
 
         public override void OnEquipped(Entity actor, Entity item)
