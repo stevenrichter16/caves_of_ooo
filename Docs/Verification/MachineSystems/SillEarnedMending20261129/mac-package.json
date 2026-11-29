@@ -1,0 +1,233 @@
+{
+  "sourceCommit": "5f370b7edb4f8c74d6ef10f8ac891c27a73a2b6a",
+  "package": "/Users/steven/coo-verification/builds/mac-5f370b7ed-20261129/CavesOfOoo.app",
+  "hardware": "Apple M5",
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "5f370b7edb4f8c74d6ef10f8ac891c27a73a2b6a",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-5f370b7ed-20261129/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365630653,
+    "seconds": 19.458918,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(552,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "committedInputs": 32360,
+  "appFiles": 186,
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "retainedApps": {
+    "/Users/steven/coo-verification/builds/mac-85c520911-20261129/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-acb0c547c-20261129/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-c216af284-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-3ed7a8f01-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-c44ef523d-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-1f4f786c5-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-ab8045104-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-84dc52508-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-cbfd12321-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-e03f1ece8-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-872128afc-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-8f39a4663-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-4102a2fb1-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-a6534b3a2-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-af2414486-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-7a13bf458-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-2af18031c-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-fd6579219-20261128/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-2e98519f4-20261127/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-2c4931acc-20261127/CavesOfOoo.app": 186,
+    "/Users/steven/coo-verification/builds/mac-9dae6a99c-20261127/CavesOfOoo.app": 186,
+    "/Users/steven/caves-of-ooo/Builds/Verification/2026-11-17-machines-c600701d0-current/CavesOfOoo.app": 186
+  },
+  "stagingImportChanges": 84,
+  "originalPackagedAndFreshSaveAudit": {
+    "original": {
+      "state": {
+        "turn": 3080,
+        "zone": "Overworld.10.10.0",
+        "playerHP": 24,
+        "patientHP": 13,
+        "patientID": "10070",
+        "patientPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            6
+          ]
+        ],
+        "playerPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            7
+          ]
+        ],
+        "starterID": "2706",
+        "starterUnits": 2,
+        "brewID": "12639",
+        "brewBodies": 1,
+        "brewCarried": true,
+        "duplicateIdsElsewhere": {
+          "urqu:-1:s0": 2,
+          "urqu:-1:s1": 3
+        }
+      },
+      "files": {
+        "Quick.json": "9662f5307bc6f2dd727fbd29579878a940be3fbff05e75df921a28e69d2d70c8",
+        "Quick.sav.gz": "bfb9259527f3eb2bd224e06b25d8dc0b17502af32e7ee071d0b7324eb14693f1"
+      }
+    },
+    "afterPackagedTreatment": {
+      "state": {
+        "turn": 3090,
+        "zone": "Overworld.10.10.0",
+        "playerHP": 24,
+        "patientHP": 18,
+        "patientID": "10070",
+        "patientPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            6
+          ]
+        ],
+        "playerPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            7
+          ]
+        ],
+        "starterID": "2706",
+        "starterUnits": 2,
+        "brewID": "12639",
+        "brewBodies": 0,
+        "brewCarried": false,
+        "duplicateIdsElsewhere": {
+          "urqu:-1:s0": 2,
+          "urqu:-1:s1": 3
+        }
+      },
+      "files": {
+        "Quick.json": "c53a93281966db5e9552bc913eec928ae5068af3f57d7f1318ff0c8c9c4b7a62",
+        "Quick.sav.gz": "6c8b2a9278f8b38a513a175d03b1ed391c542892e0baf018d5fd93a25756745d"
+      }
+    },
+    "freshPackagedSave": {
+      "state": {
+        "turn": 3090,
+        "zone": "Overworld.10.10.0",
+        "playerHP": 24,
+        "patientHP": 18,
+        "patientID": "10070",
+        "patientPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            6
+          ]
+        ],
+        "playerPosition": [
+          [
+            "Overworld.10.10.0",
+            37,
+            7
+          ]
+        ],
+        "starterID": "2706",
+        "starterUnits": 2,
+        "brewID": "12639",
+        "brewBodies": 0,
+        "brewCarried": false,
+        "duplicateIdsElsewhere": {
+          "urqu:-1:s0": 2,
+          "urqu:-1:s1": 3
+        }
+      },
+      "files": {
+        "Quick.json": "726d5520ca44b34de54b96fc7fcc4022a643df575571de626f37a81ab336c7d5",
+        "Quick.sav.gz": "9c7f66eb45c3a846582cbd212395df533a274cd14090c84904cc34283d6cfc2b"
+      }
+    }
+  },
+  "preservation": {
+    "normalSaveFiles": 862,
+    "normalSaveRoots": [
+      "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+      "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+    ],
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "privateSlotAfter": {
+      "Quick.json": "726d5520ca44b34de54b96fc7fcc4022a643df575571de626f37a81ab336c7d5",
+      "Quick.json.bak": "c53a93281966db5e9552bc913eec928ae5068af3f57d7f1318ff0c8c9c4b7a62",
+      "Quick.sav.gz": "9c7f66eb45c3a846582cbd212395df533a274cd14090c84904cc34283d6cfc2b",
+      "Quick.sav.gz.bak": "6c8b2a9278f8b38a513a175d03b1ed391c542892e0baf018d5fd93a25756745d"
+    },
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "packagedWindowCaptures": {
+    "mac-01-mending-choice.png": "3d1ee2b1ca3be2483d1dd230b3c25a481f62ac3db7e8deec7770226351caa335",
+    "mac-02-mending-paid.png": "8bc25c6a065214b91deb5108672c089255d569daca3a5497aee948f9a676e9e0",
+    "mac-03-mending-fresh.png": "cd845c2919eeb2e6c06edd68bd996d26df55bac88d52d1c8a5dd763478074b06"
+  }
+}

@@ -1,3 +1,11 @@
+**Universal Mac mending milestone — November 29, 2026, America/Chicago.**
+The app built from `5f370b7ed` includes the field rig and dressing
+bench readers and brewed civilian aid. On Apple M5, the standalone
+playtest continued the same save and used its exact dose to heal Kesset from 13 to 18 HP.
+Fresh Continue kept 18 HP, the spent brewed dose and both starter
+tonics. The build retained 22 earlier packages.
+[Mac receipt and saved state](Verification/MachineSystems/SillEarnedMending20261129/mac-package.json)
+
 **Brew a remedy for Kesset in Sill — November 29, 2026, America/Chicago.**
 The same traveler gathered two wild mendleaf sprigs and concentrated
 and brewed them at Sill's existing public still. The menu now accepts

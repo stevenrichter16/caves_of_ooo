@@ -43,3 +43,16 @@ Unity 6000.3.4f1. Treatment in additional settlements and new qualities
 of brewed medicine have separate acceptance gates.
 
 [Exact outcomes and test receipts](observations.json)
+
+## Mac standalone
+
+The universal Mac app from `5f370b7ed` runs on Apple M5. The same
+earned dose healed Kesset from 13 to 18 HP on this roll. Fresh
+standalone Continue displayed 18 HP and the remaining ordinary
+tonic option. The saved records match both starter units, the spent
+brewed dose and the current turn. Six binaries include arm64 and
+x86_64. Physical play was on Apple Silicon. The 22 previous apps,
+862 files in the two normal save roots and both preferences matched
+their preflight checks.
+
+[Fresh standalone Continue](mac-mending-fresh.png) · [Mac build and saved-state receipt](mac-package.json)
