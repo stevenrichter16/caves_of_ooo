@@ -110,13 +110,18 @@ namespace CavesOfOoo.Core
                     bool After()=>Context() && SourceCurrent(stock.Volume-amount)
                         && output!=null && (recipient??createdReceipt)?.Current(initial+amount)==true && zone.GetEntityCell(output)==to
                         && Clear(to,output,actor) && LiquidSourceSafety.IsUnmixedCell(zone,to.X,to.Y,stock.Liquid);
+                    string accessHint = FieldPickupPlanPart.OutletAccessHint(actor, zone, to);
+                    string guardHint = FieldSiteCoverage.MireOutletHint(actor, fitting, source, zone, to);
+                    string hint = RecoverAtOutlet + (stock is MireReceipt ? " The mire bed stays wet. Outlet hazards remain."
+                        : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain.");
+                    if (guardHint != null) hint = guardHint + " " + hint;
+                    if (accessHint != null) hint = accessHint + " " + hint;
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=from,
                         Key="PumpLiquid|"+source.ID+"|"+to.X+"|"+to.Y,
                         Label=intake==null
                             ? "pump "+amount+" "+stock.Liquid+(tray?" from tray at ":" from ")+from.X+","+from.Y+" to "+to.X+","+to.Y
                             : $"pump {amount} {(amount == 1 ? "unit" : "units")} of mire to the {direction.name}",
-                        Hint=RecoverAtOutlet + (stock is MireReceipt ? " The mire bed stays wet. Outlet hazards remain."
-                            : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
+                        Hint=hint,
                         Claims=intake==null
                             ? destination==null?new[]{source}:new[]{source,destination}
                             : destination==null?new[]{source,tool}:new[]{source,destination,tool},

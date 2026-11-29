@@ -1,3 +1,11 @@
+**Forecast water across the loading approach — November 29, 2026, America/Chicago.**
+Pump choices now show if an outlet would close a currently open step or
+put a pool on an exact owned loading square. A guarded mire intake also
+forecasts the observed dry bite coverage after the stroke. The pool can
+change both the dry contact positions and the line of a longer spar. The
+new test failed at baseline and all 138 focused Unity checks passed.
+[Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#survey-the-box-and-loading-spot)
+
 **Show which frame can serve a pickup — November 29, 2026, America/Chicago.**
 The box shows which available frame can reach its still's planned loading
 square. The fitting preview uses the same reach and intervening-ground rule

@@ -83,6 +83,15 @@ stay dry. This survey covers the visible space around the box and the last
 step into the loading spot. A carrier still needs a checked route from town
 and the ability to use the exact site.
 
+Highlight a pump outlet to see if the pool would close a visible approach
+or cover your recorded loading square. At a guarded mire intake, the
+same choice previews changes to the observed dry bite positions that the
+assigned frame can cover. A new pool can remove a bite position or block
+the line of a longer spar. This lets the player choose where to send the
+mire while keeping an approach open. The forecast uses the existing pool,
+footing and contact rules. The box, route, and intake still have their own
+physical requirements and weather can change conditions later.
+
 ### Fit a longer guard spar
 
 A frame that covers only one side can still be useful beside a narrow bank.

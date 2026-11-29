@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CavesOfOoo.Core
 {
@@ -50,7 +51,24 @@ namespace CavesOfOoo.Core
             }
         }
 
-        public static Report Survey(FieldSitePart site, Zone zone)
+        public static Report Survey(FieldSitePart site, Zone zone) => Survey(site, zone, null);
+
+        internal static string MireOutletHint(Entity actor, Entity intake, Entity source, Zone zone, Cell outlet)
+        {
+            var site = intake?.GetPart<FieldSitePart>();
+            if (site?.SiteOwner != actor || site.MireSource != source || !RouteWorkMenu.Visible(outlet)
+                || !site.Current(zone)) return null;
+            var before = Survey(site, zone);
+            var after = Survey(site, zone, outlet);
+            if (before == null || after == null || before.FrameOutOfSight || after.FrameOutOfSight) return null;
+            int now = before.Contacts.Count(contact => contact.Known);
+            int projected = after.Contacts.Count(contact => contact.Known);
+            if (now == projected && before.CoveredCount == after.CoveredCount) return null;
+            return projected == 0 ? "No observed dry bite positions remain after pumping."
+                : $"The intake guard would cover {after.CoveredCount} of {projected} observed dry bite positions after pumping.";
+        }
+
+        private static Report Survey(FieldSitePart site, Zone zone, Cell wetOutlet)
         {
             if (site?.CurrentPlacement(zone) != true) return null;
             var target = site.ParentEntity;
@@ -60,7 +78,7 @@ namespace CavesOfOoo.Core
             var response = frameOutOfSight ? null : frame?.GetPart<FieldSiteDefensePart>();
             if (response?.ParentEntity != frame || response?.Site != target
                 || IsMire(target) && !FieldSiteAssignments.HasFittedFrame(site, zone)) response = null;
-            return Observe(target, zone, response, frameOutOfSight);
+            return Observe(target, zone, response, frameOutOfSight, wetOutlet);
         }
 
         internal static Report PreviewAssignment(Entity target, Zone zone, FieldSiteDefensePart response)
@@ -68,7 +86,7 @@ namespace CavesOfOoo.Core
 
         internal static bool IsMire(Entity target) => target?.BlueprintName == "CampPumpIntake";
 
-        private static Report Observe(Entity target, Zone zone, FieldSiteDefensePart response, bool frameOutOfSight)
+        private static Report Observe(Entity target, Zone zone, FieldSiteDefensePart response, bool frameOutOfSight, Cell wetOutlet = null)
         {
             var center = zone.GetEntityCell(target);
             if (center?.IsVisible != true || target.HasPart<SpatialFootprintPart>()
@@ -79,7 +97,7 @@ namespace CavesOfOoo.Core
             var reached = mire ? null : ObserveRoamingApproaches(target, zone, center, out groundOutOfSight);
             var frame = response?.ParentEntity;
             var frameCell = frame == null ? null : zone.GetEntityCell(frame);
-            bool ready = frameCell?.IsVisible == true && frame.GetPart<RenderPart>()?.Visible == true
+            bool ready = frameCell?.IsVisible == true && frameCell != wetOutlet && frame.GetPart<RenderPart>()?.Visible == true
                 && response.Standing(zone) && !frame.HasEffect<BrokenEffect>() && !PlacementCheck.ObservedGroundHazard(zone, frameCell);
             var contacts = new List<Contact>(8);
             int? weakest = null;
@@ -97,10 +115,10 @@ namespace CavesOfOoo.Core
                 }
                 // A mire resident must already stand at a dry contact. Roaming ground
                 // threats can instead approach through water, doors or temporary occupants.
-                if (mire ? ObservedPermanentBlocks(cell).destination || PlacementCheck.ObservedGroundHazard(zone, cell)
+                if (mire ? cell == wetOutlet || ObservedPermanentBlocks(cell).destination || PlacementCheck.ObservedGroundHazard(zone, cell)
                     : !reached[Radius + dx, Radius + dy]) continue;
 
-                bool? reaches = ready ? response.ReachesContact(zone, cell, observed: true) : false;
+                bool? reaches = ready ? response.ReachesContact(zone, cell, observed: true, wetOutlet: wetOutlet) : false;
                 bool known = !frameOutOfSight && reaches.HasValue;
                 if (!reaches.HasValue) groundOutOfSight = true;
                 int strength = reaches == true

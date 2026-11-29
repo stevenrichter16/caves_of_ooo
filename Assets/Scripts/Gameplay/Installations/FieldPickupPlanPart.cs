@@ -111,9 +111,15 @@ namespace CavesOfOoo.Core
         internal bool TryGetStillPickupLayout(Entity seller, Zone zone, out Cell loading)
         {
             loading = null;
+            return IsOwnedStandingStill(ParentEntity, zone) && TryGetPickupLayout(seller, zone, out loading);
+        }
+
+        private bool TryGetPickupLayout(Entity seller, Zone zone, out Cell loading)
+        {
+            loading = null;
             if (seller == null || seller != SiteOwner || zone == null
                 || ParentEntity?.GetPart<FieldPickupPlanPart>() != this
-                || !IsOwnedStandingStill(ParentEntity, zone) || !MachineCurrent(zone) || !StorageCurrent(zone)) return false;
+                || !MachineCurrent(zone) || !StorageCurrent(zone)) return false;
             var spot = zone.GetCell(LoadingX, LoadingY);
             var box = zone.GetEntityCell(Storage);
             if (spot == null || LoadingGround == null || GroundAt(zone, spot) != LoadingGround
@@ -121,6 +127,22 @@ namespace CavesOfOoo.Core
                 || SpatialQuery.Distance(zone, ParentEntity, Storage) > 2) return false;
             loading = spot;
             return true;
+        }
+
+        internal static string OutletAccessHint(Entity actor, Zone zone, Cell outlet)
+        {
+            if (LocalPorterPart.ObserveApproachStep(zone, outlet, actor) != true) return null;
+            string approach = null;
+            foreach (var machine in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
+            {
+                var plan = machine.GetPart<FieldPickupPlanPart>();
+                if (plan?.SiteOwner != actor || !Visible(machine, zone) || !Visible(plan.Storage, zone)
+                    || !plan.TryGetPickupLayout(actor, zone, out var loading) || !RouteWorkMenu.Visible(loading)) continue;
+                if (outlet == loading) return "Puts a pool on your loading square.";
+                if (Math.Abs(outlet.X - loading.X) + Math.Abs(outlet.Y - loading.Y) == 1)
+                    approach ??= $"Closes the {Bearing(loading, outlet).ToLowerInvariant()} approach to your loading square.";
+            }
+            return approach;
         }
 
         internal bool LoadingGuardReady(Zone zone, Cell loading) => LoadingGuardReaches(zone, loading, observed: false) == true;

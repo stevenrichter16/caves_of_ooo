@@ -105,6 +105,38 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void MountedOutletPreviewsItsEffectsOnPickupAccessAndIntakeBiteCoverage()
+        {
+            Assert.True(Zone.MoveEntity(Actor, 13, 18));
+            var intake = SetDown("CampPumpIntake", 14, 18);
+            Assert.True(Zone.MoveEntity(Actor, 15, 19));
+            var guard = SetDown("CampGuard", 14, 20);
+            EnableExtendedReach(guard);
+            var box = SetDown("CampBox", 16, 19);
+            var menu = CellMenu(14, 18);
+            Assert.True(ChooseRow(menu.Single(row => row.Name == "AssignFieldGuard"), 14, 18));
+            Assert.True(ChooseRow(menu.Single(row => row.Name == "PlanFieldPickup"), 14, 18));
+            Carry("HandPump");
+            menu = CellMenu(14, 18);
+            var south = menu.Single(row => row.Command.StartsWith("PumpLiquid|") && row.Display.EndsWith("south"));
+            var west = menu.Single(row => row.Command.StartsWith("PumpLiquid|") && row.Display.EndsWith("west"));
+            Assert.That(south.Hint, Does.Contain("Closes the west approach to your loading square."));
+            Assert.That(south.Hint, Does.Contain("dry bite positions"));
+            Assert.That(west.Hint, Does.Not.Contain("loading square"));
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("West: open"));
+            Assert.That(PoolUnits(14, 19), Is.Zero, "Reading a quote does not pump any mire.");
+
+            Assert.True(ChooseRow(south, 14, 18));
+            Assert.That(PoolUnits(14, 19), Is.EqualTo(20));
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("West: blocked"));
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("South: open"));
+            Assert.That(intake.GetPart<FieldPickupPlanPart>().Storage, Is.SameAs(box));
+            Assert.That(intake.GetPart<FieldSitePart>().Defense, Is.SameAs(guard));
+            var report = FieldSiteCoverage.Survey(intake.GetPart<FieldSitePart>(), Zone);
+            Assert.That(south.Hint, Does.Contain($"{report.CoveredCount} of {report.Contacts.Count(contact => contact.Known)} observed dry bite positions"));
+        }
+
+        [Test]
         public void ExtendedSouthernFrameForecastAndAssignmentCoverFiveNativeCausewayContacts()
         {
             Assert.True(Zone.MoveEntity(Actor, 13, 18));

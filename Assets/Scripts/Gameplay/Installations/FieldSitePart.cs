@@ -223,7 +223,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>Use the same short response line for the terrain preview and a live strike.
         /// Null means that the player cannot see the middle of a distance-two line.</summary>
-        internal bool? ReachesContact(Zone zone, Cell contact, bool observed, bool withSpar = false)
+        internal bool? ReachesContact(Zone zone, Cell contact, bool observed, bool withSpar = false, Cell wetOutlet = null)
         {
             var frame = zone?.GetEntityCell(ParentEntity);
             if (contact == null || frame == null || contact.ParentZone != zone) return false;
@@ -239,6 +239,7 @@ namespace CavesOfOoo.Core
                 contact.Y + (Math.Abs(dy) == ExtendedReach ? Math.Sign(dy) : 0));
             if (middle == null) return false;
             if (observed && !middle.IsVisible) return null;
+            if (middle == wetOutlet) return false;
             if (observed ? PlacementCheck.ObservedGroundHazard(zone, middle) : PlacementCheck.Hazard(zone, middle)) return false;
             if (!observed && middle.IsSolid()) return false;
             foreach (var owner in middle.Occupants)
