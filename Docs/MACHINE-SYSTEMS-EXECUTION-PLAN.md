@@ -5,6 +5,12 @@ as the real pickup. Releasing the frame shows the effect on the actual
 booked order. All 114 focused Unity checks passed, including the hidden
 loading square and the same held order resuming with a longer spar at a
 different pad. Buyer trust remains a written proposal.
+The universal Mac `mac-8edd824df-20261129/CavesOfOoo.app` verified the
+same held clay order with two guard choices. The farther frame covered
+three approaches instead of two and needed one timber to reach the
+landing. The fitted spar resumed the saved trip. Fresh Continue kept
+the spar and the single 16-dram payment.
+[Mac play and screenshots](Verification/MachineSystems/LoadingGuardChoices20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
 
 **Require a guard at the loading square — November 29, 2026, America/Chicago.**
