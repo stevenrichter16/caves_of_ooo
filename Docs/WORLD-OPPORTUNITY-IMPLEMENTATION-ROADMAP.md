@@ -97,6 +97,12 @@ information about unseen creatures and advances no game time. Whole-site
 certification and unattended collection remain separate.
 [Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 
+**Local salvaged timber can supply storage for #21–27 and #41–45.**
+An ordinary stack of four sound timbers makes one empty camp box.
+Players can buy a stocked box or build one from local salvage. Both
+follow the ordinary carry and installation rules.
+[Peat Works box craft](Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
 **A camp still can supply a planned pickup for #21–27 and #41–45.**
 Peat Works links one placed still, an exact camp box and the dry loading
 square. The traveler draws separate mire, bakes one measure of fire

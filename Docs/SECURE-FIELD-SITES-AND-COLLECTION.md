@@ -270,6 +270,12 @@ northern crossing and brought the check to 20 steps. A buyer's real
 load and trip still need their own check.
 [Native Peat Works layout](Verification/MachineSystems/PeatStillPickup20261129/README.md)
 
+A traveler can make the needed storage locally. The existing drying
+frame yields enough sound timber for one ordinary camp box. The pack
+and Crafting Recipes both offer the work. Purchased storage follows the
+same placement and contents rules.
+[Camp box from local salvage](Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
 The abandoned rig needs two measures of fire clay. A visiting Sumphold
 cutter could bring one measure and a finite work purse for the other. The
 player could make the second measure from local mire in a portable still.

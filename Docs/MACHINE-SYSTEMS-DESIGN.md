@@ -1,3 +1,10 @@
+**Salvaged timber can become a camp box.**
+Four sound timbers make the ordinary empty box from the pack or
+Crafting Recipes. The result uses the same weight, contents and
+placement rules as a purchased box. This gives a field still another
+way to acquire storage for its pickup draft.
+[Camp box craft and storage](Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
 **A camp still can plan a pickup before the fire is lit.**
 Stand on the loading square beside an installed camp still and the box
 it will use. The still can record the same exact storage and loading

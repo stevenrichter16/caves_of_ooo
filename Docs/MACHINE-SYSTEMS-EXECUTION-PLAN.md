@@ -1,3 +1,11 @@
+**Make the storage for a field pickup — November 29, 2026, America/Chicago.**
+Four sound timbers make the existing camp box at a net eight pounds
+when using ordinary timber. The recipe uses the same carry limit as
+purchased storage. At Peat Works the traveler gathered the original
+frame's four timbers and crafted the box through the Recipes ledger.
+The visiting cutter and paid trip remain the next step.
+[Native craft and deployment](Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
 **Plan a pickup from a working camp still — November 29, 2026, America/Chicago.**
 The traveler installed the earned still at Peat Works, beside a supplied
 empty camp box. A draft recorded the exact layout before lighting the

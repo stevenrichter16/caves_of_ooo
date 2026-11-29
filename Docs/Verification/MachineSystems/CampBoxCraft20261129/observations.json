@@ -1,0 +1,335 @@
+{
+  "location": "Peat Works",
+  "zone": "Overworld.17.7.0",
+  "seed": 65,
+  "editor": "Unity 6000.3.4f1 on Apple M5",
+  "controlledInputs": [],
+  "before": {
+    "tick": 4920,
+    "x": 40,
+    "y": 12,
+    "zone": "Overworld.17.7.0",
+    "hp": 22,
+    "found": [],
+    "drams": 17,
+    "load": 51,
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10241",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189"
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "The wet coating wears off Dovrin Wethand, villager.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You complete the quoted process work. The declared inputs are spent; the products are in your pack.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Game saved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Autosaved.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Autosaved."
+    ]
+  },
+  "harvest": {
+    "tick": 5220,
+    "x": 28,
+    "y": 15,
+    "zone": "Overworld.17.7.0",
+    "hp": 17,
+    "found": [
+      {
+        "ID": "15190",
+        "BlueprintName": "SalvagedTimber",
+        "xy": null,
+        "units": 4,
+        "weight": 4,
+        "held": "2699",
+        "place": null,
+        "contents": null
+      }
+    ],
+    "drams": 17,
+    "load": 55,
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10241",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189",
+      "15190"
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake loses sight of you and keeps retreating.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You are covered in mire-soaked.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "The mire-soaked coating wears off you.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You harvest collapsed drying frame: 4 x SalvagedTimber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "crafted": {
+    "tick": 5230,
+    "x": 28,
+    "y": 15,
+    "zone": "Overworld.17.7.0",
+    "hp": 17,
+    "found": [
+      {
+        "ID": "15194",
+        "BlueprintName": "CampBox",
+        "xy": null,
+        "units": 1,
+        "weight": 12,
+        "held": "2699",
+        "place": null,
+        "contents": []
+      }
+    ],
+    "drams": 17,
+    "load": 63,
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10241",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189",
+      "15194"
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You are covered in mire-soaked.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "The mire-soaked coating wears off you.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You harvest collapsed drying frame: 4 x SalvagedTimber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You prepare 4 salvaged timber.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "placed": {
+    "tick": 5440,
+    "x": 41,
+    "y": 3,
+    "zone": "Overworld.17.7.0",
+    "hp": 17,
+    "found": [
+      {
+        "ID": "15194",
+        "BlueprintName": "CampBox",
+        "xy": [
+          40,
+          3
+        ],
+        "units": 1,
+        "weight": 12,
+        "held": null,
+        "place": "Installed",
+        "contents": []
+      }
+    ],
+    "drams": 17,
+    "load": 51,
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10241",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189"
+    ],
+    "log": [
+      "sari-snake loses sight of you and keeps retreating.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake is covered in mire-soaked.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake is killed by something!",
+      "The mire-soaked coating wears off sari-snake.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You set camp box down.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd"
+    ]
+  },
+  "stored": {
+    "tick": 5440,
+    "x": 41,
+    "y": 3,
+    "zone": "Overworld.17.7.0",
+    "hp": 17,
+    "found": [
+      {
+        "ID": "15194",
+        "BlueprintName": "CampBox",
+        "xy": [
+          40,
+          3
+        ],
+        "units": 1,
+        "weight": 13,
+        "held": null,
+        "place": "Installed",
+        "contents": [
+          {
+            "ID": "10241",
+            "BlueprintName": "SilverSand"
+          }
+        ]
+      }
+    ],
+    "drams": 17,
+    "load": 50,
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189"
+    ],
+    "log": [
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake is covered in mire-soaked.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "sari-snake is killed by something!",
+      "The mire-soaked coating wears off sari-snake.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "Interact \u2014 choose a direction, or . for underfoot.",
+      "You set camp box down.",
+      "\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd",
+      "You put silver sand in the camp box."
+    ]
+  },
+  "loaded": {
+    "tick": 5440,
+    "x": 41,
+    "y": 3,
+    "hp": 17,
+    "drams": 17,
+    "load": 50,
+    "found": [
+      {
+        "ID": "15194",
+        "BlueprintName": "CampBox",
+        "xy": [
+          40,
+          3
+        ],
+        "units": 1,
+        "weight": 13,
+        "held": null,
+        "place": "Installed",
+        "contents": [
+          {
+            "ID": "10241",
+            "BlueprintName": "SilverSand"
+          }
+        ]
+      }
+    ],
+    "material": [
+      "2700",
+      "2701",
+      "2702",
+      "2707",
+      "9873",
+      "10242",
+      "15129",
+      "15127",
+      "15138",
+      "5af19e50c1904d1bae18f0978a67e61a",
+      "15189"
+    ]
+  },
+  "save": {
+    "turn": 5440,
+    "archive": "/Users/steven/coo-verification/runs/CampBoxCraft20261129/archives/BuiltBoxVerified/c6079358f8fc4e4d83fd8416612932e3",
+    "sha256": {
+      "Quick.json": "2ce47753e15f5faf81815ac996b9e24176580b706da7c3acd1137d7193523315",
+      "Quick.sav.gz": "9aa709b47b87c5bbc3d5ecea8803402f73893cc17f3d31110daec1830fc50487",
+      "Quick.json.bak": "553a9e6aacb3ac1baa29a7d486f25c21b6bd4c2d9d35bd19da7f54fd860dab98",
+      "Quick.sav.gz.bak": "b0ed24d08c390b4c79dbc5c6fc26e1d3761431eefca28db887659978de91d5f9"
+    }
+  },
+  "tests": {
+    "red": {
+      "pass": 11,
+      "fail": 2,
+      "sha256": "b7931f4bf979844e0a36002affe2c6d854031007b715dd4685d6d4db092fe2da"
+    },
+    "focused": {
+      "pass": 215,
+      "fail": 0,
+      "sha256": "dd42d0ade27e6fb70892064abaa7117d359a3c108f96abba44801d31439c2c64"
+    }
+  },
+  "fileGuards": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "screenshots": {
+    "01-craft-the-box-from-earned-timber.png": "b5efe199fd1f4896605f4dec5bf33a1faf5961f3dcc92e59496109003198b6d8",
+    "02-use-the-crafted-box.png": "1600fe2f2a8c56970f44028d15af4ba08df61df39487343ffc4a1b1cc94af630"
+  }
+}

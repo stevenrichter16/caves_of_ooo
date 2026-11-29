@@ -45,6 +45,9 @@ namespace CavesOfOoo.Core
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "still-required", "Stand beside a working alchemy still.", '\0', 18);
             else if (PreparationRecipeService.UsesSoundTimber(recipe.Id) && !PreparationRecipeService.SoundTimberReady(ParentEntity))
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "damaged-material", "Use sound, unburned salvaged timber.", '\0', 18);
+            else if (recipe.Id == PreparationRecipeService.CampBoxRecipe
+                && !PreparationRecipeService.CampBoxFits(actor, ParentEntity, recipe.Units))
+                row = actions.AddDisabled(recipe.Id, recipe.Text, "over-capacity", "Make room for the finished camp box.", '\0', 18);
             else
                 row = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id, '\0', 18);
             string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity) + "."
@@ -58,6 +61,8 @@ namespace CavesOfOoo.Core
     {
         internal const string GuardRecipe = "make_camp_guard";
         internal const string PumpIntakeRecipe = "make_camp_pump_intake";
+        internal const string CampBoxRecipe = "make_camp_box";
+        private const string CampBoxBlueprint = "CampBox";
 
         internal sealed class Recipe
         {
@@ -70,6 +75,7 @@ namespace CavesOfOoo.Core
             new Recipe("shape_haft", "SalvagedTimber", "FieldHaftComponent", 1, false, "shape haft: 1 timber, STR cap 1", PackRecipeCategory.WeaponParts),
             new Recipe(GuardRecipe, "SalvagedTimber", FieldSiteAssignments.GuardBlueprint, 3, false, "make camp guard frame: 3 timber", PackRecipeCategory.FieldSupplies),
             new Recipe(PumpIntakeRecipe, "SalvagedTimber", "CampPumpIntake", 1, false, "make braced pump intake · 1 timber", PackRecipeCategory.FieldSupplies),
+            new Recipe(CampBoxRecipe, "SalvagedTimber", CampBoxBlueprint, 4, false, "make camp box · 4 timber", PackRecipeCategory.FieldSupplies),
             new Recipe("braid_binding", "KnotflaxCord", "PlainCordBindingComponent", 1, false, "braid binding: 1 cord, no bonus", PackRecipeCategory.WeaponParts),
             new Recipe("shape_head", "Tepuibone", "TepuiboneHeadComponent", 1, false, "cudgel head: 1 tepuibone, 1d3/-1PV", PackRecipeCategory.WeaponParts),
             new Recipe("bandage", "KnotflaxCord", "KnotflaxBandage", 1, false, "bandage: 1 cord, stops bleeding only", PackRecipeCategory.MedicalSupplies),
@@ -82,7 +88,8 @@ namespace CavesOfOoo.Core
             string command = "PrepareRecipe|" + id; var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
             bool soundTimber = UsesSoundTimber(id);
             if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
-                || soundTimber && !SoundTimberReady(input))
+                || soundTimber && !SoundTimberReady(input)
+                || id == CampBoxRecipe && !CampBoxFits(actor, input, recipe.Units))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
             return PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
                 () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
@@ -99,12 +106,29 @@ namespace CavesOfOoo.Core
                         && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false }
                         && product.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
                         && !product.HasPart<InstallationMarkerPart>() && !product.HasPart<StackerPart>(),
+                    CampBoxRecipe => product.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box, SetTick: -1 } kit
+                        && kit.ParentEntity == product
+                        && CarriedStorage.IsEligible(product)
+                        && product.GetPart<ContainerPart>() is { MaxItems: > 0, Contents: { Count: 0 } }
+                        && product.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+                        && product.GetPart<InstallablePart>() is null or { Mode: InstallablePart.Portable, IsLoose: true }
+                        && !product.HasPart<InstallationMarkerPart>()
+                        && CampBoxFits(actor, input, recipe.Units, product),
                     _ => product.HasPart<WeaponComponentPart>()
                 },
                 "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
         }
 
-        internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe;
+        internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe;
+
+        internal static bool CampBoxFits(Entity actor, Entity timber, int units, Entity product = null)
+        {
+            var factory = SeedPart.Factory;
+            if (factory == null) return false;
+            int weight = product == null ? SiftableStockPart.Weight(factory, CampBoxBlueprint) : InventoryPart.GetItemWeight(product);
+            long added = weight - (long)HandlingService.GetWeight(timber) * units;
+            return weight > 0 && CarriedStorage.FitsCombinedLoad(actor?.GetPart<InventoryPart>(), Math.Max(0, added));
+        }
 
         internal static bool SoundTimberReady(Entity input) => !input.HasEffect<BrokenEffect>()
             && !input.HasEffect<CharredEffect>() && !input.HasEffect<BurningEffect>()

@@ -12,6 +12,7 @@ namespace CavesOfOoo.Tests
         const string Assign = "AssignFieldGuard|";
         const string Release = "ReleaseFieldGuard|";
         const string Make = "PrepareRecipe|make_camp_guard";
+        const string MakeBox = "PrepareRecipe|make_camp_box";
         OverworldZoneManager manager;
         Entity box;
 
@@ -219,6 +220,67 @@ namespace CavesOfOoo.Tests
             Assert.That(guard.GetPart<PhysicsPart>().Takeable, Is.True);
             Assert.That(guard.GetPart<PhysicsPart>().Weight, Is.EqualTo(3));
             AssertUnassigned(box, guard);
+        }
+
+        [Test]
+        public void OrdinaryPreparationMakesOneEmptyCampBoxFromFourTimber()
+        {
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 5;
+            var recipe = Actions(timber).SingleOrDefault(row => row.Command == MakeBox && !row.IsDisabled);
+            Assert.That(recipe, Is.Not.Null, "Sound salvaged timber offers the camp box in Recipes.");
+            Assert.That(recipe.RecipeCategory, Is.EqualTo(PackRecipeCategory.FieldSupplies));
+            Assert.True(Act(timber, recipe.Command));
+
+            Assert.That(Pack.Objects, Does.Contain(timber));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            var crafted = Pack.Objects.Single(owner => owner.BlueprintName == "CampBox");
+            Assert.That(crafted, Is.Not.SameAs(box));
+            Assert.That(crafted.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+            Assert.That(crafted.GetPart<PhysicsPart>().Takeable, Is.True);
+            Assert.That(crafted.GetPart<PhysicsPart>().Solid, Is.False);
+            Assert.That(crafted.GetPart<PhysicsPart>().Weight, Is.EqualTo(12));
+            Assert.That(crafted.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(crafted.GetPart<ContainerPart>().MaxItems, Is.EqualTo(12));
+            Assert.That(crafted.HasPart<ContainerLoadPart>(), Is.True);
+            Assert.That(crafted.HasPart<StackerPart>(), Is.False);
+            Assert.That(crafted.HasPart<InstallationMarkerPart>(), Is.False);
+
+            Assert.True(Act(crafted, Choice(crafted, "SetDown|", row => !row.IsDisabled && row.ActsOnCell(13, 10))));
+            Assert.That(Zone.GetEntityPosition(crafted), Is.EqualTo((13, 10)));
+            Assert.That(HeldFixtureActions.IsPlayerHeld(crafted), Is.True);
+            Assert.That(crafted.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(Zone.GetEntityPosition(box), Is.EqualTo((11, 10)));
+        }
+
+        [Test]
+        public void CampBoxPreparationLeavesTimberWhenShortHeavyOrCharred()
+        {
+            var timber = Carry("SalvagedTimber");
+            var stack = timber.GetPart<StackerPart>();
+            var packBefore = Pack.Objects.ToArray();
+            int tick = Clock.TickCount;
+
+            stack.StackCount = 3;
+            Assert.That(Actions(timber).Any(row => row.Command == MakeBox && !row.IsDisabled), Is.False);
+            Assert.False(Act(timber, MakeBox));
+            Assert.That(stack.StackCount, Is.EqualTo(3));
+
+            stack.StackCount = 4;
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 7;
+            Assert.That(Actions(timber).Single(row => row.Name == "make_camp_box").DisabledCode, Is.EqualTo("over-capacity"));
+            Assert.False(Act(timber, MakeBox), "An empty box weighs eight pounds more than its timber payment.");
+            Assert.That(stack.StackCount, Is.EqualTo(4));
+            Assert.That(Pack.Objects, Is.EqualTo(packBefore));
+
+            Pack.MaxWeight = 200;
+            timber.AddPart(new MaterialPart { MaterialID = "Wood", MaterialTagsRaw = "Wood,Flammable" });
+            Assert.True(timber.ApplyEffect(new CharredEffect()));
+            Assert.That(Actions(timber).Any(row => row.Command == MakeBox && !row.IsDisabled), Is.False);
+            Assert.False(Act(timber, MakeBox));
+            Assert.That(stack.StackCount, Is.EqualTo(4));
+            Assert.That(Pack.Objects, Is.EqualTo(packBefore));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
         }
 
         void Stand(int x)
