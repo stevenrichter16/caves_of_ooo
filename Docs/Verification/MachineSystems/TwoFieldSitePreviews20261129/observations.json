@@ -1,0 +1,383 @@
+{
+  "seed": 65,
+  "records": {
+    "cover": {
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "tick": 5620,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "world_menu": [
+        "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered"
+      ],
+      "examine": "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered\nResponse at possible contacts · east 0/6 · southeast 6/6 · south 6/6 · southwest 6/6 · west 0/6\nA resident can bite from dry ground right beside this intake.\nYou set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good.",
+      "entities": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "visible": true,
+          "hp": 22,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "visible": true,
+          "hp": 200,
+          "draw": -1,
+          "volume": 60,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "visible": true,
+          "hp": 12,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257",
+          "contents": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "visible": true,
+          "hp": 14,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        }
+      ],
+      "initial_tick": 5600,
+      "forecast_tick": 5610,
+      "forecast": "Would cover 3/5 observed contacts. Covers southeast, south, southwest. One action.",
+      "frame_before_confirm": null
+    },
+    "exposed": {
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "tick": 5620,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "world_menu": [
+        "Mire contact preview · weakest observed 0/6 · south and 2 more · 2/5 covered"
+      ],
+      "examine": "Mire contact preview · weakest observed 0/6 · south and 2 more · 2/5 covered\nResponse at possible contacts · east 6/6 · southeast 6/6 · south 0/6 · southwest 0/6 · west 0/6\nA resident can bite from dry ground right beside this intake.\nYou set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good.",
+      "entities": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "visible": true,
+          "hp": 22,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "visible": true,
+          "hp": 200,
+          "draw": -1,
+          "volume": 60,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "visible": true,
+          "hp": 12,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257",
+          "contents": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 16,
+          "y": 19,
+          "visible": true,
+          "hp": 14,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        }
+      ],
+      "initial_tick": 5600,
+      "forecast_tick": 5610,
+      "forecast": "Would cover 2/5 observed contacts. Covers east, southeast. One action.",
+      "frame_before_confirm": null
+    },
+    "fresh": {
+      "zone": "Overworld.19.7.0",
+      "x": 15,
+      "y": 19,
+      "tick": 5620,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "world_menu": [
+        "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered"
+      ],
+      "examine": "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered\nResponse at possible contacts · east 0/6 · southeast 6/6 · south 6/6 · southwest 6/6 · west 0/6\nA resident can bite from dry ground right beside this intake.\nYou set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good.",
+      "entities": [
+        {
+          "ID": "18104",
+          "BlueprintName": "MawToad",
+          "x": 13,
+          "y": 19,
+          "visible": true,
+          "hp": 22,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "visible": true,
+          "hp": 200,
+          "draw": -1,
+          "volume": 60,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "visible": true,
+          "hp": 12,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": false,
+          "stopped": false,
+          "guard": "15195",
+          "cause": "17257",
+          "contents": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "visible": true,
+          "hp": 14,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        }
+      ]
+    },
+    "stump": {
+      "zone": "Overworld.2.5.0",
+      "x": 44,
+      "y": 14,
+      "tick": 9080,
+      "hp": 15,
+      "xp": 28,
+      "lastClaim": -1,
+      "world_menu": [
+        "Ground contact preview · weakest observed 0/6 · north and 4 more · 3/8 covered"
+      ],
+      "examine": "Ground contact preview · weakest observed 0/6 · north and 4 more · 3/8 covered\nResponse at possible contacts · north 0/6 · northeast 0/6 · east 0/6 · southeast 0/6 · south 0/6 · southwest 6/6 · west 6/6 · northwest 6/6\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.\nYou set this down. It stays here, with whatever is in it. You can take it up again, or hand it over and leave it for good.",
+      "entities": [
+        {
+          "ID": "71585",
+          "BlueprintName": "CampGuard",
+          "x": 43,
+          "y": 13,
+          "visible": true,
+          "hp": 14,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": null,
+          "stopped": null,
+          "guard": null,
+          "cause": null,
+          "contents": null
+        },
+        {
+          "ID": "71584",
+          "BlueprintName": "CampBox",
+          "x": 45,
+          "y": 13,
+          "visible": true,
+          "hp": 14,
+          "draw": -1,
+          "volume": null,
+          "reserved": null,
+          "spent": null,
+          "attacked": false,
+          "stopped": false,
+          "guard": "71585",
+          "cause": null,
+          "contents": []
+        }
+      ]
+    }
+  },
+  "red": {
+    "total": 9,
+    "passed": 6,
+    "failed": 3,
+    "skipped": 0
+  },
+  "green": {
+    "total": 275,
+    "passed": 274,
+    "failed": 0,
+    "skipped": 1
+  },
+  "archives": {
+    "causeway_source": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayMawReaction20261129/archives/ControlledAtBank/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+        "Quick.sav.gz": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9",
+        "Quick.json.bak": "c8ed2bf46ed08e34b4ef570f9ddfb3f0ab3e96b8385a607a872a25f4df4b5189",
+        "Quick.sav.gz.bak": "204b9ad8fe455b8f7190997ac263d6d5b3733815649f7d3440909df4f2d2c565"
+      }
+    },
+    "stump_source": {
+      "archive": "/Users/steven/coo-verification/runs/FieldGuardAssign20261129/archives/GuardAssigned/50e670c30b6d48feb82756df64bd1cbc",
+      "files": {
+        "Quick.json": "a62a79e5232348bf1ce5e0352c5468f4b0bcc5885e780a7aaf5981956ad33f08",
+        "Quick.sav.gz": "4ea642368116fea87767aed62186d872704c5f3a74b454a6ec3f9601a63d746f",
+        "Quick.json.bak": "66ecd87e06392192af7c0689aba70989c60edaa6ad0ac3a3b2cf2d891634a8f9",
+        "Quick.sav.gz.bak": "0aab5afced9c2e45c6389272c7e4b03ae450971977f65d49aa461598b5e83200"
+      }
+    },
+    "native_f5": {
+      "archive": "/Users/steven/coo-verification/runs/TwoFieldSitePreviews20261129/archives/CoverAssigned/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "c40b5409d0653f0a5137c52456e013faa717f87eb0c420cd9cf27a0c59486118",
+        "Quick.sav.gz": "d3a9431210f3dc5d6d55da43b6d912b1b4a030fd480dd0d39c13605cc4f23ac5",
+        "Quick.json.bak": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+        "Quick.sav.gz.bak": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9"
+      }
+    }
+  },
+  "restoration": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "frames": {
+    "01-causeway-forecast.png": "804cf1ae00674a046cd25e262ea275acf591ed560fd6741a35e71e9fc7d97a61",
+    "02-causeway-covered.png": "5a851924cb90c175ddf0dc31ce0a4224ffb85d72e72e7deecda5a5048d92efc3",
+    "03-causeway-exposed.png": "30c7ce90d609333bf853e4c2192f9c1e4feaab8e42e2ab33f36035627a411ef9",
+    "04-stump-coverage.png": "eb19528ea2cc6803ac48f9db3593e40b5750592b986fe12b44c8220a095d13df"
+  }
+}

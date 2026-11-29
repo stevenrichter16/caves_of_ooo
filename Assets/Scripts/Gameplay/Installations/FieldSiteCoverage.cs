@@ -30,37 +30,103 @@ namespace CavesOfOoo.Core
         {
             public IReadOnlyList<Contact> Contacts { get; }
             public int? WeakestStrength { get; }
-            public bool Incomplete { get; }
+            public int CoveredCount { get; }
+            public bool Mire { get; }
+            public bool GroundOutOfSight { get; }
+            public bool FrameOutOfSight { get; }
+            public bool Incomplete => GroundOutOfSight || FrameOutOfSight;
 
-            internal Report(List<Contact> contacts, int? weakestStrength, bool incomplete)
+            internal Report(List<Contact> contacts, int? weakestStrength, int coveredCount, bool mire,
+                bool groundOutOfSight, bool frameOutOfSight)
             {
                 Contacts = contacts;
                 WeakestStrength = weakestStrength;
-                Incomplete = incomplete;
+                CoveredCount = coveredCount;
+                Mire = mire;
+                GroundOutOfSight = groundOutOfSight;
+                FrameOutOfSight = frameOutOfSight;
             }
         }
 
         public static Report Survey(FieldSitePart site, Zone zone)
         {
-            if (site?.Current(zone) != true || site.ParentEntity.HasPart<SpatialFootprintPart>()) return null;
-            var center = zone.GetEntityCell(site.ParentEntity);
-            if (!center.IsVisible) return null;
+            if (site?.CurrentPlacement(zone) != true) return null;
+            var target = site.ParentEntity;
+            var frame = site.Defense;
+            bool frameOutOfSight = frame != null && (zone.GetEntityCell(frame)?.IsVisible != true
+                || frame.GetPart<RenderPart>()?.Visible != true);
+            var response = frameOutOfSight ? null : frame?.GetPart<FieldSiteDefensePart>();
+            if (response?.ParentEntity != frame || response?.Site != target
+                || IsMire(target) && !FieldSiteAssignments.HasFittedFrame(site, zone)) response = null;
+            return Observe(target, zone, response, frameOutOfSight);
+        }
 
+        internal static Report PreviewAssignment(Entity target, Zone zone, FieldSiteDefensePart response)
+            => Observe(target, zone, response, frameOutOfSight: false);
+
+        internal static bool IsMire(Entity target) => target?.BlueprintName == "CampPumpIntake";
+
+        private static Report Observe(Entity target, Zone zone, FieldSiteDefensePart response, bool frameOutOfSight)
+        {
+            var center = zone.GetEntityCell(target);
+            if (center?.IsVisible != true || target.HasPart<SpatialFootprintPart>()
+                || target.GetPart<RenderPart>()?.Visible == false) return null;
+
+            bool mire = IsMire(target);
+            bool groundOutOfSight = false;
+            var reached = mire ? null : ObserveRoamingApproaches(target, zone, center, out groundOutOfSight);
+            var frame = response?.ParentEntity;
+            var frameCell = frame == null ? null : zone.GetEntityCell(frame);
+            bool ready = frameCell?.IsVisible == true && frame.GetPart<RenderPart>()?.Visible == true
+                && response.Standing(zone) && !frame.HasEffect<BrokenEffect>() && !PlacementCheck.ObservedGroundHazard(zone, frameCell);
+            var contacts = new List<Contact>(8);
+            int? weakest = null;
+            int covered = 0;
+
+            for (int direction = 0; direction < 8; direction++)
+            {
+                var (dx, dy) = MovementSystem.DirectionToDelta(direction);
+                var cell = zone.GetCell(center.X + dx, center.Y + dy);
+                if (cell == null) continue;
+                if (!cell.IsVisible)
+                {
+                    groundOutOfSight = true;
+                    continue;
+                }
+                // A mire resident must already stand at a dry contact. Roaming ground
+                // threats can instead approach through water, doors or temporary occupants.
+                if (mire ? ObservedPermanentBlocks(cell).destination || PlacementCheck.ObservedGroundHazard(zone, cell)
+                    : !reached[Radius + dx, Radius + dy]) continue;
+
+                int strength = ready && AIHelpers.ChebyshevDistance(cell.X, cell.Y, frameCell.X, frameCell.Y) == DestructionSystem.StrikeReach
+                    ? Math.Min(RequiredStrength, Math.Max(0, response.Strength)) : 0;
+                string name = dy < 0 ? "north" : dy > 0 ? "south" : "";
+                name += dx < 0 ? "west" : dx > 0 ? "east" : "";
+                contacts.Add(new Contact(cell, name, strength));
+                if (frameOutOfSight) continue;
+                if (strength == RequiredStrength) covered++;
+                weakest = weakest.HasValue ? Math.Min(weakest.Value, strength) : strength;
+            }
+            return new Report(contacts, weakest, covered, mire, groundOutOfSight, frameOutOfSight);
+        }
+
+        private static bool[,] ObserveRoamingApproaches(Entity target, Zone zone, Cell center, out bool groundOutOfSight)
+        {
             int left = center.X - Radius, top = center.Y - Radius;
             var blocked = new bool[Width, Width];
             var corners = new bool[Width, Width];
             var reached = new bool[Width, Width];
             var edge = new Queue<(int x, int y)>(Width * Width);
-            bool incomplete = false;
+            groundOutOfSight = false;
             for (int y = 0; y < Width; y++)
                 for (int x = 0; x < Width; x++)
                 {
                     var cell = zone.GetCell(left + x, top + y);
                     // A hidden cell may connect routes. Its contents cannot influence the reader.
-                    incomplete |= cell?.IsVisible != true;
+                    groundOutOfSight |= cell != null && !cell.IsVisible;
                     var (destination, corner) = ObservedPermanentBlocks(cell);
                     blocked[x, y] = cell == center || destination;
-                    corners[x, y] = corner || cell == center && site.ParentEntity.HasTag("Solid");
+                    corners[x, y] = corner || cell == center && target.HasTag("Solid");
                     if (!blocked[x, y] && (x == 0 || y == 0 || x == Width - 1 || y == Width - 1))
                     {
                         reached[x, y] = true;
@@ -82,25 +148,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
-            var defense = site.ReadyDefense(zone);
-            var defenseCell = defense == null ? null : zone.GetEntityCell(defense);
-            var contacts = new List<Contact>(8);
-            int? weakest = null;
-            for (int direction = 0; direction < 8; direction++)
-            {
-                var (dx, dy) = MovementSystem.DirectionToDelta(direction);
-                if (!reached[Radius + dx, Radius + dy]) continue;
-                var cell = zone.GetCell(center.X + dx, center.Y + dy);
-                if (!cell.IsVisible) continue;
-                int strength = defenseCell?.IsVisible == true
-                    && AIHelpers.ChebyshevDistance(cell.X, cell.Y, defenseCell.X, defenseCell.Y) == DestructionSystem.StrikeReach
-                    ? Math.Min(RequiredStrength, Math.Max(0, defense.GetPart<FieldSiteDefensePart>().Strength)) : 0;
-                string name = dy < 0 ? "north" : dy > 0 ? "south" : "";
-                name += dx < 0 ? "west" : dx > 0 ? "east" : "";
-                contacts.Add(new Contact(cell, name, strength));
-                weakest = weakest.HasValue ? Math.Min(weakest.Value, strength) : strength;
-            }
-            return new Report(contacts, weakest, incomplete);
+            return reached;
         }
 
         // Single-cell pathfinding checks the Solid tag at a diagonal corner, and
@@ -111,7 +159,8 @@ namespace CavesOfOoo.Core
             if (!cell.IsVisible) return (false, false);
             bool destination = false;
             foreach (var owner in cell.Occupants)
-                if (owner.HasTag("Terrain") && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>()
+                if (owner.HasTag("Terrain") && !owner.HasTag("Creature") && !owner.HasTag(WorldInteractionSystem.WorldMetadataTag)
+                    && owner.GetPart<RenderPart>()?.Visible != false && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>()
                     && owner.GetPart<PhysicsPart>()?.Takeable != true
                     && owner.GetPart<DestructiblePart>() is null or { Indestructible: true, Gone: false })
                 {

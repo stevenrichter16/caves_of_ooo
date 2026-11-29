@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -40,6 +41,145 @@ namespace CavesOfOoo.Tests
 
         [TearDown]
         public void RestoreCorpseFactory() => CorpsePart.Factory = previousCorpseFactory;
+
+        [Test]
+        public void MirePreviewUsesImmediateDryContactsAndTheAssignedFramesExactReach()
+        {
+            var (_, guard, site) = SetIntakeAndFrame();
+            Zone.GetCell(10, 18).IsVisible = false;
+
+            var west = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(west, Is.Not.Null);
+            Assert.That(west.Incomplete, Is.False, "Ground beyond contact range cannot make the survey incomplete.");
+            Assert.That(west.Contacts.Any(contact => contact.X == 13 && contact.Y == 17), Is.False,
+                "The native pool north of the brace is wet.");
+            var south = west.Contacts.Single(contact => contact.X == 13 && contact.Y == 19);
+            Assert.That(south.Strength, Is.EqualTo(6), "The resident standing on dry ground leaves a potential contact.");
+            Assert.That(Zone.GetEntityPosition(toad), Is.EqualTo((13, 19)));
+
+            Assert.True(Zone.MoveEntity(guard, 15, 18));
+            var east = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(east.Contacts.Single(contact => contact.X == south.X && contact.Y == south.Y).Strength,
+                Is.Zero, "A frame two cells away cannot reach the south contact.");
+        }
+
+        [Test]
+        public void ConcealedOccupantsAndHazardsCannotChangeVisibleMireContacts()
+        {
+            var (_, _, site) = SetIntakeAndFrame();
+            var hidden = Zone.GetEntityCell(toad);
+            hidden.IsVisible = false;
+            var withToad = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(withToad.Incomplete, Is.True);
+            Assert.That(withToad.Contacts.Any(contact => contact.X == hidden.X && contact.Y == hidden.Y), Is.False);
+
+            Assert.True(Zone.MoveEntity(toad, 32, 18));
+            var withoutToad = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(withoutToad.Contacts, Is.EqualTo(withToad.Contacts));
+            Assert.That(withoutToad.WeakestStrength, Is.EqualTo(withToad.WeakestStrength));
+            Assert.That(withoutToad.Incomplete, Is.True);
+
+            Zone.TileState.AddCold(hidden.X, hidden.Y, 1);
+            var withHazard = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(withHazard.Contacts, Is.EqualTo(withToad.Contacts));
+            Assert.That(withHazard.WeakestStrength, Is.EqualTo(withToad.WeakestStrength));
+            Assert.That(withHazard.Incomplete, Is.True);
+        }
+
+        [Test]
+        public void AssignedMireFrameOutOfSightLeavesVisibleContactsWithUnknownCoverage()
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            Zone.GetEntityCell(guard).IsVisible = false;
+
+            var report = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(report, Is.Not.Null);
+            Assert.That(report.Incomplete, Is.True);
+            Assert.That(report.Contacts.Any(contact => contact.X == 13 && contact.Y == 19), Is.True);
+            Assert.That(report.WeakestStrength, Is.Null);
+
+            var menu = new List<string>();
+            var full = new List<string>();
+            var cell = Zone.GetEntityCell(intake);
+            StateReader.CollectMenuStatus(intake, Zone, cell, Actor, menu);
+            StateReader.Collect(intake, true, Zone, cell, Actor, full);
+            Assert.That(menu.Any(line => line.StartsWith("Mire contact preview", StringComparison.Ordinal)
+                && line.Contains("guard frame out of sight")), Is.True);
+            Assert.That(string.Join("\n", full), Does.Contain("guard frame out of sight").And.Not.Contain("south 0/6"));
+        }
+
+        [Test]
+        public void ConcealedMireSourceConditionsCannotChangeObservedContacts()
+        {
+            var (_, _, site) = SetIntakeAndFrame();
+            var hidden = Zone.GetEntityCell(source);
+            hidden.IsVisible = false;
+            var sound = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(sound, Is.Not.Null);
+            Assert.That(sound.Incomplete, Is.True);
+            Assert.That(sound.Contacts.Any(contact => contact.X == hidden.X && contact.Y == hidden.Y), Is.False);
+
+            // Change the source's eligibility without replacing or moving any world objects.
+            source.GetPart<DestructiblePart>().HP = 0;
+            var damaged = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(damaged, Is.Not.Null);
+            Assert.That(damaged.Contacts, Is.EqualTo(sound.Contacts));
+            Assert.That(damaged.WeakestStrength, Is.EqualTo(sound.WeakestStrength));
+            Assert.That(damaged.Incomplete, Is.EqualTo(sound.Incomplete));
+        }
+
+        [Test]
+        public void MireReadersShareThePreviewBeforeAndAfterADrawWithoutChangingSiteState()
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            var cell = Zone.GetEntityCell(intake);
+            var beforeDraw = FieldSiteCoverage.Survey(site, Zone);
+            DrawMire(mounted: false);
+            int tick = Clock.TickCount;
+            int stock = source.GetPart<LiquidPoolPart>().Volume;
+            int health = intake.GetPart<DestructiblePart>().HP;
+            var claims = TurnManager.World.IntProperties.ToArray();
+            var afterDraw = FieldSiteCoverage.Survey(site, Zone);
+            Assert.That(afterDraw.Contacts, Is.EqualTo(beforeDraw.Contacts));
+            Assert.That(afterDraw.WeakestStrength, Is.EqualTo(beforeDraw.WeakestStrength));
+
+            var menu = new List<string>();
+            var full = new List<string>();
+            const string prefix = "Mire contact preview";
+            StateReader.CollectMenuStatus(intake, Zone, cell, Actor, menu);
+            StateReader.Collect(intake, true, Zone, cell, Actor, full);
+            Assert.That(menu.Count(line => line.StartsWith(prefix, StringComparison.Ordinal)), Is.EqualTo(1));
+            string summary = menu.Single(line => line.StartsWith(prefix, StringComparison.Ordinal));
+            int covered = afterDraw.Contacts.Count(contact => contact.Strength == 6);
+            Assert.That(summary, Does.Contain($"weakest observed {afterDraw.WeakestStrength}/6"));
+            Assert.That(summary, Does.Contain($"{covered}/{afterDraw.Contacts.Count}").And.Contain("covered"));
+            Assert.That(string.Join("\n", full), Does.Contain(summary).And.Contain("south 6/6"));
+
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(source.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(stock));
+            Assert.That(intake.GetPart<DestructiblePart>().HP, Is.EqualTo(health));
+            Assert.That(TurnManager.World.IntProperties, Is.EquivalentTo(claims));
+            Assert.That(site.Defense, Is.SameAs(guard));
+            Assert.That(site.Attacker, Is.Null);
+            Assert.That(site.AttackerID, Is.Null.Or.Empty);
+            Assert.That(site.Attempted, Is.False);
+            Assert.That(toad.GetPart<FieldSiteAttackerPart>()?.Site, Is.Null);
+        }
+
+        [Test]
+        public void UnassignedFrameRowPreviewsCoverageWithoutAssigning()
+        {
+            var (intake, guard) = PlaceIntakeAndFrame();
+            int tick = Clock.TickCount;
+
+            var row = CellMenu(13, 18).Single(action => !action.IsDisabled
+                && action.Command.StartsWith("AssignFieldGuard|", StringComparison.Ordinal));
+            Assert.That(row.Hint, Does.StartWith("Would cover"));
+
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(intake.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.Null);
+        }
 
         [Test]
         public void CommittedGuardAssignmentWithNoDrawDoesNotReserveOrDamageTheIntake()
@@ -142,15 +282,21 @@ namespace CavesOfOoo.Tests
 
         private (Entity Intake, Entity Guard, FieldSitePart Site) SetIntakeAndFrame()
         {
-            var intake = SetDown("CampPumpIntake", 13, 18);
-            Assert.True(Zone.MoveEntity(Actor, 12, 20));
-            var guard = SetDown("CampGuard", 12, 19);
-            Assert.True(Zone.MoveEntity(Actor, 14, 18));
+            var (intake, guard) = PlaceIntakeAndFrame();
             ChooseIntakeAction("AssignFieldGuard|");
             var site = intake.GetPart<FieldSitePart>();
             Assert.That(site?.Defense, Is.SameAs(guard));
             Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
             return (intake, guard, site);
+        }
+
+        private (Entity Intake, Entity Guard) PlaceIntakeAndFrame()
+        {
+            var intake = SetDown("CampPumpIntake", 13, 18);
+            Assert.True(Zone.MoveEntity(Actor, 12, 20));
+            var guard = SetDown("CampGuard", 12, 19);
+            Assert.True(Zone.MoveEntity(Actor, 14, 18));
+            return (intake, guard);
         }
 
         private void ChooseIntakeAction(string prefix)

@@ -65,6 +65,15 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Plan defense placement before work for #21–27 and #41–45.** A braced
+pump intake looks at immediate dry bite positions. A Stump box previews
+the ground contacts a roaming hunter could reach. Highlight the frame
+assignment to see its coverage before committing. The C and Examine
+readers agree on the weakest observed approach. A layout preview gives no
+information about unseen creatures and advances no game time. Whole-site
+certification and unattended collection remain separate.
+[Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
+
 **A funded buyer uses the existing route for #21–27 and #41–45.** The
 Gleaners’ steward buys one compatible measure to complete the actual well
 lining bill. The seller packs a real box, is paid at pickup, and can complete

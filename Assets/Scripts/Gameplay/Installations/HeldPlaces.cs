@@ -176,8 +176,7 @@ namespace CavesOfOoo.Core
                 return result;
             }
 
-            if (requireVisible && (!RouteWorkMenu.Visible(bank)
-                || Cardinal.Any(d => !RouteWorkMenu.Visible(zone.GetCell(bank.X + d.dx, bank.Y + d.dy)))))
+            if (requireVisible && !CanSeeIntakeBank(zone, bank))
             {
                 result.Reasons.Add(IntakeOutOfSight);
                 return result;
@@ -193,8 +192,17 @@ namespace CavesOfOoo.Core
             return result;
         }
 
+        internal static bool CanSeeIntakeBank(Zone zone, Cell bank) => RouteWorkMenu.Visible(bank)
+            && Cardinal.All(d => RouteWorkMenu.Visible(zone.GetCell(bank.X + d.dx, bank.Y + d.dy)));
+
         /// <summary>The tile and occupant hazards a fixture must never be set down on or beside (the same style as the predator's safe-cell test).</summary>
         public static bool Hazard(Zone zone, Cell cell, Entity self = null)
+            => Hazard(zone, cell, self, groundPreview: false);
+
+        internal static bool ObservedGroundHazard(Zone zone, Cell cell)
+            => cell?.IsVisible == true && Hazard(zone, cell, null, groundPreview: true);
+
+        private static bool Hazard(Zone zone, Cell cell, Entity self, bool groundPreview)
         {
             if (zone == null || cell == null) return true;
             var tile = zone.TileState.Get(cell.X, cell.Y);
@@ -203,6 +211,8 @@ namespace CavesOfOoo.Core
             {
                 var owner = cell.Objects[i];
                 if (owner == self) continue;   // a fixture being moved never counts as a hazard (or a blocker) to its own new cell
+                if (groundPreview && (owner.HasTag("Creature") || owner.HasTag(WorldInteractionSystem.WorldMetadataTag)
+                    || owner.GetPart<RenderPart>()?.Visible != true)) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
                     || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true) return true;
             }

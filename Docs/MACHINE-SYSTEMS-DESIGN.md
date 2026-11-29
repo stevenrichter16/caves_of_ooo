@@ -2851,14 +2851,16 @@ distinct dependency. [Steward delivery and water](Verification/MachineSystems/Gl
 
 Field installation and unattended work are separate dependencies. The player
 can craft a camp guard frame, set it down, and assign it to a standing camp
-box. The site previews possible ground contacts and shows where the exact
-frame reaches. One local snake has now selected the exact stocked box on an
-ordinary idle turn. One matched contact proves the exact guard can intercept
-it and supply recoverable remains through normal creature death and harvest.
+box or a braced pump intake. The assignment forecasts which observed ground
+contacts the exact frame can cover. The Stump box and Causeway intake use the
+same readers with their own physical approaches. An original Stump snake
+can investigate an exact stocked box. An original Causeway maw-toad can
+snap from its home bank when a real draw disturbs the associated mire. Each
+native contact can leave ordinary recoverable remains when intercepted.
 Guaranteed coverage across the possible approaches, safe away resolution,
 and physical collection still need separate qualification for an unattended
 machine loop. Ordinary manual use and portable alternatives remain available.
-[Field site and collection dependencies](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Natural Stump contact evidence](Verification/MachineSystems/FieldSiteNatural20261129/README.md)
+[Field site and collection dependencies](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Before-work placement evidence](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 
 The still-grown pad also reached a live regional service. The
 traveler used Peat Works timber to restore Sella's existing bench and

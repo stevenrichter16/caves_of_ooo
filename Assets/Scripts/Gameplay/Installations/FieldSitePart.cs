@@ -18,15 +18,20 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
-            if (MireSource != null)
-                return context.Owner == ParentEntity && context.Viewer == SiteOwner ? DescribeMireContact(context.Zone) : null;
             var coverage = ReadCoverage(context);
             if (coverage == null) return null;
             string summary = CoverageSummary(coverage);
-            if (coverage.Contacts.Count > 0)
+            if (coverage.Contacts.Count > 0 && !coverage.FrameOutOfSight)
             {
                 var lanes = coverage.Contacts.Select(lane => $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}");
                 summary += "\nResponse at possible contacts · " + string.Join(" · ", lanes);
+            }
+            if (coverage.Mire)
+            {
+                summary += "\nA resident can bite from dry ground right beside this intake.";
+                if (Intercepted) summary += "\nThe guard stopped a bite. The braced intake held.";
+                else if (Attempted) summary += "\nA ground bite reached the braced intake.";
+                return summary;
             }
             summary += "\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.";
             if (Intercepted) summary += "\nA defense stopped the ground strike. The camp box stayed intact.";
@@ -37,24 +42,14 @@ namespace CavesOfOoo.Core
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
         {
-            if (MireSource != null && context.Viewer == SiteOwner && Current(context.Zone))
+            if (ReadCoverage(context) is { } coverage)
             {
-                lines.Add(MireFieldSites.ActiveDraw(MireSource) >= 0 ? "Mire disturbed by a recent draw." : "Mire intake with assigned guard frame.");
-                return;
+                lines.Add(CoverageSummary(coverage));
+                if (coverage.Mire && MireSource != null && context.Zone.GetEntityCell(MireSource)?.IsVisible == true
+                    && MireSource.GetPart<RenderPart>()?.Visible == true
+                    && MireFieldSites.ActiveDraw(MireSource) >= 0)
+                    lines.Add("Mire disturbed by a recent draw.");
             }
-            if (ReadCoverage(context) is { } coverage) lines.Add(CoverageSummary(coverage));
-        }
-
-        private string DescribeMireContact(Zone zone)
-        {
-            if (Intercepted) return "The guard stopped a bite. The braced intake held.";
-            if (Attempted) return "A maw-toad bit the braced intake.";
-            int draw = MireFieldSites.ActiveDraw(MireSource);
-            if (!string.IsNullOrEmpty(AttackerID) && (Attacker?.SpatialZone != zone || draw < 0
-                || Attacker?.GetPart<FieldSiteAttackerPart>()?.MireDrawTick != draw))
-                return "An investigation ended before a bite.";
-            if (!Current(zone)) return "The guard is assigned to a mire intake whose source is unavailable.";
-            return "This frame can stop a bite from ground it can reach. A recent draw can disturb an occupied mire pocket.";
         }
 
         private FieldSiteCoverage.Report ReadCoverage(DescribeContext context) =>
@@ -63,19 +58,24 @@ namespace CavesOfOoo.Core
 
         private static string CoverageSummary(FieldSiteCoverage.Report coverage)
         {
-            string summary = "Ground contact preview · ";
-            if (coverage.WeakestStrength is int strength)
+            string summary = coverage.Mire ? "Mire contact preview · " : "Ground contact preview · ";
+            if (coverage.FrameOutOfSight) summary += "guard frame out of sight";
+            else if (coverage.WeakestStrength is int strength)
             {
                 var weakest = coverage.Contacts.Where(lane => lane.Strength == strength).ToArray();
                 summary += $"weakest observed {strength}/{FieldSiteCoverage.RequiredStrength} · {weakest[0].Direction}";
                 if (weakest.Length > 1) summary += $" and {weakest.Length - 1} more";
+                summary += $" · {coverage.CoveredCount}/{coverage.Contacts.Count} covered";
             }
-            else summary += "no observed outside approach";
-            if (coverage.Incomplete) summary += " · some ground out of sight";
+            else summary += coverage.Mire ? "no observed dry bite position" : "no observed outside approach";
+            if (coverage.GroundOutOfSight) summary += " · some ground out of sight";
             return summary;
         }
 
-        internal bool Current(Zone zone)
+        internal bool Current(Zone zone) => CurrentPlacement(zone)
+            && (!FieldSiteCoverage.IsMire(ParentEntity) || MireFieldSites.BoundSource(this, zone));
+
+        internal bool CurrentPlacement(Zone zone)
         {
             var box = ParentEntity;
             if (box?.GetPart<FieldSitePart>() != this || !StandingTarget(box, zone)
@@ -83,8 +83,8 @@ namespace CavesOfOoo.Core
                 || string.IsNullOrEmpty(InstallationID)
                 || box.GetPart<InstallationMarkerPart>()?.InstallationId != InstallationID)
                 return false;
-            if (box.BlueprintName == "CampPumpIntake" && (box.GetPart<PackableFixturePart>()?.PlacementSerial != PlacementSerial
-                || !MireFieldSites.BoundSource(this, zone))) return false;
+            if (FieldSiteCoverage.IsMire(box) && box.GetPart<PackableFixturePart>()?.PlacementSerial != PlacementSerial)
+                return false;
             return GroundAnchor?.HasTag("Terrain") == true && GroundAnchor.SpatialZone == zone
                 && zone.GetEntityCell(box) == zone.GetEntityCell(GroundAnchor);
         }

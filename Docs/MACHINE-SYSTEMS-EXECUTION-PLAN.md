@@ -1,3 +1,16 @@
+**See field guard coverage before work — November 28, 2026, America/Chicago.**
+The assignment row previews observed contacts before using an action. The C
+menu and Examine share the same report for a Stump box and a Causeway intake.
+Matched Causeway layouts covered three or two of five dry contacts. The
+actual southwest strike cell from the earlier trial falls in the difference.
+The shared reader spends no time or liquid. Stump ground approaches and the
+toad's adjacent dry contacts retain distinct physical rules. The report keeps
+unseen ground and responses uncertain. Next enroll exact machine and storage
+assets under one observable boundary and qualify a layout that covers every
+admitted approach. Older cache enrollment, habitat parity, actual unattended
+work and the quiet/exposed economy comparison remain separate.
+[Native checks, play and screenshots](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
+
 **A Causeway maw-toad reacts to a mire draw — November 28, 2026, America/Chicago.**
 An assigned camp guard frame makes the braced pump intake eligible for one
 local contact. A flask or pump changes the same finite source and opens the
@@ -44,14 +57,20 @@ while away remain separate work. [Play and exact evidence](Verification/MachineS
 
 **Local attack selection design — November 28, 2026, America/Chicago.**
 Real residents act on a physical cause and a reachable target during ordinary
-idle time. Proposed first limits are one attacker per incident, one pending
+idle time. The existence of a building or machine supplies no motive or
+awareness. Some real change must reach a creature that cares about it.
+Proposed first limits are one attacker per incident, one pending
 incident per habitat, one new claim per habitat per in-game day, and one
-lifetime claim per resident and enrolled site. The existing Peat Works pump
-is the quiet control. A separate occupied Sodden pocket can test a local
-maw-toad snap at a fitting already in bite reach after an actual draw. Save
-the original habitat roster and spent claims across reload. Whole-site
-certification, the Sodden reaction, and away reconciliation remain design
-work.
+lifetime claim per resident and enrolled site, spent at reservation. The
+Causeway trial proves a local maw-toad can snap from dry bite reach after
+an actual draw. Its shared claim clock is zone-wide. Stump still uses an
+extant actor and box slot. Before generalizing, share a persistent habitat
+record across chunk boundaries and make site enrollment independent of
+the frame. Only consider a group after the quiet/exposed economy comparison.
+The first proposed group is at most two actual members of a native pack or
+crew with viable assignments. Group coverage needs its own simultaneous
+response check. Whole-site certification and away reconciliation remain
+design work.
 [Attacker eligibility, limits, and state](SECURE-FIELD-SITES-AND-COLLECTION.md#which-enemies-attack-and-when)
 
 **A Stump snake investigates a stocked camp box — November 28, 2026, America/Chicago.**

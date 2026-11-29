@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -19,12 +20,18 @@ namespace CavesOfOoo.Core
             if (!CanBind(site, actor))
             {
                 if (PlayerAssignment(site) is { } assigned && site.SiteOwner == actor)
+                {
+                    var coverage = FieldSiteCoverage.Survey(site, zone);
+                    string hint = coverage?.CoveredCount > 0
+                        ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
+                        : "Remove the assignment. The frame stays in place.";
                     actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, assigned.ParentEntity, zone),
-                        "Remove the assignment. The frame stays in place.", '\0', 3, time: ActionTime.OneAction);
+                        hint, '\0', 3, time: ActionTime.OneAction);
+                }
                 return;
             }
 
-            bool intake = target.BlueprintName == "CampPumpIntake";
+            bool intake = FieldSiteCoverage.IsMire(target);
             var source = intake ? MireFieldSites.FindSource(target, zone) : null;
             if (intake && source == null) return;
 
@@ -36,18 +43,32 @@ namespace CavesOfOoo.Core
                 var at = zone.GetEntityCell(item);
                 string bearing = Direction(at.X - center.X, "west", "east") +
                     (at.X != center.X && at.Y != center.Y ? ", " : "") + Direction(at.Y - center.Y, "north", "south");
-                string hint = intake ? "Assign this frame to guard the intake. One action."
-                    : "Assign this frame and preview the possible ground approaches. One action.";
                 actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
-                    Quote(Assign, actor, target, item, zone, source: source), hint, '\0', 3, time: ActionTime.OneAction);
+                    Quote(Assign, actor, target, item, zone, source: source), AssignmentHint(target, zone, response),
+                    '\0', 3, time: ActionTime.OneAction);
             }
+        }
+
+        private static string AssignmentHint(Entity target, Zone zone, FieldSiteDefensePart response)
+        {
+            if (FieldSiteCoverage.IsMire(target) && !PlacementCheck.CanSeeIntakeBank(zone, zone.GetEntityCell(target)))
+                return "Some ground is out of sight. Assign this frame. One action.";
+            var coverage = FieldSiteCoverage.PreviewAssignment(target, zone, response);
+            if (coverage == null) return "Assign this frame. One action.";
+            string hint = coverage.Contacts.Count == 0 ? "The survey found no observable contact."
+                : $"Would cover {coverage.CoveredCount}/{coverage.Contacts.Count} observed contacts.";
+            if (coverage.CoveredCount > 0)
+                hint += " Covers " + string.Join(", ", coverage.Contacts.Where(lane => lane.Strength >= FieldSiteCoverage.RequiredStrength)
+                    .Select(lane => lane.Direction)) + ".";
+            if (coverage.GroundOutOfSight) hint += " Some ground is out of sight.";
+            return hint + " One action.";
         }
 
         internal static bool TryAct(Entity actor, Entity target, Zone zone, string command, InventoryTransaction tx)
         {
             if (tx == null || !IsCommand(command) || !CanUse(actor, target, zone)) return false;
             var site = target.GetPart<FieldSitePart>();
-            bool intake = target.BlueprintName == "CampPumpIntake";
+            bool intake = FieldSiteCoverage.IsMire(target);
             if (command.StartsWith(Release, StringComparison.Ordinal))
             {
                 if (PlayerAssignment(site) is not { } assigned || site.SiteOwner != actor
@@ -182,7 +203,8 @@ namespace CavesOfOoo.Core
             && FieldSitePart.StandingTarget(target, zone) && zone.GetEntityCell(target).IsVisible;
 
         private static bool Candidate(FieldSiteDefensePart response, Entity target, Zone zone)
-            => FittedFrame(response, target, zone) && response.Ready(zone) && zone.GetEntityCell(response.ParentEntity).IsVisible;
+            => FittedFrame(response, target, zone) && zone.GetEntityCell(response.ParentEntity).IsVisible
+                && response.ParentEntity.GetPart<RenderPart>()?.Visible == true && response.Ready(zone);
 
         private static bool FittedFrame(FieldSiteDefensePart response, Entity target, Zone zone)
             => response is { Authored: true, Strength: FieldSiteCoverage.RequiredStrength, ParentEntity: not null }
