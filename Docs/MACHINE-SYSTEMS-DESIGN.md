@@ -1,3 +1,11 @@
+**The camp still gives a short and accurate first read.**
+The carried guide names the available kinds of work. Once placed,
+each operation gets a separate line with minimum materials, heat
+and the separate brine receiver. Details holds exact batch costs,
+crust handling and lore. The existing liquid rules remain the source
+of the quantities shown in the live menu and in the guide.
+[Native Peat Works still readers](Verification/MachineSystems/CampStillReadability20261129/README.md)
+
 **A real buyer uses a crossing opened for local processing.**
 One Peat Works mire pool supplied the clay and left a walkable bend.
 After the exact loaded worksite was moved, the original cutter crossed

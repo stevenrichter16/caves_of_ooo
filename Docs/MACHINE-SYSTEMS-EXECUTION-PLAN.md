@@ -1,3 +1,12 @@
+**Read the camp still’s four uses — November 29, 2026, America/Chicago.**
+The carried and placed readers name brewing, settling, baking and
+distilling. The placed overview gives the minimum charges, heat
+choices and the separate empty receiver. Exact fuel, batch and crust
+rules are in Details. At Peat Works the cold still gave its live
+blocker. The heated still turned four mire into one clean water.
+The final native regression passed all 381 targeted tests.
+[Native still readers and settling](Verification/MachineSystems/CampStillReadability20261129/README.md)
+
 **Follow Ressa across the drained Peat Works bend — November 29, 2026, America/Chicago.**
 The traveler moved the exact stocked camp to a north-side landing.
 A snake still followed the safer southern return. Once the immediate

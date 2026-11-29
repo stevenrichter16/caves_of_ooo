@@ -220,13 +220,19 @@ namespace CavesOfOoo.Core
         /// <summary>How to settle and bake mire at the still (the owner, 2026-11-21), from the live constants. The "right now" line is built from <see cref="AddRows"/>'s rows (disabled with the reason when the fire is short).</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            if (!Standing) return;
-            guide.How.Add("Distil 4 brine with 5 fuel into a separate empty flask. Choose 2 water or 1 water and a pound of brine crust at your feet.");
-            guide.Needs.Add("to keep brine crust: a clear, dry cell beside the still");
-            guide.How.Add("With a flask of bog-mire in your pack, press C beside it and choose settle (to clean water or to oil), or bake to boil mire down to fire clay.");
-            guide.Needs.Add("to settle: a flask with at least " + Ratio + " units of bog-mire, and either a burning fire within " + FireReach + " cells that can spare " + FuelPerBatch + " fuel a flask or a steam vent or ash bed within " + FireReach + " cells");
-            guide.Needs.Add("to bake clay: a flask with at least " + ClayRatio + " units, and a burning fire within " + FireReach + " cells that can spare " + ClayFuel + " fuel (a vent is not hot enough)");
-            guide.Limits.Add("Settling uses the whole flask of mire and gives 1 water or oil for every " + Ratio + " mire. Baking spends " + ClayRatio + " mire for 1 fire clay and leaves any extra mire in the flask.");
+            if (!Standing)
+            {
+                guide.Choices.Add("Once set down, settle mire into water or oil, bake fire clay, or distil brine.");
+                return;
+            }
+            guide.Choices.Add($"Settle at least {Ratio} mire in one flask into water or oil.");
+            guide.Choices.Add($"Bake {ClayRatio} mire from one flask into 1 measure of fire clay.");
+            guide.Choices.Add($"Distil {BrineDistillation.Feed} brine from one flask into a separate empty flask.");
+            guide.Needs.Add($"For liquid work, use a lit fire within {FireReach} cells of the still. A steam vent or ash bed within the same reach also works for settling.");
+            guide.Limits.Add("Settling uses all the mire in the flask. Baking leaves any extra mire.");
+            guide.Notes.Add($"Settling gives 1 water or oil per {Ratio} mire. A fire spends {FuelPerBatch} fuel per flask. Settling at a steam vent or ash bed uses no fuel.");
+            guide.Notes.Add($"Baking fire clay spends {ClayFuel} fuel.");
+            guide.Notes.Add($"Distilling spends {BrineDistillation.Fuel} fuel and gives {BrineDistillation.Water} water. Choose the crust option for less water and a pound of crust. Stand on clear, dry ground beside the still to leave the crust at your feet.");
         }
 
         // ── rows ──

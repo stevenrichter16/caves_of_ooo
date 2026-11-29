@@ -105,6 +105,13 @@ reduced hauling slowdown stay visible. Detailed limits and flavor sit behind
 **Details**.
 The pack can show the same short use instructions for a selected tool.
 
+The camp still lists its four uses while carried. On the ground, brewing,
+settling, baking and distilling each get their own line. The overview
+gives the minimum liquid charges, the separate empty brine receiver and
+the heat options. It shows which process uses the entire flask of mire.
+Exact fuel costs, batch yields, crust handling and lore are in Details.
+The live action rows still report what the current setup can do.
+
 For keyboard actions that ask for a direction, name the target after the C
 prompt. The braced intake's outlets are a later menu choice. The tray overview
 shows how to gather and what the tray can hold. Use notes keeps the reagent

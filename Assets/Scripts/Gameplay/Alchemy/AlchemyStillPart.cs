@@ -39,10 +39,15 @@ namespace CavesOfOoo.Core
         /// <summary>How to brew at the still (the owner, 2026-11-21). The "right now" line is built from the same brew and pick rows the menu shows.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            if (ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity)) { guide.How.Add("Once it is set down, press C beside it to brew from the reagents you carry, settle bog-mire or bake it into fire clay."); return; }
-            guide.How.Add("Press C beside it, pick reagents from your pack with the pick rows (the menu shows the mix and what it would make), then choose brew the mix, or brew a full batch.");
-            guide.Needs.Add("to brew: reagents in your pack that make something together");
-            guide.Limits.Add("Brewing uses up the picked reagents.");
+            if (ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity))
+            {
+                guide.How.Add("Brew reagents once it is set down.");
+                return;
+            }
+            guide.How.Add("Stand beside the still and press C toward it.");
+            guide.Choices.Add("Pick reagents from your pack and choose brew the mix.");
+            guide.Limits.Add("Brewing uses the selected reagents.");
+            guide.Notes.Add("The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.");
             guide.WhyNot = "you are not beside it";
         }
 

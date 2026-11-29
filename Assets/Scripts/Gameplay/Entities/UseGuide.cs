@@ -7,13 +7,15 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// What one machine or tool tells the player about using it. The owner (2026-11-21): a description should say exactly how the thing works, how to use it, whether it can be used at
-    /// this moment, and what materials or surroundings it needs. A Part fills the three static lists from its own live constants (so a number in the text can never drift from the rule
+    /// this moment, and what materials or surroundings it needs. A Part fills the guide from its own live constants (so a number in the text can never drift from the rule
     /// that enforces it); the collector adds the live "right now" line from the rows the thing's own Parts would show in its menus.
     /// </summary>
     public sealed class UseGuide
     {
         /// <summary>Plain imperative sentences, in the order a player would do them: "Press C beside a steam vent and choose scrape."</summary>
         public readonly List<string> How = new List<string>();
+        /// <summary>Independent operations that each need their own line in the overview.</summary>
+        public readonly List<string> Choices = new List<string>();
         /// <summary>What must be true or carried, each a short phrase joined with semicolons: "a steam vent or ash bed within one step".</summary>
         public readonly List<string> Needs = new List<string>();
         /// <summary>What it costs or risks, as sentences: finite supply, noise, time, what it refuses.</summary>
@@ -25,7 +27,7 @@ namespace CavesOfOoo.Core
         public string WhyNot { get => _whyNot; set { if (_whyNot == null && !string.IsNullOrWhiteSpace(value)) _whyNot = value; } }
         string _whyNot;
 
-        public bool HasContent => How.Count > 0 || Needs.Count > 0 || Limits.Count > 0;
+        public bool HasContent => How.Count > 0 || Choices.Count > 0 || Needs.Count > 0 || Limits.Count > 0;
     }
 
     /// <summary>
@@ -102,6 +104,7 @@ namespace CavesOfOoo.Core
             }
             if (!guide.HasContent) return false;
             if (guide.How.Count > 0) into.Add(HowLabel + string.Join(" ", guide.How));
+            into.AddRange(guide.Choices);
             if (guide.Needs.Count > 0) into.Add(NeedsLabel + Sentence(string.Join("; ", guide.Needs)));
             if (guide.Limits.Count > 0) into.Add(LimitsLabel + string.Join(" ", guide.Limits));
             if (users.Count > 0 && viewer != null && zone != null)

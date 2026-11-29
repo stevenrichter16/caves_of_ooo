@@ -1,0 +1,1842 @@
+{
+  "carrying-before": {
+    "tick": 4760,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17835",
+        "BlueprintName": "CampStill",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17872",
+        "BlueprintName": "CampBox",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": null,
+    "reserved": null,
+    "contents": null,
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You set camp box down.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "You put fire clay in the camp box.",
+      "Interact — choose a direction, or . for underfoot.",
+      "You take up camp still.",
+      "You take up camp box.",
+      "You pack up camp (2 things).",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "carried-original-popup": {
+    "rows": [
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "2703",
+        "name": "dagger",
+        "bp": "Dagger"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "2704",
+        "name": "buckler",
+        "bp": "Buckler"
+      },
+      {
+        "id": "2705",
+        "name": "cloak",
+        "bp": "Cloak"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "2707",
+        "name": "dried meat",
+        "bp": "DriedMeat"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "10241",
+        "name": "silver sand",
+        "bp": "SilverSand"
+      },
+      {
+        "id": "17824",
+        "name": "knotflax cord",
+        "bp": "KnotflaxCord"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "9873",
+        "name": "liquid flask",
+        "bp": "LiquidFlask"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "15246",
+        "name": "spring trap",
+        "bp": "SpringTrap"
+      },
+      {
+        "id": null,
+        "name": null,
+        "bp": null
+      },
+      {
+        "id": "17835",
+        "name": "camp still",
+        "bp": "CampStill"
+      },
+      {
+        "id": "17872",
+        "name": "camp box",
+        "bp": "CampBox"
+      }
+    ],
+    "cursor": 15,
+    "panel": 1,
+    "popupCursor": 0,
+    "actions": [
+      {
+        "command": "MakeCamp|Overworld.17.7.0|49|6|17835",
+        "display": "make camp here (2 kits)"
+      },
+      {
+        "command": "SetDown|Overworld.17.7.0|49|6|49|5|17835",
+        "display": "set down north"
+      },
+      {
+        "command": "SetDown|Overworld.17.7.0|49|6|48|5|17835",
+        "display": "set down northwest"
+      },
+      {
+        "command": "SetDown|Overworld.17.7.0|49|6|49|7|17835",
+        "display": "set down south"
+      },
+      {
+        "command": "SetDown|Overworld.17.7.0|49|6|48|6|17835",
+        "display": "set down west"
+      },
+      {
+        "command": "Examine",
+        "display": "examine"
+      },
+      {
+        "command": "edit_storage_label",
+        "display": "Label item"
+      },
+      {
+        "command": "drop",
+        "display": "Drop"
+      }
+    ]
+  },
+  "carrying-overview": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "OverviewText": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.\nRight now you can: set down a kit here (4), make camp here (2 kits).",
+        "OverviewText": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "Placement needs an empty spot on open ground with the four cells beside it clear of solids and hazards. Use unprotected surface ground in the Spread, the Sodden, the Beating or the Stump. Stay off roads, at least 3 cells from the area edge and more than 2 cells from doors, stairs and wells.\nYou can keep 8 standing in one area and 32 in the world.\nWith two or more kits, make camp here sets down those with room.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Can be set down on open ground. Once set down it stays where you put",
+      "it, with whatever is in it, until you take it up again.",
+      "",
+      "HOW TO USE",
+      "",
+      "Press C toward open ground beside you and choose set down, or set it",
+      "down from your pack. Brew reagents once it is set down.",
+      "Once set down, settle mire into water or oil, bake fire clay, or distil",
+      "brine.",
+      "Right now you can: set down a kit here (4), make camp here (2 kits).",
+      "",
+      "Type: Item",
+      "Weight: 18 lb each"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 4760
+  },
+  "carrying-details": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "OverviewText": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.\nRight now you can: set down a kit here (4), make camp here (2 kits).",
+        "OverviewText": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "Placement needs an empty spot on open ground with the four cells beside it clear of solids and hazards. Use unprotected surface ground in the Spread, the Sodden, the Beating or the Stump. Stay off roads, at least 3 cells from the area edge and more than 2 cells from doors, stairs and wells.\nYou can keep 8 standing in one area and 32 in the world.\nWith two or more kits, make camp here sets down those with room.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "USE NOTES",
+      "",
+      "Placement needs an empty spot on open ground with the four cells beside",
+      "it clear of solids and hazards. Use unprotected surface ground in the",
+      "Spread, the Sodden, the Beating or the Stump. Stay off roads, at least",
+      "3 cells from the area edge and more than 2 cells from doors, stairs and",
+      "wells.",
+      "You can keep 8 standing in one area and 32 in the world.",
+      "With two or more kits, make camp here sets down those with room.",
+      "",
+      "A copper pot, a coiled condenser and a receiving jar that pack into one",
+      "frame."
+    ],
+    "footer": "[Enter] overview [Esc] [Tab] Overview",
+    "tick": 4760
+  },
+  "carrying-overview-restored": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "OverviewText": "Can be set down on open ground. Once set down it stays where you put it, with whatever is in it, until you take it up again.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.\nRight now you can: set down a kit here (4), make camp here (2 kits).",
+        "OverviewText": "Press C toward open ground beside you and choose set down, or set it down from your pack. Brew reagents once it is set down.\nOnce set down, settle mire into water or oil, bake fire clay, or distil brine.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "Placement needs an empty spot on open ground with the four cells beside it clear of solids and hazards. Use unprotected surface ground in the Spread, the Sodden, the Beating or the Stump. Stay off roads, at least 3 cells from the area edge and more than 2 cells from doors, stairs and wells.\nYou can keep 8 standing in one area and 32 in the world.\nWith two or more kits, make camp here sets down those with room.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Can be set down on open ground. Once set down it stays where you put",
+      "it, with whatever is in it, until you take it up again.",
+      "",
+      "HOW TO USE",
+      "",
+      "Press C toward open ground beside you and choose set down, or set it",
+      "down from your pack. Brew reagents once it is set down.",
+      "Once set down, settle mire into water or oil, bake fire clay, or distil",
+      "brine.",
+      "Right now you can: set down a kit here (4), make camp here (2 kits).",
+      "",
+      "Type: Item",
+      "Weight: 18 lb each"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 4760
+  },
+  "carrying-after": {
+    "tick": 4760,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17835",
+        "BlueprintName": "CampStill",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17872",
+        "BlueprintName": "CampBox",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": null,
+    "reserved": null,
+    "contents": null,
+    "plan": {
+      "Revision": 1,
+      "storage": "17872",
+      "location": [
+        49,
+        6
+      ]
+    },
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "You put fire clay in the camp box.",
+      "Interact — choose a direction, or . for underfoot.",
+      "You take up camp still.",
+      "You take up camp box.",
+      "You pack up camp (2 things).",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Examined camp still."
+    ]
+  },
+  "placed-before": {
+    "tick": 4940,
+    "player": [
+      41,
+      2
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      40,
+      3
+    ],
+    "still": [
+      41,
+      3
+    ],
+    "reserved": null,
+    "contents": [
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17872"
+      }
+    ],
+    "plan": {
+      "Revision": 2,
+      "storage": "17872",
+      "location": [
+        41,
+        2
+      ]
+    },
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          39,
+          3
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          41,
+          3
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Game saved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You set camp still down.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You set camp box down.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading."
+    ]
+  },
+  "placed-original-menu": {
+    "cursor": 0,
+    "target": "17835",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "take up",
+    "rows": [
+      {
+        "Display": "take up",
+        "key": "\u0000",
+        "Command": "TakeUp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pack up camp (2 things)",
+        "key": "\u0000",
+        "Command": "PackUp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Takes up every kit of yours within 4 cells in one action. All or nothing; a burning fire goes out.",
+        "via": null
+      },
+      {
+        "Display": "brew the mix",
+        "key": "b",
+        "Command": "BrewMix",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews one of the mix and uses up the picked reagents. Pick reagents below first.",
+        "via": null
+      },
+      {
+        "Display": "brew a full batch",
+        "key": "B",
+        "Command": "BrewMixBatch",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews as many as the picked reagents allow, in one go.",
+        "via": null
+      },
+      {
+        "Display": "settle 4 mire",
+        "key": "\u0000",
+        "Command": "Disabled:no_fire",
+        "IsDisabled": true,
+        "DisabledCode": "no_fire",
+        "DisabledReason": "Settling needs a lit fire beside the still.",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "distill brine into water",
+        "key": "\u0000",
+        "Command": "Disabled:needs-distillation-inputs",
+        "IsDisabled": true,
+        "DisabledCode": "needs-distillation-inputs",
+        "DisabledReason": "Carry at least 4 brine in one flask.",
+        "Hint": "Carry at least 4 brine in one flask.",
+        "via": null
+      },
+      {
+        "Display": "clear pickup plan",
+        "key": "\u0000",
+        "Command": "ClearFieldPickup|Overworld.17.7.0|2699|17835||41,2,|41,3,4920,2,15605,player%3A17835||2",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Remove the plan. Everything stays where it is.",
+        "via": null
+      },
+      {
+        "Display": "hand over (you can no longer take it up)",
+        "key": "\u0000",
+        "Command": "HandOver|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "move",
+        "key": "m",
+        "Command": "MovePick|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Pick a cell with the arrow keys: green fits, red does not. It keeps its fuel; a burning fire goes out.",
+        "via": null
+      },
+      {
+        "Display": "name this camp: Home",
+        "key": "\u0000",
+        "Command": "NameCamp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Names this camp in the notes of where you keep things. Choose again for the next name.",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pour bog mire south (4) [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourLiquidVessel|bog-mire|4|Overworld.17.7.0|41|3",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "scatter grit south (1 item) [silver sand]",
+        "key": "\u0000",
+        "Command": "ScatterGrit|Overworld.17.7.0|41|2|41|3|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "10241"
+      },
+      {
+        "Display": "pour one bog mire south [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourOneLiquidVessel|bog-mire|4|Overworld.17.7.0|41|3",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "placed-overview": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "OverviewText": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.\nRight now you can: take up, hand over (you can no longer take it up), pack up camp (2 things), move and 2 more. Not now: brew the mix (Pick the reagents to brew from your pack first), distill brine into water (Carry at least 4 brine in one flask), settle 4 mire (Settling needs a lit fire beside the still).",
+        "OverviewText": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.\nSettling gives 1 water or oil per 4 mire. A fire spends 5 fuel per flask. Settling at a steam vent or ash bed uses no fuel.\nBaking fire clay spends 10 fuel.\nDistilling spends 5 fuel and gives 2 water. Choose the crust option for less water and a pound of crust. Stand on clear, dry ground beside the still to leave the crust at your feet.\nPress C, then point toward the fixture to take it up, move it, name the camp or hand it over.\nWith two or more nearby kits, pack up camp takes up yours within 4 cells in one action.\nTaking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Pickup access",
+        "Text": "Box guard 0/8.\nNorth: open\nEast: open\nSouth: blocked\nWest: open",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 2,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Field site draft · storage camp box, 1 west · loading northeast of the",
+      "box.",
+      "Settling needs a lit fire beside the still.",
+      "You set this down. You can take it up or hand it over.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the still and press C toward it.",
+      "Pick reagents from your pack and choose brew the mix.",
+      "Settle at least 4 mire in one flask into water or oil.",
+      "Bake 8 mire from one flask into 1 measure of fire clay.",
+      "Distil 4 brine from one flask into a separate empty flask.",
+      "Needs: For liquid work, use a lit fire within 2 cells of the still. A",
+      "steam vent or ash bed within the same reach also works for settling.",
+      "Cost and limits: Brewing uses the selected reagents. Settling uses all",
+      "the mire in the flask. Baking leaves any extra mire.",
+      "Right now you can: take up, hand over (you can no longer take it up),",
+      "pack up camp (2 things), move and 2 more. Not now: brew the mix (Pick"
+    ],
+    "footer": "[Left] [Right] [Enter] next [Esc] [Tab] Details",
+    "tick": 4940
+  },
+  "placed-details": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "OverviewText": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.\nRight now you can: take up, hand over (you can no longer take it up), pack up camp (2 things), move and 2 more. Not now: brew the mix (Pick the reagents to brew from your pack first), distill brine into water (Carry at least 4 brine in one flask), settle 4 mire (Settling needs a lit fire beside the still).",
+        "OverviewText": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.\nSettling gives 1 water or oil per 4 mire. A fire spends 5 fuel per flask. Settling at a steam vent or ash bed uses no fuel.\nBaking fire clay spends 10 fuel.\nDistilling spends 5 fuel and gives 2 water. Choose the crust option for less water and a pound of crust. Stand on clear, dry ground beside the still to leave the crust at your feet.\nPress C, then point toward the fixture to take it up, move it, name the camp or hand it over.\nWith two or more nearby kits, pack up camp takes up yours within 4 cells in one action.\nTaking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Pickup access",
+        "Text": "Box guard 0/8.\nNorth: open\nEast: open\nSouth: blocked\nWest: open",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 2,
+    "lines": [
+      "USE NOTES",
+      "",
+      "The menu previews the brew. Choose brew a full batch to repeat the mix",
+      "with the reagents you have.",
+      "Settling gives 1 water or oil per 4 mire. A fire spends 5 fuel per",
+      "flask. Settling at a steam vent or ash bed uses no fuel.",
+      "Baking fire clay spends 10 fuel.",
+      "Distilling spends 5 fuel and gives 2 water. Choose the crust option for",
+      "less water and a pound of crust. Stand on clear, dry ground beside the",
+      "still to leave the crust at your feet.",
+      "Press C, then point toward the fixture to take it up, move it, name the",
+      "camp or hand it over.",
+      "With two or more nearby kits, pack up camp takes up yours within 4",
+      "cells in one action.",
+      "Taking it up keeps its contents and fuel. Handing it over leaves it",
+      "standing and gives up the right to take it up.",
+      "",
+      "PICKUP ACCESS",
+      "",
+      "Box guard 0/8."
+    ],
+    "footer": "[Left] [Right] [Enter] next [Esc] [Tab] Overview",
+    "tick": 4940
+  },
+  "placed-overview-restored": {
+    "open": true,
+    "title": "camp still",
+    "subject": "17835",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "OverviewText": "Field site draft · storage camp box, 1 west · loading northeast of the box.\nSettling needs a lit fire beside the still.\nYou set this down. You can take it up or hand it over.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.\nRight now you can: take up, hand over (you can no longer take it up), pack up camp (2 things), move and 2 more. Not now: brew the mix (Pick the reagents to brew from your pack first), distill brine into water (Carry at least 4 brine in one flask), settle 4 mire (Settling needs a lit fire beside the still).",
+        "OverviewText": "Stand beside the still and press C toward it.\nPick reagents from your pack and choose brew the mix.\nSettle at least 4 mire in one flask into water or oil.\nBake 8 mire from one flask into 1 measure of fire clay.\nDistil 4 brine from one flask into a separate empty flask.\nNeeds: For liquid work, use a lit fire within 2 cells of the still. A steam vent or ash bed within the same reach also works for settling.\nCost and limits: Brewing uses the selected reagents. Settling uses all the mire in the flask. Baking leaves any extra mire.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.\nSettling gives 1 water or oil per 4 mire. A fire spends 5 fuel per flask. Settling at a steam vent or ash bed uses no fuel.\nBaking fire clay spends 10 fuel.\nDistilling spends 5 fuel and gives 2 water. Choose the crust option for less water and a pound of crust. Stand on clear, dry ground beside the still to leave the crust at your feet.\nPress C, then point toward the fixture to take it up, move it, name the camp or hand it over.\nWith two or more nearby kits, pack up camp takes up yours within 4 cells in one action.\nTaking it up keeps its contents and fuel. Handing it over leaves it standing and gives up the right to take it up.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Pickup access",
+        "Text": "Box guard 0/8.\nNorth: open\nEast: open\nSouth: blocked\nWest: open",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A copper pot, a coiled condenser and a receiving jar that pack into one frame.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 2,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Field site draft · storage camp box, 1 west · loading northeast of the",
+      "box.",
+      "Settling needs a lit fire beside the still.",
+      "You set this down. You can take it up or hand it over.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the still and press C toward it.",
+      "Pick reagents from your pack and choose brew the mix.",
+      "Settle at least 4 mire in one flask into water or oil.",
+      "Bake 8 mire from one flask into 1 measure of fire clay.",
+      "Distil 4 brine from one flask into a separate empty flask.",
+      "Needs: For liquid work, use a lit fire within 2 cells of the still. A",
+      "steam vent or ash bed within the same reach also works for settling.",
+      "Cost and limits: Brewing uses the selected reagents. Settling uses all",
+      "the mire in the flask. Baking leaves any extra mire.",
+      "Right now you can: take up, hand over (you can no longer take it up),",
+      "pack up camp (2 things), move and 2 more. Not now: brew the mix (Pick"
+    ],
+    "footer": "[Left] [Right] [Enter] next [Esc] [Tab] Details",
+    "tick": 4940
+  },
+  "placed-after": {
+    "tick": 4940,
+    "player": [
+      41,
+      2
+    ],
+    "hp": 33,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": true,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": [
+      40,
+      3
+    ],
+    "still": [
+      41,
+      3
+    ],
+    "reserved": null,
+    "contents": [
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17872"
+      }
+    ],
+    "plan": {
+      "Revision": 2,
+      "storage": "17872",
+      "location": [
+        41,
+        2
+      ]
+    },
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          39,
+          3
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          41,
+          3
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "Interact — choose a direction, or . for underfoot.",
+      "You set camp still down.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You set camp box down.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You plan to use this box for storage and this spot for loading.",
+      "Interact — choose a direction, or . for underfoot.",
+      "Examined camp still."
+    ]
+  },
+  "heated-original": {
+    "tick": 4190,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 28,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 4,
+        "liquid": "bog-mire",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": false,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          48,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You drop torch.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "sari-snake hits you in the body for 1 damage! (28 HP remaining)",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You boil the water off 8 mire at the fire and bake what is left: one fire clay. 4 mire stays in the flask.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "sari-snake misses you!",
+      "You (Rejoinder) miss sari-snake!",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "heated-live-actions": {
+    "cursor": 0,
+    "target": "17835",
+    "status": [
+      "In the mix: nothing picked yet. Pick reagents below."
+    ],
+    "mode": "WorldActionMenuOpen",
+    "selected": "take up",
+    "rows": [
+      {
+        "Display": "take up",
+        "key": "\u0000",
+        "Command": "TakeUp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "brew the mix",
+        "key": "b",
+        "Command": "BrewMix",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews one of the mix and uses up the picked reagents. Pick reagents below first.",
+        "via": null
+      },
+      {
+        "Display": "brew a full batch",
+        "key": "B",
+        "Command": "BrewMixBatch",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews as many as the picked reagents allow, in one go.",
+        "via": null
+      },
+      {
+        "Display": "settle 4 mire to 1 water",
+        "key": "\u0000",
+        "Command": "SettleLiquid|water|9873|4",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Settles bog-mire into clean water, 4 mire to 1. Uses 5 fuel from a nearby fire. Ready now: torch (35.5 fuel).",
+        "via": null
+      },
+      {
+        "Display": "settle 4 mire to 1 oil",
+        "key": "\u0000",
+        "Command": "SettleLiquid|oil|9873|4",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Settles bog-mire into clean oil, 4 mire to 1. Uses 5 fuel from a nearby fire. Ready now: torch (35.5 fuel).",
+        "via": null
+      },
+      {
+        "Display": "distill brine into water",
+        "key": "\u0000",
+        "Command": "Disabled:needs-distillation-inputs",
+        "IsDisabled": true,
+        "DisabledCode": "needs-distillation-inputs",
+        "DisabledReason": "Carry at least 4 brine in one flask.",
+        "Hint": "Carry at least 4 brine in one flask.",
+        "via": null
+      },
+      {
+        "Display": "hand over (you can no longer take it up)",
+        "key": "\u0000",
+        "Command": "HandOver|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "move",
+        "key": "m",
+        "Command": "MovePick|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Pick a cell with the arrow keys: green fits, red does not. It keeps its fuel; a burning fire goes out.",
+        "via": null
+      },
+      {
+        "Display": "name this camp: Home",
+        "key": "\u0000",
+        "Command": "NameCamp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Names this camp in the notes of where you keep things. Choose again for the next name.",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pour bog mire south (4) [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourLiquidVessel|bog-mire|4|Overworld.17.7.0|49|7",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "scatter grit south (1 item) [silver sand]",
+        "key": "\u0000",
+        "Command": "ScatterGrit|Overworld.17.7.0|49|6|49|7|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "10241"
+      },
+      {
+        "Display": "pour one bog mire south [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourOneLiquidVessel|bog-mire|4|Overworld.17.7.0|49|7",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "04-settle-one-earned-flask-row": {
+    "cursor": 3,
+    "target": "17835",
+    "status": [
+      "In the mix: nothing picked yet. Pick reagents below."
+    ],
+    "mode": "WorldActionMenuOpen",
+    "selected": "settle 4 mire to 1 water",
+    "rows": [
+      {
+        "Display": "take up",
+        "key": "\u0000",
+        "Command": "TakeUp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "brew the mix",
+        "key": "b",
+        "Command": "BrewMix",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews one of the mix and uses up the picked reagents. Pick reagents below first.",
+        "via": null
+      },
+      {
+        "Display": "brew a full batch",
+        "key": "B",
+        "Command": "BrewMixBatch",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Brews as many as the picked reagents allow, in one go.",
+        "via": null
+      },
+      {
+        "Display": "settle 4 mire to 1 water",
+        "key": "\u0000",
+        "Command": "SettleLiquid|water|9873|4",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Settles bog-mire into clean water, 4 mire to 1. Uses 5 fuel from a nearby fire. Ready now: torch (35.5 fuel).",
+        "via": null
+      },
+      {
+        "Display": "settle 4 mire to 1 oil",
+        "key": "\u0000",
+        "Command": "SettleLiquid|oil|9873|4",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Settles bog-mire into clean oil, 4 mire to 1. Uses 5 fuel from a nearby fire. Ready now: torch (35.5 fuel).",
+        "via": null
+      },
+      {
+        "Display": "distill brine into water",
+        "key": "\u0000",
+        "Command": "Disabled:needs-distillation-inputs",
+        "IsDisabled": true,
+        "DisabledCode": "needs-distillation-inputs",
+        "DisabledReason": "Carry at least 4 brine in one flask.",
+        "Hint": "Carry at least 4 brine in one flask.",
+        "via": null
+      },
+      {
+        "Display": "hand over (you can no longer take it up)",
+        "key": "\u0000",
+        "Command": "HandOver|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "move",
+        "key": "m",
+        "Command": "MovePick|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Pick a cell with the arrow keys: green fits, red does not. It keeps its fuel; a burning fire goes out.",
+        "via": null
+      },
+      {
+        "Display": "name this camp: Home",
+        "key": "\u0000",
+        "Command": "NameCamp|Overworld.17.7.0|17835",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "Names this camp in the notes of where you keep things. Choose again for the next name.",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "pour bog mire south (4) [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourLiquidVessel|bog-mire|4|Overworld.17.7.0|49|7",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "scatter grit south (1 item) [silver sand]",
+        "key": "\u0000",
+        "Command": "ScatterGrit|Overworld.17.7.0|49|6|49|7|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "10241"
+      },
+      {
+        "Display": "pour one bog mire south [liquid flask]",
+        "key": "\u0000",
+        "Command": "PourOneLiquidVessel|bog-mire|4|Overworld.17.7.0|49|7",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "9873"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "heated-settled": {
+    "tick": 4200,
+    "player": [
+      49,
+      6
+    ],
+    "hp": 28,
+    "drams": 0,
+    "pack": [
+      {
+        "ID": "2706",
+        "BlueprintName": "HealingTonic",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "2707",
+        "BlueprintName": "DriedMeat",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "9873",
+        "BlueprintName": "LiquidFlask",
+        "units": 1,
+        "volume": 1,
+        "liquid": "water",
+        "held": "2699"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "15246",
+        "BlueprintName": "SpringTrap",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17824",
+        "BlueprintName": "KnotflaxCord",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      },
+      {
+        "ID": "17865",
+        "BlueprintName": "FireClay",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "2699"
+      }
+    ],
+    "buyer": [
+      55,
+      5
+    ],
+    "buyerHP": 20,
+    "ready": false,
+    "buyerPack": [
+      {
+        "ID": "17839",
+        "BlueprintName": "Dagger",
+        "units": 1,
+        "volume": null,
+        "liquid": null,
+        "held": "17836"
+      }
+    ],
+    "box": null,
+    "still": [
+      49,
+      7
+    ],
+    "reserved": null,
+    "contents": null,
+    "plan": null,
+    "order": null,
+    "rig": {
+      "ID": "15864",
+      "repaired": false
+    },
+    "nativeMire": 60,
+    "residents": [
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          37,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          48,
+          7
+        ]
+      },
+      {
+        "ID": "17440",
+        "BlueprintName": "MawToad",
+        "at": [
+          68,
+          20
+        ]
+      }
+    ],
+    "log": [
+      "You boil the water off 8 mire at the fire and bake what is left: one fire clay. 4 mire stays in the flask.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "sari-snake misses you!",
+      "You (Rejoinder) miss sari-snake!",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You settle 4 mire over the fire: 1 water runs into the flask. 3 measures of mire are discarded as dregs.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "sari-snake misses you!",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "tests": {
+    "red": {
+      "passed": 41,
+      "failed": 3,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [
+        "ACarriedStillExplainsPlacementAndNamesItsFourUses",
+        "APlacedStillShowsExactInputsAndKeepsBatchRulesInDetails",
+        "AStillWithOnlyTheBrewingPartDescribesOnlyBrewing(True)"
+      ],
+      "sha256": "9623079ef8dff3e813b265e4e75acffb1025476758abd718f6e651c0f6af7291",
+      "compileErrors": 0
+    },
+    "final": {
+      "passed": 381,
+      "failed": 0,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [],
+      "sha256": "708d2814a149f93aa19309e142c665e54f444643908933d60736bc97b617e26d",
+      "compileErrors": 0
+    }
+  },
+  "carriedPrivateSaveSha256": {
+    "Quick.json": "fefe8e168b46d659f616637a922cbab91ff4c19a01c88356dab85689e7fbae50",
+    "Quick.sav.gz": "e088b89a65d4d5e425598502b43c2160529d89095c042906b48be01ba5a60129",
+    "Quick.json.bak": "3aa79d126e631afcae01df44285f2fd3894d25454d68fac932e1c0d5729af941",
+    "Quick.sav.gz.bak": "f77a00ee865a1a30b9c4bc7a68f32b8b3ecda853f7dcd8616ce24d7141cf81d9"
+  },
+  "placedPrivateSaveSha256": {
+    "Quick.json": "c0f8b7077ad15d11d87c25ecb5e86e52e698fb74e18b03537d67279c3e9e84bd",
+    "Quick.sav.gz": "b84e4ff0771293099473ffd78126f21e430c976c195086ed239664e5626c2954",
+    "Quick.json.bak": "fefe8e168b46d659f616637a922cbab91ff4c19a01c88356dab85689e7fbae50",
+    "Quick.sav.gz.bak": "e088b89a65d4d5e425598502b43c2160529d89095c042906b48be01ba5a60129"
+  },
+  "heatedPrivateSaveSha256": {
+    "Quick.json": "e1641b974742f380924da0589fe82447b4b0e08bd75f82b9177fe828f6b018a0",
+    "Quick.sav.gz": "4a823a76fb5546d533973c3fa4c99da030967a1d75b825e9aa759afc5d6119e6",
+    "Quick.json.bak": "978de5db5b961e87836cf4e1740024fb75dc58f189646bf6ec4affd4e63d9881",
+    "Quick.sav.gz.bak": "34d8072ac00320ba60f8d7f35f618f1ff09435619dfad4b9b3942fcc49b97164"
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  }
+}

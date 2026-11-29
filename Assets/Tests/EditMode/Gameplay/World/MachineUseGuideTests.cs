@@ -240,11 +240,16 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("take it up", Line(standing, UseGuides.NotesHeading));
         }
 
-        [Test] public void ACarriedStillExplainsSettingDownNotSettling_Counter()
+        [Test] public void ACarriedStillExplainsPlacementAndNamesItsFourUses()
         {
-            var carried = All(Guide(Carry("CampStill"), true));
-            StringAssert.Contains("set down", carried); StringAssert.Contains("Once it is set down, press C beside it to brew", carried);
-            Assert.That(carried, Does.Not.Contain("choose settle"), "the settling and baking verbs belong to the standing still"); Assert.That(carried, Does.Not.Contain("brew the mix"));
+            var item = Carry("CampStill");
+            var carried = Section(ExamineDocumentBuilder.BuildInventory(item, Actor), UseGuides.Heading).OverviewText;
+            StringAssert.Contains("choose set down", carried);
+            StringAssert.Contains("Brew reagents", carried);
+            StringAssert.Contains("settle mire into water or oil", carried);
+            StringAssert.Contains("bake fire clay", carried);
+            StringAssert.Contains("distil brine", carried);
+            Assert.That(carried, Does.Not.Contain("brew the mix").And.Not.Contain("separate empty flask"));
         }
 
         [Test] public void AHandedOverOrWorldFixtureDoesNotSayItCanBeTakenUp()
@@ -418,14 +423,43 @@ namespace CavesOfOoo.Tests
             var village = Place("Campfire", 11, 11); Assert.False(UseGuides.Collect(village, Zone, Zone.GetEntityCell(village), Actor, new List<string>()), "an ordinary campfire has no guide");
         }
 
-        [Test] public void TheStillExplainsBrewingSettlingAndBakingWithItsRates()
+        [Test] public void APlacedStillShowsExactInputsAndKeepsBatchRulesInDetails()
         {
-            var still = Standing("CampStill"); var lines = Guide(still); string how = Line(lines, "How to use");
-            StringAssert.Contains("brew the mix", how); StringAssert.Contains("settle", how); StringAssert.Contains("bake", how);
-            StringAssert.Contains("to settle: a flask with at least " + LiquidSettlingPart.Ratio + " units", Line(lines, "Needs")); StringAssert.Contains("to bake clay: a flask with at least " + LiquidSettlingPart.ClayRatio + " units", Line(lines, "Needs")); StringAssert.Contains(LiquidSettlingPart.FuelPerBatch + " fuel", Line(lines, "Needs"));
-            string limits = Line(lines, "Cost and limits");
-            StringAssert.Contains("spends " + LiquidSettlingPart.ClayRatio + " mire for 1 fire clay", limits);
-            StringAssert.Contains("leaves any extra mire in the flask", limits);
+            var still = Standing("CampStill");
+            var document = StandingExamine(still);
+            var overview = Section(document, UseGuides.Heading).OverviewText;
+
+            Assert.That(overview.Split('\n'), Does.Contain("Pick reagents from your pack and choose brew the mix.")
+                .And.Contain($"Settle at least {LiquidSettlingPart.Ratio} mire in one flask into water or oil.")
+                .And.Contain($"Bake {LiquidSettlingPart.ClayRatio} mire from one flask into 1 measure of fire clay.")
+                .And.Contain("Distil 4 brine from one flask into a separate empty flask."));
+            StringAssert.Contains($"fire within {LiquidSettlingPart.FireReach} cells of the still", overview);
+            StringAssert.Contains("steam vent or ash bed within the same reach also works for settling", overview);
+            StringAssert.Contains("Settling uses all the mire in the flask. Baking leaves any extra mire.", overview);
+            Assert.That(overview, Does.Not.Contain("full batch").And.Not.Contain("crust").And.Not.Contain("spends"));
+
+            var notes = Section(document, UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            StringAssert.Contains($"{LiquidSettlingPart.FuelPerBatch} fuel per flask", notes.Text);
+            StringAssert.Contains($"Baking fire clay spends {LiquidSettlingPart.ClayFuel} fuel", notes.Text);
+            StringAssert.Contains("Distilling spends 5 fuel", notes.Text);
+            StringAssert.Contains("clear, dry ground", notes.Text);
+            StringAssert.Contains("brew a full batch", notes.Text);
+            Assert.That(Section(document, "Description").DetailsOnly, Is.True);
+            StringAssert.Contains("separate empty flask", All(Guide(still)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AStillWithOnlyTheBrewingPartDescribesOnlyBrewing(bool carried)
+        {
+            var still = carried ? Carry("CampStill") : Standing("CampStill");
+            still.RemovePart(still.GetPart<LiquidSettlingPart>());
+            var document = carried ? ExamineDocumentBuilder.BuildInventory(still, Actor) : StandingExamine(still);
+            var overview = Section(document, UseGuides.Heading).OverviewText;
+
+            Assert.That(overview.ToLowerInvariant(), Does.Contain("brew").And.Not.Contain("settle")
+                .And.Not.Contain("bake").And.Not.Contain("distil").And.Not.Contain("fire within"));
         }
 
         [Test] public void TheBenchAndTheForgeExplainCrafting_AndACarriedBenchLeavesItToTheKit()
