@@ -22,3 +22,14 @@ The targeted Unity suite passed 535 checks. The same missing-icon
 test that failed before this change was the sole failure. The
 previous control lists its four entries.
 [Native observations](observations.json) · [Edit Mode results](native-tests.xml.gz) · [Icon control](../AnatomicalEquipment20261129/icon-control.xml.gz)
+
+## Standalone Mac
+
+The signed universal build at `a24082817` opened the isolated Peat
+Works save on Apple M5. Both hands showed the previously equipped
+greatsword. Switching to Available Gear and applying the slot filter
+worked from the keyboard. The old selected-slot summary was absent.
+The package check preserved ordinary saves, preferences, and the
+retained apps. Intel binaries passed signature verification. Actual
+play was on Apple silicon.
+[Mac receipt](mac-receipt.json)
