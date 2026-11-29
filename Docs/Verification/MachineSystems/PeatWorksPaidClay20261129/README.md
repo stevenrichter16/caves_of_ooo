@@ -37,3 +37,13 @@ four-file archives. Both preference domains, 880 normal save files and
 87 unrelated tracked changes matched their pretest bytes.
 
 [Bake clay](01-bake-clay-at-peat-works.png) · [Quote the pickup](02-book-exact-peat-works-clay.png) · [Reserved box](03-box-stays-while-landing-is-occupied.png) · [Claim payment](03-collect-clay-payment.png) · [Repair the rig](04-repair-the-same-rig.png) · [Exact observations](observations.json)
+
+## Mac package
+
+The universal app was built from `85c520911` and launched on an Apple M5.
+Continue opened the repaired Peat Works branch. Ordinary Interact and
+Examine showed the patched rig and the saved 16 drams. That app check
+used the repaired checkpoint. The earlier Editor play exercised the
+actual work and payment sequence.
+
+[Standalone Examine](mac-restored-rig.png) · [Build and preservation receipt](mac-package.json)

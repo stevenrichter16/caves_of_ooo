@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "85c52091156ad8e18ed90189f3737b09107e3981",
+  "package": "/Users/steven/coo-verification/builds/mac-85c520911-20261129/CavesOfOoo.app",
+  "hardware": "Apple M5",
+  "unity": "6000.3.4f1",
+  "build": {
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 21.511160999999998,
+    "bytes": 365626669
+  },
+  "committedInputs": 32360,
+  "manifestSha256": "328d5733fd198fd9d4968e480fd478ea5c3634465c6ad6a1f0c22db0d80b7af5",
+  "appFiles": 186,
+  "stagingImportChanges": 84,
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "retainedApps": 21,
+  "normalSaveFiles": 862,
+  "normalPreferencesByteExact": {
+    "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+    "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+  },
+  "privateSaveFiles": {
+    "Quick.json": "7dd032f94c8cd3a8a8e5e83a45933d7ed901a76d6155d63185734611174a6df1",
+    "Quick.json.bak": "cc5e54545d8e08f9fa04ec346a802da9a27895e2d91bb7218fae3527715a7eca",
+    "Quick.sav.gz": "cecb990662e680a44ebfde1a6ed3ea3f7fab980e992c4846f6583c54be220c1d",
+    "Quick.sav.gz.bak": "058c382a8394dd40b9405b3de1e8b39b843fda46c7c3ac34fce265c843710421"
+  },
+  "standaloneActions": [
+    "Continue",
+    "Interact southeast",
+    "Examine field work rig"
+  ],
+  "observed": [
+    "Patched working surface holds firm",
+    "14/43 HP",
+    "16 drams",
+    "55,4"
+  ],
+  "screenshot": "mac-restored-rig.png",
+  "screenshotSha256": "7a5ebf78bf94367b89c1f1a4607819cc0dd052162ab848cdd9e07940036fe76a",
+  "bootLogSha256": "07b1b453f1924d59184bed6e7cfc9abdd50ce6ad7726ee674b0cb8b8e4a6e7dd"
+}

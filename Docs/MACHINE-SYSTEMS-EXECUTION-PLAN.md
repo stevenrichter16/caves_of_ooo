@@ -1,11 +1,19 @@
+**Mac Peat Works pickup milestone — November 29, 2026, America/Chicago.**
+The universal Mac app from `85c520911` includes the paid clay order,
+ordinary camp box craft and shorter materials Examine. On Apple M5 the
+owned app continued the repaired Peat Works save. The normal rig reader
+showed its patched working surface and the player still had 16 drams.
+The package retained 21 earlier apps.
+[Mac verification](Verification/MachineSystems/PeatWorksPaidClay20261129/mac-package.json)
+
 **Sell locally processed clay to Ressa — November 29, 2026, America/Chicago.**
 The traveler baked and boxed one measure from the main cut. The original
 cutter quoted 16 drams and walked the two-step shed route. Occupying the
 landing kept the box, clay and funds in place through Continue. Moving
 aside allowed collection, payout and ordinary repair with two measures.
 This controlled replay retained earned materials and equipment, excluded
-four pursuing animals and supplied an empty shed box. Next package this
-playable set and qualify a paid route with live wildlife.
+four pursuing animals and supplied an empty shed box. A paid route with
+live wildlife remains open.
 [Native Peat Works clay purchase](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md)
 
 **Read common materials at a glance — November 29, 2026, America/Chicago.**
