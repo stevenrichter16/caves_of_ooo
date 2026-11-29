@@ -1,3 +1,15 @@
+**A booked porter can use grit left at Gleaners’ — November 29, 2026.**
+The payer can leave one real dose at the loading post and reclaim it
+unused. A loaded porter in reach tries ordinary walking first. One
+use near the post shares the existing footing layer and takes an action.
+Controlled native play preserved the original seven-dram order through
+Continue before and after use, crossed on the next turn and delivered
+the exact clay. Matched unauthorized and dry controls distinguish
+required, optional and unavailable supply. 258 pass and one explicit
+generator skip. Next survey the shared western allotment–Morrowfast
+edge for one escorted physical shipment. The current Mac remains Stump.
+[Gleaners’ supply evidence](Verification/MachineSystems/PorterGritStop20261129/README.md)
+
 **Trade route architecture — November 29, 2026, America/Chicago.**
 Audited live porter hire, NPC freight and search, paid field buyers,
 loading and defense, physical catches, rotating market stock and

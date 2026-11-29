@@ -194,18 +194,39 @@ trust could shape who offers regular business as a later optional rule.
 
 ## First complete routes to qualify
 
-1. **One existing load and one optional stop.** At Gleaners’, use the
-   existing hired-carrier order, actual parcel and shelf. A grit stop is the
-   first candidate because an ordinary grit application already let that
-   loaded carrier walk across a slippery step. Verify that the carrier can
-   take an authorized unit and apply the same physical effect. The player
-   can treat the step themselves, use a dry alternative where one exists,
-   or carry the load. Begin with the existing controlled footing comparison
-   and qualify a natural worksite reason before adding a regular order.
+### Gleaners’ supply-stop trial
+
+Reference Glade’s loading post has a private supply space. The payer can
+leave one carried grit for the current local delivery or reclaim it while
+unused. The clay box, buyer’s stock and receiving shelf keep separate
+custody. The permission expires with that order.
+
+The first trial still requires a walkable route at booking. The supply
+covers a slippery blockage that develops afterward. When the loaded porter
+is near the post, try the ordinary route first. If it is blocked, consider
+one adjacent slippery step. Spend the grit only
+if that step opens a safe bounded walk to the receiving shelf. Applying
+it costs the porter one action. On their next turn they recheck footing
+and move through the usual rules. Empty, unauthorized, already passable
+and still unsafe approaches preserve the supply and the booked cargo.
+[Native supply-stop comparison](Verification/MachineSystems/PorterGritStop20261129/README.md)
+
+1. **One existing load and one optional stop.** The Gleaners’ trial
+   verifies that a loaded worker can use one authorized dose on a blocked
+   step and deliver the same parcel after Continue. The player can treat
+   the step personally, use a dry alternative or carry the load. Qualify
+   a naturally occurring blockage before relying on this intervention in
+   a wider route.
 2. **One adjacent-zone crossing.** Select an existing road or named
    transfer point. Verify the carrier and exact cargo on each side, either
    via a continuous walk or a witnessed relay. Compare a normal open route
-   and an honest interruption. Keep loss and party AI integrated.
+   and an honest interruption. The western allotment and Morrowfast share
+   an edge the player has already walked. An escorted crossing can test
+   physical arrival and saved custody while preserving the carrier’s
+   ordinary turn, party membership and movement rules. A funded
+   hearthbulb shipment could reach a west-side receiver and go to an
+   existing cooking use. Qualify the actual approach distance and keep
+   Farra’s existing reserved provisions separate.
 3. **A field-to-town lot.** At one fishing or processing site, connect an
    earned output to a consumer. The Stump trap already fills its adjacent
    box, and Morrowfast already cooks the fish. Qualify a buyer with a

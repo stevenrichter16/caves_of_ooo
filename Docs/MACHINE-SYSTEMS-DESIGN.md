@@ -441,6 +441,15 @@ scattering one coarse grit let the porter carrying paid clay cross a
 supplied slick and continue to the receiving shelf.
 [Porter footing trial](Verification/MachineSystems/PorterGritFooting20261128/README.md)
 
+**A route supply belongs to the agreed delivery.**
+For the Gleaners’ trial, use a private compartment at the fixed loading
+post. The payer can leave one real dose for the loaded porter and reclaim
+it if unused. A clear walking route takes priority. The porter can use
+the same footing effect as the player when a slippery step beside the
+post closes a booked route. The treatment uses an action and ordinary
+movement resumes on a later turn.
+[Supply-stop design](TRADE-ROUTES.md#gleaners-supply-stop-trial)
+
 **Campfires show the moisture change before drying gear.**
 One action beside a hot fire removes up to 25 points of moisture from
 one eligible carried item. The action names the item and shows both

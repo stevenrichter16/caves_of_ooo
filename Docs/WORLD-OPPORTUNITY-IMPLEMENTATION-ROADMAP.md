@@ -1,3 +1,10 @@
+**Leave a finite supply for hired freight for #21–27 and #41–45.**
+The same paid Gleaners’ carrier can use authorized grit from the
+loading post if it restores the current walk. The dose has an ordinary
+use outside freight. The clear matched walk skips the stop. The paused
+and treated branches keep the same cargo and fare across Continue.
+[Supply stop](Verification/MachineSystems/PorterGritStop20261129/README.md)
+
 **Stage a catch in an adjacent camp box for #21–27 and #41–45.**
 The existing fish trap can store the current catch directly. This keeps
 the same physical output available as a personal cache or later cargo.

@@ -13,6 +13,9 @@ namespace CavesOfOoo.Core
         /// body. Taking a maximum avoids charging projected pools or wide bodies
         /// repeatedly. Null actors preserve legacy unweighted searches.</summary>
         public static int ForStep(Zone zone, int x, int y, Entity actor)
+            => ForStep(zone, x, y, actor, null);
+
+        internal static int ForStep(Zone zone, int x, int y, Entity actor, Cell proposedGrit)
         {
             if (zone == null || actor == null) return 0;
             int max = 0;
@@ -20,7 +23,7 @@ namespace CavesOfOoo.Core
             {
                 if (cell == null) continue;
                 max = Math.Max(max, GasNavigationWeight.ForCell(cell, actor));
-                max = Math.Max(max, ForCell(cell, actor));
+                max = Math.Max(max, ForCell(cell, actor, cell == proposedGrit));
             }
             return max;
         }
@@ -29,12 +32,15 @@ namespace CavesOfOoo.Core
         /// cost but not action blocking or harmful stat changes. Incoming negative
         /// resistance modifiers are included conservatively before claiming immunity.</summary>
         public static int ForCell(Cell cell, Entity actor)
+            => ForCell(cell, actor, false);
+
+        private static int ForCell(Cell cell, Entity actor, bool proposedGrit)
         {
             if (cell == null || actor == null || !actor.HasTag("Creature")) return 0;
             int max = SteamContact.ForCell(cell, actor);
             if (!LiquidRegistry.IsInitialized) return max;
             var state = cell.ParentZone?.TileState.Get(cell.X, cell.Y);
-            if (state != null && !LiquidSlipSystem.HasGrit(cell.ParentZone, cell.X, cell.Y))
+            if (state != null && !proposedGrit && !LiquidSlipSystem.HasGrit(cell.ParentZone, cell.X, cell.Y))
                 for (int i = 0; i < state.Coatings.Count; i++)
                 {
                     var layer = state.Coatings[i];

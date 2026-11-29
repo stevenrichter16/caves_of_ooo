@@ -168,10 +168,27 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        internal static bool ClearStep(Entity worker, Zone zone, Cell step) => zone.CanPlaceFootprint(worker, step.X, step.Y)
+        internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
             && HasUsableFooting(zone.TileState.Get(step.X, step.Y))
-            && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0
+            && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
+
+        private static bool UnobstructedStep(Entity worker, Zone zone, Cell step) => zone.CanPlaceFootprint(worker, step.X, step.Y)
             && !step.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<TriggerOnStepPart>() || e != worker && e.HasTag("Creature"));
+
+        internal static bool CanOpenStepWithGrit(Entity worker, Zone zone, Cell step, Entity target)
+        {
+            var at = zone.GetEntityCell(worker);
+            var end = zone.GetEntityCell(target);
+            if (step == null || at == null || end == null || step == end
+                || Math.Abs(step.X - at.X) + Math.Abs(step.Y - at.Y) != 1) return false;
+            var state = zone.TileState.Get(step.X, step.Y);
+            return state != null && state.Coatings.Count > 0 && state.Residues.Count == 0
+                && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 && string.IsNullOrEmpty(state.Cloud)
+                && SafeSlipperyCoatings(state) && UnobstructedStep(worker, zone, step)
+                && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker, step) == 0
+                && Distance(at, end) <= MaximumSteps + 1
+                && RouteToCell(worker, end, zone, plannedStart: step) is { Count: < MaximumSteps };
+        }
 
         // A local observation, before a particular carrier or route is known.
         // It shares footing with ClearStep and reads only disclosed obstacles.
@@ -206,6 +223,11 @@ namespace CavesOfOoo.Core
             var grit = state.Residues[0];
             if (grit?.Id != CombatUtilityActions.GritResidue || grit.Turns <= 0
                 || grit.Turns == ZoneTileState.Permanent || !string.IsNullOrEmpty(grit.ProjectionOwnerId)) return false;
+            return SafeSlipperyCoatings(state);
+        }
+
+        private static bool SafeSlipperyCoatings(ZoneTileState.TileState state)
+        {
             foreach (var coating in state.Coatings)
             {
                 if (coating == null || coating.Turns <= 0 || coating.Turns == ZoneTileState.Permanent

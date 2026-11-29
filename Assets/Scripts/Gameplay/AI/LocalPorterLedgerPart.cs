@@ -18,16 +18,21 @@ namespace CavesOfOoo.Core
         public LocalPorterPhase Phase;
         public int Fare, OriginX, OriginY, ShelfX, ShelfY;
         public string OrderID, OrderZone, Manifest, Note;
+        public Entity GritSupplyOwner;
+        public string GritSupplyOrder;
         public const string HirePrefix = "LocalPorterHire:";
         public const string CancelPrefix = "LocalPorterCancel:";
+        private const string LeaveGritPrefix = "LocalPorterLeaveGrit:";
+        private const string ReclaimGritPrefix = "LocalPorterReclaimGrit:";
         private const int DepartureFee = 1;
         [NonSerialized] private bool _acting;
 
         internal bool Active => Phase is LocalPorterPhase.Booked or LocalPorterPhase.Carrying or LocalPorterPhase.Returning;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 24;
-        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(HirePrefix, StringComparison.Ordinal) == true
-            || command?.StartsWith(CancelPrefix, StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => command != null
+            && (command.StartsWith(HirePrefix, StringComparison.Ordinal) || command.StartsWith(CancelPrefix, StringComparison.Ordinal)
+                || command.StartsWith(LeaveGritPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimGritPrefix, StringComparison.Ordinal));
 
         public string DescribeState(DescribeContext context)
         {
@@ -36,8 +41,9 @@ namespace CavesOfOoo.Core
             if (agreement != null) return agreement;
             if (Active && context.Viewer != Payer)
                 return shipment == null ? "The porter has a delivery booked." : "The porter is carrying out a delivery to the wayside kitchen.";
-            if (!Active) return Note ?? (shipment != null ? "A box of lining clay waits for the wayside kitchen."
-                : $"Pack {DeliveryStoragePart.ParcelMeasureText(Shelf, context.Zone)} measures of clay and set the box at this loading marker. Manual carrying remains free.");
+            string supply = DescribeGritSupply(context.Viewer);
+            if (!Active) return (Note ?? (shipment != null ? "A box of lining clay waits for the wayside kitchen."
+                : $"Pack {DeliveryStoragePart.ParcelMeasureText(Shelf, context.Zone)} measures of clay and set the box at this loading marker. Manual carrying remains free.")) + supply;
             int held = Phase == LocalPorterPhase.Booked ? Fare : Fare - DepartureFee;
             string status = Phase switch
             {
@@ -45,7 +51,7 @@ namespace CavesOfOoo.Core
                 LocalPorterPhase.Returning => "The porter is returning the box.",
                 _ => "The porter has the packed box."
             };
-            return status + $" {held} drams held here. " + Note;
+            return (status + $" {held} drams held here. " + Note).TrimEnd() + supply;
         }
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines) => lines.Add(DescribeState(context));
@@ -67,6 +73,7 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions" && Shipment == null && AtPost(actor, zone))
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
+                AddGritSupplyActions(actor, zone, actions);
                 if (Active)
                 {
                     if (actor == Payer && Phase != LocalPorterPhase.Returning)
@@ -83,9 +90,16 @@ namespace CavesOfOoo.Core
             string command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command)) return true;
             var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
-            bool accepted = tx != null && AtPost(actor, zone) && (command.StartsWith(CancelPrefix, StringComparison.Ordinal)
-                ? Active && actor == Payer && command == CancelPrefix + OrderID && RequestCancel(zone, tx)
-                : Shipment == null && Book(actor, zone, command, tx));
+            bool accepted = tx != null && AtPost(actor, zone) && (command switch
+            {
+                _ when command.StartsWith(CancelPrefix, StringComparison.Ordinal) =>
+                    Active && actor == Payer && command == CancelPrefix + OrderID && RequestCancel(zone, tx),
+                _ when command.StartsWith(LeaveGritPrefix, StringComparison.Ordinal) =>
+                    ChangeGritSupply(actor, zone, command, tx, reclaim: false),
+                _ when command.StartsWith(ReclaimGritPrefix, StringComparison.Ordinal) =>
+                    ChangeGritSupply(actor, zone, command, tx, reclaim: true),
+                _ => Shipment == null && Book(actor, zone, command, tx)
+            });
             e.Handled = accepted;
             return !accepted;
         }
@@ -189,7 +203,8 @@ namespace CavesOfOoo.Core
                 return Execute(zone, Phase == LocalPorterPhase.Returning ? ReturnBox : Deliver);
 
             var route = LocalPorterPart.Route(Worker, target, zone);
-            if (route == null || route.Count == 0) return Pause("The walking route is blocked.");
+            if (route == null || route.Count == 0)
+                return TryUseGritSupply(zone) || Pause("The walking route is blocked.");
             var next = route[0];
             var here = zone.GetEntityCell(Worker);
             var phase = Phase;
@@ -205,6 +220,139 @@ namespace CavesOfOoo.Core
                 Note = null;
             }
             return moved;
+        }
+
+        private bool HasSupplyPost(Zone zone) => zone?.ZoneID == GleanersDistrict.SurfaceID
+            && ParentEntity.BlueprintName == "GleanersLoadingMarker" && Shipment == null;
+
+        // A private compartment on this fixed public post. The marker has no
+        // generic container actions and this pack is separate from the parcel.
+        private Entity SupplyUnit => ParentEntity?.GetPart<InventoryPart>()?.Objects is { Count: 1 } items ? items[0] : null;
+
+        private string DescribeGritSupply(Entity viewer)
+        {
+            if (GritSupplyOwner == null || GritSupplyOwner != viewer) return "";
+            if (SupplyUnit != null)
+                return (Phase is LocalPorterPhase.Booked or LocalPorterPhase.Carrying) && GritSupplyOrder == OrderID
+                    ? " One grit is ready at the post." : " One unused grit can be taken back.";
+            return GritSupplyOrder == OrderID ? " The porter used the grit left at the post." : "";
+        }
+
+        private bool MayLeaveGrit(Entity actor, Zone zone) => actor?.HasTag("Player") == true
+            && HasSupplyPost(zone) && AtPost(actor, zone) && actor == Payer && EscrowCurrent()
+            && (Phase is LocalPorterPhase.Booked or LocalPorterPhase.Carrying)
+            && GritSupplyOrder != OrderID
+            && (ParentEntity.GetPart<InventoryPart>() is not { } supply || supply.Objects.Count == 0 && supply.EquippedItems.Count == 0);
+
+        private Entity OfferedGrit(Entity actor, Zone zone)
+        {
+            if (!MayLeaveGrit(actor, zone)) return null;
+            var pack = actor.GetPart<InventoryPart>();
+            return pack?.Objects.FirstOrDefault(item => pack.CanConsumeOne(item) && WorldResourceActions.Carried(actor, item, false)
+                && !LocalPorterReservationPart.Blocks(item)
+                && item.GetPart<GritMaterialPart>()?.IsUsableMaterial() == true);
+        }
+
+        private string GritSupplyKey(Entity actor, Entity unit, bool reclaim) =>
+            (reclaim ? ReclaimGritPrefix : LeaveGritPrefix) + actor.ID + ":" + (reclaim ? GritSupplyOrder : OrderID)
+                + ":" + unit.ID + ":" + (unit.GetPart<StackerPart>()?.StackCount ?? 1);
+
+        private void AddGritSupplyActions(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || !HasSupplyPost(zone)) return;
+            if (OfferedGrit(actor, zone) is { } grit)
+                actions.AddActionWithHint("LeavePorterGrit", "leave one grit for this delivery", GritSupplyKey(actor, grit, false),
+                    "The loaded porter can use it at a blocked slippery step beside this post. Take it back if unused.",
+                    '\0', 52, time: ActionTime.Free);
+            if (actor == GritSupplyOwner && SupplyUnit is { } stock)
+                actions.AddActionWithHint("ReclaimPorterGrit", "take back unused grit", GritSupplyKey(actor, stock, true),
+                    "Return the grit to your pack and cancel permission to use it.", '\0', 52, time: ActionTime.Free);
+        }
+
+        private bool ChangeGritSupply(Entity actor, Zone zone, string command, InventoryTransaction tx, bool reclaim)
+        {
+            if (!HasSupplyPost(zone)) return false;
+            var unit = reclaim ? (actor == GritSupplyOwner ? SupplyUnit : null) : OfferedGrit(actor, zone);
+            var pack = actor.GetPart<InventoryPart>();
+            if (unit == null || pack == null || GritSupplyKey(actor, unit, reclaim) != command
+                || !tx.TryClaim(ParentEntity, actor, command) || !tx.TryClaim(unit, actor, command)) return false;
+            var storage = ParentEntity.GetPart<InventoryPart>();
+            if (storage == null)
+            {
+                storage = new InventoryPart();
+                tx.Do(() => ParentEntity.AddPart(storage), () =>
+                {
+                    if (storage.Objects.Count == 0 && storage.EquippedItems.Count == 0) ParentEntity.RemovePart(storage);
+                });
+            }
+            string order = OrderID;
+            if (!reclaim && unit.GetPart<StackerPart>()?.StackCount > 1)
+            {
+                var split = new SeparateOneCommand(unit);
+                if (!split.Execute(new InventoryContext(actor, zone), tx).Success || split.SeparatedItem == null) return false;
+                unit = split.SeparatedItem;
+            }
+            var from = reclaim ? storage : pack;
+            var to = reclaim ? pack : storage;
+            var source = InventoryTransferSnapshot.Capture(from);
+            var destination = InventoryTransferSnapshot.Capture(to, unit);
+            tx.Do(null, source.Restore);
+            tx.Do(null, destination.Restore);
+            if (!source.Apply(() => from.RemoveObject(unit))
+                || !destination.Apply(() => reclaim ? to.AddCraftedUnitWithinCapacity(unit, out _) : to.AddRetrievedObject(unit))
+                || !destination.ClaimChanges(tx, actor, command)) return false;
+            source.WatchChangedOwners(tx);
+            destination.WatchChangedOwners(tx);
+            var priorOwner = GritSupplyOwner;
+            string priorOrder = GritSupplyOrder;
+            tx.Do(() => { GritSupplyOwner = reclaim ? null : actor; GritSupplyOrder = reclaim ? null : order; },
+                () => { GritSupplyOwner = priorOwner; GritSupplyOrder = priorOrder; });
+            tx.BeforeCommit(() => HasSupplyPost(zone) && AtPost(actor, zone) && ParentEntity.GetPart<InventoryPart>() == storage
+                && actor.GetPart<InventoryPart>() == pack && (reclaim ? SupplyUnit == null && GritSupplyOwner == null
+                    : GritSupplyOwner == actor && GritSupplyOrder == order && OrderID == order && Payer == actor
+                        && (Phase is LocalPorterPhase.Booked or LocalPorterPhase.Carrying) && EscrowCurrent() && SupplyUnit == unit));
+            tx.AfterCommit(() => MessageLog.Add(reclaim ? "You take back the unused grit." : "You leave one grit for this delivery."));
+            return true;
+        }
+
+        private bool TryUseGritSupply(Zone zone)
+        {
+            var worker = Worker;
+            var payer = Payer;
+            var here = zone.GetEntityCell(worker);
+            var storage = ParentEntity.GetPart<InventoryPart>();
+            string order = OrderID;
+            var unit = SupplyUnit;
+            if (Phase != LocalPorterPhase.Carrying || !HasSupplyPost(zone) || here == null || payer == null
+                || order != GritSupplyOrder || GritSupplyOwner != payer || unit?.GetPart<GritMaterialPart>() is not { } grit
+                || SpatialQuery.Distance(zone, worker, ParentEntity) > 1) return false;
+            foreach (var (dx, dy) in LocalPorterPart.ApproachDirections)
+            {
+                var step = zone.GetCell(here.X + dx, here.Y + dy);
+                if (!LocalPorterPart.CanOpenStepWithGrit(worker, zone, step, Shelf)) continue;
+                bool Current() => HasSupplyPost(zone) && SiteCurrent(zone) && Worker == worker && Payer == payer
+                    && OrderID == order && GritSupplyOrder == order && GritSupplyOwner == payer
+                    && ParentEntity.GetPart<InventoryPart>() == storage && zone.GetEntityCell(worker) == here
+                    && SpatialQuery.Distance(zone, worker, ParentEntity) <= 1 && Phase == LocalPorterPhase.Carrying
+                    && StaticShelf(zone) && EmptyShelf() && EscrowCurrent() && Reserved(zone) && Carrying(zone)
+                    && Role?.Available(worker, zone) == true && Role.Fits(worker, Box, alreadyCarried: true, out _, Shelf);
+                return Execute(zone, (_, tx) =>
+                {
+                    if (!Current() || SupplyUnit != unit || !Claim(tx, worker)
+                        || !grit.TryApplyFrom(worker, ParentEntity, zone, step, tx, Current,
+                            () => SupplyUnit == null && LocalPorterPart.Route(worker, Shelf, zone) is { Count: > 0 } path
+                                && path[0] == step)) return false;
+                    tx.AfterCommit(() =>
+                    {
+                        Note = null;
+                        Diag.Record("ai", "PorterGritStopUsed", worker, ParentEntity,
+                            new { order, item = unit.ID, box = Box.ID, step.X, step.Y });
+                        if (here.IsVisible) MessageLog.Add($"{worker.GetDisplayName()} takes the grit from the post and scatters it on the slick ground.");
+                    });
+                    return true;
+                });
+            }
+            return false;
         }
 
         private bool Load(Zone zone, InventoryTransaction tx)

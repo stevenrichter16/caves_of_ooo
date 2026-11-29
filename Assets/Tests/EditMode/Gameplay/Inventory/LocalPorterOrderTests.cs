@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -128,6 +129,151 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, returnedClay.GetPart<StackerPart>().StackCount);
             Assert.That(destination.GetPart<ContainerPart>().Contents, Is.Empty);
             Assert.That(returned.Box.GetPart<ContainerPart>().Contents, Is.Empty);
+        }
+
+        [TestCase(true, true)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void HiredGleanersPorterUsesOnlyAuthorizedGritWhenTheLoadedWalkNeedsIt(bool authorized, bool slippery)
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, clay, _) = ArrangeHomeFreight(content);
+            var marker = ledger.ParentEntity;
+            var worker = ledger.Worker;
+            var box = ledger.Box;
+            var post = Zone.GetEntityCell(marker);
+            post.IsVisible = post.Explored = true;
+            var grit = content.Factory.CreateEntity("CoarseGrit");
+            grit.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(Pack.AddObject(grit));
+            Assert.True(worker.GetPart<LocalPorterPart>().TryQuote(Actor, box, ledger.Shelf, Zone, out var quote, out var refused), refused);
+            var step = quote.Steps[0];
+
+            Assert.True(Act(marker, Hire(ledger)));
+            int fare = ledger.Fare;
+            string order = ledger.OrderID;
+            Assert.True(ledger.TryAct(Zone));
+            Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Carrying));
+            Assert.That(SpatialQuery.Distance(Zone, worker, marker), Is.LessThanOrEqualTo(1));
+
+            if (authorized)
+            {
+                var leaveGrit = WorldInteractionSystem.GatherCellActions(marker, post, Actor).SingleOrDefault(row =>
+                    !row.IsDisabled && row.Display.StartsWith("leave one grit", StringComparison.OrdinalIgnoreCase));
+                Assert.That(leaveGrit, Is.Not.Null, "The loading marker should offer one dose for this delivery.");
+                Assert.True(Act(leaveGrit.Via ?? marker, leaveGrit.Command));
+                Assert.That(grit.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            }
+
+            var start = Zone.GetEntityCell(worker);
+            Assert.That(Math.Abs(step.X - start.X) + Math.Abs(step.Y - start.Y), Is.EqualTo(1));
+            if (slippery)
+            {
+                // Make the first step the only usable exit, while leaving the rest of the quoted walk open.
+                foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+                {
+                    var neighbor = Zone.GetCell(start.X + dx, start.Y + dy);
+                    if (neighbor != null && neighbor != step)
+                        Zone.TileState.AddHeat(neighbor.X, neighbor.Y, 2);
+                }
+                Zone.TileState.WriteCoating(step.X, step.Y, "oil", 30);
+            }
+
+            Assert.That(ledger.TryAct(Zone), Is.EqualTo(authorized || !slippery));
+            Assert.That(Zone.GetEntityCell(worker), Is.SameAs(slippery ? start : step));
+            Assert.That(Zone.TileState.HasResidue(step.X, step.Y, CombatUtilityActions.GritResidue), Is.EqualTo(authorized && slippery));
+            Assert.That(grit.GetPart<StackerPart>().StackCount, Is.EqualTo(authorized ? 1 : 2));
+            Assert.That(ledger.OrderID, Is.EqualTo(order));
+            Assert.That(box.GetPart<PhysicsPart>().InInventory, Is.SameAs(worker));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
+            Assert.That(TradeSystem.GetDrams(marker), Is.EqualTo(fare - 1));
+
+            if (slippery)
+            {
+                if (!authorized) Assert.True(Zone.TileState.RemoveCoating(step.X, step.Y, "oil"));
+                Assert.True(ledger.TryAct(Zone));
+                Assert.That(Zone.GetEntityCell(worker), Is.SameAs(step));
+            }
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(box));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
+            Assert.That(TradeSystem.GetDrams(worker), Is.EqualTo(7 + fare));
+            Assert.That(TradeSystem.GetDrams(marker), Is.Zero);
+            if (authorized && !slippery)
+            {
+                var reclaimed = Actions(marker).Single(row => row.Name == "ReclaimPorterGrit" && !row.IsDisabled);
+                Assert.True(Act(marker, reclaimed.Command));
+                Assert.That(Pack.Objects.Where(item => item.BlueprintName == "CoarseGrit")
+                    .Sum(item => item.GetPart<StackerPart>().StackCount), Is.EqualTo(2));
+                Assert.False(Act(marker, reclaimed.Command));
+            }
+        }
+
+        [Test]
+        public void HiredGleanersGritSurvivesContinueAndRollsBackWhenTheStepChanges()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, clay, manager) = ArrangeHomeFreight(content);
+            var marker = ledger.ParentEntity;
+            var worker = ledger.Worker;
+            var grit = content.Factory.CreateEntity("CoarseGrit");
+            Assert.True(Pack.AddObject(grit));
+            Assert.True(worker.GetPart<LocalPorterPart>().TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var quote, out var refusal), refusal);
+            var step = quote.Steps[0];
+            Assert.True(Act(marker, Hire(ledger)));
+            var leave = Actions(marker).Single(row => row.Name == "LeavePorterGrit" && !row.IsDisabled);
+            Assert.True(Act(marker, leave.Command));
+            Assert.True(ledger.TryAct(Zone));
+            var start = Zone.GetEntityCell(worker);
+            foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+            {
+                var neighbor = Zone.GetCell(start.X + dx, start.Y + dy);
+                if (neighbor != null && neighbor != step) Zone.TileState.AddHeat(neighbor.X, neighbor.Y, 2);
+            }
+            Zone.TileState.WriteCoating(step.X, step.Y, "oil", 30);
+            string order = ledger.OrderID;
+            int fare = ledger.Fare;
+            LocalPorterLedgerPart Continue()
+            {
+                using var stream = new MemoryStream();
+                GameSessionState.Capture("gleaners-grit-stop", "carrying", manager, null, Actor).Save(new SaveWriter(stream));
+                stream.Position = 0;
+                var load = GameSessionState.Load(new SaveReader(stream, content.Factory));
+                Actor = load.Player;
+                manager = load.ZoneManager;
+                Zone = manager.ActiveZone;
+                SettlementRuntime.ActiveZone = Zone;
+                return Zone.GetReadOnlyEntities().Single(item => item.ID == marker.ID).GetPart<LocalPorterLedgerPart>();
+            }
+            ledger = Continue();
+            Assert.That(ledger.ParentEntity.GetPart<InventoryPart>().Objects.Single().ID, Is.EqualTo(grit.ID));
+            bool changed = false;
+            Zone.TileState.OnCellChanged = (x, y) =>
+            {
+                if (x != step.X || y != step.Y || !Zone.TileState.HasResidue(x, y, CombatUtilityActions.GritResidue)) return;
+                Zone.TileState.OnCellChanged = null;
+                changed = true;
+                Zone.TileState.AddHeat(x, y, 4);
+            };
+            Assert.False(ledger.TryAct(Zone));
+            Assert.True(changed);
+            Assert.That(ledger.ParentEntity.GetPart<InventoryPart>().Objects.Single().ID, Is.EqualTo(grit.ID));
+            Assert.False(Zone.TileState.HasResidue(step.X, step.Y, CombatUtilityActions.GritResidue));
+            Assert.That(ledger.Box.GetPart<ContainerPart>().Contents.Single().ID, Is.EqualTo(clay.ID));
+
+            Zone.TileState.AddHeat(step.X, step.Y, -4);
+            Assert.True(ledger.TryAct(Zone));
+            Assert.That(ledger.ParentEntity.GetPart<InventoryPart>().Objects, Is.Empty);
+            ledger = Continue();
+            Assert.That(ledger.OrderID, Is.EqualTo(order));
+            Assert.That(ledger.ParentEntity.GetPart<InventoryPart>().Objects, Is.Empty);
+            Assert.That(Zone.GetEntityPosition(ledger.Worker), Is.EqualTo((start.X, start.Y)));
+            Assert.True(ledger.TryAct(Zone));
+            Assert.That(Zone.GetEntityPosition(ledger.Worker), Is.EqualTo((step.X, step.Y)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
+            Assert.That(ledger.Box.GetPart<ContainerPart>().Contents.Single().ID, Is.EqualTo(clay.ID));
+            Assert.That(TradeSystem.GetDrams(ledger.Worker), Is.EqualTo(7 + fare));
         }
 
         [TestCase(false)]
