@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "44b75045ed4d1b3dfac0617b9e43b89e2bd39f5e",
+  "app": "/Users/steven/coo-verification/builds/mac-44b75045e-20261129/CavesOfOoo.app",
+  "hardware": "Apple M5",
+  "build": {
+    "result": "Succeeded",
+    "seconds": 18.558197,
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365666829
+  },
+  "strictCodesignVerified": true,
+  "committedInputs": 32364,
+  "appFiles": 186,
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "retainedPackages": 26,
+  "priorPackage": "/Users/steven/coo-verification/builds/mac-a4da8c27c-20261129/CavesOfOoo.app",
+  "recipeBook": {
+    "testedInCommit": "a4da8c27c05f6a8a24733658254e50ebae99eb55",
+    "newBuild": "Duelist",
+    "unreadListEmpty": true,
+    "readAction": "Read recipe book",
+    "recipeScreenRowsIncludingHeadings": 78,
+    "missingTimberExample": "Rough field haft",
+    "freshContinue": {
+      "GameID": "62069c7dfd3242d6a93209bb892de535",
+      "ActiveZoneID": "Overworld.11.10.0",
+      "Turn": 20,
+      "HPSummary": "40/40"
+    }
+  },
+  "ignition": {
+    "suppliedArchive": "BoxedTorchOil20261127/Lit2390",
+    "target": "existing camp hearth",
+    "position": [
+      41,
+      9
+    ],
+    "before": {
+      "turn": 2430,
+      "fuel": 10,
+      "fireMoss": 3
+    },
+    "mossChoice": {
+      "testedInCommit": "a4da8c27c05f6a8a24733658254e50ebae99eb55",
+      "turn": 2440,
+      "fireMossAfterContinue": 2,
+      "hearthFuelAfterContinue": 9.75
+    },
+    "torchChoice": {
+      "firstPage": true,
+      "turn": 2440,
+      "fireMoss": 3,
+      "hearthFuel": 9.75
+    }
+  },
+  "nativeUnityEditMode": {
+    "ignitionMenuOrder": 223,
+    "priorIgnition": 501,
+    "book": 181,
+    "choppingAndRelated": 285
+  },
+  "preservation": {
+    "firstPlay": {
+      "normalSaveFiles": 866,
+      "normalPrefsIdentical": {
+        "com.DefaultCompany.2D-URP": true,
+        "unity.DefaultCompany.caves-of-ooo": true
+      },
+      "pinnedNormalPreferenceFilesMatchBytes": {
+        "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": false,
+        "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+      }
+    },
+    "latestPlay": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPrefsIdentical": {
+        "com.DefaultCompany.2D-URP": true,
+        "unity.DefaultCompany.caves-of-ooo": true
+      },
+      "pinnedNormalPreferenceFilesMatchBytes": {
+        "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+        "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+      },
+      "playerStopped": true,
+      "privateFixtureUnchanged": true,
+      "privateSlotAfter": {
+        "Quick.json": "e82e0f121a3c6b792f6f174ed93db50fdcafc04f8ca3b3081dee6429ccae7d97",
+        "Quick.json.bak": "97079b6c989dbe7858687785790eb53c91786c9bfbcca1c5a26f94f643e9c0b8",
+        "Quick.sav.gz": "7624da9faa741634d5a0f14f85eaffc796a7425126a93b00d1566316829ae2b9",
+        "Quick.sav.gz.bak": "a88705fe2292033d292a66dc1029f30d097d8a010443915b2feeec592defd2b5"
+      },
+      "publishedAppAndRetainedAppsExact": true
+    }
+  },
+  "evidenceSha256": {
+    "01-recipes-unread.png": "1c4c2306ab0b8e9ef4323338aded681a7011d4258c823794967ea27caf82de86",
+    "02-recipe-missing-timber.png": "200c1ea17cef4d39a382caffd66cbef6316668e2752f001135555a32e167cbb2",
+    "03-recipes-after-continue.png": "4e494889ba25307e618499c81043980206b85643343656176c8354670f1c1132",
+    "04-ignite-on-first-page.png": "8c74e5d7c8f13f6037743f28c0c3894c95c64edf6a675b3e98858116c8ac34a3",
+    "05-ignite-chooser.png": "2c43304e92603e96f905752cf447b1334b67c254347dbfc454c6566565584b03"
+  },
+  "fullPackageReceipt": "/Users/steven/coo-verification/builds/mac-44b75045e-20261129/package-pins.json"
+}

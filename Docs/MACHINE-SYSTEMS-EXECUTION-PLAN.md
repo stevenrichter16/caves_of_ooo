@@ -1,3 +1,17 @@
+**Current universal Mac with recipe book and ignition — November 29, 2026, America/Chicago.**
+Standalone source 44b75045e is current on Mac. A fresh Duelist read the
+book, inspected a haft missing timber, and kept the known list through
+Continue. A private supplied camp verified free Back and exact
+fire-moss payment through Continue. Live play exposed an off-page Ignite
+row. The ordering fix passed 223 focused checks and showed Ignite on the
+first page in the rebuilt app. The same camp and tick lit from a torch
+with all three moss retained. Normal save hashes and 26 retained apps
+matched. The app includes tree and log chopping, with their interactive
+proof still open. A weaponsmith or the Gleaners cellar can provide an
+ordinary hatchet for the next chopping check. Keep that evidence scoped
+to the source actually acquired.
+[Play, screenshots and package receipt](Verification/MachineSystems/RecipeBookIgnitionMac20261129/README.md)
+
 **Choose an ignition source from Interact — November 29, 2026, America/Chicago.**
 Multiple usable sources now share one **Ignite** entry in the C menu.
 The list names each source and its cost, and keeps distinct torches
