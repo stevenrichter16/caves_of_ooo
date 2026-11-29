@@ -65,6 +65,13 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**Ordinary response assignment for #21–27 and #41–45.** Salvaged timber
+gives the pack a field guard frame that uses ordinary camp placement. The
+box menu selects one exact visible frame and explains which ground contacts
+it covers. Moving either fixture clears the old assignment. Physical
+collection and a certified site have their own remaining gates.
+[Stump craft and assignment evidence](Verification/MachineSystems/FieldGuardAssign20261129/README.md)
+
 **Placement preview for #21–27 and #41–45.** Moving an assigned fixture
 from west to south of a Stump camp box changes which ground contacts it
 can stop. Examine reports both the weakest observed strength and every

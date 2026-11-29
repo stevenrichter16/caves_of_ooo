@@ -120,15 +120,18 @@ namespace CavesOfOoo.Core
     public static class CampKinds
     {
         public const string Hearth = "camp-hearth", Still = "camp-still", Bench = "camp-bench", Box = "camp-box", FishTrap = "camp-fishtrap", Awning = "camp-awning", Tray = "camp-tray";
+        public const string Guard = "camp-guard";
     }
 
     /// <summary>
     /// The only Part home/base owns (design 5.2): the definition key and the one timestamp readers need. Primitives and strings only. It hosts the verbs:
     /// a carried kit offers "set down" in the pack menu, a standing fixture offers "take up" and "hand over" in the world menu.
     /// </summary>
-    public sealed class PackableFixturePart : Part, IDescribeState, IStationReadinessGuard, IDescribeUse
+    public sealed class PackableFixturePart : Part, IDescribeState, IStationReadinessGuard, IDescribeUse, IInventoryActionReceiptOwner
     {
         public string Kind = "";
+
+        public bool OwnsInventoryReceipt(string command) => Kind == CampKinds.Box && FieldSiteAssignments.IsCommand(command);
 
         /// <summary>
         /// A carried-class kit that is not set down is inert: carried, dropped, or taken up it is no station and offers no work rows. Only the set-down state (and a handed-over
@@ -145,6 +148,8 @@ namespace CavesOfOoo.Core
         { code = IsInertKit(station) ? "loose" : null; return code != null; }
         /// <summary>The turn tick of the set-down; -1 while carried.</summary>
         public int SetTick = -1;
+        /// <summary>Distinguishes separate placements that occur in the same game tick.</summary>
+        public int PlacementSerial;
 
         /// <summary>
         /// The name the player gave the camp this fixture stands in ("Home", "Lookout"), or empty. It is only a label for the readers and notes: no rule reads it. "Name this camp"
@@ -205,15 +210,23 @@ namespace CavesOfOoo.Core
         {
             if (e.ID == "GetInventoryActions")
             {
-                HeldFixtureActions.AddActions(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<InventoryActionList>("Actions"));
+                var actor = e.GetParameter<Entity>("Actor");
+                var actions = e.GetParameter<InventoryActionList>("Actions");
+                HeldFixtureActions.AddActions(actor, ParentEntity, actions);
+                if (Kind == CampKinds.Box) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, actions);
                 return true;
             }
             if (e.ID == "InventoryAction")
             {
                 string command = e.GetStringParameter("Command");
-                if (!HeldFixtureActions.IsCommand(command)) return true;
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone");
                 var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+                if (OwnsInventoryReceipt(command))
+                {
+                    e.Handled = FieldSiteAssignments.TryAct(actor, ParentEntity, zone, command, transaction);
+                    return !e.Handled;
+                }
+                if (!HeldFixtureActions.IsCommand(command)) return true;
                 if (HeldFixtureActions.TryAct(actor, ParentEntity, this, zone, command, transaction)) { e.Handled = true; return false; }
                 return true;
             }

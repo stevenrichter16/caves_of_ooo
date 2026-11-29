@@ -1,3 +1,13 @@
+**Player-built camp guard frame — November 28, 2026, America/Chicago.**
+Three sound salvaged timbers make one guard frame in pack Recipes.
+Set it down and choose that exact frame from an installed camp box’s
+menu. Its physical placement determines the approaches shown in
+Examine. Taking up, moving, handing over, or destroying either fixture
+clears the assignment. The next gate is one naturally selected ground
+attack with an actual recovery, preserving ordinary wildlife priorities
+and a finite encounter roster. Site-wide certification, away resolution,
+and contracts remain separate. [Ordinary build and assignment](Verification/MachineSystems/FieldGuardAssign20261129/README.md)
+
 **Stump coverage follows a moved response — November 28, 2026, America/Chicago.**
 The assigned camp box shows the weakest observed ground approach in its
 action menu. Examine lists each possible contact. Ordinary Move shifted the

@@ -24,8 +24,15 @@ namespace CavesOfOoo.Core
             if (!PreparationRecipeService.TryPrepare(actor, this, command.Substring(14), zone, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
             e.Handled = true; return false;
         }
-        internal bool Allows(PreparationRecipeService.Recipe recipe) => recipe != null && ParentEntity?.GetPart<PreparationRecipePart>() == this
-            && ParentEntity.BlueprintName == recipe.Input && Array.IndexOf((RecipeIds ?? "").Split(','), recipe.Id) >= 0;
+        internal bool Allows(PreparationRecipeService.Recipe recipe)
+        {
+            if (recipe == null || ParentEntity?.GetPart<PreparationRecipePart>() != this
+                || ParentEntity.BlueprintName != recipe.Input) return false;
+            var authored = (RecipeIds ?? "").Split(',');
+            // Old salvaged timbers already carry the authored field-joinery permission.
+            return Array.IndexOf(authored, recipe.Id) >= 0
+                || recipe.Id == PreparationRecipeService.GuardRecipe && Array.IndexOf(authored, "shape_haft") >= 0;
+        }
 
         private void AddRecipeAction(InventoryActionList actions, PreparationRecipeService.Recipe recipe, Entity actor, Zone zone)
         {
@@ -36,6 +43,8 @@ namespace CavesOfOoo.Core
                     "This recipe needs " + recipe.Units + " units in the selected stack.", '\0', 18);
             else if (recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone))
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "still-required", "Stand beside a working alchemy still.", '\0', 18);
+            else if (recipe.Id == PreparationRecipeService.GuardRecipe && !PreparationRecipeService.GuardTimberReady(ParentEntity))
+                row = actions.AddDisabled(recipe.Id, recipe.Text, "damaged-material", "Use sound, unburned salvaged timber.", '\0', 18);
             else
                 row = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id, '\0', 18);
             string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity) + "."
@@ -47,6 +56,8 @@ namespace CavesOfOoo.Core
     }
     internal static class PreparationRecipeService
     {
+        internal const string GuardRecipe = "make_camp_guard";
+
         internal sealed class Recipe
         {
             internal readonly string Id, Input, Output, Text; internal readonly int Units; internal readonly bool Still;
@@ -56,6 +67,7 @@ namespace CavesOfOoo.Core
         }
         internal static readonly Recipe[] Recipes = {
             new Recipe("shape_haft", "SalvagedTimber", "FieldHaftComponent", 1, false, "shape haft: 1 timber, STR cap 1", PackRecipeCategory.WeaponParts),
+            new Recipe(GuardRecipe, "SalvagedTimber", FieldSiteAssignments.GuardBlueprint, 3, false, "make camp guard frame: 3 timber", PackRecipeCategory.FieldSupplies),
             new Recipe("braid_binding", "KnotflaxCord", "PlainCordBindingComponent", 1, false, "braid binding: 1 cord, no bonus", PackRecipeCategory.WeaponParts),
             new Recipe("shape_head", "Tepuibone", "TepuiboneHeadComponent", 1, false, "cudgel head: 1 tepuibone, 1d3/-1PV", PackRecipeCategory.WeaponParts),
             new Recipe("bandage", "KnotflaxCord", "KnotflaxBandage", 1, false, "bandage: 1 cord, stops bleeding only", PackRecipeCategory.MedicalSupplies),
@@ -66,14 +78,26 @@ namespace CavesOfOoo.Core
         {
             Recipe recipe = null; foreach (var row in Recipes) if (row.Id == id) { recipe = row; break; }
             string command = "PrepareRecipe|" + id; var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
-            if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone))
+            bool guard = id == GuardRecipe;
+            if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
+                || guard && !GuardTimberReady(input))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
             return PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
-                () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone)),
-                (product, _) => recipe.Id == "bandage" ? product.GetPart<CureTonicPart>()?.CureEffect == "BleedingEffect"
-                    : recipe.Id == "concentrate_mendleaf" || recipe.Id == "detox_grove_red" ? product.GetPart<ReagentPart>()?.PropertiesRaw == "vital:2"
-                    : product.HasPart<WeaponComponentPart>(),
+                () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
+                    && (!guard || GuardTimberReady(input)),
+                (product, _) => recipe.Id switch
+                {
+                    "bandage" => product.GetPart<CureTonicPart>()?.CureEffect == "BleedingEffect",
+                    "concentrate_mendleaf" or "detox_grove_red" => product.GetPart<ReagentPart>()?.PropertiesRaw == "vital:2",
+                    GuardRecipe => product.GetPart<FieldSiteDefensePart>() is { Authored: true, Strength: FieldSiteCoverage.RequiredStrength, Site: null }
+                        && product.GetPart<PackableFixturePart>()?.Kind == CampKinds.Guard && !product.HasPart<StackerPart>(),
+                    _ => product.HasPart<WeaponComponentPart>()
+                },
                 "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
         }
+
+        internal static bool GuardTimberReady(Entity input) => !input.HasEffect<BrokenEffect>()
+            && !input.HasEffect<CharredEffect>() && !input.HasEffect<BurningEffect>()
+            && input.GetPart<ThermalPart>()?.IsAflame != true;
     }
 }

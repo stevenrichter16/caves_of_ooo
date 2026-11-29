@@ -58,19 +58,21 @@ namespace CavesOfOoo.Core
         internal bool Current(Zone zone)
         {
             var box = ParentEntity;
-            if (zone == null || box?.GetPart<FieldSitePart>() != this
-                || !WorldResourceActions.Ground(box, zone) || box.BlueprintName != "CampBox"
-                || !HeldFixtureActions.IsPlayerHeld(box)
-                || box.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
-                || box.GetPart<DestructiblePart>() is not { Gone: false, Indestructible: false, HP: > 0 }
+            if (box?.GetPart<FieldSitePart>() != this || !StandingBox(box, zone)
                 || box.GetPart<PackableFixturePart>()?.SetTick != SetTick || SetTick < 0
                 || string.IsNullOrEmpty(InstallationID)
                 || box.GetPart<InstallationMarkerPart>()?.InstallationId != InstallationID)
                 return false;
             return GroundAnchor?.HasTag("Terrain") == true && GroundAnchor.SpatialZone == zone
-                && zone.GetEntityCell(box) == zone.GetEntityCell(GroundAnchor)
-                && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
+                && zone.GetEntityCell(box) == zone.GetEntityCell(GroundAnchor);
         }
+
+        internal static bool StandingBox(Entity box, Zone zone) => WorldResourceActions.Ground(box, zone)
+            && box.BlueprintName == "CampBox" && HeldFixtureActions.IsPlayerHeld(box)
+            && box.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box, SetTick: >= 0 }
+            && box.GetPart<PhysicsPart>() is { Solid: true, Takeable: false }
+            && box.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+            && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
 
         internal bool HasStock()
         {
@@ -87,16 +89,15 @@ namespace CavesOfOoo.Core
 
         internal Entity ReadyDefense(Zone zone)
         {
-            var defense = Defense;
-            var response = defense?.GetPart<FieldSiteDefensePart>();
-            if (response == null || response.Site != ParentEntity || response.ParentEntity != defense
-                || defense == ParentEntity || defense.HasTag("Creature") || defense.HasTag("Player") || defense.HasPart<BrainPart>()
-                || defense.HasPart<SpatialFootprintPart>()
-                || !HeldFixtureActions.IsPlayerHeld(defense) || !WorldResourceActions.Ground(defense, zone)
-                || defense.GetPart<PhysicsPart>()?.Takeable != false || defense.HasEffect<BrokenEffect>()
-                || defense.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
-                || PlacementCheck.Hazard(zone, zone.GetEntityCell(defense))) return null;
-            return defense;
+            var response = Defense?.GetPart<FieldSiteDefensePart>();
+            return response != null && response.Site == ParentEntity && response.ParentEntity == Defense && response.Ready(zone) ? Defense : null;
+        }
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
+                FieldSiteAssignments.TryDetach(ParentEntity);
+            return true;
         }
 
         internal bool TryResolveContact(FieldSiteAttackerPart origin, Zone zone)
@@ -132,6 +133,28 @@ namespace CavesOfOoo.Core
         public override string Name => "FieldSiteDefense";
         public Entity Site;
         public int Strength;
+        public bool Authored;
+        public int AssignmentSerial;
+
+        internal bool Standing(Zone zone)
+        {
+            var frame = ParentEntity;
+            return WorldResourceActions.Ground(frame, zone) && frame.GetPart<FieldSiteDefensePart>() == this
+                && frame != Site && !frame.HasTag("Creature") && !frame.HasTag("Player") && !frame.HasPart<BrainPart>()
+                && !frame.HasPart<SpatialFootprintPart>() && HeldFixtureActions.IsPlayerHeld(frame)
+                && frame.GetPart<PhysicsPart>()?.Takeable == false
+                && frame.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 });
+        }
+
+        internal bool Ready(Zone zone) => Standing(zone) && !ParentEntity.HasEffect<BrokenEffect>()
+            && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (Authored && e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
+                FieldSiteAssignments.TryDetach(ParentEntity);
+            return true;
+        }
     }
 
     /// <summary>One explicitly admitted actor's site action, after its ordinary priorities.</summary>

@@ -1,0 +1,269 @@
+using System;
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Core;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed class FieldSiteAssignmentTests : FiftyWorldFixture
+    {
+        const string GuardBlueprint = "CampGuard";
+        const string Assign = "AssignFieldGuard|";
+        const string Release = "ReleaseFieldGuard|";
+        const string Make = "PrepareRecipe|make_camp_guard";
+        OverworldZoneManager manager;
+        Entity box;
+
+        [SetUp]
+        public void BuildVisibleCamp()
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone("Overworld.2.5.0");
+            manager = OverworldZoneManager.CreateDetached(Factory, 65, true);
+            manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            for (int x = 8; x <= 18; x++)
+                for (int y = 7; y <= 13; y++)
+                {
+                    Place("TepuiStone", x, y);
+                    var cell = Zone.GetCell(x, y);
+                    cell.IsVisible = cell.Explored = true;
+                }
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            box = SetDownEast("CampBox", 11);
+            Stand(12);
+        }
+
+        [Test]
+        public void OrdinaryAssignmentPersistsAndReleaseClearsBothExactOwners()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            var response = guard.GetPart<FieldSiteDefensePart>();
+            Assert.That(response, Is.Not.Null);
+            Assert.That(response.Strength, Is.EqualTo(6));
+            Assert.That(guard.GetPart<PhysicsPart>().Solid, Is.False);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            AssertAssigned(box, guard);
+            Assert.That(EnabledRows(box, Assign), Is.Empty);
+
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("guard-test", "guard-assignment", manager, Clock, Actor).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var restored = GameSessionState.Load(new SaveReader(bytes, Factory));
+            var guardID = guard.ID;
+            var boxID = box.ID;
+            Zone = restored.ZoneManager.ActiveZone;
+            Actor = restored.Player;
+            Clock = restored.TurnManager;
+            SettlementRuntime.ActiveZone = Zone;
+            foreach (var at in new[] { 11, 12, 13 })
+                Zone.GetCell(at, 10).IsVisible = Zone.GetCell(at, 10).Explored = true;
+            var restoredBox = Zone.GetReadOnlyEntities().Single(owner => owner.ID == boxID);
+            var restoredGuard = Zone.GetReadOnlyEntities().Single(owner => owner.ID == guardID);
+            Assert.That(restoredBox, Is.Not.SameAs(box));
+            Assert.That(restoredGuard, Is.Not.SameAs(guard));
+            AssertAssigned(restoredBox, restoredGuard);
+            Assert.True(ChooseRow(EnabledRows(restoredBox, Release).Single(), 11, 10));
+            AssertUnassigned(restoredBox, restoredGuard);
+            Assert.That(EnabledRows(restoredBox, Release), Is.Empty);
+            Assert.That(EnabledRows(restoredBox, Assign), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void AGuardCanServeOnlyOneBoxEvenWithTwoPreviouslyValidChoices()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            var secondBox = SetDownEast("CampBox", 15);
+            var secondQuote = EnabledRows(secondBox, Assign).Single();
+            Stand(12);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            Stand(14);
+            Assert.That(EnabledRows(secondBox, Assign), Is.Empty);
+            Assert.False(ChooseRow(secondQuote, 15, 10));
+            AssertAssigned(box, guard);
+            Assert.That(secondBox.GetPart<FieldSitePart>()?.Defense, Is.Null);
+        }
+
+        [Test]
+        public void MovingTheExactGuardInvalidatesItsOldQuote()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            var quote = EnabledRows(box, Assign).Single();
+            Assert.True(Zone.MoveEntity(guard, 14, 10));
+            int tick = Clock.TickCount;
+
+            Assert.False(ChooseRow(quote, 11, 10));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            AssertUnassigned(box, guard);
+            Assert.That(Zone.GetEntityPosition(guard), Is.EqualTo((14, 10)));
+        }
+
+        [Test]
+        public void TakingUpAndInstallingOnTheSameCellAtTheSameTickInvalidatesAnOldQuote()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            var quote = EnabledRows(box, Assign).Single();
+            int tick = Clock.TickCount;
+            Assert.True(Act(guard, Choice(guard, "TakeUp|")));
+            Assert.True(Act(guard, Choice(guard, "SetDown|", row => row.Display.StartsWith("set down east", StringComparison.Ordinal))));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.False(ChooseRow(quote, 11, 10));
+            AssertUnassigned(box, guard);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
+        public void MovementDuringReleaseRefusesCommitWithoutRewindingTheMovement()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            var release = EnabledRows(box, Release).Single();
+            int tick = Clock.TickCount;
+            Actor.AddPart(new MoveDuringRelease { TestZone = Zone });
+            Assert.False(ChooseRow(release, 11, 10));
+            Assert.That(Zone.GetEntityPosition(Actor), Is.EqualTo((16, 10)));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
+        public void OldReleaseCannotUndoANewAssignmentOfTheSamePair()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            var oldRelease = EnabledRows(box, Release).Single();
+            Assert.True(ChooseRow(oldRelease, 11, 10));
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            Assert.False(ChooseRow(oldRelease, 11, 10));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
+        public void DestroyingTheGuardLeavesTheExactBoxAndNoDetachedAssignment()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            DestructionSystem.Destroy(guard, Actor, Zone, "test");
+            Assert.That(Zone.GetEntityCell(guard), Is.Null);
+            Assert.That(Zone.GetEntityPosition(box), Is.EqualTo((11, 10)));
+            AssertUnassigned(box, guard);
+        }
+
+        [Test]
+        public void TakingUpTheAssignedGuardClearsBothLinksAndTheSameFrameCanBeReassigned()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            AssertAssigned(box, guard);
+
+            Assert.True(Act(guard, Choice(guard, "TakeUp|")));
+            AssertUnassigned(box, guard);
+            Assert.That(Pack.Objects, Does.Contain(guard));
+            Assert.That(EnabledRows(box, Release), Is.Empty);
+            Assert.That(EnabledRows(box, Assign), Is.Empty);
+
+            Assert.True(Act(guard, Choice(guard, "SetDown|", row => row.Display.StartsWith("set down east", StringComparison.Ordinal))));
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
+        public void LateAssignmentObserverFailureRollsBackBothLinksAndSpendsNoTime()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            var quote = EnabledRows(box, Assign).Single();
+            int tick = Clock.TickCount;
+            FailAfter();
+
+            Assert.False(ChooseRow(quote, 11, 10));
+            AssertUnassigned(box, guard);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(Zone.GetEntityPosition(guard), Is.EqualTo((13, 10)));
+            Assert.That(EnabledRows(box, Release), Is.Empty);
+
+            Assert.True(Actor.RemovePart(Actor.GetPart<FiftyWorldThrowAfterPart>()));
+            Assert.True(ChooseRow(quote, 11, 10));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
+        public void AnInstalledLegacyBenchAndAnExactLooseGuardCannotBeEnrolled()
+        {
+            var bench = SetDownEast("CampBench", 13);
+            bench.AddPart(new FieldSiteDefensePart { Strength = 6 });
+            Assert.That(EnabledRows(box, Assign), Is.Empty);
+
+            var looseGuard = Place(GuardBlueprint, 12, 9);
+            Assert.That(looseGuard.GetPart<PhysicsPart>().Takeable, Is.True);
+            Assert.That(EnabledRows(box, Assign), Is.Empty);
+            AssertUnassigned(box, looseGuard);
+            Assert.That(bench.GetPart<FieldSiteDefensePart>().Site, Is.Null);
+        }
+
+        [Test]
+        public void OrdinaryPreparationConsumesExactlyThreeTimberForThePackedGuard()
+        {
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 2;
+            Assert.That(Actions(timber).Any(row => row.Command == Make && !row.IsDisabled), Is.False);
+            Assert.False(Act(timber, Make));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            timber.GetPart<StackerPart>().StackCount = 4;
+            var recipe = Actions(timber).Single(row => row.Command == Make && !row.IsDisabled);
+            Assert.True(Act(timber, recipe.Command));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            var guard = Pack.Objects.Single(owner => owner.BlueprintName == GuardBlueprint);
+            Assert.That(guard.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+            Assert.That(guard.GetPart<PhysicsPart>().Takeable, Is.True);
+            Assert.That(guard.GetPart<PhysicsPart>().Weight, Is.EqualTo(3));
+            AssertUnassigned(box, guard);
+        }
+
+        void Stand(int x)
+        {
+            if (Zone.GetEntityPosition(Actor) != (x, 10)) Assert.True(Zone.MoveEntity(Actor, x, 10));
+        }
+
+        Entity SetDownEast(string blueprint, int x)
+        {
+            Stand(x - 1);
+            var item = Carry(blueprint);
+            Assert.True(Act(item, Choice(item, "SetDown|", row => row.Display.StartsWith("set down east", StringComparison.Ordinal))));
+            Assert.That(Zone.GetEntityPosition(item), Is.EqualTo((x, 10)));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(item));
+            return item;
+        }
+
+        InventoryAction[] EnabledRows(Entity target, string prefix)
+        {
+            var at = Zone.GetEntityCell(target);
+            return CellMenu(at.X, at.Y).Where(row => !row.IsDisabled && row.Command.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+        }
+
+        static void AssertAssigned(Entity target, Entity guard)
+        {
+            Assert.That(target.GetPart<FieldSitePart>()?.Defense, Is.SameAs(guard));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(target));
+        }
+
+        static void AssertUnassigned(Entity target, Entity guard)
+        {
+            Assert.That(target.GetPart<FieldSitePart>()?.Defense, Is.Null);
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.Null);
+        }
+
+        private sealed class MoveDuringRelease : Part
+        {
+            public Zone TestZone;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command").StartsWith(Release, StringComparison.Ordinal))
+                    Assert.True(TestZone.MoveEntity(ParentEntity, 16, 10));
+                return true;
+            }
+        }
+    }
+}

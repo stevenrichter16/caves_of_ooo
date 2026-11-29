@@ -79,6 +79,17 @@
       "Voice": ""
     },
     {
+      "Kind": "camp-guard",
+      "Class": "Carried",
+      "Blueprint": "CampGuard",
+      "Solid": false,
+      "GroundClass": "OpenGround",
+      "Rounds": 1,
+      "Protects": [],
+      "Manifest": [],
+      "Voice": ""
+    },
+    {
       "Kind": "camp-still",
       "Class": "Carried",
       "Blueprint": "CampStill",

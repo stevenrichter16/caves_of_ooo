@@ -1,0 +1,1046 @@
+{
+  "date": "2026-11-28 America/Chicago",
+  "baseline": "321c8f592",
+  "build": "c216af284",
+  "engine": "Unity 6000.3.4f1 on Apple Silicon",
+  "seed": 65,
+  "beforePurchase": {
+    "record": {
+      "zone": "Overworld.3.6.0",
+      "actor": "(38, 10)",
+      "tick": 8500,
+      "hp": 38,
+      "drams": 15,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic (x2)",
+          "count": 2
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3
+        },
+        {
+          "ID": "51793",
+          "BlueprintName": "GroveRed",
+          "name": "grove-red",
+          "count": 1
+        },
+        {
+          "ID": "69509",
+          "BlueprintName": "Tepuibone",
+          "name": "tepuibone",
+          "count": 1
+        }
+      ],
+      "box": null,
+      "guard": [],
+      "lanes": null,
+      "weakest": null
+    },
+    "sha256": "6a34fb7f536026f03fe40ac8cfebbe583909024a77c09843ae8b2b21ac616187"
+  },
+  "tradeOffer": {
+    "record": {
+      "panel": 1,
+      "left": 8,
+      "right": 7,
+      "balance": -10,
+      "confirms": true,
+      "status": null,
+      "leftRows": [
+        {
+          "index": 0,
+          "ID": "71521",
+          "BlueprintName": "QuarryToothTrinket",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 1,
+          "ID": "71522",
+          "BlueprintName": "TonguelessBellTrinket",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 2,
+          "ID": "71523",
+          "BlueprintName": "Torch",
+          "units": 4,
+          "selected": 0
+        },
+        {
+          "index": 3,
+          "ID": "71527",
+          "BlueprintName": "Dagger",
+          "units": 2,
+          "selected": 0
+        },
+        {
+          "index": 4,
+          "ID": "71529",
+          "BlueprintName": "Spear",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 5,
+          "ID": "71530",
+          "BlueprintName": "LeatherArmor",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 6,
+          "ID": "71531",
+          "BlueprintName": "Tepuibone",
+          "units": 3,
+          "selected": 0
+        },
+        {
+          "index": 7,
+          "ID": "71534",
+          "BlueprintName": "FireClay",
+          "units": 4,
+          "selected": 0
+        },
+        {
+          "index": 8,
+          "ID": "71538",
+          "BlueprintName": "SalvagedTimber",
+          "units": 4,
+          "selected": 3
+        },
+        {
+          "index": 9,
+          "ID": "71542",
+          "BlueprintName": "KnotflaxCord",
+          "units": 3,
+          "selected": 0
+        },
+        {
+          "index": 10,
+          "ID": "71545",
+          "BlueprintName": "CoarseGrit",
+          "units": 2,
+          "selected": 0
+        }
+      ],
+      "rightRows": [
+        {
+          "index": 0,
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 1,
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "units": 4,
+          "selected": 0
+        },
+        {
+          "index": 2,
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "units": 2,
+          "selected": 0
+        },
+        {
+          "index": 3,
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "units": 2,
+          "selected": 0
+        },
+        {
+          "index": 4,
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "units": 2,
+          "selected": 0
+        },
+        {
+          "index": 5,
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "units": 1,
+          "selected": 0
+        },
+        {
+          "index": 6,
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "units": 3,
+          "selected": 0
+        },
+        {
+          "index": 7,
+          "ID": "51793",
+          "BlueprintName": "GroveRed",
+          "units": 1,
+          "selected": 1
+        },
+        {
+          "index": 8,
+          "ID": "69509",
+          "BlueprintName": "Tepuibone",
+          "units": 1,
+          "selected": 1
+        }
+      ]
+    },
+    "sha256": "3f87c14f70384ec05f6bdc6aa23a57ebc3dc12b23d02692f05e176283ba44128"
+  },
+  "paid": {
+    "record": {
+      "zone": "Overworld.3.6.0",
+      "actor": "(31, 21)",
+      "tick": 8770,
+      "hp": 38,
+      "drams": 5,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4,
+          "weight": 0
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2,
+          "weight": 0
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic (x2)",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3,
+          "weight": 1
+        },
+        {
+          "ID": "4f06a4dce30945fab5e8bd903069e4ad",
+          "BlueprintName": "SalvagedTimber",
+          "name": "salvaged timber (x3)",
+          "count": 3,
+          "weight": 1
+        }
+      ],
+      "box": null,
+      "guard": [],
+      "lanes": null,
+      "weakest": null,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "be31cefcd670d5c575c777f337a3ecac7530bf6e5db7335df19fd576fc9659b1"
+  },
+  "recipe": {
+    "record": {
+      "panel": 4,
+      "subtab": "Recipes",
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 28/270 lb   Drams 5   Ink 50",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "FORGE",
+        "BREW",
+        "RECIPES",
+        "FROM YOUR PACK",
+        "STATUS",
+        "Weapon parts",
+        "Rough field haft",
+        "Strength cap 1",
+        "Available",
+        "Field supplies",
+        "Camp guard frame",
+        "Available",
+        "1-4 of 4",
+        "SELECTED RECIPE",
+        "Camp guard frame",
+        "Uses 3 salvaged timber.\n\nCarried input: salvaged timber (x3)",
+        "MAKE",
+        "Arrows: browse   Enter: make   F/B/P: subtab   Tab: next panel   F1: details   Esc: close"
+      ],
+      "cursor": 3,
+      "rows": [
+        {
+          "label": "Weapon parts",
+          "header": true,
+          "item": null,
+          "id": null,
+          "command": null,
+          "blocked": null,
+          "disabled": null,
+          "highlights": null,
+          "name": null,
+          "output": null
+        },
+        {
+          "label": "Rough field haft",
+          "header": false,
+          "item": "SalvagedTimber",
+          "id": "4f06a4dce30945fab5e8bd903069e4ad",
+          "command": "PrepareRecipe",
+          "blocked": "",
+          "disabled": false,
+          "highlights": [
+            "Strength cap 1"
+          ],
+          "name": "shape_haft",
+          "output": "rough field haft"
+        },
+        {
+          "label": "Field supplies",
+          "header": true,
+          "item": null,
+          "id": null,
+          "command": null,
+          "blocked": null,
+          "disabled": null,
+          "highlights": null,
+          "name": null,
+          "output": null
+        },
+        {
+          "label": "Camp guard frame",
+          "header": false,
+          "item": "SalvagedTimber",
+          "id": "4f06a4dce30945fab5e8bd903069e4ad",
+          "command": "PrepareRecipe",
+          "blocked": "",
+          "disabled": false,
+          "highlights": null,
+          "name": "make_camp_guard",
+          "output": "camp guard frame"
+        }
+      ],
+      "tick": 8770,
+      "items": [
+        {
+          "bp": "WateringGrimoire",
+          "id": "2696",
+          "name": "watering grimoire",
+          "count": 1
+        },
+        {
+          "bp": "CandyCarrotSeed",
+          "id": "2697",
+          "name": "gladroot seed (x4)",
+          "count": 4
+        },
+        {
+          "bp": "EmberwheatSeed",
+          "id": "2698",
+          "name": "emberwheat seed (x2)",
+          "count": 2
+        },
+        {
+          "bp": "HealingTonic",
+          "id": "2701",
+          "name": "healing tonic (x2)",
+          "count": 2
+        },
+        {
+          "bp": "DriedMeat",
+          "id": "2702",
+          "name": "dried meat (x2)",
+          "count": 2
+        },
+        {
+          "bp": "PaleSalt",
+          "id": "42025",
+          "name": "pale-salt",
+          "count": 1
+        },
+        {
+          "bp": "GoldCoin",
+          "id": "49426",
+          "name": "gold coin (x3)",
+          "count": 3
+        },
+        {
+          "bp": "SalvagedTimber",
+          "id": "4f06a4dce30945fab5e8bd903069e4ad",
+          "name": "salvaged timber (x3)",
+          "count": 3
+        }
+      ]
+    },
+    "sha256": "550fee8de7325066266c91016aa207a1065c6d27b12dc3f538e5d6a62d5362da"
+  },
+  "crafted": {
+    "record": {
+      "zone": "Overworld.3.6.0",
+      "actor": "(31, 21)",
+      "tick": 8780,
+      "hp": 38,
+      "drams": 5,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4,
+          "weight": 0
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2,
+          "weight": 0
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic (x2)",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3,
+          "weight": 1
+        },
+        {
+          "ID": "71585",
+          "BlueprintName": "CampGuard",
+          "name": "camp guard frame",
+          "count": 1,
+          "weight": 3
+        }
+      ],
+      "box": null,
+      "guard": [],
+      "lanes": null,
+      "weakest": null,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "9ec67b98753a1aa6d7e4937d4ec2303bfdb09f2c8aa6a5bb70ec4488e0f0692e"
+  },
+  "setDown": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "actor": "(44, 14)",
+      "tick": 9070,
+      "hp": 17,
+      "drams": 5,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4,
+          "weight": 0
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2,
+          "weight": 0
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic (x2)",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3,
+          "weight": 1
+        }
+      ],
+      "box": {
+        "ID": "71584",
+        "at": "(45, 13)",
+        "health": 14,
+        "assigned": null,
+        "contents": []
+      },
+      "guard": [
+        {
+          "ID": "71585",
+          "at": "(43, 13)",
+          "held": true,
+          "assigned": null
+        }
+      ],
+      "lanes": null,
+      "weakest": null,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "139167cb0e623ce0d9f1b66f994c311879723b5450cf1918ad13129755440f14"
+  },
+  "assignment": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "actor": "(44, 14)",
+      "tick": 9080,
+      "hp": 15,
+      "drams": 5,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4,
+          "weight": 0
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2,
+          "weight": 0
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic (x2)",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3,
+          "weight": 1
+        }
+      ],
+      "box": {
+        "ID": "71584",
+        "at": "(45, 13)",
+        "health": 14,
+        "assigned": "71585",
+        "contents": []
+      },
+      "guard": [
+        {
+          "ID": "71585",
+          "at": "(43, 13)",
+          "held": true,
+          "assigned": "71584"
+        }
+      ],
+      "lanes": [
+        {
+          "Strength": 0,
+          "Direction": "north"
+        },
+        {
+          "Strength": 0,
+          "Direction": "northeast"
+        },
+        {
+          "Strength": 0,
+          "Direction": "east"
+        },
+        {
+          "Strength": 0,
+          "Direction": "southeast"
+        },
+        {
+          "Strength": 0,
+          "Direction": "south"
+        },
+        {
+          "Strength": 6,
+          "Direction": "southwest"
+        },
+        {
+          "Strength": 6,
+          "Direction": "west"
+        },
+        {
+          "Strength": 6,
+          "Direction": "northwest"
+        }
+      ],
+      "weakest": 0,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "209eec2f59f668f08761ce811b637025a044d545eafc57172daed6e2b14fdb63"
+  },
+  "freshContinue": {
+    "matches": "assignment",
+    "sha256": "209eec2f59f668f08761ce811b637025a044d545eafc57172daed6e2b14fdb63"
+  },
+  "nativeReader": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "x": 44,
+      "y": 14,
+      "tick": 9080,
+      "hp": 15,
+      "effects": [
+        {
+          "type": "WetEffect",
+          "Duration": -1
+        }
+      ],
+      "contents": [
+        {
+          "id": "59415",
+          "bp": "TepuiStone",
+          "name": "pink stone"
+        },
+        {
+          "id": "2695",
+          "bp": "Player",
+          "name": "you"
+        }
+      ],
+      "mode": "AnnouncementOpen"
+    },
+    "sha256": "f6f7b6ccdde8aeedf2f957cdce24d9b812b4fd9b4e2894a0a87c05ce77b3e938"
+  },
+  "testRuns": {
+    "red": {
+      "file": "field-guard-enrollment-red-20261129.xml",
+      "sha256": "a243107ef7b92162719cec7ad47c2f9845a630ccaeecda2feaeb6bcd597057e9",
+      "total": 5,
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0,
+      "inconclusive": 0,
+      "failures": [
+        {
+          "name": "CavesOfOoo.Tests.FieldSiteAssignmentTests.AGuardCanServeOnlyOneBoxEvenWithTwoPreviouslyValidChoices",
+          "message": "  CampGuard\n  Expected: not null\n  But was:  null\n"
+        },
+        {
+          "name": "CavesOfOoo.Tests.FieldSiteAssignmentTests.AnInstalledLegacyBenchAndAnExactLooseGuardCannotBeEnrolled",
+          "message": "  CampGuard\n  Expected: not null\n  But was:  null\n"
+        },
+        {
+          "name": "CavesOfOoo.Tests.FieldSiteAssignmentTests.MovingTheExactGuardInvalidatesItsOldQuote",
+          "message": "  CampGuard\n  Expected: not null\n  But was:  null\n"
+        },
+        {
+          "name": "CavesOfOoo.Tests.FieldSiteAssignmentTests.OrdinaryAssignmentPersistsAndReleaseClearsBothExactOwners",
+          "message": "  CampGuard\n  Expected: not null\n  But was:  null\n"
+        },
+        {
+          "name": "CavesOfOoo.Tests.FieldSiteAssignmentTests.OrdinaryPreparationConsumesExactlyThreeTimberForThePackedGuard",
+          "message": "System.InvalidOperationException : Sequence contains no matching element"
+        }
+      ]
+    },
+    "final": {
+      "file": "field-guard-enrollment-final-20261129.xml",
+      "sha256": "17f8fd5448707bbe60e054a437c4938f02dfe2ca18d550c426e6cd86941d83fa",
+      "total": 292,
+      "passed": 290,
+      "failed": 1,
+      "skipped": 1,
+      "inconclusive": 0,
+      "failures": [
+        {
+          "name": "CavesOfOoo.Tests.CampKitVerbsTests.AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing",
+          "message": "System.InvalidOperationException : Sequence contains no matching element"
+        }
+      ],
+      "guardCases": [
+        "AGuardCanServeOnlyOneBoxEvenWithTwoPreviouslyValidChoices",
+        "AnInstalledLegacyBenchAndAnExactLooseGuardCannotBeEnrolled",
+        "DestroyingTheGuardLeavesTheExactBoxAndNoDetachedAssignment",
+        "LateAssignmentObserverFailureRollsBackBothLinksAndSpendsNoTime",
+        "MovementDuringReleaseRefusesCommitWithoutRewindingTheMovement",
+        "MovingTheExactGuardInvalidatesItsOldQuote",
+        "OldReleaseCannotUndoANewAssignmentOfTheSamePair",
+        "OrdinaryAssignmentPersistsAndReleaseClearsBothExactOwners",
+        "OrdinaryPreparationConsumesExactlyThreeTimberForThePackedGuard",
+        "TakingUpAndInstallingOnTheSameCellAtTheSameTickInvalidatesAnOldQuote",
+        "TakingUpTheAssignedGuardClearsBothLinksAndTheSameFrameCanBeReassigned"
+      ],
+      "ignored": [
+        "GenerateSavedPartContract"
+      ]
+    },
+    "unchangedStill": {
+      "file": "field-guard-still-baseline-20261129.xml",
+      "sha256": "22f413d253ee52b9376fbe666af7f5e39f37fcda3fe680be4f1e8cc635402f58",
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "inconclusive": 0,
+      "failures": [
+        {
+          "name": "CavesOfOoo.Tests.CampKitVerbsTests.AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing",
+          "message": "System.InvalidOperationException : Sequence contains no matching element"
+        }
+      ]
+    }
+  },
+  "archives": {
+    "GuardMade": {
+      "files": {
+        "Quick.json": "1afc0a165c879b82082499d34d46eb09cd348b3e7f0eb304c548c0c943f913e3",
+        "Quick.sav.gz": "da08274dd3de8abd2209ef722ede7c2fd17f565a500debcd78186760a73917b8",
+        "Quick.json.bak": "008e83e72ceb67bbef43d48092b21b856bf478312f85564da105717e60ca9ea8",
+        "Quick.sav.gz.bak": "55ba7939e04f3c88b81072112af0abec3703de8ee1fd4bfaf04a0228274d750d"
+      },
+      "receiptSha256": "651b43f8e9a5ea7e0e86649228f09fd8e399836ae6a3db3e1689c96449a87dc6"
+    },
+    "GuardAssigned": {
+      "files": {
+        "Quick.json": "a62a79e5232348bf1ce5e0352c5468f4b0bcc5885e780a7aaf5981956ad33f08",
+        "Quick.sav.gz": "4ea642368116fea87767aed62186d872704c5f3a74b454a6ec3f9601a63d746f",
+        "Quick.json.bak": "66ecd87e06392192af7c0689aba70989c60edaa6ad0ac3a3b2cf2d891634a8f9",
+        "Quick.sav.gz.bak": "0aab5afced9c2e45c6389272c7e4b03ae450971977f65d49aa461598b5e83200"
+      },
+      "receiptSha256": "f22ec5781259586c05690a4e676fc18801c89d7f96a5cf5be8f565b82e72ef55"
+    }
+  },
+  "screens": {
+    "01-timber-barter.png": "12ea01180f1a6e7d447dda170ae8cb821849ecd75daf1bc3c7115f6f5d2723cc",
+    "02-camp-guard-recipe.png": "93cca09da57f9c712b11aa78a7bf6b3b57ccdbf4b1ce789cad81c4f3a1ac5c67",
+    "03-set-down-guard.png": "8f4190184207c5b2432a182eb8ee097ecbf53257132428e80b65576a888fb2e9",
+    "04-assigned-coverage.png": "f34559ca3470aa3c0b16896457e3370784c24ccc685b978ff29984b28053bdec"
+  },
+  "sources": {
+    "Assets/Resources/Content/Blueprints/Objects.json": "e8ea1ac244943a227dac202056314ecbe303285178a0e3268aeadba0d1b5614c",
+    "Assets/Resources/Content/Data/PackableFixtures.json": "dd2535c36e2b56de70910bbc5d9757e283d859bca3ed80800feb4d382a2c5b2b",
+    "Assets/Scripts/Gameplay/Installations/FieldSiteAssignments.cs": "f99c00322b07bd93a9b1142806eb497b67957f01f65dec99256641485ecb5ebe",
+    "Assets/Scripts/Gameplay/Installations/FieldSitePart.cs": "02f367dab3afb8b7f676813be26febbe8f3b6618aefc8ab31162ceff44dfad01",
+    "Assets/Scripts/Gameplay/Installations/HeldFixtureActions.cs": "4812d7f88aff98603b14f337df3cb2508f08b17478b7c7ae707a9722c5352c3d",
+    "Assets/Scripts/Gameplay/Installations/PackableFixtures.cs": "bac92bfacc2edb622e5e86334bcf6fd70f8cc5338aa0df825c5e0031e04b1a3e",
+    "Assets/Scripts/Gameplay/Preparation/PreparationRecipePart.cs": "2fd6d7c9aceec98762a0a2e55cadedc5eb7af7acdb1f7bc04f03d96541772d59",
+    "Assets/Tests/EditMode/Gameplay/Combat/FieldSiteAssignmentTests.cs": "39940bf03610414ac7b954d419534e077576d7fddfcf3d11528162742c703316",
+    "Assets/Tests/EditMode/Gameplay/World/HeldFixtureActionTests.cs": "d8df4866d0370cbadc31fe488c6ad13b9a442555e9b8224a64c369ab1ad2b86b"
+  },
+  "editorRestored": {
+    "playing": false,
+    "compiling": false,
+    "owned": false,
+    "root": null,
+    "player": null,
+    "zone": null,
+    "seed": null,
+    "requestedSeed": 0,
+    "pendingScenario": false
+  },
+  "retainedFiles": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": []
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "before-real-guard-move": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "actor": "(44, 14)",
+      "tick": 9090,
+      "hp": 28,
+      "drams": 5,
+      "pack": [
+        {
+          "ID": "2696",
+          "BlueprintName": "WateringGrimoire",
+          "name": "watering grimoire",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "ID": "2697",
+          "BlueprintName": "CandyCarrotSeed",
+          "name": "gladroot seed (x4)",
+          "count": 4,
+          "weight": 0
+        },
+        {
+          "ID": "2698",
+          "BlueprintName": "EmberwheatSeed",
+          "name": "emberwheat seed (x2)",
+          "count": 2,
+          "weight": 0
+        },
+        {
+          "ID": "2701",
+          "BlueprintName": "HealingTonic",
+          "name": "healing tonic",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "2702",
+          "BlueprintName": "DriedMeat",
+          "name": "dried meat (x2)",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "ID": "42025",
+          "BlueprintName": "PaleSalt",
+          "name": "pale-salt",
+          "count": 1,
+          "weight": 1
+        },
+        {
+          "ID": "49426",
+          "BlueprintName": "GoldCoin",
+          "name": "gold coin (x3)",
+          "count": 3,
+          "weight": 1
+        }
+      ],
+      "box": {
+        "ID": "71584",
+        "at": "(45, 13)",
+        "health": 14,
+        "assigned": "71585",
+        "contents": []
+      },
+      "guard": [
+        {
+          "ID": "71585",
+          "at": "(43, 13)",
+          "held": true,
+          "assigned": "71584"
+        }
+      ],
+      "lanes": [
+        {
+          "Strength": 0,
+          "Direction": "north"
+        },
+        {
+          "Strength": 0,
+          "Direction": "northeast"
+        },
+        {
+          "Strength": 0,
+          "Direction": "east"
+        },
+        {
+          "Strength": 0,
+          "Direction": "southeast"
+        },
+        {
+          "Strength": 0,
+          "Direction": "south"
+        },
+        {
+          "Strength": 6,
+          "Direction": "southwest"
+        },
+        {
+          "Strength": 6,
+          "Direction": "west"
+        },
+        {
+          "Strength": 6,
+          "Direction": "northwest"
+        }
+      ],
+      "weakest": 0,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "78427dfe539425147feaae8da6f8ac0189ca3bb6214b242108c2ca801ff42046"
+  },
+  "guard-moved-inactive": {
+    "record": {
+      "zone": "Overworld.2.5.0",
+      "actor": "(-1, -1)",
+      "tick": 9090,
+      "hp": 0,
+      "drams": 5,
+      "pack": [],
+      "box": {
+        "ID": "71584",
+        "at": "(45, 13)",
+        "health": 14,
+        "assigned": null,
+        "contents": []
+      },
+      "guard": [
+        {
+          "ID": "71585",
+          "at": "(45, 15)",
+          "held": true,
+          "assigned": null
+        }
+      ],
+      "lanes": null,
+      "weakest": null,
+      "attackPending": false,
+      "attackResolved": false
+    },
+    "sha256": "d9f5fbab63f7ad93f0d1c8cdb334391610cbe051793fe19a08a0fc21f00df624"
+  },
+  "wildlifeInterruption": {
+    "hp": 0,
+    "tick": 9090,
+    "observed": [
+      "sari-snake hits you in the body for 1 damage! (27 HP remaining)",
+      "You are killed by sky-sari!",
+      "sky-sari hits you in the body for 27 damage!"
+    ],
+    "sha256": "15297f40b19581d1f3856c13539381959ee7002ba395b1fd6b8583e8775d6950"
+  }
+}

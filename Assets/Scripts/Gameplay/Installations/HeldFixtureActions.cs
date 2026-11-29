@@ -287,12 +287,14 @@ namespace CavesOfOoo.Core
             if (!zone.AddEntity(kit, x, y)) return Reject(actor, kit, command, "placement-refused");
             tx.Do(null, () => { if (kit.SpatialZone == zone) zone.RemoveEntity(kit); });
 
-            int priorTick = part.SetTick; bool hadInstallable = installable != null; string priorState = installable?.State, priorMode = installable?.Mode;
+            int priorTick = part.SetTick, priorSerial = part.PlacementSerial;
+            bool hadInstallable = installable != null; string priorState = installable?.State, priorMode = installable?.Mode;
             var marker = kit.GetPart<InstallationMarkerPart>(); bool hadMarker = marker != null;
             string priorMarkerId = marker?.InstallationId, priorOrigin = marker?.Origin; bool priorRetain = marker?.RetainZone ?? false; int priorRevision = marker?.Revision ?? 0;
             tx.Do(null, () =>
             {
                 part.SetTick = priorTick;
+                part.PlacementSerial = priorSerial;
                 var current = kit.GetPart<InstallablePart>();
                 if (!hadInstallable) { if (current != null) kit.RemovePart(current); }
                 else if (current != null) { current.State = priorState; current.Mode = priorMode; }
@@ -305,6 +307,7 @@ namespace CavesOfOoo.Core
             if (marker == null) { marker = new InstallationMarkerPart(); kit.AddPart(marker); }
             marker.InstallationId = "player:" + kit.ID; marker.Origin = PlayerOrigin; marker.RetainZone = true;
             part.SetTick = TurnManager.Active?.TickCount ?? 0;
+            part.PlacementSerial = unchecked(priorSerial + 1);
 
             tx.AfterCommit(() =>
             {
@@ -340,6 +343,8 @@ namespace CavesOfOoo.Core
             if (physics == null || installable == null || marker == null) return Reject(actor, fixture, command, PlacementCheck.State);
             int x = cell.X, y = cell.Y;
 
+            if (!FieldSiteAssignments.TryDetach(fixture, actor, command, tx))
+                return Reject(actor, fixture, command, "in-progress");
             if (!zone.RemoveEntity(fixture)) return Reject(actor, fixture, command, "changed-during-payment");
             tx.Do(null, () => { if (fixture.SpatialZone == null) zone.AddEntity(fixture, x, y); });
 
@@ -383,6 +388,8 @@ namespace CavesOfOoo.Core
             if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != fixture.ID || cell == null || origin == null || fixture.SpatialZone != zone
                 || !IsPlayerHeld(fixture) || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, fixture, command, "stale-selection");
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(fixture, actor, command)) return Reject(actor, fixture, command, "in-progress");
+            if (!FieldSiteAssignments.TryDetach(fixture, actor, command, tx))
+                return Reject(actor, fixture, command, "in-progress");
             var marker = fixture.GetPart<InstallationMarkerPart>(); bool hadOwned = fixture.HasTag(OwnedTag); string ownedValue = fixture.GetTag(OwnedTag);
             string markerId = marker.InstallationId, markerOrigin = marker.Origin; bool markerRetain = marker.RetainZone; int markerRevision = marker.Revision;
             tx.Do(null, () =>

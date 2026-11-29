@@ -62383,6 +62383,45 @@
       ]
     },
     {
+      "Name": "CampGuard",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "camp guard frame" },
+          { "Key": "RenderString", "Value": "^" },
+          { "Key": "ColorString", "Value": "&y" },
+          { "Key": "RenderLayer", "Value": "5" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "true" },
+          { "Key": "Solid", "Value": "false" },
+          { "Key": "Weight", "Value": "3" }
+        ] },
+        { "Name": "Commerce", "Params": [
+          { "Key": "Value", "Value": "9" }
+        ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "A pegged timber frame. Set it down and assign it from a nearby camp box to preview the ground approaches it can cover." }
+        ] },
+        { "Name": "PackableFixture", "Params": [
+          { "Key": "Kind", "Value": "camp-guard" }
+        ] },
+        { "Name": "FieldSiteDefense", "Params": [
+          { "Key": "Strength", "Value": "6" },
+          { "Key": "Authored", "Value": "true" }
+        ] },
+        { "Name": "Destructible", "Params": [
+          { "Key": "HP", "Value": "14" },
+          { "Key": "MaxHP", "Value": "14" }
+        ] }
+      ],
+      "Stats": [],
+      "Tags": [
+        { "Key": "Item", "Value": "true" },
+        { "Key": "Tier", "Value": "1" }
+      ]
+    },
+    {
       "Name": "CampStill",
       "Inherits": "PhysicalObject",
       "Parts": [
