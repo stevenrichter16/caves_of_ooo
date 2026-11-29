@@ -5,6 +5,12 @@ update together. The actual clay, deadline and escrow stay in place.
 Ressa still checks the route and any required guard. Clear or replace
 the plan after cancelling the active order. All 93 focused Unity checks
 passed, including a late interruption, stale action and save/reload.
+The universal Mac `mac-33073a09c-20261129/CavesOfOoo.app` continued the
+older booked shed. One ordinary pour made the old square unsafe. The
+traveler moved the booking one square south, saved and continued while
+the old pool remained. Ressa reached the replacement square and paid
+the same 16 drams once. The original deadline is pinned by the Unity case.
+[Mac play and screenshots](Verification/MachineSystems/MoveBookedLanding20261129/README.md)
 [Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
 
 **Forecast water across the loading approach — November 29, 2026, America/Chicago.**

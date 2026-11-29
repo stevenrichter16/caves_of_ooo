@@ -1,0 +1,57 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-33073a09c-20261129/CavesOfOoo.app",
+  "source": "33073a09c25087c4dd78c1b9d4f4be09cd8fd73b",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "universalBinaries": 6,
+  "hardware": "Apple M5",
+  "retainedApps": 31,
+  "fixture": {
+    "startTick": 5210,
+    "movedSavedTick": 5230,
+    "paidSavedTick": 5350,
+    "zone": "Overworld.17.7.0",
+    "mirePoured": 1,
+    "payout": 16,
+    "originalLoading": [
+      55,
+      7
+    ],
+    "newLoading": [
+      55,
+      8
+    ],
+    "box": [
+      56,
+      7
+    ],
+    "still": [
+      54,
+      7
+    ],
+    "healthBefore": "14/43",
+    "healthAfter": "13/43",
+    "newSupplies": []
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "06-old-square-remains-wet.png": "f2c91896762440a160b8eb0313ee5538a1ba79ff5c2c9cadb6b4e9abec656196",
+    "05-new-square-after-continue.png": "0810f1e046200aeed202fef54bba410ad52c4e7ab6dc50c7ca818b2d431223ab",
+    "08-one-payment.png": "1f53280e95c5218363fee79ceb9f02973bc392f42d532cdecff5588074f52815",
+    "03-keep-the-same-order.png": "de2da706b058307db1043802813d2ff7bca9a313eab95f363554c77433843938"
+  }
+}

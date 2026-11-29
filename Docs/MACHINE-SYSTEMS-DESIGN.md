@@ -81,6 +81,12 @@ same visible source and carried-vessel checks as regular collection. It
 clears when one eligible flask can fill. The liquid transfer is unchanged.
 [Peat Works liquid reader](Verification/MachineSystems/PoolFillReadability20261129/README.md)
 
+**A pending field order can use a replacement loading square.** An
+ordinary mire pour made the original Peat Works landing unsafe. Moving
+the landing beside the same still and box kept the original cargo,
+deadline and price. Ressa completed that appointment after Continue.
+[Moved landing, waiting clay and single payout](Verification/MachineSystems/MoveBookedLanding20261129/README.md)
+
 **A pump outlet can change both guard coverage and loading access.**
 At the Causeway, one stroke put a pool on the north approach. The frame
 still stopped the resident's bite and the traveler reached the same
