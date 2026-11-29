@@ -2857,10 +2857,14 @@ same readers with their own physical approaches. An original Stump snake
 can investigate an exact stocked box. An original Causeway maw-toad can
 snap from its home bank when a real draw disturbs the associated mire. Each
 native contact can leave ordinary recoverable remains when intercepted.
+A braced intake can now record a separate installed camp box and the
+traveler's dry standing point as a pickup draft. The role follows the exact
+placement and remains independent of material custody and guard assignment.
 Guaranteed coverage across the possible approaches, safe away resolution,
 and physical collection still need separate qualification for an unattended
 machine loop. Ordinary manual use and portable alternatives remain available.
 [Field site and collection dependencies](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Before-work placement evidence](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
+[Draft placement and ordinary storage](Verification/MachineSystems/FieldPickupDraft20261129/README.md)
 
 The still-grown pad also reached a live regional service. The
 traveler used Peat Works timber to restore Sella's existing bench and

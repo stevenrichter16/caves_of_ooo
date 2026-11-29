@@ -41,6 +41,31 @@ The placement preview must separately identify independent dangers such as exist
 | An independent environment change invalidates work or an unrecognized dependency appears. | Preserve existing commitments and assets in Safe hold. Show the first concrete reason. |
 | The courier’s route alone becomes obstructed. | Pause that order. A route failure does not change protection or withdraw a payment. |
 
+### A draft site starts with physical roles
+
+Stand on a dry spot next to your installed machine and beside the box you
+want a visitor to use. Choose **Plan pickup here** on the machine. The
+preview names the exact box and where the visitor would stand. The saved
+draft records the machine, storage and approach point through the ordinary
+installations. Nothing moves when you make the plan. You can keep using
+the machine and storage normally.
+
+Start with an installed intake, one installed camp box within two cells,
+and a visible, dry loading cell within normal interaction reach of the box. The draft
+gets no protection from its name or proximity to a frame. It reserves no
+stock and schedules no buyer. Each placement has an installation identity,
+cell and serial. Packing up, moving, handing over or destroying a member
+invalidates its planned role. Redo the plan to admit a replacement. A nearby
+box or a spare carried kit cannot silently take its place. The owner can
+clear the draft without moving anything.
+
+The draft lives outside the existing guard assignment and wildlife
+behavior. A field site supplies the same exact role references to later
+defense and pickup decisions. It does not supply permission to move goods
+or a site-wide defense score. The eventual survey still needs a clear
+boundary and a supported response for every admitted approach. The site
+also needs a real carrier path before booking a pickup.
+
 ### How Secure is calculated
 
 Start with one stable local threat profile. The first Stump trial would cover a small ground attacker that needs contact to bite a fixture. Give that profile an illustrative requirement of **6**. The profile describes what the attacker can reach, cross, and strike. It does not use the number of nearby enemies or their current alert state. Add other attack capabilities only when their approach and response can be evaluated honestly.

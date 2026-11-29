@@ -1,0 +1,775 @@
+{
+  "controlled_box": "18119",
+  "earned_stock": "10241",
+  "seed": 65,
+  "states": {
+    "starting": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5620,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1,
+          "volume": null,
+          "contents": null
+        }
+      ]
+    },
+    "ordinary-approach": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5630,
+      "x": 15,
+      "y": 20,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1,
+          "volume": null,
+          "contents": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "units": 1,
+          "volume": null,
+          "contents": []
+        }
+      ]
+    },
+    "returned-to-loading": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5640,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1,
+          "volume": null,
+          "contents": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "units": 1,
+          "volume": null,
+          "contents": []
+        }
+      ]
+    },
+    "box-standing": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5650,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "x": 16,
+          "y": 19,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": [],
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1,
+          "volume": null,
+          "contents": null
+        }
+      ]
+    },
+    "planned-state": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5650,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": {
+            "owner": "2699",
+            "storage": "18119",
+            "loadingGround": "17516",
+            "machineGround": "17396",
+            "storageGround": "17517",
+            "LoadingX": 15,
+            "LoadingY": 19,
+            "Revision": 1,
+            "MachinePlacement": "14,18,5590,1,17396,player%3A15194",
+            "StoragePlacement": "16,19,5640,1,17517,player%3A18119"
+          }
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "x": 16,
+          "y": 19,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": [],
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "units": 1,
+          "volume": null,
+          "contents": null
+        }
+      ]
+    },
+    "stocked-by-normal-action": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5650,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": {
+            "owner": "2699",
+            "storage": "18119",
+            "loadingGround": "17516",
+            "machineGround": "17396",
+            "storageGround": "17517",
+            "LoadingX": 15,
+            "LoadingY": 19,
+            "Revision": 1,
+            "MachinePlacement": "14,18,5590,1,17396,player%3A15194",
+            "StoragePlacement": "16,19,5640,1,17517,player%3A18119"
+          }
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "x": 16,
+          "y": 19,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": [
+            {
+              "ID": "10241",
+              "BlueprintName": "SilverSand",
+              "units": 1
+            }
+          ],
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": []
+    },
+    "restored": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5650,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": {
+            "owner": "2699",
+            "storage": "18119",
+            "loadingGround": "17516",
+            "machineGround": "17396",
+            "storageGround": "17517",
+            "LoadingX": 15,
+            "LoadingY": 19,
+            "Revision": 1,
+            "MachinePlacement": "14,18,5590,1,17396,player%3A15194",
+            "StoragePlacement": "16,19,5640,1,17517,player%3A18119"
+          }
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "x": 16,
+          "y": 19,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": [
+            {
+              "ID": "10241",
+              "BlueprintName": "SilverSand",
+              "units": 1
+            }
+          ],
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": []
+    },
+    "took-up-stocked-box": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5660,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": {
+            "owner": "2699",
+            "storage": "18119",
+            "loadingGround": "17516",
+            "machineGround": "17396",
+            "storageGround": "17517",
+            "LoadingX": 15,
+            "LoadingY": 19,
+            "Revision": 1,
+            "MachinePlacement": "14,18,5590,1,17396,player%3A15194",
+            "StoragePlacement": "16,19,5640,1,17517,player%3A18119"
+          }
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "units": 1,
+          "volume": null,
+          "contents": [
+            {
+              "ID": "10241",
+              "BlueprintName": "SilverSand",
+              "units": 1
+            }
+          ]
+        }
+      ]
+    },
+    "cleared": {
+      "zone": "Overworld.19.7.0",
+      "tick": 5660,
+      "x": 15,
+      "y": 19,
+      "hp": 17,
+      "xp": 115,
+      "lastClaim": -1,
+      "fixtures": [
+        {
+          "ID": "17257",
+          "BlueprintName": "MirePool",
+          "x": 14,
+          "y": 17,
+          "hp": 200,
+          "volume": 60,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "CampPumpIntake",
+          "x": 14,
+          "y": 18,
+          "hp": 12,
+          "volume": null,
+          "guard": "15195",
+          "draw": -1,
+          "reserved": null,
+          "attacked": false,
+          "contents": null,
+          "plan": {
+            "owner": "2699",
+            "storage": null,
+            "loadingGround": null,
+            "machineGround": null,
+            "storageGround": null,
+            "LoadingX": 0,
+            "LoadingY": 0,
+            "Revision": 2,
+            "MachinePlacement": null,
+            "StoragePlacement": null
+          }
+        },
+        {
+          "ID": "15195",
+          "BlueprintName": "CampGuard",
+          "x": 14,
+          "y": 20,
+          "hp": 14,
+          "volume": null,
+          "guard": null,
+          "draw": -1,
+          "reserved": null,
+          "attacked": null,
+          "contents": null,
+          "plan": null
+        }
+      ],
+      "stock_or_box_in_pack": [
+        {
+          "ID": "18119",
+          "BlueprintName": "CampBox",
+          "units": 1,
+          "volume": null,
+          "contents": [
+            {
+              "ID": "10241",
+              "BlueprintName": "SilverSand",
+              "units": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "draft_menu": [
+    "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered",
+    "Field site draft · storage camp box, 2 southeast · loading west of the box."
+  ],
+  "restored_draft_menu": [
+    "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered",
+    "Field site draft · storage camp box, 2 southeast · loading west of the box."
+  ],
+  "invalid_placement_menu": [
+    "Mire contact preview · weakest observed 0/6 · east and 1 more · 3/5 covered",
+    "Field site draft · storage placement changed. Plan pickup again."
+  ],
+  "tests": {
+    "red": {
+      "total": 14,
+      "passed": 11,
+      "failed": 3,
+      "skipped": 0
+    },
+    "exact": {
+      "total": 273,
+      "passed": 272,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "archives": {
+    "source": {
+      "archive": "/Users/steven/coo-verification/runs/TwoFieldSitePreviews20261129/archives/CoverAssigned/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "c40b5409d0653f0a5137c52456e013faa717f87eb0c420cd9cf27a0c59486118",
+        "Quick.sav.gz": "d3a9431210f3dc5d6d55da43b6d912b1b4a030fd480dd0d39c13605cc4f23ac5",
+        "Quick.json.bak": "2b997c8cc44bcde12f9da1581eb7a26f00a48e081af7b931f5e6ecc1784e244b",
+        "Quick.sav.gz.bak": "17bd509378198122a337ee8914481d3aea228480589da5d5ba062a1838fe9cf9"
+      }
+    },
+    "native_f5": {
+      "archive": "/Users/steven/coo-verification/runs/FieldPickupDraft20261129/archives/PlannedAndStocked/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "a864f1d32b3216c89a7467bbe09c5a0085c3b713f1598c9bdd74fd07f2afe37f",
+        "Quick.sav.gz": "a49fc06711fc222cfd0172ece939d6eaf3ede066b17d9b0e906fb72c43e66a55",
+        "Quick.json.bak": "c40b5409d0653f0a5137c52456e013faa717f87eb0c420cd9cf27a0c59486118",
+        "Quick.sav.gz.bak": "d3a9431210f3dc5d6d55da43b6d912b1b4a030fd480dd0d39c13605cc4f23ac5"
+      }
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "screens": {
+    "01-plan-pickup.png": "f4c02ade6c77f871fc71588b274c1bc3624d39f57943add531fd07cef29f3433",
+    "02-draft-roles.png": "2a2b74a7b8e602b0ccd63726e66f1f0c6166c0b46df288492835a7991c2e51d8",
+    "03-restored-draft.png": "bb71ac4fd30d5e8cee0ec441cbc22a8cec2f4230c05d97a829d7c1bca8500fbb",
+    "04-storage-moved.png": "ccb7f934f9954867cc3a7d1867de43b374f647bc054aaaadf2eb4dec264413a3"
+  }
+}

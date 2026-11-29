@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core.Inventory;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>A player's saved choice of a machine, box and standing point for a future pickup.</summary>
+    public sealed class FieldPickupPlanPart : Part, IDescribeState, IMenuStatus
+    {
+        public override string Name => "FieldPickupPlan";
+        public Entity SiteOwner, Storage, MachineGround, StorageGround, LoadingGround;
+        public string MachinePlacement, StoragePlacement;
+        public int LoadingX, LoadingY, Revision;
+
+        public ReaderScope Scope => ReaderScope.Full;
+        public int Order => 31;
+
+        public string DescribeState(DescribeContext context)
+        {
+            if (Storage == null || context.Owner != ParentEntity || context.Viewer != SiteOwner || SiteOwner == null
+                || context.Zone is not Zone zone || !Visible(ParentEntity, zone)) return null;
+            const string draft = "Field site draft · ";
+            if (!MachineCurrent(zone)) return draft + "machine placement changed. Plan pickup again.";
+            var loading = zone.GetCell(LoadingX, LoadingY);
+            if (!RouteWorkMenu.Visible(loading) || !Visible(Storage, zone) && !Visible(StorageGround, zone))
+                return draft + "storage or loading spot out of sight.";
+            if (!StorageCurrent(zone)) return draft + "storage placement changed. Plan pickup again.";
+            if (!Visible(Storage, zone)) return draft + "storage out of sight.";
+            if (ObservedLoadingGround(zone, loading) != LoadingGround)
+                return draft + "loading ground changed or is unsafe.";
+            var machine = zone.GetEntityCell(ParentEntity);
+            var box = zone.GetEntityCell(Storage);
+            return draft + $"storage {Storage.GetDisplayName()}, {Offset(machine, box)} · loading {Bearing(box, loading)} of the box.";
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (DescribeState(context) is string line) lines.Add(line);
+        }
+
+        private bool MachineCurrent(Zone zone) => IsMachine(ParentEntity, zone) && MachineGround != null
+            && GroundAt(zone, zone.GetEntityCell(ParentEntity)) == MachineGround && Placement(ParentEntity, zone) == MachinePlacement;
+
+        private bool StorageCurrent(Zone zone) => FieldSitePart.StandingBox(Storage, zone)
+            && Storage.GetPart<ContainerPart>()?.ParentEntity == Storage
+            && StorageGround != null && GroundAt(zone, zone.GetEntityCell(Storage)) == StorageGround
+            && Placement(Storage, zone) == StoragePlacement && UniqueGround(Storage, zone);
+
+        private const string Plan = "PlanFieldPickup|";
+        private const string Clear = "ClearFieldPickup|";
+
+        internal static bool IsCommand(string command) => command != null
+            && (command.StartsWith(Plan, StringComparison.Ordinal) || command.StartsWith(Clear, StringComparison.Ordinal));
+
+        internal static void AddActions(Entity actor, Entity machine, Zone zone, InventoryActionList rows)
+        {
+            if (rows == null || !CanPlan(actor, machine, zone)) return;
+            var prior = machine.GetPart<FieldPickupPlanPart>();
+            if (prior != null && (prior.SiteOwner != actor || prior.Revision == int.MaxValue)) return;
+            if (prior?.Storage != null)
+                rows.AddActionWithHint("ClearFieldPickup", "clear pickup plan", Quote(Clear, actor, machine, null, null, zone),
+                    "Remove the plan. Everything stays where it is.", '\0', 4, time: ActionTime.Free);
+
+            var loading = zone.GetEntityCell(actor);
+            var ground = ObservedLoadingGround(zone, loading);
+            if (ground == null || loading == zone.GetEntityCell(machine)) return;
+            var at = zone.GetEntityCell(machine);
+            foreach (var storage in zone.GetReadOnlyEntitiesWithPart<ContainerPart>())
+            {
+                if (!Candidate(actor, machine, storage, zone)) continue;
+                if (prior?.SamePlan(zone, storage, ground, loading) == true) continue;
+                var box = zone.GetEntityCell(storage);
+                string verb = prior?.Storage == null ? "plan pickup here" : "replace pickup plan here";
+                rows.AddActionWithHint("PlanFieldPickup", $"{verb} · {storage.GetDisplayName()}, {Offset(at, box)}",
+                    Quote(Plan, actor, machine, storage, ground, zone),
+                    "Record this box as storage and the spot under your feet for loading. Planning only.",
+                    '\0', 4, time: ActionTime.Free);
+            }
+        }
+
+        internal static bool TryAct(Entity actor, Entity machine, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (tx == null || !IsCommand(command) || !CanPlan(actor, machine, zone)) return false;
+            var prior = machine.GetPart<FieldPickupPlanPart>();
+            if (prior != null && (prior.SiteOwner != actor || prior.Revision == int.MaxValue)) return false;
+            var next = new FieldPickupPlanPart { SiteOwner = actor, Revision = (prior?.Revision ?? 0) + 1 };
+            bool clear = command.StartsWith(Clear, StringComparison.Ordinal);
+            if (clear)
+            {
+                if (prior?.Storage == null || command != Quote(Clear, actor, machine, null, null, zone)) return false;
+            }
+            else
+            {
+                string[] fields = command.Split('|');
+                if (fields.Length != 9) return false;
+                var storage = WorldResourceActions.ExactGround(zone, fields[4]);
+                var loading = zone.GetEntityCell(actor);
+                var ground = LoadingGroundAt(zone, loading, actor);
+                if (ground == null || loading == zone.GetEntityCell(machine) || !Candidate(actor, machine, storage, zone)
+                    || prior?.SamePlan(zone, storage, ground, loading) == true
+                    || command != Quote(Plan, actor, machine, storage, ground, zone)
+                    || !tx.TryClaim(storage, actor, command) || !tx.TryClaim(ground, actor, command)) return false;
+                next.MachinePlacement = Placement(machine, zone);
+                next.StoragePlacement = Placement(storage, zone);
+                next.Storage = storage;
+                next.MachineGround = GroundAt(zone, zone.GetEntityCell(machine));
+                next.StorageGround = GroundAt(zone, zone.GetEntityCell(storage));
+                next.LoadingGround = ground;
+                next.LoadingX = loading.X;
+                next.LoadingY = loading.Y;
+            }
+
+            if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(machine, actor, command)) return false;
+            var origin = zone.GetEntityCell(actor);
+            var placement = Placement(machine, zone);
+            var recorded = Snapshot(next);
+            tx.Do(() =>
+            {
+                if (prior != null) machine.RemovePart(prior);
+                machine.AddPart(next);
+            }, () =>
+            {
+                if (machine.GetPart<FieldPickupPlanPart>() != next) return;
+                machine.RemovePart(next);
+                if (prior != null) machine.AddPart(prior);
+            });
+            tx.BeforeCommit(() => machine.GetPart<FieldPickupPlanPart>() == next && CanPlan(actor, machine, zone)
+                && zone.GetEntityCell(actor) == origin && Placement(machine, zone) == placement
+                && Snapshot(next) == recorded
+                && (clear || next.MachineCurrent(zone) && next.StorageCurrent(zone) && Candidate(actor, machine, next.Storage, zone)
+                    && LoadingGroundAt(zone, origin, actor) == next.LoadingGround));
+            tx.AfterCommit(() => MessageLog.Add(clear ? "You clear the pickup plan."
+                : "You plan to use this box for storage and this spot for loading."));
+            return true;
+        }
+
+        private static (Entity, Entity, Entity, Entity, Entity, string, string, int, int, int) Snapshot(FieldPickupPlanPart plan)
+            => (plan.SiteOwner, plan.Storage, plan.MachineGround, plan.StorageGround, plan.LoadingGround,
+                plan.MachinePlacement, plan.StoragePlacement, plan.LoadingX, plan.LoadingY, plan.Revision);
+
+        private static bool CanPlan(Entity actor, Entity machine, Zone zone) => actor?.HasTag("Player") == true
+            && !string.IsNullOrEmpty(actor.ID) && WorldResourceActions.Nearby(actor, machine, zone)
+            && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+            && IsMachine(machine, zone) && Visible(machine, zone) && Placement(machine, zone) != null;
+
+        private static bool IsMachine(Entity machine, Zone zone) => FieldSiteCoverage.IsMire(machine)
+            && FieldSitePart.StandingTarget(machine, zone) && UniqueGround(machine, zone);
+
+        private static bool Candidate(Entity actor, Entity machine, Entity storage, Zone zone)
+        {
+            if (!FieldSitePart.StandingBox(storage, zone) || !Visible(storage, zone)
+                || storage.GetPart<ContainerPart>()?.ParentEntity != storage
+                || SpatialQuery.Distance(zone, actor, storage) != 1 || SpatialQuery.Distance(zone, machine, storage) > 2
+                || Placement(storage, zone) == null || !UniqueGround(storage, zone))
+                return false;
+            foreach (var other in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
+            {
+                if (other == machine) continue;
+                var plan = other.GetPart<FieldPickupPlanPart>();
+                if (plan?.Storage == storage && plan.MachineCurrent(zone) && plan.StorageCurrent(zone)) return false;
+            }
+            return true;
+        }
+
+        private static bool Visible(Entity entity, Zone zone) => entity != null && RouteWorkMenu.Visible(zone?.GetEntityCell(entity))
+            && entity.GetPart<RenderPart>() is { Visible: true } render && render.ParentEntity == entity;
+
+        private static bool UniqueGround(Entity entity, Zone zone)
+            => WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(entity)) == entity;
+
+        private bool SamePlan(Zone zone, Entity storage, Entity ground, Cell loading)
+            => Storage == storage && LoadingGround == ground && LoadingX == loading.X && LoadingY == loading.Y
+                && MachineCurrent(zone) && StorageCurrent(zone);
+
+        private static Entity GroundAt(Zone zone, Cell cell) => cell?.Objects.Find(owner => owner.HasTag("Terrain")
+            && WorldResourceActions.Ground(owner, zone) && owner.GetPart<PhysicsPart>()?.Solid == false);
+
+        private static Entity LoadingGroundAt(Zone zone, Cell cell, Entity actor)
+            => RouteWorkMenu.Visible(cell) && !cell.BlocksMovement(actor)
+                && !PlacementCheck.Hazard(zone, cell, actor) ? GroundAt(zone, cell) : null;
+
+        private static Entity ObservedLoadingGround(Zone zone, Cell cell)
+            => RouteWorkMenu.Visible(cell) && !PlacementCheck.ObservedGroundHazard(zone, cell)
+                ? GroundAt(zone, cell) : null;
+
+        private static string Placement(Entity fixture, Zone zone)
+        {
+            var cell = zone.GetEntityCell(fixture);
+            var ground = GroundAt(zone, cell);
+            var kit = fixture.GetPart<PackableFixturePart>();
+            var marker = fixture.GetPart<InstallationMarkerPart>();
+            if (ground == null || kit == null || string.IsNullOrEmpty(marker?.InstallationId)) return null;
+            return FormattableString.Invariant($"{cell.X},{cell.Y},{kit.SetTick},{kit.PlacementSerial},{PreparationActions.Escaped(ground)},{Uri.EscapeDataString(marker.InstallationId)}");
+        }
+
+        private static string Quote(string prefix, Entity actor, Entity machine, Entity storage, Entity ground, Zone zone)
+        {
+            var cell = zone.GetEntityCell(actor);
+            string storageID = storage == null ? "" : PreparationActions.Escaped(storage);
+            string groundID = ground == null ? "" : PreparationActions.Escaped(ground);
+            return FormattableString.Invariant($"{prefix}{Uri.EscapeDataString(zone.ZoneID ?? "")}|{PreparationActions.Escaped(actor)}|{PreparationActions.Escaped(machine)}|{storageID}|{cell.X},{cell.Y},{groundID}|{Placement(machine, zone)}|{(storage == null ? null : Placement(storage, zone))}|{machine.GetPart<FieldPickupPlanPart>()?.Revision ?? 0}");
+        }
+
+        private static string Bearing(Cell from, Cell to) => SoundingRodPart.Bearing(to.X - from.X, to.Y - from.Y);
+
+        private static string Offset(Cell from, Cell to)
+            => $"{Math.Max(Math.Abs(from.X - to.X), Math.Abs(from.Y - to.Y))} {Bearing(from, to)}";
+    }
+}

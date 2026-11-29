@@ -65,6 +65,14 @@ Receiving and shipment demand still need that suitability boundary.
 
 ## Work queue and evidence
 
+**A field pickup draft has exact physical roles for #21–27 and #41–45.**
+An installed intake records one standing camp box and a dry loading place.
+The player chooses the box from the machine menu while standing where a
+visitor would load. Moving that exact box invalidates its role. The box
+retains ordinary manual storage and recovery. Defense certification,
+production reservations and paid visits remain separate.
+[Causeway draft and native storage use](Verification/MachineSystems/FieldPickupDraft20261129/README.md)
+
 **Plan defense placement before work for #21–27 and #41–45.** A braced
 pump intake looks at immediate dry bite positions. A Stump box previews
 the ground contacts a roaming hunter could reach. Highlight the frame

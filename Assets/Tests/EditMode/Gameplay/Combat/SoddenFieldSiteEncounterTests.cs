@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -9,7 +10,11 @@ namespace CavesOfOoo.Tests
 {
     public sealed class SoddenFieldSiteEncounterTests : FiftyWorldFixture
     {
+        private const string PlanPickup = "PlanFieldPickup|";
+        private const string ClearPickup = "ClearFieldPickup|";
+        private const string DraftPrefix = "Field site draft";
         private EntityFactory previousCorpseFactory;
+        private OverworldZoneManager manager;
         private Entity source, toad;
         private BrainPart brain;
 
@@ -22,7 +27,7 @@ namespace CavesOfOoo.Tests
             var world = new Entity { ID = "sodden-field-site-test-world" };
             world.SetTag("WorldEntity");
             TurnManager.World = world;
-            var manager = OverworldZoneManager.CreateDetached(Factory, 65, true);
+            manager = OverworldZoneManager.CreateDetached(Factory, 65, true);
             Assert.True(Zone.RemoveEntity(Actor));
             Zone = manager.GetZone("Overworld.19.7.0");
             Assert.That(Zone, Is.Not.Null);
@@ -182,6 +187,192 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PickupDraftShowsItsRolesToTheOwnerAndClearsWithoutMovingAnything()
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            var box = SetDownPickupBox();
+            var container = box.GetPart<ContainerPart>();
+            var stock = Factory.CreateEntity("Dagger");
+            Assert.True(container.AddItem(stock));
+            var positions = new[] { intake, guard, box }.Select(Zone.GetEntityPosition).ToArray();
+            var loading = Zone.GetEntityCell(Actor);
+            var terrain = WorldInteractionSystem.ResolveTarget(loading, Actor);
+            Assert.That(terrain, Is.Not.Null);
+            int tick = Clock.TickCount;
+            int volume = source.GetPart<LiquidPoolPart>().Volume;
+            var claims = TurnManager.World.IntProperties.ToArray();
+
+            var plan = PickupRows(PlanPickup).Single();
+            Assert.That(plan.Time, Is.EqualTo(ActionTime.Free));
+            Assert.That(PickupRows(PlanPickup).Single().Command, Is.EqualTo(plan.Command));
+            Assert.That(DraftLines(intake, Actor, menu: false), Is.Empty);
+            Assert.True(ChooseRow(plan, 13, 18));
+
+            string menuDraft = DraftLines(intake, Actor, menu: true).Single();
+            string examineDraft = DraftLines(intake, Actor, menu: false).Single();
+            Assert.That(menuDraft.ToLowerInvariant(), Does.Contain("storage").And.Contain("loading"));
+            Assert.That(examineDraft, Does.Contain(menuDraft));
+            var otherViewer = Factory.CreateEntity("Player");
+            foreach (bool menu in new[] { false, true })
+            {
+                Assert.That(DraftLines(intake, otherViewer, menu), Is.Empty);
+                foreach (var unrelated in new[] { source, guard, box, terrain })
+                    Assert.That(DraftLines(unrelated, Actor, menu), Is.Empty);
+            }
+
+            var clear = PickupRows(ClearPickup).Single();
+            Assert.That(clear.Time, Is.EqualTo(ActionTime.Free));
+            Assert.True(ChooseRow(clear, 13, 18));
+            Assert.That(DraftLines(intake, Actor, menu: true), Is.Empty);
+            Assert.That(DraftLines(intake, Actor, menu: false), Is.Empty);
+            Assert.That(PickupRows(ClearPickup), Is.Empty);
+            Assert.That(PickupRows(PlanPickup), Has.Length.EqualTo(1));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(new[] { intake, guard, box }.Select(Zone.GetEntityPosition), Is.EqualTo(positions));
+            Assert.That(Zone.GetEntityCell(Actor), Is.SameAs(loading));
+            Assert.That(container.Contents, Is.EqualTo(new[] { stock }));
+            Assert.That(stock.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(source.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(volume));
+            Assert.That(TurnManager.World.IntProperties, Is.EquivalentTo(claims));
+            Assert.That(intake.GetPart<FieldSitePart>(), Is.SameAs(site));
+            Assert.That(site.Defense, Is.SameAs(guard));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
+            Assert.That(site.Attacker, Is.Null);
+            Assert.That(site.Attempted, Is.False);
+        }
+
+        [Test]
+        public void ReinstallingTheSameBoxOnTheSameCellInvalidatesQuotesAndRecordedMembership()
+        {
+            var (intake, _) = PlaceIntakeAndFrame();
+            var box = SetDownPickupBox();
+            var quotedBeforeReinstall = PickupRows(PlanPickup).Single();
+            var (x, y) = Zone.GetEntityPosition(box);
+            var kit = box.GetPart<PackableFixturePart>();
+            int tick = Clock.TickCount;
+            int placement = kit.PlacementSerial;
+
+            ReinstallBox();
+            Assert.That(kit.PlacementSerial, Is.Not.EqualTo(placement));
+            Assert.False(ChooseRow(quotedBeforeReinstall, 13, 18));
+            Assert.That(DraftLines(intake, Actor, menu: true), Is.Empty);
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            var quotedClear = PickupRows(ClearPickup).Single();
+
+            ReinstallBox();
+            Assert.That(DraftLines(intake, Actor, menu: true).Single(), Does.Contain("storage placement changed"));
+            Assert.That(DraftLines(intake, Actor, menu: false).Single(), Does.Contain("storage placement changed"));
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            Assert.False(ChooseRow(quotedClear, 13, 18));
+            Assert.That(DraftLines(intake, Actor, menu: true), Has.Length.EqualTo(1));
+            Assert.That(intake.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(box.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+
+            void ReinstallBox()
+            {
+                Assert.True(Act(box, Choice(box, "TakeUp|")));
+                Assert.True(Act(box, Choice(box, "SetDown|", row => !row.IsDisabled && row.ActsOnCell(x, y))));
+                Assert.That(Zone.GetEntityPosition(box), Is.EqualTo((x, y)));
+                Assert.That(kit.SetTick, Is.EqualTo(tick));
+            }
+        }
+
+        [Test]
+        public void PickupQuoteRequiresTheActorsLoadingCellToRemainVisibleAndDry()
+        {
+            var (intake, _) = PlaceIntakeAndFrame();
+            var box = SetDownPickupBox();
+            var boxPosition = Zone.GetEntityPosition(box);
+            var loading = Zone.GetEntityCell(Actor);
+            var quote = PickupRows(PlanPickup).Single();
+            int tick = Clock.TickCount;
+
+            loading.IsVisible = false;
+            Assert.That(PickupRows(PlanPickup), Is.Empty);
+            Assert.False(ChooseRow(quote, 13, 18));
+
+            loading.IsVisible = true;
+            Zone.TileState.WriteCoating(loading.X, loading.Y, "water", 4);
+            Assert.That(PickupRows(PlanPickup), Is.Empty);
+            Assert.False(ChooseRow(quote, 13, 18));
+
+            Assert.That(DraftLines(intake, Actor, menu: true), Is.Empty);
+            Assert.That(PickupRows(ClearPickup), Is.Empty);
+            Assert.That(Zone.GetEntityPosition(box), Is.EqualTo(boxPosition));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+        }
+
+        [Test]
+        public void PickupRollsBackWhenAnObserverChangesTheStagedLoadingCoordinate()
+        {
+            var (intake, guard, site) = SetIntakeAndFrame();
+            var box = SetDownPickupBox();
+            var boxCell = Zone.GetEntityCell(box);
+            var loading = Zone.GetEntityCell(Actor);
+            int tick = Clock.TickCount;
+            var quote = PickupRows(PlanPickup).Single();
+            var observer = new ChangeStagedPickupLoadingCell();
+            Actor.AddPart(observer);
+
+            Assert.False(ChooseRow(quote, 13, 18));
+
+            Assert.That(observer.StagedPlan?.Storage, Is.SameAs(box));
+            Assert.That(observer.StagedPlan.LoadingX, Is.EqualTo(loading.X + 1));
+            Assert.That(intake.GetPart<FieldPickupPlanPart>(), Is.Null);
+            Assert.That(DraftLines(intake, Actor, menu: true), Is.Empty);
+            Assert.That(Zone.GetEntityCell(Actor), Is.SameAs(loading));
+            Assert.That(Zone.GetEntityCell(box), Is.SameAs(boxCell));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(intake.GetPart<FieldSitePart>(), Is.SameAs(site));
+            Assert.That(site.Defense, Is.SameAs(guard));
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
+
+            Assert.True(Actor.RemovePart(observer));
+            Assert.True(ChooseRow(quote, 13, 18));
+            Assert.That(DraftLines(intake, Actor, menu: true), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void PickupDraftRestoresItsExactBoxAndRecordedLoadingCellThroughContinue()
+        {
+            var (intake, guard, _) = SetIntakeAndFrame();
+            var box = SetDownPickupBox();
+            Assert.True(ChooseRow(PickupRows(PlanPickup).Single(), 13, 18));
+            string before = DraftLines(intake, Actor, menu: true).Single();
+            var (boxX, boxY) = Zone.GetEntityPosition(box);
+
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("draft-test", "field-pickup-draft", manager, Clock, Actor,
+                world: TurnManager.World).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var restored = GameSessionState.Load(new SaveReader(bytes, Factory));
+            Zone = restored.ZoneManager.ActiveZone;
+            Actor = restored.Player;
+            Clock = restored.TurnManager;
+            SettlementRuntime.ActiveZone = Zone;
+            TurnManager.World = restored.World;
+            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+
+            var restoredIntake = Zone.GetReadOnlyEntities().Single(item => item.ID == intake.ID);
+            var restoredGuard = Zone.GetReadOnlyEntities().Single(item => item.ID == guard.ID);
+            var restoredBox = Zone.GetReadOnlyEntities().Single(item => item.ID == box.ID);
+            Assert.That(restoredIntake, Is.Not.SameAs(intake));
+            Assert.That(restoredBox, Is.Not.SameAs(box));
+            Assert.That(Zone.GetEntityPosition(restoredBox), Is.EqualTo((boxX, boxY)));
+            Assert.That(Zone.GetEntityPosition(Actor), Is.EqualTo((14, 18)));
+            Assert.That(DraftLines(restoredIntake, Actor, menu: true).Single(), Is.EqualTo(before));
+            Assert.That(DraftLines(restoredIntake, Actor, menu: false).Single(), Does.Contain(before));
+            Assert.True(Zone.MoveEntity(Actor, 12, 18));
+            Assert.That(DraftLines(restoredIntake, Actor, menu: true).Single(), Is.EqualTo(before));
+
+            Assert.True(ChooseRow(PickupRows(ClearPickup).Single(), 13, 18));
+            Assert.That(DraftLines(restoredIntake, Actor, menu: true), Is.Empty);
+            Assert.That(restoredIntake.GetPart<FieldSitePart>().Defense, Is.SameAs(restoredGuard));
+            Assert.That(Zone.GetEntityPosition(restoredBox), Is.EqualTo((boxX, boxY)));
+        }
+
+        [Test]
         public void CommittedGuardAssignmentWithNoDrawDoesNotReserveOrDamageTheIntake()
         {
             var (intake, guard, site) = SetIntakeAndFrame();
@@ -307,6 +498,30 @@ namespace CavesOfOoo.Tests
             Assert.True(ChooseRow(rows[0], 13, 18));
         }
 
+        private Entity SetDownPickupBox()
+        {
+            var box = Carry("CampBox");
+            var choices = Actions(box).Where(row => !row.IsDisabled
+                && row.Command.StartsWith("SetDown|", StringComparison.Ordinal)).ToArray();
+            var placement = choices.FirstOrDefault(row => row.ActsOnCell(15, 18) || row.ActsOnCell(15, 19)
+                || row.ActsOnCell(14, 19) || row.ActsOnCell(15, 17) || row.ActsOnCell(14, 17));
+            Assert.That(placement, Is.Not.Null, "Expected a legal box placement beside the Causeway loading cell.");
+            Assert.True(Act(box, placement.Command));
+            return box;
+        }
+
+        private InventoryAction[] PickupRows(string prefix) => CellMenu(13, 18).Where(row => !row.IsDisabled
+            && row.Command.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+
+        private string[] DraftLines(Entity target, Entity viewer, bool menu)
+        {
+            var lines = new List<string>();
+            var cell = Zone.GetEntityCell(target);
+            if (menu) StateReader.CollectMenuStatus(target, Zone, cell, viewer, lines);
+            else StateReader.Collect(target, true, Zone, cell, viewer, lines);
+            return lines.Where(line => line.StartsWith(DraftPrefix, StringComparison.Ordinal)).ToArray();
+        }
+
         private Entity SetDown(string blueprint, int x, int y)
         {
             var fixture = Carry(blueprint);
@@ -348,6 +563,22 @@ namespace CavesOfOoo.Tests
         {
             Clock.EndTurn(Actor, Zone);
             Assert.That(Clock.ProcessUntilPlayerTurn(), Is.SameAs(Actor));
+        }
+
+        private sealed class ChangeStagedPickupLoadingCell : Part
+        {
+            public FieldPickupPlanPart StagedPlan { get; private set; }
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command")?.StartsWith(PlanPickup, StringComparison.Ordinal) == true
+                    && e.GetParameter<Entity>("Item")?.GetPart<FieldPickupPlanPart>() is { } plan)
+                {
+                    StagedPlan = plan;
+                    plan.LoadingX++;
+                }
+                return true;
+            }
         }
     }
 }

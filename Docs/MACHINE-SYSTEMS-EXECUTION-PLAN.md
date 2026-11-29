@@ -1,3 +1,17 @@
+**Plan what a field pickup would use — November 28, 2026, America/Chicago.**
+From a dry position beside an installed braced intake, choose an exact camp
+box and record where a visitor would stand. C and Examine show the two roles
+relative to the machine and box. The draft is free and independent of the
+existing guard assignment. If a named fixture is taken up or reinstalled,
+the draft asks for a new choice. Ordinary packing and transferred contents
+follow their existing rules. The Causeway trial used one privately supplied
+box and an earned pump, brace, guard and silver sand. Next qualify a response
+layout and then a carrier's actual approach. The southern frame covers
+three of five observed contacts. A source and terrain review found no
+single existing frame placement in the archived layout that covers all five.
+Generalized certification and unattended work remain separate.
+[Native checks, play and screenshots](Verification/MachineSystems/FieldPickupDraft20261129/README.md)
+
 **Examine leads with practical use — November 28, 2026, America/Chicago.**
 The braced intake now explains the hand pump, directional outlet choices,
 stroke limit and how to fill a flask. Shared camp instructions are shorter.
