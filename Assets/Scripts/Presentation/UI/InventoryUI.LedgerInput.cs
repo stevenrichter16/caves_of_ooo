@@ -36,9 +36,11 @@ namespace CavesOfOoo.Rendering
             else if (click) { if (LedgerHasPopup && !inside) CancelLedgerPopup(); return true; }
             float wheel = mouse != null ? mouse.scroll.ReadValue().y : Input.mouseScrollDelta.y;
             bool wheelHere = LedgerHasPopup ? _ledgerModalBounds.Contains(point)
+                : _panel == PANEL_EQUIPMENT ? BodyBounds.Contains(point) || GearBounds.Contains(point)
                 : !DensePack || _denseLayout != null && _denseLayout.ListBounds.Contains(point);
             if (inside && wheelHere && Mathf.Abs(wheel) > .01f)
             {
+                if (_panel == PANEL_EQUIPMENT && !LedgerHasPopup) _equipmentGearFocus = GearBounds.Contains(point);
                 MoveLedgerSelection(wheel > 0 ? -1 : 1); Render(); return true;
             }
             return click;
@@ -60,8 +62,10 @@ namespace CavesOfOoo.Rendering
                 case LedgerHitKind.StorageLabelIncrease:
                     return SelectStorageLabelField((StorageLabelField)hit.Index);
                 case LedgerHitKind.Equipment:
-                    if (_panel == PANEL_EQUIPMENT && _equipCursorIndex == hit.Index) return false;
-                    _panel = PANEL_EQUIPMENT; _equipCursorIndex = hit.Index; return true;
+                    if (_panel == PANEL_EQUIPMENT && _equipCursorIndex == hit.Index && !_equipmentGearFocus) return false;
+                    _panel = PANEL_EQUIPMENT; _equipmentGearFocus = false; _equipCursorIndex = hit.Index; return true;
+                case LedgerHitKind.EquipmentGear:
+                    return SelectEquipmentGear(hit.Index);
                 case LedgerHitKind.LoadoutRow:
                     return SelectLoadout(hit.Index);
                 case LedgerHitKind.Item:
@@ -121,6 +125,9 @@ namespace CavesOfOoo.Rendering
                 case LedgerHitKind.ToolRecipes: OpenToolRecipes(); return;
                 case LedgerHitKind.ToolWork: ActivateToolWork(); return;
                 case LedgerHitKind.ToolDetailsPage: MoveToolDetailsPage(hit.Index); return;
+                case LedgerHitKind.EquipmentGear: Render(); return;
+                case LedgerHitKind.EquipmentGearEquip: ActivateEquipmentGear(); return;
+                case LedgerHitKind.EquipmentGearFilter: ToggleEquipmentGearFilter(); return;
                 case LedgerHitKind.Equipment:
                     if (_equipSlots != null && hit.Index >= 0 && hit.Index < _equipSlots.Count) OpenEquipPopup(_equipSlots[hit.Index]); return;
                 case LedgerHitKind.Item:
@@ -195,7 +202,11 @@ namespace CavesOfOoo.Rendering
             }
             else if (_modTargetPopup != null) _modTargetPopup.CursorIndex = Mathf.Clamp(_modTargetPopup.CursorIndex + delta, 0, Math.Max(0, _modTargetPopup.TotalRows - 1));
             else if (_grimoirePicker != null) _grimoirePicker.CursorIndex = Mathf.Clamp(_grimoirePicker.CursorIndex + delta, 0, Math.Max(0, _grimoirePicker.Grimoires.Count - 1));
-            else if (_panel == PANEL_EQUIPMENT) MoveEquipCursor(0, delta);
+            else if (_panel == PANEL_EQUIPMENT)
+            {
+                if (_equipmentGearFocus) MoveEquipmentGear(delta);
+                else MoveEquipCursor(0, delta);
+            }
             else if (_panel == PANEL_INVENTORY) MoveDensePack(delta < 0 ? PackNavigation.Up : PackNavigation.Down);
             else if (_panel == PANEL_TINKERING) MoveTinkeringCursor(delta);
             else if (_panel == PANEL_CRAFTING) MoveCraftCursor(delta);

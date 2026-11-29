@@ -316,6 +316,10 @@ namespace CavesOfOoo.Rendering
             _lastPointerGrid = MouseToGrid();
             PerformanceDiagnostics.BeginInventorySession();
             _panel = PANEL_EQUIPMENT;
+            _equipmentGearFocus = false;
+            _equipmentFitsOnly = false;
+            _equipmentGearItem = null;
+            _equipmentGearOffset = _equipmentBodyOffset = 0;
             ResetTools();
             _inventoryUngrouped = false;
             _cursorIndex = 0;
@@ -694,6 +698,22 @@ namespace CavesOfOoo.Rendering
             }
 
 
+            if (InputHelper.GetKeyboardKeyDown(KeyCode.F)) { ToggleEquipmentGearFilter(); return; }
+            if (InputHelper.GetKeyboardKeyDown(KeyCode.Space))
+            {
+                _equipmentGearFocus = !_equipmentGearFocus;
+                Render();
+                return;
+            }
+            if (_equipmentGearFocus && HandleEquipmentGearInput()) return;
+            if (InputHelper.GetKeyDown(KeyCode.PageUp) || InputHelper.GetKeyDown(KeyCode.PageDown))
+            {
+                int direction = InputHelper.GetKeyDown(KeyCode.PageUp) ? -1 : 1;
+                for (int row = 0; row < VisibleBodyRows; row++) MoveEquipCursor(0, direction);
+                Render();
+                return;
+            }
+
             // Up/Down: spatial navigation
             if (InputHelper.GetKeyDown(KeyCode.UpArrow) || InputHelper.GetKeyDown(KeyCode.K))
             {
@@ -721,11 +741,7 @@ namespace CavesOfOoo.Rendering
             {
                 int prev = _equipCursorIndex;
                 MoveEquipCursor(1, 0);
-                if (_equipCursorIndex == prev)
-                {
-                    // No slot to the right — switch to inventory panel
-                    _panel = PANEL_INVENTORY;
-                }
+                if (_equipCursorIndex == prev) _equipmentGearFocus = true;
                 Render();
                 return;
             }
@@ -746,7 +762,7 @@ namespace CavesOfOoo.Rendering
                 // Unequip
                 if (slot.EquippedItem != null && InputHelper.GetKeyDown(KeyCode.E))
                 {
-                    TryUnequipViaCommand(slot.EquippedItem);
+                    UnequipEquipmentSlot(slot);
                     Rebuild();
                     if (_equipSlots != null && _equipCursorIndex >= _equipSlots.Count)
                         _equipCursorIndex = _equipSlots.Count > 0 ? _equipSlots.Count - 1 : 0;
@@ -947,18 +963,7 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < inventory.Objects.Count; i++)
             {
                 var item = inventory.Objects[i];
-                var equippable = item.GetPart<EquippablePart>();
-                if (equippable == null) continue;
-
-                string[] slots = equippable.GetSlotArray();
-                for (int j = 0; j < slots.Length; j++)
-                {
-                    if (slots[j].Trim() == slotType)
-                    {
-                        compatible.Add(item);
-                        break;
-                    }
-                }
+                if (!InventorySystem.IsEquipped(PlayerEntity, item) && GearFits(item, slot)) compatible.Add(item);
             }
 
             compatible.Sort((a, b) =>
@@ -1073,19 +1078,15 @@ namespace CavesOfOoo.Rendering
             var item = _equipPopup.Items[index];
             var slot = _equipPopup.TargetSlot;
 
-            BodyPart targetBodyPart = null;
-            var body = PlayerEntity.GetPart<Body>();
-            if (body != null && slot.BodyPartID > 0)
+            var targetBodyPart = RealEquipmentPart(slot);
+            if (slot.BodyPartID > 0 && targetBodyPart == null)
             {
-                var parts = body.GetParts();
-                for (int i = 0; i < parts.Count; i++)
-                {
-                    if (parts[i].ID == slot.BodyPartID)
-                    {
-                        targetBodyPart = parts[i];
-                        break;
-                    }
-                }
+                _equipPopup = null;
+                _actionStatus = "That body slot is no longer available.";
+                _actionStatusSuccess = false;
+                Rebuild();
+                Render();
+                return;
             }
 
             // Check for displacements and show confirmation if needed
@@ -1113,7 +1114,7 @@ namespace CavesOfOoo.Rendering
         private void UnequipFromPopup()
         {
             var slot = _equipPopup.TargetSlot;
-            if (TryUnequipViaCommand(slot.EquippedItem)) _equipPopup = null;
+            if (UnequipEquipmentSlot(slot)) _equipPopup = null;
             Rebuild();
             Render();
         }
@@ -1982,14 +1983,15 @@ namespace CavesOfOoo.Rendering
         private void RebuildSelecting(Entity selectedItem)
         {
             int oldOrdinal = DenseOrdinal;
+            int bodyPartId = CurrentEquipmentSlot?.BodyPartID ?? 0;
             _state = InventoryScreenData.Build(PlayerEntity);
 
             RebuildInventoryRows(selectedItem, oldOrdinal);
             BuildTinkeringRows();
             BuildCraftingRows();
             _equipSlots = _state.Equipment;
-            if (_equipSlots.Count > 0 && _equipCursorIndex >= _equipSlots.Count)
-                _equipCursorIndex = _equipSlots.Count - 1;
+            int existing = bodyPartId > 0 ? _equipSlots.FindIndex(slot => slot.BodyPartID == bodyPartId) : -1;
+            _equipCursorIndex = existing >= 0 ? existing : Mathf.Clamp(_equipCursorIndex, 0, Mathf.Max(0, _equipSlots.Count - 1));
         }
 
         private void RebuildInventoryRows(Entity selectedItem, int oldOrdinal)
@@ -2417,10 +2419,22 @@ namespace CavesOfOoo.Rendering
 
         private void MoveEquipCursor(int dx, int dy)
         {
-            // The visible equipment ledger is a vertical list of actual body parts.
-            // Horizontal movement changes modes; it no longer navigates hidden doll boxes.
-            if (_equipSlots == null || _equipSlots.Count == 0 || dy == 0) return;
-            _equipCursorIndex = Mathf.Clamp(_equipCursorIndex + dy, 0, _equipSlots.Count - 1);
+            if (CurrentEquipmentSlot == null || _anatomicalSlots.Count != _equipSlots.Count) return;
+            Vector2Int from = _anatomicalSlots[_equipCursorIndex];
+            int best = int.MaxValue;
+            int selected = _equipCursorIndex;
+            for (int i = 0; i < _anatomicalSlots.Count; i++)
+            {
+                Vector2Int point = _anatomicalSlots[i];
+                if (point.x < 0) continue;
+                Vector2Int delta = point - from;
+                int ahead = delta.x * dx + delta.y * dy;
+                if (ahead <= 0) continue;
+                int aside = Mathf.Abs(delta.x * dy - delta.y * dx);
+                int score = ahead * 100 + aside;
+                if (score < best) { best = score; selected = i; }
+            }
+            _equipCursorIndex = selected;
         }
 
         private void ClampCursor()

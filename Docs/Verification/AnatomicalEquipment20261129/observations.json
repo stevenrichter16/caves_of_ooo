@@ -1,0 +1,3431 @@
+{
+  "entryPoint": "Unity 6000.3.4f1 GameBootstrap with keyboard and pointer input",
+  "fixture": "PeatWorksSupply20261129/archives/AuthorizedRepaired",
+  "controlledSpares": {
+    "note": "Test-supplied spares only. The original worn items were unchanged.",
+    "spares": [
+      {
+        "ID": "17880",
+        "BlueprintName": "Greatsword"
+      },
+      {
+        "ID": "17881",
+        "BlueprintName": "LeatherArmor"
+      },
+      {
+        "ID": "17882",
+        "BlueprintName": "Torch"
+      }
+    ]
+  },
+  "pointerMovement": {
+    "torch": "17882",
+    "index": 3,
+    "from": [
+      1308.005,
+      752.919434
+    ],
+    "to": [
+      1654.03992,
+      752.919434
+    ],
+    "buttonPressed": false
+  },
+  "states": {
+    "00-earned-continue": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": false,
+      "mode": "Normal",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": null,
+      "selectedBlueprint": null,
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": null,
+      "gear": [],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        }
+      ],
+      "confirm": null,
+      "labels": []
+    },
+    "01-original-body-map": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": null,
+      "selectedBlueprint": null,
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 19/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "No spare gear in your pack.",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "02-all-gear": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17881",
+      "selectedBlueprint": "LeatherArmor",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 4,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "greatsword",
+        "ARMOR",
+        "leather armor",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Compare with the selected slot.",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "03-hand-selected": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 4,
+      "selectedGear": "17881",
+      "selectedBlueprint": "LeatherArmor",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "LeatherArmor",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "ARMOR",
+        "leather armor",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "COMBAT",
+        "Damage: 1d4 per penetration.\nHit bonus: +0.\nPenetration bonus: +1.",
+        "EQUIP SLOTS",
+        "Equip slots: Hand.",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "04-fits-selected-hand": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "17880",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "COMBAT",
+        "Damage: 1d4 per penetration.\nHit bonus: +0.\nPenetration bonus: +1.",
+        "EQUIP SLOTS",
+        "Equip slots: Hand.",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "05-pointer-enters-available-gear": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "17882",
+      "selectedBlueprint": "Torch",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "torch",
+        "Currently worn   dagger",
+        "Replaces dagger.",
+        "Equip",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "06-greatsword-before-confirm": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "17880",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 1654.03992,
+        "y": 752.919434
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "greatsword",
+        "Damage   1d4 > 1d12\nHit bonus   0 > 0\nPenetration bonus   1 > 4",
+        "Replaces dagger, buckler.",
+        "Equip",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "07-exact-displacement-confirmation": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "17880",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": true,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": {
+        "candidate": "17880",
+        "target": 7,
+        "yes": true,
+        "replacements": [
+          {
+            "part": 7,
+            "name": "left hand",
+            "item": "2703",
+            "blueprint": "Dagger"
+          },
+          {
+            "part": 8,
+            "name": "right hand",
+            "item": "2704",
+            "blueprint": "Buckler"
+          }
+        ]
+      },
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "greatsword",
+        "Damage   1d4 > 1d12\nHit bonus   0 > 0\nPenetration bonus   1 > 4",
+        "Replaces dagger, buckler.",
+        "Equip",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next",
+        "Will unequip:",
+        "left hand: dagger",
+        "right hand: buckler",
+        "Replace",
+        "Keep current",
+        "REPLACE EQUIPMENT?",
+        "greatsword",
+        "Esc  Back",
+        "Arrows: browse   Enter: select"
+      ]
+    },
+    "08-cancel-keeps-current": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "17880",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": true,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "Greatsword",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "greatsword",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "greatsword",
+        "Damage   1d4 > 1d12\nHit bonus   0 > 0\nPenetration bonus   1 > 4",
+        "Replaces dagger, buckler.",
+        "Equip",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next",
+        "CHOOSE EQUIPMENT",
+        "left hand",
+        "Remove current equipment",
+        "a) greatsword",
+        "b) torch",
+        "Esc  Back",
+        "Arrows: browse   Enter: select"
+      ]
+    },
+    "09-committed-by-keyboard": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "2703",
+      "selectedBlueprint": "Dagger",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "2703",
+          "blueprint": "Dagger",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "2704",
+          "blueprint": "Buckler",
+          "fits": true
+        },
+        {
+          "index": 4,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 1   DV 10",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "greatsword",
+        "right arm",
+        "Empty",
+        "right hand",
+        "greatsword",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "Fits selected slot",
+        "WEAPONS",
+        "dagger",
+        "Fits",
+        "ARMOR",
+        "buckler",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Fits",
+        "dagger",
+        "Damage   1d12 > 1d4\nHit bonus   0 > 0\nPenetration bonus   4 > 1",
+        "Replaces greatsword.",
+        "Equip",
+        "F1 Full details",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "10-world-after-equip": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": false,
+      "mode": "Normal",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": true,
+      "activeSlotIndex": 4,
+      "selectedGear": "2703",
+      "selectedBlueprint": "Dagger",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "AnatomicalEquipment20261129Mouse",
+        "pressed": false,
+        "x": 1654.03992,
+        "y": 752.919434
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "2703",
+          "blueprint": "Dagger",
+          "fits": true
+        },
+        {
+          "index": 2,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "2704",
+          "blueprint": "Buckler",
+          "fits": true
+        },
+        {
+          "index": 4,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": true
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "confirm": null,
+      "labels": []
+    },
+    "11-fresh-continue": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17881",
+      "selectedBlueprint": "LeatherArmor",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "2703",
+          "blueprint": "Dagger",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "2704",
+          "blueprint": "Buckler",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 5,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "17880",
+          "blueprint": "Greatsword"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17881",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "confirm": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 49/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 1   DV 10",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "greatsword",
+        "right arm",
+        "Empty",
+        "right hand",
+        "greatsword",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "dagger",
+        "ARMOR",
+        "buckler",
+        "leather armor",
+        "Fits",
+        "EQUIPMENT",
+        "torch",
+        "Compare with the selected slot.",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next"
+      ]
+    }
+  },
+  "guard": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "before": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false,
+    "ownedMouse": false
+  },
+  "after": {
+    "playing": false,
+    "changing": false,
+    "sceneDirty": false,
+    "saveRoot": null,
+    "seed": 0,
+    "buildChoice": false,
+    "lastScenario": null,
+    "pendingScenario": false,
+    "updateMode": "ProcessEventsInDynamicUpdate",
+    "editorInput": "PointersAndKeyboardsRespectGameViewFocus",
+    "background": "ResetAndDisableNonBackgroundDevices",
+    "ownedKeyboard": false,
+    "ownedMouse": false
+  },
+  "afterEquipSavePins": {
+    "Quick.json": "9bf575d7082592deb1921362773d7a927bc65b7ebb8809c147f1afac43665272",
+    "Quick.sav.gz": "1a125eeb9dd13acda5ef2c9c58b589d306b84ac2d4a3e82d870661c1e869395c",
+    "Quick.json.bak": "c92a4d9febd8d1184137adbafd57fc0ffff5457f6a11e9c89a804e7264eb2bd8",
+    "Quick.sav.gz.bak": "ec8ac01b522bd2ac0d29c1f3a2b81a4f496fe234f339d46f9f752ef2f0b45b8d"
+  },
+  "native-tests": {
+    "counts": {
+      "passed": 459,
+      "failed": 1,
+      "skipped": 0
+    },
+    "failures": {
+      "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+    }
+  },
+  "icon-control": {
+    "counts": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "failures": {
+      "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+    }
+  },
+  "screenshots": {
+    "02-all-spare-gear.png": "6b24e57e1f6ba110163db745d1df4d2f267020af737411ffad8f8397b0ecff40",
+    "03-pointer-keeps-equipment-and-previews-torch.png": "d91f1f29c08d3993ea0a46c6d758d62075a1d72b0ec1378b2886640c54efee07",
+    "04-two-handed-inline-comparison.png": "082dbe0fccacbff837a8a78cf03162fc86d2e031ead9999b54ef7f5643ca9c12",
+    "05-confirm-both-exact-replacements.png": "a7601058879b6725fbf9ba672266e4653a0bb29d98df2034cb14800882f7855b",
+    "06-greatsword-equipped-on-both-hands.png": "b44e76f4835863f61ff8840c1476eaef9cd6aedf16eed9c6e7ecd6fd3fa264f9"
+  }
+}

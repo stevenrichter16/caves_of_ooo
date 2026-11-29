@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
             ClearPicks, CraftCommit, ClearAbility, PopupRow, DisplaceYes, DisplaceNo,
             Cancel, Details, Close, LoadoutRow, LoadoutAction, PackTextScale, PackGrouping, PackCategory, PackSort, PackBrowse,
             StorageLabelField, StorageLabelDecrease, StorageLabelIncrease, ItemActions,
-            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage
+            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage, EquipmentGear, EquipmentGearFilter, EquipmentGearEquip
         }
         static readonly string[] LedgerTabNames = { "Equipment", "Inventory", "Tinkering", "Abilities", "Crafting", "Loadouts", "Tools" };
         static readonly string[] CompactLedgerTabNames = { "Gear", "Pack", "Mods", "Slots", "Craft", "Kits", "Tools" };
@@ -182,6 +182,7 @@ namespace CavesOfOoo.Rendering
             else if (_panel == PANEL_CRAFTING) RenderLedgerCrafting();
             else if (_panel == PANEL_LOADOUTS) RenderLedgerLoadouts();
             else if (_panel == PANEL_TOOLS) RenderLedgerTools();
+            else if (_panel == PANEL_EQUIPMENT) RenderAnatomicalEquipment();
             else if (DensePack) RenderDensePack();
             else
             {
@@ -479,6 +480,9 @@ namespace CavesOfOoo.Rendering
                 ? "D-pad: tools and pages   A: actions   X: commands   Y: next panel   B: back"
                 : "Up/Down: tools   Left/Right: details pages   Enter: actions   Tab: next panel   Esc: close";
             else if (_panel == PANEL_CRAFTING && pad) hint = "D-pad: browse   A: craft   X: commands and subtabs   B: back   Y: next panel   LT+RT: details";
+            else if (_panel == PANEL_EQUIPMENT) hint = pad
+                ? "D-pad: slots and gear   A: choose   Y: next tab   LT+RT: details   B: close"
+                : "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next";
             else if (pad) hint = "D-pad: browse  A: select  X: commands  B: back  Y: mode  LB/RB: mode  LT+RT: details";
             else if (_panel == PANEL_CRAFTING) hint = _craftingMode == CraftingMode.Recipes
                 ? "Arrows: browse   Enter: make   F/B/P: subtab   Tab: next panel   F1: details   Esc: close"
@@ -486,7 +490,6 @@ namespace CavesOfOoo.Rendering
             else if (_panel == PANEL_LOADOUTS) hint = "Arrows: browse   Enter: actions   S: save   1/2: use A/B   Tab: next   F1: details   Esc: close";
             else if (_panel == PANEL_TINKERING) hint = "Enter: select   B/M: build/mod   Tab: next   F1: details   Esc: close";
             else if (_panel == PANEL_ABILITIES) hint = "Arrows: slot   Enter: assign   X: clear   Tab: next   Esc: close";
-            else if (_panel == PANEL_EQUIPMENT) hint = "Arrows: body slot   Enter: equip   E: unequip   Tab: next   F1: details   Esc: close";
             else hint = "Arrows: browse  Enter: actions  D: drop  /: find  Tab: mode  F1: details  F2: status  Esc: close";
             LLabel(new Rect(24, 755, 1232, 24), hint, LMuted, 18);
         }

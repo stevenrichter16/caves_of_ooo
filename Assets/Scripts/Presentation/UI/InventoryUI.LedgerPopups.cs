@@ -57,12 +57,16 @@ namespace CavesOfOoo.Rendering
             }
             else if (_panel == PANEL_EQUIPMENT)
             {
+                AddLedgerCommand(_equipmentGearFocus ? "Browse body slots" : "Browse available gear", () =>
+                { _equipmentGearFocus = !_equipmentGearFocus; Render(); });
+                AddLedgerCommand(_equipmentFitsOnly ? "Show all available gear" : "Show only fits for selected slot", ToggleEquipmentGearFilter);
+                if (_equipmentGearFocus && _equipmentGearItem != null && GearFits(_equipmentGearItem, CurrentEquipmentSlot))
+                    AddLedgerCommand("Equip the selected gear", ActivateEquipmentGear);
                 AddLedgerCommand("Choose equipment", () =>
                 { if (_equipSlots != null && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count) OpenEquipPopup(_equipSlots[_equipCursorIndex]); });
                 AddLedgerCommand("Unequip selected", () =>
                 {
-                    if (_equipSlots != null && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count)
-                    { var item = _equipSlots[_equipCursorIndex].EquippedItem; if (item != null) TryUnequipViaCommand(item); }
+                    UnequipEquipmentSlot(CurrentEquipmentSlot);
                     Rebuild(); Render();
                 });
             }

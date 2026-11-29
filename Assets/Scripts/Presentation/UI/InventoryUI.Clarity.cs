@@ -174,7 +174,7 @@ namespace CavesOfOoo.Rendering
             }
             if (_panel == PANEL_EQUIPMENT && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count)
             {
-                subject = _equipSlots[_equipCursorIndex].EquippedItem;
+                subject = _equipmentGearFocus ? _equipmentGearItem : _equipSlots[_equipCursorIndex].EquippedItem;
                 return DetailsForItemSnapshot(subject, out sections);
             }
             return null;

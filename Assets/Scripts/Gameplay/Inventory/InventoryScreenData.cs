@@ -46,6 +46,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public class EquipmentSlot
         {
+            public int BodyPartLaterality;
             public string SlotName;
             public string BodyPartName;
             public Entity EquippedItem;
@@ -300,6 +301,10 @@ namespace CavesOfOoo.Core
             if (body != null)
             {
                 var parts = body.GetParts();
+                var extraSlots = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var item in inventory.Objects)
+                    if (item?.GetPart<EquippablePart>() is { } gear)
+                        foreach (string type in gear.GetSlotArray()) extraSlots.Add(type);
                 for (int i = 0; i < parts.Count; i++)
                 {
                     var part = parts[i];
@@ -309,7 +314,7 @@ namespace CavesOfOoo.Core
                     string slotType = part.Type;
                     if (slotType == "Body" || slotType == "Head" || slotType == "Hand" ||
                         slotType == "Arm" || slotType == "Feet" || slotType == "Back" ||
-                        slotType == TrinketSlots.SlotType)
+                        slotType == TrinketSlots.SlotType || part._Equipped != null || extraSlots.Contains(slotType))
                     {
                         var slot = new EquipmentSlot
                         {
@@ -318,7 +323,8 @@ namespace CavesOfOoo.Core
                             EquippedItem = part._Equipped,
                             ItemName = part._Equipped != null ? part._Equipped.GetDisplayName() : "(empty)",
                             DefaultBehavior = part._DefaultBehavior,
-                            BodyPartID = part.ID
+                            BodyPartID = part.ID,
+                            BodyPartLaterality = part.GetLaterality()
                         };
                         slots.Add(slot);
                     }

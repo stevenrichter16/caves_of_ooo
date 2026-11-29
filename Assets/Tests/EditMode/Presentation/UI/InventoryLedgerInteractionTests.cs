@@ -288,37 +288,62 @@ namespace CavesOfOoo.Tests
             using (var input = new NativeMouseScope())
             using (var r = new Rig())
             {
-                var tonic = r.Carry("HealingTonic"); r.Open();
-                int row = r.InventoryRow(tonic);
-                Vector2 parked = r.ToScreen(Bounds(r.FindHit("Item", row)).center);
-                // Use the actual painted owner while making the legacy/native
-                // mismatch explicit; this is not an injected pointer hit map.
+                var blade = r.Carry("Dagger"); r.Open();
+                var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+                int row = rows.FindIndex(entry => entry.item == blade);
+                Assert.GreaterOrEqual(row, 0);
+                Vector2 parked = r.ToScreen(Bounds(r.FindHit("EquipmentGear", row)).center);
                 if (parked == (Vector2)Input.mousePosition) parked += Vector2.right * 4;
                 Assert.AreNotEqual((Vector2)Input.mousePosition, parked);
-                Assert.AreEqual("Item", Kind(r.Hits()[r.HitAtScreen(parked)]));
+                Assert.AreEqual("EquipmentGear", Kind(r.Hits()[r.HitAtScreen(parked)]));
                 r.UI.Close();
                 input.State(parked);
                 r.Open();
                 Assert.AreEqual(0, Get(r.UI, "_panel"));
-                int initialItem = (int)Get(r.UI, "_cursorIndex");
                 int initialEquipment = (int)Get(r.UI, "_equipCursorIndex");
                 input.State(parked);
                 Assert.False(Mouse.current.leftButton.wasPressedThisFrame);
                 Assert.False((bool)Call(r.UI, "HandleLedgerPointer"));
-                Assert.AreEqual(0, Get(r.UI, "_panel"), "A stationary native pointer must not be mistaken for movement from stale legacy coordinates.");
-                Assert.AreEqual(initialItem, Get(r.UI, "_cursorIndex"));
+                Assert.False((bool)Get(r.UI, "_equipmentGearFocus"));
                 Assert.AreEqual(initialEquipment, Get(r.UI, "_equipCursorIndex"));
 
-                // Positive counter: the next real movement over that same owner
-                // still supports hover selection without executing item actions.
+                // Moving over the narrower gear pane compares the exact item.
                 Vector2 moved = parked + Vector2.right * 4;
                 Assert.AreEqual(row, Index(r.Hits()[r.HitAtScreen(moved)]));
                 input.State(moved);
                 Assert.False((bool)Call(r.UI, "HandleLedgerPointer"));
-                Assert.AreEqual(1, Get(r.UI, "_panel")); Assert.AreEqual(row, Get(r.UI, "_cursorIndex"));
-                Assert.IsNull(Get(r.UI, "_itemActionPopup")); Assert.True(r.Pack.Contains(tonic));
-                Assert.AreEqual(1, tonic.GetPart<StackerPart>().StackCount);
-                Assert.False(r.UI.ConsumePendingEverydayTurn()); Assert.IsNull(r.UI.ConsumePendingThrowRequest());
+                Assert.AreEqual(0, Get(r.UI, "_panel"));
+                Assert.True((bool)Get(r.UI, "_equipmentGearFocus"));
+                Assert.AreSame(blade, Get(r.UI, "_equipmentGearItem"));
+                Assert.IsNull(Get(r.UI, "_equipPopup")); Assert.True(r.Pack.Contains(blade));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                r.UI.Close(); r.Open();
+                Assert.False((bool)Get(r.UI, "_equipmentGearFocus"));
+                Assert.IsNull(Get(r.UI, "_equipPopup"));
+            }
+        }
+
+        [Test]
+        public void EquipmentGearPaneGroupsOnlyWearableInventoryAndFiltersForTheSelectedSlot()
+        {
+            using (var r = new Rig())
+            {
+                var sword = r.Carry("LongSword");
+                var cloak = r.Carry("Cloak");
+                var tonic = r.Carry("HealingTonic");
+                r.Open();
+                var slots = InventoryScreenData.Build(r.Player).Equipment;
+                typeof(InventoryUI).GetField("_equipCursorIndex", Members).SetValue(r.UI, slots.FindIndex(slot => slot.SlotName == "Back"));
+                Call(r.UI, "Render");
+                var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+                Assert.That(rows.Any(row => row.heading == "Weapons"));
+                Assert.That(rows.Any(row => row.heading == "Armor"));
+                Assert.That(rows.Any(row => row.item == sword && !row.fits));
+                Assert.That(rows.Any(row => row.item == cloak && row.fits));
+                Assert.False(rows.Any(row => row.item == tonic));
+                Call(r.UI, "ToggleEquipmentGearFilter");
+                Assert.That(rows.Where(row => row.item != null).Select(row => row.item), Is.EqualTo(new[] { cloak }));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
             }
         }
 
