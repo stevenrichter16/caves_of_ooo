@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "f7fa2cab1b413dba8116a446b284dabb83a407fe",
+  "hardware": "Apple M5",
+  "macBuildArchitecture": [
+    "arm64",
+    "x86_64"
+  ],
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "f7fa2cab1b413dba8116a446b284dabb83a407fe",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-f7fa2cab1-20261129/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365632093,
+    "seconds": 21.473406999999998,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(552,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "codesignStrict": true,
+  "files": 186,
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "unchangedPriorPackages": 23,
+  "nativePlay": {
+    "continuedArchive": "PeatWorksCutter20261129/VisitorSeen",
+    "showed": "Full-flask explanation on the original north-shed pool",
+    "health": 29,
+    "position": [
+      53,
+      4
+    ],
+    "privateSavedTick": 3410,
+    "screenshots": [
+      "mac-mire-pool.png"
+    ]
+  },
+  "preservation": {
+    "normalSaveFiles": 862,
+    "normalSaveRoots": [
+      "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+      "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+    ],
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "privateSlotAfter": {
+      "Quick.json": "544abf06ccb77692dd8dc7e5fdf81944e824d6982dbdbb522bc789719b872f67",
+      "Quick.json.bak": "85b7839ee0b0ebb2f600df6ab003586252815539d0823f089b8df27492f44cbb",
+      "Quick.sav.gz": "c2793b8468888a75dc4e9cece691dae268020740bc6ad9e26094ab43e8b15ffd",
+      "Quick.sav.gz.bak": "8e5990c48a4e9ad08714add1b4d0fa3b18a6be3b7b78c3c02f780546c2de0d3d"
+    },
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "evidenceSha256": {
+    "build-report.json": "31488a3ad5a3697eddb60b559b175e3601e4098aab321d32b9c4f80834d1a73e",
+    "package-pins.json": "74bf4d640a2c15067c625cc5775bc02f469ccf4e026bca3e0527f73ed64afe8b",
+    "preservation.json": "6301b95cfc872ba07adc40969ee0bc85f23b5d293614aaea0ced6a5bee2ca2b3",
+    "process-pool.json": "f56541521fefd59c3e8ab89ec428044dd7fd36be00906864c255839ce6283276",
+    "mac-mire-pool.png": "25c8d8348e6989e4e2f70d2dbee5a49d005f2e8b5ee847f537c0b731f5e0c3bb",
+    "Quick.json": "544abf06ccb77692dd8dc7e5fdf81944e824d6982dbdbb522bc789719b872f67"
+  }
+}

@@ -23,3 +23,14 @@ with the change. Independent source review checked the shared predicates,
 the disclosure and the lack of action or save changes.
 
 [Full flask](01-full-flask.png) · [Available Fill](02-fill-available.png) · [Native and test observations](observations.json)
+
+## Standalone Mac
+
+The universal build from f7fa2cab1 continued the private Peat Works save
+on Apple M5. One step reached the same pool and the real menu displayed
+the explanation. The private save recorded tick 3410. All six packaged
+binaries contain arm64 and x86_64 slices. The build had four warnings
+and zero errors. The 23 retained apps and both normal preference files
+matched their pretrial bytes. The Intel check verified the binaries.
+
+[Standalone gameplay](mac-mire-pool.png) · [Build and preservation receipt](mac-package.json)

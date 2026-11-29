@@ -1,3 +1,12 @@
+**Universal Mac field reader milestone — November 29, 2026, America/Chicago.**
+The app built from f7fa2cab1 includes the shorter field equipment readers,
+the restored scenario travel entry and the missing Fill explanation.
+On Apple M5 the standalone player continued at Peat Works, walked to the
+original pool and read the full-flask message. The private save recorded
+tick 3410. The universal build verified six binaries and kept 23 prior
+packages. Its build reported four warnings and zero errors.
+[Mac play and build receipt](Verification/MachineSystems/PoolFillReadability20261129/mac-package.json)
+
 **Explain a blocked fill at the pool — November 29, 2026, America/Chicago.**
 The pool menu tells the player when carried flasks are full or hold a
 different liquid. It gives one short next step. The message clears when a
