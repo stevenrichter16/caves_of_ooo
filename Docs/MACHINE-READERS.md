@@ -34,7 +34,7 @@ Player-visible marker lines ("set here to be used") and a truthful "works here" 
 
 `ForgePart` is now an `IDescribeState` provider (both scopes, order 90): its Examine says "Cold work here: dismantle tool (from a released extraction tool); dress iron point (from a recovered iron blank); reclaim iron and timber (from a released extraction tool). Carry the find in your
 pack and stand beside it." The text is built from the shipped `ForgeCold` process rows (`MaterialProcessRegistry.ForWorkKind`), so a new row appears with no edit, a hand-cutting row never appears at a forge, and no loaded rows means no line. It answers the long-standing gap that a player who had never carried a find could not learn what a forge was
-for (forge dossier F4), and the same Part gives the camp bench and the field work rig the same line. It makes no claim about weapon assembly (a single weapon assembles anywhere from the pack), which was the overstated sentence in the shipped description. `StationReaderTests` (4) pin it; the generic collector tests now use a neutral
+for (forge dossier F4). The camp bench and the public forge still share this line. A single weapon can be assembled from the pack anywhere. `StationReaderTests` pin the public catalogue, and the generic collector tests use a neutral
 subject because a forge describes itself.
 
 
@@ -48,7 +48,7 @@ The owner: descriptions of machines and tools should "tell the player how to use
 - **`IDescribeUseRows`**: a Part whose menu lists rows that are always there but only sometimes work states its rows for describing itself instead (the collector then does not fire its menu handler). The forge's Craft row is enabled only for a valid pick (a weapon's parts, a weapon and a part, a weapon and a quench), the still's brew rows only with reagents picked, a waterskin's drink and fill only when it holds water or is not full and fresh water is beside you, and a hearth's rest rows are refused with a hostile creature near; each says so, with the reason, as a disabled row.
 - **State moved out of how-to.** The providers that used to mix instructions into their state line (the scraper, tray, fish trap, awning, proving post, frame, setting bench, spring trap, trough) keep only state in `DescribeState`; the instructions are in `DescribeUse`.
 - **Static descriptions are flavor only.** `MachineUseGuideTests.AMachinesStaticDescriptionIsWhatItIsAndNeverHowToUseIt` pins every shipped machine and tool blueprint at 130 characters, no number and no instruction word; the how-to lives in the guide. A new machine ships a guide (the kit census test fails otherwise).
-- **Not covered, and why:** the torch (its live flame and refuelling lines already say how: `ItemExamineService`); crafting materials, which keep their "Field uses" section (`MaterialUseDescription`); the Concord's carriage, a conversation; the field work rig, whose accepted M1b description is a tested contract that already states its yield, loss and hauling rules; the older machines (oil strainer, dressing bench, kitchen batch pan, ink desk), whose accepted `Describe()` already gives their recipes, costs and limits; reagents. Add `IDescribeUse` to any of these when a defect is found.
+- The torch uses `ItemExamineService` for fuel and lighting, and crafting materials use `MaterialUseDescription` for field uses. The Concord's carriage uses its conversation. The older oil strainer, dressing bench, kitchen batch pan and ink desk describe their recipes, costs and limits using their existing readers.
 
 ## Examine essentials and optional descriptions
 
@@ -56,6 +56,14 @@ The default Examine shows practical use, current condition, warnings and
 mechanics. Put reviewed flavor behind **Details**. The player can click
 Details, press Tab, or press Y on a controller. Back returns to the same
 overview page. Both views read the same authorized snapshot.
+
+**Field work rig.** The repair warning leads with the current bill. The
+readiness check supplies the available or hauled state. A short guide points
+to the rig's weapon work and the pack's material actions. Dismantling's
+two-timber yield and irreversible loss stay visible. Details contain the
+registry's cold-work inputs, outputs and costs, plus the hauling rules and
+the weathered plate. The quick reader follows the same overview. The player
+can still read the full rules from world Examine.
 
 Camp kits and the hand pump already keep their operation in their guides.
 For other reviewed items, an `ExamineFlavor` tag matching the exact blueprint

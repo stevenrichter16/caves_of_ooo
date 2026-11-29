@@ -70,17 +70,51 @@ namespace CavesOfOoo.Core
         // ── reader contract (Docs/MACHINE-READERS.md): what this bench is for, from the shipped process data, so a player learns it before carrying a find ──
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 90;
-        public string DescribeState(DescribeContext context) => ColdWorkLine(Factory);
+        public string DescribeState(DescribeContext context)
+        {
+            if (!FieldWorkRigRules.IsRig(ParentEntity)) return ColdWorkLine(Factory);
+            if (StationReadiness.Evaluate(ParentEntity, context.Zone, "forge", out string code)) return "The rig is ready to use.";
+            if (code == StationReadiness.Faulted) return null; // The repair warning already gives the diagnosis and materials.
+            return code == StationReadiness.Hauled ? "Release the rig before working." : RigUnavailableReason(code);
+        }
 
-        /// <summary>How to use a forge or bench (the owner, 2026-11-21). The field rig explains itself at its own rows, and a carried bench is a kit, so neither gets this block. The "right now" line is built from the menu's own pick and craft rows.</summary>
+        /// <summary>How to use a forge, bench or field rig. The fixed workshop preview uses the menu's own pick and craft rows.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            if (FieldWorkRigRules.IsRig(ParentEntity)) return;
+            if (FieldWorkRigRules.IsRig(ParentEntity))
+            {
+                if (FieldWorkRigRules.Payload(ParentEntity)) DescribeFieldRig(context, guide);
+                return;
+            }
             if (ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity)) { guide.How.Add("Once it is set down, press C beside it to forge, re-forge or temper weapons from the parts you carry."); return; }
             guide.How.Add("Press C beside it and pick what to work with from your pack with the pick rows, then choose Craft. A blade, a haft and a binding forge a weapon (pick one quench as well to temper it at once); one weapon and one replacement part re-forge it; one weapon and one quench temper it.");
             guide.Needs.Add("a blade, a haft and a binding to forge; or a weapon you carry and one replacement part to re-forge it; or a weapon and a brew with an effect to quench it in");
             guide.Limits.Add("Crafting uses up the picked parts." + (ParentEntity.HasPart<PackableFixturePart>() ? " A bench holds the work; the fire is not part of it." : ""));
             guide.WhyNot = "you are not beside it";
+        }
+
+        void DescribeFieldRig(DescribeContext context, UseGuide guide)
+        {
+            StationReadiness.Evaluate(ParentEntity, context.Zone, "forge", out string code);
+            string start = code switch
+            {
+                StationReadiness.Faulted => "After repair, press",
+                StationReadiness.Hauled => "Once released, press",
+                _ => "Press"
+            };
+            guide.How.Add(start + " C beside the rig to forge, re-forge or temper weapons. To make tools or recover parts, select the item in your pack.");
+            int timber = ParentEntity.GetPart<HarvestablePart>().YieldMin;
+            guide.Limits.Add($"Dismantling yields {timber} salvaged timber and permanently removes the rig. Repair clay stays spent.");
+            guide.Notes.Add("Use Crafting → Forge for batches beside the rig. You can assemble a single weapon from carried parts anywhere.");
+            string Label(string blueprint) => MaterialProcessActions.Label(Factory, blueprint);
+            foreach (var recipe in MaterialProcessRegistry.ForWorkKind("ForgeCold"))
+            {
+                var inputs = recipe.AdditionalInputBlueprints
+                    .Select((blueprint, index) => $"{recipe.AdditionalInputCounts[index]} {Label(blueprint)}")
+                    .Prepend($"{recipe.InputCount} {Label(recipe.SourceBlueprint)}");
+                string loss = string.IsNullOrEmpty(recipe.LossText) ? "" : " · " + recipe.LossText;
+                guide.Notes.Add($"{recipe.ActionText} · {string.Join(" + ", inputs)} → {MaterialProcessActions.Outputs(Factory, recipe)}{loss}");
+            }
         }
 
         /// <summary>The Craft row is always in the menu but only works with a valid pick (the same three cases <see cref="HandleCraftKit"/> tells apart), so describing states it that way and says what is missing.</summary>

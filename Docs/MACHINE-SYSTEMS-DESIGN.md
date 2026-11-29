@@ -1,3 +1,11 @@
+**A field rig puts condition and costs first.**
+The overview leads with the repair bill or work condition. It points to
+weapon work at the rig and cold work from the pack. Dismantling's two-timber
+yield, permanent loss and spent clay stay visible. Details contain full
+recipes, hauling rules and the plate's inscription. The player can still
+craft a single weapon from the pack away from a workshop.
+[Peat Works reader verification](Verification/MachineSystems/FieldWorkRigExamine20261129/README.md)
+
 **A camp still can supply one paid local repair.**
 The saved Peat Works order reserves one compatible measure from the exact
 planned box. Ressa checks both walking legs and loads at the recorded square.

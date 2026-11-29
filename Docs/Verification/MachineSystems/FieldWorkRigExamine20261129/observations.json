@@ -1,0 +1,446 @@
+{
+  "region": "Peat Works",
+  "zone": "Overworld.17.7.0",
+  "editor": "Unity 6000.3.4f1",
+  "scenarios": {
+    "repaired": {
+      "checkpoint": "Repaired",
+      "originalTick": 5300,
+      "originalPosition": [
+        55,
+        4
+      ],
+      "interaction": [
+        "Continue",
+        "C",
+        "southeast",
+        "X",
+        "Tab",
+        "Escape"
+      ],
+      "relevantActions": [
+        {
+          "Display": ">> Craft <<",
+          "key": "c",
+          "Command": "CraftKit",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "",
+          "via": null
+        }
+      ],
+      "overviewPages": 1,
+      "firstPageLines": [
+        "CURRENT STATE",
+        "",
+        "The rig is ready to use.",
+        "",
+        "HOW TO USE",
+        "",
+        "Press C beside the rig to forge, re-forge or temper weapons. To make",
+        "tools or recover parts, select the item in your pack.",
+        "Cost and limits: Dismantling yields 2 salvaged timber and permanently",
+        "removes the rig. Repair clay stays spent.",
+        "",
+        "Type: Object",
+        "Composition: Masonry, Wood"
+      ],
+      "detailsPages": 2,
+      "firstOptionalPage": [
+        "USE NOTES",
+        "",
+        "Use Crafting → Forge for batches beside the rig. You can assemble a",
+        "single weapon from carried parts anywhere.",
+        "dismantle tool · 1 released extraction tool → 1 cinderhook axe head + 1",
+        "rough field haft · old fastening spent",
+        "make cargo sled · 1 iron spike + 2 salvaged timber + 2 knotflax cord →",
+        "1 cargo sled · materials become one reusable local hauling sled",
+        "make discharge rod · 1 iron spike + 1 knotflax cord → 1 discharge rod ·",
+        "materials become one reusable tool",
+        "make hand bellows with a rough haft · 1 iron spike + 1 rough field haft",
+        "+ 1 leather binding → 1 hand bellows · materials become one reusable",
+        "tool",
+        "make hand bellows · 1 iron spike + 1 oak haft + 1 leather binding → 1",
+        "hand bellows · materials become one reusable tool",
+        "make hand pump · 1 iron spike + 2 fire clay + 2 leather binding → 1",
+        "hand pump · materials become one reusable pump",
+        "make hand sieve · 1 iron spike + 2 salvaged timber + 2 knotflax cord →",
+        "1 hand sieve · materials become one reusable sieve",
+        "make hearth nozzle · 1 iron spike + 2 fire clay → 1 hearth nozzle ·"
+      ],
+      "sameOverviewAfterDetails": true,
+      "stateMatchedAfterReading": {
+        "tick": 5300,
+        "player": [
+          55,
+          4
+        ],
+        "hp": 14,
+        "drams": 16,
+        "pack": [
+          {
+            "ID": "2707",
+            "BlueprintName": "DriedMeat",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "9873",
+            "BlueprintName": "LiquidFlask",
+            "units": 1,
+            "volume": 4,
+            "liquid": "bog-mire",
+            "held": "2699"
+          },
+          {
+            "ID": "10241",
+            "BlueprintName": "SilverSand",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "15246",
+            "BlueprintName": "SpringTrap",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "17857",
+            "BlueprintName": "HandPump",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "17824",
+            "BlueprintName": "KnotflaxCord",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          }
+        ],
+        "buyer": [
+          55,
+          5
+        ],
+        "buyerHP": 20,
+        "ready": true,
+        "buyerPack": [
+          {
+            "ID": "17839",
+            "BlueprintName": "Dagger",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "17836"
+          }
+        ],
+        "box": [
+          56,
+          7
+        ],
+        "still": [
+          54,
+          7
+        ],
+        "reserved": null,
+        "contents": [],
+        "plan": {
+          "Revision": 1,
+          "storage": "17867",
+          "location": [
+            55,
+            7
+          ]
+        },
+        "order": {
+          "phase": "HandedOver",
+          "Budget": 0,
+          "Payout": 0,
+          "Escrow": 0,
+          "Revision": 1,
+          "cargo": "17868",
+          "stock": "17869",
+          "ExpiresAt": 6360,
+          "buyer": "17836",
+          "rig": "15864",
+          "box": "17867",
+          "still": "17835",
+          "landing": [
+            55,
+            7
+          ]
+        },
+        "rig": {
+          "ID": "15864",
+          "repaired": true
+        },
+        "nativeMire": 48,
+        "residents": []
+      }
+    },
+    "damaged": {
+      "checkpoint": "Delivered",
+      "originalTick": 5260,
+      "originalPosition": [
+        54,
+        6
+      ],
+      "interaction": [
+        "Continue",
+        "Up",
+        "northeast",
+        "C",
+        "southeast",
+        "X",
+        "Tab",
+        "Escape"
+      ],
+      "relevantActions": [
+        {
+          "Display": "patch the field work rig (2 measures)",
+          "key": "r",
+          "Command": "RepairObject",
+          "IsDisabled": false,
+          "DisabledCode": "",
+          "DisabledReason": "",
+          "Hint": "Uses 2 measures of fire clay or prepared lining clay, in any mix. 0 of 2 compatible measures in pack.",
+          "via": null
+        }
+      ],
+      "overviewPages": 2,
+      "firstPageLines": [
+        "NEEDS REPAIR",
+        "",
+        "The clay working surface has split. Its fittings cannot hold a weapon",
+        "steady. Release the rig before patching or using it.",
+        "",
+        "Materials needed",
+        "- 2 measures of fire clay or prepared lining clay, in any mix",
+        "",
+        "Tools and machines",
+        "None required.",
+        "",
+        "HOW TO USE",
+        "",
+        "After repair, press C beside the rig to forge, re-forge or temper",
+        "weapons. To make tools or recover parts, select the item in your pack.",
+        "Cost and limits: Dismantling yields 2 salvaged timber and permanently",
+        "removes the rig. Repair clay stays spent.",
+        "",
+        "Type: Object",
+        "Composition: Masonry, Wood"
+      ],
+      "detailsPages": 2,
+      "firstOptionalPage": [
+        "USE NOTES",
+        "",
+        "Use Crafting → Forge for batches beside the rig. You can assemble a",
+        "single weapon from carried parts anywhere.",
+        "dismantle tool · 1 released extraction tool → 1 cinderhook axe head + 1",
+        "rough field haft · old fastening spent",
+        "make cargo sled · 1 iron spike + 2 salvaged timber + 2 knotflax cord →",
+        "1 cargo sled · materials become one reusable local hauling sled",
+        "make discharge rod · 1 iron spike + 1 knotflax cord → 1 discharge rod ·",
+        "materials become one reusable tool",
+        "make hand bellows with a rough haft · 1 iron spike + 1 rough field haft",
+        "+ 1 leather binding → 1 hand bellows · materials become one reusable",
+        "tool",
+        "make hand bellows · 1 iron spike + 1 oak haft + 1 leather binding → 1",
+        "hand bellows · materials become one reusable tool",
+        "make hand pump · 1 iron spike + 2 fire clay + 2 leather binding → 1",
+        "hand pump · materials become one reusable pump",
+        "make hand sieve · 1 iron spike + 2 salvaged timber + 2 knotflax cord →",
+        "1 hand sieve · materials become one reusable sieve",
+        "make hearth nozzle · 1 iron spike + 2 fire clay → 1 hearth nozzle ·"
+      ],
+      "sameOverviewAfterDetails": true,
+      "stateMatchedAfterReading": {
+        "tick": 5280,
+        "player": [
+          55,
+          4
+        ],
+        "hp": 14,
+        "drams": 0,
+        "pack": [
+          {
+            "ID": "2707",
+            "BlueprintName": "DriedMeat",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "9873",
+            "BlueprintName": "LiquidFlask",
+            "units": 1,
+            "volume": 4,
+            "liquid": "bog-mire",
+            "held": "2699"
+          },
+          {
+            "ID": "10241",
+            "BlueprintName": "SilverSand",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "15246",
+            "BlueprintName": "SpringTrap",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "17857",
+            "BlueprintName": "HandPump",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          },
+          {
+            "ID": "17824",
+            "BlueprintName": "KnotflaxCord",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "2699"
+          }
+        ],
+        "buyer": [
+          55,
+          5
+        ],
+        "buyerHP": 20,
+        "ready": true,
+        "buyerPack": [
+          {
+            "ID": "17839",
+            "BlueprintName": "Dagger",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "17836"
+          },
+          {
+            "ID": "17869",
+            "BlueprintName": "FireClay",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "17836"
+          },
+          {
+            "ID": "17868",
+            "BlueprintName": "FireClay",
+            "units": 1,
+            "volume": null,
+            "liquid": null,
+            "held": "17836"
+          }
+        ],
+        "box": [
+          56,
+          7
+        ],
+        "still": [
+          54,
+          7
+        ],
+        "reserved": null,
+        "contents": [],
+        "plan": {
+          "Revision": 1,
+          "storage": "17867",
+          "location": [
+            55,
+            7
+          ]
+        },
+        "order": {
+          "phase": "Delivered",
+          "Budget": 0,
+          "Payout": 16,
+          "Escrow": 0,
+          "Revision": 1,
+          "cargo": "17868",
+          "stock": "17869",
+          "ExpiresAt": 6360,
+          "buyer": "17836",
+          "rig": "15864",
+          "box": "17867",
+          "still": "17835",
+          "landing": [
+            55,
+            7
+          ]
+        },
+        "rig": {
+          "ID": "15864",
+          "repaired": false
+        },
+        "nativeMire": 48,
+        "residents": []
+      }
+    }
+  },
+  "testsBefore": {
+    "total": 6,
+    "passed": 4,
+    "failed": 2,
+    "failedCases": [
+      "ABlockedRigKeepsItsRepairBillAndSaysWhenItMustBeReleased",
+      "AReadyRigShowsWorkAndPermanentCostsBeforeOptionalRecipesAndLore"
+    ]
+  },
+  "testsAfter": {
+    "total": 262,
+    "passed": 262,
+    "failed": 0,
+    "failedCases": []
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ],
+        "preservedSelection": null
+      },
+      "com.DefaultCompany.2D-URP": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [],
+        "preservedSelection": null
+      }
+    }
+  }
+}

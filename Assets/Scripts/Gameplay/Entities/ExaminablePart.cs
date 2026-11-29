@@ -171,9 +171,11 @@ namespace CavesOfOoo.Core
             if (CellStatusReadout.TryFireLines(ParentEntity, out var fireFuel, out var fireTurns))
                 return baseLine + "\n" + fireFuel + "\n" + fireTurns;
             // The state lines come from one collector (film, kitchen, dressing, oil, contained liquid, repair, trap, and any Part added later).
+            bool fieldRig = FieldWorkRigRules.Payload(ParentEntity);
             var stateLines = new System.Collections.Generic.List<string>();
             StateReader.Collect(ParentEntity, false, ParentEntity?.SpatialZone, null, null, stateLines,
-                part => repair == null || !(part is RepairablePart || part is PlaceSiteObjectPart));
+                part => (!(part is RepairablePart) || !fieldRig && repair == null)
+                    && (!(part is PlaceSiteObjectPart) || repair == null));
             for (int i = 0; i < stateLines.Count; i++) baseLine += "\n" + stateLines[i];
             if (ParentEntity?.HasPart<CultivatedSoilPart>() == true)
                 baseLine += "\nTilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.";
@@ -186,9 +188,9 @@ namespace CavesOfOoo.Core
             }
             // How to use it, what it needs and whether it can be used right now (machines and tools): ahead of the flavor, which is only what the thing is.
             var useLines = new System.Collections.Generic.List<string>();
-            UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines);
+            bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !fieldRig);
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
-            string flavor = GetDescriptionText();
+            string flavor = fieldRig && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (statusFirst || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
 

@@ -1,3 +1,11 @@
+**Read the Peat Works field rig at a glance — November 29, 2026, America/Chicago.**
+The rig shows whether it can work, where to start and the cost of dismantling.
+The damaged overview still leads with the actual clay bill. Use Details
+for full cold-work recipes, hauling and the plate's inscription. Both
+trial saves came from the accepted paid Peat Works loop. Next use Sella's
+saved dressing bench to qualify its first-read costs and current blockers.
+[Native play, regression and screenshots](Verification/MachineSystems/FieldWorkRigExamine20261129/README.md)
+
 **Mac Peat Works pickup milestone — November 29, 2026, America/Chicago.**
 The universal Mac app from `85c520911` includes the paid clay order,
 ordinary camp box craft and shorter materials Examine. On Apple M5 the

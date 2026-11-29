@@ -129,8 +129,11 @@ namespace CavesOfOoo.Core
                 var context = new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = true };
                 Add(state, site.DescribeCoverage(context, out approachDetails));
             }
+            bool fieldRig = FieldWorkRigRules.Payload(owner);
             StateReader.Collect(owner,true,zone,cell,viewer,state,
-                part => !ReferenceEquals(part, site) && (repair == null || !(part is RepairablePart || part is PlaceSiteObjectPart)));
+                part => !ReferenceEquals(part, site)
+                    && (!(part is RepairablePart) || !fieldRig && repair == null)
+                    && (!(part is PlaceSiteObjectPart) || repair == null));
             if(inWorld)
             {
                 Add(state,owner.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone,cell));
@@ -154,11 +157,11 @@ namespace CavesOfOoo.Core
             if (!string.IsNullOrWhiteSpace(flavor))
             {
                 // Some old descriptions are the only source for a use or clue. Defer only
-                // reviewed flavor, or camp-kit descriptions whose operation has its own guide.
-                bool hasKitGuide = hasGuide
-                    && (owner.HasPart<PackableFixturePart>() || owner.HasPart<DirectLiquidPumpPart>());
+                // reviewed flavor, or fixture descriptions whose operation has its own guide.
+                bool hasFixtureGuide = hasGuide
+                    && (fieldRig || owner.HasPart<PackableFixturePart>() || owner.HasPart<DirectLiquidPumpPart>());
                 sections.Add(new AnnouncementSection("Description",flavor.Trim(),
-                    detailsOnly: hasKitGuide || materialOverview != null || ReviewedFlavor(owner)));
+                    detailsOnly: hasFixtureGuide || materialOverview != null || ReviewedFlavor(owner)));
             }
 
             var uses=new List<string>();
