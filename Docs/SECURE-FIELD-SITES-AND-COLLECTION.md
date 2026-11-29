@@ -356,6 +356,22 @@ the ground, keep the dry detour, or set up closer to the buyer.
 
 The installation reader should offer **Assess defense**, **Certify site**, and **Pause work**. The collector conversation offers **Quote a pickup**, **Agree or revise** and **Cancel pending pickup**. At the site, the ordinary local actions show **Collect payment**, **Take available stock** and where to find any remains. Map and journal summaries show saved results and label unverified route conditions as last seen. Looking at a reader neither books work nor transfers anything.
 
+### Possible mechanic — earning a regular buyer
+
+Some buyers would offer standing orders only after they trust the player
+to supply a fitting's output reliably. This could apply to goods the player
+produces, harvests, or gathers at their fittings. Each buyer could explain
+what would make them comfortable committing to regular pickups.
+
+- Help with an existing need. A cutter might remember that the player supplied clay for a repair that got their rig working again.
+- Build a record through trade. A provisioner might offer regular pickups after a couple of successful trial lots of fish of the agreed grade.
+- Let the buyer judge the work firsthand. A buyer might accept an accompanied first trip once they see the loading spot, the goods, and a route they can use.
+
+A buyer could accept several of these paths. Trust would make a standing
+offer possible. Actual demand, price, fitting readiness, and route access
+would govern each collection. Ordinary sales and self-hauling would remain
+available where they already make sense. This is a design proposal.
+
 ## Saved state, events, and time
 
 | Authority | Responsibility |
