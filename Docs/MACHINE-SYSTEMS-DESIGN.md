@@ -1,3 +1,13 @@
+**A quiet Causeway bank can supply a real buyer.**
+The quiet and guarded banks produced the same fire clay for the same mire
+and fuel. A Sumphold elder paid one dram per measure. Two oils from one
+guarded encounter paid another six. A repair order makes better use of
+this type of material by paying for a specific need and completing a
+real job. The paid Peat Works order is the example. The loaded trial adds
+evidence for reclamation and regional processing. Away operation and
+whole-site economics remain open.
+[Causeway production and retail comparison](Verification/MachineSystems/CausewayTradeComparison20261129/README.md)
+
 **Field equipment gives the next action and the visible coverage.**
 The pump intake and camp box say which checked approaches the guard covers.
 The same survey supplies the scores under Details. A fitted cargo sled

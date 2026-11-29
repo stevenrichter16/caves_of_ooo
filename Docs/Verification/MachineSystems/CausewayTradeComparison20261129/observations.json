@@ -1,0 +1,1004 @@
+{
+  "editorRuntime": {
+    "production": "4b3893a33718f59ad452a4f920978d1c96d58fee",
+    "retail": "faa1b49fd86622acc9dc219b4ffab9c4bacb4231"
+  },
+  "trials": {
+    "quiet": {
+      "production": {
+        "zone": "Overworld.19.7.0",
+        "tick": 5740,
+        "x": 15,
+        "y": 20,
+        "hp": 17,
+        "drams": 17,
+        "actor": "2699",
+        "carried": [
+          {
+            "ID": "9873",
+            "BlueprintName": "LiquidFlask",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": "bog-mire",
+            "volume": 4,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "18120",
+            "BlueprintName": "FireClay",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "15138",
+            "BlueprintName": "CampStill",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": "Loose",
+            "repaired": null
+          },
+          {
+            "ID": "5af19e50c1904d1bae18f0978a67e61a",
+            "BlueprintName": "Torch",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": 441.5,
+            "flame": true,
+            "fuel": 9.600012,
+            "maxFuel": 50.0,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          }
+        ]
+      },
+      "route": [
+        {
+          "step": "buyer-atlas",
+          "zone": "WorldMap",
+          "tick": 5750,
+          "x": 49,
+          "y": 10,
+          "hp": 17
+        },
+        {
+          "step": "buyer-sumphold-atlas",
+          "zone": "WorldMap",
+          "tick": 5850,
+          "x": 45,
+          "y": 9,
+          "hp": 17
+        },
+        {
+          "step": "buyer-arrival",
+          "zone": "Overworld.15.6.0",
+          "tick": 5860,
+          "x": 39,
+          "y": 11,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-0",
+          "tick": 5860,
+          "x": 39,
+          "y": 11,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-1",
+          "tick": 5870,
+          "x": 40,
+          "y": 10,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-2",
+          "tick": 5880,
+          "x": 41,
+          "y": 9,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-3",
+          "tick": 5890,
+          "x": 42,
+          "y": 8,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-4",
+          "tick": 5900,
+          "x": 41,
+          "y": 7,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-5",
+          "tick": 5910,
+          "x": 42,
+          "y": 6,
+          "hp": 17
+        }
+      ],
+      "buyer": {
+        "tick": 5910,
+        "x": 42,
+        "y": 6,
+        "hp": 17,
+        "buyer": "elder",
+        "buyerId": "20861",
+        "buyerPurse": 120,
+        "buyerStock": [],
+        "drams": 17,
+        "pack": [
+          {
+            "ID": "18120",
+            "BlueprintName": "FireClay",
+            "units": 1
+          }
+        ],
+        "quote": null,
+        "status": null
+      },
+      "sales": {
+        "clay": {
+          "quote": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20861",
+            "buyerPurse": 120,
+            "buyerStock": [],
+            "drams": 17,
+            "pack": [
+              {
+                "ID": "18120",
+                "BlueprintName": "FireClay",
+                "units": 1
+              }
+            ],
+            "quote": {
+              "ID": "18120",
+              "BlueprintName": "FireClay",
+              "price": 1,
+              "count": 1,
+              "panel": 1
+            },
+            "status": null
+          },
+          "paid": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20861",
+            "buyerPurse": 119,
+            "buyerStock": [
+              {
+                "ID": "18120",
+                "BlueprintName": "FireClay",
+                "units": 1
+              }
+            ],
+            "drams": 18,
+            "pack": [],
+            "quote": null,
+            "status": null
+          }
+        }
+      },
+      "after": {
+        "zone": "Overworld.15.6.0",
+        "tick": 5910,
+        "x": 42,
+        "y": 6,
+        "hp": 17,
+        "drams": 18,
+        "actor": "2699"
+      },
+      "localBuyerOnArrival": {
+        "x": 42,
+        "y": 6,
+        "tick": 5910,
+        "hp": 17,
+        "shoppers": [
+          {
+            "ID": "20747",
+            "BlueprintName": "Merchant",
+            "name": "Brinna Lowbank, merchant",
+            "x": 36,
+            "y": 4,
+            "drams": 500
+          },
+          {
+            "ID": "20781",
+            "BlueprintName": "Scribe",
+            "name": "Nerrel Wethand, scribe",
+            "x": 36,
+            "y": 5,
+            "drams": 100
+          },
+          {
+            "ID": "20870",
+            "BlueprintName": "Merchant",
+            "name": "merchant",
+            "x": 38,
+            "y": 5,
+            "drams": 500
+          },
+          {
+            "ID": "20876",
+            "BlueprintName": "Scribe",
+            "name": "scribe",
+            "x": 39,
+            "y": 5,
+            "drams": 100
+          },
+          {
+            "ID": "20861",
+            "BlueprintName": "Elder",
+            "name": "elder",
+            "x": 43,
+            "y": 6,
+            "drams": 120
+          },
+          {
+            "ID": "20804",
+            "BlueprintName": "Villager",
+            "name": "Perret Driftbent, villager",
+            "x": 40,
+            "y": 7,
+            "drams": 100
+          },
+          {
+            "ID": "20866",
+            "BlueprintName": "Villager",
+            "name": "villager",
+            "x": 44,
+            "y": 6,
+            "drams": 100
+          }
+        ],
+        "wildlife": [
+          {
+            "BlueprintName": "SariSnake",
+            "x": 39,
+            "y": 7
+          },
+          {
+            "BlueprintName": "SariSnake",
+            "x": 40,
+            "y": 6
+          }
+        ]
+      },
+      "freshContinue": {
+        "player": {
+          "zone": "Overworld.15.6.0",
+          "x": 42,
+          "y": 6,
+          "tick": 5910,
+          "hp": 17,
+          "drams": 18,
+          "actor": "2699"
+        },
+        "buyer": {
+          "tick": 5910,
+          "x": 42,
+          "y": 6,
+          "hp": 17,
+          "buyer": "elder",
+          "buyerId": "20861",
+          "buyerPurse": 119,
+          "buyerStock": [
+            {
+              "ID": "18120",
+              "BlueprintName": "FireClay",
+              "units": 1
+            }
+          ],
+          "drams": 18,
+          "pack": [],
+          "quote": null,
+          "status": null
+        }
+      }
+    },
+    "covered": {
+      "production": {
+        "zone": "Overworld.19.7.0",
+        "tick": 5740,
+        "x": 15,
+        "y": 20,
+        "hp": 17,
+        "drams": 17,
+        "actor": "2699",
+        "carried": [
+          {
+            "ID": "9873",
+            "BlueprintName": "LiquidFlask",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": "bog-mire",
+            "volume": 4,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "18122",
+            "BlueprintName": "FrogOil",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "18123",
+            "BlueprintName": "FrogOil",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "18124",
+            "BlueprintName": "FireClay",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          },
+          {
+            "ID": "15138",
+            "BlueprintName": "CampStill",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": null,
+            "flame": null,
+            "fuel": null,
+            "maxFuel": null,
+            "wet": null,
+            "standing": "Loose",
+            "repaired": null
+          },
+          {
+            "ID": "5af19e50c1904d1bae18f0978a67e61a",
+            "BlueprintName": "Torch",
+            "x": null,
+            "y": null,
+            "visible": null,
+            "held": "2699",
+            "equipped": null,
+            "units": 1,
+            "liquid": null,
+            "volume": null,
+            "temperature": 441.5,
+            "flame": true,
+            "fuel": 9.600012,
+            "maxFuel": 50.0,
+            "wet": null,
+            "standing": null,
+            "repaired": null
+          }
+        ]
+      },
+      "route": [
+        {
+          "step": "buyer-atlas",
+          "zone": "WorldMap",
+          "tick": 5750,
+          "x": 49,
+          "y": 10,
+          "hp": 17
+        },
+        {
+          "step": "buyer-sumphold-atlas",
+          "zone": "WorldMap",
+          "tick": 5850,
+          "x": 45,
+          "y": 9,
+          "hp": 17
+        },
+        {
+          "step": "buyer-arrival",
+          "zone": "Overworld.15.6.0",
+          "tick": 5860,
+          "x": 39,
+          "y": 11,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-0",
+          "tick": 5860,
+          "x": 39,
+          "y": 11,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-1",
+          "tick": 5870,
+          "x": 40,
+          "y": 10,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-2",
+          "tick": 5880,
+          "x": 41,
+          "y": 9,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-3",
+          "tick": 5890,
+          "x": 42,
+          "y": 8,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-4",
+          "tick": 5900,
+          "x": 41,
+          "y": 7,
+          "hp": 17
+        },
+        {
+          "step": "east-scout-5",
+          "tick": 5910,
+          "x": 42,
+          "y": 6,
+          "hp": 17
+        }
+      ],
+      "buyer": {
+        "tick": 5910,
+        "x": 42,
+        "y": 6,
+        "hp": 17,
+        "buyer": "elder",
+        "buyerId": "20865",
+        "buyerPurse": 120,
+        "buyerStock": [],
+        "drams": 17,
+        "pack": [
+          {
+            "ID": "18122",
+            "BlueprintName": "FrogOil",
+            "units": 1
+          },
+          {
+            "ID": "18123",
+            "BlueprintName": "FrogOil",
+            "units": 1
+          },
+          {
+            "ID": "18124",
+            "BlueprintName": "FireClay",
+            "units": 1
+          }
+        ],
+        "quote": null,
+        "status": null
+      },
+      "sales": {
+        "clay": {
+          "quote": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 120,
+            "buyerStock": [],
+            "drams": 17,
+            "pack": [
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              },
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              },
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              }
+            ],
+            "quote": {
+              "ID": "18124",
+              "BlueprintName": "FireClay",
+              "price": 1,
+              "count": 1,
+              "panel": 1
+            },
+            "status": null
+          },
+          "paid": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 119,
+            "buyerStock": [
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              }
+            ],
+            "drams": 18,
+            "pack": [
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              },
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "quote": null,
+            "status": null
+          }
+        },
+        "oil1": {
+          "quote": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 119,
+            "buyerStock": [
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              }
+            ],
+            "drams": 18,
+            "pack": [
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              },
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "quote": {
+              "ID": "18122",
+              "BlueprintName": "FrogOil",
+              "price": 3,
+              "count": 1,
+              "panel": 1
+            },
+            "status": null
+          },
+          "paid": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 116,
+            "buyerStock": [
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              },
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "drams": 21,
+            "pack": [
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "quote": null,
+            "status": null
+          }
+        },
+        "oil2": {
+          "quote": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 116,
+            "buyerStock": [
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              },
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "drams": 21,
+            "pack": [
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "quote": {
+              "ID": "18123",
+              "BlueprintName": "FrogOil",
+              "price": 3,
+              "count": 1,
+              "panel": 1
+            },
+            "status": null
+          },
+          "paid": {
+            "tick": 5910,
+            "x": 42,
+            "y": 6,
+            "hp": 17,
+            "buyer": "elder",
+            "buyerId": "20865",
+            "buyerPurse": 113,
+            "buyerStock": [
+              {
+                "ID": "18124",
+                "BlueprintName": "FireClay",
+                "units": 1
+              },
+              {
+                "ID": "18122",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              },
+              {
+                "ID": "18123",
+                "BlueprintName": "FrogOil",
+                "units": 1
+              }
+            ],
+            "drams": 24,
+            "pack": [],
+            "quote": null,
+            "status": null
+          }
+        }
+      },
+      "after": {
+        "zone": "Overworld.15.6.0",
+        "tick": 5910,
+        "x": 42,
+        "y": 6,
+        "hp": 17,
+        "drams": 24,
+        "actor": "2699"
+      },
+      "localBuyerOnArrival": {
+        "x": 42,
+        "y": 6,
+        "tick": 5910,
+        "hp": 17,
+        "shoppers": [
+          {
+            "ID": "20751",
+            "BlueprintName": "Merchant",
+            "name": "Brinna Lowbank, merchant",
+            "x": 36,
+            "y": 4,
+            "drams": 500
+          },
+          {
+            "ID": "20785",
+            "BlueprintName": "Scribe",
+            "name": "Nerrel Wethand, scribe",
+            "x": 36,
+            "y": 5,
+            "drams": 100
+          },
+          {
+            "ID": "20808",
+            "BlueprintName": "Villager",
+            "name": "Perret Driftbent, villager",
+            "x": 40,
+            "y": 7,
+            "drams": 100
+          },
+          {
+            "ID": "20865",
+            "BlueprintName": "Elder",
+            "name": "elder",
+            "x": 43,
+            "y": 6,
+            "drams": 120
+          },
+          {
+            "ID": "20870",
+            "BlueprintName": "Villager",
+            "name": "villager",
+            "x": 44,
+            "y": 6,
+            "drams": 100
+          },
+          {
+            "ID": "20874",
+            "BlueprintName": "Merchant",
+            "name": "merchant",
+            "x": 38,
+            "y": 5,
+            "drams": 500
+          },
+          {
+            "ID": "20880",
+            "BlueprintName": "Scribe",
+            "name": "scribe",
+            "x": 39,
+            "y": 5,
+            "drams": 100
+          }
+        ],
+        "wildlife": [
+          {
+            "BlueprintName": "SariSnake",
+            "x": 40,
+            "y": 6
+          },
+          {
+            "BlueprintName": "SariSnake",
+            "x": 39,
+            "y": 7
+          }
+        ]
+      },
+      "freshContinue": {
+        "player": {
+          "zone": "Overworld.15.6.0",
+          "x": 42,
+          "y": 6,
+          "tick": 5910,
+          "hp": 17,
+          "drams": 24,
+          "actor": "2699"
+        },
+        "buyer": {
+          "tick": 5910,
+          "x": 42,
+          "y": 6,
+          "hp": 17,
+          "buyer": "elder",
+          "buyerId": "20865",
+          "buyerPurse": 113,
+          "buyerStock": [
+            {
+              "ID": "18124",
+              "BlueprintName": "FireClay",
+              "units": 1
+            },
+            {
+              "ID": "18122",
+              "BlueprintName": "FrogOil",
+              "units": 1
+            },
+            {
+              "ID": "18123",
+              "BlueprintName": "FrogOil",
+              "units": 1
+            }
+          ],
+          "drams": 24,
+          "pack": [],
+          "quote": null,
+          "status": null
+        }
+      }
+    }
+  },
+  "earlierNorthernRoute": {
+    "zone": "Overworld.15.6.0",
+    "x": 38,
+    "y": 6,
+    "tick": 5920,
+    "hp": 9,
+    "effects": [
+      {
+        "type": "BleedingEffect",
+        "Duration": -1
+      }
+    ]
+  },
+  "archives": {
+    "coveredBaked": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/coveredBaked/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "660fd7c020cd0c19908fdb8388cf6414406bb20a9edb68df0df7618b70e26efe",
+        "Quick.sav.gz": "30b981b6f32ad8cadd264a035e871a73455c275d8bc5b8b292b34fc966736629",
+        "Quick.json.bak": "91372f71f75decd32fa43a8d7bc8dfe906fe0b53121ebfee049cc6673c87223d",
+        "Quick.sav.gz.bak": "d90a64eeaf3e2063f75c29eac54f14078564c84503ecac7e0256bb1ac429de18"
+      }
+    },
+    "coveredBuyerApproach": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/coveredBuyerApproach/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "1b2f8768d1dc1d37cdcf97b33c08782bb8f85a38631046170b0a5b1ebb753d45",
+        "Quick.sav.gz": "ee7fb1d7d1a7ef7c0195808418a2122af384645dba8742c20321cd29786e6264",
+        "Quick.json.bak": "93e390fd8b0881f285bb8b8c4974bdcd5873896df94592e35c7615f3af84463d",
+        "Quick.sav.gz.bak": "0009b3f02712218b368e2426dbab01273f3ce1e8089434fc04c41a83ad903881"
+      }
+    },
+    "coveredBuyerSales": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/coveredBuyerSales/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "af7ab426be2399697e9a29d1d9bf4f2ad21cb68337be9abb36bbf11568de9661",
+        "Quick.sav.gz": "d0c7520b80a508dc84868505bd2a1d747fba2337a88dfc59dee712dfc2fe7320",
+        "Quick.json.bak": "1b2f8768d1dc1d37cdcf97b33c08782bb8f85a38631046170b0a5b1ebb753d45",
+        "Quick.sav.gz.bak": "ee7fb1d7d1a7ef7c0195808418a2122af384645dba8742c20321cd29786e6264"
+      }
+    },
+    "coveredTownLanding": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/coveredTownLanding/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "93e390fd8b0881f285bb8b8c4974bdcd5873896df94592e35c7615f3af84463d",
+        "Quick.sav.gz": "0009b3f02712218b368e2426dbab01273f3ce1e8089434fc04c41a83ad903881",
+        "Quick.json.bak": "29309edc1c32d1696d315ace68c878ceb034488bc7d549c975632b6bc20b3d69",
+        "Quick.sav.gz.bak": "7377b631c19ebfbb48ccb6b3709a79ce6429f933cd1cddcd67d6ca084daa6a32"
+      }
+    },
+    "quietBaked": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/quietBaked/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "4145bfa148caea1a696fa55e188f092068bd1d4a9765d944767952844a75d370",
+        "Quick.sav.gz": "9b8d409ac388e2d0dbae452580fa5ab0b3ae208a8a12739526d5a99cbfdc8bce",
+        "Quick.json.bak": "71635f4acb052167bc7783f34adc9eba9eab5a711396f22e1bc0b3c3c8f226d1",
+        "Quick.sav.gz.bak": "cf43c772a477a1eaf25f6b48b5cb893ef0af4b36733837e4bb119f840a3f1c5d"
+      }
+    },
+    "quietBuyerApproach": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/quietBuyerApproach/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "90fc1504e8d50bdc98b4d981cce911cda934535c73de26907b1669a68ba297a3",
+        "Quick.sav.gz": "5c6971b597fd32c0b649d963ba600c5a165240fbac6cdf9d6f1c63872f92aab9",
+        "Quick.json.bak": "4420bfa8ec9fefc1e2489d9ddf0d866d239d3eea313197238bcaa683602f647d",
+        "Quick.sav.gz.bak": "f073b413c7e7007efebc5fb01d4fce296d6d914ae6a39b96268eb9e428778e23"
+      }
+    },
+    "quietBuyerSales": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/quietBuyerSales/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "0e94edf0b97d7e6401e85e5df243afcd026c0247d35341b0cfcc5eb130f61aae",
+        "Quick.sav.gz": "787e926356bbba93ff4e0c1c056e6391cc9374ecd2553709f08da15741727cf1",
+        "Quick.json.bak": "90fc1504e8d50bdc98b4d981cce911cda934535c73de26907b1669a68ba297a3",
+        "Quick.sav.gz.bak": "5c6971b597fd32c0b649d963ba600c5a165240fbac6cdf9d6f1c63872f92aab9"
+      }
+    },
+    "quietTownLanding": {
+      "archive": "/Users/steven/coo-verification/runs/CausewayTradeComparison20261129/archives/quietTownLanding/c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "4420bfa8ec9fefc1e2489d9ddf0d866d239d3eea313197238bcaa683602f647d",
+        "Quick.sav.gz": "f073b413c7e7007efebc5fb01d4fce296d6d914ae6a39b96268eb9e428778e23",
+        "Quick.json.bak": "65a19f8e83d40512794cb15275ba03a24fde1e88d3e66b4a6027751064517d96",
+        "Quick.sav.gz.bak": "912415faabfb664e89a2570a4163103e0c1299982e92f1b5400d3b08535d828f"
+      }
+    }
+  },
+  "screenshots": {
+    "02-quiet-clay-sale.png": "be9793c2b7769bff8d1daee9602feffa88e6cd6b3e1052c4ac0af64055e77c32",
+    "03-recovered-oil-sale.png": "d979203eec6b55be1e92417a513a04fdd4cf7dac9165d136202933b40dd8e670",
+    "01-quiet-bake.png": "aaa41203c003dc3ec4a2b5735554d1d0ad4c8feabc7807708180ece4efdf01fb"
+  }
+}

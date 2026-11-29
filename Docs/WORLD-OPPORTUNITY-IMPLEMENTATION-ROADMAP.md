@@ -107,6 +107,14 @@ information about unseen creatures and advances no game time. Whole-site
 certification and unattended collection remain separate.
 [Two field site previews](Verification/MachineSystems/TwoFieldSitePreviews20261129/README.md)
 
+**Quiet and guarded work reach the same market for #21–27 and #41–45.**
+Each Causeway bank produced one clay. The corresponding Sumphold elder
+paid one dram for each. Two one-time oils paid another six drams in the
+guarded branch. Use the paid repair precedent when assessing recurring
+buyer demand. The loaded route leaves unattended collection and recurring
+economics open.
+[Matched route and sale](Verification/MachineSystems/CausewayTradeComparison20261129/README.md)
+
 **A real carrier has a destination at Peat Works for #21–27 and #41–45.**
 Ressa is a visiting Sumphold cutter who stands beside the original rig.
 The player can learn its ordinary clay bill by examining her. Finite

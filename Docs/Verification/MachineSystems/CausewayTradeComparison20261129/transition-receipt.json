@@ -1,0 +1,93 @@
+{
+  "base": "faa1b49fd86622acc9dc219b4ffab9c4bacb4231",
+  "sourceSha256": "7560978445207ccecc2fedfcf84068eb39a300ce67bfce64a6664aeccd78d692",
+  "unchangedTransitionBody": true,
+  "runs": {
+    "red": {
+      "total": 16,
+      "passed": 10,
+      "failed": 6,
+      "skipped": 0,
+      "inconclusive": 0,
+      "compilerErrors": 0,
+      "path": "/Users/steven/coo-verification/results/scenario-transition-one-argument-red-20261129.xml",
+      "sha256": "b34b227e3a4a00eb930df701186fa9f482bfea875b8dd176fdf32a772708fbad",
+      "failedCases": [
+        "CavesOfOoo.Tests.DensityTravellerNativeIntegrationTests.DeadPlayerTransitionDoesNotCreateEncounter",
+        "CavesOfOoo.Tests.DensityTravellerNativeIntegrationTests.RealTransitionRegistersOnePersistentMerchantWithoutAnotherTurn",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,0,True)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(4,0,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,1,False)",
+        "CavesOfOoo.Tests.DensityWorldActionIntegrationTests.CompletedNativeTransitionSoundsFirstHighTierArrivalOnce(5,3,False)"
+      ]
+    },
+    "release": {
+      "total": 294,
+      "passed": 294,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0,
+      "compilerErrors": 0,
+      "path": "/Users/steven/coo-verification/results/scenario-transition-one-argument-release-20261129.xml",
+      "sha256": "9011bd2abcfe8e627c9af5d19b2d748de6508c01b7413b6ddb1ddec9834bdc3f",
+      "failedCases": []
+    }
+  },
+  "ordinaryEditorTravel": {
+    "atlas": {
+      "zone": "WorldMap",
+      "x": 45,
+      "y": 9,
+      "tick": 5920,
+      "hp": 17,
+      "drams": 24
+    },
+    "return": {
+      "zone": "Overworld.15.6.0",
+      "x": 42,
+      "y": 6,
+      "tick": 5930,
+      "hp": 17,
+      "drams": 24
+    }
+  },
+  "privateRoundTripSave": {
+    "before": "d0c7520b80a508dc84868505bd2a1d747fba2337a88dfc59dee712dfc2fe7320",
+    "after": "c6c8132d12213e36dab5346a2c3bd0b90aa95a9c8606c76081af5a6714309ab3",
+    "readTick": 5930,
+    "game": "c6079358f8fc4e4d83fd8416612932e3"
+  },
+  "preservation": {
+    "checks": {
+      "quick": {
+        "count": 880,
+        "changed": []
+      },
+      "tracked": {
+        "count": 87,
+        "changed": []
+      }
+    },
+    "preferences": {
+      "unity.DefaultCompany.caves-of-ooo": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [
+          "PT_Run",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.session_id"
+        ],
+        "preservedSelection": null
+      },
+      "com.DefaultCompany.2D-URP": {
+        "expectedValuesMatched": true,
+        "exactOriginalBytes": true,
+        "sessionKeysRestored": [],
+        "preservedSelection": null
+      }
+    },
+    "editorPlayStopped": true,
+    "checkedUtc": "2026-11-29T10:53:18.719259+00:00"
+  }
+}

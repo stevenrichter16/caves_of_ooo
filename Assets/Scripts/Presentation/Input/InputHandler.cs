@@ -1185,7 +1185,7 @@ namespace CavesOfOoo.Rendering
                 var result = plan.Commit(Ready);
                 if (!result.Success) { MessageLog.Add("The crossing is interrupted; the rig has not crossed."); return; }
                 if (!SameContext() || result.NewZone == null || result.NewZone == source) return;
-                HandleZoneTransition(result, requestAutosave: actor.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(actor));
+                CompleteZoneTransition(result, requestAutosave: actor.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(actor));
             }
             finally
             {
@@ -1194,11 +1194,15 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        // GameBootstrap scenario drivers use this same entry point for ordinary arrivals.
+        private void HandleZoneTransition(ZoneTransitionResult result)
+            => CompleteZoneTransition(result, requestAutosave: true);
+
         /// <summary>
         /// Handle all side effects of a zone transition:
         /// rewire TurnManager, BrainParts, ZoneRenderer, and CurrentZone.
         /// </summary>
-        private void HandleZoneTransition(ZoneTransitionResult result, bool requestAutosave = true)
+        private void CompleteZoneTransition(ZoneTransitionResult result, bool requestAutosave)
         {
             if (_inputState == InputState.LookMode)
                 ExitLookMode();

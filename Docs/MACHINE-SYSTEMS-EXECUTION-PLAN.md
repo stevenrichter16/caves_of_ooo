@@ -1,3 +1,22 @@
+**Restore scenario travel and reopen both Causeway sales — November 29, 2026, America/Chicago.**
+The ordinary travel entry point again accepts the one argument used by
+GameBootstrap scenario drivers. Ordinary arrivals request autosave. Rig
+crossings retain the existing conditional request. Six previously failing
+native tests now run through the intended travel path. All 294 targeted
+cases passed. Both retail receipts persisted after fresh Continue. An
+ordinary atlas round trip updated the private save and retained 24 drams.
+[Native regression and save receipts](Verification/MachineSystems/CausewayTradeComparison20261129/transition-receipt.json)
+
+**Compare quiet Causeway work with stopped-attack loot — November 29, 2026, America/Chicago.**
+Each saved bank yielded one fire clay from eight mire and ten fuel. The
+corresponding Sumphold elder paid one dram for each measure. Both travelers
+used the same 170-tick atlas and east approach without taking damage. Two
+separate recovered oils paid three drams each in the guarded branch.
+The original northern approach injured the traveler. The comparison
+qualifies loaded quiet work and a one-off loot premium. Recurring and
+away use, net income and general route safety still need their own proof.
+[Native sale and exact archive receipts](Verification/MachineSystems/CausewayTradeComparison20261129/README.md)
+
 **Show field coverage and the next sled action — November 29, 2026, America/Chicago.**
 The braced intake and camp box readers summarize checked coverage and
 exposed directions. Details keeps the individual ratings. The cargo sled

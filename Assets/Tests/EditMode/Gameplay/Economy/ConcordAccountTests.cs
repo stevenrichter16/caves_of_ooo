@@ -164,11 +164,11 @@ namespace CavesOfOoo.Tests
         [Test] public void TheZoneTransitionCallsTheEconomyUpkeep()
         {
             string text = File.ReadAllText(Path.Combine(Application.dataPath, "Scripts/Presentation/Input/InputHandler.cs"));
-            int start = text.IndexOf("private void HandleZoneTransition(", System.StringComparison.Ordinal);
+            int start = text.IndexOf("private void CompleteZoneTransition(", System.StringComparison.Ordinal);
             int end = text.IndexOf("\n        private ", start + 10, System.StringComparison.Ordinal);
             int call = text.IndexOf("EconomyUpkeep.OnZoneEntered(PlayerEntity, result.NewZone", start, System.StringComparison.Ordinal);
             Assert.Greater(start, 0); Assert.Greater(call, start, "the transition calls the upkeep");
-            Assert.True(end < 0 || call < end, "inside HandleZoneTransition");
+            Assert.True(end < 0 || call < end, "inside CompleteZoneTransition");
             Assert.AreEqual(-1, text.IndexOf("TraderRestockSystem.RestockZone(", System.StringComparison.Ordinal), "restock goes through the upkeep only");
         }
 
