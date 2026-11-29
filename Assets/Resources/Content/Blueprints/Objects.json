@@ -62462,6 +62462,43 @@
       ]
     },
     {
+      "Name": "CampPumpIntake",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "braced pump intake" },
+          { "Key": "RenderString", "Value": "]" },
+          { "Key": "ColorString", "Value": "&y" },
+          { "Key": "RenderLayer", "Value": "5" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "true" },
+          { "Key": "Solid", "Value": "false" },
+          { "Key": "Weight", "Value": "1" }
+        ] },
+        { "Name": "PackableFixture", "Params": [
+          { "Key": "Kind", "Value": "camp-pump-intake" }
+        ] },
+        { "Name": "Installable", "Params": [
+          { "Key": "Mode", "Value": "Portable" },
+          { "Key": "State", "Value": "Loose" }
+        ] },
+        { "Name": "CampPumpIntake" },
+        { "Name": "Destructible", "Params": [
+          { "Key": "HP", "Value": "12" },
+          { "Key": "MaxHP", "Value": "12" }
+        ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "A pegged timber brace steadies a pump hose at the edge of a mire bed." }
+        ] }
+      ],
+      "Stats": [],
+      "Tags": [
+        { "Key": "Item", "Value": "true" },
+        { "Key": "Tier", "Value": "1" }
+      ]
+    },
+    {
       "Name": "CampStill",
       "Inherits": "PhysicalObject",
       "Parts": [

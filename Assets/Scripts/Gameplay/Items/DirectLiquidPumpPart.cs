@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
             && cell.Occupants.All(e=>e==stock || e.HasTag("Terrain") && !e.HasTag("Creature")
                 && !e.HasPart<LiquidPoolPart>() && !e.HasPart<ContainedLiquidSourcePart>() && !e.HasPart<GasPoolPart>() && !e.HasPart<CropPart>()
                 && !e.HasPart<TileStateSourcePart>() && !e.HasPart<WellPart>() && !SecondExplorationActions.Special(e));
-        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor,Zone zone)
+        internal IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone, CampPumpIntakePart intake = null)
         {
             var tool=ParentEntity;var factory=HarvestablePart.Factory;
             if(!RouteWorkMenu.ActorReady(actor,zone) || !WorldResourceActions.Carried(actor,tool)
@@ -48,9 +48,23 @@ namespace CavesOfOoo.Core
             var template=MaterialProcessTemplate.Capture(factory,tool.BlueprintName);var payload=template?.Snapshot(tool,true);
             var outputTemplate=MaterialProcessTemplate.Capture(factory,LiquidVesselService.PoolBlueprint,true);
             if(payload==null || outputTemplate==null)yield break;
-            var pack=actor.GetPart<InventoryPart>();var origin=zone.GetEntityCell(actor);
+            var pack=actor.GetPart<InventoryPart>();
+            var actorCell=zone.GetEntityCell(actor);
+            var fitting=intake?.ParentEntity;
+            var origin=intake==null?actorCell:zone.GetEntityCell(fitting);
+            var installed=fitting?.GetPart<InstallablePart>();
+            var kit=fitting?.GetPart<PackableFixturePart>();
+            int serial=kit?.PlacementSerial??0;
+            var fittingIdentity=fitting==null?null:RouteWorkMenu.Identity(fitting);
+            bool IntakeCurrent()=>intake==null || fittingIdentity() && fitting.GetPart<InstallablePart>()==installed
+                && fitting.GetPart<PackableFixturePart>()==kit && kit?.PlacementSerial==serial
+                && zone.GetEntityCell(fitting)==origin && intake.CanOperate(actor,zone);
+            if(!IntakeCurrent())yield break;
+            var intakeSource=intake==null?null:PlacementCheck.FindPumpIntakeSource(zone,origin);
+            if(intake!=null && intakeSource==null)yield break;
             bool Context()=>RouteWorkMenu.ActorReady(actor,zone) && actor.GetPart<InventoryPart>()==pack
-                && WorldResourceActions.Carried(actor,tool) && pack.Objects.Contains(tool) && zone.GetEntityCell(actor)==origin
+                && WorldResourceActions.Carried(actor,tool) && pack.Objects.Contains(tool) && zone.GetEntityCell(actor)==actorCell
+                && IntakeCurrent()
                 && !zone.GetReadOnlyEntities().Any(e=>e.ID==tool.ID) && payload.Matches() && outputTemplate.Current()
                 && HarvestablePart.Factory==factory && !tool.HasEffect<BrokenEffect>() && !tool.HasEffect<FrozenEffect>() && !RepairablePart.BlocksFunction(tool);
             foreach(var d in Directions)
@@ -61,8 +75,10 @@ namespace CavesOfOoo.Core
                     || e.HasPart<ContainedLiquidSourcePart>()).ToArray();
                 if(sources.Length!=1)continue;
                 var source=sources[0];
-                StockReceipt stock=source.HasPart<ContainedLiquidSourcePart>()
-                    ? TrayReceipt.Capture(source,actor,zone) : PoolReceipt.Capture(source,zone);
+                if(intake!=null && source!=intakeSource)continue;
+                StockReceipt stock=intake!=null ? MireReceipt.Capture(source,zone,from)
+                    : source.HasPart<ContainedLiquidSourcePart>()
+                        ? TrayReceipt.Capture(source,actor,zone) : PoolReceipt.Capture(source,zone);
                 if(stock==null || stock.Volume<=0)continue;
                 bool tray=stock is TrayReceipt;
                 bool SourceCurrent(int expected)=>stock.Current(expected) && zone.GetEntityCell(source)==from
@@ -76,14 +92,15 @@ namespace CavesOfOoo.Core
                     var pools=to.Occupants.Where(e=>e.HasPart<LiquidPoolPart>()).ToArray();if(pools.Length>1)continue;
                     var destination=pools.SingleOrDefault();var recipient=destination==null?null:PoolReceipt.Capture(destination,zone);
                     if(destination!=null && (recipient==null || recipient.Liquid!=stock.Liquid || (long)recipient.Volume+amount>int.MaxValue))continue;
-                    bool BareOutlet()=>!tray || recipient!=null
+                    bool BareOutlet()=>!tray && intake==null || recipient!=null
                         || zone.TileState.Get(to.X,to.Y)?.Coatings.Any(coating=>coating.Turns>0)!=true;
+                    var participants=new[]{actor,tool,source,destination,fitting}.Where(e=>e!=null).ToArray();
                     if(!Clear(to,destination,actor) || !BareOutlet() || !LiquidSourceSafety.IsUnmixedCell(zone,to.X,to.Y,stock.Liquid)
-                        || new[]{actor.ID,tool.ID,source.ID}.Distinct().Count()!=3
-                        || destination!=null && new[]{actor.ID,tool.ID,source.ID,destination.ID}.Distinct().Count()!=4)continue;
+                        || participants.Select(e=>e.ID).Distinct().Count()!=participants.Length)continue;
                     Entity output=destination;LiquidPoolPart outputPool=recipient?.Pool;PoolReceipt createdReceipt=null;
                     int initial=recipient?.Volume??0;bool credited=false,debited=false;
                     bool Before()=>Context() && SourceCurrent(stock.Volume)
+                        && (intake==null || PlacementCheck.FindPumpIntakeSource(zone,origin)==source)
                         && Clear(to,destination,actor) && BareOutlet()
                         && (recipient==null?!to.Occupants.Any(e=>e.HasPart<LiquidPoolPart>()):recipient.Current(initial))
                         && LiquidSourceSafety.IsUnmixedCell(zone,to.X,to.Y,stock.Liquid);
@@ -93,8 +110,12 @@ namespace CavesOfOoo.Core
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=from,
                         Key="PumpLiquid|"+source.ID+"|"+to.X+"|"+to.Y,
                         Label="pump "+amount+" "+stock.Liquid+(tray?" from tray at ":" from ")+from.X+","+from.Y+" to "+to.X+","+to.Y,
-                        Hint=RecoverAtOutlet + (tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
-                        Claims=destination==null?new[]{source}:new[]{source,destination},Before=Before,After=After,Apply=tx=>
+                        Hint=RecoverAtOutlet + (stock is MireReceipt ? " The mire bed stays wet. Outlet hazards remain."
+                            : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
+                        Claims=intake==null
+                            ? destination==null?new[]{source}:new[]{source,destination}
+                            : destination==null?new[]{source,tool}:new[]{source,destination,tool},
+                        Before=Before,After=After,Apply=tx=>
                         {
                             if(!Before())return false;
                             if(output==null)
@@ -133,7 +154,9 @@ namespace CavesOfOoo.Core
                             // Zero volume alone does not remove legacy tile coating.
                             // Current rechecks exact owner, Part, cell and stock before
                             // normal removal publishes its projection lifecycle.
-                            if(!tray && stock.Volume==amount && stock.Current(0) && zone.GetEntityCell(source)==from)zone.RemoveEntity(source);
+                            if(stock is MireReceipt mire)
+                                LiquidVesselService.PublishCommittedPoolDraw(zone,source,mire.Pool,from);
+                            else if(!tray && stock.Volume==amount && stock.Current(0) && zone.GetEntityCell(source)==from)zone.RemoveEntity(source);
                             ZoneRenderHooks.MarkCellDirty(from,"HandPump.Source");ZoneRenderHooks.MarkCellDirty(to,"HandPump.Outlet");
                             Diag.Record("liquid","GroundLiquidPumped",actor,tool,new{source=source.ID,outlet=output.ID,liquid=stock.Liquid,amount});
                             MessageLog.Add("You move "+amount+" "+stock.Liquid+" to "+to.X+","+to.Y+". The liquid remains there.");
@@ -152,6 +175,40 @@ namespace CavesOfOoo.Core
             internal abstract int RefundRoom();
             internal abstract void Debit(int amount);
             internal abstract void Restore(int amount);
+        }
+
+        // A native peat bed keeps its projection, structure and heat reaction after the recoverable stock runs out.
+        sealed class MireReceipt : StockReceipt
+        {
+            internal readonly LiquidPoolPart Pool;
+            readonly Zone zone;
+            readonly Cell cell;
+            readonly Func<bool> identity;
+            readonly DestructiblePart bed;
+            readonly int hitPoints;
+
+            MireReceipt(Entity owner, Zone zone, Cell cell, LiquidPoolPart pool)
+                : base(owner,pool.Volume,pool.LiquidId)
+            {
+                this.zone=zone;
+                this.cell=cell;
+                Pool=pool;
+                identity=RouteWorkMenu.Identity(owner);
+                bed=owner.GetPart<DestructiblePart>();
+                hitPoints=bed.HP;
+            }
+
+            internal static MireReceipt Capture(Entity owner, Zone zone, Cell cell)
+                => PlacementCheck.IsPumpIntakeSource(zone,cell,owner)
+                    ? new MireReceipt(owner,zone,cell,owner.GetPart<LiquidPoolPart>()) : null;
+
+            internal override bool Current(int expected) => identity() && Pool.Volume==expected
+                && Pool.LiquidId==Liquid && bed.HP==hitPoints && PlacementCheck.IsPumpIntakeSource(zone,cell,Owner);
+
+            internal override int RefundRoom() => Owner.GetPart<LiquidPoolPart>()==Pool && Pool.ParentEntity==Owner
+                && Pool.LiquidId==Liquid && Pool.Volume>=0 ? int.MaxValue-Pool.Volume : 0;
+            internal override void Debit(int amount) => Pool.Volume-=amount;
+            internal override void Restore(int amount) => Pool.Volume=WaterQuantityUndo.Restore(Pool.Volume,-amount);
         }
 
         sealed class TrayReceipt : StockReceipt
@@ -229,6 +286,69 @@ namespace CavesOfOoo.Core
                 && Pool.LiquidId==Liquid && Pool.Volume>=0 ? int.MaxValue-Pool.Volume : 0;
             internal override void Debit(int amount) => Pool.Volume-=amount;
             internal override void Restore(int amount) => Pool.Volume=WaterQuantityUndo.Restore(Pool.Volume,-amount);
+        }
+    }
+
+    /// <summary>A set-down brace lets a carried pump draw from a finite mire bed beside its operator.</summary>
+    public sealed class CampPumpIntakePart : Part, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
+    {
+        public override string Name => "CampPumpIntake";
+        public int Order => 40;
+
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CampPumpIntakePart>()==this
+            && command?.StartsWith("PumpLiquid|",StringComparison.Ordinal)==true;
+
+        internal bool CanOperate(Entity actor, Zone zone)
+        {
+            var owner=ParentEntity;
+            if(!WorldResourceActions.Nearby(actor,owner,zone) || owner.GetPart<CampPumpIntakePart>()!=this
+                || owner.GetPart<PhysicsPart>() is not { Takeable: false, Solid: false }
+                || owner.GetPart<InstallablePart>() is not { Mode: InstallablePart.Portable, State: InstallablePart.Installed }
+                || owner.GetPart<PackableFixturePart>()?.Kind!=CampKinds.PumpIntake
+                || owner.HasEffect<BrokenEffect>() || owner.HasEffect<FrozenEffect>()
+                || !(owner.GetPart<DestructiblePart>()?.HP>0))return false;
+            var cell=zone.GetEntityCell(owner);
+            return RouteWorkMenu.Visible(cell) && zone.GetEntityCell(actor)!=cell && !PlacementCheck.Hazard(zone,cell,owner);
+        }
+
+        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
+        {
+            if(!CanOperate(actor,zone))return Array.Empty<RouteWorkMenu.Entry>();
+            var pack=actor.GetPart<InventoryPart>();
+            if(pack==null)return Array.Empty<RouteWorkMenu.Entry>();
+            foreach(var item in pack.Objects)
+            {
+                var pump=item.GetPart<DirectLiquidPumpPart>();
+                if(pump==null)continue;
+                var rows=pump.Choices(actor,zone,this).ToArray();
+                if(rows.Length>0)return rows;
+            }
+            return Array.Empty<RouteWorkMenu.Entry>();
+        }
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            var actor=e.GetParameter<Entity>("Actor");
+            var zone=PreparationActions.ZoneFor(e,actor);
+            if(e.ID=="GetInventoryActions")
+                RouteWorkMenu.Rows(ParentEntity,actor,zone,e.GetParameter<InventoryActionList>("Actions"),Choices(actor,zone),true);
+            if(e.ID=="InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")) && RouteWorkMenu.Act(ParentEntity,e))
+            {
+                e.Handled=true;
+                return false;
+            }
+            return true;
+        }
+
+        public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
+            => RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
+
+        public void DescribeUse(DescribeContext context, UseGuide guide)
+        {
+            guide.How.Add("Set the brace on dry ground next to a mire pool. Stand beside it, press C toward it and choose an outlet.");
+            guide.Needs.Add("A sound hand pump in your pack, liquid mire and a clear outlet beside the brace.");
+            guide.Limits.Add("One action moves up to 20 units. The drained mire bed stays wet. The outlet holds real liquid you can collect in a flask.");
+            guide.WhyNot="stand beside the installed brace with a sound hand pump and visible inlet and outlet";
         }
     }
 }

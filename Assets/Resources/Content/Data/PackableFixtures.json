@@ -90,6 +90,17 @@
       "Voice": ""
     },
     {
+      "Kind": "camp-pump-intake",
+      "Class": "Carried",
+      "Blueprint": "CampPumpIntake",
+      "Solid": false,
+      "GroundClass": "IntakeGround",
+      "Rounds": 1,
+      "Protects": [],
+      "Manifest": [],
+      "Voice": ""
+    },
+    {
       "Kind": "camp-still",
       "Class": "Carried",
       "Blueprint": "CampStill",

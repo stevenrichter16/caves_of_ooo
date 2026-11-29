@@ -25,7 +25,15 @@ namespace CavesOfOoo.Tests
         /// <summary>A kit standing in the world as set down leaves it: installed, and marked as the player's.</summary>
         Entity Standing(string blueprint, int x = 11, int y = 10)
         {
-            var kit = Place(blueprint, x, y); kit.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+            var kit = Place(blueprint, x, y);
+            var installable = kit.GetPart<InstallablePart>();
+            if (installable == null)
+            {
+                installable = new InstallablePart();
+                kit.AddPart(installable);
+            }
+            installable.Mode = InstallablePart.Portable;
+            installable.State = InstallablePart.Installed;
             kit.AddPart(new InstallationMarkerPart { Origin = HeldFixtureActions.PlayerOrigin, InstallationId = "player:" + kit.ID, RetainZone = true }); return kit;
         }
 
@@ -357,7 +365,7 @@ namespace CavesOfOoo.Tests
         static readonly string[] FlavorOnly =
         {
             "CampBox", "CampHearth", "CampBench", "CampStill", "CampTrough", "CampFishTrap", "CampSettlingTray", "CampAwning", "FlintStriker", "Scraper", "SoundingRod",
-            "HushStrip", "HushStripLaid", "SpringTrap", "SortingFrame", "SettingBench", "Waterskin", "ElementalProvingPost",
+            "HushStrip", "HushStripLaid", "SpringTrap", "SortingFrame", "SettingBench", "Waterskin", "ElementalProvingPost", "CampPumpIntake",
         };
 
         [Test] public void AMachinesStaticDescriptionIsWhatItIsAndNeverHowToUseIt()

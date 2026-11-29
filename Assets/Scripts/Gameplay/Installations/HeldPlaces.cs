@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CavesOfOoo.Core
 {
@@ -77,13 +78,14 @@ namespace CavesOfOoo.Core
     {
         /// <summary>Whether the standing fixture is solid (a box is; a bench is not).</summary>
         public bool Solid;
-        /// <summary>"OpenGround" (any ground that passes) or "BareGround" (no vegetation). Anything else fails closed.</summary>
+        /// <summary>The fixture's open, bare, fishing shore or mire bank placement rule.</summary>
         public string GroundClass;
     }
 
     public sealed class PlacementResult
     {
         public readonly List<string> Reasons = new List<string>(2);
+        internal Entity PumpIntakeSource;
         /// <summary>True when the protection-capability check ran. It is dormant until protection tags exist, and a preview must never claim it checked when it did not.</summary>
         public bool ProtectedNearChecked;
         public bool Ok => Reasons.Count == 0;
@@ -98,17 +100,19 @@ namespace CavesOfOoo.Core
         public const string PoiZone = "poi-zone", ProtectedGround = "protected-ground", Biome = "biome", FamilyOwned = "family-owned",
             ColumnPending = "column-pending", UnsupportedZone = "unsupported-zone", Ground = "ground", CellOccupied = "cell-occupied",
             OpenNeighbours = "open-neighbours", EdgeMargin = "edge-margin", StairsDoors = "stairs-doors", CapZone = "cap-zone", CapWorld = "cap-world",
-            State = "state", ClassSpecific = "class-specific";
+            State = "state", ClassSpecific = "class-specific", IntakeOutOfSight = "intake-out-of-sight";
 
-        public const string OpenGround = "OpenGround", BareGround = "BareGround", ShoreGround = "ShoreGround";
+        public const string OpenGround = "OpenGround", BareGround = "BareGround", ShoreGround = "ShoreGround", IntakeGround = "IntakeGround";
+        static readonly (int dx, int dy)[] Cardinal = { (0, -1), (1, 0), (0, 1), (-1, 0) };
         /// <summary>Terrain that is the public route and never takes a fixture.</summary>
         static readonly string[] RouteGround = { "RoadStone" };
         public const int EdgeCells = 3, DoorStairReach = 2;
         /// <summary>Provisional caps (design section 5.4): profile before raising.</summary>
         public const int ZoneCap = 8, WorldCap = 32;
 
-        public static PlacementResult Evaluate(OverworldZoneManager manager, Zone zone, int x, int y, PlacementSpec spec, Entity fixture = null)
-            => new PlacementBatch(manager, zone).Evaluate(x, y, spec, fixture);
+        public static PlacementResult Evaluate(OverworldZoneManager manager, Zone zone, int x, int y, PlacementSpec spec,
+            Entity fixture = null, bool requireVisibleIntake = false)
+            => new PlacementBatch(manager, zone).Evaluate(x, y, spec, fixture, requireVisibleIntake);
 
         /// <summary>
         /// The per-spot rules for one zone with the zone-wide answers (class, caps) computed once, so a menu that checks eight neighbouring cells scans the world once, not eight times.
@@ -124,21 +128,29 @@ namespace CavesOfOoo.Core
                 zoneCount = CountInZone(zone); worldCount = manager != null ? CountInWorld(manager) : 0;
             }
 
-            public PlacementResult Evaluate(int x, int y, PlacementSpec spec, Entity fixture = null)
+            public PlacementResult Evaluate(int x, int y, PlacementSpec spec, Entity fixture = null, bool requireVisibleIntake = false)
             {
                 var result = new PlacementResult();
                 if (zone == null || !zone.InBounds(x, y)) { result.Reasons.Add(Ground); return result; }
 
-                // 1. zone class
-                if (zoneCode != null) result.Reasons.Add(zoneCode);
-
                 var cell = zone.GetCell(x, y);
-                // 2. ground
-                if (!GroundIsOpen(zone, cell)) result.Reasons.Add(Ground);
-                // 3. occupancy: terrain only (the fixture's own entity never counts)
-                if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
-                // 4. open neighbours
-                if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround)) result.Reasons.Add(OpenNeighbours);
+                bool intake = spec.GroundClass == IntakeGround;
+                if (intake)
+                {
+                    result = CheckPumpIntakeBank(zone, cell, fixture, requireVisibleIntake);
+                    if (result.First == IntakeOutOfSight) return result;
+                }
+
+                // 1. zone class
+                if (zoneCode != null) result.Reasons.Insert(0, zoneCode);
+
+                if (!intake)
+                {
+                    // 2–4. Open, empty ground with clear neighbours.
+                    if (!GroundIsOpen(zone, cell)) result.Reasons.Add(Ground);
+                    if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
+                    if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null)) result.Reasons.Add(OpenNeighbours);
+                }
                 // 5. edge margin
                 if (x < EdgeCells || y < EdgeCells || x > Zone.Width - 1 - EdgeCells || y > Zone.Height - 1 - EdgeCells) result.Reasons.Add(EdgeMargin);
                 // 6. stairs, doors, wells
@@ -150,9 +162,35 @@ namespace CavesOfOoo.Core
                 // 9. fixture state
                 if (fixture != null && !StateOk(fixture)) result.Reasons.Add(State);
                 // 10. class specific (fail closed on an unknown class)
-                if (!ClassOk(zone, cell, spec.GroundClass)) result.Reasons.Add(ClassSpecific);
+                if (!intake && !ClassOk(zone, cell, spec.GroundClass)) result.Reasons.Add(ClassSpecific);
                 return result;
             }
+        }
+
+        internal static PlacementResult CheckPumpIntakeBank(Zone zone, Cell bank, Entity fixture, bool requireVisible)
+        {
+            var result = new PlacementResult();
+            if (zone == null || bank?.ParentZone != zone || zone.GetCell(bank.X, bank.Y) != bank)
+            {
+                result.Reasons.Add(Ground);
+                return result;
+            }
+
+            if (requireVisible && (!RouteWorkMenu.Visible(bank)
+                || Cardinal.Any(d => !RouteWorkMenu.Visible(zone.GetCell(bank.X + d.dx, bank.Y + d.dy)))))
+            {
+                result.Reasons.Add(IntakeOutOfSight);
+                return result;
+            }
+
+            var source = FindPumpIntakeSource(zone, bank);
+            result.PumpIntakeSource = source;
+            if (!GroundIsOpen(zone, bank, fixture)) result.Reasons.Add(Ground);
+            if (Occupied(bank, fixture)) result.Reasons.Add(CellOccupied);
+            if (!NeighboursOpen(zone, bank.X, bank.Y, false, fixture, false, source == null ? null : zone.GetEntityCell(source)))
+                result.Reasons.Add(OpenNeighbours);
+            if (source == null) result.Reasons.Add(ClassSpecific);
+            return result;
         }
 
         /// <summary>The tile and occupant hazards a fixture must never be set down on or beside (the same style as the predator's safe-cell test).</summary>
@@ -193,14 +231,14 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Open ground: a hazard-free cell with at least one terrain object, none of them solid or the public route. Other occupants are the occupancy rule's business.</summary>
-        static bool GroundIsOpen(Zone zone, Cell cell)
+        static bool GroundIsOpen(Zone zone, Cell cell, Entity self = null)
         {
-            if (cell == null || Hazard(zone, cell)) return false;
+            if (cell == null || Hazard(zone, cell, self)) return false;
             bool terrain = false;
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var e = cell.Objects[i];
-                if (!IsTerrain(e)) continue;
+                if (e == self || !IsTerrain(e)) continue;
                 terrain = true;
                 if (Array.IndexOf(RouteGround, e.BlueprintName) >= 0 || e.HasTag("Solid") || e.GetPart<PhysicsPart>()?.Solid == true) return false;
             }
@@ -218,7 +256,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self = null, bool shore = false)
+        static bool NeighboursOpen(Zone zone, int x, int y, bool solid, Entity self, bool shore, Cell intakeSource)
         {
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
@@ -231,9 +269,59 @@ namespace CavesOfOoo.Core
                     var n = zone.GetCell(nx, ny);
                     // A shore kit stands beside fresh water on purpose: a drawable pool cell next to it is the point, not a hazard.
                     if (shore && FishPond.PoolAt(zone, nx, ny) != null) continue;
+                    if (n == intakeSource) continue;
                     if (BlocksWithoutCreatures(n, self) || Hazard(zone, n, self)) return false;
                 }
             return true;
+        }
+
+        internal static Entity FindPumpIntakeSource(Zone zone, Cell bank)
+        {
+            if (zone == null || bank?.ParentZone != zone) return null;
+            Entity source = null;
+            foreach (var d in Cardinal)
+            {
+                var cell = zone.GetCell(bank.X + d.dx, bank.Y + d.dy);
+                if (cell == null) continue;
+                foreach (var owner in cell.Objects)
+                {
+                    if (owner?.GetPart<LiquidPoolPart>() is not { Volume: > 0 } || !IsPumpIntakeSource(zone, cell, owner)) continue;
+                    if (source != null) return null;
+                    source = owner;
+                }
+            }
+            return source;
+        }
+
+        internal static bool IsPumpIntakeSource(Zone zone, Cell cell, Entity owner)
+        {
+            if (zone == null || cell?.ParentZone != zone || zone.GetCell(cell.X, cell.Y) != cell
+                || owner?.BlueprintName != "MirePool" || !owner.HasTag("Terrain") || owner.HasTag("Creature")
+                || owner.HasPart<SpatialFootprintPart>() || owner.HasPart<FiniteLiquidFilmPart>() || owner.HasPart<WellPart>()
+                || owner.HasPart<ContainedLiquidSourcePart>() || SecondExplorationActions.Special(owner)
+                || !WorldResourceActions.Ground(owner, zone) || zone.GetEntityCell(owner) != cell
+                || owner.GetPart<PhysicsPart>() is not { Takeable: false, Solid: false }
+                || owner.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner
+                || owner.GetPart<LiquidPoolPart>() is not { LiquidId: "bog-mire", Volume: >= 0 } pool || pool.ParentEntity != owner
+                || owner.GetPart<TileStateSourcePart>() is not { Coating: "water", CoatingTurns: 4, Heat: 0, Cold: 0, Charge: 0 } projection
+                || projection.ParentEntity != owner || projection.EffectiveCoating != pool.LiquidId
+                || owner.GetPart<BurnOffGasPart>() is not { GasId: "marsh-gas", DamagePer: 6, DamageTriggerTypes: "Heat;Fire" } burnOff
+                || burnOff.ParentEntity != owner || owner.GetPart<DestructiblePart>() is not { Gone: false, HP: > 0 } body || body.ParentEntity != owner
+                || !LiquidSourcePhase.CanDrawWater(zone, owner) || BlocksWithoutCreatures(cell)) return false;
+
+            // Native pools own one permanent, unkeyed coating. A live gas cloud,
+            // second pool or foreign coating keeps this cell hazardous for siting.
+            var tile = zone.TileState.Get(cell.X, cell.Y);
+            if (tile is not { Heat: 0, Cold: 0, Charge: 0 } || !string.IsNullOrEmpty(tile.Cloud)
+                || tile.Coatings?.Count != 1 || tile.Coatings[0] is not { Id: "bog-mire", Turns: ZoneTileState.Permanent } coating
+                || !string.IsNullOrEmpty(coating.ProjectionOwnerId)
+                || zone.GetReadOnlyEntities().Count(e => e.ID == owner.ID) != 1) return false;
+
+            return owner.Parts.All(p => p?.ParentEntity == owner) && owner.Parts.Select(p => p.GetType()).Distinct().Count() == owner.Parts.Count
+                && cell.Occupants.All(other => !other.HasPart<TriggerOnStepPart>() && !other.HasPart<GasPoolPart>()
+                    && !other.HasEffect<BurningEffect>() && other.GetPart<ThermalPart>()?.IsAflame != true
+                    && (other == owner || !other.HasPart<LiquidPoolPart>() && !other.HasPart<TileStateSourcePart>()
+                        && !other.HasPart<ContainedLiquidSourcePart>() && !other.HasPart<WellPart>()));
         }
 
         static bool NearStairsDoorsWell(Zone zone, int x, int y)

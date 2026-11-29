@@ -1,0 +1,647 @@
+{
+  "earned-pump": {
+    "zone": "Overworld.17.7.0",
+    "x": 40,
+    "y": 12,
+    "tick": 4920,
+    "hp": 22,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 0
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MawToad",
+        "ID": "14743",
+        "x": 68,
+        "y": 20,
+        "visible": false,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "causeway-landing": {
+    "zone": "Overworld.19.7.0",
+    "x": 40,
+    "y": 12,
+    "tick": 4980,
+    "hp": 22,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 0
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 13,
+        "y": 19,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "controlled-one-timber": {
+    "timber": "18116",
+    "units": 1
+  },
+  "crafted-intake": {
+    "intake": "18117",
+    "cost": 1,
+    "timberSpent": true,
+    "command": "PrepareRecipe|make_camp_pump_intake"
+  },
+  "reached-bank": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5260,
+    "hp": 20,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 0
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 18,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "installed-brace": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5270,
+    "hp": 8,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 0
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "x": 13,
+        "y": 18,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": 12,
+        "installed": "Installed",
+        "serial": 1
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 19,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "first-stroke": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5280,
+    "hp": 7,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 0
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 40,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "x": 13,
+        "y": 18,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": 12,
+        "installed": "Installed",
+        "serial": 1
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 20,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "PouredLiquidPool",
+        "ID": "18122",
+        "x": 12,
+        "y": 18,
+        "visible": true,
+        "volume": 20,
+        "liquid": "bog-mire",
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "filled-from-outlet": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5290,
+    "hp": 6,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 40,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "x": 13,
+        "y": 18,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": 12,
+        "installed": "Installed",
+        "serial": 1
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 21,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "PouredLiquidPool",
+        "ID": "18122",
+        "x": 12,
+        "y": 18,
+        "visible": true,
+        "volume": 8,
+        "liquid": "bog-mire",
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "fresh-continue": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5290,
+    "hp": 6,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "PouredLiquidPool",
+        "ID": "18122",
+        "x": 12,
+        "y": 18,
+        "visible": true,
+        "volume": 8,
+        "liquid": "bog-mire",
+        "hp": null,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 40,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "x": 13,
+        "y": 18,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": 12,
+        "installed": "Installed",
+        "serial": 1
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 21,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  },
+  "archive_sha256": {
+    "Pumped": {
+      "Quick.json": "b30483b7b6be1444c7a4a1b748046b5007b00e749afda664fd7c89d5632e323d",
+      "Quick.sav.gz": "5e2f624ae5d6082cd28e57151f10071e5a12f625a804f08129fac1dd319453c0",
+      "Quick.json.bak": "f5afcc7e8230f76c40d3d43938f941080eeac215776f07704c2c08eceec2fca3",
+      "Quick.sav.gz.bak": "5de0fd36d8cfa829e77af0acfc545a2ea29c2c0e1b55d9ba538248d274118fc8"
+    },
+    "PumpedAndDrawn": {
+      "Quick.json": "90dd46008492a928ad4f9d71b0f40d750e7d549e61884655caf6698865d3ab57",
+      "Quick.sav.gz": "ff430bb9be5e48306e1ea2c885c813f5e8b676cf4bb57c4f90cf5a84907653e7",
+      "Quick.json.bak": "b30483b7b6be1444c7a4a1b748046b5007b00e749afda664fd7c89d5632e323d",
+      "Quick.sav.gz.bak": "5e2f624ae5d6082cd28e57151f10071e5a12f625a804f08129fac1dd319453c0"
+    },
+    "RecoveredBrace": {
+      "Quick.json": "d249395000ccbc0cb493ee0dae6b7bec051e01271e7913356f8cb74a0b395cc2",
+      "Quick.sav.gz": "219c43a42ed912be194cb7b63db779b5dca7fb57bcb3a125f3d48c63ea525719",
+      "Quick.json.bak": "90dd46008492a928ad4f9d71b0f40d750e7d549e61884655caf6698865d3ab57",
+      "Quick.sav.gz.bak": "ff430bb9be5e48306e1ea2c885c813f5e8b676cf4bb57c4f90cf5a84907653e7"
+    }
+  },
+  "tests": {
+    "oldRuntime": {
+      "passed": 47,
+      "failed": 2
+    },
+    "exact": {
+      "passed": 362,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "recovered-brace": {
+    "zone": "Overworld.19.7.0",
+    "x": 12,
+    "y": 17,
+    "tick": 5300,
+    "hp": 6,
+    "contents": [
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "9873",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "LiquidFlask",
+        "ID": "10242",
+        "units": 1,
+        "volume": 12
+      },
+      {
+        "BlueprintName": "HandPump",
+        "ID": "15189",
+        "units": 1,
+        "volume": null
+      },
+      {
+        "BlueprintName": "CampPumpIntake",
+        "ID": "18117",
+        "units": 1,
+        "volume": null
+      }
+    ],
+    "sites": [
+      {
+        "BlueprintName": "PouredLiquidPool",
+        "ID": "18122",
+        "x": 12,
+        "y": 18,
+        "visible": true,
+        "volume": 8,
+        "liquid": "bog-mire",
+        "hp": null,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17249",
+        "x": 13,
+        "y": 17,
+        "visible": true,
+        "volume": 40,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MirePool",
+        "ID": "17251",
+        "x": 14,
+        "y": 17,
+        "visible": true,
+        "volume": 60,
+        "liquid": "bog-mire",
+        "hp": 200,
+        "installed": null,
+        "serial": null
+      },
+      {
+        "BlueprintName": "MawToad",
+        "ID": "18098",
+        "x": 22,
+        "y": 12,
+        "visible": true,
+        "volume": null,
+        "liquid": null,
+        "hp": null,
+        "installed": null,
+        "serial": null
+      }
+    ]
+  }
+}

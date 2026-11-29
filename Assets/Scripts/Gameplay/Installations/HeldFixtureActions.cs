@@ -36,10 +36,15 @@ namespace CavesOfOoo.Core
                 || command.StartsWith(PackUpPrefix, StringComparison.Ordinal) || command.StartsWith(MovePrefix, StringComparison.Ordinal)
                 || command.StartsWith(NameCampPrefix, StringComparison.Ordinal));
 
-        /// <summary>The plain sentence for a refusal code. Mechanical on purpose: it never attributes intent to the ground, and every string still needs the voice review.</summary>
-        /// <summary>The refusal sentence for a kit: the generic one, except that a shore-ground kit refused on the ground class says what it needs (open ground right beside water it can fish).</summary>
+        /// <summary>Ground-class refusals for kits that work beside a particular source.</summary>
         public static string Reason(string code, PackableFixtureDefinition kit)
-            => code == PlacementCheck.ClassSpecific && kit?.GroundClass == PlacementCheck.ShoreGround ? "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin." : Reason(code);
+        {
+            if (code == PlacementCheck.ClassSpecific && kit?.GroundClass == PlacementCheck.ShoreGround)
+                return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
+            if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
+                return "The intake needs a dry bank beside one mire pool, with the other sides open and clear.";
+            return Reason(code);
+        }
 
         public static string Reason(string code)
         {
@@ -60,6 +65,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.CapWorld: return "You already keep as many things standing as you can.";
                 case PlacementCheck.State: return "That cannot be set down as it is.";
                 case PlacementCheck.ClassSpecific: return "That cannot be set on this kind of ground.";
+                case PlacementCheck.IntakeOutOfSight: return "You need a clear view of the bank and the ground on each side.";
                 case "overweight-load": return "You cannot carry that load.";
                 case "out-of-reach": return "That is too far from you to move it there.";
                 case "same-cell": return "It is already there.";
@@ -142,7 +148,7 @@ namespace CavesOfOoo.Core
             if (!zone.InBounds(x, y) || Math.Abs((long)x - origin.X) > MoveReach || Math.Abs((long)y - origin.Y) > MoveReach) { code = "out-of-reach"; return false; }
             if (x == cell.X && y == cell.Y) { code = "same-cell"; return false; }
             if (!CanLift(actor, fixture)) { code = "overweight-load"; return false; }
-            var result = new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone).Evaluate(x, y, def.Spec, fixture);
+            var result = new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone).Evaluate(x, y, def.Spec, fixture, requireVisibleIntake: true);
             if (!OkForMove(result)) { code = result.Reasons.FirstOrDefault(r => r != PlacementCheck.CapZone && r != PlacementCheck.CapWorld) ?? PlacementCheck.CellOccupied; return false; }
             return true;
         }
@@ -175,7 +181,7 @@ namespace CavesOfOoo.Core
             foreach (var d in Directions)
             {
                 int x = origin.X + d.x, y = origin.Y + d.y;
-                var result = batch.Evaluate(x, y, def.Spec, kit);
+                var result = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
                 if (!result.Ok) { if (firstReason == null) firstReason = result.First; continue; }
                 legal++;
                 actions.AddAction("SetDownFixture", "set down " + d.label + Hint(part.Kind, zone, x, y), SetDownCommand(zone, origin, x, y, kit), '\0', 17, false, ActionTime.OneAction).AtCell(x, y).InGroup(ToolGroups.SetDown);
@@ -266,10 +272,13 @@ namespace CavesOfOoo.Core
             if (def == null || def.Class != PackableFixtureDefinition.Carried) return Reject(actor, kit, command, "unknown-kind");
             var installable = kit.GetPart<InstallablePart>();
             if (installable != null && !installable.IsLoose) return Reject(actor, kit, command, PlacementCheck.State);
-            var check = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit);
+            var check = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit, requireVisibleIntake: true);
             if (!check.Ok) return Reject(actor, kit, command, check.First);
+            var intakeSource = check.PumpIntakeSource;
+            var intakeCell = intakeSource == null ? null : zone.GetEntityCell(intakeSource);
             if (!InstallEvents.Allow(InstallEvents.BeforeInstall, actor, kit, zone, x, y, PlayerOrigin)) return Reject(actor, kit, command, "vetoed");
-            if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(kit, actor, command)) return Reject(actor, kit, command, "in-progress");
+            if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(kit, actor, command)
+                || intakeSource != null && !tx.TryClaim(intakeSource, actor, command)) return Reject(actor, kit, command, "in-progress");
 
             var physics = kit.GetPart<PhysicsPart>(); if (physics == null) return Reject(actor, kit, command, PlacementCheck.State);
             var receipt = InventoryTransferSnapshot.Capture(pack);
@@ -309,6 +318,17 @@ namespace CavesOfOoo.Core
             part.SetTick = TurnManager.Active?.TickCount ?? 0;
             part.PlacementSerial = unchecked(priorSerial + 1);
 
+            if (intakeSource != null)
+            {
+                var bank = zone.GetCell(x, y);
+                tx.BeforeCommit(() =>
+                {
+                    if (!WorldResourceActions.Ground(kit, zone) || zone.GetEntityCell(kit) != bank
+                        || zone.GetEntityCell(intakeSource) != intakeCell) return false;
+                    var current = PlacementCheck.CheckPumpIntakeBank(zone, bank, kit, requireVisible: true);
+                    return current.Ok && current.PumpIntakeSource == intakeSource;
+                });
+            }
             tx.AfterCommit(() =>
             {
                 if (kit.SpatialZone != zone) return;
@@ -434,7 +454,7 @@ namespace CavesOfOoo.Core
                 foreach (var d in Directions)
                 {
                     int x = origin.X + d.x, y = origin.Y + d.y;
-                    var verdict = batch.Evaluate(x, y, def.Spec, kit);
+                    var verdict = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
                     if (!verdict.Ok) { firstRefusal ??= verdict.Reasons.FirstOrDefault(); continue; }
                     // A tray set down by "make camp" with nothing to settle from would only waste the kit: it stays in the pack unless a source is in reach of the cell.
                     if (part.Kind == CampKinds.Tray && ProofingSources.Find(zone, zone.GetCell(x, y), out _) == null) continue;

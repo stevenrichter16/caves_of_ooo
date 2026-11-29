@@ -1,3 +1,17 @@
+**A working mire intake at the Sodden Causeway — November 28, 2026, America/Chicago.**
+One salvaged timber makes a braced intake for the carried hand pump. The
+player sets it on a dry bank and chooses a clear outlet from its world menu.
+In the seed 65 Causeway, the player moved 20 from a real 60-unit mire pool,
+then took 12 into the same empty flask brought from Peat Works. Fresh
+Continue kept the same brace, 40 at the inlet, 8 at the outlet and 12
+in the flask. The player then took up the exact brace.
+The native pool still has its wet peat and heat reaction at zero. A resident
+maw-toad was present at this bank on arrival and later moved during ordinary
+play. Its prospective response to pumping remains a separate design gate.
+Next, test one eligible local resident against this fitting using the shared
+committed draw and native bite, keeping the quiet Peat Works layout.
+[Live actions and regression checks](Verification/MachineSystems/SoddenMountedIntake20261129/README.md)
+
 **A funded Gleaners’ buyer walks the clay route — November 28, 2026, America/Chicago.**
 One well steward takes an exact sale box from the loading post and pays
 16 drams from a finite well account at pickup. The delivery uses the same
@@ -20,7 +34,7 @@ is the quiet control. A separate occupied Sodden pocket can test a local
 maw-toad snap at a fitting already in bite reach after an actual draw. Save
 the original habitat roster and spent claims across reload. Whole-site
 certification, the Sodden reaction, and away reconciliation remain design
-work. The funded Gleaners’ buyer remains the next implementation slice.
+work.
 [Attacker eligibility, limits, and state](SECURE-FIELD-SITES-AND-COLLECTION.md#which-enemies-attack-and-when)
 
 **A Stump snake investigates a stocked camp box — November 28, 2026, America/Chicago.**

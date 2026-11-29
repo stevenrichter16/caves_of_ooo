@@ -57,10 +57,16 @@ namespace CavesOfOoo.Tests
                 var bait = new[] { Carry("SalvagedTimber"), Carry("MendleafSprig"), Carry("IronSpikeComponent"), Carry("Dagger") }; var before = bait.Select(Rows).ToArray();
                 var kit = Carry(def.Blueprint);
                 var pairs = Actions(kit).Select(a => a.Name + "/" + a.Command.Split('|')[0]).Distinct().ToArray();
-                // A kit with its own ground class (the fish trap wants a shore) shows its set-down row disabled with the class-specific code where that ground is not near: still only a set-down row.
-                bool shore = def.GroundClass == PlacementCheck.ShoreGround; var allowedHere = shore ? allowed.Concat(new[] { "SetDownFixture/Disabled:" + PlacementCheck.ClassSpecific }).ToArray() : allowed;
+                // Shore and intake kits may explain why their own ground is unsuitable here.
+                var refusals = def.GroundClass switch
+                {
+                    PlacementCheck.ShoreGround => new[] { PlacementCheck.ClassSpecific },
+                    PlacementCheck.IntakeGround => new[] { PlacementCheck.ClassSpecific, PlacementCheck.IntakeOutOfSight },
+                    _ => Array.Empty<string>()
+                };
+                var allowedHere = allowed.Concat(refusals.Select(code => "SetDownFixture/Disabled:" + code)).ToArray();
                 CollectionAssert.IsSubsetOf(pairs, allowedHere, def.Kind + " offers a work row while carried: guard it like the forge and still, or review and allow it here");
-                Assert.True(pairs.Contains("SetDownFixture/SetDown") || (shore && pairs.Contains("SetDownFixture/Disabled:" + PlacementCheck.ClassSpecific)), def.Kind + " can still be set down (or says why not here, for a kit with its own ground)");
+                Assert.True(pairs.Contains("SetDownFixture/SetDown") || refusals.Any(code => pairs.Contains("SetDownFixture/Disabled:" + code)), def.Kind + " can still be set down (or says why not here, for a kit with its own ground)");
                 CollectionAssert.AreEqual(before, bait.Select(Rows).ToArray(), def.Kind + " carried must not change the rows on the items around it (a carried kit is no station)");
 
                 var drop = InventorySystem.ExecuteCommand(new CavesOfOoo.Core.Inventory.Commands.DropCommand(kit), Actor, Zone); Assert.True(drop.Success);

@@ -88,7 +88,7 @@ namespace CavesOfOoo.Core
                 if (row.Class != PackableFixtureDefinition.Carried && row.Class != PackableFixtureDefinition.Hauled) { errors.Add("P03 " + row.Kind + ": unknown Class '" + row.Class + "'"); continue; }
                 if (row.Rounds < 0) { errors.Add("P04 " + row.Kind + ": negative Rounds"); continue; }
                 string ground = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
-                if (ground != PlacementCheck.OpenGround && ground != PlacementCheck.BareGround && ground != PlacementCheck.ShoreGround) { errors.Add("P05 " + row.Kind + ": unknown GroundClass '" + ground + "'"); continue; }
+                if (ground != PlacementCheck.OpenGround && ground != PlacementCheck.BareGround && ground != PlacementCheck.ShoreGround && ground != PlacementCheck.IntakeGround) { errors.Add("P05 " + row.Kind + ": unknown GroundClass '" + ground + "'"); continue; }
                 if (string.IsNullOrWhiteSpace(row.Blueprint)) { errors.Add("P06 " + row.Kind + ": missing Blueprint"); continue; }
                 Kinds[row.Kind] = new PackableFixtureDefinition(row);
             }
@@ -121,6 +121,7 @@ namespace CavesOfOoo.Core
     {
         public const string Hearth = "camp-hearth", Still = "camp-still", Bench = "camp-bench", Box = "camp-box", FishTrap = "camp-fishtrap", Awning = "camp-awning", Tray = "camp-tray";
         public const string Guard = "camp-guard";
+        public const string PumpIntake = "camp-pump-intake";
     }
 
     /// <summary>
@@ -200,6 +201,8 @@ namespace CavesOfOoo.Core
         static string GroundNeeds(PackableFixtureDefinition def)
         {
             string country = string.Join(", ", HeldPlaceZones.AllowedBiomes.Select(b => "the " + b)); int comma = country.LastIndexOf(", ", StringComparison.Ordinal); if (comma >= 0) country = country.Substring(0, comma) + " or" + country.Substring(comma + 1);
+            if (def.GroundClass == PlacementCheck.IntakeGround)
+                return "an open dry bank one step north, east, south or west of a single visible mire pool, with the other sides clear";
             string common = "a cell with nothing on it but ground, and nothing solid or hazardous on " + (def.Solid ? "any of the eight cells around it" : "the four cells beside it") + "; not a road; not within " + PlacementCheck.DoorStairReach + " cells of a door, stair or well; at least " + PlacementCheck.EdgeCells + " cells from the edge of the area; in " + country + "; not in a village or other protected ground, and not underground";
             if (def.GroundClass == PlacementCheck.ShoreGround) return "ground right beside water it can fish (a wide pool of falling water, such as a cascade basin): " + common;
             if (def.GroundClass == PlacementCheck.BareGround) return "bare ground with nothing growing on it: " + common;

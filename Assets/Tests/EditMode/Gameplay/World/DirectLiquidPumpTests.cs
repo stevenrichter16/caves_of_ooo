@@ -229,6 +229,109 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0,Count("FireClay"));Assert.AreEqual(0,Count("LeatherBindingComponent"));Assert.AreEqual(0,Count("IronSpikeComponent"));
         }
 
+        [Test]
+        public void MountedIntakeMovesTheNativeMireStockAndLeavesTheExhaustedBedInPlace()
+        {
+            var source = EnterCausewayBank();
+            var stock = source.GetPart<LiquidPoolPart>();
+            var pump = Tool();
+            Assert.That(stock.Volume, Is.EqualTo(60));
+
+            Assert.True(Zone.MoveEntity(Actor, 12, 17));
+            Assert.That(CellMenu(13, 17).Any(row => row.Via == pump
+                && row.Command.StartsWith("PumpLiquid|" + source.ID + "|", StringComparison.Ordinal)), Is.False);
+            Assert.True(Zone.MoveEntity(Actor, 14, 18));
+
+            var intake = SetDownCausewayIntake();
+            Assert.That(intake.GetPart<InstallablePart>()?.State, Is.EqualTo(InstallablePart.Installed));
+            Assert.That(Zone.GetEntityPosition(intake), Is.EqualTo((13, 18)));
+            Assert.That(Zone.GetEntityPosition(Actor), Is.EqualTo((14, 18)));
+            Assert.False(Pack.Objects.Contains(intake));
+
+            var first = FindCausewayStroke(source);
+            Assert.That(first.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(ChooseRow(first, 13, 18));
+            Assert.That(Zone.GetCell(13, 19).Objects.Any(e => e.BlueprintName == "MawToad"), Is.True);
+            Assert.False(CellMenu(13, 18).Any(row => row.Command.StartsWith("PumpLiquid|" + source.ID + "|13|19|", StringComparison.Ordinal)));
+            var outlet = Zone.GetCell(12, 18).Objects.Single(e => e.HasPart<LiquidPoolPart>());
+            Assert.That(outlet.BlueprintName, Is.EqualTo("PouredLiquidPool"));
+            Assert.That(outlet.ID, Is.Not.EqualTo(source.ID));
+            Assert.That(outlet.GetPart<LiquidPoolPart>().LiquidId, Is.EqualTo("bog-mire"));
+            Assert.That(stock.Volume, Is.EqualTo(40));
+            Assert.That(PoolUnits(12, 18), Is.EqualTo(20));
+
+            for (int draw = 2; draw <= 3; draw++)
+            {
+                var row = FindCausewayStroke(source);
+                Assert.True(ChooseRow(row, 13, 18));
+                Assert.That(stock.Volume, Is.EqualTo(60 - 20 * draw));
+                Assert.That(outlet.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(20 * draw));
+            }
+
+            Assert.That(Zone.GetCell(13, 17).Objects.Single(e => e.HasPart<LiquidPoolPart>()), Is.SameAs(source));
+            Assert.That(source.GetPart<LiquidPoolPart>(), Is.SameAs(stock));
+            Assert.That(Zone.GetCell(12, 18).Objects.Single(e => e.HasPart<LiquidPoolPart>()), Is.SameAs(outlet));
+            Assert.That(CellMenu(13, 18).Any(row => !row.IsDisabled
+                && row.Command.StartsWith(CausewayStroke(source), StringComparison.Ordinal)), Is.False);
+            Assert.True(Pack.Objects.Contains(pump));
+        }
+
+        [Test]
+        public void ContaminatingTheBoundMireInvalidatesTheMountedStrokeWithoutMovingStock()
+        {
+            var source = EnterCausewayBank();
+            Tool();
+            SetDownCausewayIntake();
+            var stock = source.GetPart<LiquidPoolPart>();
+            var quote = FindCausewayStroke(source);
+
+            Zone.TileState.WriteCoating(13, 17, "oil", 5);
+
+            Assert.False(ChooseRow(quote, 13, 18));
+            Assert.That(stock.Volume, Is.EqualTo(60));
+            Assert.That(PoolUnits(12, 18), Is.Zero);
+            Assert.That(Zone.TileState.HasCoating(13, 17, "oil"), Is.True);
+            Assert.That(CellMenu(13, 18).Any(row => !row.IsDisabled
+                && row.Command.StartsWith(CausewayStroke(source), StringComparison.Ordinal)), Is.False);
+        }
+
+        Entity EnterCausewayBank()
+        {
+            var manager = OverworldZoneManager.CreateDetached(Factory, 65, true);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = manager.GetZone("Overworld.19.7.0");
+            Assert.NotNull(Zone);
+            manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            foreach (var cell in Zone.Cells) { cell.IsVisible = true; cell.Explored = true; }
+            Assert.True(Zone.AddEntity(Actor, 14, 18));
+            return Zone.GetCell(13, 17).Objects.Single(e => e.BlueprintName == "MirePool");
+        }
+
+        Entity SetDownCausewayIntake()
+        {
+            var timber = Carry("SalvagedTimber");
+            Assert.True(Act(timber, Choice(timber, "PrepareRecipe|make_camp_pump_intake")));
+            var intake = Pack.Objects.Single(e => e.BlueprintName == "CampPumpIntake");
+            var placement = Choice(intake, "SetDown|", row => !row.IsDisabled
+                && row.ActsOnCell(13, 18));
+            Assert.True(Act(intake, placement));
+            return intake;
+        }
+
+        static string CausewayStroke(Entity source) => "PumpLiquid|" + source.ID + "|12|18|";
+
+        CavesOfOoo.Core.InventoryAction FindCausewayStroke(Entity source)
+        {
+            var rows = CellMenu(13, 18);
+            var matching = rows.Where(row => !row.IsDisabled
+                && row.Command.StartsWith(CausewayStroke(source), StringComparison.Ordinal)).ToArray();
+            string Ground(int x, int y) => string.Join(", ", Zone.GetCell(x, y).Occupants.Select(e => e.BlueprintName));
+            Assert.That(matching.Length, Is.EqualTo(1), "Ground: " + Ground(13, 17) + " / " + Ground(13, 18) + " / " + Ground(12, 18)
+                + ". Menu: " + string.Join(", ", rows.Select(row => row.Command)));
+            return matching[0];
+        }
+
         OverworldZoneManager EnterPeatWorks()
         {
             var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
