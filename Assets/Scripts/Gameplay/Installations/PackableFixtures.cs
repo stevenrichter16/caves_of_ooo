@@ -133,8 +133,9 @@ namespace CavesOfOoo.Core
         public string Kind = "";
 
         private bool SupportsGuardAssignment => Kind is CampKinds.Box or CampKinds.PumpIntake;
+        private bool SupportsPickupPlan => Kind is CampKinds.PumpIntake or CampKinds.Still;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
-            || Kind == CampKinds.PumpIntake && FieldPickupPlanPart.IsCommand(command);
+            || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command);
 
         /// <summary>
         /// A carried-class kit that is not set down is inert: carried, dropped, or taken up it is no station and offers no work rows. Only the set-down state (and a handed-over
@@ -247,7 +248,7 @@ namespace CavesOfOoo.Core
         {
             HeldFixtureActions.AddActions(actor, ParentEntity, rows);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
-            if (Kind == CampKinds.PumpIntake) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
+            if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
         }
 
         public override bool HandleEvent(GameEvent e)

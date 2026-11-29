@@ -1,3 +1,15 @@
+**Plan a pickup from a working camp still — November 29, 2026, America/Chicago.**
+The traveler installed the earned still at Peat Works, beside a supplied
+empty camp box. A draft recorded the exact layout before lighting the
+still. Separate mire from the main cut became a single measure of fire
+clay in the box while the two crossing pools stayed full. Continue kept
+the draft and clay. Taking up and resetting the still required a new
+confirmation. A pump cleared the northern shortcut, taking the route
+check from 28 to 20 steps with the same speculative carrier endpoints.
+The next slice needs a visiting cutter, exact stock
+reservation and payment at pickup.
+[Native checks, play and screenshots](Verification/MachineSystems/PeatStillPickup20261129/README.md)
+
 **Keep the agreed landing for a paid pickup — November 29, 2026, America/Chicago.**
 The Gleaners’ order quoted the northwest square at (28,18). The traveler
 stood there, leaving the same box and 16-dram escrow at the post. Fresh

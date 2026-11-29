@@ -1,3 +1,11 @@
+**A camp still can plan a pickup before the fire is lit.**
+Stand on the loading square beside an installed camp still and the box
+it will use. The still can record the same exact storage and loading
+roles as the braced intake. The draft stays useful while the traveler
+bakes and stores the stock manually. Taking up and resetting the still
+changes its placement, so the traveler confirms the layout again.
+[Peat Works playtest](Verification/MachineSystems/PeatStillPickup20261129/README.md)
+
 **A funded pickup uses the agreed loading square.**
 The existing local porter route can require one exact adjacent endpoint.
 Gleaners’ steward names it before the seller accepts. A blocked spot

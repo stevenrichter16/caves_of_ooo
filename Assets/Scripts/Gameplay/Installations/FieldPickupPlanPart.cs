@@ -195,8 +195,21 @@ namespace CavesOfOoo.Core
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
             && IsMachine(machine, zone) && Visible(machine, zone) && Placement(machine, zone) != null;
 
-        private static bool IsMachine(Entity machine, Zone zone) => FieldSiteCoverage.IsMire(machine)
-            && FieldSitePart.StandingTarget(machine, zone) && UniqueGround(machine, zone);
+        private static bool IsMachine(Entity machine, Zone zone)
+            => (FieldSiteCoverage.IsMire(machine) && FieldSitePart.StandingTarget(machine, zone)
+                || IsOwnedStandingStill(machine, zone)) && UniqueGround(machine, zone);
+
+        private static bool IsOwnedStandingStill(Entity machine, Zone zone)
+            => machine?.BlueprintName == "CampStill" && WorldResourceActions.Ground(machine, zone)
+                && HeldFixtureActions.IsPlayerHeld(machine)
+                && machine.GetPart<PackableFixturePart>() is { Kind: CampKinds.Still, SetTick: >= 0 } kit
+                && kit.ParentEntity == machine
+                && machine.GetPart<InstallablePart>() is { State: InstallablePart.Installed, Mode: InstallablePart.Portable } installation
+                && installation.ParentEntity == machine
+                && machine.GetPart<LiquidSettlingPart>()?.ParentEntity == machine
+                && machine.GetPart<PhysicsPart>() is { Solid: false, Takeable: false }
+                && machine.GetPart<DestructiblePart>() is not { Gone: true } and not { HP: <= 0 }
+                && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
 
         private static bool Candidate(Entity actor, Entity machine, Entity storage, Zone zone)
         {

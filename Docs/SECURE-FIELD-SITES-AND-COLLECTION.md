@@ -50,9 +50,10 @@ draft records the machine, storage and approach point through the ordinary
 installations. Nothing moves when you make the plan. You can keep using
 the machine and storage normally.
 
-Start with an installed intake, one installed camp box within two cells,
-and a visible, dry loading cell within normal interaction reach of the box. The draft
-gets no protection from its name or proximity to a frame. It reserves no
+Start with your installed intake or camp still, an installed camp box
+within two cells, and a visible, dry loading cell within normal
+interaction reach of the box. A still can have a draft while cold.
+The draft gets no protection from its name or proximity to a frame. It reserves no
 stock and schedules no buyer. Each placement has an installation identity,
 cell and serial. Packing up, moving, handing over or destroying a member
 invalidates its planned role. Redo the plan to admit a replacement. A nearby
@@ -257,6 +258,17 @@ Implementation seam for the buyer trial: bind one purchase to the exact damaged 
 Keep alternative anchors for a second pass. Orven’s Wayside kitchen already receives exact clay by porter and uses locally gathered claspbean in a real batch, which makes an eventual produce contract credible. Collection would need an admitted stand with two useful ways through. The pan requires Orven nearby and the native commission takes player-carried ingredients. Start with delivered produce entering real trade stock before testing direct kitchen intake. Gantry’s exact grain turn-ins support buyer demand, but the marked grain field is in another zone, normal camp placement refuses the POI, and the existing task credits an authored reward. Peat Works has a real drained shortcut and dry detour. Its generator’s eight-direction player route cannot certify the existing 32-step, cardinal carrier route. The Stump cascade has actual harvest and a downstream perch recipe, while the known stove is across zones at Morrowfast. [Wayside parcel](Verification/MachineSystems/PorterCausalTrace20261125/README.md) · [Wayside field meal](Verification/MachineSystems/KitchenOrdinaryContrast20261125/README.md) · [Gantry supply definition](../Assets/Scripts/Gameplay/World/RegionalSituations.cs) · [Peat route generation](../Assets/Scripts/Gameplay/World/SoddenWorksDrainage.cs)
 
 ### Candidate production pickup at Peat Works
+
+**Layout verified.** The installed still at (41,4) points to the box at
+(40,3) and loading ground at (41,3). The traveler used separate mire from
+the main cut and put the resulting fire clay into that exact box. Both
+roles and the clay survived Continue. The draft works before lighting
+the fire, and a reinstalled still requires a new confirmation.
+The existing cardinal check read 28 steps to the unchanged loading
+square with the southern detour. Moving twelve mire opened the
+northern crossing and brought the check to 20 steps. A buyer's real
+load and trip still need their own check.
+[Native Peat Works layout](Verification/MachineSystems/PeatStillPickup20261129/README.md)
 
 The abandoned rig needs two measures of fire clay. A visiting Sumphold
 cutter could bring one measure and a finite work purse for the other. The

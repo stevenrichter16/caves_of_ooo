@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 
@@ -386,6 +387,90 @@ namespace CavesOfOoo.Tests
             Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.SameAs(intake));
             Assert.That(site.Attacker, Is.Null);
             Assert.That(site.Attempted, Is.False);
+        }
+
+        [Test]
+        public void ColdCampStillCanRecordAndSurveyAnExactPickupWithoutEnrollingDefense()
+        {
+            var (still, box) = SetDownPeatWorksPickup();
+            var guard = SetDown("CampGuard", 55, 7);
+            var resident = Zone.GetReadOnlyEntities().Single(entity => entity.GetProperty(SoddenDistrictBuilder.RoleKey) == "toad");
+            var residentCell = Zone.GetEntityCell(resident);
+            var loading = Zone.GetEntityCell(Actor);
+            var clay = Carry("FireClay");
+            Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, clay), Actor, Zone).Success, Is.True);
+            var positions = new[] { still, box, guard }.Select(Zone.GetEntityPosition).ToArray();
+            var claims = TurnManager.World.IntProperties.ToArray();
+            int tick = Clock.TickCount;
+
+            Assert.That(AlchemyStillPart.IsNearStill(Actor, Zone), Is.True);
+            Assert.That(PickupSurveyLines(still, Actor), Is.Empty);
+            var quotes = PeatStillRows(PlanPickup);
+            Assert.That(quotes, Has.Length.EqualTo(1), "A standing camp still can plan pickup without a lit fire.");
+            Assert.That(quotes[0].Time, Is.EqualTo(ActionTime.Free));
+            Assert.True(ChooseRow(quotes[0], 54, 5));
+
+            var plan = still.GetPart<FieldPickupPlanPart>();
+            Assert.That(plan, Is.Not.Null);
+            Assert.That(plan.ParentEntity, Is.SameAs(still));
+            Assert.That(plan.SiteOwner, Is.SameAs(Actor));
+            Assert.That(plan.Storage, Is.SameAs(box));
+            Assert.That(plan.MachineGround, Is.SameAs(Zone.GetEntityCell(still).Objects.Single(entity => entity.HasTag("Terrain"))));
+            Assert.That(plan.StorageGround, Is.SameAs(Zone.GetEntityCell(box).Objects.Single(entity => entity.HasTag("Terrain"))));
+            Assert.That(plan.LoadingGround, Is.SameAs(loading.Objects.Single(entity => entity.HasTag("Terrain"))));
+            Assert.That((plan.LoadingX, plan.LoadingY), Is.EqualTo((loading.X, loading.Y)));
+            Assert.That(DraftLines(still, Actor, menu: true).Single(), Does.Contain("storage").And.Contain("loading"));
+            Assert.That(PickupSurveyLines(still, Actor).Single(), Does.Contain("loading approaches"));
+            Assert.That(PickupAccess(still, Actor).DetailsOnly, Is.True);
+            Assert.That(PickupAccess(still, Actor).Text, Does.Contain("West: blocked"), "The standing box occupies the west loading step.");
+
+            Assert.That(PeatStillRows("AssignFieldGuard|"), Is.Empty);
+            Assert.That(still.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(box.GetPart<FieldSitePart>(), Is.Null);
+            Assert.That(guard.GetPart<FieldSiteDefensePart>().Site, Is.Null);
+            Assert.That(resident.GetPart<FieldSiteAttackerPart>()?.Site, Is.Null);
+            Assert.That(Zone.GetEntityCell(resident), Is.SameAs(residentCell));
+            Assert.That(TurnManager.World.IntProperties, Is.EquivalentTo(claims));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(new[] { still, box, guard }.Select(Zone.GetEntityPosition), Is.EqualTo(positions));
+            Assert.That(Zone.GetEntityCell(Actor), Is.SameAs(loading));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
+            Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+        }
+
+        [Test]
+        public void TakingUpAndHandingOverTheSameStillInvalidateItsPickupPlacement()
+        {
+            var (still, box) = SetDownPeatWorksPickup();
+            var quotes = PeatStillRows(PlanPickup);
+            Assert.That(quotes, Has.Length.EqualTo(1), "The owned still offers an ordinary pickup draft.");
+            Assert.True(ChooseRow(quotes[0], 54, 5));
+            var plan = still.GetPart<FieldPickupPlanPart>();
+            var staleClear = PeatStillRows(ClearPickup).Single();
+            var kit = still.GetPart<PackableFixturePart>();
+            int placement = kit.PlacementSerial;
+
+            Assert.True(ChooseRow(PeatStillRows("TakeUp|").Single(), 54, 5));
+            Assert.That(Pack.Objects, Does.Contain(still));
+            Assert.That(Actions(still).Any(row => row.Command.StartsWith(PlanPickup, StringComparison.Ordinal)), Is.False);
+            Assert.False(Act(still, staleClear.Command));
+            Assert.True(Act(still, Choice(still, "SetDown|", row => !row.IsDisabled && row.ActsOnCell(54, 5))));
+            Assert.That(kit.PlacementSerial, Is.Not.EqualTo(placement));
+            Assert.False(ChooseRow(staleClear, 54, 5));
+            Assert.That(DraftLines(still, Actor, menu: true).Single(), Does.Contain("machine placement changed"));
+            Assert.That(PickupSurveyLines(still, Actor), Is.Empty);
+
+            Assert.True(ChooseRow(PeatStillRows(PlanPickup).Single(), 54, 5));
+            Assert.That(still.GetPart<FieldPickupPlanPart>(), Is.Not.SameAs(plan));
+            Assert.That(still.GetPart<FieldPickupPlanPart>().Storage, Is.SameAs(box));
+            var clear = PeatStillRows(ClearPickup).Single();
+            Assert.True(ChooseRow(PeatStillRows("HandOver|").Single(), 54, 5));
+            Assert.That(AlchemyStillPart.IsNearStill(Actor, Zone), Is.True, "The handed-over still remains usable as a station.");
+            Assert.That(PeatStillRows(PlanPickup), Is.Empty);
+            Assert.That(PeatStillRows(ClearPickup), Is.Empty);
+            Assert.That(PickupSurveyLines(still, Actor), Is.Empty);
+            Assert.False(ChooseRow(clear, 54, 5));
+            Assert.That(Zone.GetEntityPosition(box), Is.EqualTo((53, 6)));
         }
 
         [TestCase(false)]
@@ -839,6 +924,20 @@ namespace CavesOfOoo.Tests
         }
 
         private InventoryAction[] PickupRows(string prefix) => CellMenu(13, 18).Where(row => !row.IsDisabled
+            && row.Command.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+
+        private (Entity Still, Entity Box) SetDownPeatWorksPickup()
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = manager.GetZone(SoddenDistrictPlan.WorksZoneID);
+            manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+            Assert.True(Zone.AddEntity(Actor, 54, 6));
+            return (SetDown("CampStill", 54, 5), SetDown("CampBox", 53, 6));
+        }
+
+        private InventoryAction[] PeatStillRows(string prefix) => CellMenu(54, 5).Where(row => !row.IsDisabled
             && row.Command.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
 
         private string[] DraftLines(Entity target, Entity viewer, bool menu)

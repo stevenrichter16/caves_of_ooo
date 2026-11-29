@@ -1,0 +1,1106 @@
+{
+  "setup": {
+    "seed": 65,
+    "zone": "Overworld.17.7.0",
+    "hardware": "Apple M5",
+    "unity": "6000.3.4f1",
+    "source": "PeatPumpedMire20261128/PumpAtPeat",
+    "suppliedObjects": [
+      {
+        "ID": "15190",
+        "BlueprintName": "CampBox",
+        "tick": 5020
+      }
+    ]
+  },
+  "previousStillCommands": [
+    "TakeUp|Overworld.17.7.0|15138",
+    "PackUp|Overworld.17.7.0|15138",
+    "BrewMix",
+    "BrewMixBatch",
+    "Disabled:needs-distillation-inputs",
+    "Disabled:needs-distillation-inputs",
+    "HandOver|Overworld.17.7.0|15138",
+    "MovePick|Overworld.17.7.0|15138",
+    "NameCamp|Overworld.17.7.0|15138",
+    "Examine",
+    "PourLiquidVessel|brine|12|Overworld.17.7.0|41|4",
+    "ScatterGrit|Overworld.17.7.0|41|3|41|4|1",
+    "PourOneLiquidVessel|brine|12|Overworld.17.7.0|41|4",
+    "PickCell"
+  ],
+  "planOffer": {
+    "Display": "plan pickup here \u00b7 camp box, 1 northwest",
+    "key": "\u0000",
+    "Command": "PlanFieldPickup|Overworld.17.7.0|2699|15138|15190|41,3,12908|41,4,5010,1,13038,player%3A15138|40,3,5020,1,12907,player%3A15190|0",
+    "IsDisabled": false,
+    "DisabledCode": "",
+    "DisabledReason": "",
+    "Hint": "Record this box as storage and the spot under your feet for loading. Planning only.",
+    "via": null
+  },
+  "loadingDetails": {
+    "Heading": "Pickup access",
+    "Text": "Box guard 0/8.\nNorth: open\nEast: open\nSouth: open\nWest: blocked",
+    "DetailsOnly": true
+  },
+  "staleNotice": [
+    "In the mix: nothing picked yet. Pick reagents below.",
+    "Field site draft \u00b7 machine placement changed. Plan pickup again."
+  ],
+  "observations": {
+    "installed-baseline-continue": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5030,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 1,
+      "plan": null,
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "01-plan-for-the-cold-still": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5030,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 1,
+      "plan": {
+        "Revision": 1,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5010,1,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "fire-clay-in-planned-box": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5180,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 1,
+      "plan": {
+        "Revision": 1,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5010,1,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "same-stock-through-continue": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5180,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 1,
+      "plan": {
+        "Revision": 1,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5010,1,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "took-up-the-same-still": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5190,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 1,
+      "plan": {
+        "Revision": 1,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5010,1,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": null,
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": "2699",
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "replanned-the-same-positions": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5200,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 2,
+      "plan": {
+        "Revision": 2,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5190,2,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "intact-route-from-replanned-save": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5200,
+      "x": 41,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 2,
+      "plan": {
+        "Revision": 2,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5190,2,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 28,
+      "routeUsesSouthDoor": true,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "short-route-from-the-same-layout": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5330,
+      "x": 53,
+      "y": 2,
+      "hp": 22,
+      "drams": 17,
+      "placement": 2,
+      "plan": {
+        "Revision": 2,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5190,2,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 20,
+      "routeUsesSouthDoor": false,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "player-crossed-the-cleared-step": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5340,
+      "x": 53,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 2,
+      "plan": {
+        "Revision": 2,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5190,2,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 20,
+      "routeUsesSouthDoor": false,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    },
+    "short-route-through-continue": {
+      "zone": "Overworld.17.7.0",
+      "tick": 5340,
+      "x": 53,
+      "y": 3,
+      "hp": 22,
+      "drams": 17,
+      "placement": 2,
+      "plan": {
+        "Revision": 2,
+        "owner": "2699",
+        "box": "15190",
+        "LoadingX": 41,
+        "LoadingY": 3,
+        "MachinePlacement": "41,4,5190,2,13038,player%3A15138",
+        "StoragePlacement": "40,3,5020,1,12907,player%3A15190",
+        "machineGround": "13038",
+        "storageGround": "12907",
+        "loadingGround": "12908"
+      },
+      "stillPosition": [
+        41,
+        4
+      ],
+      "boxPosition": [
+        40,
+        3
+      ],
+      "stillOwner": null,
+      "stock": [
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "stack": 1
+        }
+      ],
+      "clayInPack": [],
+      "routeProbe": 20,
+      "routeUsesSouthDoor": false,
+      "intakeOrGuard": false,
+      "wildlife": [
+        {
+          "ID": "urqu:-1:s1",
+          "BlueprintName": "SariSnake",
+          "assigned": null
+        },
+        {
+          "ID": "14743",
+          "BlueprintName": "MawToad",
+          "assigned": null
+        }
+      ]
+    }
+  },
+  "materials": {
+    "separate-mire-drawn": {
+      "tick": 5100,
+      "hp": 22,
+      "objects": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "x": null,
+          "y": null,
+          "visible": null,
+          "held": "2699",
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "x": null,
+          "y": null,
+          "visible": null,
+          "held": "2699",
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": 441.5,
+          "flame": true,
+          "fuel": 20.2000122,
+          "maxFuel": 50.0,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "13481",
+          "BlueprintName": "MirePool",
+          "x": 34,
+          "y": 8,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 32,
+          "temperature": 23.3745956,
+          "flame": false,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "x": 41,
+          "y": 4,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": "Installed",
+          "repaired": null
+        },
+        {
+          "ID": "15135",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 52,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15136",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 53,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        }
+      ]
+    },
+    "still-with-real-heat": {
+      "tick": 5170,
+      "hp": 22,
+      "objects": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "x": null,
+          "y": null,
+          "visible": null,
+          "held": "2699",
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "13481",
+          "BlueprintName": "MirePool",
+          "x": 34,
+          "y": 8,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 32,
+          "temperature": 23.5889454,
+          "flame": false,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "x": 41,
+          "y": 4,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": "Installed",
+          "repaired": null
+        },
+        {
+          "ID": "15135",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 52,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15136",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 53,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "x": 39,
+          "y": 4,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": 441.5,
+          "flame": true,
+          "fuel": 19.6000137,
+          "maxFuel": 50.0,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        }
+      ]
+    },
+    "exact-baked-fire-clay": {
+      "tick": 5180,
+      "hp": 22,
+      "objects": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "x": null,
+          "y": null,
+          "visible": null,
+          "held": "2699",
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 4,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15191",
+          "BlueprintName": "FireClay",
+          "x": null,
+          "y": null,
+          "visible": null,
+          "held": "2699",
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "13481",
+          "BlueprintName": "MirePool",
+          "x": 34,
+          "y": 8,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 32,
+          "temperature": 23.6171665,
+          "flame": false,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15138",
+          "BlueprintName": "CampStill",
+          "x": 41,
+          "y": 4,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": "Installed",
+          "repaired": null
+        },
+        {
+          "ID": "15135",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 52,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15136",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 53,
+          "y": 3,
+          "visible": false,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "BlueprintName": "Torch",
+          "x": 39,
+          "y": 4,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": null,
+          "volume": null,
+          "temperature": 441.5,
+          "flame": true,
+          "fuel": 9.300014,
+          "maxFuel": 50.0,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        }
+      ]
+    },
+    "same-layout-after-crossing-draw": {
+      "tick": 5330,
+      "hp": 22,
+      "patches": [
+        {
+          "x": 52,
+          "y": 3,
+          "mire": true,
+          "passable": true
+        },
+        {
+          "x": 53,
+          "y": 3,
+          "mire": false,
+          "passable": true
+        },
+        {
+          "x": 53,
+          "y": 2,
+          "mire": false,
+          "passable": true
+        },
+        {
+          "x": 54,
+          "y": 2,
+          "mire": true,
+          "passable": true
+        }
+      ],
+      "pools": [
+        {
+          "ID": "15135",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 52,
+          "y": 3,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        },
+        {
+          "ID": "15192",
+          "BlueprintName": "PouredLiquidPool",
+          "x": 54,
+          "y": 2,
+          "visible": true,
+          "held": null,
+          "equipped": null,
+          "units": 1,
+          "liquid": "bog-mire",
+          "volume": 12,
+          "temperature": null,
+          "flame": null,
+          "fuel": null,
+          "maxFuel": null,
+          "wet": null,
+          "standing": null,
+          "repaired": null
+        }
+      ]
+    }
+  },
+  "nativeTests": {
+    "baseline": {
+      "total": 37,
+      "passed": 35,
+      "failed": 2,
+      "skipped": 0,
+      "durationSeconds": 8.4450754,
+      "nonpassing": [
+        "ColdCampStillCanRecordAndSurveyAnExactPickupWithoutEnrollingDefense",
+        "TakingUpAndHandingOverTheSameStillInvalidateItsPickupPlacement"
+      ],
+      "sha256": "32b81b05364f8ff8de8804a75b98b49904e56f952254d949a41c198f3a38439f"
+    },
+    "final": {
+      "total": 275,
+      "passed": 275,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 32.2561738,
+      "nonpassing": [],
+      "sha256": "d4981a7cf18145b3b1a9ced6844330f01ef97eb6d2fc3dc4a1633f7187be9eeb"
+    }
+  },
+  "archives": {
+    "BothPlaced": {
+      "archive": "/Users/steven/coo-verification/runs/PeatStillPickup20261129/archives/BothPlaced/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "879f44b2a85dbcbe4775620464044390d97de6d2d7f0e7ff4774ff6d15e7c0ca",
+        "Quick.sav.gz": "ebf82345d11d1eeb9d3d18422e59fe59801f74ff3ae46cb4dbf42b6b298a329d",
+        "Quick.json.bak": "553a9e6aacb3ac1baa29a7d486f25c21b6bd4c2d9d35bd19da7f54fd860dab98",
+        "Quick.sav.gz.bak": "b0ed24d08c390b4c79dbc5c6fc26e1d3761431eefca28db887659978de91d5f9"
+      }
+    },
+    "StockedDraft": {
+      "archive": "/Users/steven/coo-verification/runs/PeatStillPickup20261129/archives/StockedDraft/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "e83de45bd9fdc838182bbeea013db29ccea6e46c9d0fd7680c90a2cea5d128d8",
+        "Quick.sav.gz": "3a3ba0323df73642e1a1bcf64770b15f70c128d11b26e449311b4451b21cd98d",
+        "Quick.json.bak": "879f44b2a85dbcbe4775620464044390d97de6d2d7f0e7ff4774ff6d15e7c0ca",
+        "Quick.sav.gz.bak": "ebf82345d11d1eeb9d3d18422e59fe59801f74ff3ae46cb4dbf42b6b298a329d"
+      }
+    },
+    "Replanned": {
+      "archive": "/Users/steven/coo-verification/runs/PeatStillPickup20261129/archives/Replanned/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "0451f3c7c5a96be895aaec0275775aadf8d353e7c61ee72b2c7764ed2e601ba0",
+        "Quick.sav.gz": "6ccd3fadd6641ebc92515b1693e72fc48fbf6f924202deb40ba9630caaaa8253",
+        "Quick.json.bak": "e83de45bd9fdc838182bbeea013db29ccea6e46c9d0fd7680c90a2cea5d128d8",
+        "Quick.sav.gz.bak": "3a3ba0323df73642e1a1bcf64770b15f70c128d11b26e449311b4451b21cd98d"
+      }
+    },
+    "ShortRoute": {
+      "archive": "/Users/steven/coo-verification/runs/PeatStillPickup20261129/archives/ShortRoute/c6079358f8fc4e4d83fd8416612932e3",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "files": {
+        "Quick.json": "1691ec07a646af3e4483fa937fc84e55e14e52d2dd3c6dc4a58d3ab11a378187",
+        "Quick.sav.gz": "445073b2466d9d8ca839c384567298137dc125bf393a81757d2e17c2d3499cf4",
+        "Quick.json.bak": "0451f3c7c5a96be895aaec0275775aadf8d353e7c61ee72b2c7764ed2e601ba0",
+        "Quick.sav.gz.bak": "6ccd3fadd6641ebc92515b1693e72fc48fbf6f924202deb40ba9630caaaa8253"
+      }
+    }
+  },
+  "screenshots": {
+    "01-plan-for-the-cold-still-offer.png": "1d482cbd7b42a928def09eba72d1010a0e1beacbcd2dd51f166e34d2729b52a1",
+    "02-loading-approaches.png": "9eb8a6a7e16fb5f15daf2c34af5624d10ffae77e34f6ebfa6804597a816e3e27",
+    "03-bake-the-fire-clay.png": "ccd3b5545c8109bbed8ce9602feb9884dd8675ab02ca373a0bf8d698b9fd56cc",
+    "04-stocked-draft-after-continue.png": "2786f9ce276ff666278c9b3986ba8084da70dddbd200e0c2548ca3314d48f46c",
+    "05-cleared-step-with-the-same-draft.png": "2a40599ac17b2039d21a10cd00eb438ff9ea0cd7f3cdf61f23ce9c573bed46eb"
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "matched": true,
+      "ownedChangesRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ]
+    },
+    "com.DefaultCompany.2D-URP": {
+      "matched": true,
+      "ownedChangesRestored": []
+    }
+  },
+  "routeProbeLimits": "Existing cardinal route helper with fixed start 55,5, exact loading 41,3, and the traveler as a single-cell mover. The trial assigned no buyer and carried no buyer load."
+}
