@@ -105,6 +105,12 @@ booking uses the replacement's same physical reach before allowing the
 swap. No new attack, contract, or stock is created.
 [Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Peat Works guard swap](Verification/MachineSystems/SwitchFieldGuard20261129/README.md)
 
+**A fish trap can stage a finite catch beside the water.** Reach both the
+trap and its adjacent owned camp box to store the catch in one action,
+using the same pond ledger as hand collection. The box can be a field
+cache and still supports normal pickup. The Stump buyer and route remain
+to be qualified. [Trade routes and field storage](SECURE-FIELD-SITES-AND-COLLECTION.md#trade-routes-as-a-core-mechanic)
+
 **Carrier armor is a physical item.** Ressa and local porters can accept
 protective armor while free at their posts. Real fit, carry weight and
 combat rules govern the item. The player can still clear a route, choose

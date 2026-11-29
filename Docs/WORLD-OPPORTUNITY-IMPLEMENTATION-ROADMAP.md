@@ -1,3 +1,10 @@
+**Stage a catch in an adjacent camp box for #21–27 and #41–45.**
+The existing fish trap can store the current catch directly. This keeps
+the same physical output available as a personal cache or later cargo.
+The adjacent box uses ordinary capacity and reservation rules. The
+next trade-route test needs a real carrier with an optional service stop.
+[Trade routes and field storage](SECURE-FIELD-SITES-AND-COLLECTION.md#trade-routes-as-a-core-mechanic)
+
 **Switch between ready frames for #21–27 and #41–45 — November 29, 2026.**
 The same box or intake can pass its assignment to a second installed
 frame in one action. The player can keep the original frame, fit a longer

@@ -102,6 +102,77 @@ namespace CavesOfOoo.Tests
 
         // ── catching, reading and taking ──
 
+        [Test]
+        public void StoresARealCatchInTheExactAdjacentBoxWithoutUsingPackCapacity()
+        {
+            var trap = SetTrap(AX, AY, "east");
+            var box = PlaceCatchBox();
+            Days(1);
+            var before = Read(trap);
+            var store = StoreRow(trap);
+            Assert.NotNull(store, "A stocked trap next to an empty owned box offers storage.");
+            Assert.That(store.Display, Does.Contain("2 fish"));
+            Assert.That(store.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.IsNull(Stock(), "Reading a transfer must not commit the pond draw.");
+            Assert.AreEqual(before, Read(trap));
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+            Assert.True(Act(trap, store.Command));
+            var payload = box.GetPart<ContainerPart>().Contents.Single();
+            Assert.That(payload.BlueprintName, Is.EqualTo(FishTrapPart.FishBlueprint));
+            Assert.That(payload.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(payload.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(Stock().Available, Is.EqualTo(Stock().Capacity - 2));
+            Assert.Zero(Perch());
+            Assert.Zero(Part(trap).Held);
+            Assert.False(Act(trap, store.Command));
+        }
+
+        [Test]
+        public void AFullOrReservedBoxAndAnInterruptedTransferLeaveTheCatchAvailableByHand()
+        {
+            var trap = SetTrap(AX, AY, "east");
+            var box = PlaceCatchBox();
+            Days(0.5);
+            var store = StoreRow(trap);
+            Assert.NotNull(store);
+            var container = box.GetPart<ContainerPart>();
+            int capacity = container.MaxItems;
+            container.MaxItems = 0;
+            Assert.False(Act(trap, store.Command));
+            Assert.IsNull(Stock());
+            Assert.AreEqual(1, Part(trap).HeldNow(wild, WorldClock.CurrentTick));
+            container.MaxItems = capacity;
+
+            var reservation = new LocalPorterReservationPart { Ledger = box, OrderID = "reserved" };
+            box.AddPart(reservation);
+            Assert.IsNull(StoreRow(trap));
+            Assert.False(Act(trap, store.Command));
+            Assert.True(box.RemovePart(reservation));
+
+            FailAfter();
+            Assert.False(Act(trap, store.Command));
+            Assert.IsEmpty(container.Contents);
+            Assert.IsNull(Stock());
+            Assert.AreEqual(1, Part(trap).HeldNow(wild, WorldClock.CurrentTick));
+            Assert.True(Actor.RemovePart(Actor.GetPart<FiftyWorldThrowAfterPart>()));
+            Assert.True(Act(trap, TakeRow(trap).Command));
+            Assert.AreEqual(1, Perch());
+        }
+
+        private Entity PlaceCatchBox()
+        {
+            var box = Carry("CampBox");
+            Assert.True(Act(box, SetDownRows(box).Single(action => Dir(action) == "south").Command));
+            var at = wild.GetEntityCell(box);
+            at.IsVisible = at.Explored = true;
+            var trap = wild.GetCell(AX + 1, AY);
+            trap.IsVisible = trap.Explored = true;
+            return box;
+        }
+
+        private InventoryAction StoreRow(Entity trap)
+            => World(trap).SingleOrDefault(action => action.Name == "StoreTrapFish" && !action.IsDisabled);
+
         [Test] public void FishActivityShowsAnUntouchedBasinWithoutCreatingStock()
         {
             var water = wild.GetCell(PondX0, PondY0 + 2);

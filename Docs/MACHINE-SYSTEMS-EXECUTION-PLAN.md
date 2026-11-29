@@ -1,3 +1,14 @@
+**Store a catch at the Stump ledge — November 29, 2026, America/Chicago.**
+The trap can put its catch into a nearby owned camp box in one action.
+The player stands within reach of both. Taking it by hand remains
+available. Both paths reconcile the same finite pond stock. A full or
+reserved box and a late interruption leave the catch available. Both
+new cases failed at baseline. All 211 focused checks passed afterward.
+The prior Mac verified the shared standing square and the old pack-only
+menu. Live play of the transfer is pending. Start the next route trial
+with one real carrier and one optional physical service stop.
+[Trade routes and field storage](SECURE-FIELD-SITES-AND-COLLECTION.md#trade-routes-as-a-core-mechanic)
+
 **Switch a placed guard frame — November 29, 2026, America/Chicago.**
 Switch from an owned camp box or braced intake. The menu previews the
 spare frame's observed coverage and both frames stay on their pads.

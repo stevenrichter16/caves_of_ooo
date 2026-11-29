@@ -12,6 +12,38 @@ November 28, 2026. Design proposal in response to the player’s direction. A ho
 
 The player can use the same site for their own expeditions, one buyer, or neither. The recurring pleasure is returning to a specific place and seeing an outcome produced by that place, its equipment, and the people who used the route.
 
+## Trade routes as a core mechanic
+
+The player wants routes between towns, villages and field fittings to be a
+lasting part of play. The starting point is a real destination that needs
+goods. From there the player can choose how much to carry, who will carry
+it and which approaches are worth improving. A short wet crossing, a dry
+detour and a sheltered stop solve different local problems. The same route
+can serve a merchant's shipment, the player's fitting and an ordinary
+expedition when the path and permissions allow it.
+
+| Place on a route | What it does | Example to qualify |
+| --- | --- | --- |
+| Town or village | Provides a real buyer, receiver or source of supplies. | Ressa receives exact clay at the Peat Works rig. A second route needs its own real customer and use for the stock. |
+| Field fitting | Produces, processes or holds a finite load at a useful resource site. | A fish trap can stage its catch in a box. A paid run needs a buyer who can reach that box and use the fish. |
+| Service stop | Lets an authorized traveler use a specific resource on the way. | A carrier takes a measured drink when thirsty. The water source loses the same amount and the carrier resumes the actual trip. |
+| Personal cache | Gives the player supplies at a known physical place. | Leave food, a spare tool or an empty flask before a long return, then recover the same goods on the next expedition. |
+
+Use physical installed objects, saved custody and existing needs. A box is
+personal by default. The player can designate which supplies an agreed
+carrier may draw from. Reserved cargo stays attached to its exact load.
+Quotes show useful stops and the first concrete obstacle the carrier knows.
+A depleted stop matters only when the carrier actually relied on it. The
+carrier can use an existing alternative, wait with the load intact, or
+return under the agreement. Routes with adequate supplies can skip stops.
+
+Start with one loaded trip and one optional stop. Compare walking the
+dry detour, improving the crossing, carrying the goods yourself, or
+placing a cache for future use. Verify that the carrier actually stops,
+uses the finite supply and resumes the delivery after Continue. The player
+should be able to use the same stop in ordinary play. Cross-zone routes,
+saved travel while away and recurring orders need their own verification.
+
 ## Existing foundations
 
 | Shipped foundation | Scope for this proposal |
@@ -391,6 +423,21 @@ the ground, keep the dry detour, or set up closer to the buyer.
 [Existing Peat Works playtest](Verification/MachineSystems/PeatWorksPortableClay20261128/README.md)
 
 ## Harvest, sale, and physical custody
+
+### Store a trap catch at the fishing ledge
+
+Place your trap and camp box next to each other. From a square within
+reach of both, choose **Store fish in camp box** at the trap. It puts the
+whole available catch in the named box for one action, using the same
+pond stock as taking the catch by hand. If the box cannot fit the catch,
+the fish stay in the trap. A box already reserved for a shipment is
+unavailable for this transfer. You can still take fish into your pack or
+carry them to a fire to roast.
+
+The Stump ledge gives the trap and box a shared standing square. Its
+existing stocked-box rule can react to a deposited perch. The current
+proven kitchen is across zones at Morrowfast. A paid collection trial
+still needs a local buyer and a checked walking route.
 
 - **Production.** Enroll one eligible installed machine, its exact source and receiving container. Limit admissible start, source draw, capacity, and total output per game-time interval. Held count and staged unclaimed output share the same capacity. A full receiver pauses before spending the source. A player and a buyer performing an equivalent take draw from the same ledger. Initial automation can be a small supported catch, then extend to another feed when it has a real receiver and consumer.
 - **Quote.** Name the buyer, accepted material and grade, maximum weight and units, interval, minimum lot if any, method of payment, and visible pause conditions. Agree to one funded appointment first. Later standing terms can authorize one outstanding order at a time with a finite buy quota, a given receiving need, and a choice to reserve some output for personal use. Skipped visits do not stack into debt or draw past stock.
