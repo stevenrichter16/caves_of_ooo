@@ -94,6 +94,14 @@ namespace CavesOfOoo.Core
             if (e.ID is not ("GetInventoryActions" or "InventoryAction")) return true;
             var seller = e.GetParameter<Entity>("Actor");
             if (!AtCutter(seller, buyer, zone)) return true;
+            if (e.ID == "GetInventoryActions" || LocalCarrierOutfitting.IsCommand(e.GetStringParameter("Command")))
+            {
+                bool AtDutyPost(Zone area) => role.IsCurrent(area) && area.GetEntityCell(buyer) == Home(area)
+                    && LocalPorterPart.CanDoLocalWork(buyer, area)
+                    && (At(area) is not { } active || active.Buyer != buyer
+                        || active.Phase is not (PeatClayOrderPhase.AwaitingPickup or PeatClayOrderPhase.Returning));
+                if (!LocalCarrierOutfitting.Handle(buyer, e, AtDutyPost)) return false;
+            }
             if (e.ID == "GetInventoryActions")
             {
                 var rows = e.GetParameter<InventoryActionList>("Actions");
@@ -112,9 +120,14 @@ namespace CavesOfOoo.Core
         private static void AddBookingRows(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, InventoryActionList rows)
         {
             bool offered = false;
+            string refusal = null;
             foreach (var still in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
             {
-                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out int there, out int back)) continue;
+                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out int there, out int back, out string reason))
+                {
+                    refusal ??= reason;
+                    continue;
+                }
                 string key = BookingKey(seller, role.ParentEntity, plan, clay, landing, order?.Revision ?? 0, there, back);
                 rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams)", key,
                     $"Ressa walks {there} steps to the agreed loading spot and {back} back. The box stays in place. Collect payment from Ressa or at the cutters' notice.",
@@ -123,29 +136,41 @@ namespace CavesOfOoo.Core
             }
             if (!offered)
                 rows.AddDisabled("BookPeatClay", "sell one measure of clay", "pickup-not-ready",
-                    "Plan a pickup from your camp still. Put one measure of clay in its box and leave both walking legs clear.", 'v', 55);
+                    refusal ?? "Plan a pickup from your camp still and put one measure of clay in its box.", 'v', 55);
         }
 
         private static bool Quote(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, Entity still,
-            out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out int there, out int back)
+            out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out int there, out int back, out string refusal)
         {
             plan = still.GetPart<FieldPickupPlanPart>(); clay = null; landing = null; there = back = 0;
+            refusal = null;
             var buyer = role.ParentEntity;
+            if (plan == null || !plan.TryGetStillPickupLayout(seller, zone, out landing) || LocalPorterReservationPart.Blocks(plan.Storage))
+                return false;
             if (!role.IsCurrent(zone) || Notice(zone) == null || !AtCutter(seller, buyer, zone)
                 || !LocalPorterPart.CanDoLocalWork(buyer, zone) || zone.GetEntityCell(buyer) != Home(zone)
                 || (order != null && (order.Phase != PeatClayOrderPhase.Open || order.Buyer != buyer || order.Rig != role.Rig
                     || order.Budget != Price || order.Escrow != 0 || order.Payout != 0 || order.Revision == int.MaxValue
-                    || !ExactCarried(buyer, order.Stock))) || CountClay(buyer) != (order == null ? 0 : 1)) return false;
-            if (plan == null || !plan.TryGetStillPickupLayout(seller, zone, out landing) || LocalPorterReservationPart.Blocks(plan.Storage)
-                || !LocalPorterPart.ClearStep(buyer, zone, landing) || PlacementCheck.Hazard(zone, landing, buyer)) return false;
+                    || !ExactCarried(buyer, order.Stock))) || CountClay(buyer) != (order == null ? 0 : 1))
+                return Hold("Ressa is not ready for a pickup. Check with her again at the rig.", out refusal);
             clay = OneClay(plan.Storage, zone);
-            if (clay == null || !Fits(buyer, clay)) return false;
+            if (clay == null) return Hold("Put one compatible measure of clay in the planned box.", out refusal);
+            if (!Fits(buyer, clay)) return Hold("Ressa cannot carry this load with her current gear.", out refusal);
+            if (!LocalPorterPart.ClearStep(buyer, zone, landing) || PlacementCheck.Hazard(zone, landing, buyer))
+                return Hold("Ressa needs a clear loading square. Clear it or choose a different one at the still.", out refusal);
             var stop = landing;
             var outward = LocalPorterPart.Route(buyer, plan.Storage, zone, cell => cell == stop);
             var inward = RouteHome(buyer, zone, stop);
-            if (outward == null || inward == null) return false;
+            if (outward == null || inward == null)
+                return Hold("Ressa needs a short, clear route to the box and back. Clear a passage or set up closer.", out refusal);
             there = outward.Count; back = inward.Count;
             return true;
+        }
+
+        private static bool Hold(string explanation, out string refusal)
+        {
+            refusal = explanation;
+            return false;
         }
 
         private static bool Book(PeatWorksCutterPart role, Entity seller, Zone zone, string command, InventoryTransaction tx)
@@ -156,7 +181,7 @@ namespace CavesOfOoo.Core
             var anchor = Notice(zone);
             var account = At(zone);
             if (still == null || anchor == null || !Quote(role, seller, zone, account, still, out var plan, out var clay,
-                    out var landing, out int there, out int back)
+                    out var landing, out int there, out int back, out _)
                 || command != BookingKey(seller, role.ParentEntity, plan, clay, landing, account?.Revision ?? 0, there, back)) return false;
             var buyer = role.ParentEntity;
             var box = plan.Storage;

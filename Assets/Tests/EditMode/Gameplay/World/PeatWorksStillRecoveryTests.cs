@@ -213,6 +213,92 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RessaWearsSuppliedArmorOnTheSameBlockedAndResumedPickup()
+        {
+            var (cutter, _, box, cargo) = PrepareClaySale();
+            var armor = Carry("LeatherArmor");
+            var spare = Carry("LeatherCap");
+            int oldArmor = CombatSystem.GetAV(cutter);
+            int oldWeight = cutter.GetPart<InventoryPart>().GetCarriedWeight();
+            var gift = Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier" && row.Display.Contains("leather armor"));
+            Assert.That(gift.Hint, Does.Contain("cargo"));
+            Assert.That(gift.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(InventorySystem.PerformAction(player, cutter, gift.Command, works));
+            Assert.False(InventorySystem.PerformAction(player, cutter, gift.Command, works));
+            Assert.That(armor.GetPart<PhysicsPart>().Equipped, Is.SameAs(cutter));
+            CollectionAssert.Contains(cutter.GetPart<InventoryPart>().EquippedItems.Values, armor);
+            CollectionAssert.DoesNotContain(Pack.Objects, armor);
+            Assert.That(CombatSystem.GetAV(cutter), Is.GreaterThan(oldArmor));
+            Assert.That(cutter.GetPart<InventoryPart>().GetCarriedWeight(), Is.EqualTo(oldWeight + InventoryPart.GetItemWeight(armor)));
+
+            var landing = works.GetCell(41, 3);
+            var obstruction = scope.Factory.CreateEntity("StoneWall");
+            Assert.True(works.AddEntity(obstruction, landing.X, landing.Y));
+            var held = Menu(cutter).Single(row => row.Name == "BookPeatClay");
+            Assert.True(held.IsDisabled);
+            Assert.That(held.DisabledReason, Does.Contain("clear loading square"));
+            Assert.True(works.RemoveEntity(obstruction));
+            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.That(Menu(cutter).Any(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled), Is.False);
+            CollectionAssert.Contains(Pack.Objects, spare);
+            Assert.True(works.MoveEntity(player, landing.X, landing.Y));
+            for (int i = 0; i < 4; i++) Assert.False(AIBoredEvent.Check(cutter));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+
+            using var archive = new MemoryStream();
+            GameSessionState.Capture("peat-outfitted-cutter", "traveler", manager, null, player).Save(new SaveWriter(archive));
+            archive.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+            var site = resumed.ZoneManager.GetZone(WorksId);
+            SettlementRuntime.ActiveZone = site;
+            var returnedCutter = site.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
+            var returnedArmor = returnedCutter.GetPart<InventoryPart>().EquippedItems.Values.Single(item => item.ID == armor.ID);
+            Assert.That(returnedArmor.GetPart<PhysicsPart>().Equipped, Is.SameAs(returnedCutter));
+            Assert.That(CombatSystem.GetAV(returnedCutter), Is.GreaterThan(oldArmor));
+            Assert.True(site.MoveEntity(resumed.Player, 44, 1));
+            for (int i = 0; i < 80; i++) AIBoredEvent.Check(returnedCutter);
+            Assert.That(site.GetEntityPosition(returnedCutter), Is.EqualTo((55, 5)));
+            Assert.That(returnedCutter.GetPart<InventoryPart>().Objects.Any(item => item.ID == cargo.ID), Is.True);
+            Assert.That(returnedArmor.GetPart<PhysicsPart>().Equipped, Is.SameAs(returnedCutter));
+        }
+
+        [Test]
+        public void AStaleOrInterruptedFittingLeavesTheExactArmorWithThePlayer()
+        {
+            var (cutter, _, _, _) = PrepareClaySale();
+            var armor = Carry("LeatherArmor");
+            var quote = Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled);
+            var workerPack = cutter.GetPart<InventoryPart>();
+            int priorLimit = workerPack.MaxWeight;
+            workerPack.MaxWeight = workerPack.GetCarriedWeight();
+            Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.That(Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier").DisabledReason, Does.Contain("cargo space"));
+            workerPack.MaxWeight = priorLimit;
+
+            int previousArmor = CombatSystem.GetAV(cutter);
+            player.AddPart(new MoveDuringFitting { PositionChanged = () => works.MoveEntity(player, 55, 2) });
+            Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.That(works.GetEntityPosition(player), Is.EqualTo((55, 2)), "The unrelated move survives rollback.");
+            CollectionAssert.Contains(Pack.Objects, armor);
+            CollectionAssert.DoesNotContain(workerPack.Objects, armor);
+            CollectionAssert.DoesNotContain(workerPack.EquippedItems.Values, armor);
+            Assert.That(armor.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            Assert.That(CombatSystem.GetAV(cutter), Is.EqualTo(previousArmor));
+        }
+
+        private sealed class MoveDuringFitting : Part
+        {
+            public System.Action PositionChanged;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") PositionChanged();
+                return true;
+            }
+        }
+
+        [Test]
         public void PeatClaySaleCancellationReleasesTheBoxWithoutIssuingASecondStockMeasure()
         {
             var (cutter, _, box, cargo) = PrepareClaySale();

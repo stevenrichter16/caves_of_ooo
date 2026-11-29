@@ -81,6 +81,13 @@ same visible source and carried-vessel checks as regular collection. It
 clears when one eligible flask can fill. The liquid transfer is unchanged.
 [Peat Works liquid reader](Verification/MachineSystems/PoolFillReadability20261129/README.md)
 
+**Carrier armor is a physical item.** Ressa and local porters can accept
+protective armor while free at their posts. Real fit, carry weight and
+combat rules govern the item. The player can still clear a route, choose
+a different landing or carry the clay themselves. Fitting protection
+remains an independent condition for an unattended collection service.
+[Collection and equipment design](SECURE-FIELD-SITES-AND-COLLECTION.md)
+
 **A local repair order pays for work in the original Peat Works.**
 The traveler recovered the portable still and heat, made fire clay from
 local mire and built the actual loading box from the drying frame. The

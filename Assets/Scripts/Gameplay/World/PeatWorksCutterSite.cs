@@ -90,7 +90,7 @@ namespace CavesOfOoo.Core
             && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(ParentEntity)) == ParentEntity;
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<PeatWorksCutterPart>() == this
-            && PeatWorksClayOrderPart.RoleCommand(command);
+            && (PeatWorksClayOrderPart.RoleCommand(command) || LocalCarrierOutfitting.IsCommand(command));
 
         public bool AllowsTrade(Entity item, bool fromTrader) => ParentEntity?.SpatialZone is not { } zone
             || zone.ZoneID != SoddenDistrictPlan.WorksZoneID
@@ -102,10 +102,14 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             var order = PeatWorksClayOrderPart.At(context.Zone);
-            if (order?.Buyer == ParentEntity && order.DescribeState(context) is string orderStatus) return orderStatus;
-            return IsCurrent(context.Zone) && RepairRecipeRegistry.Get(FieldWorkRigRules.Recipe) is { } recipe
+            string status = order?.Buyer == ParentEntity ? order.DescribeState(context) : null;
+            status ??= IsCurrent(context.Zone) && RepairRecipeRegistry.Get(FieldWorkRigRules.Recipe) is { } recipe
                 ? $"{PeatWorksCutterSite.CutterName} cuts peat in Sumphold. She is looking over the old rig. Repair it with {Rig.GetPart<RepairablePart>().Bill(recipe)}."
                 : null;
+            if (context.Viewer?.HasTag("Player") != true || !WorldResourceActions.Nearby(context.Viewer, ParentEntity, context.Zone)
+                || !RouteWorkMenu.Visible(context.Zone.GetEntityCell(ParentEntity))) return status;
+            string kit = LocalCarrierOutfitting.Describe(ParentEntity);
+            return status == null ? kit : status + "\n" + kit;
         }
     }
 }

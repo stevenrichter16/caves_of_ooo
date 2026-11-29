@@ -1,3 +1,18 @@
+**Outfit local carriers and grant recipe books to older characters — November 29, 2026, America/Chicago.**
+Visit Ressa at her rig or a local porter at their post and give them a
+carried piece of armor to wear in a free slot. The offer previews armor,
+dodge and cargo room. Ressa's quote explains blocked loading, the need
+for a usable route, and missing compatible cargo. Normal combat, weight,
+route and field-site rules apply. Equipment does not certify a site or
+start autonomous collection. A previous save receives the weightless
+God Recipe Book on Continue or Quick Load, once per character. It keeps
+an existing copy and all learned recipes. Reading unlocks the full catalogue.
+Unity Edit Mode passed 225 carrier, shipment and field-site checks, a
+separate hired-porter equipment check, and 95 recipe, save and inventory
+checks. The carrier cases include an interrupted fitting and the same
+blocked and resumed paid pickup after reload.
+[Field collection design](SECURE-FIELD-SITES-AND-COLLECTION.md) · [Recipe book grant](CRAFTING-FROM-THE-PACK.md#recipe-books)
+
 **Current universal Mac with recipe book and ignition — November 29, 2026, America/Chicago.**
 Standalone source 44b75045e is current on Mac. A fresh Duelist read the
 book, inspected a haft missing timber, and kept the known list through

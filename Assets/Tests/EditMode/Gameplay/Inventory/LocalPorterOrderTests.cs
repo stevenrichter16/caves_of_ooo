@@ -11,6 +11,28 @@ namespace CavesOfOoo.Tests
     public sealed class LocalPorterOrderTests : FiftyWorldFixture
     {
         [Test]
+        public void LocalPorterUsesTheSameArmorAndCargoRulesAtTheirPost()
+        {
+            var ledger = Arrange();
+            var worker = ledger.Worker;
+            var cap = Carry("LeatherCap");
+            var cell = Zone.GetEntityCell(worker);
+            cell.IsVisible = cell.Explored = true;
+            var role = worker.GetPart<LocalPorterPart>();
+            Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var before, out var refusal), refusal);
+            var outfit = WorldInteractionSystem.GatherCellActions(worker, cell, Actor)
+                .Single(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled);
+            Assert.True(Act(worker, outfit.Command));
+            Assert.That(cap.GetPart<PhysicsPart>().Equipped, Is.SameAs(worker));
+            Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var after, out refusal), refusal);
+            Assert.That(after.FreeBefore, Is.EqualTo(before.FreeBefore - InventoryPart.GetItemWeight(cap)));
+            Assert.That(after.Steps, Is.EqualTo(before.Steps));
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(cap.GetPart<PhysicsPart>().Equipped, Is.SameAs(worker));
+        }
+
+        [Test]
         public void OneMeasureHomeFreightCostsOneDramLessOnTheSameWalk()
         {
             using var content = new HaulingContentScope();

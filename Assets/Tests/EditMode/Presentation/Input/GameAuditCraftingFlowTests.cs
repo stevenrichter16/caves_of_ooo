@@ -140,6 +140,35 @@ namespace CavesOfOoo.Tests
             Assert.That(InventorySystem.GetActions(Player, book).Any(action => action.Command == RecipeBookPart.ReadCommand));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ContinueGrantsAWeightlessBookOnceWithoutTeachingRecipes(bool alreadyCarryingBook)
+        {
+            using var runtime = new HotbarSaveFixture();
+            HotbarSaveFixture.Set(runtime.Bootstrap, "_factory", Factory);
+            var oldSave = HotbarSaveFixture.MakeState(-1);
+            var pack = new InventoryPart { MaxWeight = 0 };
+            oldSave.Player.AddPart(pack);
+            var original = alreadyCarryingBook ? Factory.CreateEntity(RecipeBookPart.StarterBlueprint) : null;
+            if (original != null) Assert.True(pack.AddObject(original));
+
+            var restored = HotbarSaveFixture.RoundTrip(oldSave);
+            runtime.Bootstrap.ApplyLoadedGame(restored);
+            var traveler = restored.Player;
+            var restoredPack = traveler.GetPart<InventoryPart>();
+            var book = restoredPack.Objects.Single(item => item.BlueprintName == RecipeBookPart.StarterBlueprint);
+            if (original != null) Assert.That(book.ID, Is.EqualTo(original.ID));
+            Assert.That(restoredPack.GetCarriedWeight(), Is.Zero);
+            Assert.That(traveler.GetPart<RecipeKnowledgePart>()?.KnowsAll, Is.False);
+            Assert.True(InventorySystem.GetActions(traveler, book).Any(action => action.Command == RecipeBookPart.ReadCommand));
+            Assert.True(restoredPack.RemoveObject(book));
+
+            var reloaded = HotbarSaveFixture.RoundTrip(runtime.Capture());
+            runtime.Bootstrap.ApplyLoadedGame(reloaded);
+            Assert.False(reloaded.Player.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == RecipeBookPart.StarterBlueprint));
+            Assert.That(reloaded.Player.GetPart<RecipeKnowledgePart>()?.KnowsAll, Is.False);
+        }
+
         [Test]
         public void ReadingTheBookUnlocksReferencesAndLiveActionsThenSurvivesContinue()
         {

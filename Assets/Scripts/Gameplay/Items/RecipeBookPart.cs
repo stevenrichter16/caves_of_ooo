@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "RecipeKnowledge";
         public bool KnowsAll;
+        public bool StarterBookGranted;
         public string[] KnownIds = Array.Empty<string>();
 
         public bool Knows(string id) => KnowsAll || Array.IndexOf(KnownIds, id) >= 0;
@@ -36,10 +37,23 @@ namespace CavesOfOoo.Core
         {
             var inventory = player?.GetPart<InventoryPart>();
             if (inventory == null || factory == null) return false;
-            if (player.HasPart<RecipeKnowledgePart>()) return false;
-            var book = factory.CreateEntity(StarterBlueprint);
-            if (book?.GetPart<RecipeBookPart>() is not { TeachAll: true } || !inventory.AddObject(book)) return false;
-            player.AddPart(new RecipeKnowledgePart());
+            var knowledge = player.GetPart<RecipeKnowledgePart>();
+            if (knowledge?.StarterBookGranted == true) return false;
+            bool HasStarter(Entity item) => item?.BlueprintName == StarterBlueprint
+                && item.GetPart<RecipeBookPart>() is { TeachAll: true };
+            bool ownsBook = inventory.Objects.Any(item => HasStarter(item) || CarriedStorage.UsesCarriedContents(item)
+                && item.GetPart<ContainerPart>().Contents.Any(HasStarter));
+            if (!ownsBook)
+            {
+                var book = factory.CreateEntity(StarterBlueprint);
+                if (!HasStarter(book) || !inventory.AddWeightlessGrant(book)) return false;
+            }
+            if (knowledge == null)
+            {
+                knowledge = new RecipeKnowledgePart();
+                player.AddPart(knowledge);
+            }
+            knowledge.StarterBookGranted = true;
             return true;
         }
 

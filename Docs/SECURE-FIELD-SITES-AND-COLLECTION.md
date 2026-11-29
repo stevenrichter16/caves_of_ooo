@@ -261,6 +261,19 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**Outfit a carrier at their post.** Visit Ressa at the old rig or a
+local porter at their loading post while they are free. Use Interact to
+give them a piece of protective armor from the pack. The worker wears
+the actual item in an open slot. The offer shows its armor, dodge and
+remaining cargo allowance. Examining the worker nearby shows what they
+wear. A fitted item uses the normal armor and weight rules and follows
+the worker through save and load. Heavier gear can reduce the load they
+can take. Armor is optional. Route checks still require usable ground,
+and field fixtures still use their own independent protection checks.
+Ressa's pickup quote now explains whether to clear the loading square,
+open a short route, or prepare a compatible load. A booked pickup waits
+when its loading square is occupied.
+
 **A loaded buyer uses the original drained bend.** The traveler moved the
 same stocked box and still to a north-side landing. A shorter player
 return led the snakes through the bend and caused bleeding. A longer

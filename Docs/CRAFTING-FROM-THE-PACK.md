@@ -4,10 +4,13 @@
 
 ### Recipe books
 
-Every new build starts with one God Recipe Book. Choose **Read** on the
-book to learn all ordinary recipes. Learned recipes stay in the character
-save after the book leaves the pack. Smaller books can teach a list of
-stable recipe IDs. Study carries no ingredient or station cost.
+Every new build starts with one God Recipe Book. Older characters receive
+the same weightless book in their pack on Continue or Quick Load. A
+character who already carries a copy keeps it. The saved grant prevents a
+second copy if the book is later dropped or sold. Choose **Read recipe
+book** to learn all ordinary recipes. Learned recipes stay in the
+character save after the book leaves the pack. Smaller books can teach a
+list of stable recipe IDs. Study carries no ingredient or station cost.
 
 New characters start with an empty Recipes list. Once learned, a recipe
 shows its reference and requirements even with none of its materials in
@@ -17,7 +20,8 @@ at use time. A reference entry is read-only. Variable crafts such as
 weapon assembly and brewing get instructions for the method, while their
 own panels still preview individual combinations. The older developer
 Tinkering system keeps its own schematic learning and access rules.
-Existing characters retain their pack-driven list until they read a book.
+Existing characters keep any recipes they already learned. Reading the
+God Recipe Book unlocks the whole list.
 
 Open **Pack & Equipment → Crafting → Recipes** to browse what you have
 learned and see what the things you carry can make. The list groups work by weapon parts, medical

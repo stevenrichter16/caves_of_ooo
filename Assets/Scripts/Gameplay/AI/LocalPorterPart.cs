@@ -5,13 +5,22 @@ using System.Linq;
 namespace CavesOfOoo.Core
 {
     /// <summary>A local worker who may quote for a physical handover.</summary>
-    public sealed class LocalPorterPart : Part
+    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState
     {
         public override string Name => "LocalPorter";
         public Entity Ledger;
         private const int MaximumSteps = 32;
         private static readonly (int dx, int dy)[] Directions = { (0, -1), (1, 0), (0, 1), (-1, 0) };
         internal static ReadOnlySpan<(int dx, int dy)> ApproachDirections => Directions;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 38;
+
+        public bool OwnsInventoryReceipt(string command) => LocalCarrierOutfitting.IsCommand(command);
+
+        public string DescribeState(DescribeContext context) => Ledger?.GetPart<LocalPorterLedgerPart>()?.Worker == ParentEntity
+            && context.Viewer?.HasTag("Player") == true && WorldResourceActions.Nearby(context.Viewer, ParentEntity, context.Zone)
+            && RouteWorkMenu.Visible(context.Zone.GetEntityCell(ParentEntity)) ? LocalCarrierOutfitting.Describe(ParentEntity) : null;
 
         public bool TryQuote(Entity payer, Entity parcel, Entity shelf, Zone zone, out LocalPorterQuote quote, out string refusal)
         {
@@ -54,12 +63,18 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID is "GetInventoryActions" or "InventoryAction")
+                return LocalCarrierOutfitting.Handle(ParentEntity, e, AtEquipmentPost);
             if (e.ID != AIBoredEvent.ID || Ledger?.GetPart<LocalPorterLedgerPart>() is not { } order || order.Worker != ParentEntity)
                 return true;
             var zone = ParentEntity?.SpatialZone;
             if (order.TryAct(zone) || !order.Active && ReturnToPost(zone, order)) { e.Handled = true; return false; }
             return true;
         }
+
+        private bool AtEquipmentPost(Zone zone) => Ledger?.GetPart<LocalPorterLedgerPart>() is { Active: false } order
+            && order.Worker == ParentEntity && order.SiteCurrent(zone) && Available(ParentEntity, zone)
+            && SpatialQuery.Distance(zone, ParentEntity, Ledger) <= 1;
 
         private bool ReturnToPost(Zone zone, LocalPorterLedgerPart order)
         {

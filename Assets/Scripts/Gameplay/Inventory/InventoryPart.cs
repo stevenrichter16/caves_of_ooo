@@ -84,6 +84,11 @@ namespace CavesOfOoo.Core
             return AddObjectCore(item, false, out _, merge: false);
         }
 
+        // A new, weightless grant can enter a loaded pack without increasing its load.
+        internal bool AddWeightlessGrant(Entity item) => item != null && GetItemWeight(item) == 0
+            && !CarriedStorage.UsesCarriedContents(item) && !Objects.Contains(item)
+            && AddObjectCore(item, true, out _, merge: false);
+
         // The carried-storage transaction already owns this weight. It checks
         // the exact final load after the normal pack merge.
         internal bool AddStorageWithdrawal(Entity item) => AddObjectCore(item, true, out _);

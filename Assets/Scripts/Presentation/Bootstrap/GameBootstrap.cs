@@ -1029,6 +1029,7 @@ namespace CavesOfOoo
                 EnsureFarmPlotAtSpawn();
             }
             FarmingAccessGrant.MarkGranted(_player);
+            RecipeBookPart.GrantStarter(_player, _factory);
 
             ConversationManager.EndConversation();
 
