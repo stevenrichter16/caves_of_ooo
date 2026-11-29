@@ -54,3 +54,13 @@ grit. Independent review checked the source and native outcomes.
 - [Cardinal entries in Details](04-wet-pickup-details.png)
 - [West reopened after filling the flask](05-west-entry-restored.png)
 - [Exact observations and archive checksums](observations.json)
+
+## Mac package
+
+The standalone app built from `acb0c547c` with zero errors and four
+existing warnings. Its six native binaries include Apple silicon and Intel
+slices. On Apple M5, Continue restored the wet loading step and ordinary
+interaction showed four of eight covered box approaches with south as the
+only open entry. The archived save, normal saves and preferences, and
+twenty retained apps matched their checksums after the run.
+[Package and startup evidence](mac-package.json)

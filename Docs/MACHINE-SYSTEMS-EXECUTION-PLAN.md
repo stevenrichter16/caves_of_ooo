@@ -1,3 +1,12 @@
+**Mac field setup milestone — November 28, 2026, America/Chicago.**
+The universal Mac app from `acb0c547c` includes the braced intake, fitted
+guard and pickup survey. An Apple M5 play session continued the archived
+Causeway save and opened the intake through ordinary interaction. The box
+still showed four of eight covered approaches with south as the only
+open loading step. Twenty prior apps and the normal saves and preferences
+matched their pre-test checksums.
+[Mac package receipt](Verification/MachineSystems/PickupAccessSurvey20261129/mac-package.json)
+
 **Survey the pickup approach — November 28, 2026, America/Chicago.**
 The intake shows the drafted box's own guard coverage and current local
 entries into its exact loading point. The Causeway traveler reassigned
