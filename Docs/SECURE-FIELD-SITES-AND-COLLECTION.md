@@ -44,6 +44,11 @@ uses the finite supply and resumes the delivery after Continue. The player
 should be able to use the same stop in ordinary play. Cross-zone routes,
 saved travel while away and recurring orders need their own verification.
 
+The current glare clock applies exposure to the player. A carrier water
+stop needs a verified source of carrier thirst and a real recovery action.
+Choose a first stop whose benefit the live carrier already uses, or add
+that missing need in a separate bounded change.
+
 ## Existing foundations
 
 | Shipped foundation | Scope for this proposal |
@@ -438,6 +443,7 @@ The Stump ledge gives the trap and box a shared standing square. Its
 existing stocked-box rule can react to a deposited perch. The current
 proven kitchen is across zones at Morrowfast. A paid collection trial
 still needs a local buyer and a checked walking route.
+[Stump field cache playtest](Verification/MachineSystems/TrapToBox20261129/README.md)
 
 - **Production.** Enroll one eligible installed machine, its exact source and receiving container. Limit admissible start, source draw, capacity, and total output per game-time interval. Held count and staged unclaimed output share the same capacity. A full receiver pauses before spending the source. A player and a buyer performing an equivalent take draw from the same ledger. Initial automation can be a small supported catch, then extend to another feed when it has a real receiver and consumer.
 - **Quote.** Name the buyer, accepted material and grade, maximum weight and units, interval, minimum lot if any, method of payment, and visible pause conditions. Agree to one funded appointment first. Later standing terms can authorize one outstanding order at a time with a finite buy quota, a given receiving need, and a choice to reserve some output for personal use. Skipped visits do not stack into debt or draw past stock.

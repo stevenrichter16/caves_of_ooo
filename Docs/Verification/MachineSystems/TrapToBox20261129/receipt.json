@@ -1,0 +1,104 @@
+{
+  "source": "06e8aa4c4407e91fb5b3e9ead6dd5c4b30ff8ecf",
+  "app": "/Users/steven/coo-verification/builds/mac-06e8aa4c4-20261129/CavesOfOoo.app",
+  "build": "Succeeded",
+  "errors": 0,
+  "warnings": 4,
+  "hardware": "Apple M5",
+  "universalBinaries": 6,
+  "retainedApps": 34,
+  "tests": {
+    "red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "sha256": "d7e0892859216c0a8ee9f1ed7efce758294e502d164e4106ae7c1295f1ac6525"
+    },
+    "focused": {
+      "total": 211,
+      "passed": 211,
+      "failed": 0,
+      "sha256": "200fdf9d632e1fdf287087b3dc625991bb18ab5fdf1f6c15142b4c4fccd63693"
+    },
+    "replay-audit": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "sha256": "4a32490772342185704e3ddcc8f9813657ec31a2b3eb8d21aa9a914d50443770"
+    }
+  },
+  "fixture": {
+    "source": "/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-save-audits/d9e58778dddf41e98682e5db395e67b4/50e670c30b6d48feb82756df64bd1cbc",
+    "archive": "/Users/steven/coo-verification/runs/SecureStumpPlay20261128/archives/BoxAt8460/50e670c30b6d48feb82756df64bd1cbc",
+    "game": "50e670c30b6d48feb82756df64bd1cbc",
+    "files": {
+      "Quick.json": "50ed79cc591972f3603a8f72ad45cc948e543ce0a8a73c027d5a4f6ca607fe15",
+      "Quick.sav.gz": "bc9efa852f68cbc9415793f17f8cbde8ba4495e58d01a7c2fda528de261b2cfb",
+      "Quick.json.bak": "533f978ee0aafee71a1e37952aaab59cb61b6469d34c17fedabb30b796ec4f49",
+      "Quick.sav.gz.bak": "45a86d6c1f668f544197d1446f6c04ece6f522b38dcb88860b0fbc6d2382234a"
+    }
+  },
+  "observed": {
+    "zone": "Overworld.2.5.0",
+    "player": [
+      44,
+      12
+    ],
+    "trap": {
+      "id": "71547",
+      "cell": [
+        45,
+        12
+      ]
+    },
+    "box": {
+      "id": "71584",
+      "cell": [
+        45,
+        13
+      ],
+      "hp": "14/14"
+    },
+    "fish": {
+      "id": "71586",
+      "count": 1
+    },
+    "pond": {
+      "anchor": "58374",
+      "available": 6,
+      "capacity": 7
+    },
+    "before": 8460,
+    "after": 8470,
+    "hpBefore": "38/40",
+    "hpAfter": "8/40",
+    "liveThreat": "sky-sari critical",
+    "stillInBoxAfterContinue": true
+  },
+  "archiveHashes": {
+    "Quick.sav.gz": "d2b33199b8e75468fd3c52a0ce9fe4b0307b49f604526d5fb76368ca0489891d",
+    "Quick.sav.gz.bak": "bc9efa852f68cbc9415793f17f8cbde8ba4495e58d01a7c2fda528de261b2cfb",
+    "Quick.json.bak": "50ed79cc591972f3603a8f72ad45cc948e543ce0a8a73c027d5a4f6ca607fe15",
+    "Quick.json": "6e8e5ebd2ac02d56168ffb373b527f96db81ab4a23be8303ba88f2d769c2cba7"
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPrefsIdentical": {
+      "com.DefaultCompany.2D-URP": true,
+      "unity.DefaultCompany.caves-of-ooo": true
+    },
+    "pinnedNormalPreferenceFilesMatchBytes": {
+      "/Users/steven/Library/Preferences/com.DefaultCompany.2D-URP.plist": true,
+      "/Users/steven/Library/Preferences/unity.DefaultCompany.caves-of-ooo.plist": true
+    },
+    "playerStopped": true,
+    "privateFixtureUnchanged": true,
+    "publishedAppAndRetainedAppsExact": true
+  },
+  "screenshots": {
+    "02-store-offer.png": "4d2f9e56b574e693ff2aa053ae5f9131178893963a61addd46e2885624c801f7",
+    "03-cache-filled.png": "89799d776bd6e36874f7f9437c891584e8f77a69d1b77a5649ffd4d610c4ac2b",
+    "06-cache-after-continue.png": "3b217b7ca5e91147ab0089ca5bf0dcb9369541c11aac9bd3ffc7d54445a484d4",
+    "07-empty-trap.png": "409a7d42d0a5b0121bb73522514a43ff795c9701df481d5b7ce5adbeb21e233d"
+  }
+}

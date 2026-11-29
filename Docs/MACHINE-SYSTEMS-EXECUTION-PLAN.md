@@ -5,9 +5,13 @@ available. Both paths reconcile the same finite pond stock. A full or
 reserved box and a late interruption leave the catch available. Both
 new cases failed at baseline. All 211 focused checks passed afterward.
 The prior Mac verified the shared standing square and the old pack-only
-menu. Live play of the transfer is pending. Start the next route trial
-with one real carrier and one optional physical service stop.
+menu. The updated Mac stored one real perch in the box in a single
+action. Continue at tick 8470 kept it in the cache and showed the trap
+empty. The sky-sari hit on the transfer turn, leaving the traveler with
+8 HP. Start the next route trial with one real carrier and one optional
+physical service stop.
 [Trade routes and field storage](SECURE-FIELD-SITES-AND-COLLECTION.md#trade-routes-as-a-core-mechanic)
+[Mac play and screenshots](Verification/MachineSystems/TrapToBox20261129/README.md)
 
 **Switch a placed guard frame — November 29, 2026, America/Chicago.**
 Switch from an owned camp box or braced intake. The menu previews the
