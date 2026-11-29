@@ -1,0 +1,226 @@
+# Trade routes
+
+November 29, 2026. Architecture proposal for physical trade between
+settlements and field fittings. The working foundations below describe
+the current game. The route design and later milestones are proposed.
+
+## What the player would do
+
+Find a real customer, a valuable source or a useful place to leave supplies.
+A peat cutter may need lining clay. A traveler might want dry food waiting
+on the other side of a crossing. Walk the approaches, then decide what is
+worth building. Use a dry detour, clear a shorter crossing, fit a guard at
+the loading point, or stock an optional stop. Smaller lots, direct carrying,
+ordinary shop trade and existing freight services stay useful choices.
+
+A route gives each place a reason to revisit it. A stop has stock you can
+inspect. A buyer comes from somewhere and takes the load somewhere useful.
+You can see whether an improvement let the carrier take a shorter path,
+whether a delay left the parcel at the last confirmed place, or whether the
+sale added a specific item to a shop or paid for a repair. The most useful
+route depends on the goods, the carrier, and the ground in that playthrough.
+
+## What already works
+
+| Foundation | Verified scope | Where it fits |
+| --- | --- | --- |
+| Hired local freight | At Gleaners’, a real porter takes the selected box and its contents from an exact loading point to a receiving shelf. The quote fixes the fare and checks the worker’s actual capacity and a short walking route. Pickup and receipt release payment in stages. Travel away pauses the worker with the cargo and escrow intact. | Reuse booking, custody, carrier movement and settlement. The current service uses one active order at a loading marker and a bounded same-zone route. [Local hire](Verification/MachineSystems/LocalPorter20261125/README.md) · [Departure and return](Verification/MachineSystems/PorterAwayLifecycle20261126/README.md) |
+| NPC shipments and search | A Wayside supplier paid a real porter. The exact clay reached Orven’s trade inventory. An overdue porter can be seen and reported. Orven actually turned back to check a reported location and resumed his search. | Reuse funded demand, witnessable carriers, receiver intake and overdue cases. Wayside is an authored local example. [Wayside cargo and receipt](Verification/MachineSystems/PorterCausalTrace20261125/README.md) · [Firsthand report](Verification/MachineSystems/WaysideLivingPlayerWitness20261126/README.md) |
+| Field buyers and repair demand | At Gleaners’ and Peat Works, an actual buyer pays 16 drams once for a compatible measure of clay from the exact box. The worker walks both legs and the clay can serve the original repair. In Peat Works, the player can move the booked loading square beside the same still and box while preserving the order. | These are finite, local repair orders. Reuse exact stock, funding, destination and the option to carry the goods yourself. [Gleaners’ well](Verification/MachineSystems/GleanersPaidBuyer20261129/README.md) · [Peat Works payment and repair](Verification/MachineSystems/PeatWorksPaidClay20261129/README.md) · [Move the booked landing](Verification/MachineSystems/MoveBookedLanding20261129/README.md) |
+| Real paths and equipment | A Peat Works pump opened a wet crossing and Ressa used it on both legs. At Gleaners’, grit on a loose oil film let a loaded porter take the previously blocked next step. The porter later delivered the same cargo. Ressa and local porters also have a scoped equipment handover at their posts. | Route work uses physical footing, obstacles, carrier capacity and live eligibility. Clothing and armor are real items with weight and slot costs. [Drained crossing](Verification/MachineSystems/PeatWorksOpenedCrossing20261129/README.md) · [Grit under a loaded porter](Verification/MachineSystems/PorterGritFooting20261128/README.md) · [Carrier equipment](Verification/MachineSystems/CarrierOutfitRecipeBook20261129/README.md) |
+| Field production, loading and caches | Installed camp kit has placement and exact contents. A still can bake finite mire into useful stock. An owned trap and adjacent box can stage a catch in one action with the same debit as hand collection. Stump play kept one perch in the box through Continue. | The same box can serve as an ordinary cache. A booking or specific supply permission needs its own authority. The Stump ledge has no qualified local fish buyer yet. [Still and pickup draft](Verification/MachineSystems/PeatStillPickup20261129/README.md) · [Stump cache](Verification/MachineSystems/TrapToBox20261129/README.md) |
+| Fitting defense | With an assigned frame, the Causeway intake can stop an existing maw-toad’s committed bite. A box’s frame can reach a required loading square, and a fitted spare can take over without clearing the site or the booked order. | Fitting coverage, the loading square, and the carrier’s travel safety must each be checked. Current defense receipts cover specific local contacts. Site-wide guarantees and away resolution remain to be qualified. [Causeway contact](Verification/MachineSystems/CausewayMawReaction20261129/README.md) · [Guard switch and pickup](Verification/MachineSystems/SwitchFieldGuard20261129/README.md) |
+| Market supply and longer services | Farmers, armorers, weapon merchants and several other vendor profiles have staples and timed special lots. At Gantry, entering the manifest opened one scheduled Wellmeet pale-salt import in the existing shop. Established Concord freight transported a real sealed satchel between Cinderhold and the Last Counter on the saved clock. | Keep ordinary market stock, scheduled consignment, and physical carrier cargo distinct. Gantry proves a stock schedule driven by a project. Concord proves paid inter-post custody and collection. Neither is evidence of a visible carrier taking a player-designed inter-zone route. [Vendor profiles](../Assets/Scripts/Gameplay/Economy/MerchantStockService.cs) · [Gantry import](Verification/MachineSystems/GantryCaravanStock20261128/README.md) · [Concord carriage](Verification/MachineSystems/PackedConcordFreight20261126/README.md) |
+
+At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
+fare from eight to seven drams. A hostile encounter on that trip killed the
+porter and spilled the exact cargo. The six unearned drams were refunded.
+A separate clear run completed delivery. This gives route work an actual
+effect on both the quote and the walk, with a reason to assess the rest of
+the route. [Gleaners’ crossing and loss](Verification/MachineSystems/PorterCrossing20261125/README.md)
+
+## How the pieces fit
+
+### Places and paths
+
+A route connects specific places with a reason to use them. A buyer’s post,
+a field box, a freight counter, and a service stop can join the same route.
+Register the exact fitting or receiving point and its accessible standing
+square. A route remembers intended stops and known crossings. Each carrier
+finds its current walk between them under its own movement and load rules.
+The route stays recognizable when a short path closes and the carrier takes
+an agreed alternate. Two routes may share a bridge, a stop or a road. A
+repair there changes the ground for everyone who can use the result.
+
+Wild sites come from the actual generated world. Candidate routes need
+reachable entrances, room for their intended load, and a useful destination.
+Different seeds can put a stop on a different bank or make another route a
+better investment. Keep established settlement entrances and ordinary
+travel intact. Vary crossings, movable obstacles, local materials, and
+which improvements pay off. Compare a shorter wet crossing and a longer
+dry leg for the actual traveler and load. A wet season can expose a finite
+deposit and create a new pickup opportunity. Demand accepts compatible
+results regardless of which tool made them possible.
+
+At the offer, show known approaches, estimated travel, capacity and the
+first known obstacle. At a field fitting, show stock, loading access and
+observed defense coverage. Use a route list or map to keep discovered stops,
+named carriers and the last confirmed event together. An overdue reader can
+show where the carrier was last seen and when. Exact unseen creature
+positions and undiscovered shortcuts stay unknown.
+
+### Responsibilities and saved authority
+
+| Responsibility | What it owns | What it reads or publishes |
+| --- | --- | --- |
+| Route and service points | Known places, allowed stops, route preferences and the current version of the plan | Reads world access. Quotes possible legs and the reason for a pause. Keeps computed paths disposable. |
+| Carrier | Actual actor, gear, load allowance, movement, and the actor’s current needs and goals | Reads booked work. Walks, waits, seeks safety or uses an authorized stop through ordinary rules. |
+| Source and receiver | Exact goods in physical custody, compatible grades, useful demand, finite budgets and storage capacity | Quote supply and acceptance. Commit only the actual transfer. A shop or project records the received unit. |
+| Shipment | Agreed terms, reserved lot, escrow, expected date, last confirmed custody and phase | Advances only on a committed pickup, handover, return or loss. Publishes the receipt once. |
+| Cache and resupply | Installed container, actual contents and player-granted access to selected supplies | Shares normal placement and transfer rules. A private cache can exist without a route. |
+| Site protection | Exact enrolled assets, valid responses and a saved incident outcome | Reads physical coverage and presents a reason when coverage falls short. The route has its own movement and safety checks. |
+
+The contract should be reusable across porter work and buyer collections.
+Keep the current ledgers as the authority for existing bookings. Share the
+small operations they repeat when a second live use establishes the same
+rules. A map entry, NPC goal, merchant menu and shipment reader all read the
+committed state of one order. The order owns the delivery clock and the
+cargo has one physical custodian at a time.
+
+### Cargo, payment and stock
+
+The offer names the goods and quantity, the compatible grade, the source,
+the receiving place, the carrier, the payment trigger and the return terms.
+It shows the expected date if the agreement has one. Quote the route for
+the actual load and gear. Heavy equipment may improve protection while
+reducing available carrying weight. A smaller lot or another carrier can
+make the same order workable.
+
+Preserve existing payment terms. A local porter earns one dram at pickup
+and the balance on delivery. Ressa’s pickup earns the full seller payout,
+even if her return later fails. At Wayside, Orven takes the received clay
+into his trade inventory after the porter has been paid at the shelf.
+For recurring business, each new order needs finite available funds and
+real demand from stock use, a project or a useful stock deficit.
+
+Reserve one real lot and one real budget together. A route plan alone does
+not reserve goods. At pickup, the original stock moves from the containing
+object to the carrier, or into the existing freight service if that is the
+chosen leg. At delivery, the exact receiver must accept it. A repair can
+consume it once, a cook can use it in a meal, or a shop can add the real
+units to sale stock. Keep merchant intake and retail sale receipts
+distinct. Each payment follows its own agreed trigger. A scheduled special
+lot is an independent supply rule. Use existing inventory transaction
+boundaries to check participants when a transfer commits. A retry or
+Continue can replay a reader, and committed outcomes are applied once.
+
+Record a quote, booking, pickup and receipt as separate events. While the
+order is active, a delay can attach to either leg and carry its current
+reason. Cancellation before pickup releases the lot and unearned funds.
+After pickup, a returning carrier, a recovered load or a confirmed loss
+settles according to the agreed terms. A detour or loading-point change
+keeps the original funding, custody and deadline unless the parties
+explicitly book new terms.
+
+### Optional stops and personal caches
+
+A cache is ordinary storage at a memorable place. The player can leave a
+spare tool, empty flask, treatment, or food for a trip they expect to make.
+To serve a carrier, grant permission for a defined kind and quantity of
+supplies at that exact stop for that worker or order. A carrier can only
+take a useful, available unit within reach of its standing square. Commit
+the supply debit and its effect together. Keep private holdings and booked
+cargo out of the supply offer. Give the player a normal view of what is
+left and keep manual use of their own stock. Town stops require an
+authorized fixture under the local placement rules.
+
+Use stops when they change the route. A stop might let a worker treat a
+slippery doorstep, reach a conventional supply they already use, or wait
+in a better place while a crossing opens. Keep the route usable when a
+carrier has sufficient supplies or can take a detour. A depleted stop can
+change the live choice without making every settlement depend on constant
+refills. Water should use actual actor exposure and finite relief. The
+current Beating exposure clock tracks the player, and idle NPC well visits
+end beside the water. A visible carrier thirst loop needs its own
+qualification. A later medicine cache can reuse the finite dose and actual
+HP change already verified when the player treated Kesset. Carrier
+withdrawal and self-treatment need separate proof. [Glare clock](../Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs) · [Well visits](../Assets/Scripts/Gameplay/AI/Goals/VisitWaterSourceGoal.cs) · [Civilian treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
+
+### Delays, recovery and time away
+
+An obstruction pauses or reroutes the carrier with custody intact. A moved
+fitting or changed receiver requires a fresh check at the new standing
+square. Payment follows the original contract. A lost carrier can leave
+recoverable cargo in the world. The recipient checks an overdue report,
+a firsthand sighting, a body or a recovered parcel. Seeing a carrier alive
+can change where someone searches and leaves the delivery itself outstanding.
+
+Loaded movement uses real turns and the same movement rules as other
+actors. The first adjacent-zone trial should use one known crossing and one
+exact handoff of actor and cargo between chunks. A saved crossing state
+holds origin custody until destination entry commits. Check destination
+access, then update both zone memberships under one crossing receipt. A
+blocked entry keeps the original load with its carrier at the edge.
+Continue restores the exact carrier and cargo once in their committed
+place. Route observations read this state through what the player knows.
+
+Existing local carriers can
+pause while away even as the saved game clock advances a separate deadline.
+Peat Works allows one game day for pickup. At Wayside an overdue date can
+open a search. A later unattended route may advance only
+through bounded, known legs on the saved game clock. Store the last
+confirmed stop and event receipt. If relevant past conditions cannot be
+established, hold the shipment at the last confirmed point. Work completed
+while away needs the same custody, debit, receipt and interruption behavior
+as loaded work. Long absences and repeated Continue cannot generate a backlog
+of payouts or encounters. Use one active leg, bounded search, and relevant
+route changes to limit simulation work.
+
+Site protection covers the assets and threat responses that were qualified.
+A creature must be present, able to detect a relevant cue and able to reach
+a contact before the site resolves an encounter. Reliable protection should
+preserve the covered fitting and reserved goods while the player explores.
+A secure site can still have a blocked road. Physical loot comes from an
+actual defeated creature and follows its ordinary drops.
+
+For settlement character, retain local specialists and terms. Gantry’s
+exchange, Tally’s Concord network, Sill’s provisioning, and Sumphold’s peat
+work can create different reasons for a trip. The geography and material
+culture guide which trades feel ordinary in each place. Local consent and
+useful work still govern actual offers. Concord has defined carriage limits.
+Tent-Right offers a precedent for guest water as hospitality. A buyer’s
+trust could shape who offers regular business as a later optional rule.
+[Travel and settlement geography](../Lore/History/02_Geography.md) · [Material culture](../Lore/History/08_MaterialCulture.md) · [Concord carriage contract](../Lore/Codex/06_ConcordCarriageContract.md) · [Tent-Right](../Lore/Factions/07_TentRight.md)
+
+## First complete routes to qualify
+
+1. **One existing load and one optional stop.** At Gleaners’, use the
+   existing hired-carrier order, actual parcel and shelf. A grit stop is the
+   first candidate because an ordinary grit application already let that
+   loaded carrier walk across a slippery step. Verify that the carrier can
+   take an authorized unit and apply the same physical effect. The player
+   can treat the step themselves, use a dry alternative where one exists,
+   or carry the load. Begin with the existing controlled footing comparison
+   and qualify a natural worksite reason before adding a regular order.
+2. **One adjacent-zone crossing.** Select an existing road or named
+   transfer point. Verify the carrier and exact cargo on each side, either
+   via a continuous walk or a witnessed relay. Compare a normal open route
+   and an honest interruption. Keep loss and party AI integrated.
+3. **A field-to-town lot.** At one fishing or processing site, connect an
+   earned output to a consumer. The Stump trap already fills its adjacent
+   box, and Morrowfast already cooks the fish. Qualify a buyer with a
+   funded need and a real use for the output. Keep hand retrieval and
+   carrying available. Verify the shipment through consumption or receipt
+   into actual shop stock.
+4. **A recurring route with a second use.** Connect a specific finite
+   demand and funding source to one completed leg. Confirm new demand with
+   the customer or through actual stock use. Let a second contract or a
+   traveler benefit from one improvement. Compare a different generated
+   layout or regional supply schedule before opening the route system widely.
+
+For the first stop, compare no permission, an empty stop, a compatible
+available unit, and a deliberately skipped stop. Record the carrier’s step,
+inventory, exact cargo, stop contents, purse and receipt before and after.
+Interrupt the transfer, close the edge, and Continue mid-leg. A completion
+should show the same goods reaching a real use and the carrier taking the
+next step for a reason the player can see.

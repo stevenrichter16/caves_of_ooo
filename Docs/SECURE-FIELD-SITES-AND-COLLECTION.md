@@ -14,6 +14,9 @@ The player can use the same site for their own expeditions, one buyer, or neithe
 
 ## Trade routes as a core mechanic
 
+The [trade-route architecture](TRADE-ROUTES.md) covers shipment custody,
+markets, personal caches, and the transition to inter-zone travel.
+
 The player wants routes between towns, villages and field fittings to be a
 lasting part of play. The starting point is a real destination that needs
 goods. From there the player can choose how much to carry, who will carry

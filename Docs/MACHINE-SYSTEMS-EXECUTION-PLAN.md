@@ -1,3 +1,13 @@
+**Trade route architecture — November 29, 2026, America/Chicago.**
+Audited live porter hire, NPC freight and search, paid field buyers,
+loading and defense, physical catches, rotating market stock and
+timed Concord freight. The first proposed stop authorizes a loaded
+Gleaners’ carrier to take one real grit dose and use the existing footing
+effect. Compare stocked, empty, and skipped stops, then verify exact
+cargo and receipt through Continue. Adjacent-zone physical movement and
+recurring demand have separate gates. The Stump cache remains the latest
+verified Mac delivery. [Trade route architecture](TRADE-ROUTES.md)
+
 **Store a catch at the Stump ledge — November 29, 2026, America/Chicago.**
 The trap can put its catch into a nearby owned camp box in one action.
 The player stands within reach of both. Taking it by hand remains

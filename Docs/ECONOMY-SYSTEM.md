@@ -18,6 +18,9 @@ The consignment uses the exchange's stock schedule. Physical porter work
 retains its own cargo, delivery and search rules.
 [Gantry trade and material use](Verification/MachineSystems/GantryCaravanStock20261128/README.md)
 
+The [trade-route architecture](TRADE-ROUTES.md#cargo-payment-and-stock)
+describes how scheduled imports can coexist with physical merchant deliveries.
+
 ## Material banks and local credit
 
 Proposed direction, approved in conversation November 26, 2026. The player

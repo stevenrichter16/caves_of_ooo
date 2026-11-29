@@ -14,6 +14,9 @@ not "complete the town's road project." Ordinary local porter service works
 without first repairing a road or building a loading bay. Those investments
 become optional when the player's chosen work makes repeated use worthwhile.
 
+The [trade-route architecture](TRADE-ROUTES.md) carries these local rules
+into field collection, optional stops and settlement trade.
+
 ## Repeatable problems, different approaches
 
 Use a small vocabulary of physical needs with varied local circumstances,
