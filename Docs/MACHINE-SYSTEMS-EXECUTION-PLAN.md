@@ -1,3 +1,11 @@
+**See what the Peat Works strainer needs — November 29, 2026, America/Chicago.**
+The strainer shows the eligible gourd count and short recipe on the first
+page. Nearby interaction explains a shortfall. The ordinary action spent
+the two harvested gourds and made one lamp oil. Fresh Continue preserved
+the result. The broad run passed 479 of 480, with the same Torch re-equip
+failure as the old-code comparison.
+[Native recipe, readers and regression](Verification/MachineSystems/PeatOilReader20261129/README.md)
+
 **Read the camp still’s four uses — November 29, 2026, America/Chicago.**
 The carried and placed readers name brewing, settling, baking and
 distilling. The placed overview gives the minimum charges, heat

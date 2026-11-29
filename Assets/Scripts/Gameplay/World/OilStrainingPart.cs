@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Data;
@@ -7,17 +8,37 @@ namespace CavesOfOoo.Core
 {
     /// <summary>A supervised, finite preparation at a physical bench. Quantities
     /// are authored item measures, not liquid drams or a thermal simulation.</summary>
-    public sealed class OilStrainingPart : Part, IDescribeState
+    public sealed class OilStrainingPart : Part, IDescribeState, IDescribeUse, IMenuStatus
     {
         // ── reader contract (Docs/MACHINE-READERS.md) ──
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
-        public string DescribeState(DescribeContext context) => Describe();
+        public string DescribeState(DescribeContext context) => ReaderContext(context)
+            ? $"{EligibleInputs(context.Viewer).Length}/{InputGourds} frog-oil gourds in your pack."
+            : null;
+
+        public void DescribeUse(DescribeContext context, UseGuide guide)
+        {
+            if (!ReferenceEquals(context.Owner, ParentEntity) || !Payload(ParentEntity)
+                || ParentEntity.GetPart<OilStrainingPart>() != this) return;
+            guide.How.Add("Stand beside the strainer. Press C toward it and choose strain.");
+            guide.Needs.Add($"{InputGourds} frog-oil gourds in your pack. No heat or fee.");
+            guide.Limits.Add("Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.");
+            guide.Notes.Add("The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.");
+            guide.Notes.Add($"Use lamp oil on an unlit torch in your pack. It adds up to {TorchRefuelPart.FuelPerMeasure} fuel, limited by the torch’s capacity.");
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (!ReaderContext(context)) return;
+            int count = EligibleInputs(context.Viewer).Length;
+            if (count < InputGourds) lines.Add($"Bring {InputGourds} frog-oil gourds. You have {count} ready.");
+        }
 
         public override string Name => "OilStraining";
         public const string Blueprint="PeatOilStrainer", CommandPrefix="StrainFrogOil|";
+        const int InputGourds = 2;
         public static bool IsCommand(string command)=>command?.StartsWith(CommandPrefix,StringComparison.Ordinal)==true;
-        public string Describe()=>"Cold-strain 2 carried frog-oil gourds into 1 lamp-oil measure in one action. Carried weight: 2 to 1. Both quoted gourds are consumed; straining residue is discarded here and cannot be recovered. Lamp oil can later restore up to 25 fuel to an unlit packed torch, limited by its capacity. Keep raw oil for greasing ground or trade. No heat or waiting is required.";
         static bool Parts(Entity e,params string[] names)=>e!=null&&e.Parts.Count==names.Length
             &&names.All(n=>e.Parts.Count(p=>p!=null&&p.Name==n&&p.ParentEntity==e)==1);
         internal static bool Payload(Entity e)=>e?.BlueprintName==Blueprint&&!string.IsNullOrEmpty(e.ID)
@@ -52,6 +73,9 @@ namespace CavesOfOoo.Core
             &&actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true&&Grid(actor,zone)&&Grid(ParentEntity,zone)
             &&zone.GetEntityCell(ParentEntity).IsVisible&&zone.GetEntityCell(ParentEntity).Explored
             &&SpatialQuery.Distance(zone,actor,ParentEntity)<=1;
+        bool ReaderContext(DescribeContext context) => ReferenceEquals(context.Owner, ParentEntity)
+            && Context(context.Viewer, context.Zone)
+            && context.Zone.GetEntityCell(ParentEntity) == context.Cell;
         static bool Raw(Entity e)=>e?.BlueprintName=="FrogOil"&&Parts(e,"Render","Physics","Examinable","Commerce")
             &&!e.HasTag("Creature")&&!e.HasTag("Terrain")&&e.GetPart<RenderPart>().Visible&&e.GetPart<PhysicsPart>().Weight==1
             &&!e.GetPart<PhysicsPart>().Solid&&e.GetPart<CommercePart>().Value==8;
@@ -61,6 +85,9 @@ namespace CavesOfOoo.Core
             &&e.GetPart<StackerPart>().MaxStack==99&&e.GetPart<ReagentPart>().PropertiesRaw=="combustible:3, viscous:1";
         static bool RawCarried(Entity actor,Entity e)=>Raw(e)&&WorldResourceActions.Carried(actor,e)&&actor.GetPart<InventoryPart>().CanConsumeOne(e);
         static bool OilCarried(Entity actor,Entity e)=>Oil(e)&&PreparationActions.Carried(actor,e);
+        static Entity[] EligibleInputs(Entity actor) => actor.GetPart<InventoryPart>()?.Objects
+            .Where(o => RawCarried(actor, o)).Take(InputGourds).ToArray() ?? Array.Empty<Entity>();
+
         public override bool HandleEvent(GameEvent e)
         {
             var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
@@ -68,9 +95,9 @@ namespace CavesOfOoo.Core
             {
                 if(Context(actor,zone))
                 {
-                    var inputs=actor.GetPart<InventoryPart>().Objects.Where(o=>RawCarried(actor,o)).Take(2).ToArray();
-                    if(inputs.Length==2)e.GetParameter<InventoryActionList>("Actions")?.AddAction("OilStraining",
-                        "strain 2 frog oil -> 1 lamp oil (1 action)",CommandPrefix+Uri.EscapeDataString(inputs[0].ID)+"|"+Uri.EscapeDataString(inputs[1].ID),'s',20);
+                    var inputs=EligibleInputs(actor);
+                    if(inputs.Length==InputGourds)e.GetParameter<InventoryActionList>("Actions")?.AddAction("OilStraining",
+                        $"strain {InputGourds} frog oil -> 1 lamp oil (1 action)",CommandPrefix+Uri.EscapeDataString(inputs[0].ID)+"|"+Uri.EscapeDataString(inputs[1].ID),'s',20);
                 }
                 return true;
             }
@@ -107,7 +134,7 @@ namespace CavesOfOoo.Core
         {
             bool Refuse()=>PreparationActions.Reject(actor,ParentEntity,command,"strainer_or_supplies_unavailable");
             if(tx==null||!Context(actor,zone))return Refuse();
-            var fields=command.Split('|');if(fields.Length!=3)return Refuse();
+            var fields=command.Split('|');if(fields.Length!=InputGourds+1)return Refuse();
             var first=WorldResourceActions.ExactCarried(actor,fields[1]);var second=WorldResourceActions.ExactCarried(actor,fields[2]);
             if(first==second||!RawCarried(actor,first)||!RawCarried(actor,second))return Refuse();
             var factory=SeedPart.Factory;var pack=actor.GetPart<InventoryPart>();

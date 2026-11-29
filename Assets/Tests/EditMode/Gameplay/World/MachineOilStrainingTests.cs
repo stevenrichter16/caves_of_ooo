@@ -168,10 +168,61 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void ReaderDeclaresRecipeLossAndExistingConsumerWithoutGrantingStock()
         {
-            var bench=Bench();var a=Carry("FrogOil");var b=Carry("FrogOil");var before=Pack.Objects.ToArray();
-            string text=bench.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone,Zone.GetEntityCell(bench),Actor);
-            StringAssert.Contains("discarded",text);StringAssert.Contains("25 fuel",text);StringAssert.Contains("one action",text);
-            CollectionAssert.AreEqual(before,Pack.Objects);Assert.AreEqual(0,Count("LampOil"));
+            var bench = Bench();
+            Carry("FrogOil");
+            Carry("FrogOil");
+            var before = Pack.Objects.ToArray();
+            var cell = Zone.GetEntityCell(bench);
+            int tick = WorldClock.CurrentTick;
+            var document = ExamineDocumentBuilder.BuildWorld(bench, Zone, cell, Actor);
+
+            string overview = string.Join("\n", document.Sections.Where(s => !s.DetailsOnly).Select(s => s.Text));
+            StringAssert.Contains("2/2 frog-oil gourds", overview);
+            StringAssert.Contains("No heat or fee", overview);
+            StringAssert.Contains("1 measure of lamp oil in one action", overview);
+            StringAssert.Contains("residue is discarded", overview);
+            Assert.That(overview, Does.Not.Contain("25 fuel").And.Not.Contain("cloth-lined"));
+            var notes = document.Sections.Single(s => s.Heading == UseGuides.NotesHeading);
+            Assert.That(notes.DetailsOnly, Is.True);
+            StringAssert.Contains("25 fuel", notes.Text);
+            StringAssert.Contains("unlit torch", notes.Text);
+            Assert.That(document.Sections.Single(s => s.Heading == "Description").DetailsOnly, Is.True);
+
+            string shortcut = bench.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor);
+            StringAssert.Contains("residue is discarded", shortcut);
+            StringAssert.Contains("25 fuel", shortcut);
+            Assert.That(WorldClock.CurrentTick, Is.EqualTo(tick));
+            Assert.That(Pack.Objects, Is.EqualTo(before));
+            Assert.That(Count("LampOil"), Is.Zero);
+        }
+
+        [Test]
+        public void StrainerMenuNamesMissingEligibleGourdsAndClearsWhenItCanQuote()
+        {
+            var bench = Bench();
+            var cell = Zone.GetEntityCell(bench);
+            var altered = Carry("FrogOil");
+            altered.GetPart<CommercePart>().Value = 9;
+            var lines = new List<string>();
+            StateReader.CollectMenuStatus(bench, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.EqualTo(new[] { "Bring 2 frog-oil gourds. You have 0 ready." }));
+            Assert.That(Actions(bench).Any(a => a.Command.StartsWith(Prefix)), Is.False);
+
+            var first = Carry("FrogOil");
+            lines.Clear();
+            StateReader.CollectMenuStatus(bench, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.EqualTo(new[] { "Bring 2 frog-oil gourds. You have 1 ready." }));
+            cell.IsVisible = false;
+            lines.Clear();
+            StateReader.CollectMenuStatus(bench, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.Empty);
+
+            cell.IsVisible = true;
+            var second = Carry("FrogOil");
+            StateReader.CollectMenuStatus(bench, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.Empty);
+            Assert.That(Choice(bench, Prefix), Is.EqualTo(Cmd(first, second)));
+            CollectionAssert.IsSubsetOf(new[] { altered, first, second }, Pack.Objects);
         }
         [Test] public void CallbackCannotMoveTheFunctionToAnotherBench()
         {
@@ -220,6 +271,7 @@ namespace CavesOfOoo.Tests
                 var grid=new UnityEngine.GameObject("Oil reader grid");grid.transform.SetParent(ui.Root.transform);grid.AddComponent<UnityEngine.Grid>();
                 UnityEngine.Tilemaps.Tilemap Tiles(string n){var go=new UnityEngine.GameObject(n);go.transform.SetParent(grid.transform);return go.AddComponent<UnityEngine.Tilemaps.Tilemap>();}
                 reader.Tilemap=Tiles("Text");reader.BgTilemap=Tiles("Background");menu.Tilemap=Tiles("Menu text");menu.BgTilemap=Tiles("Menu background");
+                MessageLog.Clear();
                 const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
                 var state=typeof(InputHandler).GetField("_worldActionMenuReturnState",hidden);state.SetValue(ui.Input,Enum.Parse(state.FieldType,"Normal"));
                 typeof(InputHandler).GetMethod("OpenWorldActionMenuFor",hidden).Invoke(ui.Input,new object[]{bench,Zone.GetEntityCell(bench),false});

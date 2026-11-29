@@ -1,3 +1,10 @@
+**The oil strainer explains its available stock and actual cost.**
+An adjacent player sees the exact eligible gourd count. Straining uses
+both gourds, makes one lamp oil, takes one action and discards the
+residue. Details describes capped torch refueling, other raw-oil uses
+and the strainer's history. The live menu names the shortfall.
+[Peat Works oil reader and retained product](Verification/MachineSystems/PeatOilReader20261129/README.md)
+
 **The camp still gives a short and accurate first read.**
 The carried guide names the available kinds of work. Once placed,
 each operation gets a separate line with minimum materials, heat

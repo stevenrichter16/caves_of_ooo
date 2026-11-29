@@ -1,0 +1,1285 @@
+{
+  "baseline-old-checkpoint": {
+    "tick": 3620,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 23,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "2679",
+        "BlueprintName": "Dagger",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "Game saved.",
+      "You equip torch.",
+      "You unequip dagger.",
+      "You equip torch.",
+      "You light the torch.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "baseline-original-menu": {
+    "cursor": 0,
+    "target": "14414",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "examine",
+    "rows": [
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "baseline-old-reader": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "Cold-strain 2 carried frog-oil gourds into 1 lamp-oil measure in one action. Carried weight: 2 to 1. Both quoted gourds are consumed; straining residue is discarded here and cannot be recovered. Lamp oil can later restore up to 25 fuel to an unlit packed torch, limited by its capacity. Keep raw oil for greasing ground or trade. No heat or waiting is required.",
+        "OverviewText": "Cold-strain 2 carried frog-oil gourds into 1 lamp-oil measure in one action. Carried weight: 2 to 1. Both quoted gourds are consumed; straining residue is discarded here and cannot be recovered. Lamp oil can later restore up to 25 fuel to an unlit packed torch, limited by its capacity. Keep raw oil for greasing ground or trade. No heat or waiting is required.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "DetailsOnly": false
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "Cold-strain 2 carried frog-oil gourds into 1",
+      "lamp-oil measure in one action. Carried weight: 2",
+      "to 1. Both quoted gourds are consumed; straining",
+      "residue is discarded here and cannot be recovered.",
+      "Lamp oil can later restore up to 25 fuel to an",
+      "unlit packed torch, limited by its capacity. Keep",
+      "raw oil for greasing ground or trade. No heat or",
+      "waiting is required.",
+      "",
+      "A cloth-lined wooden straining bench left in the",
+      "old equipment shed. Rendered frog oil can be worked",
+      "through it into a smaller measure of lamp oil. Its",
+      "use is shared; it asks no fee.",
+      "",
+      "Type: Object",
+      "Composition: Wood"
+    ],
+    "footer": "[Enter] Close   [Esc] Back",
+    "tick": 3620
+  },
+  "empty-before-reading": {
+    "tick": 3620,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 23,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "2679",
+        "BlueprintName": "Dagger",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "Game saved.",
+      "You equip torch.",
+      "You unequip dagger.",
+      "You equip torch.",
+      "You light the torch.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "empty-menu": {
+    "cursor": 0,
+    "target": "14414",
+    "status": [
+      "Bring 2 frog-oil gourds. You have 0 ready."
+    ],
+    "mode": "WorldActionMenuOpen",
+    "selected": "examine",
+    "rows": [
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "empty-overview": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "0/2 frog-oil gourds in your pack.",
+        "OverviewText": "0/2 frog-oil gourds in your pack.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "OverviewText": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.\nUse lamp oil on an unlit torch in your pack. It adds up to 25 fuel, limited by the torch’s capacity.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "0/2 frog-oil gourds in your pack.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the strainer. Press C toward it and choose strain.",
+      "Needs: 2 frog-oil gourds in your pack. No heat or fee.",
+      "Cost and limits: Make 1 measure of lamp oil in one action. Both gourds",
+      "are used up and the residue is discarded.",
+      "",
+      "Type: Object",
+      "Composition: Wood"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 3620
+  },
+  "empty-details": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "0/2 frog-oil gourds in your pack.",
+        "OverviewText": "0/2 frog-oil gourds in your pack.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "OverviewText": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.\nUse lamp oil on an unlit torch in your pack. It adds up to 25 fuel, limited by the torch’s capacity.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "USE NOTES",
+      "",
+      "The batch reduces carried weight by 1 lb. You can also sell raw oil or",
+      "use it to grease the ground.",
+      "Use lamp oil on an unlit torch in your pack. It adds up to 25 fuel,",
+      "limited by the torch’s capacity.",
+      "",
+      "A cloth-lined wooden straining bench left in the old equipment shed.",
+      "Rendered frog oil can be worked through it into a smaller measure of",
+      "lamp oil. Its use is shared; it asks no fee."
+    ],
+    "footer": "[Enter] overview [Esc] [Tab] Overview",
+    "tick": 3620
+  },
+  "empty-after-reading": {
+    "tick": 3620,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 23,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "2679",
+        "BlueprintName": "Dagger",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "You unequip dagger.",
+      "You equip torch.",
+      "You light the torch.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Autosaved.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "Examined peat-cutter’s oil strainer."
+    ]
+  },
+  "ready-native-source": {
+    "tick": 3240,
+    "player": [
+      65,
+      0
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 25,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "283875759b6542cab96de233650933da",
+        "BlueprintName": "Torch",
+        "count": 1,
+        "fuel": 49.7,
+        "lit": true
+      },
+      {
+        "ID": "13869",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "13870",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "You gain 5 XP.",
+      "reedfrog is no longer burning.",
+      "Your reputation with the wild beasts worsens.",
+      "Your reputation with the Villagers improves.",
+      "reedfrog takes 1 fire damage.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "walk-to-strainer-59-6": {
+    "zone": "Overworld.17.7.0",
+    "x": 59,
+    "y": 6,
+    "tick": 3320,
+    "hp": 20,
+    "effects": [],
+    "contents": [
+      {
+        "id": "14525",
+        "bp": "StoneFloor",
+        "name": "stone floor"
+      },
+      {
+        "id": "2678",
+        "bp": "Player",
+        "name": "you"
+      }
+    ],
+    "mode": "Normal",
+    "log": [
+      "You [left hand: fist] hit reedfrog in the feet for 1 damage! (4 HP remaining)",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Ember Spit - choose a direction.",
+      "reedfrog catches fire!",
+      "Your ember spatters across reedfrog, and catches!",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "reedfrog is killed by you!",
+      "You gain 5 XP.",
+      "reedfrog is no longer burning.",
+      "Your reputation with the wild beasts worsens.",
+      "Your reputation with the Villagers improves.",
+      "reedfrog takes 1 fire damage.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "ready-before-reading": {
+    "tick": 3320,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 25,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "283875759b6542cab96de233650933da",
+        "BlueprintName": "Torch",
+        "count": 1,
+        "fuel": 49.7,
+        "lit": true
+      },
+      {
+        "ID": "13869",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "13870",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "reedfrog is no longer burning.",
+      "Your reputation with the wild beasts worsens.",
+      "Your reputation with the Villagers improves.",
+      "reedfrog takes 1 fire damage.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "ready-menu": {
+    "cursor": 0,
+    "target": "14414",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "strain 2 frog oil -> 1 lamp oil (1 action)",
+    "rows": [
+      {
+        "Display": "strain 2 frog oil -> 1 lamp oil (1 action)",
+        "key": "s",
+        "Command": "StrainFrogOil|13869|13870",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "spread grease north (1 item) [frog oil]",
+        "key": "\u0000",
+        "Command": "SpreadGrease|Overworld.17.7.0|59|6|59|5|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "13869"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "ready-overview": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "2/2 frog-oil gourds in your pack.",
+        "OverviewText": "2/2 frog-oil gourds in your pack.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.\nRight now you can: strain 2 frog oil -> 1 lamp oil (1 action).",
+        "OverviewText": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.\nUse lamp oil on an unlit torch in your pack. It adds up to 25 fuel, limited by the torch’s capacity.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "2/2 frog-oil gourds in your pack.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the strainer. Press C toward it and choose strain.",
+      "Needs: 2 frog-oil gourds in your pack. No heat or fee.",
+      "Cost and limits: Make 1 measure of lamp oil in one action. Both gourds",
+      "are used up and the residue is discarded.",
+      "Right now you can: strain 2 frog oil -> 1 lamp oil (1 action).",
+      "",
+      "Type: Object",
+      "Composition: Wood"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 3320
+  },
+  "ready-details": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "2/2 frog-oil gourds in your pack.",
+        "OverviewText": "2/2 frog-oil gourds in your pack.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.\nRight now you can: strain 2 frog oil -> 1 lamp oil (1 action).",
+        "OverviewText": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.\nUse lamp oil on an unlit torch in your pack. It adds up to 25 fuel, limited by the torch’s capacity.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "USE NOTES",
+      "",
+      "The batch reduces carried weight by 1 lb. You can also sell raw oil or",
+      "use it to grease the ground.",
+      "Use lamp oil on an unlit torch in your pack. It adds up to 25 fuel,",
+      "limited by the torch’s capacity.",
+      "",
+      "A cloth-lined wooden straining bench left in the old equipment shed.",
+      "Rendered frog oil can be worked through it into a smaller measure of",
+      "lamp oil. Its use is shared; it asks no fee."
+    ],
+    "footer": "[Enter] overview [Esc] [Tab] Overview",
+    "tick": 3320
+  },
+  "ready-overview-restored": {
+    "open": true,
+    "title": "peat-cutter’s oil strainer",
+    "subject": "14414",
+    "sections": [
+      {
+        "Heading": "Current state",
+        "Text": "2/2 frog-oil gourds in your pack.",
+        "OverviewText": "2/2 frog-oil gourds in your pack.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "How to use",
+        "Text": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.\nRight now you can: strain 2 frog oil -> 1 lamp oil (1 action).",
+        "OverviewText": "Stand beside the strainer. Press C toward it and choose strain.\nNeeds: 2 frog-oil gourds in your pack. No heat or fee.\nCost and limits: Make 1 measure of lamp oil in one action. Both gourds are used up and the residue is discarded.",
+        "DetailsOnly": false
+      },
+      {
+        "Heading": "Use notes",
+        "Text": "The batch reduces carried weight by 1 lb. You can also sell raw oil or use it to grease the ground.\nUse lamp oil on an unlit torch in your pack. It adds up to 25 fuel, limited by the torch’s capacity.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      },
+      {
+        "Heading": "Description",
+        "Text": "A cloth-lined wooden straining bench left in the old equipment shed. Rendered frog oil can be worked through it into a smaller measure of lamp oil. Its use is shared; it asks no fee.",
+        "OverviewText": "",
+        "DetailsOnly": true
+      }
+    ],
+    "page": 0,
+    "count": 1,
+    "lines": [
+      "CURRENT STATE",
+      "",
+      "2/2 frog-oil gourds in your pack.",
+      "",
+      "HOW TO USE",
+      "",
+      "Stand beside the strainer. Press C toward it and choose strain.",
+      "Needs: 2 frog-oil gourds in your pack. No heat or fee.",
+      "Cost and limits: Make 1 measure of lamp oil in one action. Both gourds",
+      "are used up and the residue is discarded.",
+      "Right now you can: strain 2 frog oil -> 1 lamp oil (1 action).",
+      "",
+      "Type: Object",
+      "Composition: Wood"
+    ],
+    "footer": "[Enter] close [Esc] [Tab] Details",
+    "tick": 3320
+  },
+  "ready-after-reading": {
+    "tick": 3320,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 25,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "283875759b6542cab96de233650933da",
+        "BlueprintName": "Torch",
+        "count": 1,
+        "fuel": 49.7,
+        "lit": true
+      },
+      {
+        "ID": "13869",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "13870",
+        "BlueprintName": "FrogOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "Your reputation with the Villagers improves.",
+      "reedfrog takes 1 fire damage.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "Examined peat-cutter’s oil strainer."
+    ]
+  },
+  "04-strain-earned-oil-row": {
+    "cursor": 0,
+    "target": "14414",
+    "status": [],
+    "mode": "WorldActionMenuOpen",
+    "selected": "strain 2 frog oil -> 1 lamp oil (1 action)",
+    "rows": [
+      {
+        "Display": "strain 2 frog oil -> 1 lamp oil (1 action)",
+        "key": "s",
+        "Command": "StrainFrogOil|13869|13870",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "spread grease north (1 item) [frog oil]",
+        "key": "\u0000",
+        "Command": "SpreadGrease|Overworld.17.7.0|59|6|59|5|1",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "13869"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "ready-after-straining": {
+    "tick": 3330,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 24,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "283875759b6542cab96de233650933da",
+        "BlueprintName": "Torch",
+        "count": 1,
+        "fuel": 49.7,
+        "lit": true
+      },
+      {
+        "ID": "16367",
+        "BlueprintName": "LampOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "Examined peat-cutter’s oil strainer.",
+      "Interact — choose a direction, or . for underfoot.",
+      "You strain two frog-oil gourds into one lamp-oil measure. The straining residue is discarded. Use the oil on an unlit packed torch, or keep it for greasing or alchemy.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "strained-fresh-continue": {
+    "tick": 3330,
+    "player": [
+      59,
+      6
+    ],
+    "hp": 20,
+    "bench": "14414",
+    "at": [
+      59,
+      5
+    ],
+    "weight": 24,
+    "contents": [
+      {
+        "ID": "2680",
+        "BlueprintName": "HealingTonic",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2681",
+        "BlueprintName": "DriedMeat",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2682",
+        "BlueprintName": "WateringGrimoire",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2683",
+        "BlueprintName": "CandyCarrotSeed",
+        "count": 4,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "2684",
+        "BlueprintName": "EmberwheatSeed",
+        "count": 2,
+        "fuel": null,
+        "lit": null
+      },
+      {
+        "ID": "8705",
+        "BlueprintName": "Torch",
+        "count": 2,
+        "fuel": 50.0,
+        "lit": true
+      },
+      {
+        "ID": "283875759b6542cab96de233650933da",
+        "BlueprintName": "Torch",
+        "count": 1,
+        "fuel": 49.7,
+        "lit": true
+      },
+      {
+        "ID": "16367",
+        "BlueprintName": "LampOil",
+        "count": 1,
+        "fuel": null,
+        "lit": null
+      }
+    ],
+    "log": [
+      "Interact — choose a direction, or . for underfoot.",
+      "You harvest reedfrog corpse: 2 x FrogOil.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ",
+      "Interact — choose a direction, or . for underfoot.",
+      "Examined peat-cutter’s oil strainer.",
+      "Interact — choose a direction, or . for underfoot.",
+      "You strain two frog-oil gourds into one lamp-oil measure. The straining residue is discarded. Use the oil on an unlit packed torch, or keep it for greasing or alchemy.",
+      "ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ"
+    ]
+  },
+  "strained-menu-after-reload": {
+    "cursor": 0,
+    "target": "14414",
+    "status": [
+      "Bring 2 frog-oil gourds. You have 0 ready."
+    ],
+    "mode": "WorldActionMenuOpen",
+    "selected": "examine",
+    "rows": [
+      {
+        "Display": "examine",
+        "key": "x",
+        "Command": "Examine",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      },
+      {
+        "Display": "spread oil north (1 item) [lamp oil]",
+        "key": "\u0000",
+        "Command": "MaterialField|Film|Overworld.17.7.0|59|6|59|5||1|oil",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": "16367"
+      },
+      {
+        "Display": "<< everything here",
+        "key": "\u0000",
+        "Command": "PickCell",
+        "IsDisabled": false,
+        "DisabledCode": "",
+        "DisabledReason": "",
+        "Hint": "",
+        "via": null
+      }
+    ]
+  },
+  "tests": {
+    "red2": {
+      "passed": 53,
+      "failed": 2,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [
+        "CavesOfOoo.Tests.MachineOilStrainingTests.ReaderDeclaresRecipeLossAndExistingConsumerWithoutGrantingStock",
+        "CavesOfOoo.Tests.MachineOilStrainingTests.StrainerMenuNamesMissingEligibleGourdsAndClearsWhenItCanQuote"
+      ],
+      "sha256": "f06327b54a4895385bc9facc0294f2b2f38fe0b4767c3bac5500fbc6d5bf0182"
+    },
+    "broad-base": {
+      "passed": 476,
+      "failed": 4,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [
+        "CavesOfOoo.Tests.MachineOilStrainingTests.ReaderDeclaresRecipeLossAndExistingConsumerWithoutGrantingStock",
+        "CavesOfOoo.Tests.MachineOilStrainingTests.RealActionF1DeclaresLossAndConsumerWithoutProcessing",
+        "CavesOfOoo.Tests.MachineOilStrainingTests.StrainerMenuNamesMissingEligibleGourdsAndClearsWhenItCanQuote",
+        "CavesOfOoo.Tests.SoddenNativeContentCoverageTests.PlayerAndCurrentEquipmentRemainApprovedThroughWearCarryAndGroundTransitions(\"Torch\")"
+      ],
+      "sha256": "eab779b76d2a3ec556f2932a45a843d2f5d158a06b3b4da1c34a1cd393cd0730"
+    },
+    "final": {
+      "passed": 478,
+      "failed": 2,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [
+        "CavesOfOoo.Tests.MachineOilStrainingTests.RealActionF1DeclaresLossAndConsumerWithoutProcessing",
+        "CavesOfOoo.Tests.SoddenNativeContentCoverageTests.PlayerAndCurrentEquipmentRemainApprovedThroughWearCarryAndGroundTransitions(\"Torch\")"
+      ],
+      "sha256": "b705629e1147a490f0f600d6748dcf4826954bb0f132a7a4422cdcf7885e4656"
+    },
+    "final2": {
+      "passed": 479,
+      "failed": 1,
+      "inconclusive": 0,
+      "skipped": 0,
+      "failures": [
+        "CavesOfOoo.Tests.SoddenNativeContentCoverageTests.PlayerAndCurrentEquipmentRemainApprovedThroughWearCarryAndGroundTransitions(\"Torch\")"
+      ],
+      "sha256": "c761e22f309554635406c8c864116025ba3a75048d6dc1177b26b06ce6bfb93b"
+    }
+  },
+  "archiveSha256": {
+    "Quick.json": "cffa9bb0d7d5fb9d2ecfbc648cb3e0526391987ab2087f2bcb531af67d3da442",
+    "Quick.sav.gz": "e2f30717743b75477a344c8d81ee9a833d53ebaa0c2a28ddd9a23890a0189fbb",
+    "Quick.json.bak": "cfe0bd62c480de8843dc15f5f7866cc1ff13e2ecdaf42e1d407ab966f1b15ed7",
+    "Quick.sav.gz.bak": "6928d95c38662dd29627037e6aa15d917686f7fc38b76f07226bf960eea011c2"
+  },
+  "preservation": {
+    "quick": {
+      "count": 880,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "preferences": {
+    "unity.DefaultCompany.caves-of-ooo": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [
+        "PT_Run",
+        "unity.player_session_count",
+        "unity.player_sessionid",
+        "unity_connect.session_id"
+      ],
+      "preservedSelection": null
+    },
+    "com.DefaultCompany.2D-URP": {
+      "expectedValuesMatched": true,
+      "exactOriginalBytes": true,
+      "sessionKeysRestored": [],
+      "preservedSelection": null
+    }
+  }
+}

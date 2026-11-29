@@ -112,6 +112,11 @@ the heat options. It shows which process uses the entire flask of mire.
 Exact fuel costs, batch yields, crust handling and lore are in Details.
 The live action rows still report what the current setup can do.
 
+The Peat Works oil strainer shows the current gourd count and the
+two-to-one recipe. Its nearby menu identifies a shortfall. The first
+page gives the time and loss. Details holds the capped torch refill,
+weight, raw-oil uses and the authored description.
+
 For keyboard actions that ask for a direction, name the target after the C
 prompt. The braced intake's outlets are a later menu choice. The tray overview
 shows how to gather and what the tray can hold. Use notes keeps the reagent
