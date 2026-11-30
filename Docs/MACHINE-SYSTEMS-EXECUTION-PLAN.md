@@ -1,3 +1,13 @@
+**Cinderhold workshop yard supplies finite fire-moss — November 30, 2026.**
+Newly generated yards have one reachable patch with three ordinary units.
+The notice points to the patch and the smith’s use. The existing harvest
+transaction exhausts it and Cinderhold retains its visited state. The
+focused native run passed 476 checks. Its six hauling rollback failures
+also reproduce on the prior source. Continue
+with a funded physical pickup from an owned box, settling receipt at the
+exact smith. Keep repeat scheduling dependent on that physical transfer.
+[Fire-moss source and pickup design](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
+
 **Merchant demand can change a daily weapon lot — November 29, 2026.**
 One real unit of the weaponsmith's tradeable fire-moss goes into a
 flame-quenched long sword at the next rotation. The shop supplies dry chaff,

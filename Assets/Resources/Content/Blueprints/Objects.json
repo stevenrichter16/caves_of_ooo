@@ -6911,6 +6911,31 @@
       "Tags": []
     },
     {
+      "Name": "CinderholdFireMossPatch",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "fire-moss patch" },
+          { "Key": "RenderString", "Value": "%" },
+          { "Key": "ColorString", "Value": "&R" },
+          { "Key": "RenderLayer", "Value": "4" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "false" },
+          { "Key": "Solid", "Value": "false" }
+        ] },
+        { "Name": "Harvestable", "Params": [
+          { "Key": "YieldBlueprint", "Value": "FireMoss" },
+          { "Key": "YieldMin", "Value": "3" },
+          { "Key": "YieldMax", "Value": "3" },
+          { "Key": "ActionText", "Value": "gather fire-moss (3)" }
+        ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "Three hand-sized mats cling to the warm stone. Gather them for kindling, brewing or the weaponsmith." }
+        ] }
+      ]
+    },
+    {
       "Name": "LampOil",
       "Inherits": "ReagentItem",
       "Parts": [

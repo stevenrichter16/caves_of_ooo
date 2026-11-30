@@ -1272,6 +1272,7 @@ namespace CavesOfOoo.Core
         protected override bool CanUnloadZone(string zoneID) => !LairStacks.RetainOnUnload(this, zoneID)
             && zoneID != CartHarnessPart.Site
             && !GleanersDistrict.Retain(zoneID)
+            && !CinderholdCompositionPlan.IsSupportedZone(zoneID)
             && !SoddenDistrict.Retain(zoneID)
             && !RetainMorrowfast(zoneID)
             && Wayhouse?.Retain(this,zoneID)!=true && Exploration?.Retain(this,zoneID)!=true

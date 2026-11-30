@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
     public sealed class CinderholdCompositionPlan
     {
         public const string ZoneID="Overworld.6.6.0";
+        internal const string FireMossPatch = "CinderholdFireMossPatch";
         public sealed class Room
         {
             public readonly string Role;
@@ -34,12 +35,13 @@ namespace CavesOfOoo.Core
         private static readonly (int x,int y)[] Directions={(0,-1),(-1,0),(1,0),(0,1)};
 
         public static bool IsSupportedZone(string id)=>id==ZoneID;
-        public static CinderholdCompositionPlan Create(string id,int seed,bool includeRecoveryTray=false,bool includeReclamation=false)
+        public static CinderholdCompositionPlan Create(string id,int seed,bool includeRecoveryTray=false,bool includeReclamation=false,
+            bool includeFireMoss=false)
         {
             if(!IsSupportedZone(id))throw new ArgumentException("The exact Cinderhold surface address is required.",nameof(id));
-            return new CinderholdCompositionPlan(seed,includeRecoveryTray,includeReclamation);
+            return new CinderholdCompositionPlan(seed,includeRecoveryTray,includeReclamation,includeFireMoss);
         }
-        private CinderholdCompositionPlan(int seed,bool includeRecoveryTray,bool includeReclamation)
+        private CinderholdCompositionPlan(int seed,bool includeRecoveryTray,bool includeReclamation,bool includeFireMoss)
         {
             Rooms=rooms.AsReadOnly();Profile=profile.AsReadOnly();
             var rng=new Random(FormationSelector.StableIndex(ZoneID+":"+seed,int.MaxValue));
@@ -79,6 +81,8 @@ namespace CavesOfOoo.Core
                 if(!CanRoute(x,y)){x=p.X;y=p.Y+1;}
                 JoinPublicRoute(x,y);
             }
+            if (includeFireMoss)
+                AddProfile(FireMossPatch, work.X + work.Width - 2, work.DoorY + 3);
             AddForestShoulders(rng);
         }
         private void AddRoom(string role,int x,int y,int width,int height,int offset,bool south)

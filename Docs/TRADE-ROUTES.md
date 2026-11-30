@@ -34,10 +34,12 @@ route depends on the goods, the carrier, and the ground in that playthrough.
 
 A weaponsmith consumes actual fire-moss on hand to flame-quench one blade
 for the next daily special lot. This gives a delivery a downstream use
-once the same goods arrive by porter. The shop already accepts hand
-sales. A recurring pickup still needs a fitting that supplies eligible
-moss and a physical delivery to that merchant.
-[Weapon merchant supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#fire-moss-for-the-smiths-next-lot)
+once the same goods arrive by porter. The shop accepts hand sales.
+Newly generated Cinderhold yards contain three harvestable units at a
+finite fire-moss patch. Other sources can supply the same demand.
+A recurring pickup still needs a fitting's finite available stock and
+a physical, paid delivery to that merchant.
+[Weapon merchant supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
 
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the

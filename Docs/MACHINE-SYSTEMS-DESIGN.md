@@ -115,7 +115,11 @@ boundary. The shop supplies dry kindling and an ordinary blade from the
 lot. Existing alchemy and quenching rules produce the burning effect.
 Hand delivery uses ordinary trade. A future fitting shipment will need
 to put the actual moss in that same receiver's stock.
-[Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#fire-moss-for-the-smiths-next-lot)
+The Cinderhold workshop yard adds one finite patch of three ordinary
+fire-moss to newly generated instances. Harvest, trade and weapon
+tempering use their shared rules. The patch also supplies portable
+kindling and alchemy.
+[Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
 
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.

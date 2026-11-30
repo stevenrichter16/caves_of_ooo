@@ -17,6 +17,31 @@ Continue. The trade screen shows whether moss is on hand for the next
 lot. Hand sale is the first route to the shelf. A later porter shipment
 can supply the same workshop by depositing actual eligible moss there.
 
+## A finite field source near the workshop
+
+The first local supply site is a patch on the warm stone at the far end
+of Cinderhold’s workshop yard. The workshop notice points to it. Gathering
+uses the ordinary harvest action and supplies three fire-moss at once.
+The patch is exhausted after gathering. Ordinary visits and Continue do
+not replace it. Only newly generated Cinderhold yards receive this patch.
+Other tradeable fire-moss remains useful to the same workshop.
+
+Three units support three separate daily lots if the smith keeps them.
+The player can instead save some for kindling or alchemy or stage the
+batch in a camp box. The yard has a permanent public approach and does
+not require a fitting, a road project or a new tool to gather from it.
+
+For the next delivery slice, the loading square and exact buyer are
+separate from the source of the material. A player-owned loading box can
+hold moss from any eligible source. A porter should lift the named
+physical lot, use the standard pathfinder or an agreed saved or
+remembered walk, and hand the same lot to Brinna. Quote the sale and
+who pays for carriage before reserving stock. Settle payment and buyer
+custody after receipt. A failed trip leaves surviving goods with their
+last confirmed holder. The workshop reads the same stock after a
+porter handover as after a hand sale. Recurring pickup is a later
+addition once that receipt works without grants or refill.
+
 ## Earlier standard-stock work
 
 User-requested extension now qualified in the Editor after independent source

@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
 using NUnit.Framework;
@@ -88,7 +90,8 @@ namespace CavesOfOoo.Tests
                 var expected = new[]
                 {
                     "ConcordFactor", "CinderholdNoticeBoard", "Chest", "Campfire", "TinkersForge",
-                    "SmithAnvil", "Weaponsmith", "CinderholdOilRecoveryTray", "ReleasedExtractionTool"
+                    "SmithAnvil", "Weaponsmith", "CinderholdOilRecoveryTray", "ReleasedExtractionTool",
+                    "CinderholdFireMossPatch"
                 };
                 CollectionAssert.AreEquivalent(expected,b.Plan.Profile.Select(p=>p.Blueprint));
                 foreach(var bp in expected)Assert.IsFalse(z.GetAllEntities().Any(e=>e.BlueprintName==bp));
@@ -113,6 +116,61 @@ namespace CavesOfOoo.Tests
                 Assert.IsFalse(z.GetAllEntities().Any(e=>e.BlueprintName=="LastCounterSign"));
                 var before=z.GetAllEntities().ToArray();Assert.IsFalse(late.BuildZone(z,f,new Random(3)));CollectionAssert.AreEquivalent(before,z.GetAllEntities());
             }finally{LootTableRegistry.ResetForTests();}
+        }
+
+        [TestCase(64)]
+        [TestCase(1729)]
+        [TestCase(729490642)]
+        public void WorkshopYardHasOneReachableFiniteMossPatch(int seed)
+        {
+            var factory = Factory();
+            var oldHarvestFactory = HarvestablePart.Factory;
+            HarvestablePart.Factory = factory;
+            try
+            {
+                var manager = new OverworldZoneManager(factory, seed);
+                var zone = manager.GetZone(Id);
+                manager.SetActiveZone(zone);
+                var source = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdFireMossPatch");
+                var notice = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+                StringAssert.Contains("Fire-moss grows", notice.GetPart<ExaminablePart>().Text);
+                var (x, y) = zone.GetEntityPosition(source);
+                var footprint = zone.GetCell(x, y);
+                Assert.IsFalse(footprint.IsInterior);
+                Assert.IsFalse(footprint.BlocksMovement());
+                Assert.IsTrue(Flood(zone)[x, y]);
+                Assert.That(source.GetPart<PhysicsPart>(), Is.Not.Null);
+                Assert.IsFalse(source.GetPart<PhysicsPart>().Takeable);
+                Assert.AreEqual("FireMoss", source.GetPart<HarvestablePart>().YieldBlueprint);
+
+                var actor = Player();
+                Assert.IsTrue(zone.AddEntity(actor, x, y));
+                var action = new PerformInventoryActionCommand(source, "Harvest");
+                Assert.IsTrue(InventorySystem.ExecuteCommand(action, actor, zone).Success);
+                Assert.IsNull(zone.GetEntityCell(source));
+                Assert.IsFalse(InventorySystem.ExecuteCommand(action, actor, zone).Success);
+                var moss = actor.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "FireMoss");
+                Assert.AreEqual(3, moss.GetPart<StackerPart>().StackCount);
+                var smith = zone.GetAllEntities().Single(e => e.BlueprintName == "Weaponsmith");
+                Assert.IsTrue(TradeSystem.CanBeTraded(moss, actor, smith, "Sell"));
+                manager.UnloadZone(Id);
+                Assert.AreSame(zone, manager.GetZone(Id));
+                Assert.IsFalse(zone.GetAllEntities().Any(e => e.BlueprintName == "CinderholdFireMossPatch"));
+            }
+            finally { HarvestablePart.Factory = oldHarvestFactory; }
+        }
+
+        [TestCase("CinderholdFireMossPatch")]
+        [TestCase("FireMoss")]
+        public void MissingOptionalMossContentStillRealizesTheWorkshop(string missing)
+        {
+            var factory = Factory();
+            Assert.IsTrue(factory.Blueprints.Remove(missing));
+            var zone = new OverworldZoneManager(factory, 64).GetZone(Id);
+            Assert.AreEqual(1, zone.GetAllEntities().Count(e => e.BlueprintName == "Weaponsmith"));
+            Assert.IsFalse(zone.GetAllEntities().Any(e => e.BlueprintName == "CinderholdFireMossPatch"));
+            var notice = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+            StringAssert.DoesNotContain("Fire-moss grows", notice.GetPart<ExaminablePart>().Text);
         }
 
         [TestCase(64)] [TestCase(1729)] [TestCase(729490642)]
