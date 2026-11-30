@@ -1,10 +1,12 @@
 **Shaped salvage for Tine’s weir — November 30, 2026.**
 The lasting bill accepts two sound oak or rough field hafts in any mix.
 Keep a hatchet and carry two separate lengths of timber for the braces.
-The prior Mac refused the two rough stakes at the original weir. The
-next packaged check uses that exact ordinary save. The temporary patch,
-paid workday and four-perch arrival boundary use their existing rules.
-[Repair and material design](MACHINE-SYSTEMS-DESIGN.md#shaped-salvage-can-serve-as-tine-weir-stakes--november-30-2026)
+In Mac play one additional rough haft was shaped from salvaged timber.
+The prior app refused that bill at the original weir. The new one used
+both rough hafts and both timbers in one action. Leaving and returning
+stocked four lake perch at Vellin’s shop. Fresh Continue kept the
+weir, hatchet and stock. All 358 focused tests passed.
+[Mac playtest and verification](Verification/MachineSystems/TineFieldStakes20261130/README.md)
 
 **Filling, pump outlets and pickup arrangements in the C menu — November 30, 2026.**
 Available vessels share Fill a vessel. Mounted pump outlets share Pump

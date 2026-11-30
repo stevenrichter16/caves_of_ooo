@@ -1660,6 +1660,7 @@ reserves the weir until its deadline. Losing the tool or booking the
 Concord during the action returns the exact manual materials. Only the
 ordinary arrival rule stocks perch at Tine’s merchants after the weir
 is holding.
+[Pack crafting, hand repair and market playtest](Verification/MachineSystems/TineFieldStakes20261130/README.md)
 
 **A cooked catch can support a companion — November 26 UTC, 2026.**
 One ordinary roasted lake perch supports self Eat or Share with an

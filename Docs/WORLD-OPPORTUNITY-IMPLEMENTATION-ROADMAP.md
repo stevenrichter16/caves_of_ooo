@@ -1615,6 +1615,7 @@ strength and creator. [Bellows evidence](Verification/MachineSystems/BellowsMars
     the same working weir and four fish at each eligible merchant on
     arrival. This connects ordinary salvage and pack work to #20, #37
     and #40 without adding a new repair command or a second stock grant.
+    [Rough-stake Mac playtest](Verification/MachineSystems/TineFieldStakes20261130/README.md)
 
     The earlier ordinary Gleaners' sign route now continues to a mature
     drawgourd and a second usable water vessel. From the same dry crop,

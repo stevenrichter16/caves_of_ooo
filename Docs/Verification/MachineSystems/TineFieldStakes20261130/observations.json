@@ -1,0 +1,539 @@
+{
+  "package": {
+    "commit": "3e923c55a27ab672e20b16352941e4c34e07a5e0",
+    "output": "/Users/steven/coo-verification/builds/mac-tine-field-stakes-20261130/CavesOfOoo.app",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 21.848727,
+    "report": {
+      "path": "/Users/steven/coo-verification/builds/mac-tine-field-stakes-20261130/build-report.json",
+      "sha256": "5b4d603b001a37fc0a0a859664fbc44850d17453ca61ffa66f1afcf6e69b74d1"
+    },
+    "inputManifest": {
+      "path": "/Users/steven/coo-verification/builds/mac-tine-field-stakes-20261130/input-pins.json",
+      "sha256": "e7c3fd98b68360b61130d228f5317c3f549359e13b176a315d0b508f5be5d8c5"
+    }
+  },
+  "baselineApp": "/Users/steven/coo-verification/builds/mac-c-menu-fill-pump-pickup-20261130/CavesOfOoo.app",
+  "checkpoints": [
+    {
+      "label": "earned",
+      "tick": 2230,
+      "zone": "Overworld.17.8.0",
+      "x": 42,
+      "y": 12,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        },
+        {
+          "ID": "7519",
+          "BlueprintName": "FieldHaftComponent",
+          "count": 1
+        },
+        {
+          "ID": "10345",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "Fouled",
+      "method": "None",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/earned/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "72a87c1772a7ed09b7066f42ff10347c8ac34ce9ecfaa13f95333e6d98924198"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/earned/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "485725a99ad54307e6b0019336f347ff882fa51e46d9144a8f06839ac1b9a7e6"
+        }
+      ]
+    },
+    {
+      "label": "shaped",
+      "tick": 2240,
+      "zone": "Overworld.17.8.0",
+      "x": 42,
+      "y": 12,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        },
+        {
+          "ID": "7519",
+          "BlueprintName": "FieldHaftComponent",
+          "count": 2
+        },
+        {
+          "ID": "10345",
+          "BlueprintName": "SalvagedTimber",
+          "count": 2
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "Fouled",
+      "method": "None",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/shaped/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "7532d8d02e01bbba391b07a514760861242465a02e05a286c624b899e4718f3f"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/shaped/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "957b131998571cbacf5e4689617bb9a75be8cae7987c3a902946fefae8d7ada4"
+        }
+      ]
+    },
+    {
+      "label": "tine-arrival",
+      "tick": 2340,
+      "zone": "Overworld.13.7.0",
+      "x": 39,
+      "y": 11,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        },
+        {
+          "ID": "7519",
+          "BlueprintName": "FieldHaftComponent",
+          "count": 2
+        },
+        {
+          "ID": "10345",
+          "BlueprintName": "SalvagedTimber",
+          "count": 2
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "Fouled",
+      "method": "None",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/tine-arrival/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "3256b2bc20712a716ea3d2ac8178da2fe60813ccb223bcc5027c3736c04b1ea5"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/tine-arrival/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "fcba9e55cfec32bccd6193db9c872747f803ade0fe3e69d1786cd48a2d4b525b"
+        }
+      ]
+    },
+    {
+      "label": "at-weir",
+      "tick": 2370,
+      "zone": "Overworld.13.7.0",
+      "x": 42,
+      "y": 9,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        },
+        {
+          "ID": "7519",
+          "BlueprintName": "FieldHaftComponent",
+          "count": 2
+        },
+        {
+          "ID": "10345",
+          "BlueprintName": "SalvagedTimber",
+          "count": 2
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "Fouled",
+      "method": "None",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/at-weir/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "6d4b9c4f07c1f9c044ebe204f0ac5b3dc7d0e9c5c3031d3f62b0d54faf9db52e"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/at-weir/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "dd061f3dfb04b0c9f96d69c7a6069b7753ef5fe9e629993ef5f03068cf141c52"
+        }
+      ]
+    },
+    {
+      "label": "browsed",
+      "tick": 2370,
+      "zone": "Overworld.13.7.0",
+      "x": 42,
+      "y": 9,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        },
+        {
+          "ID": "7519",
+          "BlueprintName": "FieldHaftComponent",
+          "count": 2
+        },
+        {
+          "ID": "10345",
+          "BlueprintName": "SalvagedTimber",
+          "count": 2
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "Fouled",
+      "method": "None",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/browsed/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "11a7c6b1176260cabaf4998512e6b7649f07d8d2a0243ee0942e3c555f3a755b"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/browsed/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "9f7f16db84e46a51996063d51a01e4a660d3e41c304ae1d20965d4b478672558"
+        }
+      ]
+    },
+    {
+      "label": "repaired",
+      "tick": 2380,
+      "zone": "Overworld.13.7.0",
+      "x": 42,
+      "y": 9,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "StableRepair",
+      "method": "ManualRepair",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": []
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": []
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/repaired/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "6afe5c01d50fbd4a551d8902dc8d1c8cce4a6a8e91ef6ff9aaff3314c17b09f6"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/repaired/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "4a7c62d18e9c2ed3c38e958a6f1d9b038b720f457cf10b536000429d576cec61"
+        }
+      ]
+    },
+    {
+      "label": "stocked",
+      "tick": 2700,
+      "zone": "Overworld.13.7.0",
+      "x": 61,
+      "y": 17,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "StableRepair",
+      "method": "ManualRepair",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": [
+            {
+              "ID": "14712",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": [
+            {
+              "ID": "14716",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/stocked/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "fc490f4f7c4e2ea79c7fecd3cdc06beeb6350e8161fdfffd8d321446821bc62b"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/stocked/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "c929db566848b852850f11027ac63763645428c329b1e4451c781eaac12e3e21"
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 2700,
+      "zone": "Overworld.13.7.0",
+      "x": 61,
+      "y": 17,
+      "hp": 40,
+      "pack": [
+        {
+          "ID": "7420",
+          "BlueprintName": "Hatchet",
+          "count": 1
+        }
+      ],
+      "weir": "7497",
+      "weirFlavor": "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.",
+      "stage": "StableRepair",
+      "method": "ManualRepair",
+      "merchants": [
+        {
+          "ID": "7481",
+          "BlueprintName": "Merchant",
+          "name": "merchant",
+          "x": 8,
+          "y": 5,
+          "lot": [
+            {
+              "ID": "14712",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "ID": "7344",
+          "BlueprintName": "Merchant",
+          "name": "Vellin Mosswick, merchant",
+          "x": 61,
+          "y": 18,
+          "lot": [
+            {
+              "ID": "14716",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/continued/c864550dcaa84202befdb13ec862055d/Quick.json",
+          "sha256": "d23183822cae9d6ed7617a6b73e9bcb984958e77c4ec29631883f4eb70bf6fc9"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/continued/c864550dcaa84202befdb13ec862055d/Quick.sav.gz",
+          "sha256": "49316fd5572bd97376f51a4e69f65c84b9e27a898afa0442b93e3c562b807ccc"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "red.xml": {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/red.xml",
+      "sha256": "b071c65c3c5bc8e5af586ec31e45460096f6b6d98ca9520e5867b5b1efbb0ecf",
+      "total": 61,
+      "passed": 56,
+      "failed": 5,
+      "skipped": 0
+    },
+    "guard-red.xml": {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/guard-red.xml",
+      "sha256": "74d809b0b8f4a88f4ffe04067da8133940068883b224225df82c225e70286fd0",
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "green.xml": {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/green.xml",
+      "sha256": "77c0a8464ca9edc2853bf3d127e6ca617ab973f2dd032e2d1225c0b69e43859e",
+      "total": 358,
+      "passed": 356,
+      "failed": 2,
+      "skipped": 0
+    },
+    "final.xml": {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/final.xml",
+      "sha256": "0091639cc91dc577e1b1051e9b10d8a2677cdba90308f094cc8fe630b272a315",
+      "total": 358,
+      "passed": 358,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "routeLog": {
+    "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/packaged-equipment-0n1u2a41/player-at-weir.log",
+    "sha256": "1c4e43c0d4fd2e3322d5ea9eb46ab7e77b6dab52f9dab0326a2462513a9a24bf"
+  },
+  "preservation": [
+    {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/packaged-equipment-j1qfgkl0/preservation.json",
+      "sha256": "f276127a6db34fa1ce472638c8a1670e2ac5c7786a33d0320754d99107c2cf47"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/TineFieldStakes20261130/packaged-equipment-0n1u2a41/preservation.json",
+      "sha256": "3af42f75ab859d8c54979541958fa06aadd1354f0f9c25e484952263c55d49c2"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/tine-field-stakes-20261130/01-prior-oak-bill.png",
+      "sha256": "a59a0eac16c8b564b077cc194948d5b55366509282fcd3178a3bf4630c7c0f66"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/tine-field-stakes-20261130/02-compatible-stakes.png",
+      "sha256": "7fdd54bb8e35f02ba969555e67d1b7d92b28633d2127b54164e37f52cd0aa449"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/tine-field-stakes-20261130/03-weir-mended.png",
+      "sha256": "b2f074c139765e892d70915969b6e75ea27738e80a1f91b7b6d6fb373efefd8a"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/tine-field-stakes-20261130/04-perch-after-continue.png",
+      "sha256": "90547455a0dc84d66beea2e2788d01269b0456ae98e1f748b5b6c93aa24cad62"
+    }
+  ],
+  "nativeTrade": {
+    "merchant": "Vellin Mosswick",
+    "unitCount": 4,
+    "stackQuoteDrams": 46,
+    "purchaseMade": false
+  }
+}
