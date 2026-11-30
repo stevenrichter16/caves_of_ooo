@@ -807,7 +807,7 @@ namespace CavesOfOoo.Rendering
             return sprite != null;
         }
 
-        private static Entity VisibleOwner(Zone zone, Cell cell)
+        internal static Entity VisibleOwner(Zone zone, Cell cell)
         {
             Entity result = null;
             int layer = int.MinValue;

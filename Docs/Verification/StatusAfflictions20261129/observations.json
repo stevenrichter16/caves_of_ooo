@@ -1,0 +1,157 @@
+{
+  "captureMode": "Private GameBootstrap Continue in Flat16x24",
+  "controlledEffects": true,
+  "nativeCapture": {
+    "turn": 5980,
+    "samples": 64,
+    "healthy": 8,
+    "affected": 48,
+    "cured": 8,
+    "startedWithHP": [
+      30,
+      16,
+      15
+    ],
+    "endedWithHP": [
+      30,
+      16,
+      15
+    ],
+    "samplesSha256": "7602ad69dc7542830f6e525662090a192f6c45077d18a2b441152434476eced0"
+  },
+  "gifClips": [
+    {
+      "subject": "you",
+      "source": "Player",
+      "effect": "burning",
+      "cropPixels": [
+        901,
+        180,
+        60,
+        72
+      ],
+      "sourceSize": [
+        2182,
+        1173
+      ],
+      "gifSize": [
+        240,
+        288
+      ],
+      "sourceFrames": [
+        17,
+        48
+      ],
+      "sha256": "ecc43f3de8d93995c2a9304d30fb53b708f936b77863bd978e88b7b5b32261ea"
+    },
+    {
+      "subject": "Ressa",
+      "source": "PeatCutter",
+      "effect": "poison",
+      "cropPixels": [
+        869,
+        228,
+        60,
+        72
+      ],
+      "sourceSize": [
+        2182,
+        1173
+      ],
+      "gifSize": [
+        240,
+        288
+      ],
+      "sourceFrames": [
+        17,
+        48
+      ],
+      "sha256": "384580ff9ece712186d1124c919650daa4286f926aa0ef419ee90802b68e3c43"
+    },
+    {
+      "subject": "marlback scrabbler",
+      "source": "MarlbackScrabbler",
+      "effect": "shock",
+      "cropPixels": [
+        965,
+        276,
+        60,
+        72
+      ],
+      "sourceSize": [
+        2182,
+        1173
+      ],
+      "gifSize": [
+        240,
+        288
+      ],
+      "sourceFrames": [
+        17,
+        48
+      ],
+      "sha256": "8c3b31b2f2440a4e3e6aad2858c31d1bbf03a6291f0aff68c67042a9093c63ef"
+    }
+  ],
+  "saved": {
+    "turn": 5980,
+    "x": 56,
+    "y": 4,
+    "fire": 9,
+    "gas": 9,
+    "shock": 2,
+    "hp": [
+      30,
+      16,
+      15
+    ]
+  },
+  "freshContinue": {
+    "turn": 5980,
+    "x": 56,
+    "y": 4,
+    "fire": 9,
+    "gas": 9,
+    "shock": 2,
+    "hp": [
+      30,
+      16,
+      15
+    ]
+  },
+  "ordinaryEastStep": {
+    "turn": 5990,
+    "x": 57,
+    "y": 4,
+    "fire": 9,
+    "gas": 8,
+    "shock": 2,
+    "hp": [
+      23,
+      14,
+      15
+    ]
+  },
+  "focusedUnity": {
+    "passed": 283,
+    "failed": 0,
+    "skips": [
+      {
+        "name": "WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks",
+        "reason": "This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing."
+      }
+    ],
+    "testRunSha256": "c3ac8274b513d91569e01b3fcfb5a280f82dc3c9ca1acbe987e05b50dd1c0468"
+  },
+  "preserved": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "independentReview": "Checked native body deformation, recovered poses, exact tile ownership and healthy-frame writes."
+}

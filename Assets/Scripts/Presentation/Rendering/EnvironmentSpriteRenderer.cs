@@ -1061,6 +1061,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void NotifyMainTilemapCleared()
         {
+            _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
             _flatGroundDecorationTilemap?.ClearAllTiles();
@@ -1166,7 +1167,11 @@ namespace CavesOfOoo.Rendering
                         && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
-                    if (!actorAccepted && flat.ForegroundTile != null) ClaimCell(pos, flat.ForegroundTile, FlatForegroundTint(zone, x, zoneY, flat));
+                    if (!actorAccepted && flat.ForegroundTile != null)
+                    {
+                        ClaimCell(pos, flat.ForegroundTile, FlatForegroundTint(zone, x, zoneY, flat));
+                        if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, flat.ForegroundTile);
+                    }
                     else ClaimMainCellWithoutOverlay(pos);
                     var groundColor = _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(flat.GroundColor, x, zoneY,
@@ -1416,6 +1421,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private void ReleaseClaims()
         {
+            _staticAfflictionBodies.Clear();
             _flatGroundShadowTilemap?.ClearAllTiles();
             foreach (var kvp in _claims)
                 RestoreMainClaim(kvp.Value);
@@ -1431,6 +1437,7 @@ namespace CavesOfOoo.Rendering
         /// <summary>ROUND 4 — targeted release for the incremental path.</summary>
         private void ReleaseClaimAt(Vector3Int pos)
         {
+            _staticAfflictionBodies.Remove(pos);
             if (!_claims.TryGetValue(pos, out var claim)) return;
             RestoreMainClaim(claim);
             _claims.Remove(pos);

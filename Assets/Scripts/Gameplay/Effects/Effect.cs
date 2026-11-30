@@ -1,5 +1,8 @@
 namespace CavesOfOoo.Core
 {
+    [System.Flags]
+    public enum BodyAffliction { None = 0, Burning = 1, Poison = 2, Shock = 4 }
+
     /// <summary>
     /// Abstract base for all status effects.
     /// Effects are lightweight objects managed by StatusEffectsPart.
@@ -8,6 +11,8 @@ namespace CavesOfOoo.Core
     /// </summary>
     public abstract class Effect
     {
+        public virtual BodyAffliction BodyMotion => BodyAffliction.None;
+
         // Qud-aligned effect type flags.
         public const int TYPE_GENERAL = 1;
         public const int TYPE_MENTAL = 2;

@@ -251,5 +251,41 @@ namespace CavesOfOoo.Tests
             }
             finally { Object.DestroyImmediate(root); }
         }
+
+        [Test]
+        public void AfflictionOffsetDoesNotAccumulateOnAnIdleLegacySprite()
+        {
+            var root = new GameObject("IdleAfflictionTest");
+            try
+            {
+                var renderer = root.AddComponent<AnimatedEntityRenderer>();
+                renderer.Init((_, __, ___) => Color.white);
+                var zone = new Zone("affliction-renderer");
+                Entity actor = Actor("afflicted", "Player");
+                zone.AddEntity(actor, 6, 6);
+                zone.GetCell(6, 6).Explored = true;
+                zone.GetCell(6, 6).IsVisible = true;
+                renderer.SyncZone(zone);
+                Transform body = root.transform.Find("Visual_Player/Body");
+                Assert.NotNull(body);
+                Assert.True(actor.ApplyEffect(new PoisonedEffect()));
+                var advance = typeof(AnimatedEntityRenderer).GetMethod("AdvanceBodyPresentation",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.NotNull(advance);
+                object[] heaveFrame = { 0f, 6 };
+
+                advance.Invoke(renderer, heaveFrame);
+                Vector3 offset = body.localPosition;
+                Assert.AreNotEqual(Vector3.zero, offset);
+                for (int i = 0; i < 4; i++) advance.Invoke(renderer, heaveFrame);
+                Assert.AreEqual(offset, body.localPosition);
+
+                Assert.True(actor.RemoveEffect<PoisonedEffect>());
+                advance.Invoke(renderer, heaveFrame);
+                Assert.AreEqual(Vector3.zero, body.localPosition);
+                Assert.AreEqual(Vector3.one, body.localScale);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
     }
 }

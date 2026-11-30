@@ -1,3 +1,11 @@
+**Living body animations for burning, poison and shock — November 29, 2026.**
+Active effects drive distinct body motion for the player, NPCs and
+creatures in the sprite view. Venom and gas poisoning share a heave.
+Active poses alternate by effect when several coexist and clear when
+the effect ends. The private Peat Works recording uses real effects
+and character bodies, with all 64 samples taken at turn 5980.
+[In-game GIFs and verification](Verification/StatusAfflictions20261129/README.md)
+
 **Choose equipment placement from the gear list — November 29, 2026.**
 Select a row in Available Gear to open a centered placement menu. The
 automatic choice names the slots and worn items it affects. Manual

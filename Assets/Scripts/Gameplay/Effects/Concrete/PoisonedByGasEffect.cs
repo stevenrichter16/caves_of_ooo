@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
     public class PoisonedByGasEffect : Effect
     {
         public override string DisplayName => "gas-poisoned";
+        public override BodyAffliction BodyMotion => BodyAffliction.Poison;
 
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
 

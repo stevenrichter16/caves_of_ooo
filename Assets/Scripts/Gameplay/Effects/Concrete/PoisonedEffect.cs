@@ -6,6 +6,8 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class PoisonedEffect : Effect, IAuraProvider
     {
+        public override BodyAffliction BodyMotion => BodyAffliction.Poison;
+
         public override string DisplayName => "poisoned";
 
         // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs).

@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core
     public class BurningEffect : Effect, IAuraProvider
     {
         public override string DisplayName => "burning";
+        public override BodyAffliction BodyMotion => BodyAffliction.Burning;
 
         // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs).
         public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;

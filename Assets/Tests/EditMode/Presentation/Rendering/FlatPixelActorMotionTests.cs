@@ -33,6 +33,88 @@ namespace CavesOfOoo.Tests
             using(var f = new Fixture(false))
             { Assert.Zero(f.Actors.ActiveViewCount); Assert.NotNull(f.Foreground(8,9)); Assert.NotNull(f.Background(8,9)); }
         }
+
+        [TestCase("burning")]
+        [TestCase("venom")]
+        [TestCase("gas")]
+        [TestCase("shock")]
+        public void AfflictionMovesOnlyTheLivingBodyUntilTheEffectEnds(string which)
+        {
+            using var f = new Fixture();
+            Effect effect = which switch
+            {
+                "burning" => new BurningEffect(2f),
+                "venom" => new PoisonedEffect(),
+                "gas" => new PoisonedByGasEffect { Duration = 5 },
+                _ => new ElectrifiedEffect(2f),
+            };
+            Assert.True(f.Actor.ApplyEffect(effect));
+            Vector3 anchor = f.View.position;
+            int hp = f.Actor.GetStatValue("Hitpoints");
+            int duration = effect.Duration;
+
+            Call(f.Actors, "AdvanceBodyPresentation", 0f, which is "venom" or "gas" ? 6 : 1);
+            Assert.AreNotEqual(Vector3.one, f.Body.transform.localScale);
+            Assert.AreEqual(anchor, f.View.position);
+            Assert.AreEqual((8, 9), f.Zone.GetEntityPosition(f.Actor));
+            Assert.AreEqual(hp, f.Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(duration, effect.Duration);
+
+            effect.Duration = 0;
+            Call(f.Actors, "AdvanceBodyPresentation", 0f, 7);
+            Assert.AreEqual(Vector3.one, f.Body.transform.localScale);
+            Assert.AreEqual(Quaternion.identity, f.Body.transform.localRotation);
+        }
+
+        [Test] public void StaticActorAnimatesAfterBeingPaintedAndResetsWhenHiddenOrCured()
+        {
+            using var f = new Fixture(false);
+            var pos = new Vector3Int(8, Zone.Height - 10, 0);
+            var env = (EnvironmentSpriteRenderer)typeof(ZoneRenderer).GetField("_envSpriteRenderer", I).GetValue(f.Renderer);
+            var tiles = (Tilemap)typeof(EnvironmentSpriteRenderer).GetField("_overlayTilemap", I).GetValue(env);
+            var original = tiles.GetTransformMatrix(pos);
+            Tile foreground = f.Foreground(8, 9);
+            TileBase ground = f.Background(8, 9);
+            Assert.True(f.Actor.ApplyEffect(new PoisonedEffect()));
+
+            Call(env, "AdvanceStaticAfflictions", 6);
+            Assert.AreNotEqual(original, tiles.GetTransformMatrix(pos));
+            Assert.AreSame(foreground, f.Foreground(8, 9));
+            Assert.AreSame(ground, f.Background(8, 9));
+
+            var cell = f.Zone.GetCell(8, 9);
+            cell.IsVisible = false;
+            Call(env, "AdvanceStaticAfflictions", 7);
+            Assert.AreEqual(original, tiles.GetTransformMatrix(pos));
+            cell.IsVisible = true;
+            Call(env, "AdvanceStaticAfflictions", 8);
+            Assert.AreNotEqual(original, tiles.GetTransformMatrix(pos));
+
+            f.Actor.GetEffect<PoisonedEffect>().Duration = 0;
+            Call(env, "AdvanceStaticAfflictions", 9);
+            Assert.AreEqual(original, tiles.GetTransformMatrix(pos));
+        }
+
+        [Test] public void SimultaneousAfflictionsKeepDistinctPosesAndIndefiniteEffectsRemainVisible()
+        {
+            using var f = new Fixture();
+            Assert.True(f.Actor.ApplyEffect(new BurningEffect(2f)));
+            Assert.True(f.Actor.ApplyEffect(new PoisonedEffect()));
+            Assert.True(f.Actor.ApplyEffect(new ElectrifiedEffect(2f)));
+            f.Actor.GetEffect<PoisonedEffect>().Duration = Effect.DURATION_INDEFINITE;
+
+            Call(f.Actors, "AdvanceBodyPresentation", 0f, 6);
+            Vector3 burning = f.Body.transform.localScale;
+            Call(f.Actors, "AdvanceBodyPresentation", 0f, 22);
+            Vector3 poison = f.Body.transform.localScale;
+            Call(f.Actors, "AdvanceBodyPresentation", 0f, 35);
+            Vector3 shock = f.Body.transform.localScale;
+
+            Assert.That(burning.y, Is.GreaterThan(1f));
+            Assert.That(poison.y, Is.LessThan(.7f));
+            Assert.That(shock.y, Is.GreaterThan(burning.y));
+            Assert.That(shock.x, Is.LessThan(burning.x));
+        }
         [Test] public void IncrementalUnrelatedRenderRetainsUntouchedActorAndCachedBody()
         {
             using(var f = new Fixture())

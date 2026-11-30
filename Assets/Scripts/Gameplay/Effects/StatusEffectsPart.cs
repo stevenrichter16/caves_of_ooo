@@ -355,6 +355,18 @@ namespace CavesOfOoo.Core
 
         public IReadOnlyList<Effect> GetAllEffects() => _effects;
 
+        public BodyAffliction GetBodyAfflictions()
+        {
+            var result = BodyAffliction.None;
+            foreach (Effect effect in _effects)
+            {
+                if (ReferenceEquals(effect.Owner, ParentEntity)
+                    && (effect.Duration > 0 || effect.Duration == Effect.DURATION_INDEFINITE))
+                    result |= effect.BodyMotion;
+            }
+            return result;
+        }
+
         public int EffectCount => _effects.Count;
 
         public void RestoreEffectsForLoad(List<Effect> effects)

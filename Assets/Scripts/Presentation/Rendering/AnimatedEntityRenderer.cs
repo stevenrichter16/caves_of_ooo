@@ -44,6 +44,7 @@ namespace CavesOfOoo.Rendering
             public bool ForcedIdle;
             public bool HasPendingReaction;
             public EntityVisualState PendingReaction;
+            public AfflictionPose LastAffliction = AfflictionPose.Rest;
 
             public bool IsMoving => !Dying && State == EntityVisualState.Walk;
         }
@@ -205,6 +206,9 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Advances presentation only; gameplay remains turn-discrete.</summary>
         public void AdvancePresentation(float deltaTime)
+            => AdvanceBodyPresentation(deltaTime, AfflictionPose.ClockStep);
+
+        private void AdvanceBodyPresentation(float deltaTime, int afflictionStep)
         {
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
             deltaTime = Mathf.Max(0f, deltaTime);
@@ -216,7 +220,17 @@ namespace CavesOfOoo.Rendering
             foreach (var pair in _views)
             {
                 EntityView view = pair.Value;
+                // Legacy idle and walk may hold their local position.
+                // Remove the former offset before the next base pose.
+                if (!view.Flat && view.LastAffliction.Offset != Vector3.zero)
+                    view.BodyTransform.localPosition = Vector3.zero;
                 TickView(view, deltaTime);
+                var active = view.Dying ? BodyAffliction.None : AfflictionPose.ForLivingActor(view.Entity);
+                var pose = AfflictionPose.Sample(active, afflictionStep);
+                if (pose.Offset != Vector3.zero) view.BodyTransform.localPosition += pose.Offset;
+                if (pose.Rotation != view.LastAffliction.Rotation) view.BodyTransform.localRotation = pose.Rotation;
+                if (pose.Scale != view.LastAffliction.Scale) view.BodyTransform.localScale = pose.Scale;
+                view.LastAffliction = pose;
                 if (view.Dying && view.StateTime >= DeathDuration)
                     _releaseScratch.Add(pair.Key);
             }
@@ -410,6 +424,9 @@ namespace CavesOfOoo.Rendering
             view.Body.sprite = null;
             view.Body.color = Color.white;
             view.BodyTransform.localPosition = Vector3.zero;
+            view.BodyTransform.localRotation = Quaternion.identity;
+            view.BodyTransform.localScale = Vector3.one;
+            view.LastAffliction = AfflictionPose.Rest;
             SetViewVisible(view, false);
 
             if (_pool.Count < MaxPooledViews)

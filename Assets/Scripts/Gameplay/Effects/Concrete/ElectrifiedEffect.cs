@@ -7,6 +7,8 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class ElectrifiedEffect : Effect
     {
+        public override BodyAffliction BodyMotion => BodyAffliction.Shock;
+
         public override string DisplayName => "electrified";
 
         // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs).
