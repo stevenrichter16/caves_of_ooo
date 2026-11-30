@@ -334,6 +334,7 @@ receives the exact new measure. The same batch uses eight mire and ten
 fuel and leaves any extra mire in the flask. Baking into the pack and
 repairing the rig yourself remain available. Ask Ressa separately to
 buy the boxed measure. A closed route can delay her after booking.
+[Native clay bake and pickup](Verification/MachineSystems/PeatBoxBake20261130/README.md)
 
 **Require a guard at loading.** After planning a pickup from a camp still,
 choose **Require a guard at loading** on the still. The assigned frame must
