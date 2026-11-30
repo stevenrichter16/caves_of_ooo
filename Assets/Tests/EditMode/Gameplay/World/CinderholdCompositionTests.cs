@@ -91,7 +91,7 @@ namespace CavesOfOoo.Tests
                 {
                     "ConcordFactor", "CinderholdNoticeBoard", "Chest", "Campfire", "TinkersForge",
                     "SmithAnvil", "Weaponsmith", "CinderholdOilRecoveryTray", "ReleasedExtractionTool",
-                    "CinderholdFireMossPatch"
+                    "CinderholdFireMossPatch", "CinderholdWorkshopPorter"
                 };
                 CollectionAssert.AreEquivalent(expected,b.Plan.Profile.Select(p=>p.Blueprint));
                 foreach(var bp in expected)Assert.IsFalse(z.GetAllEntities().Any(e=>e.BlueprintName==bp));

@@ -23,12 +23,13 @@ namespace CavesOfOoo.Core
             if(!CinderholdCompositionPlan.IsSupportedZone(zone.ZoneID))return Reject(zone,"outside-cinderhold");
             if(zone.EntityCount!=0||(RealizedZone!=null&&!ReferenceEquals(RealizedZone,zone)))return Reject(zone,"nonempty-or-foreign-reuse");
             var p=CinderholdCompositionPlan.Create(zone.ZoneID,seed,CinderholdOilRecovery.CreateFresh(factory)!=null,
-                CinderholdReclamation.CreateFresh(factory)!=null, CreateFireMossPatch(factory)!=null);
+                CinderholdReclamation.CreateFresh(factory)!=null, CreateFireMossPatch(factory)!=null, CreateWorkshopPorter(factory)!=null);
             var required=new HashSet<string>();
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {required.Add(p.GroundAt(x,y));if(p.ObjectAt(x,y)!=null)required.Add(p.ObjectAt(x,y));}
             foreach(var owner in p.Profile)if(owner.Blueprint!=CinderholdOilRecovery.Blueprint && owner.Blueprint!=CinderholdReclamation.Blueprint
-                && owner.Blueprint!=CinderholdCompositionPlan.FireMossPatch)required.Add(owner.Blueprint);
+                && owner.Blueprint!=CinderholdCompositionPlan.FireMossPatch
+                && owner.Blueprint!=CinderholdCompositionPlan.WorkshopPorter)required.Add(owner.Blueprint);
             foreach(var bp in required)if(!Valid(Create(factory,bp),bp))return Reject(zone,"invalid-required-native:"+bp);
             if(!StockDependenciesValid(factory))return Reject(zone,"invalid-profile-stock");
 
@@ -66,6 +67,19 @@ namespace CavesOfOoo.Core
                 || harvest.GetType() != typeof(HarvestablePart) || source.Parts.Count(part => part is HarvestablePart) != 1
                 || source.Parts.Any(part => part == null || part.ParentEntity != source)) return null;
             return source;
+        }
+
+        internal static Entity CreateWorkshopPorter(EntityFactory factory)
+        {
+            if (!HarvestablePart.CanCreateYield(factory, "FireMoss")) return null;
+            var worker = Create(factory, CinderholdCompositionPlan.WorkshopPorter);
+            if (worker?.BlueprintName != CinderholdCompositionPlan.WorkshopPorter || worker.SpatialZone != null
+                || !worker.HasTag("Creature") || worker.HasTag("Player") || worker.GetTag("Faction") != "Villagers"
+                || !LocalGatheringClaims.Alive(worker) || worker.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
+                || worker.GetPart<RenderPart>() is not { Visible: true } || !worker.HasPart<InventoryPart>()
+                || worker.GetPart<BrainPart>() is not { Passive: true, Wanders: false, WandersRandomly: false }
+                || worker.HasPart<MerchantPickupCarrierPart>() || worker.HasPart<SpatialFootprintPart>()) return null;
+            return worker;
         }
         internal static bool Valid(Entity e,string bp)
         {
@@ -217,6 +231,18 @@ namespace CavesOfOoo.Core
                     }
                     continue;
                 }
+                if (p.Blueprint == CinderholdCompositionPlan.WorkshopPorter)
+                {
+                    var cell = zone.GetCell(p.X, p.Y);
+                    var porter = CinderholdCompositionBuilder.CreateWorkshopPorter(factory);
+                    if (porter != null && cell is { IsInterior: false } && cell.Objects.Count == 1
+                        && cell.Objects[0].BlueprintName == "RoadStone" && !cell.BlocksMovement())
+                    {
+                        porter.Properties["SettlementId"] = zone.ZoneID;
+                        staged.Add((porter, p.X, p.Y));
+                    }
+                    continue;
+                }
                 var c=zone.GetCell(p.X,p.Y);if(c==null||c.BlocksMovement())return Reject(zone,"blocked-profile-cell");
                 foreach(var current in c.Objects)
                     if(current.HasPart<StairsDownPart>()||current.HasPart<StairsUpPart>()||current.HasPart<LiquidPoolPart>()||current.BlueprintName==p.Blueprint)return Reject(zone,"occupied-profile-cell");
@@ -253,6 +279,15 @@ namespace CavesOfOoo.Core
             if (staged.Any(entry => entry.e.BlueprintName == CinderholdCompositionPlan.FireMossPatch))
                 staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
                     += "\nFire-moss grows on the warm stone at the far end of the workshop yard. The smith buys it for flame quenching.";
+            if (staged.FirstOrDefault(entry => entry.e.BlueprintName == CinderholdCompositionPlan.WorkshopPorter).e is { } worker
+                && staged.First(entry => entry.e.BlueprintName == "Weaponsmith").e is { } buyer
+                && !buyer.HasPart<MerchantPickupPart>())
+            {
+                buyer.AddPart(new MerchantPickupPart { Worker = worker, MaterialBlueprint = "FireMoss", MaterialName = "fire-moss", MaxUnits = 3 });
+                worker.AddPart(new MerchantPickupCarrierPart { Buyer = buyer });
+                staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
+                    += "\nLeave a stack of fire-moss in your camp box and speak to the smith to book pickup.";
+            }
             var added=new List<Entity>();
             foreach(var s in staged)
             {if(!zone.AddEntity(s.e,s.x,s.y)){foreach(var owner in added)zone.RemoveEntity(owner);return Reject(zone,"profile-placement-refused");}added.Add(s.e);}

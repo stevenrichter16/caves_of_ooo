@@ -28859,6 +28859,16 @@
       ]
     },
     {
+      "Name": "CinderholdWorkshopPorter",
+      "Inherits": "GleanersPorter",
+      "Parts": [
+        { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "workshop porter" }] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "The weaponsmith pays this porter to collect fire-moss from nearby camp boxes." }
+        ] }
+      ]
+    },
+    {
       "Name": "WaysideClayPorter",
       "Inherits": "GleanersPorter",
       "Parts": [

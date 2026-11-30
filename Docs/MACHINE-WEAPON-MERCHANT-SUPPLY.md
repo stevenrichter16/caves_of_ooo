@@ -14,8 +14,8 @@ the next normal rotation. The smith can make one flame-quenched special
 per eligible lot while the physical moss lasts. A rejected consignment
 uses no moss. The current lot and unused material persist through
 Continue. The trade screen shows whether moss is on hand for the next
-lot. Hand sale is the first route to the shelf. A later porter shipment
-can supply the same workshop by depositing actual eligible moss there.
+lot. Hand sales and Cinderhold’s paid local pickups both supply the
+same workshop stock.
 
 ## A finite field source near the workshop
 
@@ -31,16 +31,25 @@ The player can instead save some for kindling or alchemy or stage the
 batch in a camp box. The yard has a permanent public approach and does
 not require a fitting, a road project or a new tool to gather from it.
 
-For the next delivery slice, the loading square and exact buyer are
-separate from the source of the material. A player-owned loading box can
-hold moss from any eligible source. A porter should lift the named
-physical lot, use the standard pathfinder or an agreed saved or
-remembered walk, and hand the same lot to Brinna. Quote the sale and
-who pays for carriage before reserving stock. Settle payment and buyer
-custody after receipt. A failed trip leaves surviving goods with their
-last confirmed holder. The workshop reads the same stock after a
-porter handover as after a hand sale. Recurring pickup is a later
-addition once that receipt works without grants or refill.
+## A paid pickup from a camp box
+
+Newly generated Cinderhold pairs a workshop porter with Brinna. Put one
+stack of up to three tradeable fire-moss from any source in an installed
+camp box. Use Brinna's interaction menu to agree to the sale. The quote
+names the box and its location, the normal hand-sale price, the walk,
+and the fee Brinna pays the porter. The porter takes the exact stack.
+The camp box and its other contents stay in place.
+
+The workers' usual local pathfinding governs both legs. A blocked
+loading stance suspends pickup with the goods still in the box.
+The seller can cancel before pickup. The box is free to move once the
+porter leaves with the cargo. A death before delivery closes the sale
+and surviving cargo remains recoverable. The porter earns their fee
+at receipt. Collect your payment from Brinna after the delivery.
+The workshop uses the same received stock that it uses after a hand sale.
+One booking may be active at a time. A new one requires real stock and
+funds after the last one clears. Repeat schedules and longer routes are
+later work.
 
 ## Earlier standard-stock work
 

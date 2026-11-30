@@ -119,6 +119,10 @@ The Cinderhold workshop yard adds one finite patch of three ordinary
 fire-moss to newly generated instances. Harvest, trade and weapon
 tempering use their shared rules. The patch also supplies portable
 kindling and alchemy.
+Brinna can fund a local pickup of an exact stack from an owned camp
+box. The order connects installed storage, the usual walking rules,
+real custody and trade stock. The installed box stays available for
+other work after collection, and payment is ready only after receipt.
 [Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
 
 **A guarded loading square can be a pickup condition.** A camp still's

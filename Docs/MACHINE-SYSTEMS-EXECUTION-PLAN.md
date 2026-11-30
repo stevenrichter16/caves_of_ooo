@@ -1,3 +1,14 @@
+**Paid camp pickup connects a fitting to Brinna — November 30, 2026.**
+A newly generated Cinderhold workshop has a porter who can collect one
+tradeable stack of up to three fire-moss from an owned camp box. Brinna
+funds the sale and the fare. The porter keeps the exact cargo through
+the ordinary local route. Receipt earns the fare and opens the
+seller's payment. The workshop consumes the same physical stock on
+its existing daily schedule. The focused native run passed 301 tests.
+Next qualify a repeat collection schedule
+against independently supplied finite stock.
+[Pickup contract](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
+
 **Cinderhold workshop yard supplies finite fire-moss — November 30, 2026.**
 Newly generated yards have one reachable patch with three ordinary units.
 The notice points to the patch and the smith’s use. The existing harvest

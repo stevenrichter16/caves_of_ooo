@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Diagnostics;
+
+namespace CavesOfOoo.Core
+{
+    public enum MerchantPickupPhase { Ready, Collecting, Carrying, Delivered, Released }
+
+    // One funded local sale. The box stays installed, and the material keeps
+    // its identity from the seller's box through the carrier to the buyer.
+    public sealed class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    {
+        private const string Book = "MerchantPickupBook|", Cancel = "MerchantPickupCancel|", Pay = "MerchantPickupPay|";
+
+        public override string Name => "MerchantPickup";
+        public Entity Worker, Seller, Box, Cargo;
+        public string MaterialBlueprint, MaterialName, OrderID, Note;
+        public int MaxUnits, Units, Price, Fare, Escrow, Payout, Revision;
+        public int BoxX, BoxY, LandingX, LandingY;
+        public MerchantPickupPhase Phase;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 36;
+        private Entity Buyer => ParentEntity;
+        private bool Active => Phase is MerchantPickupPhase.Collecting or MerchantPickupPhase.Carrying;
+        private bool Funded => Price > 0 && Fare > 0 && Escrow == (long)Price + Fare && Payout == 0;
+        private string PaymentKey => Pay + OrderID;
+        private string CancellationKey => Cancel + OrderID;
+
+        public bool OwnsInventoryReceipt(string command) => command != null
+            && (command.StartsWith(Book, StringComparison.Ordinal) || command.StartsWith(Cancel, StringComparison.Ordinal)
+                || command.StartsWith(Pay, StringComparison.Ordinal));
+
+        public string DescribeState(DescribeContext context)
+        {
+            if (Seller != context.Viewer) return null;
+            string state = Phase switch
+            {
+                MerchantPickupPhase.Collecting => $"Pickup booked. The porter will collect {CargoName()} from your camp box.",
+                MerchantPickupPhase.Carrying => $"The porter has your {CargoName()} and is carrying it to {Buyer.GetDisplayName()}.",
+                MerchantPickupPhase.Delivered when Payout > 0 => $"Delivery received. {Payout} drams are ready to collect.",
+                MerchantPickupPhase.Delivered => "Delivery paid.",
+                MerchantPickupPhase.Released => "The pickup ended without a sale. Any surviving cargo can be recovered.",
+                _ => null
+            };
+            return state == null || string.IsNullOrEmpty(Note) ? state : state + " " + Note;
+        }
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID == "Died" && e.GetParameter<Entity>("Target") == Buyer)
+            {
+                EndOnDeath(e.GetParameter<Zone>("Zone") ?? Buyer.SpatialZone);
+                return true;
+            }
+            return HandleCounter(Buyer, e);
+        }
+
+        internal bool HandleCounter(Entity counter, GameEvent e)
+        {
+            if (e.ID is not ("GetInventoryActions" or "InventoryAction")) return true;
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+            if (actor?.HasTag("Player") != true || !CurrentZone(zone) || !PreparationActions.CurrentActor(actor, zone)
+                || !WorldResourceActions.Nearby(actor, counter, zone)) return true;
+            bool atBuyer = counter == Buyer && BuyerCurrent(zone) && !FactionManager.IsHostile(Buyer, actor);
+            // The carrier can release earned funds if the shopkeeper died after receipt.
+            if (!atBuyer && (counter != Worker || BuyerCurrent(zone) || !CarrierCurrent(zone))) return true;
+            if (e.ID == "GetInventoryActions")
+            {
+                var actions = e.GetParameter<InventoryActionList>("Actions");
+                if (actions == null) return true;
+                if (actor == Seller && Payout > 0)
+                    actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({Payout} drams)",
+                        PaymentKey, "Take your payment for the goods the buyer received.", '\0', 57, time: ActionTime.Free);
+                else if (atBuyer && actor == Seller && Phase == MerchantPickupPhase.Collecting)
+                    actions.AddActionWithHint("Cancel merchant pickup", "cancel pickup", CancellationKey,
+                        "Release the reservation. The goods stay in your box.", '\0', 56, time: ActionTime.Free);
+                else if (atBuyer && !Active && Payout == 0)
+                    AddQuotes(actor, zone, actions);
+                return true;
+            }
+            var command = e.GetStringParameter("Command");
+            if (!OwnsInventoryReceipt(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)
+                return true;
+            e.Handled = command == PaymentKey && actor == Seller ? CollectPayment(actor, counter, zone, tx)
+                : atBuyer && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller
+                    ? Release(zone, tx) : atBuyer && TryBook(actor, zone, command, tx);
+            return !e.Handled;
+        }
+
+        private string CargoName() => Cargo == null ? MaterialName : InventoryPart.GetUnitDisplayName(Cargo);
+        private bool CurrentZone(Zone zone) => zone != null && (WorldLocationContext.For(zone) is not { } world || world.ActiveZone == zone);
+        private bool BuyerCurrent(Zone zone) => WorldResourceActions.Ground(Buyer, zone) && Buyer.GetPart<MerchantPickupPart>() == this
+            && Buyer.HasPart<TraderPart>() && Buyer.HasPart<InventoryPart>() && LocalGatheringClaims.Alive(Buyer);
+        private bool CarrierCurrent(Zone zone) => WorldResourceActions.Ground(Worker, zone) && LocalGatheringClaims.Alive(Worker)
+            && Worker.GetPart<MerchantPickupCarrierPart>()?.Buyer == Buyer;
+
+        private void AddQuotes(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            bool offered = false;
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+            {
+                if (!TryQuote(actor, zone, box, out var quote)) continue;
+                string camp = box.GetPart<PackableFixturePart>().CampName;
+                string site = string.IsNullOrWhiteSpace(camp) ? "camp box" : camp;
+                var (x, y) = zone.GetEntityPosition(box);
+                actions.AddActionWithHint("Book merchant pickup",
+                    $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
+                    quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
+                    'v', 55, time: ActionTime.OneAction);
+                offered = true;
+            }
+            if (!offered)
+                actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
+                    $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box. The porter needs a clear walk both ways and the buyer needs funds.",
+                    'v', 55);
+        }
+
+        private sealed class Quote
+        {
+            public Entity Cargo;
+            public Cell Landing;
+            public int Units, Price, Fare, Steps;
+            public string Command;
+        }
+
+        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote)
+        {
+            quote = null;
+            if (Active || Payout != 0 || Revision == int.MaxValue || !BuyerCurrent(zone) || !CarrierCurrent(zone)
+                || !FieldSitePart.StandingBox(box, zone) || LocalPorterReservationPart.Blocks(box)
+                || WorldClock.CurrentTick < 0 || !LocalPorterPart.CanDoLocalWork(Worker, zone)
+                || TradeSystem.TraderUnableToTrade(Buyer, out _)
+                || box.GetPart<ContainerPart>() is not { IsLocked: false } store) return false;
+            var matches = store.Contents.Where(item => item?.BlueprintName == MaterialBlueprint).Take(2).ToArray();
+            if (matches.Length != 1) return false;
+            var cargo = matches[0];
+            int units = Count(cargo);
+            if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
+                || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
+            var there = LocalPorterPart.Route(Worker, box, zone);
+            if (there == null) return false;
+            var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
+            var back = HomeRoute(zone, landing);
+            if (back == null) return false;
+            int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
+            int steps = there.Count + back.Count;
+            int fare = 1 + (steps + 7) / 8;
+            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer)) return false;
+            var (x, y) = zone.GetEntityPosition(box);
+            quote = new Quote {
+                Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps,
+                Command = $"{Book}{Buyer.ID}|{actor.ID}|{Revision}|{box.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"
+            };
+            return true;
+        }
+
+        private bool TryBook(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (command?.StartsWith(Book, StringComparison.Ordinal) != true) return false;
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+                if (TryQuote(actor, zone, box, out var quote) && quote.Command == command)
+                    return Reserve(actor, box, quote, zone, tx);
+            return false;
+        }
+
+        private bool Reserve(Entity actor, Entity box, Quote quote, Zone zone, InventoryTransaction tx)
+        {
+            var cargo = quote.Cargo;
+            if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
+            string order = Guid.NewGuid().ToString("N");
+            var boxMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
+            var cargoMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
+            var prior = (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note);
+            tx.Do(null, () => {
+                box.RemovePart(boxMark);
+                cargo.RemovePart(cargoMark);
+                (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note) = prior;
+            });
+            (Phase, Seller, Box, Cargo, OrderID, Units, Price, Fare) =
+                (MerchantPickupPhase.Collecting, actor, box, cargo, order, quote.Units, quote.Price, quote.Fare);
+            (BoxX, BoxY) = zone.GetEntityPosition(box);
+            (LandingX, LandingY) = (quote.Landing.X, quote.Landing.Y);
+            Revision++;
+            Escrow = Price + Fare;
+            Note = null;
+            box.AddPart(boxMark);
+            cargo.AddPart(cargoMark);
+            tx.DeferCurrencyDebit(Buyer, Escrow);
+            tx.BeforeCommit(() => Pending(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
+                && WorldResourceActions.Nearby(actor, Buyer, zone) && !FactionManager.IsHostile(Buyer, actor)
+                && !TradeSystem.TraderUnableToTrade(Buyer, out _));
+            tx.AfterCommit(() => MessageLog.Add($"{Buyer.GetDisplayName()} books the porter and sets aside {Price} drams for the sale."));
+            return true;
+        }
+
+        internal bool TakeIdleTurn(Zone zone)
+        {
+            if (!Active || !CurrentZone(zone)) return false;
+            if (!BuyerCurrent(zone) || !CarrierCurrent(zone) || !LocalGatheringClaims.Alive(Seller)
+                || (Phase == MerchantPickupPhase.Collecting ? !Pending(zone) : !Loaded()))
+                return Execute(tx => Release(zone, tx));
+            if (!LocalPorterPart.CanDoLocalWork(Worker, zone))
+            {
+                Note = "The porter has paused for safety.";
+                return false;
+            }
+            var here = zone.GetEntityCell(Worker);
+            if (Phase == MerchantPickupPhase.Collecting)
+            {
+                var landing = zone.GetCell(LandingX, LandingY);
+                bool advanced = here == landing
+                    ? Fits(Cargo) && HomeRoute(zone) != null && Execute(tx => PickUp(zone, tx))
+                    : Walk(zone, here, LocalPorterPart.RouteToExactCell(Worker, landing, zone, LocalPorterPart.MaximumSteps),
+                        () => Pending(zone));
+                Note = advanced ? null : "The porter needs a clear loading spot and a walk back.";
+                return true;
+            }
+            if (!Fits(Cargo, alreadyCarried: true))
+            {
+                Note = "The porter is over capacity.";
+                return true;
+            }
+            var home = HomeRoute(zone);
+            if (home is { Count: 0 })
+                Note = Execute(tx => Receive(zone, tx)) ? null : "The porter is waiting to hand over the goods.";
+            else
+                Note = Walk(zone, here, home, () => Loaded() && Fits(Cargo, alreadyCarried: true))
+                    ? null : "The walk to the buyer is blocked.";
+            return true;
+        }
+
+        private List<Cell> HomeRoute(Zone zone, Cell start = null) =>
+            LocalPorterPart.RouteToCell(Worker, zone.GetEntityCell(Buyer), zone, plannedStart: start);
+
+        private bool Walk(Zone zone, Cell here, List<Cell> route, Func<bool> stillCurrent)
+        {
+            if (route is not { Count: > 0 }) return false;
+            var next = route[0];
+            return MovementSystem.TryMoveChecked(Worker, zone, next.X - here.X, next.Y - here.Y,
+                () => CurrentZone(zone) && BuyerCurrent(zone) && CarrierCurrent(zone) && zone.GetEntityCell(Worker) == here
+                    && stillCurrent() && LocalPorterPart.CanDoLocalWork(Worker, zone) && LocalPorterPart.ClearStep(Worker, zone, next));
+        }
+
+        private bool PickUp(Zone zone, InventoryTransaction tx)
+        {
+            var box = Box;
+            var cargo = Cargo;
+            var store = box.GetPart<ContainerPart>();
+            var pack = Worker.GetPart<InventoryPart>();
+            var mark = Mark(box);
+            if (!Claim(tx, Worker, cargo) || !tx.TryClaim(box, Worker, Name)) return false;
+            var source = InventoryTransferSnapshot.Capture(store);
+            var destination = InventoryTransferSnapshot.Capture(pack, cargo);
+            tx.Do(null, source.Restore);
+            if (!source.Apply(() => store.RemoveItem(cargo))) return false;
+            tx.Do(null, destination.Restore);
+            if (!destination.Apply(() => pack.AddRetrievedObject(cargo))) return false;
+            tx.Do(() => { box.RemovePart(mark); Phase = MerchantPickupPhase.Carrying; },
+                () => { box.AddPart(mark); Phase = MerchantPickupPhase.Collecting; });
+            var here = zone.GetCell(LandingX, LandingY);
+            tx.BeforeCommit(() => Loaded() && zone.GetEntityCell(Worker) == here && BuyerCurrent(zone)
+                && CarrierCurrent(zone) && FieldSitePart.StandingBox(box, zone) && box.GetPart<ContainerPart>() == store
+                && !store.Contents.Contains(cargo) && !LocalPorterReservationPart.Blocks(box) && HomeRoute(zone) != null);
+            tx.AfterCommit(() => {
+                if (here.IsVisible) MessageLog.Add($"{Worker.GetDisplayName()} takes the {CargoName()}. The camp box stays here.");
+            });
+            return true;
+        }
+
+        private bool Receive(Zone zone, InventoryTransaction tx)
+        {
+            var cargo = Cargo;
+            if (!Loaded() || !BuyerCurrent(zone) || !WorldResourceActions.Nearby(Worker, Buyer, zone)
+                || TradeSystem.TraderUnableToTrade(Buyer, out _) || !Claim(tx, Worker, cargo)) return false;
+            var mark = Mark(cargo);
+            tx.Do(() => cargo.RemovePart(mark), () => cargo.AddPart(mark));
+            if (!TradeSystem.CanBeTraded(cargo, Seller, Buyer, "Sell")) return false;
+            var carrierPack = Worker.GetPart<InventoryPart>();
+            var buyerPack = Buyer.GetPart<InventoryPart>();
+            var source = InventoryTransferSnapshot.Capture(carrierPack);
+            var destination = InventoryTransferSnapshot.Capture(buyerPack, cargo);
+            tx.Do(null, source.Restore);
+            if (!source.Apply(() => carrierPack.RemoveObject(cargo))) return false;
+            tx.Do(null, destination.Restore);
+            if (!destination.Apply(() => buyerPack.AddRetrievedObject(cargo))) return false;
+            tx.Do(() => { Phase = MerchantPickupPhase.Delivered; Escrow = 0; Payout = Price; },
+                () => { Phase = MerchantPickupPhase.Carrying; Escrow = Price + Fare; Payout = 0; });
+            tx.DeferCurrencyCredit(Worker, Fare);
+            tx.BeforeCommit(() => CurrentZone(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
+                && WorldResourceActions.Nearby(Worker, Buyer, zone) && WorldResourceActions.Carried(Buyer, cargo, single: false)
+                && TermsMatch() && !LocalPorterReservationPart.Blocks(cargo) && !carrierPack.Objects.Contains(cargo)
+                && TradeSystem.CanBeTraded(cargo, Seller, Buyer, "Sell"));
+            tx.AfterCommit(() => {
+                if (zone.GetEntityCell(Buyer)?.IsVisible == true) MessageLog.Add($"{Buyer.GetDisplayName()} receives the {CargoName()}. Your payment is ready.");
+            });
+            return true;
+        }
+
+        private bool CollectPayment(Entity actor, Entity counter, Zone zone, InventoryTransaction tx)
+        {
+            if (Phase != MerchantPickupPhase.Delivered || Payout <= 0 || !tx.TryClaim(Buyer, actor, Name)) return false;
+            int amount = Payout;
+            var cargo = Cargo;
+            var box = Box;
+            tx.Do(() => { Payout = 0; Cargo = Box = null; },
+                () => { Payout = amount; Cargo = cargo; Box = box; });
+            tx.DeferCurrencyCredit(actor, amount);
+            tx.BeforeCommit(() => WorldResourceActions.Nearby(actor, counter, zone) && actor == Seller
+                && (counter == Buyer ? BuyerCurrent(zone) : !BuyerCurrent(zone) && CarrierCurrent(zone)));
+            tx.AfterCommit(() => MessageLog.Add($"You collect {amount} drams for the delivery."));
+            return true;
+        }
+
+        internal void EndOnDeath(Zone zone)
+        {
+            if (Active && CurrentZone(zone)) Execute(tx => Release(zone, tx));
+        }
+
+        private bool Release(Zone zone, InventoryTransaction tx)
+        {
+            var cargo = Cargo;
+            if (!Active || Escrow <= 0 || !Claim(tx, Seller, cargo) || Box != null && !tx.TryClaim(Box, Seller, Name)) return false;
+            if (WorldResourceActions.Carried(Worker, cargo, single: false) && zone.GetEntityCell(Worker) is { } here)
+            {
+                var pack = Worker.GetPart<InventoryPart>();
+                var origin = InventoryTransferSnapshot.Capture(pack);
+                tx.Do(null, origin.Restore);
+                if (!origin.Apply(() => pack.RemoveObject(cargo))) return false;
+                tx.Do(null, () => { if (cargo.SpatialZone == zone) zone.RemoveEntity(cargo); });
+                if (!zone.AddEntity(cargo, here.X, here.Y)) return false;
+            }
+            foreach (var entity in new[] { Box, cargo })
+                if (Mark(entity) is { } mark)
+                    tx.Do(() => entity.RemovePart(mark), () => entity.AddPart(mark));
+            var phase = Phase;
+            int money = Escrow;
+            var sourceBox = Box;
+            var note = Note;
+            tx.Do(() => { Phase = MerchantPickupPhase.Released; Escrow = 0; Cargo = Box = null; Note = null; },
+                () => { Phase = phase; Escrow = money; Cargo = cargo; Box = sourceBox; Note = note; });
+            tx.DeferCurrencyCredit(Buyer, money);
+            tx.AfterCommit(() => {
+                if (zone.GetEntityCell(Worker)?.IsVisible == true || zone.GetEntityCell(Buyer)?.IsVisible == true)
+                    MessageLog.Add("The pickup ends without a sale. Any surviving goods can be recovered.");
+            });
+            return true;
+        }
+
+        private bool Claim(InventoryTransaction tx, Entity actor, Entity cargo) => tx.TryClaim(Buyer, actor, Name)
+            && tx.TryClaim(Worker, actor, Name) && tx.TryClaim(cargo, actor, Name);
+        private bool TermsMatch() => Cargo?.BlueprintName == MaterialBlueprint && Units > 0 && Units == Count(Cargo);
+        private bool Pending(Zone zone) => Phase == MerchantPickupPhase.Collecting && Funded && TermsMatch()
+            && FieldSitePart.StandingBox(Box, zone) && zone.GetEntityPosition(Box) == (BoxX, BoxY)
+            && Mark(Box) != null && Mark(Cargo) != null && Contained(Box, Cargo);
+        private bool Loaded() => Phase == MerchantPickupPhase.Carrying && Funded && TermsMatch() && Mark(Cargo) != null
+            && WorldResourceActions.Carried(Worker, Cargo, single: false);
+        private bool Fits(Entity cargo, bool alreadyCarried = false) =>
+            LocalPorterPart.FitsWeight(Worker, cargo, InventoryPart.GetItemWeight(cargo), alreadyCarried, out _);
+        private static int Count(Entity item) => item?.GetPart<StackerPart>()?.StackCount ?? (item == null ? 0 : 1);
+        private static bool Contained(Entity box, Entity cargo) =>
+            box.GetPart<ContainerPart>() is { IsLocked: false } store && cargo.SpatialZone == null
+            && cargo.GetPart<PhysicsPart>() is { Takeable: true, Equipped: null } physics && physics.InInventory == box
+            && store.Contents.Count(item => item?.ID == cargo.ID) == 1 && store.Contents.Contains(cargo);
+        private LocalPorterReservationPart Mark(Entity entity) => entity?.GetPart<LocalPorterReservationPart>() is { } mark
+            && mark.Ledger == Buyer && !string.IsNullOrEmpty(OrderID) && mark.OrderID == OrderID ? mark : null;
+
+        private static bool Execute(Func<InventoryTransaction, bool> action)
+        {
+            var tx = new InventoryTransaction();
+            try
+            {
+                if (!action(tx)) return false;
+                tx.Commit();
+                return true;
+            }
+            catch (Exception error)
+            {
+                Diag.Record("trade", "MerchantPickupInterrupted", payload: new { error = error.GetType().Name });
+                return tx.IsCommitted;
+            }
+            finally { if (!tx.IsCommitted) tx.Rollback(); }
+        }
+    }
+
+    public sealed class MerchantPickupCarrierPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    {
+        public override string Name => "MerchantPickupCarrier";
+        public Entity Buyer;
+        private MerchantPickupPart OrderPart => Buyer?.GetPart<MerchantPickupPart>() is { } order
+            && order.Worker == ParentEntity ? order : null;
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 36;
+        public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;
+        public string DescribeState(DescribeContext context) => OrderPart?.DescribeState(context);
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            var order = OrderPart;
+            if (order == null) return true;
+            if (e.ID == "Died" && e.GetParameter<Entity>("Target") == ParentEntity)
+                order.EndOnDeath(e.GetParameter<Zone>("Zone") ?? ParentEntity.SpatialZone);
+            if (e.ID != AIBoredEvent.ID) return order.HandleCounter(ParentEntity, e);
+            if (!order.TakeIdleTurn(ParentEntity.SpatialZone)) return true;
+            e.Handled = true;
+            return false;
+        }
+    }
+}

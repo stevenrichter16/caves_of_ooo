@@ -32,14 +32,14 @@ route depends on the goods, the carrier, and the ground in that playthrough.
 | Fitting defense | With an assigned frame, the Causeway intake can stop an existing maw-toad’s committed bite. A box’s frame can reach a required loading square, and a fitted spare can take over without clearing the site or the booked order. | Fitting coverage, the loading square, and the carrier’s travel safety must each be checked. Current defense receipts cover specific local contacts. Site-wide guarantees and away resolution remain to be qualified. [Causeway contact](Verification/MachineSystems/CausewayMawReaction20261129/README.md) · [Guard switch and pickup](Verification/MachineSystems/SwitchFieldGuard20261129/README.md) |
 | Market supply and longer services | Farmers, armorers, weapon merchants and several other vendor profiles have staples and timed special lots. At Gantry, entering the manifest opened one scheduled Wellmeet pale-salt import in the existing shop. Established Concord freight transported a real sealed satchel between Cinderhold and the Last Counter on the saved clock. | Keep ordinary market stock, scheduled consignment, and physical carrier cargo distinct. Gantry proves a stock schedule driven by a project. Concord proves paid inter-post custody and collection. Neither is evidence of a visible carrier taking a player-designed inter-zone route. [Vendor profiles](../Assets/Scripts/Gameplay/Economy/MerchantStockService.cs) · [Gantry import](Verification/MachineSystems/GantryCaravanStock20261128/README.md) · [Concord carriage](Verification/MachineSystems/PackedConcordFreight20261126/README.md) |
 
-A weaponsmith consumes actual fire-moss on hand to flame-quench one blade
-for the next daily special lot. This gives a delivery a downstream use
-once the same goods arrive by porter. The shop accepts hand sales.
-Newly generated Cinderhold yards contain three harvestable units at a
-finite fire-moss patch. Other sources can supply the same demand.
-A recurring pickup still needs a fitting's finite available stock and
-a physical, paid delivery to that merchant.
-[Weapon merchant supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
+In newly generated Cinderhold, Brinna can pay a local porter to pick up
+a stack of fire-moss from an owned camp box. The porter takes the exact
+goods and leaves the fitting. Brinna's workshop can use a unit from
+the delivered stack in its next daily weapon lot. The same buyer
+accepts hand sales and the same moss can be used independently.
+The route uses current local footing. Longer routes and repeat
+scheduling remain separate milestones.
+[Weapon merchant pickup](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the
