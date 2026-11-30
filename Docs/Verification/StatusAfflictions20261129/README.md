@@ -30,3 +30,9 @@ rendered frames. The run preserved 884 normal quick-save files and
 87 unrelated tracked files byte for byte.
 
 [Capture and test observations](observations.json)
+
+The signed Mac app built from `0b8d244f0` also opened the affected
+private character on Apple M5. The burning status and body animation
+were visible immediately after Continue. The app includes arm64 and
+x86_64 binaries. The runtime check used arm64.
+[Mac verification receipt](mac-receipt.json)

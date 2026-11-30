@@ -1,0 +1,41 @@
+{
+  "app": "/Users/steven/coo-verification/builds/mac-0b8d244f0-20261129/CavesOfOoo.app",
+  "source": "0b8d244f01166b4e5f924d70f32192f8053e4bcc",
+  "buildBytes": 365822861,
+  "buildWarnings": 4,
+  "verifiedOn": "Apple M5",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "intelRuntimeChecked": false,
+  "freshContinue": 5980,
+  "zone": "Overworld.17.7.0",
+  "visibleBurning": true,
+  "nativeMotionFrames": 12,
+  "appFilesChecked": 186,
+  "universalBinariesChecked": 6,
+  "normalSaveFilesPreserved": 866,
+  "normalPreferencesPreserved": true,
+  "fixtureAndRetainedAppsPreserved": true,
+  "signatureCheck": "passed",
+  "evidence": "/Users/steven/coo-verification/runs/StatusAfflictions20261129/packaged-equipment-_2ebyh95",
+  "evidenceHashes": {
+    "motion-00.png": "fb6674f4a8c282d8f06b6c33675acbb48d44fca60162c78e48be6933cd1141f5",
+    "motion-01.png": "2d8b1b923a42373abd42ce71afb4be18f63493e4dd2500b10b0c420dae4c665f",
+    "motion-02.png": "f1d33746d0794f1a705b6ef8d335072d7d496396e3dc90007799fe12253c4c5b",
+    "motion-03.png": "c4bfcc5fda4c2c3dc8c5370c3a53873a4f2a8ecec5503f9ccf42328729aa509a",
+    "motion-04.png": "ab7e890b3c6b0202e70a983a1878e53c2782f43ef7e624aebf8fb60defffbb56",
+    "motion-05.png": "7055c6d534579689b0dd50109f6e582917b83b6cfb67692db0d299be5635730c",
+    "motion-06.png": "fb05002fc5fa43c243240ccc3a7b7083fd2eec5fe0ada626232789930064fb5f",
+    "motion-07.png": "eaa048e577c6f892aad71accc1bdd8ba2635d4a9934b21bde1d701e9e87316d3",
+    "motion-08.png": "964a0de352350ac4e72d21e99c26d03eac8df08a79c40461cf56f306a6ef619e",
+    "motion-09.png": "331320f293cffe6e262f9c14839a501f31e1be05016b15daec9fdffc2032d1fa",
+    "motion-10.png": "4819e35b6e9628fae1765c3de91ae7cee7e0c2434fea869c379d3f46f92694d4",
+    "motion-11.png": "c32d3ecf9a89c83f95baeed0210d1d51e31bd4bb509d6f41daab60fc09ddb1a5",
+    "status-proof.json": "570d8110cecc79bb78c8169e6ee1ca37f633691a0c585e8a4c217501f33c98f1",
+    "package-pins.json": "f25505ab8a0390e0418826af0f301f574a7b013c424af6c80f6cd35007d380c6",
+    "preservation.json": "ebc8193fa264b4436c5b2f2b723809cf0b8ae6d2671a9b69af125c459559f34b",
+    "status-03-restored-burning.png": "f5179b5e480ff92013a7cb4cb9270a9a0c6b4c7a7e01d84e41a50706aedf5555"
+  }
+}
