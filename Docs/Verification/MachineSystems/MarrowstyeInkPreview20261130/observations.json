@@ -1,0 +1,439 @@
+{
+  "sourceCommit": "afb989332ad4d22ecc9542a722a7c3053e79365f",
+  "app": "/Users/steven/coo-verification/builds/mac-marrowstye-ink-preview-20261130/CavesOfOoo.app",
+  "buildReport": "/Users/steven/coo-verification/builds/mac-marrowstye-ink-preview-20261130/build-report.json",
+  "buildSeconds": 23.332940999999998,
+  "buildErrors": 0,
+  "buildWarnings": 4,
+  "hardware": "Apple Silicon Mac, universal arm64/x86_64 player",
+  "scope": "Ordinary movement, conservation case recovery, ink preparation and rental ink conversion in private copies of a previously played world. No ingredients were supplied. A fresh branch from the refused checkpoint was used after an initial Examine selection.",
+  "tests": {
+    "priorSource": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0,
+      "seconds": 0.6456099,
+      "path": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/red.xml",
+      "sha256": "7fbf5e8d76f35cec317f55d2279c34c36eb07da47f294a85510cfa6f5df08366"
+    },
+    "candidate": {
+      "total": 217,
+      "passed": 217,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 68.5057293,
+      "path": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/final.xml",
+      "sha256": "efb8e7f70f72c115e971bad0561b9d5d71ecbf412d2f4880f53c9441d2baa39b"
+    }
+  },
+  "independentReview": "Source, native screenshots and saved custody, timing and balances independently reviewed.",
+  "checkpointSource": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/save-graph.json",
+  "checkpoints": [
+    {
+      "label": "marrow-arrival",
+      "tick": 16500,
+      "zone": "Overworld.12.12.0",
+      "at": "(39, 11)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        },
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        }
+      ],
+      "payment": []
+    },
+    {
+      "label": "at-desk-empty",
+      "tick": 16730,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        },
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        }
+      ],
+      "payment": []
+    },
+    {
+      "label": "at-gallery",
+      "tick": 17190,
+      "zone": "Overworld.12.12.0",
+      "at": "(26, 22)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        },
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        }
+      ],
+      "payment": []
+    },
+    {
+      "label": "got-bill",
+      "tick": 17240,
+      "zone": "Overworld.12.12.0",
+      "at": "(28, 20)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": false,
+      "stock": [],
+      "payment": [
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        },
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        }
+      ]
+    },
+    {
+      "label": "ready",
+      "tick": 17710,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": [
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        },
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        }
+      ]
+    },
+    {
+      "label": "browsed",
+      "tick": 17710,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 66,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 0,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": [
+        {
+          "ID": "14189",
+          "BlueprintName": "PitchpodResin",
+          "count": 1,
+          "ink": null
+        },
+        {
+          "ID": "14188",
+          "BlueprintName": "SootrootPulp",
+          "count": 2,
+          "ink": null
+        }
+      ]
+    },
+    {
+      "label": "prepared",
+      "tick": 17720,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 63,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 3,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": [
+        {
+          "ID": "14338",
+          "BlueprintName": "InkVial",
+          "count": 1,
+          "ink": 25
+        }
+      ]
+    },
+    {
+      "label": "refused",
+      "tick": 17720,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 63,
+      "ink": 50,
+      "worker": "14168",
+      "workerPurse": 3,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": [
+        {
+          "ID": "14338",
+          "BlueprintName": "InkVial",
+          "count": 1,
+          "ink": 25
+        }
+      ]
+    },
+    {
+      "label": "used",
+      "tick": 17720,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 63,
+      "ink": 75,
+      "worker": "14168",
+      "workerPurse": 3,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": []
+    },
+    {
+      "label": "continued",
+      "tick": 17720,
+      "zone": "Overworld.12.12.0",
+      "at": "(35, 6)",
+      "hp": 40,
+      "purse": 63,
+      "ink": 75,
+      "worker": "14168",
+      "workerPurse": 3,
+      "desk": "14180",
+      "source": "14175",
+      "gateClosed": true,
+      "stock": [],
+      "payment": []
+    }
+  ],
+  "preservation": {
+    "packaged-equipment-b6hvmy6l": {
+      "receipt": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-b6hvmy6l/preservation.json",
+      "sha256": "243bab2688745836d3de70c89adf58109c1b3285d6f5f59ddcdb626b0d06e466",
+      "preservation": {
+        "normalSaveFiles": 866,
+        "normalSaveRoots": [
+          "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+          "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+        ],
+        "normalPreferences": {
+          "com.DefaultCompany.2D-URP": {
+            "changedKeys": [
+              "CavesOfOoo.LastGameID",
+              "Screenmanager Fullscreen mode",
+              "Screenmanager Resolution Height",
+              "Screenmanager Resolution Use Native",
+              "Screenmanager Resolution Width",
+              "Screenmanager Window Position Y",
+              "unity.player_session_count",
+              "unity.player_sessionid",
+              "unity_connect.mega_session_id",
+              "unity_connect.session_id"
+            ],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          },
+          "unity.DefaultCompany.caves-of-ooo": {
+            "changedKeys": [],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          }
+        },
+        "originalFixtureExact": true,
+        "applicationsExact": true,
+        "privateSlotAfter": {
+          "Quick.json": "d934a7fcf9f582ca96196fa991782c4e4983982e8d0f981b15048047a235e675",
+          "Quick.json.bak": "61ca64183b2cb5b535af40129b76f033f75c9e8ab1e4efb826327e68ddbdb3fe",
+          "Quick.sav.gz": "d4bcd0328fbb4fddc1f5ae2b2ea0520e05c0ff15b6d26b5b3b911bad9d48c106",
+          "Quick.sav.gz.bak": "cb9d06d36672954e0230bcdcab2d59a54939d8e6b5f67c4ea2d2d33fba888bf3"
+        },
+        "playerStopped": true
+      }
+    },
+    "packaged-equipment-cpce9e9i": {
+      "receipt": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-cpce9e9i/preservation.json",
+      "sha256": "f3f7c923763077757276f8358cdcaab062ed633851289d9dda7ec79640b2ec42",
+      "preservation": {
+        "normalSaveFiles": 866,
+        "normalSaveRoots": [
+          "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+          "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+        ],
+        "normalPreferences": {
+          "com.DefaultCompany.2D-URP": {
+            "changedKeys": [
+              "CavesOfOoo.LastGameID",
+              "Screenmanager Fullscreen mode",
+              "Screenmanager Resolution Height",
+              "Screenmanager Resolution Use Native",
+              "Screenmanager Resolution Width",
+              "Screenmanager Window Position Y",
+              "unity.player_session_count",
+              "unity.player_sessionid",
+              "unity_connect.mega_session_id",
+              "unity_connect.session_id"
+            ],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          },
+          "unity.DefaultCompany.caves-of-ooo": {
+            "changedKeys": [],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          }
+        },
+        "originalFixtureExact": true,
+        "applicationsExact": true,
+        "privateSlotAfter": {
+          "Quick.json": "9786acead1d22b7b69eb7290a8bd5b265e9487bd542eac8d14ea42b177b4c866",
+          "Quick.json.bak": "9f5edb9b16f6549b61424cc41f9aaa98f5874e19bbb4b0c54f12cb048aade832",
+          "Quick.sav.gz": "fc32b21180532b7568f6b6633e19105132fba01b433267ee9519b0c861d0ac3a",
+          "Quick.sav.gz.bak": "fc32b21180532b7568f6b6633e19105132fba01b433267ee9519b0c861d0ac3a"
+        },
+        "playerStopped": true
+      }
+    },
+    "packaged-equipment-m9ch2wux": {
+      "receipt": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-m9ch2wux/preservation.json",
+      "sha256": "18dafb1d2802dafeb1e34201ceec90bdef1238da52186926954b1b162aa6a7d1",
+      "preservation": {
+        "normalSaveFiles": 866,
+        "normalSaveRoots": [
+          "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+          "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+        ],
+        "normalPreferences": {
+          "com.DefaultCompany.2D-URP": {
+            "changedKeys": [
+              "CavesOfOoo.LastGameID",
+              "Screenmanager Fullscreen mode",
+              "Screenmanager Resolution Height",
+              "Screenmanager Resolution Use Native",
+              "Screenmanager Resolution Width",
+              "Screenmanager Window Position Y",
+              "unity.player_session_count",
+              "unity.player_sessionid",
+              "unity_connect.mega_session_id",
+              "unity_connect.session_id"
+            ],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          },
+          "unity.DefaultCompany.caves-of-ooo": {
+            "changedKeys": [],
+            "logicalRestoration": true,
+            "plistBytesRestored": true
+          }
+        },
+        "originalFixtureExact": true,
+        "applicationsExact": true,
+        "privateSlotAfter": {
+          "Quick.json": "3ce8a072689c5b31d669434803733038a1ac0957844761b1b434543a046f1256",
+          "Quick.json.bak": "bda29404e709e586e214d56d1a27c8df8eb48f82ba6014cdd4ee5cb3b80cee55",
+          "Quick.sav.gz": "069b71d70d398a58230d69160b7bf17d07075605998bd4cbdcbcc9bbf0c61828",
+          "Quick.sav.gz.bak": "354ff3277c15f73e19c838c3d5dc0345cc4073e51d550a079073e95266a51eb2"
+        },
+        "playerStopped": true
+      }
+    }
+  },
+  "screenshots": {
+    "01-previous.png": {
+      "source": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-b6hvmy6l/old-ink-desk.png",
+      "sha256": "f28952963a01359dd75ebc3d40e5034dd47fe56894a53b2750272c8319805f5f"
+    },
+    "02-recovered-bill.png": {
+      "source": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-b6hvmy6l/exact-annex-bill.png",
+      "sha256": "c415d7f4554b01b4f4fab9032b8ee81f6b95f7768fa908d6dbaaf26a36c1d3e4"
+    },
+    "03-ready-preview.png": {
+      "source": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-m9ch2wux/ready-preview.png",
+      "sha256": "10b961eddd1b6ec2a361956fc0bf7ce31c9ada29cd28e342602056c23c350683"
+    },
+    "04-blocked.png": {
+      "source": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-m9ch2wux/missing-after-work.png",
+      "sha256": "872b049bac8d47f2510ab1d7b640a0273e215be52b98d5e8896049812d4dd549"
+    },
+    "05-saved-ink.png": {
+      "source": "/Users/steven/coo-verification/runs/MarrowstyeInkPreview20261130/packaged-equipment-cpce9e9i/saved-ink-balance.png",
+      "sha256": "43b5d66583b4655c4cac6e7c8c72ba6a85c173f40dd01f427868ee2b3348f501"
+    }
+  }
+}

@@ -1,3 +1,10 @@
+**Make a finite botanical find useful at Marrowstye’s desk.**
+The gallery case supplies the existing ink bill. The desk previews two
+pulp, one resin, three drams and one vial, then names missing ingredients
+after they are spent. In native play the vial gave 25 spendable rental
+ink that survived Continue.
+[Marrowstye playtest and evidence](Verification/MachineSystems/MarrowstyeInkPreview20261130/README.md)
+
 **Make regional gear-work choices easier to compare.**
 At Posy, the same bench offers lacquer and the Bower sign under
 distinct headings. It previews exact gear, materials and effects.

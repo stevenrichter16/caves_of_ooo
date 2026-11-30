@@ -1,3 +1,10 @@
+**The Marrowstye ink desk previews its existing regional service.**
+The Prepare ink choice counts usable carried ingredients and shows their
+shortfall alongside the fee and one-vial result. The desk requires the
+bound attendant and spends the same exact ingredients checked by the
+preview. A traveler can turn the physical vial into rental ink.
+[Native recovery, ink use and Continue](Verification/MachineSystems/MarrowstyeInkPreview20261130/README.md)
+
 **Posy’s Setters present gear treatments by material and purpose.**
 The lacquer and Bower sign choices stay tied to the exact piece. One
 ready option stays on the first menu. Related choices share a row and

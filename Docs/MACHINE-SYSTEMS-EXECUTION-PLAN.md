@@ -1,3 +1,11 @@
+**Marrowstye’s ink desk shows the live bill — November 30, 2026.**
+The native traveler recovered two pulp and one resin from the botanical
+conservation case and closed the gallery gate. The desk showed the fee
+and one vial. Ivrin received three drams, and the depleted bill blocked
+repeat work. Using the vial added 25 rental ink, which survived fresh
+Continue. All 217 focused checks passed. Signed Mac runtime `afb989332`.
+[Native play and saved custody](Verification/MachineSystems/MarrowstyeInkPreview20261130/README.md)
+
 **Shorter treatment menus at Posy — November 30, 2026.**
 The Setters’ bench groups Lacquer gear and Set a Bower sign.
 F1 returns to the exact piece, even when two pieces share a refusal.
