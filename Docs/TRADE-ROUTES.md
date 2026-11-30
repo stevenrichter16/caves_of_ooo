@@ -45,6 +45,19 @@ not accumulate, and the agreement only checks while the local
 zone is active.
 [Weapon merchant pickup](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
+Native Cinderhold play verified the first scheduled carriage, saved payout
+and special-stock result. It also found that a stocked dawn retry can wait
+when the buyer’s current location makes the loaded return too long. The
+goods and payment remain safe.
+
+A proposed receiving point would let a buyer and a carrier agree on a
+stable local handoff. The booking must preview which point is staffed
+or accepts authorized storage. If the receiver is absent or the walk is
+unsafe, the order should state where it is waiting and why. A payment
+requires real authorized receipt. Reuse the exact lot, saved agreement
+and ordinary path checks at that point.
+[Native Cinderhold trade and saved custody](Verification/MachineSystems/BrinnaDailyPickup20261130/README.md)
+
 Sella at The Second Bowl buys lake perch through ordinary trade. With
 raw stock and room for one serving, she takes it to the outdoor stove
 and roasts it for her shop. The same clear-footing rules used by local

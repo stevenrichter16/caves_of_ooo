@@ -1,3 +1,12 @@
+**Trade routes and fittings resumed at Cinderhold — November 30, 2026.**
+In Mac play the stored daily agreement sent a real porter. One exact
+fire-moss traveled from the camp box to Brinna. Continue kept the
+two-dram payment. Brinna used the delivery for a flame-quenched special.
+The next attempt waited with stock intact while Brinna stood beyond the
+local route limit. Follow up with a dependable workshop receiving point
+and a specific reason when the buyer or the route cannot serve it.
+[Native Cinderhold trade and saved custody](Verification/MachineSystems/BrinnaDailyPickup20261130/README.md)
+
 **Marrowstye’s ink desk shows the live bill — November 30, 2026.**
 The native traveler recovered two pulp and one resin from the botanical
 conservation case and closed the gallery gate. The desk showed the fee
