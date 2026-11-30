@@ -1,0 +1,62 @@
+{
+  "commit": "7861fcfa36a029d4d9a2e8dbfbbe7f8c35e52e10",
+  "app": "/Users/steven/coo-verification/builds/mac-7861fcfa3-20261129/CavesOfOoo.app",
+  "buildBytes": 365813453,
+  "buildWarnings": 4,
+  "verifiedOn": "Apple M5",
+  "binaryArchitectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "intelRuntimeChecked": false,
+  "freshContinueTurn": 5980,
+  "removedBodySummaryConfirmed": true,
+  "leftAndRightGreatsword": {
+    "left": {
+      "slot": {
+        "height": 0.018607567932646174,
+        "text": "left hand",
+        "width": 0.058165742800785944,
+        "x": 0.10027759323126907,
+        "y": 0.44364754089959907
+      },
+      "item": {
+        "height": 0.021053018408306645,
+        "text": "< greatsword",
+        "width": 0.0800132843164297,
+        "x": 0.10170847491982912,
+        "y": 0.4221311476695476
+      }
+    },
+    "right": {
+      "slot": {
+        "height": 0.020825761051501246,
+        "text": "right hand",
+        "width": 0.06400690628932071,
+        "x": 0.4272988721453661,
+        "y": 0.44262295056504497
+      },
+      "item": {
+        "height": 0.020512642294673533,
+        "text": "\u00ab greatsword",
+        "width": 0.0770348860667302,
+        "x": 0.43023255698116974,
+        "y": 0.42212072764169706
+      }
+    }
+  },
+  "signatureCheck": "passed",
+  "appFilesChecked": 186,
+  "universalBinariesChecked": 6,
+  "normalSaveFilesPreserved": 866,
+  "normalPreferencesPreserved": true,
+  "fixtureAndRetainedAppsPreserved": true,
+  "evidence": "/Users/steven/coo-verification/runs/EquipmentGearDensity20261129/packaged-equipment-rnrpxm1z",
+  "evidenceHashes": {
+    "equipment-proof.json": "cab253f585efa52c4da9f17ca7bcef9a4d26c803065f9ccd112d9b08827059ad",
+    "preservation.json": "287b827b3d7afdcd52b33b7dc325fc848ec2d1054bf6a6631fcb14175596b439",
+    "package-pins.json": "2b50148a228020dfdff48653eb39ffbf798680f8f39538948fdc824cdfa0aa4b",
+    "equipment-03-body-map.png": "3c872c3609fca27c2ad57528d85d82973e40b59051d1d8b9f0ddd7c4ed2defaf",
+    "equipment-04-available-gear-focused.png": "5bb81628651883a37c2c7d340017e729e1b6465ab93a07aa89350d2465cc9d66"
+  }
+}
