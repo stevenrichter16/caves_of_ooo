@@ -1,3 +1,13 @@
+**A second hire can take the faster walk — November 29, 2026.**
+The local clay loading marker can show a faster observed alternative
+while keeping the ordinary hire first. A controlled Gleaners’ run
+quoted 8 steps and 16 walking turns for 4 drams, or 9 steps and 13
+turns for 5. The booked porter waited at a blocked step through
+Continue, moved when it cleared, and delivered the exact box for five
+drams. Next qualify naturally occurring route choices around a field
+fitting before extending the comparison to cross-zone bookings.
+[Faster walk verification](Verification/MachineSystems/FasterPorterWalk20261129/README.md)
+
 **Soft peat slows the traveler and the porter — November 29, 2026.**
 At newly generated Peat Works, the player could choose a firm track
 beside a visible strip of soft peat. The actual peat step took 15 ticks

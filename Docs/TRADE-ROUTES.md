@@ -2,7 +2,7 @@
 
 November 29, 2026. Architecture proposal for physical trade between
 settlements and field fittings. The working foundations below describe
-the current game. Carrier guidance and later milestones are proposed.
+the current game. Each later milestone states what remains proposed.
 
 ## What the player would do
 
@@ -54,12 +54,11 @@ repair there changes the ground for everyone who can use the result.
 
 Local hired freight already uses breadth-first search. The worker
 considers cardinal steps in north, east, south, west order and finds a
-clear approach within 32 steps. Steps have equal cost after applying the
-ground, hazard, and occupancy tests. The agreed fare uses the quoted
-length and parcel weight. Each loaded turn checks the live route and then
-revalidates the selected step. A footing change can open a detour or
-leave the worker waiting with their parcel. Roads and bridges get their
-value through the actual movement they enable.
+clear approach within 32 steps. The ordinary booking counts each allowed
+step equally. Its carrier checks the live route each loaded turn and can
+find a detour. A second booking can fix a faster observed course. Each
+booking quotes a fare from its own length and the same parcel weight.
+Roads and bridges get their value through the actual movement they enable.
 [Local route implementation](../Assets/Scripts/Gameplay/AI/LocalPorterPart.cs)
 
 #### Terrain and route costs
@@ -100,15 +99,18 @@ include the current visible footing along the quoted walk. The fare
 and ordinary shortest-clear-walk fallback still use steps. Unknown
 footing stays out of the quote.
 
-Quote a route for the actual carrier, load and equipment. For each usable
-step, estimate time from real movement costs and keep known risk separate.
-Use a bounded weighted search over local steps. Compare a quick rough
-route with a longer easy walk or a route that becomes practical after
-lightening the load. The normal quote should prefer a reasonably safe
-route and name the source of any extra time or risk. When the alternatives
-make a meaningful tradeoff, allow the player to choose. Unknown conditions
-stay unknown in the quote. Recheck the next step against the real world
-and keep the current plan when an equivalent route opens momentarily.
+The loading marker can offer **Hire porter for faster walk** when both
+courses are visible and the alternate saves at least one estimated walking
+turn. The 32-step search compares energy spent entering each square using
+the same footing costs as the carrier. It still quotes the same loaded
+pace and fare formula. A longer walk can cost more even if it takes less
+time. Booking fixes the chosen course and saves it with the parcel and
+escrow. The carrier rechecks each step before moving and waits at a blocked
+step. Cancelling still uses the ordinary return route. Hidden ground stays
+out of the comparison. This option serves a paid local loading marker.
+Broader route costs, including hazard policies for registered routes,
+remain planned.
+[Shorter versus faster at Gleaners’](Verification/MachineSystems/FasterPorterWalk20261129/README.md)
 
 Qualify the change with intact versus missing bridge support, adjacent
 harmless versus dangerous water, and a short slow approach versus a

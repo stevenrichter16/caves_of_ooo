@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
             var steps = Route(worker, shelf, zone);
             if (steps == null || steps.Count == 0)
                 return Refuse("The porter needs a short, clear route to the receiving shelf.", out refusal);
-            int fare = 2 + (steps.Count + 7) / 8 + (weight + 3) / 4;
+            int fare = FareFor(steps.Count, weight);
             if (TradeSystem.GetDrams(payer) < fare)
                 return Refuse("The fare is " + fare + " drams. You can still carry the box yourself.", out refusal);
 
@@ -61,6 +61,22 @@ namespace CavesOfOoo.Core
             refusal = null;
             return true;
         }
+
+        internal bool TryFasterQuote(Entity payer, Entity shelf, Zone zone, LocalPorterQuote ordinary, out LocalPorterQuote quote)
+        {
+            quote = default;
+            if (ordinary.ClearWalkingTurns == null || ordinary.WalkingEnergy <= ordinary.Steps.Count * TurnManager.ActionThreshold)
+                return false;
+            var steps = FasterObservedRoute(ParentEntity, zone.GetEntityCell(shelf), zone, ordinary);
+            if (steps == null) return false;
+            int fare = FareFor(steps.Count, ordinary.LoadedWeight);
+            if (TradeSystem.GetDrams(payer) < fare) return false;
+            quote = new LocalPorterQuote(fare, ordinary.LoadedWeight, ordinary.LooseWeight, ordinary.FreeBefore,
+                steps.AsReadOnly(), ordinary.Pace);
+            return quote.ClearWalkingTurns < ordinary.ClearWalkingTurns;
+        }
+
+        private static int FareFor(int steps, int weight) => 2 + (steps + 7) / 8 + (weight + 3) / 4;
 
         public override bool HandleEvent(GameEvent e)
         {
@@ -183,6 +199,62 @@ namespace CavesOfOoo.Core
                 }
             }
             return null;
+        }
+
+        private static List<Cell> FasterObservedRoute(Entity worker, Cell target, Zone zone, LocalPorterQuote ordinary)
+        {
+            var start = zone.GetEntityCell(worker);
+            if (start == null || target == null) return null;
+            var entryCosts = new Dictionary<Cell, int>();
+            int EntryCost(Cell cell)
+            {
+                if (entryCosts.TryGetValue(cell, out int cached)) return cached;
+                int cost = ObserveTransitStep(zone, cell, worker) == true
+                    ? TurnManager.ActionThreshold + WalkingFootingPart.EntrySurcharge(cell, disclosedOnly: true)
+                    : 0;
+                entryCosts.Add(cell, cost);
+                return cost;
+            }
+
+            // The comparison needs a known cost on both walks. Unknown squares cannot favor either quote.
+            if (ordinary.Steps.Any(step => EntryCost(step) == 0)) return null;
+            int bestEffort = ordinary.WalkingEnergy;
+            int bestVisit = -1;
+            var visits = new List<(Cell cell, int effort, int prior)> { (start, 0, -1) };
+            var lowestEffort = new Dictionary<Cell, int> { [start] = 0 };
+            int first = 0;
+            // Expand in step-count order. An earlier visit with at most this effort dominates
+            // a later visit to the same square under both the step and energy limits.
+            for (int depth = 1; depth <= MaximumSteps && first < visits.Count; depth++)
+            {
+                int end = visits.Count;
+                for (; first < end; first++)
+                {
+                    var visit = visits[first];
+                    foreach (var (dx, dy) in Directions)
+                    {
+                        var next = zone.GetCell(visit.cell.X + dx, visit.cell.Y + dy);
+                        if (next == null || next == target) continue;
+                        int remaining = Math.Max(0, Math.Abs(next.X - target.X) - 1)
+                            + Math.Max(0, Math.Abs(next.Y - target.Y) - 1);
+                        if (depth + remaining > MaximumSteps) continue;
+                        int cost = EntryCost(next);
+                        int effort = visit.effort + cost;
+                        if (cost == 0 || effort + remaining * TurnManager.ActionThreshold >= bestEffort
+                            || (lowestEffort.TryGetValue(next, out int earlier) && earlier <= effort)) continue;
+                        lowestEffort[next] = effort;
+                        visits.Add((next, effort, first));
+                        if (remaining != 0) continue;
+                        bestEffort = effort;
+                        bestVisit = visits.Count - 1;
+                    }
+                }
+            }
+            if (bestVisit < 0) return null;
+            var path = new List<Cell>();
+            for (int i = bestVisit; i > 0; i = visits[i].prior) path.Add(visits[i].cell);
+            path.Reverse();
+            return path;
         }
 
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
@@ -334,6 +406,7 @@ namespace CavesOfOoo.Core
         public int FreeAfter => FreeBefore - LoadedWeight;
         public readonly IReadOnlyList<Cell> Steps;
         public readonly int? ClearWalkingTurns;
+        internal readonly int Pace, WalkingEnergy;
 
         internal LocalPorterQuote(int fare, int loadedWeight, int looseWeight, int freeBefore, IReadOnlyList<Cell> steps, int pace)
         {
@@ -342,14 +415,16 @@ namespace CavesOfOoo.Core
             LooseWeight = looseWeight;
             FreeBefore = freeBefore;
             Steps = steps;
+            Pace = pace;
             // The scheduler retains extra energy between steps, so round the
             // leg once. One normal turn earns a whole action at DefaultSpeed.
-            long energy = (long)steps.Count * TurnManager.ActionThreshold;
+            int energy = steps.Count * TurnManager.ActionThreshold;
             foreach (Cell step in steps)
                 energy += WalkingFootingPart.EntrySurcharge(step, disclosedOnly: true);
             long energyPerNormalTurn = (long)TurnManager.ActionThreshold * pace;
+            WalkingEnergy = energy;
             ClearWalkingTurns = pace > 0
-                ? (int)((energy * TurnManager.DefaultSpeed + energyPerNormalTurn - 1) / energyPerNormalTurn)
+                ? (int)(((long)energy * TurnManager.DefaultSpeed + energyPerNormalTurn - 1) / energyPerNormalTurn)
                 : null;
         }
     }
