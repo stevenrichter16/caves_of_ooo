@@ -20,12 +20,14 @@ namespace CavesOfOoo.Concerns
         private static IEnumerable<MaterialPayment> MaterialBill(Entity listener, ConcernSupplyData supply, int required)
         {
             var inventory = listener?.GetPart<InventoryPart>();
-            if (inventory == null || !UsesClayGrade(supply) || required < 1) yield break;
+            bool compatibleClay = UsesClayGrade(supply);
+            if (inventory == null || required < 1 || !compatibleClay && supply?.MixMeasuredWithItems != true) yield break;
             var factory = ConversationActions.Factory;
             foreach (var owner in inventory.Objects.Where(item => item != null).OrderBy(item => item.BlueprintName != supply.Blueprint))
             {
                 if (!inventory.CanConsumeOne(owner) || !WorldResourceActions.Carried(listener, owner, single: false)) continue;
-                var alternate = owner.BlueprintName == supply.Blueprint ? null : RepairMaterialPart.Read(factory, owner, supply.MaterialGrade);
+                var alternate = !compatibleClay || owner.BlueprintName == supply.Blueprint
+                    ? null : RepairMaterialPart.Read(factory, owner, supply.MaterialGrade);
                 if (alternate == null && owner.BlueprintName != supply.Blueprint) continue;
                 int count = owner.GetPart<StackerPart>()?.StackCount ?? 1;
                 int units = Math.Min(count, required);
@@ -158,15 +160,10 @@ namespace CavesOfOoo.Concerns
             {
                 if (!tx.TryClaimAction(listener) || !tx.TryClaim(listener, listener, MaterialSupplyAction)
                     || !tx.TryClaim(speaker, listener, MaterialSupplyAction)
-                    || quote.Bill.Any(payment => !tx.TryClaim(payment.Owner, listener, MaterialSupplyAction)
-                        || !MaterialProcessService.ReserveInput(payment.Owner, tx))
+                    || !ReserveMaterialBill(quote.Bill, listener, tx, MaterialSupplyAction)
                     || ConversationManager.CurrentNode != node || !quote.Current(false)) return "material_supply_changed";
 
-                var receipt = InventoryTransferSnapshot.Capture(quote.Inventory);
-                tx.Do(null, () => receipt.RestoreExcept(quote.Bill.Where(payment => CombatSystem.IsDeathHandled(listener)
-                    || !payment.CanRestore(listener)).Select(payment => payment.Owner).ToHashSet()));
-                if (!receipt.Apply(() => quote.Bill.All(payment => Pay(payment, quote.Inventory, tx)))
-                    || !receipt.ClaimChanges(tx, listener, MaterialSupplyAction)) return "material_supply_changed";
+                if (!StageMaterialBill(quote.Bill, listener, quote.Inventory, tx, MaterialSupplyAction)) return "material_supply_changed";
                 tx.Do(() => quote.Narrative.SetFact(quote.Fact, 1), () => quote.Narrative.SetFact(quote.Fact, 0));
                 tx.BeforeCommit(() => ConversationManager.CurrentNode == node && quote.Current(true));
                 tx.Commit();
@@ -185,6 +182,17 @@ namespace CavesOfOoo.Concerns
             for (int i = 0; i < payment.Units; i++)
                 if (!inventory.TryConsumeMaterialProcessUnit(payment.Owner, tx)) return false;
             return true;
+        }
+
+        private static bool ReserveMaterialBill(MaterialPayment[] bill, Entity listener, InventoryTransaction tx, string action)
+            => bill.All(payment => tx.TryClaim(payment.Owner, listener, action) && MaterialProcessService.ReserveInput(payment.Owner, tx));
+
+        private static bool StageMaterialBill(MaterialPayment[] bill, Entity listener, InventoryPart inventory, InventoryTransaction tx, string action)
+        {
+            var receipt = InventoryTransferSnapshot.Capture(inventory);
+            tx.Do(null, () => receipt.RestoreExcept(bill.Where(payment => CombatSystem.IsDeathHandled(listener)
+                || !payment.CanRestore(listener)).Select(payment => payment.Owner).ToHashSet()));
+            return receipt.Apply(() => bill.All(payment => Pay(payment, inventory, tx))) && receipt.ClaimChanges(tx, listener, action);
         }
     }
 }

@@ -607,6 +607,26 @@ namespace CavesOfOoo.Tests
         private int CopyDeskDone(string method) => NarrativeStatePart.Current.GetFact(ConcernRegistry.DoneFact(CopyDesks, method));
 
         [Test]
+        public void CopyDesksAcceptABottledMeasureWithTwoMeasuredUnits()
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var (_, scribe) = StartCopyDeskSupply();
+            var flask = SupplyFlask("oil", 2);
+            Give("LampOil", 1);
+            OpenCopyDeskStatus(scribe);
+            var quote = CopyDeskLiquidChoices().Single();
+            Assert.That(quote.Text, Does.Contain("give 1 lamp oil"));
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(quote)));
+            Assert.AreEqual(0, flask.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreSame(player, flask.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "LampOil"));
+            Assert.AreEqual(1, CopyDeskDone("oil"));
+            Assert.Zero(CopyDeskDone("collate"));
+            Tick();
+            Assert.AreEqual(1, Approach(CopyDesks));
+        }
+
+        [Test]
         public void QuillholdUsesThreeLiquidOilOnceAndReportsTheExistingSupplyApproach()
         {
             using var liquids = new CopyDeskLiquidScope();
@@ -848,6 +868,50 @@ namespace CavesOfOoo.Tests
             Assert.False(ConversationActions.TryExecuteAll(report.Actions, warden, player));
             Assert.AreEqual(drams + 10, TradeSystem.GetDrams(player));
             Assert.AreEqual(xp + 60, player.GetStat("Experience").BaseValue);
+        }
+
+        [TestCase("two measured")]
+        [TestCase("one measured")]
+        [TestCase("bottle changed")]
+        [TestCase("flask changed")]
+        public void SlipCombinesOneOilFlaskWithTheExactBottledRemainder(string situation)
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var (zone, warden) = SlipLampTown();
+            int measured = situation == "one measured" ? 1 : 2;
+            int bottled = situation == "one measured" ? 3 : 1;
+            var flask = SupplyFlask("oil", measured);
+            var other = SupplyFlask("water", 5);
+            var vessel = flask.GetPart<LiquidVesselPart>();
+            Give("LampOil", bottled);
+            var pack = player.GetPart<InventoryPart>();
+            var bottle = pack.Objects.Single(item => item.BlueprintName == "LampOil");
+            OpenSlipLampStatus(warden);
+            var quote = ConversationManager.VisibleChoices.SingleOrDefault(row => row.GetAction(HandLiquidSupply) != null);
+            Assert.NotNull(quote, "The warden should quote one physical mixed oil bill.");
+            Assert.That(quote.Text, Does.Contain("Pour " + measured + " oil").And.Contain((3 - measured) + " lamp oil"));
+            int before = TradeSystem.GetDrams(player);
+            if (situation == "bottle changed")
+            {
+                Assert.True(pack.RemoveObject(bottle));
+                Assert.True(zone.AddEntity(bottle, 10, 9));
+            }
+            if (situation == "flask changed") vessel.Volume = 1;
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(quote)));
+            Assert.AreEqual(5, other.GetPart<LiquidVesselPart>().Volume);
+            bool expected = situation is "two measured" or "one measured";
+            Assert.AreEqual(expected ? 0 : situation == "flask changed" ? 1 : measured, vessel.Volume);
+            Assert.AreEqual(expected ? "" : "oil", vessel.LiquidId);
+            Assert.AreSame(player, flask.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(situation == "bottle changed" ? 0 : expected ? bottled - (3 - measured) : bottled,
+                ConcernItems.CountCarried(player, "LampOil"));
+            if (situation == "bottle changed") Assert.AreSame(zone.GetCell(10, 9), zone.GetEntityCell(bottle));
+            Assert.AreEqual(expected ? 1 : 0, NarrativeStatePart.Current.GetFact(ConcernRegistry.DoneFact(SlipEast, "lamps")));
+            Assert.False(ConversationActions.TryExecuteAll(quote.Actions, warden, player));
+            Tick();
+            Assert.AreEqual(expected, Holds(SlipZone, SlipLamps));
+            Assert.False(Holds(SlipZone, SlipNames));
+            Assert.AreEqual(before, TradeSystem.GetDrams(player));
         }
 
         [TestCase(true)] [TestCase(false)]

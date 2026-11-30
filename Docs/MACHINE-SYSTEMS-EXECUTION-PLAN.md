@@ -1,3 +1,9 @@
+**Mixed lamp supplies — November 30, 2026.**
+Slip and Quillhold accept a mixed three-measure bill from bottled oil
+and one carried flask of settled oil. The same two places still admit
+their single-source handovers and apply the same lamp conditions.
+Check the native receipt before treating the route or package as accepted.
+
 **Bake into the Peat Works pickup box — November 30, 2026.**
 A standing camp still sends one baked measure to a linked nearby box
 with room. A normal field save kept the exact clay, four mire, and

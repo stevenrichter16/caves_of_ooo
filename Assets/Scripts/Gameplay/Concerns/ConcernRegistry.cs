@@ -180,6 +180,9 @@ namespace CavesOfOoo.Concerns
                     || string.IsNullOrWhiteSpace(a.Supply.MeasuredLiquid)
                     || LiquidRegistry.IsInitialized && LiquidRegistry.Get(a.Supply.MeasuredLiquid) == null))
                 problems.Add(aw + ": invalid measured supply liquid '" + a.Supply.MeasuredLiquid + "'");
+            if (a.Supply?.MixMeasuredWithItems == true && (a.Kind != "Supply" || !a.HasSupply
+                || a.Supply.Count < 2 || string.IsNullOrWhiteSpace(a.Supply.MeasuredLiquid) || !string.IsNullOrEmpty(a.Supply.MaterialGrade)))
+                problems.Add(aw + ": mixed measured supply needs a liquid and at least two compatible units");
             if (!string.IsNullOrEmpty(a.Supply?.MaterialGrade)
                 && (a.Kind != "Supply" || a.Supply.Blueprint != "FireClay" || a.Supply.Count < 1
                     || a.Supply.MaterialGrade != RepairMaterialPart.LiningClay || !string.IsNullOrEmpty(a.Supply.MeasuredLiquid)))

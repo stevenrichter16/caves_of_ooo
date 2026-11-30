@@ -63,6 +63,12 @@ after receipt. The ordinary West Bank produce order shares Mira’s time
 and keeps its own stock and payment. Direct fish sales remain available.
 [Native west bridge handoff](Verification/MachineSystems/SecondBowlBridgeHandoff20261130/README.md)
 
+**Different fittings can supply one bill.** The Peat Works strainer
+produces ordinary bottled lamp oil. The Slip warden and Quillhold copyists
+can combine those bottles with measured oil from one carried flask.
+The player can also bring the whole bill in either form. Both settlements
+use their existing lamp conditions when the physical bill is filled.
+
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the
 porter and spilled the exact cargo. The six unearned drams were refunded.

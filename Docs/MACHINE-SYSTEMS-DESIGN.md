@@ -58,6 +58,13 @@ residue. Details describes capped torch refueling, other raw-oil uses
 and the strainer's history. The live menu names the shortfall.
 [Peat Works oil reader and retained product](Verification/MachineSystems/PeatOilReader20261129/README.md)
 
+**Bottled and settled oil can supply the same lamps.** Slip and Quillhold
+accept three usable measures in all. A short settled-oil flask can make
+up the bill together with bottled lamp oil, including one made at the
+Peat Works strainer. The traveler keeps the selected flask. Each choice
+quotes the exact items it will spend. Lamp service follows the same
+existing condition and report.
+
 **The camp still gives a short and accurate first read.**
 The carried guide names the available kinds of work. Once placed,
 each operation gets a separate line with minimum materials, heat

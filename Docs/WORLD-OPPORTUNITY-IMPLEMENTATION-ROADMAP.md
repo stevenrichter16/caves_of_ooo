@@ -1,3 +1,9 @@
+**Combine compatible oil sources for #2, #4, #8, #21–27 and #40.**
+One bottle from the Peat Works strainer can fill the final measure for
+Slip's road lamps or Quillhold's copy desks. The action quotes the liquid
+in one carried flask plus the bottled remainder. The same lighting
+benefit comes from the compatible total, and the player keeps the flask.
+
 **Produce straight into a pickup box for #21–27, #36 and #41–45.**
 The Peat Works still can bake to its linked box or to the pack. Both
 choices consume the same mire and heat. The box choice makes the single
