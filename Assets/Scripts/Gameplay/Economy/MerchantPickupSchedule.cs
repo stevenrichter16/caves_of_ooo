@@ -112,7 +112,7 @@ namespace CavesOfOoo.Core
             int now = WorldClock.CurrentTick;
             var actor = ScheduleSeller;
             var box = ScheduleBox;
-            if (NextCollectionTick <= 0 || now < NextCollectionTick || now < NextScheduleCheck
+            if (UsesPublicHandoff || NextCollectionTick <= 0 || now < NextCollectionTick || now < NextScheduleCheck
                 || !ScheduleMatches(actor, box, zone)) return false;
             NextScheduleCheck = (int)Math.Min(int.MaxValue, (long)now + RetryTicks);
             if (FactionManager.IsHostile(Buyer, actor) || !TryQuote(actor, zone, box, out var quote, scheduled: true))

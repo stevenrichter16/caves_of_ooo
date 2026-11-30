@@ -272,6 +272,120 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WestBridgeVergePermitsAnOrdinaryBoxWithoutOpeningTheStreetToOtherFittings()
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var box = factory.CreateEntity("CampBox");
+            var hearth = factory.CreateEntity("CampHearth");
+
+            PlacementResult At(Entity kit, int x, int y) => PlacementCheck.Evaluate(manager, zone, x, y,
+                PackableFixtureRegistry.Get(kit.GetPart<PackableFixturePart>().Kind).Spec, kit);
+
+            Assert.That(At(box, 26, 17).Ok, Is.True);
+            Assert.That(At(hearth, 26, 17).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            Assert.That(At(box, 26, 18).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            Assert.That(At(box, 24, 14).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            var order = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor").GetPart<MerchantPickupPart>();
+            var post = order.LoadingPost;
+            order.LoadingPost = null;
+            Assert.That(At(box, 26, 17).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            order.LoadingPost = post;
+            var obstruction = factory.CreateEntity("TepuiStone");
+            obstruction.GetPart<PhysicsPart>().Solid = true;
+            Assert.That(zone.AddEntity(obstruction, 26, 17), Is.True);
+            Assert.That(At(box, 26, 17).Ok, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(bool cancel)
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var buyer = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var order = buyer.GetPart<MerchantPickupPart>();
+            var courier = order.Worker;
+            var westBank = zone.GetReadOnlyEntities().Single(item => item.ID == WestBankProduceOrderPart.PostID)
+                .GetPart<WestBankProduceOrderPart>();
+            var seller = factory.CreateEntity("Player");
+            var box = factory.CreateEntity("CampBox");
+            var fish = factory.CreateEntity("LakePerch");
+            Assert.That(zone.AddEntity(seller, 26, 16), Is.True);
+            Assert.That(seller.GetPart<InventoryPart>().AddObject(box), Is.True);
+            Assert.That(seller.GetPart<InventoryPart>().AddObject(fish), Is.True);
+
+            bool Act(Entity owner, string command) => InventorySystem.ExecuteCommand(
+                new PerformInventoryActionCommand(owner, command), seller, zone).Success;
+            InventoryAction[] Actions(Entity owner, string prefix) =>
+                WorldInteractionSystem.GatherCellActions(owner, zone.GetEntityCell(owner), seller)
+                    .Where(row => row.Command?.StartsWith(prefix, StringComparison.Ordinal) == true).ToArray();
+
+            var target = zone.GetCell(26, 17);
+            target.IsVisible = target.Explored = true;
+            var ground = target.Objects.Single(item => item.HasTag(MorrowfastSceneRuntime.TerrainTag));
+            var placement = WorldInteractionSystem.GatherCellActions(ground, target, seller)
+                .SingleOrDefault(row => row.Name == "SetDownFixture" && row.Via == box);
+            Assert.That(placement, Is.Not.Null, "The ordinary C menu must be able to place the box.");
+            Assert.That(Act(box, placement.Command), Is.True);
+            Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, fish), seller, zone).Success, Is.True);
+            Assert.That(zone.MoveEntity(seller, 48, 19), Is.True);
+            Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty, "Standing in the north approach blocks Mira's quote.");
+            Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
+
+            var booking = Actions(buyer, "MerchantPickupBook|").Single();
+            Assert.That(Actions(buyer, "MerchantPickupSchedule|"), Is.Empty);
+            var post = order.LoadingPost;
+            order.LoadingPost = null;
+            Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty);
+            Assert.That(Actions(buyer, "MerchantPickupSchedule|"), Is.Empty);
+            Assert.That(Act(buyer, booking.Command), Is.False);
+            order.LoadingPost = post;
+
+            var courierRole = courier.GetPart<WestBankProduceCourierPart>();
+            var counter = courierRole.Counter;
+            courierRole.Counter = null;
+            Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty);
+            Assert.That(Act(buyer, booking.Command), Is.False);
+            courierRole.Counter = counter;
+
+            westBank.KitchenRunner = courier;
+            Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty);
+            Assert.That(Act(buyer, booking.Command), Is.False);
+            Assert.That(order.Escrow, Is.Zero);
+            westBank.KitchenRunner = null;
+            int funds = TradeSystem.GetDrams(buyer);
+            Assert.That(Act(buyer, booking.Command), Is.True);
+            Assert.That(order.Box, Is.SameAs(box));
+            Assert.That(order.Cargo, Is.SameAs(fish));
+
+            var cancellation = Actions(buyer, "MerchantPickupCancel|").Single();
+            Assert.That(zone.MoveEntity(seller, 26, 16), Is.True);
+            Assert.That(Actions(order.LoadingPost, "MerchantPickupCancel|"), Is.Empty);
+            Assert.That(Act(order.LoadingPost, cancellation.Command), Is.False);
+            Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
+            if (cancel)
+            {
+                Assert.That(Act(buyer, cancellation.Command), Is.True);
+                Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+                Assert.That(order.Escrow, Is.Zero);
+                Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(funds));
+                return;
+            }
+
+            Assert.That(zone.MoveEntity(seller, 48, 21), Is.True);
+            order.LoadingPost = null;
+            for (int turn = 0; turn < 64 && order.Phase != MerchantPickupPhase.Delivered; turn++)
+                AIBoredEvent.Check(courier);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+            Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(buyer));
+            Assert.That(order.Payout, Is.EqualTo(order.Price));
+            Assert.That(post.GetPart<InventoryPart>().Objects, Is.Empty);
+        }
+
+        [Test]
         public void ExistingSaveGainsLoadingPointWithActorAndLooseItemAlreadyThere()
         {
             var manager = new OverworldZoneManager(factory, 64);

@@ -124,11 +124,51 @@ namespace CavesOfOoo.Core
             });
         }
 
+        private const string SecondBowlResident = "southern-food-vendor";
+        private const string SecondBowlPost = "morrowfast-west-bridge-loading-point";
+        private const int BridgePostX = 26, BridgePostY = 15, BoxVergeY = BridgePostY + 2;
+
+        internal static bool IsSecondBowlMerchant(Entity owner) => owner?.GetPart<MorrowfastResidentPart>()?.ResidentId == SecondBowlResident;
+
+        internal static bool PermitsBoxOnBridgeVerge(Cell cell, Entity fixture) => cell is { X: BridgePostX, Y: BoxVergeY }
+            && fixture?.BlueprintName == "CampBox" && fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
+            && SecondBowlBoxVerge(cell.ParentZone) == cell;
+
+        internal static Cell SecondBowlBoxVerge(Zone zone, Entity expectedPost = null)
+        {
+            if (zone?.ZoneID != MorrowfastSceneRuntime.ZoneID || MorrowfastSceneRuntime.GetState(zone)?.Revision != 1) return null;
+            var cook = MorrowfastSceneRuntime.FindOwner(zone, SecondBowlResident);
+            var counter = WestBankProduceOrderPart.AtCounter(zone);
+            var courier = counter?.Courier;
+            var order = cook?.GetPart<MerchantPickupPart>();
+            var post = order?.LoadingPost;
+            if (!IsSecondBowlMerchant(cook) || !LocalGatheringClaims.Alive(cook) || !cook.HasPart<MerchantKitchenPart>()
+                || courier?.ID != WestBankProduceCourierPart.CourierId
+                || courier.GetPart<WestBankProduceCourierPart>() is not { Field: false } role || role.Counter != counter.ParentEntity
+                || !LocalGatheringClaims.Alive(courier) || !WorldResourceActions.Ground(courier, zone)
+                || order == null || order.Worker != courier || order.MaterialBlueprint != FishTrapPart.FishBlueprint || order.MaxUnits != 3
+                || order.LoadingX != BridgePostX || order.LoadingY != BridgePostY
+                || post?.ID != SecondBowlPost || expectedPost != null && expectedPost != post
+                || WorldResourceActions.ExactGround(zone, SecondBowlPost) != post
+                || zone.GetEntityPosition(post) != (BridgePostX, BridgePostY)
+                || post.GetPart<MerchantPickupHandoffPart>()?.Buyer != cook || !post.HasPart<InventoryPart>()
+                || courier.GetPart<MerchantPickupCarrierPart>()?.Buyer != cook) return null;
+
+            var verge = zone.GetCell(BridgePostX, BoxVergeY);
+            int foundations = 0;
+            foreach (var ground in verge.Objects)
+                if (ground.ID == $"morrowfast-terrain:{BridgePostX}:{BoxVergeY}"
+                    && ground.HasTag(MorrowfastSceneRuntime.TerrainTag)
+                    && ground.GetPart<PhysicsPart>() is { Takeable: false, Solid: false, InInventory: null }
+                    && !ground.HasPart<LiquidPoolPart>()) foundations++;
+            return foundations == 1 ? verge : null;
+        }
+
         internal static void EnsureSecondBowlHandoff(Zone zone, EntityFactory factory)
         {
-            const string id = "morrowfast-west-bridge-loading-point";
-            const int x = 26, y = 15;
-            var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            const string id = SecondBowlPost;
+            const int x = BridgePostX, y = BridgePostY;
+            var cook = MorrowfastSceneRuntime.FindOwner(zone, SecondBowlResident);
             var courier = WestBankProduceOrderPart.AtCounter(zone)?.Courier;
             if (cook?.HasPart<MerchantKitchenPart>() != true || cook.HasPart<MerchantPickupPart>()
                 || courier?.GetPart<WestBankProduceCourierPart>() is not { Field: false }

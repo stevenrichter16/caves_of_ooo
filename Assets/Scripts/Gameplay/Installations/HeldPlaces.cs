@@ -141,8 +141,10 @@ namespace CavesOfOoo.Core
                     if (result.First == IntakeOutOfSight) return result;
                 }
 
-                // 1. zone class
-                if (zoneCode != null) result.Reasons.Insert(0, zoneCode);
+                // A settlement can permit a fixture kind on one piece of ground.
+                // All physical and capacity checks still run there.
+                if (zoneCode != null && (zoneCode != PoiZone || !MorrowfastContent.PermitsBoxOnBridgeVerge(cell, fixture)))
+                    result.Reasons.Insert(0, zoneCode);
 
                 if (!intake)
                 {

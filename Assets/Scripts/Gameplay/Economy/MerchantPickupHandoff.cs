@@ -14,6 +14,10 @@ namespace CavesOfOoo.Core
         private const string Handoff = "MerchantHandoff|";
         public Entity LoadingPost;
         public int LoadingX, LoadingY;
+        private bool UsesPublicHandoff => LoadingPost != null || LoadingX != 0 || LoadingY != 0
+            || MorrowfastContent.IsSecondBowlMerchant(Buyer);
+
+        private Cell PermittedBoxVerge(Zone zone) => LoadingPost?.GetPart<MerchantPickupHandoffPart>()?.BoxVerge(zone);
 
         private static bool IsHandoffCommand(string command) => command?.StartsWith(Handoff, StringComparison.Ordinal) == true;
 
@@ -24,11 +28,19 @@ namespace CavesOfOoo.Core
         internal List<Cell> ReturnViaLoadingPoint(Zone zone) => LoadingPost != null && CurrentZone(zone)
             ? LocalPorterPart.RouteToCell(Worker, zone.GetCell(LoadingX, LoadingY), zone) : null;
 
+        private bool CarrierAvailableForBooking(Zone zone) => LocalPorterPart.CanDoLocalWork(Worker, zone)
+            && !Worker.Parts.Exists(part => part is IPorterDuty { HasActiveDuty: true });
+
+        private bool AcceptsCampBox(Entity box, Zone zone)
+        {
+            if (!FieldSitePart.StandingBox(box, zone)) return false;
+            return !UsesPublicHandoff || PermittedBoxVerge(zone) == zone.GetEntityCell(box);
+        }
+
         private bool HandoffReady(Entity actor, Zone zone, bool reserved = false) => LoadingPointCurrent(zone)
             && PreparationActions.CurrentActor(actor, zone) && WorldResourceActions.Nearby(actor, LoadingPost, zone)
             && BuyerCurrent(zone) && CarrierCurrent(zone) && !TradeSystem.TraderUnableToTrade(Buyer, out _)
-            && !FactionManager.IsHostile(Buyer, actor) && LocalPorterPart.CanDoLocalWork(Worker, zone)
-            && !Worker.Parts.Exists(part => part is IPorterDuty { HasActiveDuty: true })
+            && !FactionManager.IsHostile(Buyer, actor) && CarrierAvailableForBooking(zone)
             && (reserved || !Active && Payout == 0 && Revision < int.MaxValue && !LocalPorterReservationPart.Blocks(LoadingPost));
 
         private IEnumerable<Quote> HandoffQuotes(Entity actor, Zone zone)
@@ -88,7 +100,14 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
         public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;
-        public string DescribeState(DescribeContext context) => OrderPart?.DescribeState(context);
+        internal Cell BoxVerge(Zone zone) => MorrowfastContent.SecondBowlBoxVerge(zone, ParentEntity);
+        public string DescribeState(DescribeContext context)
+        {
+            string order = OrderPart?.DescribeState(context);
+            if (BoxVerge(context.Zone ?? ParentEntity?.SpatialZone) == null) return order;
+            const string instruction = "Set a camp box on the verge two steps south. Put lake perch inside and book with Sella.";
+            return order == null ? instruction : order + "\n" + instruction;
+        }
         public override bool HandleEvent(GameEvent e) => OrderPart?.HandleCounter(ParentEntity, e) ?? true;
     }
 }

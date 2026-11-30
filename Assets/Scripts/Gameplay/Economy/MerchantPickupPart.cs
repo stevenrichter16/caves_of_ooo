@@ -72,6 +72,9 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Nearby(actor, counter, zone)) return true;
             bool atBuyer = counter == Buyer && BuyerCurrent(zone) && !FactionManager.IsHostile(Buyer, actor);
             bool atLoadingPoint = counter == LoadingPost && LoadingPointCurrent(zone);
+            bool canCancel = (atBuyer || atLoadingPoint && Box == LoadingPost)
+                && actor == Seller && Phase == MerchantPickupPhase.Collecting;
+            bool canBookBox = atBuyer && (!UsesPublicHandoff || PermittedBoxVerge(zone) != null);
             // The carrier can release earned funds if the shopkeeper died after receipt.
             bool atPayment = atBuyer || counter == Worker && !BuyerCurrent(zone) && CarrierCurrent(zone);
             if (!atPayment && !atLoadingPoint) return true;
@@ -82,26 +85,26 @@ namespace CavesOfOoo.Core
                 if (atPayment && actor == Seller && Payout > 0)
                     actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({Payout} drams)",
                         PaymentKey, "Take the earnings from goods already received.", '\0', 57, time: ActionTime.Free);
-                if ((atBuyer || atLoadingPoint) && actor == Seller && Phase == MerchantPickupPhase.Collecting)
+                if (canCancel)
                     actions.AddActionWithHint("Cancel merchant pickup", "cancel pickup", CancellationKey,
-                        atLoadingPoint || Box == LoadingPost ? "Release the fish onto the ground at the loading point."
+                        Box == LoadingPost ? "Release the fish onto the ground at the loading point."
                             : "Release the reservation. The goods stay in your box.", '\0', 56, time: ActionTime.Free);
                 if (atLoadingPoint && !Active && Payout == 0)
                     AddHandoffs(actor, zone, actions);
-                if (atBuyer && LoadingPost == null && !Active && Payout == 0)
+                if (canBookBox && !Active && Payout == 0)
                     AddQuotes(actor, zone, actions);
-                if (atBuyer) AddStopSchedule(actor, zone, actions);
+                if (atBuyer && !UsesPublicHandoff) AddStopSchedule(actor, zone, actions);
                 return true;
             }
             var command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)
                 return true;
             if (atPayment && command == PaymentKey && actor == Seller) e.Handled = CollectPayment(actor, counter, zone, tx);
-            else if ((atBuyer || atLoadingPoint) && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller)
+            else if (canCancel && command == CancellationKey)
                 e.Handled = Release(zone, tx);
             else if (atLoadingPoint && IsHandoffCommand(command)) e.Handled = TryHandoff(actor, zone, command, tx);
-            else if (atBuyer && LoadingPost == null) e.Handled = IsScheduleCommand(command)
-                ? ChangeSchedule(actor, zone, command, tx) : TryBook(actor, zone, command, tx);
+            else if (canBookBox) e.Handled = IsScheduleCommand(command)
+                ? !UsesPublicHandoff && ChangeSchedule(actor, zone, command, tx) : TryBook(actor, zone, command, tx);
             return !e.Handled;
         }
 
@@ -125,12 +128,12 @@ namespace CavesOfOoo.Core
                     $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
                     quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
                     'v', 55, time: ActionTime.OneAction);
-                AddScheduleQuote(actor, box, site, quote, actions);
+                if (!UsesPublicHandoff) AddScheduleQuote(actor, box, site, quote, actions);
                 offered = true;
             }
             if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box. The porter needs a clear walk both ways and the buyer needs funds.",
+                    $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds.",
                     'v', 55);
         }
 
@@ -147,8 +150,8 @@ namespace CavesOfOoo.Core
             quote = null;
             if (Active || Payout > 0 && (!scheduled || actor != Seller) || Revision == int.MaxValue
                 || !BuyerCurrent(zone) || !CarrierCurrent(zone)
-                || !FieldSitePart.StandingBox(box, zone) || LocalPorterReservationPart.Blocks(box)
-                || WorldClock.CurrentTick < 0 || !LocalPorterPart.CanDoLocalWork(Worker, zone)
+                || !AcceptsCampBox(box, zone) || LocalPorterReservationPart.Blocks(box)
+                || WorldClock.CurrentTick < 0 || !CarrierAvailableForBooking(zone)
                 || TradeSystem.TraderUnableToTrade(Buyer, out _)
                 || box.GetPart<ContainerPart>() is not { IsLocked: false } store) return false;
             var matches = store.Contents.Where(item => item?.BlueprintName == MaterialBlueprint).Take(2).ToArray();
@@ -214,7 +217,8 @@ namespace CavesOfOoo.Core
             tx.DeferCurrencyDebit(Buyer, Escrow);
             tx.BeforeCommit(() => Pending(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
-                    : scheduled ? ScheduleMatches(actor, box, zone) : WorldResourceActions.Nearby(actor, Buyer, zone))
+                    : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
+                        : WorldResourceActions.Nearby(actor, Buyer, zone)))
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {

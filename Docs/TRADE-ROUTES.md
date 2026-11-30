@@ -63,6 +63,28 @@ after receipt. The ordinary West Bank produce order shares Mira’s time
 and keeps its own stock and payment. Direct fish sales remain available.
 [Native west bridge handoff](Verification/MachineSystems/SecondBowlBridgeHandoff20261130/README.md)
 
+### West bridge storage verge pilot
+
+The proposed dry verge at (26,17) is two steps south of the public
+loading sign and clear of both bridge lanes. Give an ordinary camp box
+permission to stand there. A placement survey of the earned save found
+the town placement restriction was the only refusal. From Mira's home,
+the projected walks were 12 steps to the box and 29 onward to Sella.
+The closer west-bank sites had no safe onward walk within the local
+limit or were too crowded for the box.
+
+Sella can quote one paid collection of up to three lake perch from the
+placed box. The seller uses ordinary storage and speaks to Sella to book.
+Mira's existing single order, fare, escrow and cargo reservations apply
+to either source. While she works Pell's order, the box cannot be booked.
+Cancellation at the public sign applies to its own handoff. The buyer
+can cancel collection from either source. A change of footing between
+booking and collection can still delay the same trip.
+
+Keep hand sale and the public handoff available. The pilot uses fish
+already acquired from finite sources. Test ordinary placement, packing,
+walking, custody and kitchen use on a private save before accepting it.
+
 **Different fittings can supply one bill.** The Peat Works strainer
 produces ordinary bottled lamp oil. The Slip warden and Quillhold copyists
 can combine those bottles with measured oil from one carried flask.
