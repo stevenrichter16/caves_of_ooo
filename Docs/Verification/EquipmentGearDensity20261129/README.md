@@ -17,7 +17,9 @@ The original equipment stayed worn throughout.
 
 [Flaming sword and list](gear-details-01-flaming-sword.png) · [Coldward cloak](gear-details-02-coldward-cloak.png) · [Scrolled torch selection](gear-details-03-torch.png)
 
-The focused run passed 360 checks. The established four-icon catalogue
+The focused run passed 361 checks. A cold-coated cloak shows its
+innate +50 and temporary +35 cold resistance, remaining worn turns
+and freezing protection together. The established four-icon catalogue
 check was the sole failure. The earlier-source comparison confirms
 the same missing entries.
-[Native observations](observations.json) · [Test results](checks.xml.gz) · [Icon control](../AnatomicalEquipment20261129/icon-control.xml.gz)
+[Native observations](observations.json) · [Test results](checks.xml.gz) · [Coating countercheck](coat-before.xml.gz) · [Icon control](../AnatomicalEquipment20261129/icon-control.xml.gz)

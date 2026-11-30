@@ -465,6 +465,28 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void CompactGearDetailsShowBuiltInAndTemporaryColdProtection()
+        {
+            using (var r = new Rig(false))
+            {
+                var cloak = r.Carry("ColdwardCloak");
+                cloak.AddPart(new EnhancementSteeped { Kind = "cold" });
+                r.Open();
+                Set(r.UI, "_equipmentGearFocus", true);
+                Set(r.UI, "_equipmentGearItem", cloak);
+                Call(r.UI, "Render");
+                RequireView(r);
+
+                var labels = VisibleLabels(r);
+                AssertTextFits(labels.Single(label => label.Content == "Cold resistance +50"));
+                var coat = labels.Single(label => label.Content.StartsWith("+35 cold resistance.", StringComparison.Ordinal));
+                AssertTextFits(coat);
+                StringAssert.Contains("100 WORN TURNS LEFT. BLUNTS FREEZING.", Normal(coat.Content));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
         public void EquipmentKeepsTwelveGearRowsVisibleAndScrollsTheRest()
         {
             using (var r = new Rig(false))

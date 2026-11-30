@@ -3,7 +3,8 @@ The Equipment tab shows twelve list rows, including group headings,
 up from seven. A shorter selected-item panel places core stats and
 effects side by side. Native keyboard browsing confirmed the full list
 height on the first and scrolled pages with the flaming sword, coldward
-cloak and torch selected.
+cloak and torch selected. A coated-cloak check also confirms that the
+compact panel keeps both cold-resistance values and the coat's duration.
 [Gear browsing verification](Verification/EquipmentGearDensity20261129/README.md)
 
 **Brief freshwater on a loaded route — November 29, 2026.**

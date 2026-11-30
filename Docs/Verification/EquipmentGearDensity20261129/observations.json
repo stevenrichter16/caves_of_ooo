@@ -1,7 +1,7 @@
 {
   "fixture": "PeatWorksSupply20261129/archives/AuthorizedRepaired",
   "counts": {
-    "passed": 360,
+    "passed": 361,
     "failed": 1,
     "skipped": 0
   },
@@ -801,5 +801,9 @@
       },
       "sha256": "52e099eb00ec6fe5f3cec0622c09c863685aaa38c5202fcd730faacbc00a5982"
     }
+  },
+  "coatedCloakCheck": {
+    "before": "Temporary coat facts omitted",
+    "after": "Innate +50, temporary +35 cold resistance, 100 worn turns left and blunts freezing all fit"
   }
 }

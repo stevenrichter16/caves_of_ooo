@@ -228,6 +228,7 @@ namespace CavesOfOoo.Rendering
         {
             const int glyph = 16;
             const float step = 20;
+            const float sectionGap = 2;
             int columns = (int)(bounds.width / (glyph * .5f));
             float y = bounds.y;
             foreach (var section in sections)
@@ -258,7 +259,7 @@ namespace CavesOfOoo.Rendering
                 y += headingHeight;
                 LLabel(new Rect(bounds.x, y, bounds.width, lines.Count * step), string.Join("\n", lines),
                     section.Tone == AnnouncementTone.Warning ? LGold : LInk, glyph);
-                y += lines.Count * step + 4;
+                y += lines.Count * step + sectionGap;
             }
         }
 
