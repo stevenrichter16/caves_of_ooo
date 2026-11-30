@@ -12,95 +12,105 @@ namespace CavesOfOoo.Tests
     public sealed class LocalPorterOrderTests : FiftyWorldFixture
     {
         [Test]
-        public void FasterLocalWalkShowsAnExplicitLongerOptionWithoutChangingOrdinaryHire()
+        public void LocalPorterNeverInventsAFasterRouteForSoftGround()
         {
             var ledger = ArrangeWithSoftWalk();
             var ordinary = HireRow(ledger);
-            var faster = FasterHireRow(ledger);
             Assert.That(ordinary.Display, Does.Contain("walk about 10 turns"));
             Assert.That(ordinary.Hint, Does.Contain("7 steps"));
-            Assert.That(faster, Is.Not.Null);
-            Assert.That(faster.Display, Does.Contain("5 drams").And.Contain("8 steps").And.Contain("8 turns"));
-            Assert.That(ordinary.Priority, Is.GreaterThan(faster.Priority));
+            Assert.That(Actions(ledger.ParentEntity).Any(row => row.Command.StartsWith("LocalPorterHireFaster:")), Is.False);
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
         }
 
         [Test]
-        public void FasterLocalWalkDoesNotQuoteUnknownGroundOrAcceptAChangedCourse()
+        public void BookedPlayerWalkKeepsItsCourseAfterTheJournalEntryIsDeleted()
         {
-            var ledger = ArrangeWithSoftWalk();
-            string command = FasterHireRow(ledger)?.Command;
-            Assert.That(command, Is.Not.Null);
-            Zone.GetCell(13, 10).IsVisible = false;
-            Assert.That(FasterHireRow(ledger), Is.Null);
-            Assert.That(Act(ledger.ParentEntity, command), Is.False);
-            Zone.GetCell(13, 10).IsVisible = true;
-
-            Place("Wall", 11, 9);
-            Assert.That(FasterHireRow(ledger)?.Command, Is.Not.EqualTo(command));
-            Assert.That(Act(ledger.ParentEntity, command), Is.False);
-            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
-            Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Open));
-        }
-
-        [Test]
-        public void FasterLocalWalkWaitsAtItsBlockedStepThenDeliversTheSameBox()
-        {
-            var ledger = ArrangeWithSoftWalk();
-            var faster = FasterHireRow(ledger);
-            Assert.That(faster, Is.Not.Null);
-            Assert.True(Act(ledger.ParentEntity, faster.Command));
+            var ledger = Arrange();
+            var recorded = RecordRidgeWalk();
+            var option = RouteChoice(ledger, "ridge");
+            Assert.NotNull(option);
+            Assert.That(option.Hint, Does.Contain("8 steps"));
+            Assert.True(Act(ledger.ParentEntity, option.Command));
+            Assert.True(RouteRecording.Delete(Actor, recorded));
             Assert.True(ledger.TryAct(Zone));
-            Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Carrying));
-            Assert.True(Zone.MoveEntity(Actor, 11, 9));
-            Assert.False(ledger.TryAct(Zone));
-            Assert.That(Zone.GetEntityPosition(ledger.Worker), Is.EqualTo((11, 10)));
-            Assert.That(ledger.Box.GetPart<PhysicsPart>().InInventory, Is.SameAs(ledger.Worker));
-            Assert.That(TradeSystem.GetDrams(ledger.ParentEntity), Is.EqualTo(4));
-            Assert.True(Zone.MoveEntity(Actor, 10, 10));
             Assert.True(ledger.TryAct(Zone));
             Assert.That(Zone.GetEntityPosition(ledger.Worker), Is.EqualTo((11, 9)));
             WorkUntil(ledger, LocalPorterPhase.Delivered);
             Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
-            Assert.That(TradeSystem.GetDrams(ledger.Worker), Is.EqualTo(12));
+            ResetDelivery(ledger);
+            Assert.That(RouteChoice(ledger, "ridge"), Is.Null);
+            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
         }
 
         [Test]
-        public void FasterLocalWalkSurvivesContinueWithTheBookedCourseAndExactCargo()
+        public void APorterRemembersOnlyAfterTwoMatchingStandardDeliveries()
         {
             Assert.True(Zone.RemoveEntity(Actor));
             Zone = new Zone("Overworld.11.10.0");
             Assert.True(Zone.AddEntity(Actor, 10, 10));
-            var ledger = ArrangeWithSoftWalk();
+            var ledger = Arrange();
             var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
             manager.SetActiveZone(Zone);
-            string booking = FasterHireRow(ledger).Command;
-            Assert.True(Act(ledger.ParentEntity, booking));
-            Assert.True(ledger.TryAct(Zone));
-            Assert.True(ledger.TryAct(Zone));
-            Assert.That(Zone.GetEntityPosition(ledger.Worker), Is.EqualTo((11, 9)));
-            Assert.That(ledger.NextFasterStep, Is.EqualTo(2));
-            var course = ledger.FasterWalk.ToArray();
-            string board = ledger.ParentEntity.ID, box = ledger.Box.ID, measure = ledger.FirstMeasure.ID;
+            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            ledger = ContinueOrder(manager, ledger);
+            var choice = RouteChoice(ledger, "remembered");
+            Assert.NotNull(choice);
+            Assert.True(Act(ledger.ParentEntity, choice.Command));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
+        }
 
-            using var stream = new MemoryStream();
-            GameSessionState.Capture("faster-walk", "porter-order", manager, null, Actor).Save(new SaveWriter(stream));
-            stream.Position = 0;
-            var saved = GameSessionState.Load(new SaveReader(stream, Factory));
-            Zone = saved.ZoneManager.ActiveZone;
-            Actor = saved.Player;
-            var fresh = Zone.GetReadOnlyEntities().Single(entity => entity.ID == board).GetPart<LocalPorterLedgerPart>();
-            Assert.That(fresh.FasterWalk, Is.EqualTo(course));
+        [Test]
+        public void AnEditedJournalOrADifferentDeliveryDoesNotQualifyForTheOldChoice()
+        {
+            var ledger = Arrange();
+            var recorded = RecordRidgeWalk();
+            var option = RouteChoice(ledger, "ridge");
+            Assert.NotNull(option);
+            recorded.Points[1].Required = true;
+            Assert.False(Act(ledger.ParentEntity, option.Command));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            Place("Wall", 14, 10);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+        }
+
+        [Test]
+        public void ExistingFasterBookingCompletesAfterContinue()
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone("Overworld.11.10.0");
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            var ledger = Arrange();
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            manager.SetActiveZone(Zone);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            // Older builds saved these fields for their already-paid faster option.
+            ledger.FasterWalk = Enumerable.Range(11, 8).Select(x => 10 * Zone.Width + x).ToList();
+            ledger.NextFasterStep = 1;
+            Assert.True(ledger.TryAct(Zone));
+            Assert.True(ledger.TryAct(Zone));
+            var fresh = ContinueOrder(manager, ledger);
+            Assert.That(fresh.Phase, Is.EqualTo(LocalPorterPhase.Carrying));
             Assert.That(fresh.NextFasterStep, Is.EqualTo(2));
-            Assert.That(fresh.Box.ID, Is.EqualTo(box));
-            Assert.That(fresh.FirstMeasure.ID, Is.EqualTo(measure));
-            Assert.That(TradeSystem.GetDrams(fresh.ParentEntity), Is.EqualTo(4));
-            Assert.False(Act(fresh.ParentEntity, booking));
-            Assert.True(fresh.TryAct(Zone));
-            Assert.That(Zone.GetEntityPosition(fresh.Worker), Is.EqualTo((12, 9)));
+            Assert.That(fresh.Box.GetPart<PhysicsPart>().InInventory, Is.SameAs(fresh.Worker));
             WorkUntil(fresh, LocalPorterPhase.Delivered);
             Assert.That(fresh.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(fresh.Box));
-            Assert.That(fresh.Box.GetPart<ContainerPart>().Contents.Single().ID, Is.EqualTo(measure));
             Assert.That(TradeSystem.GetDrams(fresh.Worker), Is.EqualTo(12));
             Assert.That(fresh.FasterWalk, Is.Null);
         }
@@ -1002,8 +1012,44 @@ namespace CavesOfOoo.Tests
         private InventoryAction HireRow(LocalPorterLedgerPart ledger) =>
             Actions(ledger.ParentEntity).Single(a => a.Command.StartsWith(LocalPorterLedgerPart.HirePrefix));
 
-        private InventoryAction FasterHireRow(LocalPorterLedgerPart ledger) =>
-            Actions(ledger.ParentEntity).SingleOrDefault(a => a.Command.StartsWith(LocalPorterLedgerPart.FasterHirePrefix));
+        private InventoryAction RouteChoice(LocalPorterLedgerPart ledger, string routeName) =>
+            Actions(ledger.ParentEntity).SingleOrDefault(row => row.Display.Contains("via " + routeName, StringComparison.Ordinal));
+
+        private RecordedRoute RecordRidgeWalk()
+        {
+            Assert.True(Zone.MoveEntity(Actor, 11, 9));
+            Assert.True(RouteRecording.Start(Actor, Zone));
+            for (int x = 12; x <= 18; x++)
+            {
+                Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+                if (x == 13) Assert.True(RouteRecording.MarkRequired(Actor, Zone));
+            }
+            Assert.True(RouteRecording.Save(Actor, Zone, "ridge"));
+            Assert.True(Zone.MoveEntity(Actor, 10, 10));
+            return RouteRecording.Get(Actor).Saved.Single();
+        }
+
+        private void ResetDelivery(LocalPorterLedgerPart ledger)
+        {
+            Assert.True(Zone.MoveEntity(Actor, 18, 9));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(ledger.Shelf, ledger.Box), Actor, Zone).Success);
+            Assert.True(Zone.MoveEntity(Actor, 10, 11));
+            Assert.True(InventorySystem.Drop(Actor, ledger.Box, Zone));
+            Assert.True(Zone.MoveEntity(Actor, 10, 10));
+            Assert.True(Zone.MoveEntity(ledger.Worker, 11, 10));
+        }
+
+        private LocalPorterLedgerPart ContinueOrder(OverworldZoneManager manager, LocalPorterLedgerPart ledger)
+        {
+            string board = ledger.ParentEntity.ID;
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("route-sources", "porter-order", manager, null, Actor).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var saved = GameSessionState.Load(new SaveReader(stream, Factory));
+            Zone = saved.ZoneManager.ActiveZone;
+            Actor = saved.Player;
+            return Zone.GetReadOnlyEntities().Single(entity => entity.ID == board).GetPart<LocalPorterLedgerPart>();
+        }
 
         private LocalPorterLedgerPart ArrangeWithSoftWalk()
         {

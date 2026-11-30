@@ -9,7 +9,10 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "LocalPorter";
         public Entity Ledger;
-        private const int MaximumSteps = 32;
+        public Entity FamiliarPost, FamiliarShelf;
+        public int FamiliarShelfX, FamiliarShelfY;
+        public RecordedRoute PracticedWalk, RememberedWalk;
+        internal const int MaximumSteps = 32;
         private static readonly (int dx, int dy)[] Directions = { (0, -1), (1, 0), (0, 1), (-1, 0) };
         internal static ReadOnlySpan<(int dx, int dy)> ApproachDirections => Directions;
 
@@ -62,21 +65,32 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        internal bool TryFasterQuote(Entity payer, Entity shelf, Zone zone, LocalPorterQuote ordinary, out LocalPorterQuote quote)
+        internal static int FareFor(int steps, int weight) => 2 + (steps + 7) / 8 + (weight + 3) / 4;
+
+        internal RecordedRoute MemoryFor(Entity post, Entity shelf, Zone zone)
+            => SameDelivery(post, shelf, zone) ? RememberedWalk : null;
+
+        internal void RememberStandardDelivery(Entity post, Entity shelf, Zone zone, RecordedRoute trace)
         {
-            quote = default;
-            if (ordinary.ClearWalkingTurns == null || ordinary.WalkingEnergy <= ordinary.Steps.Count * TurnManager.ActionThreshold)
-                return false;
-            var steps = FasterObservedRoute(ParentEntity, zone.GetEntityCell(shelf), zone, ordinary);
-            if (steps == null) return false;
-            int fare = FareFor(steps.Count, ordinary.LoadedWeight);
-            if (TradeSystem.GetDrams(payer) < fare) return false;
-            quote = new LocalPorterQuote(fare, ordinary.LoadedWeight, ordinary.LooseWeight, ordinary.FreeBefore,
-                steps.AsReadOnly(), ordinary.Pace);
-            return quote.ClearWalkingTurns < ordinary.ClearWalkingTurns;
+            if (trace?.Points is not { Count: > 1 and <= MaximumSteps + 1 }
+                || zone.GetEntityCell(shelf) is not { } destination || Ledger != post) return;
+            if (!SameDelivery(post, shelf, zone))
+            {
+                FamiliarPost = post;
+                FamiliarShelf = shelf;
+                FamiliarShelfX = destination.X;
+                FamiliarShelfY = destination.Y;
+                PracticedWalk = RememberedWalk = null;
+            }
+            if (PracticedWalk?.Points is { } previous && previous.Count == trace.Points.Count
+                && previous.Zip(trace.Points, (a, b) => a != null && (a.ZoneId, a.X, a.Y) == (b.ZoneId, b.X, b.Y)).All(same => same))
+                RememberedWalk = trace;
+            PracticedWalk = trace;
         }
 
-        private static int FareFor(int steps, int weight) => 2 + (steps + 7) / 8 + (weight + 3) / 4;
+        private bool SameDelivery(Entity post, Entity shelf, Zone zone) => post == Ledger && FamiliarPost == post
+            && FamiliarShelf == shelf && zone.GetEntityPosition(shelf) == (FamiliarShelfX, FamiliarShelfY)
+            && PracticedWalk?.Points?.FirstOrDefault()?.ZoneId == zone.ZoneID;
 
         public override bool HandleEvent(GameEvent e)
         {
@@ -159,8 +173,9 @@ namespace CavesOfOoo.Core
             Func<Cell, bool> suitableEndpoint, Cell plannedStart, Entity drainedPool)
             => FindRoute(worker, target, zone, plannedStart, MaximumSteps, false, suitableEndpoint, drainedPool);
 
-        internal static List<Cell> RouteToExactCell(Entity worker, Cell target, Zone zone, int maximumSteps)
-            => FindRoute(worker, target, zone, null, Math.Min(maximumSteps, MaximumSteps), true, null);
+        internal static List<Cell> RouteToExactCell(Entity worker, Cell target, Zone zone, int maximumSteps,
+            Cell plannedStart = null)
+            => FindRoute(worker, target, zone, plannedStart, Math.Min(maximumSteps, MaximumSteps), true, null);
 
         private static List<Cell> FindRoute(Entity worker, Cell target, Zone zone, Cell plannedStart, int maximumSteps,
             bool exact, Func<Cell, bool> suitableEndpoint, Entity drainedPool = null)
@@ -199,62 +214,6 @@ namespace CavesOfOoo.Core
                 }
             }
             return null;
-        }
-
-        private static List<Cell> FasterObservedRoute(Entity worker, Cell target, Zone zone, LocalPorterQuote ordinary)
-        {
-            var start = zone.GetEntityCell(worker);
-            if (start == null || target == null) return null;
-            var entryCosts = new Dictionary<Cell, int>();
-            int EntryCost(Cell cell)
-            {
-                if (entryCosts.TryGetValue(cell, out int cached)) return cached;
-                int cost = ObserveTransitStep(zone, cell, worker) == true
-                    ? TurnManager.ActionThreshold + WalkingFootingPart.EntrySurcharge(cell, disclosedOnly: true)
-                    : 0;
-                entryCosts.Add(cell, cost);
-                return cost;
-            }
-
-            // The comparison needs a known cost on both walks. Unknown squares cannot favor either quote.
-            if (ordinary.Steps.Any(step => EntryCost(step) == 0)) return null;
-            int bestEffort = ordinary.WalkingEnergy;
-            int bestVisit = -1;
-            var visits = new List<(Cell cell, int effort, int prior)> { (start, 0, -1) };
-            var lowestEffort = new Dictionary<Cell, int> { [start] = 0 };
-            int first = 0;
-            // Expand in step-count order. An earlier visit with at most this effort dominates
-            // a later visit to the same square under both the step and energy limits.
-            for (int depth = 1; depth <= MaximumSteps && first < visits.Count; depth++)
-            {
-                int end = visits.Count;
-                for (; first < end; first++)
-                {
-                    var visit = visits[first];
-                    foreach (var (dx, dy) in Directions)
-                    {
-                        var next = zone.GetCell(visit.cell.X + dx, visit.cell.Y + dy);
-                        if (next == null || next == target) continue;
-                        int remaining = Math.Max(0, Math.Abs(next.X - target.X) - 1)
-                            + Math.Max(0, Math.Abs(next.Y - target.Y) - 1);
-                        if (depth + remaining > MaximumSteps) continue;
-                        int cost = EntryCost(next);
-                        int effort = visit.effort + cost;
-                        if (cost == 0 || effort + remaining * TurnManager.ActionThreshold >= bestEffort
-                            || (lowestEffort.TryGetValue(next, out int earlier) && earlier <= effort)) continue;
-                        lowestEffort[next] = effort;
-                        visits.Add((next, effort, first));
-                        if (remaining != 0) continue;
-                        bestEffort = effort;
-                        bestVisit = visits.Count - 1;
-                    }
-                }
-            }
-            if (bestVisit < 0) return null;
-            var path = new List<Cell>();
-            for (int i = bestVisit; i > 0; i = visits[i].prior) path.Add(visits[i].cell);
-            path.Reverse();
-            return path;
         }
 
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)

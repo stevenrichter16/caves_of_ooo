@@ -72,6 +72,42 @@ namespace CavesOfOoo.Core
             return new BookedFreightWalk { Route = copy };
         }
 
+        internal static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Entity shelf, Zone zone,
+            out List<Cell> quotedSteps)
+        {
+            quotedSteps = null;
+            if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points || route.Truncated
+                || zone?.GetEntityCell(shelf) is not { } destination || !CurrentCell(courier, zone, out var start))
+                return null;
+            var finish = points[points.Count - 1];
+            if (finish?.ZoneId != zone.ZoneID
+                || Math.Max(Math.Abs((long)finish.X - destination.X), Math.Abs((long)finish.Y - destination.Y)) != 1)
+                return null;
+
+            var copy = new RecordedRoute { Name = route.Name };
+            var steps = new List<Cell>();
+            var prior = start;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var point = points[i];
+                if (point?.ZoneId != zone.ZoneID || point.Kind != (i == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk))
+                    return null;
+                var target = zone.GetCell(point.X, point.Y);
+                if (target == null || target == destination || !LocalPorterPart.ClearStep(courier, zone, target)) return null;
+                if (i > 0 && (target == prior || Math.Max(Math.Abs(target.X - prior.X), Math.Abs(target.Y - prior.Y)) != 1))
+                    return null;
+                var leg = LocalPorterPart.RouteToExactCell(courier, target, zone, DetourLimit, plannedStart: prior);
+                if (leg == null || steps.Count + leg.Count > LocalPorterPart.MaximumSteps) return null;
+                steps.AddRange(leg);
+                copy.Points.Add(new RecordedRoutePoint
+                    { ZoneId = point.ZoneId, X = point.X, Y = point.Y, Kind = point.Kind, Required = point.Required });
+                prior = target;
+            }
+            if (steps.Count == 0) return null;
+            quotedSteps = steps;
+            return new BookedFreightWalk { Route = copy };
+        }
+
         internal FreightWalkResult Advance(Entity courier, Zone zone, Func<Cell, bool> step)
         {
             if (step == null || !CurrentCell(courier, zone, out var here) || Route?.Points == null

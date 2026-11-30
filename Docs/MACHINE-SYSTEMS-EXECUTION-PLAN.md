@@ -1,4 +1,11 @@
-**A second hire can take the faster walk — November 29, 2026.**
+**Porter route sources — November 29, 2026.** The player limited new
+bookings to the standard pathfinder, a player-recorded walk or a walk
+remembered by the porter. Local booked walks share the existing guidance
+and rejoin rules. Two completed matching standard trips establish a
+memory for that carrier and endpoint. Already paid faster bookings still
+complete under their saved agreement. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
+
+**Earlier faster-walk comparison — November 29, 2026.**
 The local clay loading marker can show a faster observed alternative
 while keeping the ordinary hire first. A controlled Gleaners’ run
 quoted 8 steps and 16 walking turns for 4 drams, or 9 steps and 13

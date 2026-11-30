@@ -56,9 +56,9 @@ Local hired freight already uses breadth-first search. The worker
 considers cardinal steps in north, east, south, west order and finds a
 clear approach within 32 steps. The ordinary booking counts each allowed
 step equally. Its carrier checks the live route each loaded turn and can
-find a detour. A second booking can fix a faster observed course. Each
-booking quotes a fare from its own length and the same parcel weight.
-Roads and bridges get their value through the actual movement they enable.
+find a detour. Each booking quotes a fare from its own length and the
+same parcel weight. Roads and bridges get their value through the actual
+movement they enable.
 [Local route implementation](../Assets/Scripts/Gameplay/AI/LocalPorterPart.cs)
 
 #### Terrain and route costs
@@ -99,18 +99,23 @@ include the current visible footing along the quoted walk. The fare
 and ordinary shortest-clear-walk fallback still use steps. Unknown
 footing stays out of the quote.
 
-The loading marker can offer **Hire porter for faster walk** when both
-courses are visible and the alternate saves at least one estimated walking
-turn. The 32-step search compares energy spent entering each square using
-the same footing costs as the carrier. It still quotes the same loaded
-pace and fare formula. A longer walk can cost more even if it takes less
-time. Booking fixes the chosen course and saves it with the parcel and
-escrow. The carrier rechecks each step before moving and waits at a blocked
-step. Cancelling still uses the ordinary return route. Hidden ground stays
-out of the comparison. This option serves a paid local loading marker.
-Broader route costs, including hazard policies for registered routes,
-remain planned.
-[Shorter versus faster at Gleaners’](Verification/MachineSystems/FasterPorterWalk20261129/README.md)
+#### Where a route comes from
+
+The paid local loading marker offers three route sources. The standard
+hire remains the first choice and uses the existing live pathfinder. To
+use your own walk, record it in the Route Journal from near the porter
+to a square beside the receiving shelf. Return to the marker and choose
+the named walk when its approach is clear. The route must fit this local
+job's 32-step limit.
+
+After walking the same standard delivery twice, a porter can offer that
+remembered walk. The memory belongs to that porter and that post and
+shelf. It records actual loaded steps and only learns on completed
+deliveries. A guided booking saves a copy of the course with the order.
+It can detour locally around an obstacle, keeps required visits in order,
+and waits when it cannot recover the walk. Falling back to a standard
+return is available when the player cancels. Orders booked in the earlier
+faster-walk build can still finish under their original terms.
 
 Qualify the change with intact versus missing bridge support, adjacent
 harmless versus dangerous water, and a short slow approach versus a

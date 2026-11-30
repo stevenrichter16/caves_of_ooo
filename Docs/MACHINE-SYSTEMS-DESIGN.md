@@ -101,13 +101,12 @@ dry loading square. Pumping a real pool onto the same approach still
 triggers the route warning.
 [Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
 
-**Footing can change the best local freight route.** A local hire can
-offer a visible faster course alongside the ordinary shortest walk.
-The loaded porter pays the terrain's actual walking cost. A faster
-booking keeps its course and exact cargo through Continue and waits at
-an obstructed step. Fitting pickup contracts and registered cross-zone
-walks keep their existing route rules.
-[Gleaners’ faster-walk comparison](Verification/MachineSystems/FasterPorterWalk20261129/README.md)
+**Local freight follows a standard, saved or remembered walk.** The
+loaded porter pays the terrain's actual walking cost. A remembered walk
+comes from two completed standard deliveries that followed the same
+course. An agreed walk and its exact cargo persist through Continue.
+Fitting pickup contracts and registered cross-zone walks keep their
+current route rules. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
 
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.

@@ -18,12 +18,15 @@ namespace CavesOfOoo.Core
         public LocalPorterPhase Phase;
         public int Fare, OriginX, OriginY, ShelfX, ShelfY;
         public string OrderID, OrderZone, Manifest, Note;
+        public BookedFreightWalk GuidedWalk;
+        public RecordedRoute StandardTrace;
+        // Saved by the retired faster option. Existing bookings finish as agreed.
         public List<int> FasterWalk;
         public int NextFasterStep;
         public Entity GritSupplyOwner;
         public string GritSupplyOrder;
         public const string HirePrefix = "LocalPorterHire:";
-        public const string FasterHirePrefix = "LocalPorterHireFaster:";
+        private const string GuidedHirePrefix = "LocalPorterHireVia:";
         public const string CancelPrefix = "LocalPorterCancel:";
         private const string LeaveGritPrefix = "LocalPorterLeaveGrit:";
         private const string ReclaimGritPrefix = "LocalPorterReclaimGrit:";
@@ -34,7 +37,7 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 24;
         public bool OwnsInventoryReceipt(string command) => command != null
-            && (command.StartsWith(HirePrefix, StringComparison.Ordinal) || command.StartsWith(FasterHirePrefix, StringComparison.Ordinal)
+            && (command.StartsWith(HirePrefix, StringComparison.Ordinal) || command.StartsWith(GuidedHirePrefix, StringComparison.Ordinal)
                 || command.StartsWith(CancelPrefix, StringComparison.Ordinal)
                 || command.StartsWith(LeaveGritPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimGritPrefix, StringComparison.Ordinal));
 
@@ -55,7 +58,8 @@ namespace CavesOfOoo.Core
                 LocalPorterPhase.Returning => "The porter is returning the box.",
                 _ => "The porter has the packed box."
             };
-            string course = FasterWalk != null && Phase != LocalPorterPhase.Returning ? " Faster walk booked." : "";
+            string course = Phase == LocalPorterPhase.Returning ? "" : GuidedWalk != null
+                ? $" Walk booked via {GuidedWalk.Route.Name}." : FasterWalk != null ? " Earlier walk booked." : "";
             return (status + $" {held} drams held here." + course + " " + Note).TrimEnd() + supply;
         }
 
@@ -67,7 +71,8 @@ namespace CavesOfOoo.Core
             guide.How.Add($"Carry one measure at a time or both loose without a fee. To hire the porter, pack {DeliveryStoragePart.ParcelMeasureText(Shelf, context.Zone)} measures into the box and bring it here.");
             guide.Limits.Add("A shorter clear walk can lower the next fare. The hire quote includes the current route and the weight of the packed box.");
             guide.Limits.Add("The walking estimate uses the porter's pace with the box and counts time in normal-speed turns. Pickup, handover and interruptions take extra time.");
-            guide.Limits.Add("A faster walk may be offered when you can see both paths. The porter waits if that booked path is blocked.");
+            guide.How.Add("Use the Route Journal to record a walk from near the porter to beside the receiving shelf. Book it at the marker while the way is clear.");
+            guide.Limits.Add("The porter can offer a remembered walk after completing the same standard delivery twice.");
             guide.Limits.Add("Hard pack room is the remaining space under your pack limit. The weight on the HUD shows your strength allowance.");
             guide.Limits.Add("The porter earns one dram at pickup and the rest on receipt. If the parcel returns, you get the remaining fare back.");
             guide.Limits.Add("The porter pauses while you are away from this area. The order stays booked.");
@@ -91,11 +96,12 @@ namespace CavesOfOoo.Core
                 {
                     actions?.AddActionWithHint("Hire porter", QuoteTitle(quote), OfferKey(actor, quote, OrderID),
                         HireHint(actor, quote), 'h', 50, time: ActionTime.OneAction);
-                    if (actions != null && Role.TryFasterQuote(actor, Shelf, zone, quote, out var faster))
-                        actions.AddActionWithHint("Hire porter for faster walk",
-                            $"hire porter for faster walk ({faster.Fare} drams, {faster.Steps.Count} steps, about {faster.ClearWalkingTurns} turns)",
-                            OfferKey(actor, faster, OrderID, fasterWalk: true),
-                            HireHint(actor, faster) + " The porter will wait if this walk is blocked.", '\0', 49, time: ActionTime.OneAction);
+                    if (actions != null)
+                        foreach (var choice in GuidedChoices(actor, zone, quote, OrderID))
+                            actions.AddActionWithHint("Hire porter via walk",
+                                $"hire porter via {choice.walk.Route.Name} ({choice.quote.Fare} drams)",
+                                choice.key, HireHint(actor, choice.quote) + $" About {choice.quote.ClearWalkingTurns} walking turns.",
+                                '\0', 49, time: ActionTime.OneAction);
                 }
                 else
                     actions?.AddDisabled("Hire porter", "hire porter", "porter-unavailable", refusal, 'h', 50);
@@ -131,10 +137,8 @@ namespace CavesOfOoo.Core
         private bool Book(Entity actor, Zone zone, string command, InventoryTransaction tx, LocalShipmentReceiverPart shipment = null)
         {
             string priorOrderID = OrderID;
-            bool fasterWalk = shipment == null && command.StartsWith(FasterHirePrefix, StringComparison.Ordinal);
             if (!Offer(actor, zone, out var quote, out _, shipment)
-                || fasterWalk && !Role.TryFasterQuote(actor, Shelf, zone, quote, out quote)
-                || command != OfferKey(actor, quote, priorOrderID, fasterWalk) || !Claim(tx, actor)) return false;
+                || !MatchOffer(actor, zone, command, priorOrderID, ref quote, out var walk) || !Claim(tx, actor)) return false;
             var initialMark = shipment == null ? null : Box.GetPart<LocalPorterReservationPart>();
             var mark = initialMark ?? new LocalPorterReservationPart { Ledger = ParentEntity };
             string newOrderID = Guid.NewGuid().ToString("N");
@@ -145,7 +149,6 @@ namespace CavesOfOoo.Core
             int priorFare = Fare;
             var origin = zone.GetEntityCell(Box);
             var destination = zone.GetEntityCell(Shelf);
-            var walk = fasterWalk ? ReserveWalk(zone, quote) : null;
             tx.Do(() =>
             {
                 OriginX = origin.X; OriginY = origin.Y; ShelfX = destination.X; ShelfY = destination.Y;
@@ -153,8 +156,7 @@ namespace CavesOfOoo.Core
                 FirstMeasure = cargo[0]; SecondMeasure = cargo.Count == 2 ? cargo[1] : null;
                 Manifest = CargoText();
                 Phase = LocalPorterPhase.Booked; Note = null;
-                FasterWalk = walk;
-                NextFasterStep = walk != null ? 1 : 0;
+                GuidedWalk = walk;
                 mark.OrderID = newOrderID;
                 if (initialMark == null) Box.AddPart(mark);
             }, () =>
@@ -168,8 +170,7 @@ namespace CavesOfOoo.Core
             tx.DeferCurrencyTransfer(actor, ParentEntity, quote.Fare);
             tx.BeforeCommit(() => Shipment == shipment && AtPost(actor, zone) && AtSource(zone) && StaticShelf(zone)
                 && Reserved(zone) && EmptyShelf() && Role?.TryQuote(actor, Box, Shelf, zone, out var current, out _) == true
-                && (!fasterWalk || Role.TryFasterQuote(actor, Shelf, zone, current, out current))
-                && OfferKey(actor, current, priorOrderID, fasterWalk) == command && TradeSystem.GetDrams(ParentEntity) == 0);
+                && MatchOffer(actor, zone, command, priorOrderID, ref current, out _) && TradeSystem.GetDrams(ParentEntity) == 0);
             RecordAfterCommit(tx, "PorterBooked", actor, ParentEntity, quote.Fare, quoteSteps: quote.Steps.Count,
                 loadedWeight: quote.LoadedWeight, looseWeight: quote.LooseWeight);
             tx.AfterCommit(() =>
@@ -220,8 +221,20 @@ namespace CavesOfOoo.Core
             var target = Phase == LocalPorterPhase.Returning ? ParentEntity : Shelf;
             if (!Role.Fits(Worker, Box, alreadyCarried: true, out _, Shelf)) return Pause("The loaded box is too heavy.");
             if (Phase == LocalPorterPhase.Carrying && !EmptyShelf()) return Pause("The receiving shelf is full or locked.");
+            string order = OrderID;
             var here = zone.GetEntityCell(Worker);
             var phase = Phase;
+            if (phase == LocalPorterPhase.Carrying && GuidedWalk is { } agreed)
+            {
+                var result = agreed.Advance(Worker, zone, nextCell => TryPorterStep(zone, nextCell, here, phase, order,
+                    () => GuidedWalk == agreed));
+                return result switch
+                {
+                    FreightWalkResult.Stepped => true,
+                    FreightWalkResult.LegComplete => SpatialQuery.Distance(zone, Worker, target) <= 1 && Execute(zone, Deliver),
+                    _ => Pause("The porter is waiting for the booked walk to clear.")
+                };
+            }
             var walk = phase == LocalPorterPhase.Carrying ? FasterWalk : null;
             int index = NextFasterStep;
             Cell next;
@@ -234,7 +247,7 @@ namespace CavesOfOoo.Core
                 next = WalkCell(zone, walk[index]);
                 if (next == null || Math.Abs(next.X - here.X) + Math.Abs(next.Y - here.Y) != 1
                     || !LocalPorterPart.ClearStep(Worker, zone, next))
-                    return Pause("The porter is waiting for the next step on the faster walk to clear.");
+                    return Pause("The porter is waiting for the next step on the booked walk to clear.");
             }
             else
             {
@@ -245,22 +258,46 @@ namespace CavesOfOoo.Core
                     return TryUseGritSupply(zone) || Pause("The walking route is blocked.");
                 next = route[0];
             }
-            string order = OrderID;
+            if (!TryPorterStep(zone, next, here, phase, order,
+                () => walk == null || FasterWalk == walk && NextFasterStep == index)) return false;
+            if (OrderID != order || Phase != phase || phase != LocalPorterPhase.Carrying) return true;
+            if (walk != null && FasterWalk == walk && NextFasterStep == index && zone.GetEntityCell(Worker) == next)
+                NextFasterStep++;
+            if (walk == null) TraceStandardStep(zone, here, next);
+            return true;
+        }
+
+        private bool TryPorterStep(Zone zone, Cell next, Cell here, LocalPorterPhase phase, string order, Func<bool> routeCurrent)
+        {
             bool moved = MovementSystem.TryMoveChecked(Worker, zone, next.X - here.X, next.Y - here.Y,
                 () => Phase == phase && OrderID == order && zone.GetEntityCell(Worker) == here && SiteCurrent(zone)
-                    && (walk == null || FasterWalk == walk && NextFasterStep == index)
+                    && routeCurrent()
                     && (phase == LocalPorterPhase.Returning || StaticShelf(zone)) && Reserved(zone) && Carrying(zone)
                     && Role?.Available(Worker, zone) == true && Role.Fits(Worker, Box, alreadyCarried: true, out _, Shelf)
                     && LocalPorterPart.ClearStep(Worker, zone, next));
             if (OrderID == order && Phase == phase)
             {
                 if (!moved) return Pause("The porter could not take the next step.");
-                if (walk != null && FasterWalk == walk && NextFasterStep == index && zone.GetEntityCell(Worker) == next)
-                    NextFasterStep++;
                 Note = null;
             }
             return moved;
         }
+
+        private void TraceStandardStep(Zone zone, Cell previous, Cell next)
+        {
+            if (StandardTrace?.Points is not { Count: > 0 } points) return;
+            if (points.Count > LocalPorterPart.MaximumSteps || zone.GetEntityCell(Worker) != next
+                || !TraceEndsAt(zone, previous))
+                StandardTrace = null;
+            else points.Add(TracePoint(zone, next, RouteFootfallKind.Walk));
+        }
+
+        private bool TraceEndsAt(Zone zone, Cell cell)
+            => cell != null && StandardTrace?.Points?.LastOrDefault() is { } end
+                && (end.ZoneId, end.X, end.Y) == (zone.ZoneID, cell.X, cell.Y);
+
+        private static RecordedRoutePoint TracePoint(Zone zone, Cell cell, RouteFootfallKind kind)
+            => new RecordedRoutePoint { ZoneId = zone.ZoneID, X = cell.X, Y = cell.Y, Kind = kind };
 
         private bool HasSupplyPost(Zone zone) => zone?.ZoneID == GleanersDistrict.SurfaceID
             && ParentEntity.BlueprintName == "GleanersLoadingMarker" && Shipment == null;
@@ -413,7 +450,14 @@ namespace CavesOfOoo.Core
             });
             tx.Do(null, snapshot.Restore);
             if (!snapshot.Apply(() => inventory.AddRetrievedObject(box))) return false;
-            tx.Do(() => { Phase = LocalPorterPhase.Carrying; Note = null; }, () => Phase = LocalPorterPhase.Booked);
+            var originalTrace = StandardTrace;
+            var trace = GuidedWalk == null && FasterWalk == null ? new RecordedRoute
+            {
+                Name = "remembered walk",
+                Points = { TracePoint(zone, zone.GetEntityCell(Worker), RouteFootfallKind.Start) }
+            } : null;
+            tx.Do(() => { Phase = LocalPorterPhase.Carrying; Note = null; StandardTrace = trace; },
+                () => { Phase = LocalPorterPhase.Booked; StandardTrace = originalTrace; });
             tx.DeferCurrencyTransfer(ParentEntity, Worker, DepartureFee);
             tx.BeforeCommit(() => SiteCurrent(zone) && Reserved(zone) && Carrying(zone));
             RecordAfterCommit(tx, "PorterPickedUp", Worker, Worker, Fare - DepartureFee, transfer: DepartureFee);
@@ -475,7 +519,12 @@ namespace CavesOfOoo.Core
             RecordAfterCommit(tx, "PorterSettled", Worker, recipient, 0, transfer: refund);
             tx.AfterCommit(() =>
             {
-                if (OrderID == closingOrder && Phase == result) ClearActiveOrder(result, message);
+                if (OrderID == closingOrder && Phase == result)
+                {
+                    if (result == LocalPorterPhase.Delivered && TraceEndsAt(zone, zone.GetEntityCell(Worker)))
+                        Role?.RememberStandardDelivery(ParentEntity, Shelf, zone, StandardTrace);
+                    ClearActiveOrder(result, message);
+                }
                 if (publicFailureNotice || Visible(zone)) MessageLog.Add(message);
             });
             return true;
@@ -592,18 +641,55 @@ namespace CavesOfOoo.Core
                 + $"Porter room {quote.FreeBefore} lb. Hard pack room {packRoom}. "
                 + "One dram at pickup. Rest paid or refunded.";
         }
-        private string OfferKey(Entity actor, LocalPorterQuote quote, string priorOrderID, bool fasterWalk = false)
+        private string OfferKey(Entity actor, LocalPorterQuote quote, string priorOrderID) =>
+            $"{HirePrefix}{priorOrderID}:{actor.ID}:{Worker.ID}:{Shelf.ID}:{Box.ID}:{quote.Fare}:{quote.Steps.Count}:{quote.LoadedWeight}:{quote.LooseWeight}:{CargoText()}";
+
+        private bool MatchOffer(Entity actor, Zone zone, string command, string priorOrderID, ref LocalPorterQuote quote,
+            out BookedFreightWalk walk)
         {
-            string prefix = fasterWalk ? FasterHirePrefix : HirePrefix;
-            string key = $"{prefix}{priorOrderID}:{actor.ID}:{Worker.ID}:{Shelf.ID}:{Box.ID}:{quote.Fare}:{quote.Steps.Count}:{quote.LoadedWeight}:{quote.LooseWeight}:{CargoText()}";
-            return fasterWalk ? $"{key}:{quote.Pace}:{quote.WalkingEnergy}:{string.Join(",", ReserveWalk(Worker.SpatialZone, quote))}" : key;
+            walk = null;
+            if (command == OfferKey(actor, quote, priorOrderID)) return true;
+            if (Shipment != null || !command.StartsWith(GuidedHirePrefix, StringComparison.Ordinal)) return false;
+            foreach (var choice in GuidedChoices(actor, zone, quote, priorOrderID))
+            {
+                if (choice.key != command) continue;
+                walk = choice.walk;
+                quote = choice.quote;
+                return true;
+            }
+            return false;
         }
-        private List<int> ReserveWalk(Zone zone, LocalPorterQuote quote)
+
+        private IEnumerable<(BookedFreightWalk walk, LocalPorterQuote quote, string key)> GuidedChoices(
+            Entity actor, Zone zone, LocalPorterQuote ordinary, string priorOrderID)
         {
-            var cells = new List<int>(quote.Steps.Count + 1) { WalkIndex(zone.GetEntityCell(Worker)) };
-            foreach (var step in quote.Steps) cells.Add(WalkIndex(step));
-            return cells;
+            var saved = RouteRecording.Get(actor)?.Saved;
+            if (saved != null)
+                foreach (var route in saved.Take(RouteRecording.MaxRoutes))
+                    if (TryGuidedChoice(actor, zone, ordinary, priorOrderID, route, "saved") is { } playerChoice)
+                        yield return playerChoice;
+            var remembered = Role?.MemoryFor(ParentEntity, Shelf, zone);
+            if (TryGuidedChoice(actor, zone, ordinary, priorOrderID, remembered, "remembered") is { } memoryChoice)
+                yield return memoryChoice;
         }
+
+        private (BookedFreightWalk walk, LocalPorterQuote quote, string key)? TryGuidedChoice(Entity actor, Zone zone,
+            LocalPorterQuote ordinary, string priorOrderID, RecordedRoute route, string source)
+        {
+            if (string.IsNullOrWhiteSpace(route?.Name) || route.Name.Length > RouteRecording.MaxNameLength) return null;
+            var walk = BookedFreightWalk.FromLocal(route, Worker, Shelf, zone, out var steps);
+            if (walk == null) return null;
+            int fare = LocalPorterPart.FareFor(steps.Count, ordinary.LoadedWeight);
+            if (TradeSystem.GetDrams(actor) < fare) return null;
+            var quote = new LocalPorterQuote(fare, ordinary.LoadedWeight, ordinary.LooseWeight, ordinary.FreeBefore,
+                steps.AsReadOnly(), ordinary.Pace);
+            string key = $"{GuidedHirePrefix}{source}:{OfferKey(actor, quote, priorOrderID)}:{Uri.EscapeDataString(route.Name)}:"
+                + $"{quote.Pace}:{quote.WalkingEnergy}:{WalkIndex(zone.GetEntityCell(Worker))}:"
+                + string.Join(",", walk.Route.Points.Select(point => $"{point.Y * Zone.Width + point.X}/{point.Required}")) + ":"
+                + string.Join(",", steps.Select(WalkIndex));
+            return (walk, quote, key);
+        }
+
         private static int WalkIndex(Cell cell) => cell.Y * Zone.Width + cell.X;
         private static Cell WalkCell(Zone zone, int index) => index >= 0 && index < Zone.Width * Zone.Height
             ? zone.GetCell(index % Zone.Width, index / Zone.Width) : null;
@@ -616,6 +702,8 @@ namespace CavesOfOoo.Core
             // The terminal ID makes the just-used offer obsolete even if the
             // same box and fare are immediately available again.
             OrderZone = Manifest = null;
+            GuidedWalk = null;
+            StandardTrace = null;
             FasterWalk = null;
             NextFasterStep = 0;
         }
