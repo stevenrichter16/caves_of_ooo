@@ -105,8 +105,9 @@ triggers the route warning.
 loaded porter pays the terrain's actual walking cost. A remembered walk
 comes from two completed standard deliveries that followed the same
 course. An agreed walk and its exact cargo persist through Continue.
-Fitting pickup contracts and registered cross-zone walks keep their
-current route rules. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
+The Peat Works fitting pickup can use a player-recorded outbound walk
+to the exact loading square. Guard coverage and the existing pickup
+and return terms still apply. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
 
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.

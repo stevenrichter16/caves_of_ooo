@@ -164,14 +164,75 @@ namespace CavesOfOoo.Tests
             return (cutter, still, box, clay);
         }
 
+        private RecordedRoute RecordPickupWalk(Entity cutter, Entity box)
+        {
+            var finder = typeof(LocalPorterPart).GetMethod("RouteToCell", BindingFlags.Static | BindingFlags.NonPublic);
+            var steps = (List<Cell>)finder.Invoke(null, new object[] { cutter, works.GetEntityCell(box), works,
+                new Func<Cell, bool>(cell => (cell.X, cell.Y) == (41, 3)), null });
+            Assert.That(steps, Has.Count.GreaterThan(4));
+            var first = steps[0];
+            Assert.True(works.MoveEntity(player, first.X, first.Y));
+            Assert.True(RouteRecording.Start(player, works));
+            foreach (var next in steps.Skip(1))
+            {
+                var here = works.GetEntityCell(player);
+                Assert.True(MovementSystem.TryMove(player, works, next.X - here.X, next.Y - here.Y));
+                if (next == steps[3]) Assert.True(RouteRecording.MarkRequired(player, works));
+            }
+            Assert.True(RouteRecording.Save(player, works, "ridge"));
+            Assert.True(works.MoveEntity(player, 55, 4));
+            return RouteRecording.Get(player).Saved.Single();
+        }
+
         [Test]
-        public void MovingABookedLandingKeepsTheExactCargoEscrowAndDeadline()
+        public void SavedPickupWalkWaitsForARequiredVisitAndKeepsThePaidClayOrder()
+        {
+            var (cutter, _, box, clay) = PrepareClaySale();
+            var recorded = RecordPickupWalk(cutter, box);
+            var quote = Menu(cutter).SingleOrDefault(row => row.Name == "BookPeatClayViaWalk" && !row.IsDisabled);
+            Assert.NotNull(quote);
+            Assert.That(quote.Display, Does.Contain("ridge").And.Contain("16 drams"));
+            var required = recorded.Points.Single(point => point.Required);
+            required.Required = false;
+            Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+            required.Required = true;
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.True(RouteRecording.Delete(player, recorded));
+            var wall = scope.Factory.CreateEntity("StoneWall");
+            Assert.True(works.AddEntity(wall, required.X, required.Y));
+            for (int i = 0; i < 40; i++) AIBoredEvent.Check(cutter);
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            Assert.That((order.Phase, order.Escrow, order.Payout), Is.EqualTo((PeatClayOrderPhase.AwaitingPickup, 16, 0)));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
+
+            using var archive = new MemoryStream();
+            GameSessionState.Capture("saved-peat-pickup", "traveler", manager, null, player).Save(new SaveWriter(archive));
+            archive.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(archive, scope.Factory));
+            works = resumed.ZoneManager.ActiveZone;
+            SettlementRuntime.ActiveZone = works;
+            player = resumed.Player;
+            var restored = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            Assert.That(restored.PickupWalk.Route.Name, Is.EqualTo("ridge"));
+            Assert.That(restored.PickupWalk.Route.Points.Single(point => point.Required).X, Is.EqualTo(required.X));
+            Assert.True(works.RemoveEntity(works.GetReadOnlyEntities().Single(entity => entity.ID == wall.ID)));
+            for (int i = 0; i < 80; i++) AIBoredEvent.Check(restored.Buyer);
+            Assert.That((restored.Phase, restored.Escrow, restored.Payout), Is.EqualTo((PeatClayOrderPhase.Delivered, 0, 16)));
+            Assert.That(restored.Cargo.ID, Is.EqualTo(clay.ID));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MovingABookedLandingKeepsTheExactCargoEscrowAndDeadline(bool savedApproach)
         {
             var (cutter, still, box, clay) = PrepareClaySale();
-            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            if (savedApproach) RecordPickupWalk(cutter, box);
+            var quote = Menu(cutter).Single(row => row.Name == (savedApproach ? "BookPeatClayViaWalk" : "BookPeatClay") && !row.IsDisabled);
             Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
             var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
             var mark = box.GetPart<LocalPorterReservationPart>();
+            var originalWalk = order.PickupWalk;
             string orderId = order.OrderID;
             int deadline = order.ExpiresAt;
             var wall = scope.Factory.CreateEntity("StoneWall");
@@ -184,11 +245,13 @@ namespace CavesOfOoo.Tests
             Assert.True(works.MoveEntity(player, 40, 4));
             var retarget = Menu(still).Single(row => row.Name == "MoveBookedPickup" && !row.IsDisabled);
             Assert.That(retarget.Hint, Does.Contain("same clay and payment"));
+            if (savedApproach) Assert.That(retarget.Hint, Does.Contain("usual route"));
             Assert.True(Menu(still).Single(row => row.Name == "ClearFieldPickup").IsDisabled);
             var observer = new MoveDuringFitting { PositionChanged = () => works.MoveEntity(player, 44, 1) };
             player.AddPart(observer);
             Assert.False(InventorySystem.PerformAction(player, still, retarget.Command, works));
             Assert.That((order.LoadingX, order.LoadingY, order.Escrow), Is.EqualTo((41, 3, 16)));
+            Assert.That(order.PickupWalk, Is.SameAs(originalWalk));
             Assert.That(still.GetPart<FieldPickupPlanPart>().LoadingY, Is.EqualTo(3));
             Assert.True(player.RemovePart(observer));
             Assert.True(works.MoveEntity(player, 40, 4));
@@ -200,6 +263,7 @@ namespace CavesOfOoo.Tests
             Assert.That(order.LoadingGround, Is.SameAs(ground));
             Assert.That(order.Escrow, Is.EqualTo(16));
             Assert.That(order.Payout, Is.Zero);
+            Assert.That(order.PickupWalk, Is.Null);
             Assert.That(box.GetPart<LocalPorterReservationPart>(), Is.SameAs(mark));
             Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(clay));
 

@@ -117,6 +117,14 @@ and waits when it cannot recover the walk. Falling back to a standard
 return is available when the player cancels. Orders booked in the earlier
 faster-walk build can still finish under their original terms.
 
+For the Peat Works clay order, record a walk from near Ressa to the exact
+planned loading square. Choose the named approach when you book the sale.
+Required visits stay part of the appointment and Ressa can rejoin around
+small obstacles. Guard coverage, the reserved clay and the 16-dram payout
+still apply. Ressa uses her standard route for the return. Moving a booked
+loading square explicitly switches her to the standard approach to the
+new spot while retaining the cargo, payment and deadline.
+
 Qualify the change with intact versus missing bridge support, adjacent
 harmless versus dangerous water, and a short slow approach versus a
 longer easy one. Include light and heavy loads, a compatible protection

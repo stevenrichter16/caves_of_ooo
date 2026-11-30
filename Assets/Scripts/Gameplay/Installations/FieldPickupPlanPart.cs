@@ -264,7 +264,8 @@ namespace CavesOfOoo.Core
                         "The box's guard must reach this square. Check its reach or choose another spot.", priority: 8);
                 else
                     rows.AddActionWithHint("MoveBookedPickup", display, MoveQuote(actor, machine, prior.Storage, ground, zone, booking),
-                        "Keep the same clay and payment. Ressa checks the route when you step aside.", priority: 8, time: ActionTime.Free);
+                        booking.PickupWalk == null ? "Keep the same clay and payment. Ressa checks the route when you step aside."
+                            : "Keep the same clay and payment. Ressa uses her usual route to the new square.", priority: 8, time: ActionTime.Free);
                 return;
             }
             var at = zone.GetEntityCell(machine);

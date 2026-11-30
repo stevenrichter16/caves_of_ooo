@@ -1,3 +1,12 @@
+**A recorded walk can guide the Peat Works pickup — November 29, 2026.**
+The clay sale accepts an eligible same-zone route from near Ressa to
+the exact booked loading square. The chosen approach is copied with
+the order and respects required visits. Ressa takes the standard
+return route. Moving the appointment retains the clay, guard, deadline
+and payment, and switches the approach to the standard pathfinder.
+The single funded order has two route sources, standard and saved.
+[Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
+
 **Porter route sources — November 29, 2026.** The player limited new
 bookings to the standard pathfinder, a player-recorded walk or a walk
 remembered by the porter. Local booked walks share the existing guidance

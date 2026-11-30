@@ -74,14 +74,22 @@ namespace CavesOfOoo.Core
 
         internal static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Entity shelf, Zone zone,
             out List<Cell> quotedSteps)
+            => FromLocal(route, courier, zone, zone?.GetEntityCell(shelf), exact: false, out quotedSteps);
+
+        internal static BookedFreightWalk FromLocalToLanding(RecordedRoute route, Entity courier, Zone zone, Cell landing,
+            out List<Cell> quotedSteps)
+            => FromLocal(route, courier, zone, landing, exact: true, out quotedSteps);
+
+        private static BookedFreightWalk FromLocal(RecordedRoute route, Entity courier, Zone zone, Cell destination,
+            bool exact, out List<Cell> quotedSteps)
         {
             quotedSteps = null;
             if (route?.Points is not { Count: >= 2 and <= LocalPorterPart.MaximumSteps + 1 } points || route.Truncated
-                || zone?.GetEntityCell(shelf) is not { } destination || !CurrentCell(courier, zone, out var start))
+                || destination == null || destination.ParentZone != zone || !CurrentCell(courier, zone, out var start))
                 return null;
             var finish = points[points.Count - 1];
             if (finish?.ZoneId != zone.ZoneID
-                || Math.Max(Math.Abs((long)finish.X - destination.X), Math.Abs((long)finish.Y - destination.Y)) != 1)
+                || Math.Max(Math.Abs((long)finish.X - destination.X), Math.Abs((long)finish.Y - destination.Y)) != (exact ? 0 : 1))
                 return null;
 
             var copy = new RecordedRoute { Name = route.Name };
@@ -93,7 +101,7 @@ namespace CavesOfOoo.Core
                 if (point?.ZoneId != zone.ZoneID || point.Kind != (i == 0 ? RouteFootfallKind.Start : RouteFootfallKind.Walk))
                     return null;
                 var target = zone.GetCell(point.X, point.Y);
-                if (target == null || target == destination || !LocalPorterPart.ClearStep(courier, zone, target)) return null;
+                if (target == null || !exact && target == destination || !LocalPorterPart.ClearStep(courier, zone, target)) return null;
                 if (i > 0 && (target == prior || Math.Max(Math.Abs(target.X - prior.X), Math.Abs(target.Y - prior.Y)) != 1))
                     return null;
                 var leg = LocalPorterPart.RouteToExactCell(courier, target, zone, DetourLimit, plannedStart: prior);
