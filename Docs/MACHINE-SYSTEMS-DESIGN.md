@@ -440,6 +440,15 @@ The shared scene presents a marked cart, an available cut, or a lasting
 trimmed or charred state without a separate timer.
 [Cart salvage and the cooled fire](Verification/MachineSystems/CartHarness20261128/README.md)
 
+**A patch for torn leather armor.** The ordinary cuirass already loses
+armor value when broken and accepts one finished binding. A sound
+strip of cured harness leather can also cover that tear as-is. Let
+the existing portable leather repair bill accept one canonical offcut
+as an alternative to one binding. The same gear stays in the pack and
+regains its armor value. A finished binding and the paid artisan remain practical
+alternatives. A strip may still be cut into a binding for uses that
+need the finished component.
+
 **A dry brine rim gives the scraper another field use.**
 At one freshly generated Beating Brine Lens, a wet streak gives way to a
 white flake in fair weather. A carried sound scraper takes the one flake

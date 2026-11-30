@@ -101,8 +101,11 @@
       "Composition": "Leather",
       "MaterialBlueprint": "LeatherBindingComponent",
       "MaterialName": "leather binding",
+      "SubstituteBlueprint": "CuredLeatherOffcut",
+      "SubstituteName": "cured leather offcut",
+      "PortableSubstitute": true,
       "Quantity": 1,
-      "Diagnosis": "The protective leather is torn. Fresh binding can close the failed seam.",
+      "Diagnosis": "The protective leather is torn. Binding or a sound leather patch can close the seam.",
       "ActionText": "stitch damaged leather gear",
       "RepairedText": "The equipment is repaired and its combat penalty is removed."
     },

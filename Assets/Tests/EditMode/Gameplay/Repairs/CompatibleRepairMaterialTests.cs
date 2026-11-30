@@ -11,6 +11,96 @@ namespace CavesOfOoo.Tests
         const string Prepared = "PreparedLiningClay";
         const string Timber = "SalvagedTimber";
         const string FieldHaft = "FieldHaftComponent";
+        const string Offcut = "CuredLeatherOffcut";
+        const string Binding = "LeatherBindingComponent";
+
+        [TestCase(Binding)]
+        [TestCase(Offcut)]
+        public void LeatherPatchAndFinishedBindingRestoreTheSameArmor(string material)
+        {
+            var gear = Carry("LeatherArmor");
+            int soundArmor = gear.GetPart<ArmorPart>().AV;
+            Assert.True(gear.ApplyEffect(new BrokenEffect(), Actor, Zone));
+            Assert.Less(gear.GetPart<ArmorPart>().AV, soundArmor);
+            var payment = Carry(material);
+            var repair = gear.GetPart<RepairablePart>();
+            Assert.That(repair.Describe(), Does.Contain("1 leather binding or 1 cured leather offcut"));
+            var row = Actions(gear).Single(action => action.Command == RepairablePart.RepairCommand);
+            Assert.That(row.Hint, Does.Contain("1 leather binding or 1 cured leather offcut"));
+
+            Assert.True(Act(gear, row.Command));
+            Assert.False(Pack.Objects.Contains(payment));
+            Assert.False(gear.HasEffect<BrokenEffect>());
+            Assert.AreEqual(soundArmor, gear.GetPart<ArmorPart>().AV);
+            Assert.That(Pack.Objects.Single(item => item.ID == gear.ID), Is.SameAs(gear));
+            Assert.False(repair.Repaired, "Portable repair has no structural restoration flag.");
+            Assert.False(Act(gear, row.Command));
+        }
+
+        [Test]
+        public void TheExactLeatherBindingStillTakesPrecedence()
+        {
+            var gear = Carry("LeatherArmor");
+            Assert.True(gear.ApplyEffect(new BrokenEffect(), Actor, Zone));
+            var patch = Carry(Offcut);
+            var binding = Carry(Binding);
+
+            Assert.True(gear.GetPart<RepairablePart>().TryRepair(Actor, Zone));
+            Assert.True(Pack.Objects.Contains(patch));
+            Assert.False(Pack.Objects.Contains(binding));
+        }
+
+        [TestCase("altered-offcut")]
+        [TestCase("wrong-material")]
+        [TestCase("late-interruption")]
+        public void ARejectedLeatherPatchKeepsItsInputAndTheExactBrokenEffect(string situation)
+        {
+            var gear = Carry("LeatherArmor");
+            Assert.True(gear.ApplyEffect(new BrokenEffect(), Actor, Zone));
+            var originalDamage = gear.GetEffect<BrokenEffect>();
+            int damagedArmor = gear.GetPart<ArmorPart>().AV;
+            var patch = Carry(situation == "wrong-material" ? "SalvagedTimber" : Offcut);
+            if (situation == "altered-offcut") patch.GetPart<CommercePart>().Value++;
+            if (situation == "late-interruption") FailAfter();
+
+            var repair = gear.GetPart<RepairablePart>();
+            Assert.False(repair.TryRepair(Actor, Zone));
+            Assert.That(Pack.Objects.Single(item => item.ID == patch.ID), Is.SameAs(patch));
+            Assert.That(gear.GetEffect<BrokenEffect>(), Is.SameAs(originalDamage));
+            Assert.AreEqual(damagedArmor, gear.GetPart<ArmorPart>().AV);
+            Assert.IsNull(repair.RepairedBy);
+        }
+
+        [Test]
+        public void DamageDuringTheRepairRefundsThePatchWithoutDoublingTheArmorPenalty()
+        {
+            var gear = Carry("LeatherArmor");
+            Assert.True(gear.ApplyEffect(new BrokenEffect(), Actor, Zone));
+            int damagedArmor = gear.GetPart<ArmorPart>().AV;
+            var patch = Carry(Offcut);
+            var interruption = new BreakArmorDuringRepair { Gear = gear, Zone = Zone };
+            Actor.AddPart(interruption);
+
+            Assert.False(gear.GetPart<RepairablePart>().TryRepair(Actor, Zone));
+            Assert.That(Pack.Objects, Does.Contain(patch));
+            Assert.That(gear.GetPart<StatusEffectsPart>().GetAllEffects().OfType<BrokenEffect>(),
+                Is.EqualTo(new[] { interruption.Damage }));
+            Assert.AreEqual(damagedArmor, gear.GetPart<ArmorPart>().AV);
+        }
+
+        private sealed class BreakArmorDuringRepair : Part
+        {
+            public Entity Gear;
+            public Zone Zone;
+            public readonly BrokenEffect Damage = new();
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == RepairablePart.RepairCommand)
+                    Assert.True(Gear.ApplyEffect(Damage, ParentEntity, Zone));
+                return true;
+            }
+        }
 
         [TestCase("ConnectedBatchPan")]
         [TestCase("RepairLinedWell")]

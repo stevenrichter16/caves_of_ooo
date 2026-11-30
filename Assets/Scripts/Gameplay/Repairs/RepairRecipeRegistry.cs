@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         public string MaterialGrade { get; }
         public string SubstituteBlueprint { get; }
         public string SubstituteName { get; }
+        public bool PortableSubstitute { get; }
         public int Quantity { get; }
         public string Diagnosis { get; }
         public string ActionText { get; }
@@ -26,6 +27,7 @@ namespace CavesOfOoo.Core
             MaterialName=row.MaterialName; MaterialGrade=row.MaterialGrade; Quantity=row.Quantity; Diagnosis=row.Diagnosis;
             SubstituteBlueprint = row.SubstituteBlueprint;
             SubstituteName = row.SubstituteName;
+            PortableSubstitute = row.PortableSubstitute;
             ActionText=row.ActionText; RepairedText=row.RepairedText;
         }
     }
@@ -33,6 +35,7 @@ namespace CavesOfOoo.Core
     {
         public string Id, Composition, MaterialBlueprint, MaterialName, MaterialGrade, Diagnosis, ActionText, RepairedText;
         public string SubstituteBlueprint, SubstituteName;
+        public bool PortableSubstitute;
         public int Quantity;
     }
     [Serializable] internal sealed class RepairRecipeFile { public RepairRecipeRow[] Recipes; }
@@ -82,7 +85,8 @@ namespace CavesOfOoo.Core
         }
         private static bool ValidSubstitute(RepairRecipeRow row)
         {
-            if (string.IsNullOrEmpty(row.SubstituteBlueprint)) return string.IsNullOrEmpty(row.SubstituteName);
+            if (string.IsNullOrEmpty(row.SubstituteBlueprint))
+                return string.IsNullOrEmpty(row.SubstituteName) && !row.PortableSubstitute;
             // One substitute can fill the last position of an otherwise exact bill.
             return string.IsNullOrEmpty(row.MaterialGrade)
                 && Token(row.SubstituteBlueprint) && row.SubstituteBlueprint != row.MaterialBlueprint

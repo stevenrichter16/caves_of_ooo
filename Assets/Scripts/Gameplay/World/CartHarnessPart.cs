@@ -117,7 +117,7 @@ namespace CavesOfOoo.Core
             yield return new RouteWorkMenu.Entry
             {
                 Actor = actor, Zone = zone, Cell = cell, Claims = new[] { blade.Tool }, Key = key,
-                Label = "Cut one leather offcut", Hint = "One action trims the loose harness with your blade. You can cut the offcut into a leather binding.",
+                Label = "Cut one leather offcut", Hint = "Trim one strip with your blade. Use it to patch torn leather gear or cut it into a binding.",
                 Before = Before, After = After,
                 Apply = transaction =>
                 {

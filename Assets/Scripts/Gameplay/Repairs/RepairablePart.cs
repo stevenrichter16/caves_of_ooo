@@ -29,8 +29,12 @@ namespace CavesOfOoo.Core
         /// Existing repaired saves have no retroactively invented author.</summary>
         public Entity RepairedBy;
         public string RepairCauseID, RepairedZoneID, RepairWorldKey;
-        private bool UsesCompatibleMaterials(RepairRecipe recipe) => !PortableEquipment
-            && (!string.IsNullOrEmpty(recipe?.MaterialGrade) || !string.IsNullOrEmpty(recipe?.SubstituteBlueprint));
+        private bool UsesCompatibleMaterials(RepairRecipe recipe) =>
+            !PortableEquipment && !string.IsNullOrEmpty(recipe?.MaterialGrade)
+            || HasSubstitute(recipe, PortableEquipment);
+
+        private static bool HasSubstitute(RepairRecipe recipe, bool portableEquipment) =>
+            !string.IsNullOrEmpty(recipe?.SubstituteBlueprint) && recipe.PortableSubstitute == portableEquipment;
 
         public bool OwnsInventoryReceipt(string command) => command == RepairCommand
             && ParentEntity?.GetPart<RepairablePart>() == this
@@ -42,10 +46,9 @@ namespace CavesOfOoo.Core
         {
             string quantity = recipe.Quantity.ToString(CultureInfo.InvariantCulture);
             string original = quantity + " " + recipe.MaterialName;
-            if (portableEquipment) return original;
-            if (!string.IsNullOrEmpty(recipe.MaterialGrade))
+            if (!portableEquipment && !string.IsNullOrEmpty(recipe.MaterialGrade))
                 return quantity + " measures of fire clay or prepared lining clay, in any mix";
-            if (string.IsNullOrEmpty(recipe.SubstituteBlueprint)) return original;
+            if (!HasSubstitute(recipe, portableEquipment)) return original;
             if (recipe.Quantity == 1) return original + " or 1 " + recipe.SubstituteName;
             return original + " or " + (recipe.Quantity - 1).ToString(CultureInfo.InvariantCulture)
                 + " " + recipe.MaterialName + " plus 1 " + recipe.SubstituteName;
@@ -132,7 +135,8 @@ namespace CavesOfOoo.Core
                     || (owner.GetPart<StackerPart>()?.StackCount ?? 1) != 1
                     || owner.GetPart<EquippablePart>() == null
                     || (owner.GetPart<MeleeWeaponPart>() == null && owner.GetPart<ArmorPart>() == null)) return "invalid-equipment";
-                if (!owner.HasEffect<BrokenEffect>()) return "already-repaired";
+                if (acceptingCommittedFlag && owner.HasEffect<BrokenEffect>()) return "damage-changed";
+                if (!acceptingCommittedFlag && !owner.HasEffect<BrokenEffect>()) return "already-repaired";
             }
             else
             {
@@ -343,7 +347,7 @@ namespace CavesOfOoo.Core
                 string cause = RepairCauseID;
                 var actorCell = zone.GetEntityCell(actor);
                 var targetCell = zone.GetEntityCell(ParentEntity);
-                tx.BeforeCommit(() => Repaired && RepairedBy == actor && RepairCauseID == cause
+                tx.BeforeCommit(() => (PortableEquipment || Repaired) && RepairedBy == actor && RepairCauseID == cause
                     && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(ParentEntity) == targetCell
                     && actor.GetPart<InventoryPart>() == inventory && Context(actor, zone, recipe, true) == null
                     && bill.Select((p, i) => PaymentCommitted(actor, inventory, p)
@@ -371,6 +375,9 @@ namespace CavesOfOoo.Core
             // Register before callbacks; an EffectRemoved listener can throw.
             tx.Do(null, () =>
             {
+                // A later hit can put a fresh Broken effect on the gear. Its
+                // penalty already applies, so do not restore a second one.
+                if (effects.GetEffect<BrokenEffect>() is { } replacement && replacement != broken) return;
                 // Undo only this repair's restoration, retaining independent
                 // enchantment/stat changes made by later callback work.
                 if (priorApplied && !broken.PenaltyApplied)
