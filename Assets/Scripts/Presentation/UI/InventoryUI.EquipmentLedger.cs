@@ -13,7 +13,11 @@ namespace CavesOfOoo.Rendering
     {
         private static readonly EquipPlanner EquipmentPlanner = new EquipPlanner();
         private const int VisibleBodyRows = 7;
-        private const int VisibleGearRows = 7;
+        private const int VisibleGearRows = 12;
+        private const int GearListTop = 182;
+        private const int GearRowHeight = 23;
+        private const int GearListBottom = GearListTop + VisibleGearRows * GearRowHeight;
+        private const int GearDetailsDivider = GearListBottom + 28;
         private static readonly Rect GearBounds = new Rect(796, 132, 460, 572);
         private static readonly Rect BodyBounds = new Rect(24, 132, 756, 572);
 
@@ -144,25 +148,25 @@ namespace CavesOfOoo.Rendering
             {
                 int index = _equipmentGearOffset + line;
                 var row = _equipmentGear[index];
-                float y = 182 + line * 26;
+                float y = GearListTop + line * GearRowHeight;
                 if (row.item == null)
                 {
-                    LLabel(new Rect(812, y + 6, 426, 18), row.heading.ToUpperInvariant(), LMuted, 16);
+                    LLabel(new Rect(812, y + 4, 426, 18), row.heading.ToUpperInvariant(), LMuted, 16);
                     continue;
                 }
-                var bounds = new Rect(806, y, 436, 25);
+                var bounds = new Rect(806, y, 436, GearRowHeight - 1);
                 bool selected = _equipmentGearFocus && _equipmentGearIndex == index;
                 if (selected) LFrame(bounds, LGold, LSelected);
                 string stats = GearRowStats(row.item);
-                var text = DrawItemRowIcon(new Rect(814, y + 3, stats.Length == 0 ? 420 : 222, 20), row.item);
+                var text = DrawItemRowIcon(new Rect(814, y + 2, stats.Length == 0 ? 420 : 222, 20), row.item);
                 LLabel(text, SkillScreenText.Fit(row.item.GetDisplayName(), (int)(text.width / 9), 1), selected ? LGold : LInk, 18);
                 if (stats.Length > 0)
-                    LLabel(new Rect(1040, y + 5, 198, 18), SkillScreenText.Fit(stats, 24, 1), row.fits ? LGreen : LMuted, 16);
+                    LLabel(new Rect(1040, y + 4, 198, 18), SkillScreenText.Fit(stats, 24, 1), row.fits ? LGreen : LMuted, 16);
                 LHit(bounds, LedgerHitKind.EquipmentGear, index);
             }
             if (_equipmentGear.Count > VisibleGearRows)
-                LLabel(new Rect(812, 370, 428, 18), $"{_equipmentGearOffset + 1}-{Mathf.Min(_equipmentGearOffset + VisibleGearRows, _equipmentGear.Count)} / {_equipmentGear.Count} rows", LMuted, 16);
-            LBox(new Rect(812, 395, 428, 1), LBorder);
+                LLabel(new Rect(812, GearListBottom + 4, 428, 18), $"{_equipmentGearOffset + 1}-{Mathf.Min(_equipmentGearOffset + VisibleGearRows, _equipmentGear.Count)} / {_equipmentGear.Count} rows", LMuted, 16);
+            LBox(new Rect(812, GearDetailsDivider, 428, 1), LBorder);
             RenderSelectedEquipment(active);
         }
 
@@ -171,9 +175,10 @@ namespace CavesOfOoo.Rendering
             var document = LedgerSelectionPresentation(out _);
             if (document != null)
             {
-                LLabel(new Rect(812, 404, 328, 24), SkillScreenText.Fit(document.Title, 32, 1), LGold, 20);
-                LLabel(new Rect(1146, 407, 90, 20), $"Wgt {HandlingService.GetWeight(document.Subject)} lb", LMuted, 16);
-                RenderEquipmentFacts(document, _equipmentGearFocus ? 625 : 665);
+                LLabel(new Rect(812, GearDetailsDivider + 9, 328, 24), SkillScreenText.Fit(document.Title, 32, 1), LGold, 20);
+                LLabel(new Rect(1146, GearDetailsDivider + 12, 90, 20), $"Wgt {HandlingService.GetWeight(document.Subject)} lb", LMuted, 16);
+                int factsTop = GearDetailsDivider + 37;
+                RenderEquipmentFacts(document, new Rect(812, factsTop, 424, (_equipmentGearFocus ? 646 : 665) - factsTop));
                 RenderEquipmentDetailsButton();
             }
             if (!_equipmentGearFocus || _equipmentGearItem == null) return;
@@ -185,7 +190,7 @@ namespace CavesOfOoo.Rendering
                 ? "Replaces " + string.Join(", ", plan.Displacements.Select(move => move.Item.GetDisplayName()).Distinct()) + "."
                 : fits ? "" : "Choose a compatible body slot.";
             if (result.Length > 0)
-                LLabel(new Rect(812, 630, 424, 42), SkillScreenText.Fit(result, 53, 2), fits ? LGreen : LMuted, 16);
+                LLabel(new Rect(812, 648, 424, 20), SkillScreenText.Fit(result, 53, 1), fits ? LGreen : LMuted, 16);
             if (fits)
             {
                 var equip = new Rect(812, 674, 128, 23);
@@ -201,37 +206,58 @@ namespace CavesOfOoo.Rendering
             "Equipped bonuses", "Conditional effects", UseGuides.Heading, "Field use"
         };
 
-        private void RenderEquipmentFacts(AnnouncementDocument document, float bottom)
+        private void RenderEquipmentFacts(AnnouncementDocument document, Rect bounds)
         {
-            const float step = 20;
-            float y = 433;
-            foreach (string heading in EquipmentFactHeadings)
+            var sections = EquipmentFactHeadings.Select(heading => document.Sections.FirstOrDefault(row => row.Heading == heading))
+                .Where(section => !string.IsNullOrWhiteSpace(section?.OverviewText)).ToList();
+            var primary = sections.FirstOrDefault(section => section.Heading is "Combat" or "Protection");
+            if (primary == null || sections.Count == 1)
             {
-                var section = document.Sections.FirstOrDefault(row => row.Heading == heading);
-                if (string.IsNullOrWhiteSpace(section?.OverviewText)) continue;
-                string label = heading == "On-hit effects" ? "ON DAMAGING HITS (TARGET MAY RESIST)" : heading.ToUpperInvariant();
-                var lines = SkillScreenText.Wrap(section.OverviewText, 53);
-                int available = (int)((bottom - y) / step) - 1;
+                RenderEquipmentFactColumn(bounds, sections);
+                return;
+            }
+
+            const float statsWidth = 232, columnGap = 12;
+            RenderEquipmentFactColumn(new Rect(bounds.x, bounds.y, statsWidth, bounds.height), new[] { primary });
+            sections.Remove(primary);
+            RenderEquipmentFactColumn(new Rect(bounds.x + statsWidth + columnGap, bounds.y,
+                bounds.width - statsWidth - columnGap, bounds.height), sections);
+        }
+
+        private void RenderEquipmentFactColumn(Rect bounds, IEnumerable<AnnouncementSection> sections)
+        {
+            const int glyph = 16;
+            const float step = 20;
+            int columns = (int)(bounds.width / (glyph * .5f));
+            float y = bounds.y;
+            foreach (var section in sections)
+            {
+                bool onHit = section.Heading == "On-hit effects";
+                string heading = onHit ? "ON DAMAGING HITS\n(TARGET MAY RESIST)" : section.Heading.ToUpperInvariant();
+                var headingLines = SkillScreenText.Wrap(heading, columns);
+                float headingHeight = headingLines.Count * step;
+                var lines = SkillScreenText.Wrap(section.OverviewText, columns);
+                int available = (int)((bounds.yMax - y - headingHeight) / step);
                 if (available < 1) break;
                 // Keep complete facts where possible. The reader retains every
                 // qualifier and any sections that do not fit in this pane.
                 if (lines.Count > available)
                 {
-                    if (heading != "On-hit effects") continue;
+                    if (!onHit) continue;
                     var attempts = section.OverviewText.Split('\n');
                     lines.Clear();
                     foreach (string attempt in attempts)
                     {
-                        var wrapped = SkillScreenText.Wrap(attempt, 53);
+                        var wrapped = SkillScreenText.Wrap(attempt, columns);
                         if (wrapped.Count > available - lines.Count) break;
                         lines.AddRange(wrapped);
                     }
                     if (lines.Count == 0) continue;
                 }
-                LLabel(new Rect(812, y, 424, step), label, LGold, 16);
-                y += step;
-                LLabel(new Rect(812, y, 424, lines.Count * step), string.Join("\n", lines),
-                    section.Tone == AnnouncementTone.Warning ? LGold : LInk, 16);
+                LLabel(new Rect(bounds.x, y, bounds.width, headingHeight), string.Join("\n", headingLines), LGold, glyph);
+                y += headingHeight;
+                LLabel(new Rect(bounds.x, y, bounds.width, lines.Count * step), string.Join("\n", lines),
+                    section.Tone == AnnouncementTone.Warning ? LGold : LInk, glyph);
                 y += lines.Count * step + 4;
             }
         }

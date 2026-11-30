@@ -1,3 +1,11 @@
+**More room for Available Gear — November 29, 2026.**
+The Equipment tab shows twelve list rows, including group headings,
+up from seven. A shorter selected-item panel places core stats and
+effects side by side. Native keyboard browsing confirmed the full list
+height on the first and scrolled pages with the flaming sword, coldward
+cloak and torch selected.
+[Gear browsing verification](Verification/EquipmentGearDensity20261129/README.md)
+
 **Brief freshwater on a loaded route — November 29, 2026.**
 The Gleaners' porter crosses ordinary firm ground briefly wetted by
 Jet Blast. The dry wait and the cast use the same next square and one

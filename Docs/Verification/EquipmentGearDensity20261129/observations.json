@@ -1,0 +1,805 @@
+{
+  "fixture": "PeatWorksSupply20261129/archives/AuthorizedRepaired",
+  "counts": {
+    "passed": 360,
+    "failed": 1,
+    "skipped": 0
+  },
+  "knownIconFailure": {
+    "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+  },
+  "nativeControls": {
+    "note": "A controlled selection of thirteen authored spare items.",
+    "spares": [
+      {
+        "ID": "17880",
+        "BlueprintName": "FlamingSword"
+      },
+      {
+        "ID": "17881",
+        "BlueprintName": "ColdwardCloak"
+      },
+      {
+        "ID": "17882",
+        "BlueprintName": "Torch"
+      },
+      {
+        "ID": "17883",
+        "BlueprintName": "ShortSword"
+      },
+      {
+        "ID": "17884",
+        "BlueprintName": "IceSword"
+      },
+      {
+        "ID": "17885",
+        "BlueprintName": "ThunderHammer"
+      },
+      {
+        "ID": "17886",
+        "BlueprintName": "LongSword"
+      },
+      {
+        "ID": "17887",
+        "BlueprintName": "Hatchet"
+      },
+      {
+        "ID": "17888",
+        "BlueprintName": "LeatherArmor"
+      },
+      {
+        "ID": "17889",
+        "BlueprintName": "IronshodBoots"
+      },
+      {
+        "ID": "17890",
+        "BlueprintName": "AcidworkerApron"
+      },
+      {
+        "ID": "17891",
+        "BlueprintName": "GroundwireScreen"
+      },
+      {
+        "ID": "17892",
+        "BlueprintName": "LampveinFan"
+      }
+    ]
+  },
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "screens": {
+    "01-flaming-sword": {
+      "visibleListRows": 12,
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17880",
+        "blueprint": "FlamingSword",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "WEAPONS",
+            "x": 812.0,
+            "y": 185.999985,
+            "width": 426.0,
+            "height": 17.99997
+          },
+          {
+            "Content": "flaming sword",
+            "x": 838.000061,
+            "y": 206.999969,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 209.000015,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "hatchet",
+            "x": 838.000061,
+            "y": 230.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "DMG 1d6  PEN +2",
+            "x": 1040.0,
+            "y": 232.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ice sword",
+            "x": 838.000061,
+            "y": 252.999969,
+            "width": 197.999969,
+            "height": 19.9999847
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 255.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "long sword",
+            "x": 838.000061,
+            "y": 276.000031,
+            "width": 197.999969,
+            "height": 19.9999847
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 278.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "short sword",
+            "x": 838.000061,
+            "y": 299.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "DMG 1d6  PEN +1",
+            "x": 1040.0,
+            "y": 301.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "thunder hammer",
+            "x": 838.000061,
+            "y": 322.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "DMG 1d8+1  PEN +3",
+            "x": 1040.0,
+            "y": 324.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 347.0,
+            "width": 426.0,
+            "height": 18.0000038
+          },
+          {
+            "Content": "acidworker apron",
+            "x": 838.000061,
+            "y": 368.0,
+            "width": 197.999969,
+            "height": 19.99999
+          },
+          {
+            "Content": "AV +1  DV -1",
+            "x": 1040.0,
+            "y": 370.0,
+            "width": 197.999969,
+            "height": 18.0000019
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 391.000031,
+            "width": 197.999969,
+            "height": 19.99999
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 393.0,
+            "width": 197.999969,
+            "height": 18.0000019
+          },
+          {
+            "Content": "groundwire screen",
+            "x": 838.000061,
+            "y": 414.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +0  DV +0",
+            "x": 1040.0,
+            "y": 416.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ironshod boots",
+            "x": 838.000061,
+            "y": 437.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +2  DV +0",
+            "x": 1040.0,
+            "y": 439.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "1-12 / 16 rows",
+            "x": 812.0,
+            "y": 462.0,
+            "width": 428.000061,
+            "height": 18.0
+          },
+          {
+            "Content": "flaming sword",
+            "x": 812.0,
+            "y": 495.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 6 lb",
+            "x": 1146.0,
+            "y": 498.0,
+            "width": 89.99997,
+            "height": 20.0000076
+          },
+          {
+            "Content": "COMBAT",
+            "x": 812.0,
+            "y": 523.0,
+            "width": 232.0,
+            "height": 20.0000153
+          },
+          {
+            "Content": "Damage: 1d8 per penetration.\nHit bonus: +0.\nPenetration bonus: +2.\nDamage type: heat.",
+            "x": 812.0,
+            "y": 543.0,
+            "width": 232.0,
+            "height": 80.0000153
+          },
+          {
+            "Content": "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+            "x": 1056.0,
+            "y": 523.0,
+            "width": 179.999939,
+            "height": 40.0
+          },
+          {
+            "Content": "30%: Set ablaze -\nburning at intensity\n1 until doused.",
+            "x": 1056.0,
+            "y": 563.0,
+            "width": 179.999939,
+            "height": 60.0
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces dagger.",
+            "x": 812.0,
+            "y": 648.0,
+            "width": 424.000061,
+            "height": 19.9999847
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "sha256": "1f10109f6fc72f0e7c436c7ea612ea2a5c5850450f7c634a04ab0b3b5d1b985a"
+    },
+    "02-coldward-cloak": {
+      "visibleListRows": 12,
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17881",
+        "blueprint": "ColdwardCloak",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "WEAPONS",
+            "x": 812.0,
+            "y": 185.999985,
+            "width": 426.0,
+            "height": 17.99997
+          },
+          {
+            "Content": "flaming sword",
+            "x": 838.000061,
+            "y": 206.999969,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 209.000015,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "hatchet",
+            "x": 838.000061,
+            "y": 230.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "DMG 1d6  PEN +2",
+            "x": 1040.0,
+            "y": 232.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ice sword",
+            "x": 838.000061,
+            "y": 252.999969,
+            "width": 197.999969,
+            "height": 19.9999847
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 255.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "long sword",
+            "x": 838.000061,
+            "y": 276.000031,
+            "width": 197.999969,
+            "height": 19.9999847
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 278.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "short sword",
+            "x": 838.000061,
+            "y": 299.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "DMG 1d6  PEN +1",
+            "x": 1040.0,
+            "y": 301.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "thunder hammer",
+            "x": 838.000061,
+            "y": 322.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "DMG 1d8+1  PEN +3",
+            "x": 1040.0,
+            "y": 324.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 347.0,
+            "width": 426.0,
+            "height": 18.0000038
+          },
+          {
+            "Content": "acidworker apron",
+            "x": 838.000061,
+            "y": 368.0,
+            "width": 197.999969,
+            "height": 19.99999
+          },
+          {
+            "Content": "AV +1  DV -1",
+            "x": 1040.0,
+            "y": 370.0,
+            "width": 197.999969,
+            "height": 18.0000019
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 391.000031,
+            "width": 197.999969,
+            "height": 19.99999
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 393.0,
+            "width": 197.999969,
+            "height": 18.0000019
+          },
+          {
+            "Content": "groundwire screen",
+            "x": 838.000061,
+            "y": 414.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +0  DV +0",
+            "x": 1040.0,
+            "y": 416.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ironshod boots",
+            "x": 838.000061,
+            "y": 437.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +2  DV +0",
+            "x": 1040.0,
+            "y": 439.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "1-12 / 16 rows",
+            "x": 812.0,
+            "y": 462.0,
+            "width": 428.000061,
+            "height": 18.0
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 812.0,
+            "y": 495.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 4 lb",
+            "x": 1146.0,
+            "y": 498.0,
+            "width": 89.99997,
+            "height": 20.0000076
+          },
+          {
+            "Content": "PROTECTION",
+            "x": 812.0,
+            "y": 523.0,
+            "width": 232.0,
+            "height": 20.0000153
+          },
+          {
+            "Content": "Armor value (AV): +0.\nDodge value (DV): -1.",
+            "x": 812.0,
+            "y": 543.0,
+            "width": 232.0,
+            "height": 40.0
+          },
+          {
+            "Content": "EQUIPPED BONUSES",
+            "x": 1056.0,
+            "y": 523.0,
+            "width": 179.999939,
+            "height": 20.0000153
+          },
+          {
+            "Content": "Cold resistance +50",
+            "x": 1056.0,
+            "y": 543.0,
+            "width": 179.999939,
+            "height": 20.0000153
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces cloak.",
+            "x": 812.0,
+            "y": 648.0,
+            "width": 424.000061,
+            "height": 19.9999847
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "sha256": "51a06affbc3a90f59023c919a451291da80dbed571ae91bd3f0baebe06a4b314"
+    },
+    "03-torch": {
+      "visibleListRows": 12,
+      "snapshot": {
+        "tick": 5980,
+        "zone": "Overworld.17.7.0",
+        "selected": "17882",
+        "blueprint": "Torch",
+        "fitsOnly": false,
+        "labels": [
+          {
+            "Content": "AVAILABLE GEAR",
+            "x": 812.0,
+            "y": 144.000015,
+            "width": 240.000031,
+            "height": 24.0
+          },
+          {
+            "Content": "All gear",
+            "x": 1079.0,
+            "y": 147.000031,
+            "width": 153.000031,
+            "height": 17.99997
+          },
+          {
+            "Content": "long sword",
+            "x": 838.000061,
+            "y": 183.999985,
+            "width": 197.999969,
+            "height": 20.00003
+          },
+          {
+            "Content": "DMG 1d8  PEN +2",
+            "x": 1040.0,
+            "y": 185.999985,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "short sword",
+            "x": 838.000061,
+            "y": 206.999969,
+            "width": 197.999969,
+            "height": 20.0000153
+          },
+          {
+            "Content": "DMG 1d6  PEN +1",
+            "x": 1040.0,
+            "y": 209.000015,
+            "width": 197.999969,
+            "height": 17.99997
+          },
+          {
+            "Content": "thunder hammer",
+            "x": 838.000061,
+            "y": 230.0,
+            "width": 197.999969,
+            "height": 20.0
+          },
+          {
+            "Content": "DMG 1d8+1  PEN +3",
+            "x": 1040.0,
+            "y": 232.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ARMOR",
+            "x": 812.0,
+            "y": 255.0,
+            "width": 426.0,
+            "height": 18.0
+          },
+          {
+            "Content": "acidworker apron",
+            "x": 838.000061,
+            "y": 276.000031,
+            "width": 197.999969,
+            "height": 19.9999847
+          },
+          {
+            "Content": "AV +1  DV -1",
+            "x": 1040.0,
+            "y": 278.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "coldward cloak",
+            "x": 838.000061,
+            "y": 299.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +0  DV -1",
+            "x": 1040.0,
+            "y": 301.0,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "groundwire screen",
+            "x": 838.000061,
+            "y": 322.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +0  DV +0",
+            "x": 1040.0,
+            "y": 324.000031,
+            "width": 197.999969,
+            "height": 18.0
+          },
+          {
+            "Content": "ironshod boots",
+            "x": 838.000061,
+            "y": 345.0,
+            "width": 197.999969,
+            "height": 19.9999924
+          },
+          {
+            "Content": "AV +2  DV +0",
+            "x": 1040.0,
+            "y": 347.0,
+            "width": 197.999969,
+            "height": 18.0000038
+          },
+          {
+            "Content": "leather armor",
+            "x": 838.000061,
+            "y": 368.0,
+            "width": 197.999969,
+            "height": 19.99999
+          },
+          {
+            "Content": "AV +3  DV -1",
+            "x": 1040.0,
+            "y": 370.0,
+            "width": 197.999969,
+            "height": 18.0000019
+          },
+          {
+            "Content": "EQUIPMENT",
+            "x": 812.0,
+            "y": 393.0,
+            "width": 426.0,
+            "height": 18.0000019
+          },
+          {
+            "Content": "lampvein fan",
+            "x": 838.000061,
+            "y": 414.0,
+            "width": 395.999939,
+            "height": 19.9999924
+          },
+          {
+            "Content": "torch",
+            "x": 838.000061,
+            "y": 437.0,
+            "width": 395.999939,
+            "height": 19.9999924
+          },
+          {
+            "Content": "5-16 / 16 rows",
+            "x": 812.0,
+            "y": 462.0,
+            "width": 428.000061,
+            "height": 18.0
+          },
+          {
+            "Content": "torch",
+            "x": 812.0,
+            "y": 495.000031,
+            "width": 328.000061,
+            "height": 24.0
+          },
+          {
+            "Content": "Wgt 3 lb",
+            "x": 1146.0,
+            "y": 498.0,
+            "width": 89.99997,
+            "height": 20.0000076
+          },
+          {
+            "Content": "FLAME AND FUEL",
+            "x": 812.0,
+            "y": 523.0,
+            "width": 424.000061,
+            "height": 20.0000153
+          },
+          {
+            "Content": "Controlled flame: Lit. Fuel: 50/50 per torch.\nHold it lit for light. A lit, dry torch can ignite\nobjects from your hand or pack.",
+            "x": 812.0,
+            "y": 543.0,
+            "width": 424.000061,
+            "height": 60.0000153
+          },
+          {
+            "Content": "F1 Full details",
+            "x": 1040.0,
+            "y": 678.0,
+            "width": 187.999969,
+            "height": 16.99997
+          },
+          {
+            "Content": "Replaces dagger.",
+            "x": 812.0,
+            "y": 648.0,
+            "width": 424.000061,
+            "height": 19.9999847
+          },
+          {
+            "Content": "Equip",
+            "x": 823.000061,
+            "y": 678.0,
+            "width": 106.000015,
+            "height": 16.99997
+          }
+        ]
+      },
+      "sha256": "52e099eb00ec6fe5f3cec0622c09c863685aaa38c5202fcd730faacbc00a5982"
+    }
+  }
+}
