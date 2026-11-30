@@ -1,3 +1,13 @@
+**Hearth and fitting groups in the C menu — November 30, 2026.**
+The same hearth now opens with 9 rows, down from 16. Fuel, drying and
+cooking group when several choices are available. Rest and Examine
+stay direct. Other standing kits share Manage fitting, and multiple
+pickup-plan choices share one row. The Mac run verified that browsing
+costs no turns, then spent oil, dried the selected dagger and cooked
+one sheaf. Fresh Continue kept all three results. The signed Mac
+runtime is `77ee7875c`. All 18 final input checks passed.
+[Native hearth playtest and test accounting](Verification/MachineSystems/CMenuHearth20261130/README.md)
+
 **Reclaimed harness leather can patch armor — November 30, 2026.**
 One sound cured offcut or one finished binding restores eligible torn
 leather equipment through its existing carried repair. In the Mac

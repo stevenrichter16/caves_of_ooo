@@ -1,0 +1,469 @@
+{
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "77ee7875c91f56bea525a76e60303681a828690d",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-hearth-20261130/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365911037,
+    "seconds": 21.083001,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(554,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "standalone": "/Users/steven/coo-verification/builds/mac-c-menu-hearth-20261130/CavesOfOoo.app",
+  "universalBinaries": {
+    "Contents/Frameworks/UnityPlayer.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libMonoPosixHelper.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmono-native.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/Frameworks/libmonobdwgc-2.0.dylib": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/MacOS/caves-of-ooo": [
+      "x86_64",
+      "arm64"
+    ],
+    "Contents/PlugIns/lib_burst_generated.bundle": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "fixture": {
+    "aim": "Right",
+    "steps": [],
+    "hearth": "9886",
+    "timber": "17596",
+    "flask": "17597",
+    "meat": "17598",
+    "cloak": "17599",
+    "dagger": "17600",
+    "traveler": {
+      "Item1": 40,
+      "Item2": 12
+    },
+    "source": {
+      "Item1": 41,
+      "Item2": 12
+    }
+  },
+  "beforeAndAfterMenuRows": [
+    16,
+    9
+  ],
+  "snapshots": [
+    {
+      "label": "earned",
+      "tick": 4280,
+      "fuel": 9.75,
+      "heat": 441.5,
+      "gear": [],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "15393",
+          "BlueprintName": "Emberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "controlled",
+      "tick": 4280,
+      "fuel": 9.75,
+      "heat": 441.5,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.75
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "15393",
+          "BlueprintName": "Emberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "browsed",
+      "tick": 4280,
+      "fuel": 9.75,
+      "heat": 441.5,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.75
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "15393",
+          "BlueprintName": "Emberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "fueled",
+      "tick": 4290,
+      "fuel": 12.5,
+      "heat": 433.17,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.75
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "15393",
+          "BlueprintName": "Emberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 1
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "dried",
+      "tick": 4300,
+      "fuel": 12.25,
+      "heat": 425.006622,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.5
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "15393",
+          "BlueprintName": "Emberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 1
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "cooked",
+      "tick": 4310,
+      "fuel": 12.0,
+      "heat": 417.0065,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.5
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 1
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17602",
+          "BlueprintName": "ToastedEmberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 4310,
+      "fuel": 12.0,
+      "heat": 417.0065,
+      "gear": [
+        {
+          "ID": "17599",
+          "BlueprintName": "Cloak",
+          "moisture": 0.75
+        },
+        {
+          "ID": "17600",
+          "BlueprintName": "Dagger",
+          "moisture": 0.5
+        }
+      ],
+      "inputs": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 1
+        },
+        {
+          "ID": "17598",
+          "BlueprintName": "RawMeat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17602",
+          "BlueprintName": "ToastedEmberwheat",
+          "count": 1,
+          "liquid": null,
+          "volume": null
+        }
+      ]
+    }
+  ],
+  "testAccounting": {
+    "broad": 465,
+    "distinctPassed": 462,
+    "finalInputPassed": 18,
+    "existingFailures": {
+      "CavesOfOoo.Tests.CampKitVerbsTests.AStandingKitOffersOneMoveRowThatOpensThePicker_NotARowPerDirection": "  Expected: String containing \"green\"\n  But was:  \"Choose a new spot. Green squares fit. Red squares are blocked. A burning fire goes out. The hearth keeps its fuel.\"\n",
+      "CavesOfOoo.Tests.CampKitVerbsTests.AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing": "System.InvalidOperationException : Sequence contains no matching element",
+      "CavesOfOoo.Tests.CampKitVerbsTests.TheKitVerbsSayWhatTheyDoInSmallText": "  Expected: String containing \"goes out\"\n  But was:  \"Choose a new spot. Green squares fit. Red squares are blocked.\"\n"
+    },
+    "broadXml": "/Users/steven/coo-verification/runs/CMenuHearth20261130/final.xml",
+    "broadXmlSha256": "e07ecc4cde3dac73a25c3aa519facccbd4288505fd810ef653e4a56641b77060",
+    "finalInputXml": "/Users/steven/coo-verification/runs/CMenuHearth20261130/final-input.xml",
+    "finalInputXmlSha256": "8de0f2b0facab696a720d68cffb0b9c6b196d3b44be11bc93581adb614580308"
+  },
+  "screenshots": {
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-20261130/01-hearth-before.png": "dfb55951e1f381d5d1d8ffe707ca2e48e4306526a972023c243d56f09c801d88",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-20261130/02-hearth-after.png": "c7de7e086817ad2b348be024aa5a722c02229e90090a31374216409816077eec",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-20261130/03-fuel-fire.png": "27a36f4d853ae73ba8a26f67487a60b3401cac5514f916659bb0d34cd1126f13",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-20261130/04-dry-gear.png": "b573eb3138590de613257fda25932f0064473129abb7bdf963a53275ae04090d",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-20261130/05-cook-food.png": "97bc06cf22373a318ed54d56cdc432820eca6fc9ae21baf225aff09cb3b3c5c2"
+  },
+  "preservationReceipts": {
+    "/Users/steven/coo-verification/runs/CMenuHearth20261130/packaged-equipment-y40dnq2n/preservation.json": "27f6117ec9ca65ae8b64895a05f5df2b54389a3fcaa0335e75e0018cf9fb7063",
+    "/Users/steven/coo-verification/runs/CMenuHearth20261130/packaged-equipment-9yqn5yn_/preservation.json": "6402ef34d2110414d5b858b47ff9843c003335d094e67ea6d9ab338b5c7460bd",
+    "/Users/steven/coo-verification/runs/CMenuHearth20261130/packaged-equipment-werx9viy/preservation.json": "4d1160bc5e2a327b6619146f8edb26a81729a8707ec7a983ddea4a674d98733e",
+    "/Users/steven/coo-verification/runs/CMenuHearth20261130/packaged-equipment-spvkdwkl/preservation.json": "860f76488957c58b7e2a88d7c608754a0a72ae2b8edc2854d37d5cfdd4756a8c"
+  }
+}
