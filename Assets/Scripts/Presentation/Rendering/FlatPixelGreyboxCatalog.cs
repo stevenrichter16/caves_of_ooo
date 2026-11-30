@@ -1160,6 +1160,9 @@ namespace CavesOfOoo.Rendering
             if (soddenGround)
             {
                 groundTile = soddenGroundTile; groundColor = Color.white;
+                if (soddenFloor.HasPart<WalkingFootingPart>()
+                    && WalkingFootingPart.EntrySurcharge(cell, disclosedOnly: true) > 0)
+                    groundColor = new Color(.80f, .64f, .50f);
                 ground = soddenFloor.BlueprintName == "StoneFloor" ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
                 if (owner == soddenFloor) kind = FlatPixelGreyboxKind.Ground;
             }

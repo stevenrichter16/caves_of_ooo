@@ -265,6 +265,13 @@ physical buyer collection remain separate steps.
 
 **Design follow-up for #21–27 and #41–45.** A secured field machine gives a physical collection route a recurring purpose. Gleaners’ existing public loading point, lined well and real wall crossing give us a matched first route to compare for a proposed clay buyer. Existing freight proves the detour, the shortcut and hostile interruption. The new buyer still needs an actual funded contract and both walking legs. Improved footing, access or scheduling can help that trip and other eligible trips through the same cells. [Secure field sites and collection routes](SECURE-FIELD-SITES-AND-COLLECTION.md)
 
+**Shared walking cost for #21–27.** Optional soft peat at fresh Peat Works
+gives the traveler a reason to take firm ground. The same movement rule
+charges time to a loaded carrier. Keep that cost distinct from hazard
+refusals. Local freight quotes can read visible extra time on the current
+shortest walk. A separately chosen faster firm path needs its own
+comparison before deployment. [Trade routes](TRADE-ROUTES.md#terrain-and-route-costs)
+
 **Second pass across #13–14 and #36–40.** Below Tine, a steam vent
 behind solid rock was within the scraper’s former pack range. The
 current rule makes sight, reach and the exact source part of the

@@ -66,6 +66,15 @@ namespace CavesOfOoo.Core
                 {
                     var floor=Make(plan.GroundAt(x,y));
                     if(plan.ObjectAt(x,y)=="SumpsieveCrop"){floor.SetTag("Plantable");floor.AddPart(new CultivatedSoilPart());}
+                    if (plan.IsSoftFooting(x, y))
+                    {
+                        floor.AddPart(new WalkingFootingPart { ExtraStepEnergy = TurnManager.ActionThreshold / 2 });
+                        floor.GetPart<RenderPart>().DisplayName = "soft peat";
+                        floor.GetPart<RenderPart>().ColorString = "&y";
+                        var reader = floor.GetPart<ExaminablePart>();
+                        if (reader == null) { reader = new ExaminablePart(); floor.AddPart(reader); }
+                        reader.Description = "Your boots sink into the soft peat. Crossing takes longer. The track and duckboards to the north are firm.";
+                    }
                     if(!Valid(floor,plan.GroundAt(x,y)))throw new InvalidOperationException("invalid-ground");
                     staged.Add((floor,x,y));detachedProofs.Add(SpreadGenerationReceipt.CaptureDetachedState(floor));
                     string bp=plan.ObjectAt(x,y);if(bp==null)continue;

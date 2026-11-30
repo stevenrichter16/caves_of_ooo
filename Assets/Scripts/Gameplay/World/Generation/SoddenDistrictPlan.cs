@@ -133,6 +133,9 @@ namespace CavesOfOoo.Core
         public bool IsApproach(int x,int y)=>InBounds(x,y)&&approach[x,y];
         public bool IsReserved(int x,int y)=>IsApproach(x,y)||RoleAt(x,y)!=null||IsWet(x,y)||IsInterior(x,y);
         public bool IsInterior(int x,int y)=>InBounds(x,y)&&interior[x,y];
+        internal bool IsSoftFooting(int x, int y)
+            => ZoneID == WorksZoneID && y == 13 && x >= 54 && x <= 59
+                && GroundAt(x, y) == "Grass" && ObjectAt(x, y) == null && !IsReserved(x, y);
         static bool InBounds(int x,int y)=>x>=0&&y>=0&&x<Zone.Width&&y<Zone.Height;
         public string Signature()
         {

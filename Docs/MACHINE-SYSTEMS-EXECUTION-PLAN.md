@@ -1,3 +1,14 @@
+**Soft peat slows the traveler and the porter — November 29, 2026.**
+At newly generated Peat Works, the player could choose a firm track
+beside a visible strip of soft peat. The actual peat step took 15 ticks
+at normal speed, compared with 10 on the duckboard. Fresh Continue kept
+the ground and position. Three supplied rough cells on the live
+Gleaners route added visible time to the same seven-dram hire. Continue
+kept the worker's exact box, clay and 500 energy. The firm job reached the
+shelf at 1300 and the rough job at 1310. Next compare a longer firm path
+as a distinct choice while retaining ordinary shortest-path hiring.
+[Footing verification](Verification/MachineSystems/SoftFooting20261129/README.md)
+
 **Living body animations for burning, poison and shock — November 29, 2026.**
 Active effects drive distinct body motion for the player, NPCs and
 creatures in the sprite view. Venom and gas poisoning share a heave.

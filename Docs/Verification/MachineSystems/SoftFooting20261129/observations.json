@@ -1,0 +1,318 @@
+{
+  "freshPeatWorks": {
+    "fresh-arrival": {
+      "x": 40,
+      "y": 12,
+      "turn": 3260,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": null,
+      "softCost": 500
+    },
+    "fresh-firm-bank": {
+      "x": 54,
+      "y": 12,
+      "turn": 3400,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": null,
+      "softCost": 500
+    },
+    "fresh-duckboard": {
+      "x": 54,
+      "y": 11,
+      "turn": 3410,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": null,
+      "softCost": 500
+    },
+    "fresh-approach": {
+      "x": 54,
+      "y": 12,
+      "turn": 3420,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": null,
+      "softCost": 500
+    },
+    "fresh-soft-step": {
+      "x": 54,
+      "y": 13,
+      "turn": 3435,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": "soft peat",
+      "softCost": 500
+    },
+    "fresh-continue": {
+      "x": 54,
+      "y": 13,
+      "turn": 3435,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": "soft peat",
+      "softCost": 500
+    },
+    "fresh-leaves-soft": {
+      "x": 54,
+      "y": 14,
+      "turn": 3445,
+      "energy": 1000,
+      "hp": 29,
+      "speed": 100,
+      "underfoot": null,
+      "softCost": 500
+    }
+  },
+  "priorPeatWorks": {
+    "south-door-baseline": {
+      "x": 57,
+      "y": 10,
+      "turn": 6050,
+      "energy": 1000,
+      "hp": 30,
+      "speed": 100
+    },
+    "duckboard-baseline": {
+      "x": 57,
+      "y": 11,
+      "turn": 6060,
+      "energy": 1000,
+      "hp": 30,
+      "speed": 100
+    },
+    "bare-bank-baseline": {
+      "x": 57,
+      "y": 12,
+      "turn": 6070,
+      "energy": 1000,
+      "hp": 30,
+      "speed": 100
+    }
+  },
+  "examine": {
+    "IsOpen": true,
+    "title": "soft peat",
+    "lines": [
+      "Your boots sink into the soft peat. Crossing takes",
+      "longer. The track and duckboards to the north are",
+      "firm.",
+      "",
+      "Type: Terrain"
+    ],
+    "tick": 3420
+  },
+  "controlledGleanersSurfacesSupplied": [
+    {
+      "X": 28,
+      "Y": 20,
+      "IsVisible": true,
+      "Explored": true
+    },
+    {
+      "X": 27,
+      "Y": 18,
+      "IsVisible": true,
+      "Explored": true
+    },
+    {
+      "X": 27,
+      "Y": 17,
+      "IsVisible": true,
+      "Explored": true
+    }
+  ],
+  "loadedFreight": {
+    "firm-carrying": {
+      "tick": 1050,
+      "porter": [
+        28,
+        20
+      ],
+      "worker": "2697",
+      "phase": "Carrying",
+      "energy": 1000,
+      "speed": 100,
+      "held": "2697",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 1,
+      "shelf": "2695",
+      "shelfContents": [],
+      "workerHp": 28,
+      "playerHp": 40
+    },
+    "firm-delivery": {
+      "tick": 1300,
+      "porter": [
+        40,
+        10
+      ],
+      "worker": "2697",
+      "phase": "Delivered",
+      "energy": 1000,
+      "speed": 100,
+      "held": "2695",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 7,
+      "shelf": "2695",
+      "shelfContents": [
+        "2694"
+      ],
+      "workerHp": 28,
+      "playerHp": 40
+    },
+    "soft-carrying": {
+      "tick": 1050,
+      "porter": [
+        28,
+        20
+      ],
+      "worker": "2697",
+      "phase": "Carrying",
+      "energy": 500,
+      "speed": 100,
+      "held": "2697",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 1,
+      "shelf": "2695",
+      "shelfContents": [],
+      "workerHp": 28,
+      "playerHp": 40
+    },
+    "soft-walk-1": {
+      "tick": 1060,
+      "porter": [
+        27,
+        20
+      ],
+      "worker": "2697",
+      "phase": "Carrying",
+      "energy": 500,
+      "speed": 100,
+      "held": "2697",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 1,
+      "shelf": "2695",
+      "shelfContents": [],
+      "workerHp": 28,
+      "playerHp": 40
+    },
+    "soft-fresh-continue": {
+      "tick": 1060,
+      "porter": [
+        27,
+        20
+      ],
+      "worker": "2697",
+      "phase": "Carrying",
+      "energy": 500,
+      "speed": 100,
+      "held": "2697",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 1,
+      "shelf": "2695",
+      "shelfContents": [],
+      "workerHp": 28,
+      "playerHp": 40
+    },
+    "soft-delivery": {
+      "tick": 1310,
+      "porter": [
+        40,
+        10
+      ],
+      "worker": "2697",
+      "phase": "Delivered",
+      "energy": 500,
+      "speed": 100,
+      "held": "2695",
+      "Box": "2694",
+      "cargo": [
+        "12586bcb43484e67b90c4aff6ecd24eb"
+      ],
+      "Fare": 7,
+      "purse": 43,
+      "pay": 7,
+      "shelf": "2695",
+      "shelfContents": [
+        "2694"
+      ],
+      "workerHp": 28,
+      "playerHp": 40
+    }
+  },
+  "firmQuote": {
+    "display": "hire porter (7 drams)",
+    "Command": "LocalPorterHire::2699:2697:2695:2694:7:25:4:1:12586bcb43484e67b90c4aff6ecd24eb/FireClay/1/",
+    "IsDisabled": false,
+    "Hint": "4 lb boxed, 1 lb loose. 25 steps, 1 action. Porter room 150 lb. Hard pack room 129 lb. One dram at pickup. Rest paid or refunded."
+  },
+  "softQuote": {
+    "display": "hire porter (7 drams, walk about 27 turns)",
+    "Command": "LocalPorterHire::2699:2697:2695:2694:7:25:4:1:12586bcb43484e67b90c4aff6ecd24eb/FireClay/1/",
+    "IsDisabled": false,
+    "Hint": "4 lb boxed, 1 lb loose. 25 steps, 1 action. Porter room 150 lb. Hard pack room 129 lb. One dram at pickup. Rest paid or refunded."
+  },
+  "unityEditMode": {
+    "red.xml": {
+      "total": 5,
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0
+    },
+    "accepted-focused.xml": {
+      "total": 205,
+      "passed": 205,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "screenshotPins": {
+    "01-soft-peat-and-firm-alternative.png": "903e2487f984e57881c248bc93c32bbbcb923072a8f0ffccdcd3d32e52f9b72b",
+    "02-porter-estimate-with-soft-ground.png": "7409c11481816d46d14586b5d9e8946c592099be887e546f51a4846e1514840f",
+    "03-soft-peat-examine.png": "a551ddad48f7e3ebc5a9b60f1e804d5b940cfd4971a550550a55c600ffa00c87"
+  },
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "knownPreviousModelGap": "Unmodeled AbandonedFieldWorkRig and PeatWorksStillCase in broader Sodden model coverage."
+}

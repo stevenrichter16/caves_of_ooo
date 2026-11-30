@@ -391,6 +391,17 @@ namespace CavesOfOoo.Core
         /// Spends their energy and resumes processing.
         /// </summary>
         private bool _endingTurn;
+        private int _walkingSurcharge;
+
+        internal bool HasUnsettledWalkingCost => _walkingSurcharge > 0;
+
+        internal void RecordWalkingFooting(Entity actor, Cell destination)
+        {
+            if (CurrentActor != actor || _endingTurn) return;
+            // An action with more than one voluntary relocation pays the hardest
+            // of its steps once. Forced relocation never records a surcharge.
+            _walkingSurcharge = System.Math.Max(_walkingSurcharge, WalkingFootingPart.EntrySurcharge(destination));
+        }
 
         public void EndTurn(Entity actor, Zone zone = null)
         {
@@ -457,7 +468,8 @@ namespace CavesOfOoo.Core
                     }
                     finally
                     {
-                        SpendEnergy(actor);
+                        SpendEnergy(actor, ownerBoundary ? _walkingSurcharge : 0);
+                        _walkingSurcharge = 0;
                         CurrentActor = null;
                         WaitingForInput = false;
                     }
@@ -484,7 +496,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// Spend the action threshold worth of energy from an entity.
+        /// Spend the action threshold and any committed walking cost.
         /// Idempotency guard: only deducts if the entry currently holds
         /// enough energy to justify it (matches the exact gate
         /// <see cref="FindNextActor"/> uses to have selected this actor in
@@ -494,11 +506,11 @@ namespace CavesOfOoo.Core
         /// stalling that actor for many subsequent ticks — a real
         /// exploitable/rogue-call-path bug, not just a synthetic double-call.
         /// </summary>
-        private void SpendEnergy(Entity entity)
+        private void SpendEnergy(Entity entity, int walkingSurcharge)
         {
             var entry = FindEntry(entity);
             if (entry != null && entry.Energy >= ActionThreshold)
-                entry.Energy -= ActionThreshold;
+                entry.Energy -= ActionThreshold + walkingSurcharge;
         }
 
         /// <summary>
@@ -649,6 +661,7 @@ namespace CavesOfOoo.Core
             TickCount = tickCount;
             WaitingForInput = waitingForInput;
             CurrentActor = currentActor;
+            _walkingSurcharge = 0;
             _entries.Clear();
 
             if (entries == null)

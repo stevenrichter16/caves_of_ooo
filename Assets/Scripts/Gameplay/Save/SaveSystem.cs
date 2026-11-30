@@ -1208,6 +1208,8 @@ namespace CavesOfOoo.Core
 
         public static void SaveTurnManager(TurnManager turnManager, SaveWriter writer)
         {
+            if (turnManager?.HasUnsettledWalkingCost == true)
+                throw new InvalidOperationException("The walking action must finish before its turn can be saved.");
             writer.Write(turnManager != null);
             if (turnManager == null)
                 return;

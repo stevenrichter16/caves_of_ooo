@@ -344,7 +344,13 @@ namespace CavesOfOoo.Core
             Steps = steps;
             // The scheduler retains extra energy between steps, so round the
             // leg once. One normal turn earns a whole action at DefaultSpeed.
-            ClearWalkingTurns = pace > 0 ? (int)(((long)steps.Count * TurnManager.DefaultSpeed + pace - 1) / pace) : null;
+            long energy = (long)steps.Count * TurnManager.ActionThreshold;
+            foreach (Cell step in steps)
+                energy += WalkingFootingPart.EntrySurcharge(step, disclosedOnly: true);
+            long energyPerNormalTurn = (long)TurnManager.ActionThreshold * pace;
+            ClearWalkingTurns = pace > 0
+                ? (int)((energy * TurnManager.DefaultSpeed + energyPerNormalTurn - 1) / energyPerNormalTurn)
+                : null;
         }
     }
 }

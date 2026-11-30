@@ -91,6 +91,15 @@ normal-speed turns and covers the walking leg. Pickup, handover and any
 pauses take their own time. The fare follows the agreed steps and load.
 [Gleaners pace verification](Verification/MachineSystems/PorterPaceQuote20261129/README.md)
 
+Safe rough ground can now carry a walking cost. A short patch of soft
+peat appears south of the firm track at newly generated Peat Works.
+The nearby track and duckboards remain open. A voluntary step onto
+the peat takes 15 ticks at normal speed. Firm ground takes 10. The
+same cost applies to a porter taking that step with cargo. Quotes
+include the current visible footing along the quoted walk. The fare
+and ordinary shortest-clear-walk fallback still use steps. Unknown
+footing stays out of the quote.
+
 Quote a route for the actual carrier, load and equipment. For each usable
 step, estimate time from real movement costs and keep known risk separate.
 Use a bounded weighted search over local steps. Compare a quick rough
