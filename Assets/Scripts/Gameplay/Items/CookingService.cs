@@ -44,9 +44,11 @@ namespace CavesOfOoo.Core
             var recipe = food?.GetPart<CookablePart>();
             var stack = food?.GetPart<StackerPart>();
             var foodPhysics = food?.GetPart<PhysicsPart>();
-            int count = stack?.StackCount ?? 1;
+            int carriedCount = stack?.StackCount ?? 1;
+            int count = exact ? 1 : carriedCount;
+            int remaining = carriedCount - count;
             if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics) || string.IsNullOrEmpty(recipe.Into)
-                || count <= 0 || count > (stack?.MaxStack ?? 1) || (exact && count != 1))
+                || carriedCount <= 0 || carriedCount > (stack?.MaxStack ?? 1))
                 return Fail("unavailable_food", "You must carry a usable stack of raw food.");
             if (factory == null) return Fail("no_factory", "That food cannot be prepared right now.");
             bool selected = IsCookAt(command);
@@ -65,8 +67,10 @@ namespace CavesOfOoo.Core
                     return Fail("in_progress", "That food is already being prepared.");
                 bool FoodConsumed() => food.GetPart<CookablePart>() == recipe && recipe.ParentEntity == food
                     && food.GetPart<PhysicsPart>() == foodPhysics && foodPhysics.ParentEntity == food
-                    && !inventory.Objects.Contains(food) && foodPhysics.InInventory == null && foodPhysics.Equipped == null
-                    && food.SpatialZone == null && food.GetPart<StackerPart>() == stack && (stack == null || stack.StackCount == 0);
+                    && foodPhysics.Equipped == null && food.SpatialZone == null && food.GetPart<StackerPart>() == stack
+                    && (stack == null || stack.StackCount == remaining)
+                    && (remaining > 0 ? inventory.Objects.Contains(food) && foodPhysics.InInventory == actor
+                        : !inventory.Objects.Contains(food) && foodPhysics.InInventory == null);
                 var audio = WorldAudioUtility.TakeStation(actor, station, zone, WorldAudioCue.CookPrepare,
                     () => source.Current(actor, zone) && actor.GetPart<InventoryPart>() == inventory && FoodConsumed());
                 string into = recipe.Into;
@@ -83,7 +87,7 @@ namespace CavesOfOoo.Core
                 }
                 // Part initialization can call gameplay. Recheck before consuming anything.
                 if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics)
-                    || (stack?.StackCount ?? 1) != count || count > (stack?.MaxStack ?? 1) || recipe.Into != into
+                    || (stack?.StackCount ?? 1) != carriedCount || carriedCount > (stack?.MaxStack ?? 1) || recipe.Into != into
                     || CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat currentHp && currentHp.Value <= 0)
                     || !source.Current(actor, zone))
                     return Fail("source_changed", "The food or cooking place is no longer available.");
@@ -98,8 +102,15 @@ namespace CavesOfOoo.Core
                 transaction.Do(null, restore);
                 bool applied = receipt.Apply(() =>
                 {
-                    if (!inventory.RemoveObject(food)) return false;
-                    if (stack != null) stack.StackCount = 0;
+                    if (remaining > 0)
+                    {
+                        if (!inventory.TryStageConsumeOne(food, transaction)) return false;
+                    }
+                    else
+                    {
+                        if (!inventory.RemoveObject(food)) return false;
+                        if (stack != null) stack.StackCount = 0;
+                    }
                     foreach (var output in products)
                         if (!(exact ? inventory.AddRetrievedObject(output) : inventory.AddCraftedUnit(output, out _)))
                             return false;

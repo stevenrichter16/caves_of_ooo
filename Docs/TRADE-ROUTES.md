@@ -45,6 +45,12 @@ not accumulate, and the agreement only checks while the local
 zone is active.
 [Weapon merchant pickup](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
+Sella at The Second Bowl buys lake perch through ordinary trade. With
+raw stock and room for one serving, she takes it to the outdoor stove
+and roasts it for her shop. The same clear-footing rules used by local
+freight govern the approach. Obstruction leaves the fish in her stock.
+Hand-carry links the Stump catch to the shop.
+
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the
 porter and spilled the exact cargo. The six unearned drams were refunded.

@@ -110,6 +110,20 @@ namespace CavesOfOoo.Core
             inventory.AddObject(kit);
         }
 
+        internal static void EnsureSecondBowl(Zone zone)
+        {
+            var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var stove = MorrowfastSceneRuntime.FindOwner(zone, "inn-outdoor-stove");
+            if (cook?.GetPart<TraderPart>()?.StockTable != "MorrowfastProvisionerStock"
+                || cook.HasPart<MerchantKitchenPart>() || stove?.GetPart<CampfirePart>() == null) return;
+            cook.AddPart(new MerchantKitchenPart
+            {
+                Stove = stove, WorkX = 48, WorkY = 20,
+                Ingredient = FishTrapPart.FishBlueprint, Product = "RoastedLakePerch",
+                IngredientName = "lake perch", ProductName = "roasted lake perch"
+            });
+        }
+
         internal static void StageHandSieve(Entity merchant, EntityFactory factory)
         {
             const string blueprint = "HandSieve";

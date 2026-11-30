@@ -265,6 +265,13 @@ physical buyer collection remain separate steps.
 
 **Design follow-up for #21–27 and #41–45.** A secured field machine gives a physical collection route a recurring purpose. Gleaners’ existing public loading point, lined well and real wall crossing give us a matched first route to compare for a proposed clay buyer. Existing freight proves the detour, the shortcut and hostile interruption. The new buyer still needs an actual funded contract and both walking legs. Improved footing, access or scheduling can help that trip and other eligible trips through the same cells. [Secure field sites and collection routes](SECURE-FIELD-SITES-AND-COLLECTION.md)
 
+**Another consumer for #21–27 and #41–45.** The Second Bowl buys
+lake perch for its actual outdoor stove. Selling by hand is useful
+before a porter service exists. The cook walks to the stove and
+adds the meal to trade stock. A blocked approach holds the raw
+fish. Keep physical carriage and loaded-site work distinct from
+the future recurring route.
+
 **Repeat sale for #21–27 and #41–45.** Cinderhold supports an opt-in
 daily pickup from one camp box. Each departure reuses the physical
 sale and local route. Collection depends on finite moss and the

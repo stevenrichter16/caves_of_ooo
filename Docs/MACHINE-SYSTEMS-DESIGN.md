@@ -129,6 +129,14 @@ local route. The seller can stop future pickups or collect accumulated
 sale payments while the next load is in transit.
 [Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
 
+**The Second Bowl cooks the fish it buys.**
+The same lake perch can feed the traveler, stock a cache or be sold
+to Sella Kettle. She brings one fish from her actual stock to the
+outdoor stove when her approach is clear. She offers the roasted
+serving in ordinary trade. Her stove and the portable alternatives
+use the same cooking rule. A blocked approach leaves the raw stock
+intact. This is the receiver for a future fish pickup.
+
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.

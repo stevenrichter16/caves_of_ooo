@@ -121,6 +121,58 @@ namespace CavesOfOoo.Tests
             return (manager, zone, MorrowfastSceneRuntime.FindOwner(zone, "southwest-craftsperson"));
         }
 
+        [TestCase(false, 1)]
+        [TestCase(true, 1)]
+        [TestCase(true, 2)]
+        public void SellaWalksOnePaidPerchToTheSecondBowlStove(bool hindered, int sold)
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var merchant = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var seller = factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(seller, 48, hindered ? 20 : 21));
+            var sellerPack = seller.GetPart<InventoryPart>();
+            var stock = merchant.GetPart<InventoryPart>();
+            var perch = factory.CreateEntity("LakePerch");
+            perch.GetPart<StackerPart>().StackCount = sold;
+            Assert.True(sellerPack.AddObject(perch));
+            int before = TradeSystem.GetDrams(seller);
+            int price = TradeSystem.GetSellPrice(perch, TradeSystem.GetTradePerformance(seller), merchant, sold);
+            Assert.Greater(price, 0);
+            Assert.True(TradeSystem.SellToTrader(seller, merchant, perch));
+            Assert.That(stock.Objects, Does.Contain(perch));
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(before + price));
+
+            if (hindered)
+            {
+                AIBoredEvent.Check(merchant);
+                Assert.That(zone.GetEntityPosition(merchant), Is.EqualTo((47, 20)));
+                Assert.That(stock.Objects, Does.Contain(perch));
+                Assert.That(stock.Objects.Any(item => item.BlueprintName == "RoastedLakePerch"), Is.False);
+                Assert.True(MovementSystem.TryMove(seller, zone, 0, 1));
+            }
+            Assert.False(AIBoredEvent.Check(merchant), "The cook spends the idle action walking to the stove.");
+            Assert.That(zone.GetEntityPosition(merchant), Is.EqualTo((48, 20)));
+            Assert.That(stock.Objects, Does.Contain(perch));
+            var old = MaterialReactionResolver.Factory;
+            try
+            {
+                MaterialReactionResolver.Factory = factory;
+                Assert.False(AIBoredEvent.Check(merchant));
+                if (sold > 1)
+                {
+                    Assert.That(stock.Objects, Does.Contain(perch));
+                    Assert.That(perch.GetPart<StackerPart>().StackCount, Is.EqualTo(sold - 1));
+                }
+                else Assert.That(stock.Objects, Has.No.Member(perch));
+                Assert.That(stock.Objects.Count(item => item.BlueprintName == "RoastedLakePerch"), Is.EqualTo(1));
+                Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(before + price));
+                Assert.True(AIBoredEvent.Check(merchant), "The normal home goal can return her to the counter.");
+            }
+            finally { MaterialReactionResolver.Factory = old; }
+        }
+
         [Test]
         public void FreshOrritOffersOneSoundHandSieveThatTradesAndScreensNormally()
         {

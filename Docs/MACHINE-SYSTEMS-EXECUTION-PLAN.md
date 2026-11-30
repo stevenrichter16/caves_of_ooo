@@ -1,3 +1,12 @@
+**A lake perch reaches The Second Bowl — November 30, 2026.**
+Sella Kettle buys lake perch in ordinary trade. On an idle turn she
+brings her own stock to the outdoor stove through the usual safe
+movement rules. Blocking the stove approach leaves the fish raw.
+She cooks one unit at a time and waits while a serving is in stock.
+A stack keeps its exact remaining units. This slice begins with
+hand-carry between the Stump and Morrowfast. Future porter pickups
+still need a field and town route agreement.
+
 **Portable storage and the recipe catalogue — November 30, 2026.**
 Two knotflax cord make an empty field satchel. Six sound timbers make
 a 24-stack wooden chest. Crafting → Recipes groups both with the
