@@ -106,6 +106,15 @@ pickup** shows the individual quotes. One-off requests and recurring
 agreements keep their own terms. Stopping a schedule, cancelling a
 booked trip, collecting payment and talking to the buyer stay direct.
 
+## At Posy’s Setters’ bench
+
+**Lacquer gear** and **Set a Bower sign** each list the exact pieces
+and their costs. A sole usable recipe stays directly on the bench
+menu. Open the group to see the other pieces or tiers and why they
+are blocked. F1 returns to the exact recipe you inspected. The usual
+regard gate applies when you confirm either treatment, and worn
+pieces take effect immediately.
+
 ## Which tools, and where they appear
 
 | Tool (carried or held) | Row | Offered on | Tagged in |

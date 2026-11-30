@@ -30,6 +30,71 @@ namespace CavesOfOoo.Tests
         EnhancementEngraved Signed(Entity e) => e.Parts.OfType<EnhancementEngraved>().FirstOrDefault();
         string Read(Entity e) { var l = new List<string>(); StateReader.Collect(e, true, Zone, Zone.GetEntityCell(e), Actor, l); return string.Join(" ", l); }
 
+        [Test]
+        public void TheWorldMenuLeavesOneReadyLacquerDirectAndKeepsEveryBlockedTierReadable()
+        {
+            var bench = StandingBench();
+            var armor = Carry("LeatherArmor");
+            Give("PitchpodResin", 1);
+            Regard(28);
+            var cell = Zone.GetEntityCell(bench);
+            const string heading = "lacquer gear";
+            var root = WorldMenuLayout.Target(bench, cell, Actor);
+            Assert.That(root.Single(row => row.Name == "SetPiece" && !row.IsDisabled).Command, Is.EqualTo(Lacquer(armor, 1)));
+            Assert.That(root.Count(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == heading), Is.EqualTo(1));
+            var blocked = WorldMenuLayout.Children(cell, Actor, heading, bench, false).Where(row => row.Name == "SetPiece").ToArray();
+            Assert.That(blocked.Length, Is.EqualTo(2));
+            Assert.That(blocked.All(row => row.IsDisabled && row.DisabledCode == "short-resin"), Is.True);
+            Assert.That(blocked.Count(row => row.DisabledReason.Contains("2 pitchpod resin")), Is.EqualTo(1));
+            Assert.That(blocked.Count(row => row.DisabledReason.Contains("3 pitchpod resin")), Is.EqualTo(1));
+            Assert.That(blocked.Select(row => row.Command).Distinct().Count(), Is.EqualTo(2));
+            Assert.That(WorldMenuLayout.Children(cell, Actor, heading, bench, false).First().Command, Is.EqualTo(blocked[0].Command));
+            Assert.That(Got("PitchpodResin"), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheWorldMenuSeparatesLacquerFromSignsAndUsesOnlyTheChosenPiece()
+        {
+            var bench = StandingBench();
+            var armor = Carry("LeatherArmor");
+            var cloak = Carry("Cloak");
+            Assert.True(InventorySystem.Equip(Actor, cloak));
+            Give("PitchpodResin", 1);
+            Give("GlowQuartz", 1);
+            Regard(8);
+            var cell = Zone.GetEntityCell(bench);
+            const string lacquerHeading = "lacquer gear", signHeading = "set a Bower sign";
+            var root = WorldMenuLayout.Target(bench, cell, Actor);
+            CollectionAssert.AreEquivalent(new[] { lacquerHeading, signHeading },
+                root.Select(row => WorldInteractionSystem.ToolGroupHeading(row.Command)).Where(heading => heading != null));
+            Assert.IsFalse(root.Any(row => row.Name == "SetPiece"));
+            var lacquers = WorldMenuLayout.Children(cell, Actor, lacquerHeading, bench, false);
+            var signs = WorldMenuLayout.Children(cell, Actor, signHeading, bench, false);
+            CollectionAssert.AreEquivalent(new[] { Lacquer(armor, 1), Lacquer(cloak, 1) },
+                lacquers.Where(row => row.Name == "SetPiece").Select(row => row.Command));
+            CollectionAssert.AreEquivalent(new[] { Sign(armor), Sign(cloak) },
+                signs.Where(row => row.Name == "SetPiece").Select(row => row.Command));
+            Assert.True(ChooseRow(lacquers.Single(row => row.Command == Lacquer(cloak, 1)), cell.X, cell.Y));
+            Assert.That(Lacquered(cloak)?.Tier, Is.EqualTo(1));
+            Assert.IsNull(Lacquered(armor));
+            Assert.That(Got("PitchpodResin"), Is.Zero);
+            Assert.That(Got("GlowQuartz"), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AQuotedSignRefusesWhenTheSettersNoLongerKnowYourEye()
+        {
+            var bench = StandingBench();
+            var cloak = Carry("Cloak");
+            Give("GlowQuartz", 1);
+            Regard(8);
+            var quote = Rows(bench).Single(row => row.Command == Sign(cloak));
+            Regard(7);
+            Assert.False(Act(bench, quote.Command));
+            Assert.IsNull(Signed(cloak));
+            Assert.That(Got("GlowQuartz"), Is.EqualTo(1));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void CrowdedBenchKeepsLateGarmentAndItsFiniteCostVisible(bool shortResin)
         {

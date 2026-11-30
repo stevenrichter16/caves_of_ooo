@@ -9,6 +9,8 @@ namespace CavesOfOoo.Core
     {
         public const string Process = "process mire and brine";
         public const string DistilBrine = "distil brine";
+        public const string LacquerGear = "lacquer gear";
+        public const string SetBowerSign = "set a Bower sign";
         public const string Brew = "brew";
         public const string PickupPlan = "pickup plan";
         public const string ArrangePickup = "arrange pickup";
@@ -21,7 +23,7 @@ namespace CavesOfOoo.Core
         public const string Carried = "use a carried item";
 
         internal static bool IsMenuGroup(string heading) =>
-            heading is Process or DistilBrine or Brew or PickupPlan or ArrangePickup or PumpLiquid
+            heading is Process or DistilBrine or LacquerGear or SetBowerSign or Brew or PickupPlan or ArrangePickup or PumpLiquid
                 or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
 
         internal static bool IsCampStill(Entity target) =>
@@ -37,6 +39,11 @@ namespace CavesOfOoo.Core
             bool box = management == ManageBox;
             if (!still && !box)
             {
+                if (target?.HasPart<SettingBenchPart>() == true)
+                {
+                    GroupBenchRows(rows, LacquerGear);
+                    GroupBenchRows(rows, SetBowerSign);
+                }
                 GroupRepeatedRows(rows, management, DistilBrine, countDisabled: false);
                 GroupRepeatedRows(rows, management, FuelFire);
                 GroupRepeatedRows(rows, management, DryGear);
@@ -109,7 +116,9 @@ namespace CavesOfOoo.Core
                 var offered = WorldInteractionSystem.GatherGroupedCellActions(target, cell, actor);
                 ConsolidateSingleVessel(offered);
                 string management = ManagementHeading(target);
-                rows = offered.Where(row => Section(row, management) == heading).ToList();
+                rows = heading is LacquerGear or SetBowerSign
+                    ? BenchGroupMembers(offered, heading)
+                    : offered.Where(row => Section(row, management) == heading).ToList();
                 if (heading == Process) CombineBakeDestinations(rows);
             }
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
@@ -158,10 +167,32 @@ namespace CavesOfOoo.Core
             rows.Insert(first, Group(heading, GroupHint(heading)));
         }
 
+        private static List<InventoryAction> BenchGroupMembers(List<InventoryAction> rows, string heading)
+        {
+            var members = rows.FindAll(row => row.Name == "SetPiece" && row.Group == heading);
+            if (members.Count(row => !row.IsDisabled) == 1)
+                members.RemoveAll(row => !row.IsDisabled);
+            return members;
+        }
+
+        private static void GroupBenchRows(List<InventoryAction> rows, string heading)
+        {
+            var members = BenchGroupMembers(rows, heading);
+            if (members.Count < 2) return;
+            int first = rows.IndexOf(members[0]);
+            var grouped = new HashSet<InventoryAction>(members);
+            rows.RemoveAll(grouped.Contains);
+            var group = Group(heading, GroupHint(heading));
+            group.Key = members[0].Key;
+            rows.Insert(first, group);
+        }
+
         private static string GroupHint(string heading) => heading switch
         {
             FuelFire => "Choose which fuel to add and how much.",
             DistilBrine => "Choose the flasks and whether to keep the brine crust.",
+            LacquerGear => "Each tier uses one pitchpod resin and adds one armor while worn.",
+            SetBowerSign => "Use one glow-quartz to mark a piece. It gives +5 Bower regard while worn.",
             DryGear => "Choose a wet item to dry beside the fire.",
             PickupPlan => "Choose where a buyer will collect the output.",
             ArrangePickup => "See the available deliveries and pickup terms.",
