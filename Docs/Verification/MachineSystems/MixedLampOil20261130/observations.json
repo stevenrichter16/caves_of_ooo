@@ -1,0 +1,198 @@
+{
+  "source": "61836e11cf2363054ea2b6eba7d85ed3b30207b7",
+  "package": "/Users/steven/coo-verification/builds/mac-mixed-lamp-oil-20261130/CavesOfOoo.app",
+  "testResults": {
+    "redExpectedFailures": 4,
+    "focusedPassed": 176,
+    "directQuillholdPassed": 1
+  },
+  "controlledInputs": "Exact previously earned bottled oil 16367 and a supplied two-measure flask, in an isolated copy of the seed-65 Slip arrival.",
+  "nativeCheckpoints": [
+    {
+      "label": "fixture",
+      "tick": 3330,
+      "zone": "Overworld.17.7.0",
+      "x": 59,
+      "y": 6,
+      "drams": 15,
+      "xp": 23,
+      "bottle": "16367",
+      "flask": null,
+      "remaining": null,
+      "lit": false,
+      "lamps": []
+    },
+    {
+      "label": "arrival",
+      "tick": 3430,
+      "zone": "Overworld.16.11.0",
+      "x": 39,
+      "y": 11,
+      "drams": 15,
+      "xp": 23,
+      "bottle": "16367",
+      "flask": null,
+      "remaining": null,
+      "lit": false,
+      "lamps": [
+        "19034",
+        "19035"
+      ]
+    },
+    {
+      "label": "recipient-fixture",
+      "tick": 1870,
+      "zone": "Overworld.16.11.0",
+      "x": 39,
+      "y": 11,
+      "drams": 3,
+      "xp": 0,
+      "bottle": null,
+      "flask": null,
+      "remaining": null,
+      "lit": false,
+      "lamps": []
+    },
+    {
+      "label": "recipient",
+      "tick": 1870,
+      "zone": "Overworld.16.11.0",
+      "x": 39,
+      "y": 11,
+      "drams": 3,
+      "xp": 0,
+      "bottle": "16367",
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 2,
+      "lit": false,
+      "lamps": []
+    },
+    {
+      "label": "controlled-open",
+      "tick": 1870,
+      "zone": "Overworld.16.11.0",
+      "x": 39,
+      "y": 11,
+      "drams": 3,
+      "xp": 0,
+      "bottle": "16367",
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 2,
+      "lit": false,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    },
+    {
+      "label": "dark",
+      "tick": 1910,
+      "zone": "Overworld.16.11.0",
+      "x": 43,
+      "y": 11,
+      "drams": 3,
+      "xp": 0,
+      "bottle": "16367",
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 2,
+      "lit": false,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    },
+    {
+      "label": "paid",
+      "tick": 2250,
+      "zone": "Overworld.16.11.0",
+      "x": 66,
+      "y": 9,
+      "drams": 3,
+      "xp": 0,
+      "bottle": null,
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 0,
+      "lit": false,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    },
+    {
+      "label": "lit",
+      "tick": 2260,
+      "zone": "Overworld.16.11.0",
+      "x": 66,
+      "y": 9,
+      "drams": 3,
+      "xp": 0,
+      "bottle": null,
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 0,
+      "lit": true,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    },
+    {
+      "label": "reported",
+      "tick": 2750,
+      "zone": "Overworld.16.11.0",
+      "x": 43,
+      "y": 11,
+      "drams": 13,
+      "xp": 102,
+      "bottle": null,
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 0,
+      "lit": true,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 2750,
+      "zone": "Overworld.16.11.0",
+      "x": 43,
+      "y": 11,
+      "drams": 13,
+      "xp": 102,
+      "bottle": null,
+      "flask": "controlled-mixed-oil-flask",
+      "remaining": 0,
+      "lit": true,
+      "lamps": [
+        "16369",
+        "16370"
+      ]
+    }
+  ],
+  "captures": {
+    "unlit": {
+      "file": "/Users/steven/coo-verification/runs/MixedLampOil20261130/packaged-equipment-d5m6f0gu/road-lamp-out.png",
+      "sha256": "e1d049e37fde0311468625385b8082ebc3fe421be6e30d2bbe933b4cab9da132"
+    },
+    "quote": {
+      "file": "/Users/steven/coo-verification/runs/MixedLampOil20261130/packaged-equipment-d5m6f0gu/mixed-oil-quote.png",
+      "sha256": "484386df9843920ba3a00dde7d5eca41c11b30fce5e6a6608492326bc80ae026"
+    },
+    "reward": {
+      "file": "/Users/steven/coo-verification/runs/MixedLampOil20261130/packaged-equipment-d5m6f0gu/reward-paid.png",
+      "sha256": "6daaed7196e8e1ed84362671dcd47076d389b91e1ba200348bf0b837b0b15ac5"
+    },
+    "lit": {
+      "file": "/Users/steven/coo-verification/runs/MixedLampOil20261130/packaged-equipment-d5m6f0gu/road-lamp-lit.png",
+      "sha256": "9d5093727029c2694260c7b343b0ab512a00f7894d25bff88c883bf08d84d81a"
+    },
+    "continued": {
+      "file": "/Users/steven/coo-verification/runs/MixedLampOil20261130/packaged-equipment-3nuo_fj1/road-lamp-continued.png",
+      "sha256": "8b44e057d44d0c56b4d196816370a7a670445986c92a42d7a600afd79c58c996"
+    }
+  },
+  "protectedNormalSaveFiles": 866,
+  "protectedTurn44140Exact": true,
+  "independentReview": "Source and recorded play passed. The sampled out and lit views share position, with different ambient time."
+}

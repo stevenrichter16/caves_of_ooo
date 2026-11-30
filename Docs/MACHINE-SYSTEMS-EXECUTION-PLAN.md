@@ -1,8 +1,13 @@
 **Mixed lamp supplies — November 30, 2026.**
-Slip and Quillhold accept a mixed three-measure bill from bottled oil
-and one carried flask of settled oil. The same two places still admit
-their single-source handovers and apply the same lamp conditions.
-Check the native receipt before treating the route or package as accepted.
+Slip and Quillhold accept three measures from bottled oil, one carried
+flask of settled oil, or both combined. In a controlled Mac playtest,
+Brinna accepted the original Peat Works bottle and two provided
+measures, leaving the flask empty. Waiting lit the same two road lamps.
+Reporting paid 10 drams and 60 XP. Fresh Continue kept the fixtures,
+flask and report. Focused regression passed 176 cases and a separate
+Quillhold mixed handover test passed. See the receipt for how the bottle
+was carried and substituted into the established Slip save.
+[Mac handover, lamp state and reload](Verification/MachineSystems/MixedLampOil20261130/README.md)
 
 **Bake into the Peat Works pickup box — November 30, 2026.**
 A standing camp still sends one baked measure to a linked nearby box
