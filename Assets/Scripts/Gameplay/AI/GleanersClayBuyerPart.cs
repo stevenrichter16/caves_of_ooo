@@ -122,7 +122,7 @@ namespace CavesOfOoo.Core
                 || !AtPost(actor, zone) || !WellNeedsClay(zone) || FactionManager.IsHostile(Buyer, actor))
                 return false;
 
-            refusal = "Set the well's sale box here with exactly one measure of fire clay or prepared lining clay.";
+            refusal = "Set the sale box here with one measure of fire clay or prepared lining clay. Inspect the box to pack one from a pair.";
             var clay = MeasureInSaleBox(zone);
             if (!BoxAtPost(zone) || LocalPorterReservationPart.Blocks(Box) || clay == null
                 || !ConnectedClayProvenance.CanMerge(Stock, clay)) return false;

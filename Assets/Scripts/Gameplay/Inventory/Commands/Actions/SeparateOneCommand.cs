@@ -8,13 +8,15 @@ namespace CavesOfOoo.Core.Inventory.Commands
     public sealed class SeparateOneCommand : IInventoryCommand
     {
         private readonly Entity _source;
+        private readonly bool _announce;
         public string Name => "SeparateOne";
 
         /// <summary>The exact new carried singleton for a successful execution. Read only when its
         /// corresponding result succeeds; rollback clears it. A validation query does not mutate it.</summary>
         public Entity SeparatedItem { get; private set; }
 
-        public SeparateOneCommand(Entity source) { _source = source; }
+        public SeparateOneCommand(Entity source) : this(source, announce: true) { }
+        internal SeparateOneCommand(Entity source, bool announce) { _source = source; _announce = announce; }
 
         public InventoryValidationResult Validate(InventoryContext context)
         {
@@ -76,9 +78,15 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             transaction.Do(null, () => SeparatedItem = null);
             SeparatedItem = unit;
-            MessageLog.Add(context.Actor.GetDisplayName() + " separates one " + InventoryPart.GetUnitDisplayName(unit) + ".");
-            Diag.Record("event", "ItemSeparated", actor: context.Actor, target: unit,
-                payload: new { sourceId = _source.ID, remaining = stacker.StackCount });
+            if (_announce)
+            {
+                int remaining = stacker.StackCount;
+                transaction.AfterCommit(() => {
+                    MessageLog.Add(context.Actor.GetDisplayName() + " separates one " + InventoryPart.GetUnitDisplayName(unit) + ".");
+                    Diag.Record("event", "ItemSeparated", actor: context.Actor, target: unit,
+                        payload: new { sourceId = _source.ID, remaining });
+                });
+            }
             return InventoryCommandResult.Ok();
         }
     }

@@ -84,6 +84,16 @@ Mac run quoted 41 steps, with Sella paying Mira seven drams. The fish
 made one serving at the shop's stove. This is a one-off local purchase.
 [Boxed perch, collection and payout](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
 
+### Packing a one-measure bill
+
+Screened clay can come in pairs. The Gleaners' steward only needs one
+measure for the well. A one-measure parcel should offer to pack one
+from a sound carried pair while its slot is empty. The original stack
+keeps the other measure. The existing carrier checks the same material
+grade, exact cargo and loading square when the seller books the trip.
+The player can still split the pair by hand or use both for a direct
+repair. Packing alone earns no money and books no pickup.
+
 **Different fittings can supply one bill.** The Peat Works strainer
 produces ordinary bottled lamp oil. The Slip warden and Quillhold copyists
 can combine those bottles with measured oil from one carried flask.

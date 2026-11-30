@@ -15,6 +15,118 @@ namespace CavesOfOoo.Tests
         private const string Prepared = "PreparedLiningClay";
         private const string Tray = "LiningClaySupplyTray";
         private const string TakeOnePrefix = "TakeOneLooseClay|";
+        private const string PackOnePrefix = "PackOneClay|";
+
+        [TestCase("FireClay")]
+        [TestCase(Prepared)]
+        public void OneMeasureSaleBoxCanTakeOneFromAnExactCarriedStack(string blueprint)
+        {
+            var box = Place("GleanersSaleBox", 11, 10);
+            var clay = Carry(blueprint);
+            clay.GetPart<StackerPart>().StackCount = 2;
+            int before = Pack.GetCarriedWeight();
+            int tick = Clock.TickCount;
+            Assert.That(Put(box, clay).Success, Is.False, "The entire stack still exceeds the one-measure box.");
+
+            var row = PackOneRows().SingleOrDefault();
+            Assert.That(row, Is.Not.Null, "Inspecting the parcel should offer to pack one measure.");
+            Assert.That(row.Time, Is.EqualTo(ActionTime.Free));
+            Assert.True(ChooseRow(row, 11, 10));
+            var packed = box.GetPart<ContainerPart>().Contents.Single();
+            Assert.That(packed, Is.Not.SameAs(clay));
+            Assert.That(packed.BlueprintName, Is.EqualTo(blueprint));
+            Assert.That(packed.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(packed.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+            Assert.That(clay.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(Pack.GetCarriedWeight(), Is.EqualTo(before - 1));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(PackOneRows(), Is.Empty);
+            Assert.False(ChooseRow(row, 11, 10));
+        }
+
+        [Test]
+        public void PackingOneRefusesStaleStackAndRollsBackTheSplitIfTheOuterCommandFails()
+        {
+            var box = Place("GleanersSaleBox", 11, 10);
+            var clay = Carry("FireClay");
+            var stack = clay.GetPart<StackerPart>();
+            stack.StackCount = 2;
+            var quote = PackOneRows().SingleOrDefault();
+            Assert.That(quote, Is.Not.Null);
+
+            stack.StackCount = 1;
+            Assert.False(ChooseRow(quote, 11, 10));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.Empty);
+            stack.StackCount = 2;
+            var veto = new RejectAfterPacking(new PerformInventoryActionCommand(box, quote.Command));
+            Assert.False(InventorySystem.ExecuteCommand(veto, Actor, Zone).Success);
+            Assert.True(veto.WasPacked);
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(Pack.Objects, Does.Contain(clay));
+            Assert.That(Pack.Objects.Count(item => item.BlueprintName == "FireClay"), Is.EqualTo(1));
+            Assert.That(stack.StackCount, Is.EqualTo(2));
+            Assert.True(ChooseRow(PackOneRows().Single(), 11, 10));
+        }
+
+        private InventoryAction[] PackOneRows() => CellMenu(11, 10)
+            .Where(row => row.Command?.StartsWith(PackOnePrefix, StringComparison.Ordinal) == true).ToArray();
+
+        private sealed class RejectAfterPacking : IInventoryCommand
+        {
+            private readonly PerformInventoryActionCommand pack;
+            public RejectAfterPacking(PerformInventoryActionCommand pack) { this.pack = pack; }
+            public bool WasPacked { get; private set; }
+            public string Name => "RejectAfterPacking";
+            public InventoryValidationResult Validate(InventoryContext context) => pack.Validate(context);
+            public InventoryCommandResult Execute(InventoryContext context, InventoryTransaction transaction)
+            {
+                var result = pack.Execute(context, transaction);
+                WasPacked = result.Success;
+                if (WasPacked)
+                    typeof(InventoryTransaction).GetMethod("BeforeCommit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                        .Invoke(transaction, new object[] { (Func<bool>)(() => false) });
+                return result;
+            }
+        }
+
+        [Test]
+        public void MarkedClayPairPacksTheFirstMeasureAndKeepsTheSecondValid()
+        {
+            using var content = new HaulingContentScope();
+            content.Seed(64);
+            var manager = OverworldZoneManager.CreateDetached(content.Factory, 64, true);
+            var surface = manager.GetZone(GleanersDistrict.SurfaceID);
+            var cellar = manager.GetZone(GleanersCellarBuilder.ZoneID);
+            var cache = cellar.GetReadOnlyEntities().Single(e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "supplies");
+            var original = cache.GetPart<ContainerPart>().Contents.Single(e => e.BlueprintName == "FireClay");
+            var post = surface.GetReadOnlyEntities().Single(e => e.BlueprintName == "GleanersLoadingMarker");
+            var buyer = post.GetPart<GleanersClayBuyerPart>();
+            var (x, y) = surface.GetEntityPosition(post);
+            var (cx, cy) = cellar.GetEntityPosition(cache);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = cellar;
+            manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            Assert.True(cellar.AddEntity(Actor, cx - 1, cy));
+            Assert.True(Take(cache, original).Success);
+            Assert.That(original.GetPart<ConnectedClayOriginPart>().Units, Is.EqualTo(3));
+            Assert.True(cellar.TryTransferEntityTo(Actor, surface, x - 1, y));
+            Zone = surface;
+            manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+
+            var row = WorldInteractionSystem.GatherCellActions(buyer.Box, surface.GetEntityCell(buyer.Box), Actor)
+                .Single(action => action.Command.StartsWith(PackOnePrefix, StringComparison.Ordinal));
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(buyer.Box, row.Command), Actor, Zone).Success);
+            var packed = buyer.Box.GetPart<ContainerPart>().Contents.Single();
+            Assert.That(original.GetPart<ConnectedClayOriginPart>().Units, Is.EqualTo(2));
+            Assert.That(packed.GetPart<ConnectedClayOriginPart>().Units, Is.EqualTo(1));
+            Assert.That(packed.GetPart<ConnectedClayOriginPart>().OwnerID, Is.EqualTo(packed.ID));
+            Assert.That(buyer.Phase, Is.EqualTo(GleanersClayPurchasePhase.Open));
+            Assert.That(buyer.Budget, Is.EqualTo(16));
+            Assert.That(buyer.Escrow, Is.Zero);
+        }
 
         [Test]
         public void MixedClayRemainsPhysicalThroughSelfCarryAndRestoresTheWellAfterRetrieval()

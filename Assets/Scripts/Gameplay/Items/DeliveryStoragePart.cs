@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -16,27 +17,101 @@ namespace CavesOfOoo.Core
 
         private const int Measures = 2;
         private const string TakeOnePrefix = "TakeOneLooseClay|";
+        private const string PackOnePrefix = "PackOneClay|";
         private bool IsFixed => ReceivesParcels || AcceptsLooseStock;
+        private bool SingleMeasureParcel => !IsFixed && MeasureCapacity == 1;
 
-        public bool OwnsInventoryReceipt(string command) => AcceptsLooseStock && command?.StartsWith(TakeOnePrefix, StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => AcceptsLooseStock && command?.StartsWith(TakeOnePrefix, StringComparison.Ordinal) == true
+            || SingleMeasureParcel && command?.StartsWith(PackOnePrefix, StringComparison.Ordinal) == true;
         public bool NotifyAfterCommit(string command) => OwnsInventoryReceipt(command);
 
         public override bool HandleEvent(GameEvent e)
         {
-            if (!AcceptsLooseStock) return true;
+            if (!AcceptsLooseStock && !SingleMeasureParcel) return true;
             var actor = e.GetParameter<Entity>("Actor");
             var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
             if (e.ID == "GetInventoryActions")
             {
-                var stock = SingleStack(actor, zone, out _);
-                if (stock != null)
+                if (SingleMeasureParcel)
+                    AddPackOneRows(actor, zone, e.GetParameter<InventoryActionList>("Actions"));
+                else if (SingleStack(actor, zone, out _) is { } stock)
                     e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint("Take one measure",
                         $"take one measure of {InventoryPart.GetUnitDisplayName(stock)}", TakeOneQuote(actor, stock),
                         $"{HandlingService.GetWeight(stock)} lb. Take one of two and leave one here.", '\0', 23, time: ActionTime.OneAction);
             }
-            if (e.ID != "InventoryAction" || !OwnsInventoryReceipt(e.GetStringParameter("Command"))) return true;
-            e.Handled = TryTakeOne(actor, zone, e.GetStringParameter("Command"), e.GetParameter<InventoryTransaction>("InventoryTransaction"));
+            string command = e.GetStringParameter("Command");
+            if (e.ID != "InventoryAction" || !OwnsInventoryReceipt(command)) return true;
+            var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+            e.Handled = SingleMeasureParcel ? TryPackOne(actor, zone, command, tx) : TryTakeOne(actor, zone, command, tx);
             return !e.Handled;
+        }
+
+        private bool EmptyReachableParcel(Entity actor, Zone zone) => SingleMeasureParcel && CanReach(actor, zone)
+            && !ParentEntity.HasPart<ContainedLiquidSourcePart>() && !LocalPorterReservationPart.Blocks(ParentEntity)
+            && ReadMeasures(zone) == 0;
+
+        private static MaterialProcessTemplate PackSourceTemplate(Entity actor, Zone zone, Entity stock)
+        {
+            if (!PreparationActions.Carried(actor, stock) || !Unique(stock, actor.GetPart<InventoryPart>().Objects)
+                || LocalPorterReservationPart.Blocks(stock) || ReadMeasure(stock, zone) != Measures
+                || stock.GetPart<StackerPart>()?.CanSplit() != true || zone.GetReadOnlyEntities().Any(e => e.ID == stock.ID))
+                return null;
+            var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
+            var template = MaterialProcessTemplate.Capture(factory, stock.BlueprintName);
+            return template?.Matches(stock, allowClayStamp: true) == true ? template : null;
+        }
+
+        private string PackOneQuote(Entity actor, Zone zone, Entity stock)
+        {
+            var (x, y) = zone.GetEntityPosition(ParentEntity);
+            return $"{PackOnePrefix}{ParentEntity.ID}|{x}|{y}|{actor.ID}|{stock.ID}|{stock.BlueprintName}|{ConnectedClayProvenance.Mask(stock, LocalGatheringClaims.WorldKeyFor(zone))}";
+        }
+
+        private void AddPackOneRows(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            if (actions == null || !EmptyReachableParcel(actor, zone)) return;
+            foreach (var clay in actor.GetPart<InventoryPart>().Objects)
+            {
+                if (PackSourceTemplate(actor, zone, clay) == null) continue;
+                actions.AddActionWithHint("Pack one measure", $"pack one measure of {InventoryPart.GetUnitDisplayName(clay)}",
+                    PackOneQuote(actor, zone, clay), "Put one of the two carried measures in this box. Keep the other in your pack.",
+                    '\0', 24, time: ActionTime.Free);
+            }
+        }
+
+        private bool TryPackOne(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (tx == null || !EmptyReachableParcel(actor, zone)) return false;
+            var parcel = ParentEntity;
+            var container = parcel.GetPart<ContainerPart>();
+            var parcelCell = zone.GetEntityCell(parcel);
+            var actorCell = zone.GetEntityCell(actor);
+            var pack = actor.GetPart<InventoryPart>();
+            var stock = pack.Objects.FirstOrDefault(item => item != null && PackOneQuote(actor, zone, item) == command);
+            var template = PackSourceTemplate(actor, zone, stock);
+            var original = template?.Snapshot(stock, allowClayStamp: true);
+            if (original == null || !tx.TryClaim(parcel, actor, command)) return false;
+
+            string world = LocalGatheringClaims.WorldKeyFor(zone);
+            int marks = ConnectedClayProvenance.Mask(stock, world);
+            var context = new InventoryContext(actor, zone);
+            var split = new SeparateOneCommand(stock, announce: false);
+            if (!split.Execute(context, tx).Success || !original.MatchesAfterPayment(1) || !EmptyReachableParcel(actor, zone)
+                || zone.GetEntityCell(parcel) != parcelCell || zone.GetEntityCell(actor) != actorCell) return false;
+            var unit = split.SeparatedItem;
+            var prepared = template.Snapshot(unit, allowClayStamp: true);
+            if (prepared == null || (ConnectedClayProvenance.Mask(stock, world) | ConnectedClayProvenance.Mask(unit, world)) != marks
+                || !ConnectedClayProvenance.CanMerge(stock, unit)) return false;
+
+            var deposit = new PutInContainerCommand(parcel, unit);
+            if (!deposit.Validate(context).IsValid || !deposit.Execute(context, tx).Success) return false;
+            tx.BeforeCommit(() => SingleMeasureParcel && actor.GetPart<InventoryPart>() == pack && parcel.GetPart<ContainerPart>() == container
+                && Unique(stock, pack.Objects) && PreparationActions.Carried(actor, stock)
+                && original.MatchesAfterPayment(1) && ReadMeasure(stock, zone) == 1 && !LocalPorterReservationPart.Blocks(stock)
+                && container.Contents.Count == 1 && container.Contents[0] == unit && HeldBy(unit, parcel)
+                && prepared.Matches() && ReadMeasure(unit, zone) == 1 && !LocalPorterReservationPart.Blocks(parcel)
+                && !LocalPorterReservationPart.Blocks(unit));
+            return true;
         }
 
         private Entity SingleStack(Entity actor, Zone zone, out MaterialProcessTemplate template)
