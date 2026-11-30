@@ -60,6 +60,11 @@ missed days. A successful dispatch sets the next attempt for the following
 Dawn. The ordinary manual sale and pickup remain available.
 
 Each delivery still carries a real lot using the loaded area's turns.
+The porter can travel up to 32 steps to collect it and search up to
+64 steps for a clear return to the buyer. The return uses the same
+footing and hazard checks as ordinary local freight. The fare uses
+the full quoted walk. A carrier who cannot find a path waits with
+the reserved lot or holds the cargo they already collected.
 Sales from completed deliveries accumulate at the counter and can be
 collected together. Taking that payment during a later trip leaves the
 current cargo and its funding intact. Moving the box suspends collection

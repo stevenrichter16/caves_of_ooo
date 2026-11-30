@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
                 if (cargo?.BlueprintName != MaterialBlueprint || Count(cargo) < 1 || Count(cargo) > MaxUnits
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
                     || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) continue;
-                if (QuoteFor(actor, zone, LoadingPost, cargo) is { } offer) yield return offer;
+                if (QuoteFor(actor, zone, LoadingPost, cargo, out _) is { } offer) yield return offer;
             }
         }
 

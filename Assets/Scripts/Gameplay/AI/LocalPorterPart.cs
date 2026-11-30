@@ -166,8 +166,8 @@ namespace CavesOfOoo.Core
             => RouteToCell(worker, zone.GetEntityCell(shelf), zone, suitableEndpoint);
 
         internal static List<Cell> RouteToCell(Entity worker, Cell target, Zone zone, Func<Cell, bool> suitableEndpoint = null,
-            Cell plannedStart = null)
-            => FindRoute(worker, target, zone, plannedStart, MaximumSteps, false, suitableEndpoint);
+            Cell plannedStart = null, int maximumSteps = MaximumSteps)
+            => FindRoute(worker, target, zone, plannedStart, maximumSteps, false, suitableEndpoint);
 
         internal static List<Cell> RouteToCellAfterDrain(Entity worker, Cell target, Zone zone,
             Func<Cell, bool> suitableEndpoint, Cell plannedStart, Entity drainedPool)

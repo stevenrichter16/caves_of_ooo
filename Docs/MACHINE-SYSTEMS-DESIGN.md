@@ -1,3 +1,11 @@
+**Daily crates can serve a buyer elsewhere in the same town.**
+The porter uses the same checked footing as local freight. A daily
+agreement can search 64 steps for a loaded return while the collection
+leg stays within 32. The fare reflects both quoted legs, and the buyer
+takes physical custody before either payment is released. The active
+order keeps its route allowance if the player stops future pickups.
+[Daily terms and route limits](MACHINE-WEAPON-MERCHANT-SUPPLY.md#daily-pickups)
+
 **The Marrowstye ink desk previews its existing regional service.**
 The Prepare ink choice counts usable carried ingredients and shows their
 shortfall alongside the fee and one-vial result. The desk requires the

@@ -273,6 +273,85 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(LocalPorterReservationPart.Blocks(moss));
         }
 
+        [Test]
+        public void DailyAgreementCanQuoteLongReturnSeparatelyFromOneOffPickup()
+        {
+            Assert.IsTrue(zone.MoveEntity(buyer, 60, 10));
+            Assert.IsTrue(zone.MoveEntity(seller, 61, 10));
+
+            Assert.IsEmpty(Rows(buyer, Book));
+            var schedule = Row(buyer, Schedule);
+            Assert.That(schedule.Hint, Does.Contain("64 steps"));
+            Assert.IsTrue(Act(buyer, schedule.Command));
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+        }
+
+        [Test]
+        public void ANewAgreementStillRequiresCollectingEarlierPayment()
+        {
+            Assert.IsTrue(Act(buyer, Row(buyer, Book).Command));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            var second = CinderholdCompositionTests.Factory().CreateEntity("FireMoss");
+            Assert.IsTrue(box.GetPart<ContainerPart>().AddItem(second));
+            Assert.IsTrue(zone.MoveEntity(buyer, 60, 10));
+            Assert.IsTrue(zone.MoveEntity(seller, 61, 10));
+            Assert.IsEmpty(Rows(buyer, Schedule));
+            Assert.IsTrue(Act(buyer, Row(buyer, Pay).Command));
+            var stale = Row(buyer, Schedule).Command;
+            order.Payout = 1;
+            Assert.IsFalse(Act(buyer, stale));
+            Assert.That(order.ScheduleId, Is.Null);
+            Assert.That(order.Payout, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void DailyReturnPauseAndStopKeepTheFundedPhysicalLoad()
+        {
+            Assert.IsTrue(Act(buyer, Row(buyer, Schedule).Command));
+            Assert.IsTrue(zone.MoveEntity(buyer, 60, 10));
+            Tick(WorldClock.DayLengthTicks);
+            WalkUntil(MerchantPickupPhase.Carrying);
+            Assert.That(order.Fare, Is.EqualTo(7));
+
+            var factory = CinderholdCompositionTests.Factory();
+            var obstruction = Enumerable.Range(0, 80).TakeWhile(y => zone.GetCell(35, y) != null)
+                .Select(y => (wall: factory.CreateEntity("SandstoneWall"), y)).ToArray();
+            foreach (var (wall, y) in obstruction) Assert.IsTrue(zone.AddEntity(wall, 35, y));
+            Assert.IsTrue(zone.MoveEntity(seller, 61, 10));
+            Assert.IsTrue(Act(buyer, Row(buyer, Stop).Command));
+            Assert.That(order.ScheduleId, Is.Null);
+            var at = zone.GetEntityPosition(worker);
+            AIBoredEvent.Check(worker);
+            Assert.That(zone.GetEntityPosition(worker), Is.EqualTo(at));
+            Assert.That(worker.GetPart<InventoryPart>().Objects, Does.Contain(moss));
+            Assert.That(order.Escrow, Is.EqualTo(order.Price + order.Fare));
+            Assert.IsEmpty(Rows(buyer, Pay));
+
+            foreach (var (wall, _) in obstruction) Assert.IsTrue(zone.RemoveEntity(wall));
+            WalkUntil(MerchantPickupPhase.Delivered, 64);
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
+            Assert.That(TradeSystem.GetDrams(worker), Is.EqualTo(7));
+            Assert.That(order.Payout, Is.EqualTo(order.Price));
+            var payout = Row(buyer, Pay);
+            Assert.IsTrue(Act(buyer, payout.Command));
+            Assert.IsFalse(Act(buyer, payout.Command));
+        }
+
+        [Test]
+        public void DailyPickupBeyondItsReturnRangeLeavesAUsefulWaitReason()
+        {
+            Assert.IsTrue(zone.MoveEntity(box, 5, 10));
+            Assert.IsTrue(Act(buyer, Row(buyer, Schedule).Command));
+            Assert.IsTrue(zone.MoveEntity(buyer, 79, 10));
+            Tick(WorldClock.DayLengthTicks);
+
+            Assert.That(order.ScheduleNote, Does.Contain("64 steps"));
+            Assert.That(order.Revision, Is.Zero);
+            Assert.That(order.Escrow, Is.Zero);
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Does.Contain(moss));
+        }
+
         [TestCase("untakeable")]
         [TestCase("too-large")]
         [TestCase("no-trade")]
@@ -304,9 +383,9 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(TurnManager.Active, tick);
             AIBoredEvent.Check(worker);
         }
-        private void WalkUntil(MerchantPickupPhase phase)
+        private void WalkUntil(MerchantPickupPhase phase, int maxActions = 32)
         {
-            for (int step = 0; order.Phase != phase && step < 32; step++) AIBoredEvent.Check(worker);
+            for (int step = 0; order.Phase != phase && step < maxActions; step++) AIBoredEvent.Check(worker);
             Assert.That(order.Phase, Is.EqualTo(phase));
         }
     }

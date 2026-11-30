@@ -8,6 +8,7 @@ namespace CavesOfOoo.Core
     {
         private const string Schedule = "MerchantPickupSchedule|", Stop = "MerchantPickupStop|";
         private const int RetryTicks = 60;
+        private const int DailyReturnSteps = 64;
 
         public Entity ScheduleSeller, ScheduleBox;
         public string ScheduleId, ScheduleNote;
@@ -42,17 +43,18 @@ namespace CavesOfOoo.Core
             return site + " A pickup is due." + (ScheduleNote == null ? "" : " " + ScheduleNote);
         }
 
-        private void AddScheduleQuote(Entity actor, Entity box, string site, Quote quote, InventoryActionList actions)
+        private bool AddScheduleQuote(Entity actor, Entity box, string site, Quote quote, InventoryActionList actions)
         {
             int next = NextDawn(WorldClock.CurrentTick);
-            if (ScheduleId != null || next < 0) return;
+            if (ScheduleId != null || next < 0) return false;
             int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
-            if (minimum <= 0) return;
+            if (minimum <= 0) return false;
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             actions.AddActionWithHint("Schedule merchant pickup",
                 $"schedule daily pickup from {site}", ScheduleKey(quote, minimum, next),
-                $"First attempt on {DawnLabel(next)}. Box at {x},{y}. At least {minimum} drams per unit. The buyer pays the fare and collects when there is room for the goods.",
+                $"First attempt on {DawnLabel(next)}. Box at {x},{y}. At least {minimum} drams per unit. The buyer pays the fare. The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer.",
                 '\0', 54, time: ActionTime.Free);
+            return true;
         }
 
         private static string ScheduleKey(Quote quote, int minimum, int tick) => $"{Schedule}{minimum}|{tick}|{quote.Command}";
@@ -81,7 +83,7 @@ namespace CavesOfOoo.Core
             if (!command.StartsWith(Schedule, StringComparison.Ordinal) || ScheduleId != null || day < 0) return false;
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
             {
-                if (!TryQuote(actor, zone, box, out var quote)) continue;
+                if (!TryQuote(actor, zone, box, out var quote, out _, dailyReturn: true)) continue;
                 int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
                 if (minimum <= 0 || command != ScheduleKey(quote, minimum, day)) continue;
                 if (!Claim(tx, actor, quote.Cargo) || !tx.TryClaim(box, actor, Name)) return false;
@@ -100,7 +102,7 @@ namespace CavesOfOoo.Core
                     SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck) = prior);
                 tx.BeforeCommit(() => ScheduleId == id && ScheduleMatches(actor, box, zone) && BuyerCurrent(zone)
                     && WorldResourceActions.Nearby(actor, Buyer, zone) && NextDawn(WorldClock.CurrentTick) == day
-                    && TryQuote(actor, zone, box, out var current) && ScheduleKey(current, minimum, day) == command);
+                    && TryQuote(actor, zone, box, out var current, out _, dailyReturn: true) && ScheduleKey(current, minimum, day) == command);
                 tx.AfterCommit(() => MessageLog.Add($"Daily pickup arranged. First attempt on {DawnLabel(day)}."));
                 return true;
             }
@@ -115,9 +117,14 @@ namespace CavesOfOoo.Core
             if (UsesPublicHandoff || NextCollectionTick <= 0 || now < NextCollectionTick || now < NextScheduleCheck
                 || !ScheduleMatches(actor, box, zone)) return false;
             NextScheduleCheck = (int)Math.Min(int.MaxValue, (long)now + RetryTicks);
-            if (FactionManager.IsHostile(Buyer, actor) || !TryQuote(actor, zone, box, out var quote, scheduled: true))
+            if (FactionManager.IsHostile(Buyer, actor))
             {
-                ScheduleNote = "Waiting for eligible stock, a clear walk or buyer funds.";
+                ScheduleNote = "The buyer is unwilling to trade.";
+                return false;
+            }
+            if (!TryQuote(actor, zone, box, out var quote, out var wait, dailyReturn: true, dispatch: true))
+            {
+                ScheduleNote = wait ?? "Waiting for eligible stock, an available porter or buyer funds.";
                 return false;
             }
             if ((long)quote.Units * ScheduleMinimumPrice > quote.Price)

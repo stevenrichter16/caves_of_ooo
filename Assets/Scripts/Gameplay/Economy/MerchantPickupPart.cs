@@ -20,6 +20,7 @@ namespace CavesOfOoo.Core
         public int MaxUnits, Units, Price, Fare, Escrow, Payout, Revision;
         public long PayoutRevision;
         public int BoxX, BoxY, LandingX, LandingY;
+        public bool DailyReturn;
         public MerchantPickupPhase Phase;
 
         public ReaderScope Scope => ReaderScope.Both;
@@ -118,18 +119,24 @@ namespace CavesOfOoo.Core
         private void AddQuotes(Entity actor, Zone zone, InventoryActionList actions)
         {
             bool offered = false;
+            bool canSchedule = !UsesPublicHandoff && ScheduleId == null;
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
             {
-                if (!TryQuote(actor, zone, box, out var quote)) continue;
-                string camp = box.GetPart<PackableFixturePart>().CampName;
+                bool oneOff = TryQuote(actor, zone, box, out var quote, out _);
+                bool daily = canSchedule && (oneOff || TryQuote(actor, zone, box, out quote, out _, dailyReturn: true));
+                if (!oneOff && !daily) continue;
+                string camp = box.GetPart<PackableFixturePart>()?.CampName;
                 string site = string.IsNullOrWhiteSpace(camp) ? "camp box" : camp;
-                var (x, y) = zone.GetEntityPosition(box);
-                actions.AddActionWithHint("Book merchant pickup",
-                    $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
-                    quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
-                    'v', 55, time: ActionTime.OneAction);
-                if (!UsesPublicHandoff) AddScheduleQuote(actor, box, site, quote, actions);
-                offered = true;
+                if (oneOff)
+                {
+                    var (x, y) = zone.GetEntityPosition(box);
+                    actions.AddActionWithHint("Book merchant pickup",
+                        $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
+                        quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
+                        'v', 55, time: ActionTime.OneAction);
+                    offered = true;
+                }
+                if (daily) offered |= AddScheduleQuote(actor, box, site, quote, actions);
             }
             if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
@@ -141,14 +148,16 @@ namespace CavesOfOoo.Core
         {
             public Entity Cargo;
             public Cell Landing;
-            public int Units, Price, Fare, Steps;
+            public int Units, Price, Fare, Steps, ReturnSteps;
             public string Command;
         }
 
-        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote, bool scheduled = false)
+        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote, out string wait,
+            bool dailyReturn = false, bool dispatch = false)
         {
             quote = null;
-            if (Active || Payout > 0 && (!scheduled || actor != Seller) || Revision == int.MaxValue
+            wait = null;
+            if (Active || Payout > 0 && (!dispatch || actor != Seller) || Revision == int.MaxValue
                 || !BuyerCurrent(zone) || !CarrierCurrent(zone)
                 || !AcceptsCampBox(box, zone) || LocalPorterReservationPart.Blocks(box)
                 || WorldClock.CurrentTick < 0 || !CarrierAvailableForBooking(zone)
@@ -160,17 +169,27 @@ namespace CavesOfOoo.Core
             int units = Count(cargo);
             if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
-            quote = QuoteFor(actor, zone, box, cargo);
+            quote = QuoteFor(actor, zone, box, cargo, out wait, dailyReturn);
             return quote != null;
         }
 
-        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo)
+        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo, out string wait, bool dailyReturn = false)
         {
+            wait = null;
             var there = LocalPorterPart.Route(Worker, source, zone);
-            if (there == null) return null;
+            if (there == null)
+            {
+                wait = "The porter needs a clear walk to the box.";
+                return null;
+            }
             var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
-            var back = HomeRoute(zone, landing);
-            if (back == null) return null;
+            var back = ReturnRoute(zone, landing, dailyReturn);
+            if (back == null)
+            {
+                if (dailyReturn)
+                    wait = $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer.";
+                return null;
+            }
             int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
@@ -178,7 +197,7 @@ namespace CavesOfOoo.Core
             var (x, y) = zone.GetEntityPosition(source);
             int units = Count(cargo);
             return new Quote {
-                Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps,
+                Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps, ReturnSteps = back.Count,
                 Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"
             };
         }
@@ -187,7 +206,7 @@ namespace CavesOfOoo.Core
         {
             if (command?.StartsWith(Book, StringComparison.Ordinal) != true) return false;
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
-                if (TryQuote(actor, zone, box, out var quote) && quote.Command == command)
+                if (TryQuote(actor, zone, box, out var quote, out _) && quote.Command == command)
                     return Reserve(actor, box, quote, zone, tx);
             return false;
         }
@@ -199,16 +218,17 @@ namespace CavesOfOoo.Core
             string order = Guid.NewGuid().ToString("N");
             var boxMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
             var cargoMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
-            var prior = (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note);
+            var prior = (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note, DailyReturn);
             tx.Do(null, () => {
                 box.RemovePart(boxMark);
                 cargo.RemovePart(cargoMark);
-                (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note) = prior;
+                (Phase, Seller, Box, Cargo, OrderID, Revision, Units, Price, Fare, Escrow, BoxX, BoxY, LandingX, LandingY, Note, DailyReturn) = prior;
             });
             (Phase, Seller, Box, Cargo, OrderID, Units, Price, Fare) =
                 (MerchantPickupPhase.Collecting, actor, box, cargo, order, quote.Units, quote.Price, quote.Fare);
             (BoxX, BoxY) = zone.GetEntityPosition(box);
             (LandingX, LandingY) = (quote.Landing.X, quote.Landing.Y);
+            DailyReturn = scheduled;
             Revision++;
             Escrow = Price + Fare;
             Note = null;
@@ -219,6 +239,7 @@ namespace CavesOfOoo.Core
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
                     : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
+                && (!scheduled || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps)
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {
@@ -266,7 +287,11 @@ namespace CavesOfOoo.Core
         }
 
         private List<Cell> HomeRoute(Zone zone, Cell start = null) =>
-            LocalPorterPart.RouteToCell(Worker, zone.GetEntityCell(Buyer), zone, plannedStart: start);
+            ReturnRoute(zone, start, DailyReturn && !UsesPublicHandoff);
+
+        private List<Cell> ReturnRoute(Zone zone, Cell start, bool daily) =>
+            LocalPorterPart.RouteToCell(Worker, zone.GetEntityCell(Buyer), zone, plannedStart: start,
+                maximumSteps: daily ? DailyReturnSteps : LocalPorterPart.MaximumSteps);
 
         private bool Walk(Zone zone, Cell here, List<Cell> route, Func<bool> stillCurrent)
         {

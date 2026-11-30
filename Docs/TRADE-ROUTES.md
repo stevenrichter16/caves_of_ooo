@@ -46,9 +46,12 @@ zone is active.
 [Weapon merchant pickup](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
 Native Cinderhold play verified the first scheduled carriage, saved payout
-and special-stock result. It also found that a stocked dawn retry can wait
-when the buyer’s current location makes the loaded return too long. The
-goods and payment remain safe.
+and special-stock result. The stocked dawn retry exposed a 52-step return
+that exceeded the old local cap of 32. Daily agreements can now look up
+to 64 steps from the box to the buyer along the normal checked routes.
+The agreed range is stored on the active delivery, so cancelling future
+pickups lets the funded trip finish. One-off and public handoffs stay
+within their usual range.
 
 A proposed receiving point would let a buyer and a carrier agree on a
 stable local handoff. The booking must preview which point is staffed
