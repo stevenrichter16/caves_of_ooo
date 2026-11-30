@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core.Inventory
     internal sealed class InventoryUnitOutputReceipt
     {
         readonly InventoryPart inventory;
+        readonly MaterialProcessStock storage;
         readonly Entity actor, owner;
         readonly StackerPart stack;
         readonly PhysicsPart physics;
@@ -18,9 +19,9 @@ namespace CavesOfOoo.Core.Inventory
         readonly int expected;
         internal Entity Recipient => owner;
         internal bool RetractedUnit { get; private set; }
-        InventoryUnitOutputReceipt(InventoryPart inventory, Entity actor, Entity owner, int expected)
+        InventoryUnitOutputReceipt(InventoryPart inventory, Entity actor, Entity owner, int expected, MaterialProcessStock storage = null)
         {
-            this.inventory=inventory;this.actor=actor;this.owner=owner;this.expected=expected;
+            this.inventory=inventory;this.storage=storage;this.actor=actor;this.owner=owner;this.expected=expected;
             stack=owner.GetPart<StackerPart>();physics=owner.GetPart<PhysicsPart>();id=owner.ID;blueprint=owner.BlueprintName;
         }
         internal static bool TryPlace(InventoryPart inventory, Entity actor, Entity product, InventoryTransaction tx,
@@ -49,11 +50,28 @@ namespace CavesOfOoo.Core.Inventory
             paid=new InventoryUnitOutputReceipt(inventory,actor,recipient,count+1);
             receipt=paid;return paid.Current();
         }
-        internal bool Current()=>actor.GetPart<InventoryPart>()==inventory && owner.ID==id && owner.BlueprintName==blueprint
+        internal static bool TryPlace(MaterialProcessStock storage, Entity actor, Entity product, Zone zone,
+            InventoryTransaction tx, string command, out InventoryUnitOutputReceipt receipt)
+        {
+            receipt = null;
+            if (!storage.Current() || !tx.TryClaim(product, actor, command)
+                || MaterialProcessStock.ListedInGroundedContainer(zone, product)) return false;
+            var immediate = InventoryTransferSnapshot.Capture(storage.Container, product);
+            InventoryUnitOutputReceipt placed = null;
+            tx.Do(null, () => { if (placed == null) immediate.Restore(); else placed.Undo(); });
+            if (!immediate.Apply(() => storage.Container.AddExactItem(product))) return false;
+            placed = new InventoryUnitOutputReceipt(null, actor, product, 1, storage);
+            receipt = placed;
+            return immediate.ClaimChanges(tx, actor, command) && placed.Current();
+        }
+
+        internal bool Current()=>owner.ID==id && owner.BlueprintName==blueprint
             && owner.GetPart<StackerPart>()==stack && stack?.ParentEntity==owner && stack.StackCount==expected
             && owner.GetPart<PhysicsPart>()==physics && physics?.ParentEntity==owner
-            && WorldResourceActions.Carried(actor,owner,false)
-            && (inventory.MaxWeight<0 || inventory.GetCarriedWeight()<=inventory.MaxWeight);
+            && (storage == null
+                ? actor.GetPart<InventoryPart>() == inventory && WorldResourceActions.Carried(actor, owner, false)
+                    && (inventory.MaxWeight < 0 || inventory.GetCarriedWeight() <= inventory.MaxWeight)
+                : storage.Contains(owner) && (storage.Container.MaxItems < 0 || storage.Container.Contents.Count <= storage.Container.MaxItems));
         void Undo()
         {
             if(owner.ID!=id || owner.BlueprintName!=blueprint || owner.GetPart<StackerPart>()!=stack || stack?.ParentEntity!=owner)
@@ -68,6 +86,9 @@ namespace CavesOfOoo.Core.Inventory
             var holder=current.InInventory;
             if(owner.SpatialZone==null && current.Equipped==null && holder?.GetPart<InventoryPart>() is InventoryPart held
                 && held.ParentEntity==holder && held.Objects.Contains(owner))held.RemoveObject(owner);
+            else if (storage != null && owner.SpatialZone == null && current.Equipped == null
+                && holder?.GetPart<ContainerPart>() is { } container && container.ParentEntity == holder
+                && container.Contents.Count(item => item?.ID == id) == 1 && container.Contents.Contains(owner)) container.RemoveItem(owner);
             else if(owner.SpatialZone is Zone ground && current.InInventory==null && current.Equipped==null
                 && ground.GetEntityCell(owner)?.Objects.Contains(owner)==true)ground.RemoveEntity(owner);
             else Diag.Record("event","UnitOutputUndoCustodyChanged",actor,owner);

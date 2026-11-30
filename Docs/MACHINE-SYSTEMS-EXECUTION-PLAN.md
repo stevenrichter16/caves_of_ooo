@@ -1,3 +1,10 @@
+**Bake into the Peat Works pickup box — November 30, 2026.**
+A standing camp still can send a baked measure to its linked nearby
+box, sharing the ordinary eight-mire and ten-fuel bill. The box needs
+one open slot, and the bake keeps any leftover mire. Ressa uses the
+existing physical appointment to buy the exact measure. Check the
+native receipt before treating the route or package as accepted.
+
 **A public loading point for The Second Bowl — November 30, 2026.**
 Mira Reed takes one load of lake perch from a fixed post on the east
 side of the western footbridge. In the Mac playtest, the traveler

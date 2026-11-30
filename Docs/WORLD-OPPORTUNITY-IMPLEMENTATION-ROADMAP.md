@@ -1,3 +1,10 @@
+**Produce straight into a pickup box for #21–27, #36 and #41–45.**
+The Peat Works still can bake to its linked box or to the pack. Both
+choices consume the same mire and heat. The box choice makes the single
+physical measure available to Ressa’s existing order. The same clay
+continues to work for an ordinary repair.
+[Peat Works field setup](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
+
 **Share a staffed loading point for #21–27 and #41–45.**
 Morrowfast’s west bridge loading point connects one carried fish lot to
 Sella’s actual stove stock. Mira shares her time between this handoff and

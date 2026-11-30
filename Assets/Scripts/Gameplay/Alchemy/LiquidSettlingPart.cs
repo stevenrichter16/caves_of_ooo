@@ -127,7 +127,7 @@ namespace CavesOfOoo.Core
                 : (null, null, "fuel_short", "Settling burns " + FuelPerBatch + " fuel per flask." + VisibleFuelShortfall(zone, fullest));
         }
 
-        (Entity Fire, string Code, string Reason) BakingHeat(Zone zone, bool hasVent, InventoryPart pack)
+        (Entity Fire, string Code, string Reason) BakingHeat(Zone zone, bool hasVent)
         {
             var fire = FindFire(zone, out var fullest, ClayFuel);
             if (fire == null)
@@ -136,10 +136,14 @@ namespace CavesOfOoo.Core
             var fuel = fire.GetPart<FuelPart>();
             if (!WorldResourceActions.Finite(fuel.MaxFuel) || fuel.MaxFuel < fuel.FuelMass || fuel.FuelMass - ClayFuel >= fuel.FuelMass)
                 return (null, "invalid_inputs", "The nearby fire cannot supply a measured clay batch.");
-            int weight = SiftableStockPart.Weight(AlchemyStillPart.Factory, ClayBlueprint);
-            if (weight >= 0 && pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight)
-                return (null, "no_room", "Leave room for " + weight + " lb of fire clay.");
             return (fire, null, null);
+        }
+
+        static string BakingRoom(InventoryPart pack)
+        {
+            int weight = SiftableStockPart.Weight(AlchemyStillPart.Factory, ClayBlueprint);
+            return weight >= 0 && pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight
+                ? "Leave room for " + weight + " lb of fire clay." : null;
         }
 
         static bool BakeVolume(LiquidVesselPart vessel, int volume)
@@ -210,11 +214,16 @@ namespace CavesOfOoo.Core
             if (bakingFlasks.Length == 0) return state;
             var bakeable = bakingFlasks.Where(v => BakeVolume(v, v.Volume)).ToArray();
             if (bakeable.Length == 0) return state + "\n" + InvalidBakeVolume;
-            var bake = BakingHeat(zone, heat.Vent != null, actor.GetPart<InventoryPart>());
+            var bake = BakingHeat(zone, heat.Vent != null);
             if (bake.Reason != null) return state + "\n" + bake.Reason;
+            var storage = BakingStorage(actor, zone, ParentEntity.GetPart<FieldPickupPlanPart>());
+            bool roomInBox = storage != null && BoxBakingRoom(storage) == null;
+            string room = BakingRoom(actor.GetPart<InventoryPart>());
+            if (room != null && !roomInBox) return state + "\n" + room;
+            string destination = roomInBox ? " You can leave it in the linked pickup box." : "";
             return state + "\nYou can bake " + ClayRatio + " of it into fire clay. " + (bakeable.Length == 1
                 ? BakeQuote(zone, bake.Fire, bakeable[0].Volume)
-                : FuelQuote(zone, bake.Fire, ClayFuel) + " The remaining mire stays in the selected flask.");
+                : FuelQuote(zone, bake.Fire, ClayFuel) + " The remaining mire stays in the selected flask.") + destination;
         }
 
         /// <summary>How to settle and bake mire at the still (the owner, 2026-11-21), from the live constants. The "right now" line is built from <see cref="AddRows"/>'s rows (disabled with the reason when the fire is short).</summary>
@@ -273,6 +282,9 @@ namespace CavesOfOoo.Core
         {
             if (AlchemyStillPart.Factory == null) return;
             (Entity Fire, string Code, string Reason)? heat = null;
+            var plan = ParentEntity.GetPart<FieldPickupPlanPart>();
+            var storage = BakingStorage(actor, zone, plan);
+            string room = BakingRoom(actor.GetPart<InventoryPart>());
             for (int n = 0; n < flasks.Length; n++)
             {
                 var flask = flasks[n]; var vessel = flask.GetPart<LiquidVesselPart>(); if (vessel.Volume < ClayRatio) continue;
@@ -282,17 +294,36 @@ namespace CavesOfOoo.Core
                     actions.AddDisabled("BakeClay", label, "invalid_volume", InvalidBakeVolume, '\0', 8);
                     continue;
                 }
-                heat ??= BakingHeat(zone, hasVent, actor.GetPart<InventoryPart>());
+                heat ??= BakingHeat(zone, hasVent);
                 var offer = heat.Value;
-                if (offer.Reason != null)
-                {
-                    actions.AddDisabled("BakeClay", label, offer.Code, offer.Reason, '\0', 8);
-                    continue;
-                }
-                actions.AddActionWithHint("BakeClay", label, BakeCommand + flask.ID + "|" + vessel.Volume.ToString(CultureInfo.InvariantCulture),
-                    "Makes 1 fire clay. " + BakeQuote(zone, offer.Fire, vessel.Volume), '\0', 8, false, ActionTime.OneAction);
+                string command = BakeCommand + flask.ID + "|" + vessel.Volume.ToString(CultureInfo.InvariantCulture);
+                if (offer.Reason != null || room != null)
+                    actions.AddDisabled("BakeClay", label, offer.Code ?? "no_room", offer.Reason ?? room, '\0', 8);
+                else
+                    actions.AddActionWithHint("BakeClay", label, command,
+                        "Makes 1 fire clay. " + BakeQuote(zone, offer.Fire, vessel.Volume), '\0', 8, false, ActionTime.OneAction);
+                if (storage == null) continue;
+                string storedLabel = "bake 1 fire clay into " + storage.Box.GetDisplayName() + tag;
+                string refusal = offer.Reason ?? BoxBakingRoom(storage);
+                if (refusal != null)
+                    actions.AddDisabled("BakeClayToPickupBox", storedLabel, offer.Code ?? "box_full", refusal, '\0', 8);
+                else
+                    actions.AddActionWithHint("BakeClayToPickupBox", storedLabel, command + "|" + BakingDestination(plan),
+                        $"Leave the clay in the linked box for pickup. Uses {ClayRatio} mire. " + BakeQuote(zone, offer.Fire, vessel.Volume),
+                        '\0', 8, false, ActionTime.OneAction);
             }
         }
+
+        private static MaterialProcessStock BakingStorage(Entity actor, Zone zone, FieldPickupPlanPart plan)
+            => plan?.TryGetStillPickupLayout(actor, zone, out _) == true
+                ? MaterialProcessStock.Resolve(actor, plan.Storage, zone) : null;
+
+        private static string BoxBakingRoom(MaterialProcessStock storage)
+            => storage.Container.MaxItems >= 0 && storage.Container.Contents.Count >= storage.Container.MaxItems
+                ? "Leave one free slot in your linked pickup box." : null;
+
+        private static string BakingDestination(FieldPickupPlanPart plan)
+            => FormattableString.Invariant($"{PreparationActions.Escaped(plan.ParentEntity)},{PreparationActions.Escaped(plan.Storage)},{plan.Revision},{plan.MachinePlacement},{plan.StoragePlacement}");
 
         // ── baking clay ──
 
@@ -303,7 +334,7 @@ namespace CavesOfOoo.Core
         bool TryBake(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             string[] f=command.Split('|');
-            if(f.Length!=3 || !int.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out int volume))
+            if(f.Length is not (3 or 4) || !int.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out int volume))
                 return Reject(actor,"malformed_selection","That is not a batch you can bake.");
             var owner=ParentEntity;var pack=actor?.GetPart<InventoryPart>();
             if(zone==null || actor==null || pack==null || AlchemyStillPart.Factory==null
@@ -314,8 +345,14 @@ namespace CavesOfOoo.Core
             if(!WorldResourceActions.Carried(actor,flask) || vessel?.ParentEntity!=flask || vessel.LiquidId!=Feed
                 || vessel.Volume!=volume || !BakeVolume(vessel, volume))
                 return Reject(actor,"stale_selection","The flask is not as it was, or has too little mire.");
-            var offer = BakingHeat(zone, FindVent(zone) != null, pack);
+            var plan = f.Length == 4 ? owner.GetPart<FieldPickupPlanPart>() : null;
+            var storage = BakingStorage(actor, zone, plan);
+            if (f.Length == 4 && (storage == null || BakingDestination(plan) != f[3]))
+                return Reject(actor, "changed_storage", "The linked pickup box changed. Check the still again.");
+            string room = storage == null ? BakingRoom(pack) : BoxBakingRoom(storage);
+            var offer = BakingHeat(zone, FindVent(zone) != null);
             if (offer.Reason != null) return Reject(actor, offer.Code, offer.Reason);
+            if (room != null) return Reject(actor, "no_room", room);
             var fire = offer.Fire;
             var factory=AlchemyStillPart.Factory;var fuel=fire.GetPart<FuelPart>();var heat=fire.GetPart<ThermalPart>();
             float fuelBefore=fuel.FuelMass,temperature=heat.Temperature,maxFuel=fuel.MaxFuel;
@@ -349,14 +386,18 @@ namespace CavesOfOoo.Core
                     && WorldResourceActions.Finite(mass) && mass>=0 && paidFuel<fuelBefore
                     && (camp?.FiniteCooking==true?heat.Temperature>=CookingService.MinimumFiniteCookingTemperature:heat.IsAflame)
                     && !(fire.GetEffect<FrozenEffect>()?.Cold>0) && !(fire.GetEffect<WetEffect>()?.Moisture>WetLimit)
-                    && Math.Max(Math.Abs(fireCell.X-ownerCell.X),Math.Abs(fireCell.Y-ownerCell.Y))<=FireReach;
+                    && Math.Max(Math.Abs(fireCell.X-ownerCell.X),Math.Abs(fireCell.Y-ownerCell.Y))<=FireReach
+                    && (storage == null || owner.GetPart<FieldPickupPlanPart>() == plan
+                        && plan.TryGetStillPickupLayout(actor, zone, out _) && plan.Storage == storage.Box
+                        && BakingDestination(plan) == f[3] && storage.Current());
             }
             if(!Current(volume,fuelBefore))return Reject(actor,"invalid_inputs","The still's inputs are not ready.");
             bool own=tx==null;tx??=new InventoryTransaction();
             try
             {
                 if(!tx.TryClaimAction(actor) || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(flask,actor,command)
-                    || !tx.TryClaim(owner,actor,command) || !tx.TryClaim(fire,actor,command))
+                    || !tx.TryClaim(owner,actor,command) || !tx.TryClaim(fire,actor,command)
+                    || storage != null && !tx.TryClaim(storage.Box, actor, command))
                     return Reject(actor,"in_progress","The still is already being worked.");
                 // Factory events can perform arbitrary work. No callback may spend
                 // this same action or source again, including through the same receipt.
@@ -382,12 +423,20 @@ namespace CavesOfOoo.Core
                     }
                     else Diag.Record("liquid","BakeFuelUndoIdentityChanged",actor,fire);
                 });
-                if(!InventoryUnitOutputReceipt.TryPlace(pack,actor,clay,tx,command,out var output)
-                    || !Current(left,paidFuel) || !output.Current())return Reject(actor,"output_refused","You cannot carry that clay, or the selected inputs changed.");
+                bool placed = storage == null
+                    ? InventoryUnitOutputReceipt.TryPlace(pack, actor, clay, tx, command, out var output)
+                    : InventoryUnitOutputReceipt.TryPlace(storage, actor, clay, zone, tx, command, out output);
+                if (!placed || !Current(left,paidFuel) || !output.Current())
+                    return Reject(actor, "output_refused", storage == null
+                        ? "You cannot carry that clay, or the selected inputs changed."
+                        : "The pickup box cannot take the clay, or the selected inputs changed.");
                 tx.BeforeCommit(()=>Current(left,paidFuel)&&output.Current());
                 tx.AfterCommit(()=>
                 {
-                    MessageLog.Add("You boil the water off "+ClayRatio+" mire at the fire and bake what is left: one fire clay."+(left>0?" "+left+" mire stays in the flask.":""));
+                    string result = storage == null
+                        ? "You boil the water off " + ClayRatio + " mire at the fire and bake what is left: one fire clay."
+                        : "You bake one fire clay and leave it in the " + storage.Box.GetDisplayName() + ".";
+                    MessageLog.Add(result + (left > 0 ? " " + left + " mire stays in the flask." : ""));
                     Diag.Record("liquid","Baked",actor,owner,new{from=Feed,units=ClayRatio,yield=1,fuel=ClayFuel,left});
                 });
                 if(own)tx.Commit();return true;

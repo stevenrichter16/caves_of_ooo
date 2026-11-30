@@ -327,6 +327,14 @@ Keep alternative anchors for a second pass. Orven’s Wayside kitchen already re
 
 ### Candidate production pickup at Peat Works
 
+**Bake into the linked box.** Set down the camp still and box, then plan
+pickup from the square where the carrier will load. Stand beside both
+fixtures and choose **Bake 1 fire clay into camp box**. One open box slot
+receives the exact new measure. The same batch uses eight mire and ten
+fuel and leaves any extra mire in the flask. Baking into the pack and
+repairing the rig yourself remain available. Ask Ressa separately to
+buy the boxed measure. A closed route can delay her after booking.
+
 **Require a guard at loading.** After planning a pickup from a camp still,
 choose **Require a guard at loading** on the still. The assigned frame must
 be ready and able to reach the exact loading square from where it stands.

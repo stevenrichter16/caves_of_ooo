@@ -96,7 +96,12 @@ namespace CavesOfOoo.Core
                 }
             }
 
-            if (MaxItems >= 0 && Contents.Count >= MaxItems) return false;
+            return AddExactItem(item);
+        }
+
+        internal bool AddExactItem(Entity item)
+        {
+            if (item == null || (MaxItems >= 0 && Contents.Count >= MaxItems)) return false;
 
             Contents.Add(item);
             var physics = item.GetPart<PhysicsPart>();

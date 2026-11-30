@@ -139,6 +139,13 @@ intact. One physical lot can also reach her through the west bridge
 loading point using the same escrow, stock and walking rules as a
 camp pickup. [West bridge handoff](TRADE-ROUTES.md#how-the-pieces-fit)
 
+**A still can put its output into its linked pickup box.** The player
+selects the already planned box as the clay destination for one bake.
+The same flask, fire and bill apply. Local access and one free slot
+govern storage, and a changed box leaves the inputs untouched. A local
+buyer can book the resulting physical measure through the existing
+pickup ledger. [Peat Works field setup](SECURE-FIELD-SITES-AND-COLLECTION.md#candidate-production-pickup-at-peat-works)
+
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.

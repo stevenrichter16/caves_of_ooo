@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -15,6 +16,7 @@ namespace CavesOfOoo.Tests
         const string Cord = "KnotflaxCord";
         const string WorksId = SoddenDistrictPlan.WorksZoneID;
         HaulingContentScope scope;
+        EntityFactory previousStillFactory;
         OverworldZoneManager manager;
         Zone works, previousActive;
         Entity player;
@@ -26,6 +28,8 @@ namespace CavesOfOoo.Tests
             previousActive = SettlementRuntime.ActiveZone;
             RepairRecipeRegistry.ResetForTests();
             scope = new HaulingContentScope();
+            previousStillFactory = AlchemyStillPart.Factory;
+            AlchemyStillPart.Factory = scope.Factory;
             scope.Seed(64);
             manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, enableExploration: true);
         }
@@ -34,6 +38,7 @@ namespace CavesOfOoo.Tests
         public void Cleanup()
         {
             scope?.Dispose();
+            AlchemyStillPart.Factory = previousStillFactory;
             RepairRecipeRegistry.ResetForTests();
             SettlementRuntime.ActiveZone = previousActive;
         }
@@ -134,7 +139,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((55, 5), site.GetEntityPosition(cutter));
         }
 
-        private (Entity Cutter, Entity Still, Entity Box, Entity Clay) PrepareClaySale(string clayBlueprint = "FireClay")
+        private (Entity Cutter, Entity Still, Entity Box, Entity Clay) PrepareClaySale(string clayBlueprint = "FireClay", bool stockBox = true)
         {
             ApproachTheCase();
             var cutter = works.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Single();
@@ -158,10 +163,82 @@ namespace CavesOfOoo.Tests
             var box = Install("CampBox", "west");
             var plan = Menu(still).Single(row => row.Name == "PlanFieldPickup" && !row.IsDisabled);
             Assert.True(InventorySystem.PerformAction(player, still, plan.Command, works));
+            if (!stockBox) return (cutter, still, box, null);
             var clay = Carry(clayBlueprint);
             Assert.True(InventorySystem.PutInContainer(player, box, clay));
             Assert.True(works.MoveEntity(player, 55, 4));
             return (cutter, still, box, clay);
+        }
+
+        [TestCase("paid")]
+        [TestCase("locked")]
+        [TestCase("full")]
+        [TestCase("replanned")]
+        [TestCase("destroyed")]
+        public void BakeIntoLinkedBoxUsesExactInputsAndLeavesPickupIndependent(string situation)
+        {
+            var (cutter, still, box, _) = PrepareClaySale(stockBox: false);
+            var flask = Carry("LiquidFlask").GetPart<LiquidVesselPart>();
+            flask.LiquidId = "bog-mire";
+            flask.Volume = 12;
+            var coals = scope.Factory.CreateEntity("SpreadCookingCoals");
+            Assert.True(works.AddEntity(coals, 42, 4));
+            var fuel = coals.GetPart<FuelPart>();
+            fuel.FuelMass = 25;
+            coals.GetPart<ThermalPart>().Temperature = 500;
+            var store = box.GetPart<ContainerPart>();
+            var timber = scope.Factory.CreateEntity("SalvagedTimber");
+            Assert.True(store.AddItem(timber));
+            Pack.MaxWeight = Pack.GetCarriedWeight();
+
+            var bake = Menu(still).SingleOrDefault(row => row.Name == "BakeClayToPickupBox" && !row.IsDisabled);
+            Assert.NotNull(bake, "A nearby linked box can receive a new measure even when the pack is full.");
+            Assert.That(Menu(still).Single(row => row.Name == "BakeClay").IsDisabled, Is.True);
+            if (situation != "paid") Pack.MaxWeight = 200;
+            if (situation == "locked") store.Locked = true;
+            if (situation == "full") store.MaxItems = store.Contents.Count;
+            if (situation == "replanned") still.GetPart<FieldPickupPlanPart>().Revision++;
+            if (situation == "destroyed")
+                player.AddPart(new DestroyClayBoxAfterAction { Box = box, Zone = works });
+
+            Assert.That(InventorySystem.PerformAction(player, still, bake.Command, works), Is.EqualTo(situation == "paid"));
+            Assert.That(Pack.Objects.Any(item => item.BlueprintName == "FireClay"), Is.False);
+            if (situation != "paid")
+            {
+                Assert.That((flask.Volume, flask.LiquidId, fuel.FuelMass), Is.EqualTo((12, "bog-mire", 25f)));
+                Assert.That(store.Contents.Any(item => item.BlueprintName == "FireClay"), Is.False);
+                Assert.That(works.GetReadOnlyEntities().Any(item => item.BlueprintName == "FireClay"), Is.False);
+                if (situation == "destroyed") Assert.That(works.GetEntityCell(timber), Is.Not.Null);
+                else Assert.That(store.Contents, Is.EqualTo(new[] { timber }));
+                return;
+            }
+
+            Assert.That((flask.Volume, flask.LiquidId, fuel.FuelMass), Is.EqualTo((4, "bog-mire", 15f)));
+            var clay = store.Contents.Single(item => item.BlueprintName == "FireClay");
+            Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var book = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, book.Command, works));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            var order = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
+            Assert.That(order.Cargo, Is.SameAs(clay));
+            for (int turn = 0; turn < 80 && order.Phase != PeatClayOrderPhase.Delivered; turn++) AIBoredEvent.Check(cutter);
+            Assert.That((order.Phase, order.Payout), Is.EqualTo((PeatClayOrderPhase.Delivered, 16)));
+            Assert.That(order.Cargo, Is.SameAs(clay));
+            Assert.That(store.Contents, Is.EqualTo(new[] { timber }));
+        }
+
+        private sealed class DestroyClayBoxAfterAction : Part
+        {
+            public Entity Box;
+            public Zone Zone;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command")?.StartsWith("BakeClay|", StringComparison.Ordinal) == true)
+                    DestructionSystem.Destroy(Box, ParentEntity, Zone, "interrupted bake");
+                return true;
+            }
         }
 
         private RecordedRoute RecordPickupWalk(Entity cutter, Entity box)
