@@ -1,3 +1,11 @@
+**A shorter C menu at camp — November 30, 2026.**
+The installed still groups processing, brewing, pickup planning and
+management. Baking offers Pack and Linked camp box on the same action.
+Pour lists each distinct vessel and offers All or 1 measure. An
+installed box keeps Open and Examine direct, with separate management,
+camp-wide packing and breaking.
+[Mac playtest and regression](Verification/MachineSystems/ConsolidatedCMenu20261130/README.md)
+
 **Mixed lamp supplies — November 30, 2026.**
 Slip and Quillhold accept three measures from bottled oil, one carried
 flask of settled oil, or both combined. In a controlled Mac playtest,

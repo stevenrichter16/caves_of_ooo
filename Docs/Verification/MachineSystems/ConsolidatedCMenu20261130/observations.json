@@ -1,0 +1,183 @@
+{
+  "source": "1ebcb69674f8dc35a3a4da2700f7cb68327b1626",
+  "app": "/Users/steven/coo-verification/builds/mac-c-menu-20261130/CavesOfOoo.app",
+  "nativeCheckpoints": [
+    {
+      "label": "field-ready",
+      "tick": 5170,
+      "position": "(41, 3)",
+      "still": "15138",
+      "box": "15190",
+      "linked": true,
+      "stock": [],
+      "fuel": [
+        19.6000137
+      ],
+      "mire": 12,
+      "flasks": [
+        {
+          "ID": "9873",
+          "Liquid": "bog-mire",
+          "Volume": 12
+        },
+        {
+          "ID": "10242",
+          "Liquid": "brine",
+          "Volume": 12
+        }
+      ],
+      "packClay": 0
+    },
+    {
+      "label": "browsed",
+      "tick": 5170,
+      "position": "(41, 3)",
+      "still": "15138",
+      "box": "15190",
+      "linked": true,
+      "stock": [],
+      "fuel": [
+        19.6000137
+      ],
+      "mire": 12,
+      "flasks": [
+        {
+          "ID": "9873",
+          "Liquid": "bog-mire",
+          "Volume": 12
+        },
+        {
+          "ID": "10242",
+          "Liquid": "brine",
+          "Volume": 12
+        }
+      ],
+      "packClay": 0
+    },
+    {
+      "label": "box-baked",
+      "tick": 5180,
+      "position": "(41, 3)",
+      "still": "15138",
+      "box": "15190",
+      "linked": true,
+      "stock": [
+        "15192"
+      ],
+      "fuel": [
+        9.300014
+      ],
+      "mire": 4,
+      "flasks": [
+        {
+          "ID": "9873",
+          "Liquid": "bog-mire",
+          "Volume": 4
+        },
+        {
+          "ID": "10242",
+          "Liquid": "brine",
+          "Volume": 12
+        }
+      ],
+      "packClay": 0
+    },
+    {
+      "label": "one-poured",
+      "tick": 5190,
+      "position": "(41, 3)",
+      "still": "15138",
+      "box": "15190",
+      "linked": true,
+      "stock": [
+        "15192"
+      ],
+      "fuel": [
+        9.000013
+      ],
+      "mire": 3,
+      "flasks": [
+        {
+          "ID": "9873",
+          "Liquid": "bog-mire",
+          "Volume": 3
+        },
+        {
+          "ID": "10242",
+          "Liquid": "brine",
+          "Volume": 12
+        }
+      ],
+      "packClay": 0
+    },
+    {
+      "label": "continued",
+      "tick": 5190,
+      "position": "(41, 3)",
+      "still": "15138",
+      "box": "15190",
+      "linked": true,
+      "stock": [
+        "15192"
+      ],
+      "fuel": [
+        9.000013
+      ],
+      "mire": 3,
+      "flasks": [
+        {
+          "ID": "9873",
+          "Liquid": "bog-mire",
+          "Volume": 3
+        },
+        {
+          "ID": "10242",
+          "Liquid": "brine",
+          "Volume": 12
+        }
+      ],
+      "packClay": 0
+    }
+  ],
+  "tests": {
+    "total": 388,
+    "passed": 385,
+    "sameBaselineFailures": [
+      "CavesOfOoo.Tests.CampKitVerbsTests.AStandingKitOffersOneMoveRowThatOpensThePicker_NotARowPerDirection",
+      "CavesOfOoo.Tests.CampKitVerbsTests.AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing",
+      "CavesOfOoo.Tests.CampKitVerbsTests.TheKitVerbsSayWhatTheyDoInSmallText"
+    ]
+  },
+  "captures": {
+    "camp-still": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/camp-still.png",
+      "sha256": "ad823e04d9431e8e6d66ab540f2d8249c937d16a700d0d4f6153725f0c5db22f"
+    },
+    "bake-destination": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/bake-destination.png",
+      "sha256": "a24526a18a1430bb22061a2fb17083bdb62649d656d7ecf8249c96682df4da35"
+    },
+    "bake-destination-restored": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/bake-destination-restored.png",
+      "sha256": "f46b043f82d8d8df5da38284bc1032b781712299ea53667136385f5caaea1a7d"
+    },
+    "pour-one": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/pour-one.png",
+      "sha256": "06011fd86acf122572c09b9d8528b6478c0afac5b976c3c6e2c6e288872575bb"
+    },
+    "camp-box": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/camp-box.png",
+      "sha256": "c3b542684c4628b892fc9e1e6071857dbbba2e450648aa5bfab19a6908a470a0"
+    },
+    "manage-box": {
+      "file": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-aj293enz/manage-box.png",
+      "sha256": "d88ebf099480ad42e3bc8a8c9008294c01f4097bb7878b121dad969862dc0f30"
+    }
+  },
+  "continuedBox": "/Users/steven/coo-verification/runs/ConsolidatedCMenu20261130/packaged-equipment-sgw9plt5/box-after-continue.png",
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPreferencesExact": true,
+    "protectedTurn44140Exact": true
+  }
+}
