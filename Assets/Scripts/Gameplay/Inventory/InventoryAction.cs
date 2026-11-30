@@ -69,6 +69,14 @@ namespace CavesOfOoo.Core
         internal Entity WorldMenuInput;
         internal Entity VisibleWorldTarget;
 
+        internal InventoryAction WithWorldMenuOptions(string display, IReadOnlyList<(string Label, InventoryAction Action)> options)
+        {
+            var row = (InventoryAction)MemberwiseClone();
+            row.Display = display;
+            row.WorldMenuOptions = options;
+            return row;
+        }
+
         /// <summary>Optional presentation for the Recipes tab. Both menus dispatch this same action.</summary>
         public PackRecipeCategory RecipeCategory { get; private set; }
         public string RecipeResult { get; private set; }
@@ -220,8 +228,7 @@ namespace CavesOfOoo.Core
             (string Label, InventoryAction Action) second)
         {
             if (!CompactWorldChoices) return;
-            first.Action.Display = display;
-            first.Action.WorldMenuOptions = new[] { first, second };
+            Actions[Actions.IndexOf(first.Action)] = first.Action.WithWorldMenuOptions(display, new[] { first, second });
             Actions.Remove(second.Action);
         }
 
