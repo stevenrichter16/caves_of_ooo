@@ -1,3 +1,14 @@
+**Shorter ground and brine menus — November 30, 2026.**
+The ground menu groups pairs of available kits, devices, seeds and
+spreadable materials. Lone usable actions stay direct. A still shows
+the two brine results on one row per flask pair. In private Mac play
+the traveler laid the selected strip, then kept one water and one
+crust from the original brine. F1 returned to the same choice.
+Both actions persisted through fresh Continue. Signed Mac runtime
+`a92374602`. The Gleaners clay delivery remains a separate local
+checkpoint awaiting its full native handoff and repair check.
+[Screenshots and saved outcomes](Verification/MachineSystems/CMenuGroundDistil20261130/README.md)
+
 **A camp box can supply The Second Bowl — November 30, 2026.**
 The west bridge sign identifies a dry verge two steps south where an
 ordinary camp box can stand. The Mac playtest put the original Stump

@@ -1,0 +1,339 @@
+{
+  "runtime": "a923746027a3999b613bd290a8732315815b9361",
+  "build": {
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 22.264636,
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-ground-distil-20261130/CavesOfOoo.app"
+  },
+  "fixtures": {
+    "aim": "Down",
+    "steps": [],
+    "ground": "Right",
+    "X": 42,
+    "Y": 3,
+    "source": "10242",
+    "receiver": "15192",
+    "fire": "5af19e50c1904d1bae18f0978a67e61a",
+    "original": "/Users/steven/coo-verification/runs/CMenuChoices20261130/still/c6079358f8fc4e4d83fd8416612932e3",
+    "supplied": [
+      {
+        "ID": "15193",
+        "BlueprintName": "HushStrip"
+      },
+      {
+        "ID": "15127",
+        "BlueprintName": "KnotflaxCord"
+      },
+      {
+        "ID": "15194",
+        "BlueprintName": "FrogOil"
+      },
+      {
+        "ID": "10241",
+        "BlueprintName": "SilverSand"
+      }
+    ]
+  },
+  "initialTests": {
+    "total": 7,
+    "passed": 1,
+    "failed": 6,
+    "skipped": 0
+  },
+  "finalTests": {
+    "total": 317,
+    "passed": 314,
+    "failed": 3,
+    "skipped": 0
+  },
+  "saves": [
+    {
+      "label": "still",
+      "tick": 5170,
+      "hp": 22,
+      "position": {
+        "Item1": 41,
+        "Item2": 3
+      },
+      "source": {
+        "ID": "10242",
+        "LiquidId": "brine",
+        "Volume": 12
+      },
+      "receiver": {
+        "ID": "15192",
+        "LiquidId": "",
+        "Volume": 0
+      },
+      "fuel": 19.6000137,
+      "crust": [],
+      "laid": [],
+      "supplies": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "count": 1
+        },
+        {
+          "ID": "15193",
+          "BlueprintName": "HushStrip",
+          "count": 1
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "FrogOil",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "browsed",
+      "tick": 5170,
+      "hp": 22,
+      "position": {
+        "Item1": 41,
+        "Item2": 3
+      },
+      "source": {
+        "ID": "10242",
+        "LiquidId": "brine",
+        "Volume": 12
+      },
+      "receiver": {
+        "ID": "15192",
+        "LiquidId": "",
+        "Volume": 0
+      },
+      "fuel": 19.6000137,
+      "crust": [],
+      "laid": [],
+      "supplies": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "count": 1
+        },
+        {
+          "ID": "15193",
+          "BlueprintName": "HushStrip",
+          "count": 1
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "FrogOil",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "laid",
+      "tick": 5180,
+      "hp": 22,
+      "position": {
+        "Item1": 41,
+        "Item2": 3
+      },
+      "source": {
+        "ID": "10242",
+        "LiquidId": "brine",
+        "Volume": 12
+      },
+      "receiver": {
+        "ID": "15192",
+        "LiquidId": "",
+        "Volume": 0
+      },
+      "fuel": 19.3000145,
+      "crust": [],
+      "laid": [
+        {
+          "ID": "15195",
+          "BlueprintName": "HushStripLaid"
+        }
+      ],
+      "supplies": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "count": 1
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "FrogOil",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "distilled",
+      "tick": 5190,
+      "hp": 22,
+      "position": {
+        "Item1": 41,
+        "Item2": 3
+      },
+      "source": {
+        "ID": "10242",
+        "LiquidId": "brine",
+        "Volume": 8
+      },
+      "receiver": {
+        "ID": "15192",
+        "LiquidId": "water",
+        "Volume": 1
+      },
+      "fuel": 14.0000143,
+      "crust": [
+        "15196"
+      ],
+      "laid": [
+        {
+          "ID": "15195",
+          "BlueprintName": "HushStripLaid"
+        }
+      ],
+      "supplies": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "count": 1
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "FrogOil",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 5190,
+      "hp": 22,
+      "position": {
+        "Item1": 41,
+        "Item2": 3
+      },
+      "source": {
+        "ID": "10242",
+        "LiquidId": "brine",
+        "Volume": 8
+      },
+      "receiver": {
+        "ID": "15192",
+        "LiquidId": "water",
+        "Volume": 1
+      },
+      "fuel": 14.0000143,
+      "crust": [
+        "15196"
+      ],
+      "laid": [
+        {
+          "ID": "15195",
+          "BlueprintName": "HushStripLaid"
+        }
+      ],
+      "supplies": [
+        {
+          "ID": "10241",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "15127",
+          "BlueprintName": "KnotflaxCord",
+          "count": 1
+        },
+        {
+          "ID": "15194",
+          "BlueprintName": "FrogOil",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalSaveRoots": [
+      "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+      "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+    ],
+    "normalPreferences": {
+      "com.DefaultCompany.2D-URP": {
+        "changedKeys": [
+          "CavesOfOoo.LastGameID",
+          "Screenmanager Fullscreen mode",
+          "Screenmanager Resolution Height",
+          "Screenmanager Resolution Use Native",
+          "Screenmanager Resolution Width",
+          "Screenmanager Window Position Y",
+          "unity.player_session_count",
+          "unity.player_sessionid",
+          "unity_connect.mega_session_id",
+          "unity_connect.session_id"
+        ],
+        "logicalRestoration": true,
+        "plistBytesRestored": true
+      },
+      "unity.DefaultCompany.caves-of-ooo": {
+        "changedKeys": [],
+        "logicalRestoration": true,
+        "plistBytesRestored": true
+      }
+    },
+    "originalFixtureExact": true,
+    "applicationsExact": true,
+    "privateSlotAfter": {
+      "Quick.json": "a2f344816790186d6f87c985417fb8889899b6f5dad640f72a7f09f643e3eed1",
+      "Quick.json.bak": "427502428b55b70dd1f63caa6c9370092b5485896c0665b13f2e21a9de624b03",
+      "Quick.sav.gz": "7cd834c0e06e44c3d2522f1951cbbb91b38afb62b5b463e1317ff053d6f44fdb",
+      "Quick.sav.gz.bak": "83dd78097f3f65e062f2114de48041a5339c83a6d80fde5ddea1c6247836ddd5"
+    },
+    "playerStopped": true
+  },
+  "evidence": {
+    "Docs/Verification/MachineSystems/CMenuGroundDistil20261130/01-ground.png": "0cc09f50c46725681075acba79dcae40f7e8fad49077ad6b941218b7539a8bd1",
+    "Docs/Verification/MachineSystems/CMenuGroundDistil20261130/02-devices.png": "abe6f54a4cd78452017c6e904fbe0f25576fa42a417f46654bd077687f3ac1b8",
+    "Docs/Verification/MachineSystems/CMenuGroundDistil20261130/03-brine.png": "6683ee4989457e36f5f25132843ea3fb7cdc885ecad9d342c6abd6a2da13ba1a",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/red.xml": "60dfaf98f555594130f7976317c47fa849b580f02900eb6219ecffef00428446",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/final.xml": "7084d573006492a74c4e150635f8084e3ee347ed75e46c6fa02af10b07c86d69",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/save-graph.json": "dc8f7c4ea9aeb40647afa5c6e627b93e5b534dfd375502cb691956681e6001b1",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/packaged-equipment-_5nrfdl7/preservation.json": "fc099b426c566ecf20fb0935e032e14a328566010e35fba279845d4d23c748c4",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/packaged-equipment-_5nrfdl7/06-water.png": "cc0127844607ed9952490d3548acf317de5703caf6410f63780de91db15f0d5c",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/packaged-equipment-_5nrfdl7/08-details.png": "7d36f1a537772f268dc6aaeb5b3d467183803a2de6ecd05f4ae7f4654eeeb54c",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/packaged-equipment-_5nrfdl7/09-returned.png": "d59b3b394a8e55b8a3b550df9720833b3332575fe0a94461b897cf882b69d49e",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/packaged-equipment-_5nrfdl7/10-continued.png": "bada3893134e5b7cf78b93d3f64ba8e0a6a81291cd2662ff92f6b06181057e17",
+    "/Users/steven/coo-verification/builds/mac-c-menu-ground-distil-20261130/build-report.json": "1fba127028afc79fb80393cc6971596724d19cc61deb690daafdaa55a0d6fa50",
+    "/Users/steven/coo-verification/runs/CMenuGroundDistil20261130/baseline.xml": "155107f2556cb50092364fbd64ae97e8eb8daa1d1edbe1acdf3854176e1fd032"
+  },
+  "baseline": {
+    "runtime": "6da58f2a4",
+    "matchingFailures": [
+      "AStandingKitOffersOneMoveRowThatOpensThePicker_NotARowPerDirection",
+      "AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing",
+      "TheKitVerbsSayWhatTheyDoInSmallText"
+    ]
+  }
+}
