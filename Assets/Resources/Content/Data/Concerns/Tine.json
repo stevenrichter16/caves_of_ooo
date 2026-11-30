@@ -19,7 +19,7 @@
         {
           "Id": "rebuild",
           "Kind": "Restore",
-          "Label": "Cut out the rotten stakes and build the weir again: salvaged timber, two oak stakes and a hatchet.",
+          "Label": "Rebuild the weir with two lengths of salvaged timber, two sound stakes, and a hatchet. Oak and rough field hafts both work as stakes.",
           "Objective": "Rebuild Tine's fishing weir",
           "Restore": {
             "Site": "Weir"

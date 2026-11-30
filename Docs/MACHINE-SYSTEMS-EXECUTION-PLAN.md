@@ -1,3 +1,11 @@
+**Shaped salvage for Tine’s weir — November 30, 2026.**
+The lasting bill accepts two sound oak or rough field hafts in any mix.
+Keep a hatchet and carry two separate lengths of timber for the braces.
+The prior Mac refused the two rough stakes at the original weir. The
+next packaged check uses that exact ordinary save. The temporary patch,
+paid workday and four-perch arrival boundary use their existing rules.
+[Repair and material design](MACHINE-SYSTEMS-DESIGN.md#shaped-salvage-can-serve-as-tine-weir-stakes--november-30-2026)
+
 **Filling, pump outlets and pickup arrangements in the C menu — November 30, 2026.**
 Available vessels share Fill a vessel. Mounted pump outlets share Pump
 liquid, and new quotes from a buyer share Arrange pickup. Single

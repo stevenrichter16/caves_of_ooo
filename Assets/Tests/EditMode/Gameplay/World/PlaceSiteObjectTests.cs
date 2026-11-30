@@ -63,19 +63,28 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ExaminingTheTineWeirShowsOneKeptToolAndTheDistinctTemporaryPatch()
         {
-            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
-            var zone = manager.GetZone(ZoneOf("Tine"));
-            var weir = zone.GetAllEntities().Single(e => e.BlueprintName == "FishingWeir");
-            var cell = zone.GetEntityCell(weir);
-            cell.IsVisible = cell.Explored = true;
-            var site = manager.SettlementManager.GetSite(zone.ZoneID, "Weir");
-            var warning = ExamineDocumentBuilder.BuildWorld(weir, zone, cell).Sections.First();
-            Assert.AreEqual("Needs repair", warning.Heading);
-            StringAssert.Contains("hatchet", warning.Text);
-            StringAssert.Contains("kept", warning.Text);
-            StringAssert.Contains("150 turns", warning.Text);
-            site.Stage = RepairStage.StableRepair;
-            Assert.IsFalse(ExamineDocumentBuilder.BuildWorld(weir, zone, cell).Sections.Any(s => s.Heading == "Needs repair"));
+            using var scope = new HaulingContentScope();
+            scope.Seed(64);
+            InstallationRegistry.ResetForTests();
+            try
+            {
+                InstallationRegistry.LoadDefaults();
+                var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
+                var zone = manager.GetZone(ZoneOf("Tine"));
+                var weir = zone.GetAllEntities().Single(e => e.BlueprintName == "FishingWeir");
+                var cell = zone.GetEntityCell(weir);
+                cell.IsVisible = cell.Explored = true;
+                var site = manager.SettlementManager.GetSite(zone.ZoneID, "Weir");
+                var warning = ExamineDocumentBuilder.BuildWorld(weir, zone, cell).Sections.First();
+                Assert.AreEqual("Needs repair", warning.Heading);
+                StringAssert.Contains("hatchet", warning.Text);
+                StringAssert.Contains("kept", warning.Text);
+                StringAssert.Contains("rough field haft", warning.Text);
+                StringAssert.Contains("150 turns", warning.Text);
+                site.Stage = RepairStage.StableRepair;
+                Assert.IsFalse(ExamineDocumentBuilder.BuildWorld(weir, zone, cell).Sections.Any(s => s.Heading == "Needs repair"));
+            }
+            finally { InstallationRegistry.ResetForTests(); }
         }
 
         [Test] public void ThePumpIsOnlyTheSiteItWasPlacedFor_AUnlinkedOneSaysNothing_Counter()
@@ -407,7 +416,15 @@ namespace CavesOfOoo.Tests
         public void EachBodyReadsItsSiteAndMendsItWithTheSitesOwnMaterials(string place, string siteId, string blueprint, string rowId, bool hasPatch)
         {
             Pack.MaxWeight = 1000; var data = PlaceSiteCatalog.Get(place, siteId); string zoneId = PlaceSites.ZoneIdOf(place); Assert.NotNull(data, place); Assert.NotNull(zoneId, place);
+            var manager = new OverworldZoneManager(Factory, 64);
+            manager.SetTurnProvider(() => turn);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone(zoneId);
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { [zoneId] = Zone }, zoneId, null);
+            SettlementRuntime.ActiveZone = Zone;
             var body = Place(blueprint, 11, 10); var part = body.GetPart<PlaceSiteObjectPart>(); Assert.NotNull(part, blueprint + " carries the site part"); part.Place = place; part.SiteId = siteId; var site = PlaceSites.Site(place, siteId);
+            Zone.GetEntityCell(body).IsVisible = true;
             if (blueprint != "MinePump") Assert.False(body.GetPart<PhysicsPart>().Solid, "stands on bare ground without blocking a route"); StringAssert.Contains(data.Broken, Examine(body)); Assert.AreEqual("The " + data.Name + (part.Plural ? " are " : " is ") + part.BrokenWord + ".", Menu(body)[0]);
             Assert.True(Row(body, "PlaceSiteMend").IsDisabled); Assert.AreEqual(hasPatch, Row(body, "PlaceSitePatch") != null, "a patch row only where the site has a patch");
             foreach (var m in data.Lasting.Materials) Give(m.Blueprint, m.Count); if (!string.IsNullOrEmpty(data.Lasting.Tool)) Carry(data.Lasting.Tool);

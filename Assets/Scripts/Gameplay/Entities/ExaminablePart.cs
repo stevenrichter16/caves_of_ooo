@@ -60,6 +60,9 @@ namespace CavesOfOoo.Core
                 return "A public guest-cloth pole at Gantry.";
             if (Text == GleanersDistrict.LegacyWellFlavor && owner?.GetPart<ExaminablePart>() == this)
                 return GleanersDistrict.ResolveWellFlavor(owner);
+            if (owner?.BlueprintName == "FishingWeir" && owner.GetPart<ExaminablePart>() == this
+                && Text == "A line of oak stakes driven across the shallows with a gap woven in for the fish to be driven toward. The perch run along it, or round it when it fails.")
+                return "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.";
             if (owner?.GetPart<ExaminablePart>() == this && owner.GetPart<DeliveryStoragePart>() is { } storage
                 && storage.ParentEntity == owner)
             {

@@ -158,6 +158,7 @@ namespace CavesOfOoo.Core
     {
         public string Blueprint;
         public string SubstituteBlueprint;
+        public string MixUnit;
         public int Count = 1;
     }
 }

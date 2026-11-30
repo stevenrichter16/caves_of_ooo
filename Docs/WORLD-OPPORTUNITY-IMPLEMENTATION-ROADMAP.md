@@ -1608,6 +1608,14 @@ strength and creator. [Bellows evidence](Verification/MachineSystems/BellowsMars
     #40. Hand repair still gives an immediate result before booking.
     [Current paid evidence](Verification/MachineSystems/TineWeirContractDay20261127/README.md)
 
+    The lasting hand repair also accepts two sound rough field hafts
+    or a mixed pair of oak and rough. Chop ordinary salvage, shape the
+    stakes in the pack and keep two separate lengths for the bracing.
+    The hand mend still needs a carried hatchet. Both hand bills earn
+    the same working weir and four fish at each eligible merchant on
+    arrival. This connects ordinary salvage and pack work to #20, #37
+    and #40 without adding a new repair command or a second stock grant.
+
     The earlier ordinary Gleaners' sign route now continues to a mature
     drawgourd and a second usable water vessel. From the same dry crop,
     one carried water or Conjure Rain reached the same harvest. The

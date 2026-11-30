@@ -198,16 +198,16 @@ namespace CavesOfOoo.Core
             if (actions == null || actor == null || zone == null || data == null || site == null || owner == null || !WorldResourceActions.Nearby(actor, owner, zone)) return;
             if (site.Stage >= RepairStage.StableRepair || SettlementManager.Current?.PendingWeirContract(_zoneId, SiteId).HasValue == true) return;
             AddRow(actions, actor, data, site, true, "PlaceSiteMend", "mend the " + data.Name + " for good", 'm', 20,
-                "Uses up the materials and keeps any tool. The repair lasts.");
+                MaterialHint(data.Lasting, "Uses up the materials and keeps any tool.") + " The repair lasts.");
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
             {
-                string uses = data.Patch.Materials.Exists(PlaceSiteRepairs.AllowsMix)
-                    ? "Uses " + PlaceSiteRepairs.NeedsPlain(data.Patch) + "."
-                    : "Uses up the patch materials.";
                 AddRow(actions, actor, data, site, false, "PlaceSitePatch", "patch the " + data.Name + " for now", 'p', 19,
-                    uses + " It holds about " + data.Patch.RelapseTurns + " turns, then fails.");
+                    MaterialHint(data.Patch, "Uses up the patch materials.") + " It holds about " + data.Patch.RelapseTurns + " turns, then fails.");
             }
         }
+
+        static string MaterialHint(PlaceSiteFixData fix, string fallback) => fix.Materials.Exists(PlaceSiteRepairs.AllowsMix)
+            ? "Uses " + PlaceSiteRepairs.NeedsPlain(fix) + "." : fallback;
 
         static void AddRow(InventoryActionList actions, Entity actor, PlaceSiteData data, RepairableSiteState site, bool lasting, string name, string label, char key, int priority, string hint)
         {

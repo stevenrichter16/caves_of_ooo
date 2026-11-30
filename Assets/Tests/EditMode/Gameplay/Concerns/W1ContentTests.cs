@@ -95,6 +95,155 @@ namespace CavesOfOoo.Tests
 
         private static int TinePerchCount(Entity merchant) => ConcernItems.CountCarried(merchant, "LakePerch");
 
+        private Entity PlaceTineWeir(Zone zone)
+        {
+            var weir = factory.CreateEntity("FishingWeir");
+            var site = weir.GetPart<PlaceSiteObjectPart>();
+            site.Place = "Tine";
+            site.SiteId = "Weir";
+            Assert.True(zone.AddEntity(weir, 11, 10));
+            var cell = zone.GetEntityCell(weir);
+            cell.IsVisible = cell.Explored = true;
+            return weir;
+        }
+
+        private InventoryAction LastingWeirOffer(Entity weir) => WorldInteractionSystem.GatherActions(weir, player)
+            .Single(row => row.Name == "PlaceSiteMend");
+
+        [TestCase(1, true)]
+        [TestCase(2, false)]
+        public void SoundFieldHaftsCanRebuildTinesWeirAndRestoreOrdinaryFishStock(int rough, bool throughElder)
+        {
+            var (tine, _, elder, merchant) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 2);
+            Give("OakHaftComponent", 2 - rough);
+            Give("FieldHaftComponent", rough);
+            Give("Hatchet", 1);
+            var pack = player.GetPart<InventoryPart>();
+            var hatchet = pack.Objects.Single(item => item.BlueprintName == "Hatchet");
+            var bill = pack.Objects.Where(item => item.BlueprintName is "SalvagedTimber" or "OakHaftComponent" or "FieldHaftComponent").ToArray();
+            var offer = LastingWeirOffer(weir);
+            Assert.False(offer.IsDisabled, offer.DisabledReason);
+            StringAssert.Contains("2 stakes", offer.Hint);
+            StringAssert.Contains("in any mix", offer.Hint);
+
+            Assert.IsNull(ConcernConversation.Accept(elder, player, TineWeirConcern));
+            var status = Status(elder, TineWeirConcern);
+            StringAssert.Contains("rough field haft", status.Text);
+            if (throughElder) Take(elder, status, "Repair the fishing weir");
+            else Assert.True(InventorySystem.PerformAction(player, weir, offer.Command, tine));
+
+            Assert.True(bill.All(item => !pack.Objects.Contains(item)));
+            Assert.Contains(hatchet, pack.Objects);
+            var repaired = PlaceSites.Site("Tine", "Weir");
+            Assert.AreEqual(RepairStage.StableRepair, repaired.Stage);
+            Assert.AreEqual(RepairMethodId.ManualRepair, repaired.ResolvedByMethod);
+            Assert.IsNull(repaired.RelapseAtTurn);
+            Assert.AreEqual(0, TinePerchCount(merchant));
+            PlaceConsequences.OnZoneEntered(player, tine, arriving: true);
+            Assert.AreEqual(4, TinePerchCount(merchant));
+            PlaceConsequences.OnZoneEntered(player, tine, arriving: true);
+            Assert.AreEqual(4, TinePerchCount(merchant));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "LakePerch"));
+        }
+
+        [Test]
+        public void AnUnsoundRoughHaftDoesNotCountAsAStake()
+        {
+            var (tine, _, _, _) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 2);
+            Give("Hatchet", 1);
+            Give("OakHaftComponent", 1);
+            Give("FieldHaftComponent", 1);
+            var rough = player.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "FieldHaftComponent");
+            Assert.True(rough.ApplyEffect(new WetEffect(0.75f)));
+            var offer = LastingWeirOffer(weir);
+            Assert.True(offer.IsDisabled);
+            StringAssert.Contains("1 more stake", offer.DisabledReason);
+            Assert.False(InventorySystem.PerformAction(player, weir, "PlaceSiteRepair|Lasting", tine));
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "SalvagedTimber"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "OakHaftComponent"));
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Tine", "Weir").Stage);
+        }
+
+        [Test]
+        public void AnExistingWeirReadsTheCurrentWoodenConstructionWithoutOverwritingSavedText()
+        {
+            var (tine, _, _, _) = ActiveTineForWeirStock();
+            var examine = PlaceTineWeir(tine).GetPart<ExaminablePart>();
+            string current = examine.Text;
+            const string legacy = "A line of oak stakes driven across the shallows with a gap woven in for the fish to be driven toward. The perch run along it, or round it when it fails.";
+            examine.Text = legacy;
+            Assert.AreEqual(current, examine.GetDescriptionText());
+            Assert.AreEqual(legacy, examine.Text);
+
+            const string custom = "The keeper tied a bright piece of thread to the last stake.";
+            examine.Text = custom;
+            Assert.AreEqual(custom, examine.GetDescriptionText());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WeirRepairReturnsTheExactBillIfAContractIsBookedOrTheHatchetLeaves(bool bookContract)
+        {
+            var (tine, _, elder, merchant) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 2);
+            Give("FieldHaftComponent", 2);
+            Give("Hatchet", 1);
+            var pack = player.GetPart<InventoryPart>();
+            var timber = pack.Objects.Single(item => item.BlueprintName == "SalvagedTimber");
+            var rough = pack.Objects.Where(item => item.BlueprintName == "FieldHaftComponent").ToArray();
+            var hatchet = pack.Objects.Single(item => item.BlueprintName == "Hatchet");
+            var offer = LastingWeirOffer(weir);
+            Assert.False(offer.IsDisabled, offer.DisabledReason);
+            int purse = TradeSystem.GetDrams(player);
+            bool sawDebit = false;
+            string bookingResult = "not_called";
+            player.AddPart(new AfterWeirRepair { Callback = () =>
+            {
+                sawDebit = !pack.Objects.Contains(timber) && rough.All(item => !pack.Objects.Contains(item));
+                if (bookContract)
+                    bookingResult = ConversationActions.ExecuteRequired("ContractPlaceRepair", elder, player, TineWeirContract);
+                else
+                {
+                    Assert.True(pack.RemoveObject(hatchet));
+                    Assert.True(tine.AddEntity(hatchet, 10, 11));
+                }
+            } });
+
+            Assert.False(InventorySystem.PerformAction(player, weir, offer.Command, tine));
+            Assert.True(sawDebit);
+            Assert.Contains(timber, pack.Objects);
+            Assert.AreEqual(2, timber.GetPart<StackerPart>().StackCount);
+            Assert.True(rough.All(pack.Objects.Contains));
+            Assert.AreEqual(bookContract, pack.Objects.Contains(hatchet));
+            Assert.AreEqual(!bookContract, tine.GetCell(10, 11).Objects.Contains(hatchet));
+            Assert.AreEqual(purse - (bookContract ? 45 : 0), TradeSystem.GetDrams(player));
+            if (bookContract)
+            {
+                Assert.IsNull(bookingResult);
+                Assert.AreEqual("contract_pending", ConversationActions.ExecuteRequired("ContractPlaceRepair", elder, player, TineWeirContract));
+            }
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Tine", "Weir").Stage);
+            PlaceConsequences.OnZoneEntered(player, tine, arriving: true);
+            Assert.AreEqual(0, TinePerchCount(merchant));
+        }
+
+        private sealed class AfterWeirRepair : Part
+        {
+            internal Action Callback;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == "PlaceSiteRepair|Lasting")
+                    Callback();
+                return true;
+            }
+        }
+
         private Entity TineOrdinaryTorch(Entity merchant)
         {
             var inventory = merchant.GetPart<InventoryPart>();

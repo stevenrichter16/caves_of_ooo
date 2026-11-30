@@ -13,6 +13,8 @@
           },
           {
             "Blueprint": "OakHaftComponent",
+            "SubstituteBlueprint": "FieldHaftComponent",
+            "MixUnit": "stake",
             "Count": 2
           }
         ],

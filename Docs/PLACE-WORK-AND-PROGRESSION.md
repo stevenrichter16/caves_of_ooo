@@ -752,7 +752,7 @@ existed, so the order-dependence predates this work.
 | `sill.tithe` The Bridge Money (after `sill.well`) | Elder | Carry the elder's letter to the Gantry registrar · Read the road-tithe roll at Gantry · Pay 30 drams | a new hand on the roll (prices ×0.98, Gantry hears) · Sill stops paying · Sill paid, still no bridge |
 | `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
 | `gantry.cloth` The Torn Guest-Cloth | Tent-Right host | Restore the guest pole (cloak + oak stake) · Supply four starapples | shade under the cloth again (Tent-Right +5, Wellmeet hears) · the guest bowl filled, the cloth still down |
-| `tine.weir` The Gapped Weir | Elder | Restore the weir (2 salvaged timber, 2 oak stakes, a hatchet; patch possible) · Concord contract 45 | perch sold again (merchant keeps 4), prices ×0.97, Sumphold and Sill hear · Concord catch-tax, prices ×1.04 |
+| `tine.weir` The Gapped Weir | Elder | Restore the weir with 2 lengths of salvaged timber, 2 sound oak or rough field hafts in any mix, and a carried hatchet. Patch with 1 timber or book the Concord for 45 drams. | Perch sold again (merchant keeps 4), prices ×0.97, Sumphold and Sill hear. Concord catch-tax prices ×1.04. |
 | `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three ink vials · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |
 
 New content: two place sites (Tine weir, Gantry guest pole), two place documents

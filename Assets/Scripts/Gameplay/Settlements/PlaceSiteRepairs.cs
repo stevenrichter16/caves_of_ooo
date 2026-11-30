@@ -25,7 +25,7 @@ namespace CavesOfOoo.Core
             if (!lasting && !data.HasPatch) return NoPatch;
             if (!lasting && site.Stage == RepairStage.TemporarilyPurified) return AlreadyPatched;
             if (!HasMaterials(player, fix)) return MissingMaterials;
-            if (!string.IsNullOrEmpty(fix.Tool) && ConcernItems.CountCarried(player, fix.Tool) < 1) return MissingTool;
+            if (!HasTool(player, fix)) return MissingTool;
             return null;
         }
 
@@ -40,8 +40,18 @@ namespace CavesOfOoo.Core
         internal static bool AllowsMix(PlaceSiteMaterial material) => material.Count > 1 && !string.IsNullOrEmpty(material.SubstituteBlueprint);
 
         internal static string MaterialRequirement(PlaceSiteMaterial material) => AllowsMix(material)
-            ? $"{material.Count} measures of {MaterialName(material)}, in any mix"
+            ? $"{material.Count} {MixedUnits(material, material.Count)}, in any mix"
             : $"{material.Count} {MaterialName(material)}";
+
+        private static string MixedUnits(PlaceSiteMaterial material, int count)
+        {
+            string plural = count == 1 ? "" : "s";
+            string name = MaterialName(material);
+            return string.IsNullOrEmpty(material.MixUnit) ? $"measure{plural} of {name}" : $"{material.MixUnit}{plural} ({name})";
+        }
+
+        internal static bool HasTool(Entity actor, PlaceSiteFixData fix) =>
+            string.IsNullOrEmpty(fix.Tool) || ConcernItems.CountCarried(actor, fix.Tool) > 0;
 
         internal static bool HasMaterials(Entity actor, PlaceSiteFixData fix) => fix.HasSubstitutes
             ? PlanPayment(actor, fix) != null : fix.Materials.All(material => CarriedAmount(actor, material) >= material.Count);
@@ -162,11 +172,11 @@ namespace CavesOfOoo.Core
                 int short_ = m.Count - CarriedAmount(player, m);
                 if (short_ > 0)
                 {
-                    string unit = !AllowsMix(m) ? "" : short_ == 1 ? "measure of " : "measures of ";
-                    parts.Add(short_ + (short_ == m.Count ? " " : " more ") + unit + MaterialName(m));
+                    string material = AllowsMix(m) ? MixedUnits(m, short_) : MaterialName(m);
+                    parts.Add(short_ + (short_ == m.Count ? " " : " more ") + material);
                 }
             }
-            if (!string.IsNullOrEmpty(fix.Tool) && ConcernItems.CountCarried(player, fix.Tool) < 1) parts.Add("a " + NameOf(fix.Tool) + " to work with (it is not used up)");
+            if (!HasTool(player, fix)) parts.Add("a " + NameOf(fix.Tool) + " to work with (it is not used up)");
             if (parts.Count == 0) return "";
             string joined = parts.Count == 1 ? parts[0] : string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
             return "You still need " + joined + ".";

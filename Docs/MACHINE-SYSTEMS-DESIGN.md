@@ -1635,8 +1635,8 @@ The substitute fills one place in the bill and uses the same validated
 payment, repair cause and bill reader. Actual play sold two of four
 Peat Works timber in Sumphold, shaped one of the remaining two and used
 the mixed bill. After Continue the staffed bench made a paid dressing
-for its existing pad, cord and fee. Tine’s wet stakes use their authored
-oak bill. This advances compatibility and an existing regional service.
+for its existing pad, cord and fee. This advances compatibility and an
+existing regional service.
 [Evidence](Verification/MachineSystems/SellaMixedBrace20261126/README.md)
 
 **Tine’s weir rewards two ordinary investments — November 26 UTC, 2026.**
@@ -1649,6 +1649,17 @@ The contract used coin directly and restored the same working weir and
 ordinary shelf availability. Both paid and retained an exact fish through
 fresh Continue. This adds one guided discovery and acquisition comparison.
 [Evidence](Verification/MachineSystems/TineOrdinaryWeir20261126/README.md)
+
+**Shaped salvage can serve as Tine weir stakes — November 30, 2026.**
+The lasting hand repair uses two sound stakes in any mix of oak hafts
+and rough field hafts, two unshaped lengths of salvaged timber, and a
+carried hatchet. Work can start from the weir or the elder. A traveler
+who shapes both stakes from salvage needs four lengths in total. The
+one-timber patch still holds for 150 turns. A paid Concord booking
+reserves the weir until its deadline. Losing the tool or booking the
+Concord during the action returns the exact manual materials. Only the
+ordinary arrival rule stocks perch at Tine’s merchants after the weir
+is holding.
 
 **A cooked catch can support a companion — November 26 UTC, 2026.**
 One ordinary roasted lake perch supports self Eat or Share with an

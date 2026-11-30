@@ -376,15 +376,15 @@ namespace CavesOfOoo.Concerns
             foreach (var m in fix.Materials)
             {
                 if (b.Length > 0) b.Append(", ");
-                b.Append(m.Count).Append(' ').Append(m.SubstituteBlueprint == null
+                if (PlaceSiteRepairs.AllowsMix(m)) b.Append(PlaceSiteRepairs.MaterialRequirement(m));
+                else b.Append(m.Count).Append(' ').Append(m.SubstituteBlueprint == null
                     ? SplitWords(m.Blueprint).ToLowerInvariant() : PlaceSiteRepairs.MaterialName(m));
             }
             if (!string.IsNullOrEmpty(fix.Tool)) b.Append("; with a ").Append(SplitWords(fix.Tool).ToLowerInvariant());
             return b.ToString();
         }
 
-        static bool CanFix(Entity actor, PlaceSiteFixData fix) => PlaceSiteRepairs.HasMaterials(actor, fix)
-            && (string.IsNullOrEmpty(fix.Tool) || ConcernItems.CountCarried(actor, fix.Tool) > 0);
+        static bool CanFix(Entity actor, PlaceSiteFixData fix) => PlaceSiteRepairs.HasMaterials(actor, fix) && PlaceSiteRepairs.HasTool(actor, fix);
 
         static string UnitName(Entity actor, string blueprint)
         {

@@ -506,7 +506,8 @@ namespace CavesOfOoo.Core
                     transaction.BeforeCommit(() => WorldResourceActions.ActorCurrent(player, zone)
                         && player.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                         && zone.GetEntityCell(player) == cell && WorldLocationContext.For(zone) == world && world.ActiveZone == zone
-                        && TryGetExistingSite(settlementId, siteId, out var current) && current == site && current.Stage == stage);
+                        && TryGetExistingSite(settlementId, siteId, out var current) && current == site && current.Stage == stage
+                        && !PendingWeirContract(settlementId, siteId).HasValue && PlaceSiteRepairs.HasTool(player, fix));
                     transaction.AfterCommit(() => ApplyPlaceRepair(state, site, settlementId, lasting, fix));
                     if (own) transaction.Commit();
                     return null;
