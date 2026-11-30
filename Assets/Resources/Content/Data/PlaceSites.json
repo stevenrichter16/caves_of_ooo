@@ -75,13 +75,14 @@
         "Materials": [
           {
             "Blueprint": "SilverSand",
+            "SubstituteBlueprint": "CoarseGrit",
             "Count": 2
           }
         ],
         "RelapseTurns": 900,
-        "Text": "You pour sand into the low pan until the beam rides level. It will hold until the wind gets at it."
+        "Text": "You load loose ballast onto the cracked counterweight. The beam rides level. It will hold until the ballast shifts."
       },
-      "Relapse": "The sand has blown out of the pan at Wellmeet. The scales sit low again."
+      "Relapse": "The loose ballast has slipped from Wellmeet's counterweight. The scales sit low again."
     },
     {
       "Place": "the Drowned Ledger",

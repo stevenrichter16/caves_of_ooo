@@ -113,8 +113,6 @@ namespace CavesOfOoo.Core
                     && !factory.Blueprints.ContainsKey(m.SubstituteBlueprint))
                     problems.Add(who + ": unknown substitute '" + m.SubstituteBlueprint + "'");
             }
-            if (fix.HasSubstitutes && fix.Materials.Any(m => m == null || m.Count != 1))
-                problems.Add(who + ": substitute bills require one unit per material");
             if (!string.IsNullOrEmpty(fix.Tool) && factory != null && !factory.Blueprints.ContainsKey(fix.Tool)) problems.Add(who + ": unknown tool '" + fix.Tool + "'");
         }
 

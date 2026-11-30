@@ -1,3 +1,16 @@
+**Screened sand and grit can balance Wellmeet’s scales.** The temporary
+patch takes two measures in any mix from the pack. The traveler loads the
+cracked counterweight until the beam rides level. This uses the same finite
+commodities that can steady slippery footing elsewhere and gives coarse grit
+a use at a salt market. A traveler can also use either material alone or mend
+the beam with iron and a leather binding for a lasting repair.
+
+The patch keeps the existing local 0.97 price factor and expires after 900
+saved ticks. The lasting repair and its report keep their own requirements.
+The scales and the Salt Master use the same material rule. The repair reserves
+the exact stock before spending it, and an interrupted payment returns its
+units to their original custody when possible.
+
 **Timber salvage uses a sound hatchet.** Existing world sources that yield
 salvaged timber use the wood-cutting capability from the pack or a hand.
 The source keeps its ordinary local conditions and finite yield. The action

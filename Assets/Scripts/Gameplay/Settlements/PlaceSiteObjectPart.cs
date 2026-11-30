@@ -45,7 +45,9 @@ namespace CavesOfOoo.Core
 
         public static bool IsCommand(string command) => command != null && command.StartsWith(RepairPrefix, StringComparison.Ordinal);
 
-        public bool OwnsInventoryReceipt(string command) => Data?.OffersShelteredRest == true && IsCommand(command);
+        public bool OwnsInventoryReceipt(string command) => IsCommand(command) && (Data?.OffersShelteredRest == true
+            || command == RepairPrefix + PatchToken && Data?.Patch?.HasSubstitutes == true
+            || command == RepairPrefix + LastingToken && Data?.Lasting?.HasSubstitutes == true);
 
         // ── the world's side: the object reads as what happened to it ──
 
@@ -104,7 +106,7 @@ namespace CavesOfOoo.Core
         private static void AddRepairRequirements(List<string> lines, PlaceSiteFixData fix)
         {
             foreach (var material in fix.Materials)
-                lines.Add("- " + material.Count + " " + PlaceSiteRepairs.MaterialName(material) + " (used)");
+                lines.Add("- " + PlaceSiteRepairs.MaterialRequirement(material) + " (used)");
             lines.Add("Tools and machines");
             lines.Add(string.IsNullOrEmpty(fix.Tool) ? "None required." : "- " + PlaceSiteRepairs.NameOf(fix.Tool) + " (kept)");
         }
@@ -198,8 +200,13 @@ namespace CavesOfOoo.Core
             AddRow(actions, actor, data, site, true, "PlaceSiteMend", "mend the " + data.Name + " for good", 'm', 20,
                 "Uses up the materials and keeps any tool. The repair lasts.");
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
+            {
+                string uses = data.Patch.Materials.Exists(PlaceSiteRepairs.AllowsMix)
+                    ? "Uses " + PlaceSiteRepairs.NeedsPlain(data.Patch) + "."
+                    : "Uses up the patch materials.";
                 AddRow(actions, actor, data, site, false, "PlaceSitePatch", "patch the " + data.Name + " for now", 'p', 19,
-                    "Uses up the patch materials. It holds about " + data.Patch.RelapseTurns + " turns, then fails.");
+                    uses + " It holds about " + data.Patch.RelapseTurns + " turns, then fails.");
+            }
         }
 
         static void AddRow(InventoryActionList actions, Entity actor, PlaceSiteData data, RepairableSiteState site, bool lasting, string name, string label, char key, int priority, string hint)

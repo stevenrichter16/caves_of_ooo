@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
             var fix = lasting ? data.Lasting : data.Patch;
             if (!lasting && !data.HasPatch) return NoPatch;
             if (!lasting && site.Stage == RepairStage.TemporarilyPurified) return AlreadyPatched;
-            foreach (var m in fix.Materials) if (CarriedAmount(player, m) < m.Count) return MissingMaterials;
+            if (!HasMaterials(player, fix)) return MissingMaterials;
             if (!string.IsNullOrEmpty(fix.Tool) && ConcernItems.CountCarried(player, fix.Tool) < 1) return MissingTool;
             return null;
         }
@@ -37,6 +37,15 @@ namespace CavesOfOoo.Core
             string.IsNullOrEmpty(material.SubstituteBlueprint) ? NameOf(material.Blueprint)
                 : "sound " + NameOf(material.Blueprint) + " or " + NameOf(material.SubstituteBlueprint);
 
+        internal static bool AllowsMix(PlaceSiteMaterial material) => material.Count > 1 && !string.IsNullOrEmpty(material.SubstituteBlueprint);
+
+        internal static string MaterialRequirement(PlaceSiteMaterial material) => AllowsMix(material)
+            ? $"{material.Count} measures of {MaterialName(material)}, in any mix"
+            : $"{material.Count} {MaterialName(material)}";
+
+        internal static bool HasMaterials(Entity actor, PlaceSiteFixData fix) => fix.HasSubstitutes
+            ? PlanPayment(actor, fix) != null : fix.Materials.All(material => CarriedAmount(actor, material) >= material.Count);
+
         internal static int CarriedAmount(Entity actor, PlaceSiteMaterial material)
         {
             if (string.IsNullOrEmpty(material.SubstituteBlueprint))
@@ -48,7 +57,8 @@ namespace CavesOfOoo.Core
         {
             var pack = actor?.GetPart<InventoryPart>();
             if (pack == null) yield break;
-            var factory = WorldLocationContext.For(actor.SpatialZone)?.Factory ?? HarvestablePart.Factory;
+            var zone = actor.SpatialZone;
+            var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
             bool comparePayload = !string.IsNullOrEmpty(material.SubstituteBlueprint);
             foreach (string blueprint in new[] { material.Blueprint, material.SubstituteBlueprint })
             {
@@ -58,36 +68,62 @@ namespace CavesOfOoo.Core
                 foreach (var item in pack.Objects)
                 {
                     if (item?.BlueprintName != blueprint || !WorldResourceActions.Carried(actor, item, single: false)
-                        || !pack.CanConsumeOne(item)) continue;
+                        || !pack.CanConsumeOne(item) || zone?.GetReadOnlyEntities().Any(other => other.ID == item.ID) == true
+                        || item.GetPart<StackerPart>() is { } stack && stack.StackCount > stack.MaxStack) continue;
                     var payload = template?.Snapshot(item);
                     if (!comparePayload || payload != null) yield return (item, payload);
                 }
             }
         }
 
+        private static Dictionary<Entity, (MaterialProcessItemState payload, int count)> PlanPayment(Entity actor, PlaceSiteFixData fix)
+        {
+            var plan = new Dictionary<Entity, (MaterialProcessItemState payload, int count)>();
+            foreach (var material in fix.Materials)
+            {
+                int remaining = material.Count;
+                foreach (var (item, payload) in PayableUnits(actor, material))
+                {
+                    plan.TryGetValue(item, out var prior);
+                    int unused = (item.GetPart<StackerPart>()?.StackCount ?? 1) - prior.count;
+                    int take = System.Math.Min(remaining, unused);
+                    if (take <= 0) continue;
+                    plan[item] = (prior.payload ?? payload, prior.count + take);
+                    remaining -= take;
+                    if (remaining == 0) break;
+                }
+                if (remaining != 0) return null;
+            }
+            return plan;
+        }
+
         internal static bool TryPaySubstituteBill(Entity actor, Zone zone, PlaceSiteFixData fix, InventoryTransaction tx)
         {
             var pack = actor.GetPart<InventoryPart>();
-            if (pack == null) return false;
-            foreach (var material in fix.Materials)
+            var plan = PlanPayment(actor, fix);
+            if (pack == null || plan == null) return false;
+            foreach (var item in plan.Keys)
+                if (!tx.TryClaim(item, actor, "PlaceSiteRepair") || !MaterialProcessService.ReserveInput(item, tx)) return false;
+            foreach (var pair in plan)
             {
-                if (material.Count != 1) return false;
-                var (item, payload) = PayableUnits(actor, material).FirstOrDefault();
-                if (item == null || !tx.TryClaim(item, actor, "PlaceSiteRepair")
-                    || !MaterialProcessService.ReserveInput(item, tx)) return false;
+                var item = pair.Key;
+                var (payload, count) = pair.Value;
                 string id = item.ID, blueprint = item.BlueprintName;
                 var physics = item.GetPart<PhysicsPart>();
                 var stack = item.GetPart<StackerPart>();
-                int before = stack?.StackCount ?? 1;
+                int remaining = (stack?.StackCount ?? 1) - count;
                 bool PayloadCurrent() => item.ID == id && item.BlueprintName == blueprint
                     && item.GetPart<PhysicsPart>() == physics && item.GetPart<StackerPart>() == stack
                     && (payload == null || payload.Matches());
                 bool HasUniqueGroundIdentity() => !zone.GetReadOnlyEntities().Any(other => other?.ID == id);
-                if (!HasUniqueGroundIdentity() || !MaterialProcessPayment.Spend(actor, item, actor, zone, tx,
-                    PayloadCurrent, refundAllowed: HasUniqueGroundIdentity)) return false;
-                tx.BeforeCommit(() => PayloadCurrent() && HasUniqueGroundIdentity()
-                    && (before > 1 ? stack.StackCount == before - 1 && WorldResourceActions.Carried(actor, item, single: false)
-                        : item.SpatialZone == null && physics.InInventory == null && physics.Equipped == null
+                bool RefundCanUseOriginal() => !zone.GetReadOnlyEntities().Any(other => other != item && other?.ID == id);
+                if (!HasUniqueGroundIdentity()) return false;
+                for (int i = 0; i < count; i++)
+                    if (!MaterialProcessPayment.Spend(actor, item, actor, zone, tx, PayloadCurrent,
+                        refundAllowed: RefundCanUseOriginal)) return false;
+                tx.BeforeCommit(() => PayloadCurrent() && HasUniqueGroundIdentity() && actor.GetPart<InventoryPart>() == pack
+                    && (remaining > 0 ? stack.StackCount == remaining && WorldResourceActions.Carried(actor, item, single: false)
+                        : item.SpatialZone == null && physics.InInventory == null && physics.Equipped == null && (stack?.StackCount ?? 1) == 1
                             && !pack.Objects.Any(other => other?.ID == id)));
             }
             return true;
@@ -97,7 +133,12 @@ namespace CavesOfOoo.Core
         public static string Needs(PlaceSiteFixData fix, Entity player)
         {
             var b = new StringBuilder();
-            foreach (var m in fix.Materials) { if (b.Length > 0) b.Append(", "); b.Append(MaterialName(m) + (m.Count > 1 ? " x" + m.Count : "") + " (you have " + CarriedAmount(player, m) + ")"); }
+            foreach (var m in fix.Materials)
+            {
+                if (b.Length > 0) b.Append(", ");
+                b.Append(AllowsMix(m) ? MaterialRequirement(m) : MaterialName(m) + (m.Count > 1 ? " x" + m.Count : ""));
+                b.Append(" (you have ").Append(CarriedAmount(player, m)).Append(")");
+            }
             if (!string.IsNullOrEmpty(fix.Tool)) b.Append(b.Length > 0 ? "; tool: " : "tool: ").Append(Line(fix.Tool, 1, ConcernItems.CountCarried(player, fix.Tool)));
             return b.ToString();
         }
@@ -106,7 +147,7 @@ namespace CavesOfOoo.Core
         public static string NeedsPlain(PlaceSiteFixData fix)
         {
             var parts = new List<string>();
-            foreach (var m in fix.Materials) parts.Add(m.Count + " " + MaterialName(m));
+            foreach (var m in fix.Materials) parts.Add(MaterialRequirement(m));
             string text = string.Join(", ", parts);
             if (!string.IsNullOrEmpty(fix.Tool)) text += (text == "" ? "" : " ") + "(and a " + NameOf(fix.Tool) + " to work with)";
             return text;
@@ -119,7 +160,11 @@ namespace CavesOfOoo.Core
             foreach (var m in fix.Materials)
             {
                 int short_ = m.Count - CarriedAmount(player, m);
-                if (short_ > 0) parts.Add(short_ + (short_ == m.Count ? " " : " more ") + MaterialName(m));
+                if (short_ > 0)
+                {
+                    string unit = !AllowsMix(m) ? "" : short_ == 1 ? "measure of " : "measures of ";
+                    parts.Add(short_ + (short_ == m.Count ? " " : " more ") + unit + MaterialName(m));
+                }
             }
             if (!string.IsNullOrEmpty(fix.Tool) && ConcernItems.CountCarried(player, fix.Tool) < 1) parts.Add("a " + NameOf(fix.Tool) + " to work with (it is not used up)");
             if (parts.Count == 0) return "";

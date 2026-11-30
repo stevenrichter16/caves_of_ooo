@@ -930,6 +930,11 @@ to 129 after expiry. The lasting report and ordinary goods stayed in
 their existing paths.
 [Wellmeet playtest](Verification/MachineSystems/WellmeetWorkingScales20261126/README.md)
 
+The temporary patch can use two measures in any mix of silver sand and
+coarse grit. A traveler can use the two fractions from a single Sill gravel
+packet together, or use each separately for footing and route work. The
+local rate follows the physical working scales and the saved expiry.
+
 ## Priority 1: make needs and benefits independent of method
 
 1. **Describe one practical need in physical terms.** Start with a bounded need

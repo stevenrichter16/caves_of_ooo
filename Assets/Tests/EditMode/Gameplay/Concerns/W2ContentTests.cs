@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Concerns;
@@ -34,6 +35,8 @@ namespace CavesOfOoo.Tests
         }
         [SetUp] public void Setup()
         {
+            turn = 10;
+            InstallationRegistry.ResetForTests();
             PlaceSiteCatalog.Reset(); PlaceConditionCatalog.Reset(); ReadableDocumentCatalog.ResetForTests();
             StoryletRegistry.Reset(); ConcernRegistry.LoadAll();
             MessageLog.Clear(); Diag.ResetAll(); ConversationActions.Factory = factory; PlayerReputation.Reset();
@@ -46,6 +49,7 @@ namespace CavesOfOoo.Tests
         }
         [TearDown] public void Cleanup()
         {
+            InstallationRegistry.ResetForTests();
             ConversationManager.EndConversation(); PlaceSiteCatalog.Reset(); PlaceConditionCatalog.Reset();
             StoryletRegistry.Reset(); ConcernRegistry.Reset(); StoryletPart.Current = null; StoryletPart.LocalPlayer = null;
             NarrativeStatePart.Current = null; SettlementManager.ResetCurrent(); ConversationActions.Factory = null;
@@ -189,7 +193,8 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheScalesTrueForGoodOnlyWithIron()
         {
-            var wellmeet = Place(WellmeetZone, "SaltMaster", "Merchant"); var master = Who(wellmeet, "SaltMaster");
+            var (_, wellmeet, _, merchant) = OpenWellmeetScales();
+            var master = Who(wellmeet, "SaltMaster");
             Assert.IsNull(ConcernConversation.Accept(master, player, "wellmeet.scales"));
             Give("SilverSand", 2);
             Take(master, Status(master, "wellmeet.scales"), "Patch the pan scales");
@@ -198,28 +203,44 @@ namespace CavesOfOoo.Tests
             Take(master, Status(master, "wellmeet.scales"), "Repair the pan scales");
             Tick(); Assert.AreEqual(1, Approach("wellmeet.scales"));
             Assert.True(Holds(WellmeetZone, "Wellmeet.ScalesTrue"));
-            Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(Who(wellmeet, "Merchant")), 1e-9);
+            Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.IsNull(ConcernConversation.Report(master, player, "wellmeet.scales"));
             Assert.AreEqual(2, ConcernItems.CountCarried(player, "PaleSalt"), "paid in Pale-Salt");
+        }
+
+        private (OverworldZoneManager manager, Zone zone, Entity scales, Entity merchant) OpenWellmeetScales()
+        {
+            var manager = OverworldZoneManager.CreateDetached(factory, 2, true);
+            manager.SetTurnProvider(() => turn);
+            typeof(SettlementManager).GetProperty("Current").SetValue(null, manager.SettlementManager);
+            // Exercise the site and market contract without relying on terrain placement.
+            var zone = new Zone(WellmeetZone);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { WellmeetZone, zone } }, WellmeetZone,
+                new Dictionary<string, List<ZoneConnection>>());
+            var spec = InstallationRegistry.For("Wellmeet").Single(row => row.Site == "Scales");
+            var scales = factory.CreateEntity(spec.Blueprint);
+            var sitePart = scales.GetPart<PlaceSiteObjectPart>();
+            sitePart.Place = spec.Place;
+            sitePart.SiteId = spec.Site;
+            scales.AddPart(new InstallationMarkerPart { InstallationId = spec.Id, Revision = spec.Revision, RetainZone = spec.Retain });
+            var merchant = factory.CreateEntity("Merchant");
+            Assert.True(zone.AddEntity(scales, 11, 10));
+            Assert.True(zone.AddEntity(player, 10, 10));
+            Assert.True(zone.AddEntity(merchant, 9, 10));
+            Assert.True(zone.AddEntity(factory.CreateEntity("SaltMaster"), 10, 9));
+            var at = zone.GetEntityCell(scales);
+            at.Explored = at.IsVisible = true;
+            return (manager, zone, scales, merchant);
         }
 
         [Test]
         public void WorkingSandPatchedScalesUseTheTradeFactorOnlyUntilExactExpiry()
         {
-            turn = 10;
-            var manager = OverworldZoneManager.CreateDetached(factory, 2, true);
-            manager.SetTurnProvider(() => turn);
-            typeof(SettlementManager).GetProperty("Current").SetValue(null, manager.SettlementManager);
-            var zone = manager.GetZone(WellmeetZone);
-            manager.SetActiveZone(zone);
-            var scales = Who(zone, "PanScales");
-            var merchant = Who(zone, "Merchant");
-            var at = zone.GetEntityCell(scales);
-            var reach = zone.Cells.Cast<Cell>().First(cell => cell != null && !cell.BlocksMovement(player)
-                && System.Math.Max(System.Math.Abs(cell.X - at.X), System.Math.Abs(cell.Y - at.Y)) == 1);
-            Assert.True(zone.AddEntity(player, reach.X, reach.Y));
+            var (manager, zone, scales, merchant) = OpenWellmeetScales();
             Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(merchant));
             var tonic = factory.CreateEntity("HealingTonic");
+            string faction = FactionManager.GetFaction(merchant);
+            int baselineReputation = PlayerReputation.Get(faction);
             const double typicalPerformance = 0.70;
             int normalBuy = TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12);
             int normalSell = TradeSystem.GetSellPrice(tonic, typicalPerformance, merchant, 12);
@@ -234,7 +255,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.Less(TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12), normalBuy);
             Assert.Greater(TradeSystem.GetSellPrice(tonic, typicalPerformance, merchant, 12), normalSell);
-            PlayerReputation.Set(FactionManager.GetFaction(merchant), PlayerReputation.LOVED_THRESHOLD);
+            PlayerReputation.Set(faction, PlayerReputation.LOVED_THRESHOLD);
             Assert.AreEqual(0.85, TradeSystem.GetFactionModifier(merchant), 1e-9);
             Assert.GreaterOrEqual(TradeSystem.GetBuyPrice(tonic, 0.84, merchant, 12),
                 TradeSystem.GetSellPrice(tonic, 0.84, merchant, 12),
@@ -245,7 +266,7 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(TradeSystem.GetBuyPrice(paleSalt, 0.95, merchant, 12),
                 TradeSystem.GetSellPrice(paleSalt, 0.95, merchant, 12));
             manager.SettlementManager.SetCondition(zone.ZoneID, "Wellmeet.TareRead", false);
-            PlayerReputation.Reset();
+            PlayerReputation.Set(faction, baselineReputation);
 
             var marker = scales.GetPart<InstallationMarkerPart>();
             scales.RemovePart(marker);
@@ -261,11 +282,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(merchant));
             Assert.AreEqual(normalBuy, TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12));
             Assert.AreEqual(normalSell, TradeSystem.GetSellPrice(tonic, typicalPerformance, merchant, 12));
-            PlayerReputation.Set(FactionManager.GetFaction(merchant), PlayerReputation.LOVED_THRESHOLD);
+            PlayerReputation.Set(faction, PlayerReputation.LOVED_THRESHOLD);
             Assert.GreaterOrEqual(TradeSystem.GetBuyPrice(tonic, 0.95, merchant, 12),
                 TradeSystem.GetSellPrice(tonic, 0.95, merchant, 12),
                 "Expiry cannot create a reversed spread at this market.");
-            PlayerReputation.Reset();
+            PlayerReputation.Set(faction, baselineReputation);
             Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage, "Pricing reads expiry without advancing or mutating the settlement.");
 
             Give("IronSpikeComponent", 2);
@@ -274,6 +295,84 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"),
                 "Mending the body enables the same service without claiming a concern outcome.");
+        }
+
+        [TestCase(1, 1)]
+        [TestCase(0, 2)]
+        [TestCase(0, 3)]
+        public void LooseBallastCanBeMixedOrDrawnFromOneExactStack(int sand, int grit)
+        {
+            var (manager, zone, scales, merchant) = OpenWellmeetScales();
+            Give("SilverSand", sand);
+            Give("CoarseGrit", grit);
+            var pack = player.GetPart<InventoryPart>();
+            var coarse = pack.Objects.Single(item => item.BlueprintName == "CoarseGrit");
+            var offer = WorldInteractionSystem.GatherActions(scales, player)
+                .Single(row => row.Display.Contains("patch the pan scales"));
+            Assert.False(offer.IsDisabled);
+            StringAssert.Contains("in any mix", offer.Hint);
+            Assert.True(InventorySystem.PerformAction(player, scales, offer.Command, zone));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "SilverSand"));
+            Assert.AreEqual(sand + grit - 2, ConcernItems.CountCarried(player, "CoarseGrit"));
+            Assert.AreEqual(sand + grit > 2, pack.Objects.Contains(coarse));
+            Assert.True(manager.SettlementManager.TryGetExistingSite(zone.ZoneID, "Scales", out var site));
+            Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
+            Assert.AreEqual(910, site.RelapseAtTurn);
+            Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
+            Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"));
+        }
+
+        [Test]
+        public void WetGritDoesNotCountTowardTheScalesPatch()
+        {
+            var (manager, zone, scales, merchant) = OpenWellmeetScales();
+            Give("SilverSand", 1);
+            Give("CoarseGrit", 1);
+            var coarse = player.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "CoarseGrit");
+            Assert.True(coarse.ApplyEffect(new WetEffect(0.75f)));
+            var offer = WorldInteractionSystem.GatherActions(scales, player)
+                .Single(row => row.Display.Contains("patch the pan scales"));
+            Assert.True(offer.IsDisabled);
+            StringAssert.Contains("1 more measure", offer.DisabledReason);
+            Assert.False(InventorySystem.PerformAction(player, scales, "PlaceSiteRepair|Patch", zone));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "SilverSand"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "CoarseGrit"));
+            Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(merchant));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ARejectedScalesPatchRefundsBothUnitsToTheSameEntity(bool holderDies)
+        {
+            var (manager, zone, scales, _) = OpenWellmeetScales();
+            Give("CoarseGrit", 2);
+            var pack = player.GetPart<InventoryPart>();
+            var coarse = pack.Objects.Single(item => item.BlueprintName == "CoarseGrit");
+            var at = zone.GetEntityCell(player);
+            bool sawDebit = false;
+            player.AddPart(new AfterScalesPatch { Callback = () =>
+            {
+                sawDebit = !pack.Objects.Contains(coarse);
+                if (holderDies) player.GetStat("Hitpoints").BaseValue = 0;
+                else zone.MoveEntity(player, at.X, at.Y + 1);
+            } });
+            Assert.False(InventorySystem.PerformAction(player, scales, "PlaceSiteRepair|Patch", zone));
+            Assert.True(sawDebit);
+            Assert.AreEqual(2, coarse.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(holderDies, at.Objects.Contains(coarse));
+            Assert.AreEqual(!holderDies, pack.Objects.Contains(coarse));
+            if (holderDies) Assert.AreEqual(0, player.GetStatValue("Hitpoints"));
+            Assert.AreEqual(RepairStage.Fouled, manager.SettlementManager.GetSite(WellmeetZone, "Scales").Stage);
+        }
+
+        private sealed class AfterScalesPatch : Part
+        {
+            public System.Action Callback;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == "PlaceSiteRepair|Patch") Callback();
+                return true;
+            }
         }
 
         [Test] public void TheTareBookAtTallyValuesTheGuestRight()

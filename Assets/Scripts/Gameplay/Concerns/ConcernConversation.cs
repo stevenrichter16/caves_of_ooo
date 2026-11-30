@@ -383,11 +383,8 @@ namespace CavesOfOoo.Concerns
             return b.ToString();
         }
 
-        static bool CanFix(Entity actor, PlaceSiteFixData fix)
-        {
-            foreach (var m in fix.Materials) if (PlaceSiteRepairs.CarriedAmount(actor, m) < m.Count) return false;
-            return string.IsNullOrEmpty(fix.Tool) || ConcernItems.CountCarried(actor, fix.Tool) > 0;
-        }
+        static bool CanFix(Entity actor, PlaceSiteFixData fix) => PlaceSiteRepairs.HasMaterials(actor, fix)
+            && (string.IsNullOrEmpty(fix.Tool) || ConcernItems.CountCarried(actor, fix.Tool) > 0);
 
         static string UnitName(Entity actor, string blueprint)
         {
