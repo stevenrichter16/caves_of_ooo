@@ -61,6 +61,7 @@ namespace CavesOfOoo.Core
             if (context.Owner != ParentEntity || Shipment != null || Role == null || Box == null || Shelf == null) return;
             guide.How.Add($"Carry one measure at a time or both loose without a fee. To hire the porter, pack {DeliveryStoragePart.ParcelMeasureText(Shelf, context.Zone)} measures into the box and bring it here.");
             guide.Limits.Add("A shorter clear walk can lower the next fare. The hire quote includes the current route and the weight of the packed box.");
+            guide.Limits.Add("The walking estimate uses the porter's pace with the box and counts time in normal-speed turns. Pickup, handover and interruptions take extra time.");
             guide.Limits.Add("Hard pack room is the remaining space under your pack limit. The weight on the HUD shows your strength allowance.");
             guide.Limits.Add("The porter earns one dram at pickup and the rest on receipt. If the parcel returns, you get the remaining fare back.");
             guide.Limits.Add("The porter pauses while you are away from this area. The order stays booked.");
@@ -81,7 +82,7 @@ namespace CavesOfOoo.Core
                             "Before pickup the whole fare returns. After pickup the porter returns the box and keeps one dram.", 'x', 50, time: ActionTime.Free);
                 }
                 else if (Offer(actor, zone, out var quote, out var refusal))
-                    actions?.AddActionWithHint("Hire porter", $"hire porter ({quote.Fare} drams)", OfferKey(actor, quote, OrderID),
+                    actions?.AddActionWithHint("Hire porter", QuoteTitle(quote), OfferKey(actor, quote, OrderID),
                         HireHint(actor, quote), 'h', 50, time: ActionTime.OneAction);
                 else
                     actions?.AddDisabled("Hire porter", "hire porter", "porter-unavailable", refusal, 'h', 50);
@@ -539,6 +540,9 @@ namespace CavesOfOoo.Core
             || (Phase == LocalPorterPhase.Booked ? !StaticShelf(zone) || !AtSource(zone) : !Carrying(zone));
         private static bool Exact(Entity owner, Zone zone) => WorldResourceActions.Ground(owner, zone)
             && zone.GetReadOnlyEntities().Count(e => e.ID == owner.ID) == 1;
+        private static string QuoteTitle(LocalPorterQuote quote) => quote.ClearWalkingTurns is { } walk && walk != quote.Steps.Count
+            ? $"hire porter ({quote.Fare} drams, walk about {walk} turns)"
+            : $"hire porter ({quote.Fare} drams)";
         private static string HireHint(Entity actor, LocalPorterQuote quote)
         {
             var pack = actor.GetPart<InventoryPart>();

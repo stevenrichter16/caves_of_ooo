@@ -1,3 +1,14 @@
+**A porter quotes the pace of the packed walk — November 29, 2026.**
+At Gleaners' the player gave the local porter ironshod boots through
+Interact. They added two armor and changed his pace from Speed 100 to
+95. The loading marker still quoted 25 steps and seven drams, with
+about 27 walking turns at his new pace. The same box and clay reached
+the same shelf at 1300 in the control and 1310 with boots. Fresh Continue
+kept the exact fitted boots and cargo while he was carrying. The 197
+focused checks passed. Next inspect one optional rough surface and its
+firm alternate before applying real step costs to route choice.
+[Gleaners pace verification](Verification/MachineSystems/PorterPaceQuote20261129/README.md)
+
 **More room for Available Gear — November 29, 2026.**
 The Equipment tab shows twelve list rows, including group headings,
 up from seven. A shorter selected-item panel places core stats and

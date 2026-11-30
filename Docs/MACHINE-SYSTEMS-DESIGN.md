@@ -1376,6 +1376,15 @@ authorities. Editor play covers the route, purchase, downstream repair and
 fresh loads. Independent review and publication remain open.
 [Evidence](Verification/MachineSystems/WaysideShipment20261125/README.md)
 
+**Local porter pace — November 29, 2026.**
+The local quote reads the carrier's speed after the offered box goes
+into the pack. It uses the same carry calculation as pickup. Ordinary
+gear such as ironshod boots changes that pace through its existing
+armor modifier. The clear-walk estimate reports the difference in
+normal-speed turns. Current safe-step routing, pricing, physical
+handover and repayment keep their original rules.
+[Trade-route design](TRADE-ROUTES.md#terrain-and-route-costs)
+
 **Paid local carrying candidate — November 25 UTC, 2026.**
 The Gleaners' loading marker can hold payment for a local porter to carry one
 packed box to the existing shelf. A saved order tracks the payer, actual

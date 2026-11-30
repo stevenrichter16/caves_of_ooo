@@ -34,6 +34,55 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HireShowsTheSlowerWalkAfterFittingIronshodBoots()
+        {
+            var ledger = Arrange();
+            var worker = ledger.Worker;
+            var boots = Carry("IronshodBoots");
+            var cell = Zone.GetEntityCell(worker);
+            cell.IsVisible = cell.Explored = true;
+            var role = worker.GetPart<LocalPorterPart>();
+            Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var before, out var refusal), refusal);
+            Assert.That(HireRow(ledger).Display, Is.EqualTo("hire porter (5 drams)"));
+
+            var outfit = WorldInteractionSystem.GatherCellActions(worker, cell, Actor)
+                .Single(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled);
+            Assert.That(outfit.Hint, Does.Contain("Speed modifier -5"));
+            Assert.True(Act(worker, outfit.Command));
+            Assert.That(Clock.GetSpeed(worker), Is.EqualTo(95));
+            Assert.That(boots.GetPart<PhysicsPart>().Equipped, Is.SameAs(worker));
+
+            Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var after, out refusal), refusal);
+            Assert.That(after.Steps, Is.EqualTo(before.Steps));
+            Assert.That(after.Fare, Is.EqualTo(before.Fare));
+            Assert.That(after.FreeBefore, Is.EqualTo(before.FreeBefore - InventoryPart.GetItemWeight(boots)));
+            Assert.That(HireRow(ledger).Display, Is.EqualTo("hire porter (5 drams, walk about 8 turns)"));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
+            Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Open));
+        }
+
+        [Test]
+        public void HireUsesTheExactBoxCarryPenaltyWithoutApplyingItDuringTheQuote()
+        {
+            var ledger = Arrange();
+            var worker = ledger.Worker;
+            ledger.Box.AddPart(new HandlingPart { CarryMovePenalty = 20 });
+            var clay = ledger.Box.GetPart<ContainerPart>().Contents.Single();
+            int tick = Clock.TickCount;
+            int speed = Clock.GetSpeed(worker);
+
+            var row = HireRow(ledger);
+            Assert.That(row.Display, Is.EqualTo("hire porter (5 drams, walk about 9 turns)"));
+            Assert.That(Clock.GetSpeed(worker), Is.EqualTo(speed));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(ledger.Box));
+            Assert.That(Zone.GetEntityCell(ledger.Box), Is.Not.Null);
+            Assert.True(Act(ledger.ParentEntity, row.Command));
+            Assert.True(ledger.TryAct(Zone));
+            Assert.That(Clock.GetSpeed(worker), Is.EqualTo(speed - 20));
+        }
+
+        [Test]
         public void OneMeasureHomeFreightCostsOneDramLessOnTheSameWalk()
         {
             using var content = new HaulingContentScope();

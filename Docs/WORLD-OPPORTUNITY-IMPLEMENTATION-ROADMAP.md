@@ -1,3 +1,12 @@
+**Quote an outfitted carrier's pace for #21–27 and #41–45.**
+The Gleaners' porter can wear boots that trade armor for walking pace.
+The hire quote uses his loaded Speed to estimate the clear walk, with
+the route steps and boxed fare unchanged for the same parcel. The two
+matched deliveries and fresh Continue preserve the original clay and
+payment. The next route comparison needs an actual step cost on a
+traversable surface and a useful firm alternate.
+[Loaded pace verification](Verification/MachineSystems/PorterPaceQuote20261129/README.md)
+
 **Differentiate a wet road from a pool for #21–27 and #41–45.**
 The Gleaners' porter crosses a short-lived fresh-water film on firm
 ground without detouring or using grit. The player can create that

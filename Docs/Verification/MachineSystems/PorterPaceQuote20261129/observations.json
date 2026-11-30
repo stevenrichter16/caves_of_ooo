@@ -1,0 +1,1434 @@
+{
+  "testResults": {
+    "red-final": {
+      "passed": 1,
+      "failed": 2,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "green": {
+      "passed": 127,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "adjacent": {
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    }
+  },
+  "originalCheckpointBackupPins": {
+    "Quick.sav.gz": "e1c091ef3a59cd1077dae4c34bd37f6b1815f9fa176f612bf00b62586be6ca3a",
+    "Quick.sav.gz.bak": "e1c091ef3a59cd1077dae4c34bd37f6b1815f9fa176f612bf00b62586be6ca3a",
+    "Quick.json.bak": "844e18679ea849c95d24012cc5c5deb43db3b7dcb28f29ac1180c00fe2a99fe7",
+    "Quick.json": "844e18679ea849c95d24012cc5c5deb43db3b7dcb28f29ac1180c00fe2a99fe7"
+  },
+  "forkControl": "The archived backup starts at tick 1020. Both trials supplied one authored pair of Ironshod Boots. Only the fitted trial used Interact to give it.",
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "matched": {
+    "control": {
+      "before": {
+        "tick": 1020,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": [
+          29,
+          19
+        ],
+        "held": null,
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Open",
+        "OrderID": null,
+        "Fare": 0,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 50,
+        "pay": 0,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "supplied-boots": {
+        "ID": "7222",
+        "BlueprintName": "IronshodBoots"
+      },
+      "ready": {
+        "tick": 1030,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": [
+          29,
+          19
+        ],
+        "held": null,
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Open",
+        "OrderID": null,
+        "Fare": 0,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 50,
+        "pay": 0,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "quote-row": {
+        "display": "hire porter (7 drams)",
+        "Command": "LocalPorterHire::2699:2697:2695:2694:7:25:4:1:12586bcb43484e67b90c4aff6ecd24eb/FireClay/1/",
+        "IsDisabled": false,
+        "Hint": "4 lb boxed, 1 lb loose. 25 steps, 1 action. Porter room 150 lb. Hard pack room 125 lb. One dram at pickup. Rest paid or refunded."
+      },
+      "booked": {
+        "tick": 1040,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2697",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Carrying",
+        "OrderID": "be3271ef01964c8c80e3f464b8aa8b02",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 1,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "early-carry": {
+        "tick": 1050,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          28,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          28,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2697",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Carrying",
+        "OrderID": "be3271ef01964c8c80e3f464b8aa8b02",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 1,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [],
+        "route": [
+          [
+            27,
+            20
+          ],
+          [
+            27,
+            19
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "delivery": {
+        "tick": 1300,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          28,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          40,
+          10
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2695",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Delivered",
+        "OrderID": "be3271ef01964c8c80e3f464b8aa8b02",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 7,
+        "shelf": "2695",
+        "shelfContents": [
+          "2694"
+        ],
+        "gear": [],
+        "route": []
+      }
+    },
+    "fitted": {
+      "before": {
+        "tick": 1020,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": [
+          29,
+          19
+        ],
+        "held": null,
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Open",
+        "OrderID": null,
+        "Fare": 0,
+        "workerHp": 28,
+        "speed": 100,
+        "energy": 1000,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 50,
+        "pay": 0,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "supplied-boots": {
+        "ID": "7222",
+        "BlueprintName": "IronshodBoots"
+      },
+      "ready": {
+        "tick": 1030,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": [
+          29,
+          19
+        ],
+        "held": null,
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Open",
+        "OrderID": null,
+        "Fare": 0,
+        "workerHp": 28,
+        "speed": 95,
+        "energy": 950,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 50,
+        "pay": 0,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [
+          {
+            "ID": "7222",
+            "BlueprintName": "IronshodBoots"
+          }
+        ],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "quote-row": {
+        "display": "hire porter (7 drams, walk about 27 turns)",
+        "Command": "LocalPorterHire::2699:2697:2695:2694:7:25:4:1:12586bcb43484e67b90c4aff6ecd24eb/FireClay/1/",
+        "IsDisabled": false,
+        "Hint": "4 lb boxed, 1 lb loose. 25 steps, 1 action. Porter room 146 lb. Hard pack room 129 lb. One dram at pickup. Rest paid or refunded."
+      },
+      "booked": {
+        "tick": 1040,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          29,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          29,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2697",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Carrying",
+        "OrderID": "7bf0660d344842abafacf5306e75f4d0",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 95,
+        "energy": 900,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 1,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [
+          {
+            "ID": "7222",
+            "BlueprintName": "IronshodBoots"
+          }
+        ],
+        "route": [
+          [
+            28,
+            20
+          ],
+          [
+            28,
+            19
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "early-carry": {
+        "tick": 1050,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          28,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          28,
+          20
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2697",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Carrying",
+        "OrderID": "7bf0660d344842abafacf5306e75f4d0",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 95,
+        "energy": 850,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 1,
+        "shelf": "2695",
+        "shelfContents": [],
+        "gear": [
+          {
+            "ID": "7222",
+            "BlueprintName": "IronshodBoots"
+          }
+        ],
+        "route": [
+          [
+            27,
+            20
+          ],
+          [
+            27,
+            19
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            16
+          ],
+          [
+            32,
+            16
+          ],
+          [
+            32,
+            15
+          ],
+          [
+            32,
+            14
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            32,
+            12
+          ],
+          [
+            32,
+            11
+          ],
+          [
+            32,
+            10
+          ],
+          [
+            33,
+            10
+          ],
+          [
+            34,
+            10
+          ],
+          [
+            35,
+            10
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            38,
+            10
+          ],
+          [
+            39,
+            10
+          ],
+          [
+            40,
+            10
+          ]
+        ]
+      },
+      "delivery": {
+        "tick": 1310,
+        "zone": "Overworld.11.10.0",
+        "player": [
+          28,
+          19
+        ],
+        "worker": "2697",
+        "porter": [
+          40,
+          10
+        ],
+        "marker": [
+          29,
+          19
+        ],
+        "markerId": "2696",
+        "Box": "2694",
+        "boxAt": null,
+        "held": "2695",
+        "cargo": [
+          "12586bcb43484e67b90c4aff6ecd24eb"
+        ],
+        "phase": "Delivered",
+        "OrderID": "7bf0660d344842abafacf5306e75f4d0",
+        "Fare": 7,
+        "workerHp": 28,
+        "speed": 95,
+        "energy": 550,
+        "playerSpeed": 100,
+        "playerHp": 40,
+        "purse": 43,
+        "pay": 7,
+        "shelf": "2695",
+        "shelfContents": [
+          "2694"
+        ],
+        "gear": [
+          {
+            "ID": "7222",
+            "BlueprintName": "IronshodBoots"
+          }
+        ],
+        "route": []
+      }
+    }
+  },
+  "fittedOutfitOffer": {
+    "display": "give ironshod boots to wear",
+    "Command": "OutfitLocalCarrier|2699|2697|7222|46",
+    "IsDisabled": false,
+    "Hint": "Give this armor to Gleaners' porter permanently. +2 armor, 0 dodge. Speed modifier -5. 146 lb of cargo space left."
+  },
+  "fittedFreshContinue": {
+    "tick": 1050,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "worker": "2697",
+    "porter": [
+      28,
+      20
+    ],
+    "marker": [
+      29,
+      19
+    ],
+    "markerId": "2696",
+    "Box": "2694",
+    "boxAt": null,
+    "held": "2697",
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "phase": "Carrying",
+    "OrderID": "7bf0660d344842abafacf5306e75f4d0",
+    "Fare": 7,
+    "workerHp": 28,
+    "speed": 95,
+    "energy": 850,
+    "playerSpeed": 100,
+    "playerHp": 40,
+    "purse": 43,
+    "pay": 1,
+    "shelf": "2695",
+    "shelfContents": [],
+    "gear": [
+      {
+        "ID": "7222",
+        "BlueprintName": "IronshodBoots"
+      }
+    ],
+    "route": [
+      [
+        27,
+        20
+      ],
+      [
+        27,
+        19
+      ],
+      [
+        27,
+        18
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        32,
+        15
+      ],
+      [
+        32,
+        14
+      ],
+      [
+        32,
+        13
+      ],
+      [
+        32,
+        12
+      ],
+      [
+        32,
+        11
+      ],
+      [
+        32,
+        10
+      ],
+      [
+        33,
+        10
+      ],
+      [
+        34,
+        10
+      ],
+      [
+        35,
+        10
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        37,
+        10
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        39,
+        10
+      ],
+      [
+        40,
+        10
+      ]
+    ]
+  },
+  "screens": {
+    "01-fitting-boots.png": "695a5b011e3da7e2d4f084cb95c13be30d8d8bf1b3a7238cf734ccf1148fdcde",
+    "02-control-quote.png": "3ef8767cbf38f88f91008e9af64a31735065568f8aa579fdf8d58645e9e33b35",
+    "03-fitted-quote.png": "860a3f73c31fa84895d174f054496e863cf5a204dd9aaa34ea68768166496271",
+    "04-fitted-fresh-continue.png": "e26275a82d922628bb382c03da78c503c96c221978276a60972b049828761fe2",
+    "05-fitted-delivery.png": "09df43613c10a4f6cd830100e95c90ecb08d9d24b79667816582432804e6005d"
+  }
+}

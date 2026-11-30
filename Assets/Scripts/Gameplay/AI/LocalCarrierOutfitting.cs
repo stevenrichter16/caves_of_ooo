@@ -67,8 +67,10 @@ namespace CavesOfOoo.Core
                     continue;
                 }
                 var armor = item.GetPart<ArmorPart>();
+                string pace = armor.SpeedPenalty != 0 && worker.GetStat("Speed") != null
+                    ? $" Speed modifier {-(long)armor.SpeedPenalty:+#;-#;0}." : "";
                 rows.AddActionWithHint(Action, $"give {item.GetDisplayName()} to wear", Key(actor, worker, item, slot),
-                    $"Give this armor to {worker.GetDisplayName()} permanently. {armor.AV:+#;-#;0} armor, {armor.DV:+#;-#;0} dodge. {Space(destination) - weight} lb of cargo space left.",
+                    $"Give this armor to {worker.GetDisplayName()} permanently. {armor.AV:+#;-#;0} armor, {armor.DV:+#;-#;0} dodge.{pace} {Space(destination) - weight} lb of cargo space left.",
                     priority: 24, time: ActionTime.OneAction).InGroup("outfit worker");
             }
         }

@@ -82,6 +82,15 @@ their own placement check. Grit only helps when a slippery layer is
 present.
 [Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
 
+The local hire quote can show how long the clear walk takes at the
+porter's current loaded pace. It uses the scheduler's Speed and the
+same carry modifiers that apply at pickup. The route is still chosen by
+steps. An armor piece's actual Speed modifier can affect walking time.
+Boxed weight affects carrying room and fare. The walking estimate is in
+normal-speed turns and covers the walking leg. Pickup, handover and any
+pauses take their own time. The fare follows the agreed steps and load.
+[Gleaners pace verification](Verification/MachineSystems/PorterPaceQuote20261129/README.md)
+
 Quote a route for the actual carrier, load and equipment. For each usable
 step, estimate time from real movement costs and keep known risk separate.
 Use a bounded weighted search over local steps. Compare a quick rough

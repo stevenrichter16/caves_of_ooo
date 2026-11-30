@@ -56,7 +56,8 @@ namespace CavesOfOoo.Core
             if (TradeSystem.GetDrams(payer) < fare)
                 return Refuse("The fare is " + fare + " drams. You can still carry the box yourself.", out refusal);
 
-            quote = new LocalPorterQuote(fare, weight, (int)looseWeight, freeBefore, steps.AsReadOnly());
+            int pace = worker.GetPart<InventoryPart>().SpeedWithAddedObject(parcel);
+            quote = new LocalPorterQuote(fare, weight, (int)looseWeight, freeBefore, steps.AsReadOnly(), pace);
             refusal = null;
             return true;
         }
@@ -332,14 +333,18 @@ namespace CavesOfOoo.Core
         public readonly int FreeBefore;
         public int FreeAfter => FreeBefore - LoadedWeight;
         public readonly IReadOnlyList<Cell> Steps;
+        public readonly int? ClearWalkingTurns;
 
-        internal LocalPorterQuote(int fare, int loadedWeight, int looseWeight, int freeBefore, IReadOnlyList<Cell> steps)
+        internal LocalPorterQuote(int fare, int loadedWeight, int looseWeight, int freeBefore, IReadOnlyList<Cell> steps, int pace)
         {
             Fare = fare;
             LoadedWeight = loadedWeight;
             LooseWeight = looseWeight;
             FreeBefore = freeBefore;
             Steps = steps;
+            // The scheduler retains extra energy between steps, so round the
+            // leg once. One normal turn earns a whole action at DefaultSpeed.
+            ClearWalkingTurns = pace > 0 ? (int)(((long)steps.Count * TurnManager.DefaultSpeed + pace - 1) / pace) : null;
         }
     }
 }

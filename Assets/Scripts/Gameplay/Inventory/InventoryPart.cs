@@ -533,6 +533,16 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // Estimate the Speed that AddObject would leave after applying the
+        // same carry penalty, without loading or changing the actor's stats.
+        internal int SpeedWithAddedObject(Entity item)
+        {
+            var speed = ParentEntity?.GetStat("Speed");
+            if (speed == null) return TurnManager.DefaultSpeed;
+            int delta = ComputeCarriedHandlingPenalty(item) - _appliedHandlingCarryPenalty;
+            return delta == 0 ? speed.Value : new Stat(speed) { Penalty = speed.Penalty + delta }.Value;
+        }
+
         /// <summary>
         /// Check if an entity is in inventory (carried or equipped).
         /// </summary>
@@ -605,17 +615,20 @@ namespace CavesOfOoo.Core
             return GetCarriedWeight() > maxCarry;
         }
 
-        private int ComputeCarriedHandlingPenalty()
+        private int ComputeCarriedHandlingPenalty(Entity additionalItem = null)
         {
-            long total = 0;
-            foreach (var item in Objects)
-            {
-                total += HandlingPenalty(item);
-                if (!CarriedStorage.UsesCarriedContents(item) || item.GetPart<ContainerPart>()?.Contents == null) continue;
-                foreach (var child in item.GetPart<ContainerPart>().Contents)
-                    if (child?.GetPart<PhysicsPart>()?.InInventory == item) total += HandlingPenalty(child);
-            }
+            long total = ObjectHandlingPenalty(additionalItem);
+            foreach (var item in Objects) total += ObjectHandlingPenalty(item);
             return (int)Math.Min(int.MaxValue, Math.Max(int.MinValue, total));
+        }
+
+        private static long ObjectHandlingPenalty(Entity item)
+        {
+            long total = HandlingPenalty(item);
+            if (CarriedStorage.UsesCarriedContents(item) && item.GetPart<ContainerPart>()?.Contents is { } contents)
+                foreach (var child in contents)
+                    if (child?.GetPart<PhysicsPart>()?.InInventory == item) total += HandlingPenalty(child);
+            return total;
         }
 
         static long HandlingPenalty(Entity item)
