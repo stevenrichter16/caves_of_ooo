@@ -6,8 +6,10 @@ storage. The chest uses existing set-down, take-up and weight rules. Reading
 the God Recipe Book now lists still batches, forge quenching and
 Tinkering costs from the live definitions. An already-read book opens
 the expanded catalogue on Continue. Tinkering still uses its own
-schematics. Existing ordinary storage and workshop fixtures retain
-their own access and ownership rules.
+schematics. The Mac playtest verified both crafted containers and their
+contents after Continue. 476 of 478 focused tests passed, with two
+pre-existing crafting feedback failures reproduced on the previous code.
+[Craftable storage verification](Verification/MachineSystems/CraftStorageAndRecipeBook20261130/README.md)
 
 **Daily camp pickup at Brinna’s workshop — November 30, 2026.**
 The seller can register or stop a daily agreement for the same installed
