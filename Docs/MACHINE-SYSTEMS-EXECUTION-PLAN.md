@@ -1,3 +1,11 @@
+**Fire choices share a C-menu row — November 30, 2026.**
+The burning cart now shows Put out fire when both water and clay are
+available. Cook stays direct. The Mac run used one measure from the
+selected flask, kept the clay and original meat, and saw cooking go
+away after the cart cooled. Fresh Continue kept the result. All 267
+focused checks passed.
+[Mac playtest and verification](Verification/MachineSystems/CMenuFire20261130/README.md)
+
 **Shaped salvage for Tine’s weir — November 30, 2026.**
 The lasting bill accepts two sound oak or rough field hafts in any mix.
 Keep a hatchet and carry two separate lengths of timber for the braces.

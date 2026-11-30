@@ -1,0 +1,190 @@
+{
+  "package": {
+    "commit": "0b310597379468509c208f1a8577a5fe60bbba5a",
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-fire-20261130/CavesOfOoo.app",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 20.837664,
+    "report": {
+      "path": "/Users/steven/coo-verification/builds/mac-c-menu-fire-20261130/build-report.json",
+      "sha256": "36a7a104b910f11577e81fa755701e3e464cf090fe684842e17bb651abef6188"
+    },
+    "inputManifest": {
+      "path": "/Users/steven/coo-verification/builds/mac-c-menu-fire-20261130/input-pins.json",
+      "sha256": "b12ce75bf11e5ae16326b38709aafe0c7f5920d26c95ba0e43f818276e5ecb20"
+    }
+  },
+  "fixture": {
+    "aim": "Right",
+    "steps": [],
+    "clay": "12403",
+    "flask": "9873",
+    "cart": "12336",
+    "water": 12
+  },
+  "checkpoints": [
+    {
+      "label": "fixture",
+      "tick": 2510,
+      "hp": 33,
+      "structuralHp": 10,
+      "flame": 2,
+      "water": 12,
+      "wet": false,
+      "clay": [
+        {
+          "ID": "12403",
+          "units": 1
+        }
+      ],
+      "raw": true,
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/fixture/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "c6ab91722eb17fcef3fa977825ad5907d24ecc508b089afa30120c0e49544dc2"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/fixture/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "94f16c83e1b749f4719b626a502f20400b3586ce5704e4669643804c758f8026"
+        }
+      ]
+    },
+    {
+      "label": "browsed",
+      "tick": 2510,
+      "hp": 33,
+      "structuralHp": 10,
+      "flame": 2,
+      "water": 12,
+      "wet": false,
+      "clay": [
+        {
+          "ID": "12403",
+          "units": 1
+        }
+      ],
+      "raw": true,
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/browsed/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "a56508e0a5702439285afff985dfa561a3554f2dd7d82fd22278c20f6e1122d9"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/browsed/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "d5aa28f671c584bb338767ec3e77ec11a7ba021c34b2dbf87681f8c3e28f9ec0"
+        }
+      ]
+    },
+    {
+      "label": "quenched",
+      "tick": 2520,
+      "hp": 25,
+      "structuralHp": 10,
+      "flame": 0,
+      "water": 11,
+      "wet": true,
+      "clay": [
+        {
+          "ID": "12403",
+          "units": 1
+        }
+      ],
+      "raw": true,
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/quenched/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "2395d58a9d32c13d444cff3d8f9448ae816ea214a1fc44c3e9f83f9f6f6e2d3a"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/quenched/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "dd9fe55774889c36d6557c2b3bc1c9c453744c3f61cb3b660b85ae619e6bccdf"
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 2520,
+      "hp": 25,
+      "structuralHp": 10,
+      "flame": 0,
+      "water": 11,
+      "wet": true,
+      "clay": [
+        {
+          "ID": "12403",
+          "units": 1
+        }
+      ],
+      "raw": true,
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/continued/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "8f4a24e929a883a14d14ae4d8935c38465ef2ff56ca85ebc90028351b0845463"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "64e8825eafbaa883760c4744f90ecfdb75b7dafa1dbd155697e91c413a0fc6c9"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "red.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/red.xml",
+      "sha256": "a5e446490e64ef70695ef2c28b91c6f228c5c3da946050f5847e7cdd36c59ec8",
+      "total": 4,
+      "passed": 1,
+      "failed": 3,
+      "skipped": 0
+    },
+    "green.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/green.xml",
+      "sha256": "35597ef2b9593be7a9d3ea92e983392558787afd9af14de0f85765cfddd3cc16",
+      "total": 266,
+      "passed": 263,
+      "failed": 3,
+      "skipped": 0
+    },
+    "final.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/final.xml",
+      "sha256": "c0cabec9e25adb7431d4a52d69605784c2db4b45f0dffc08055c92aef1ee14c9",
+      "total": 267,
+      "passed": 267,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "preservation": [
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/packaged-equipment-5yjclb3b/preservation.json",
+      "sha256": "d471eb3627c736f03a0cae591c5321fdbfcbd0571721ef2013a55bf6497cd99c"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/packaged-equipment-5uy1thae/preservation.json",
+      "sha256": "0c45341d3ce9f72fb2d087ffc93effc4544a899822bb532eab757828443a6386"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fire-20261130/01-prior-fire-rows.png",
+      "sha256": "bdb1ea5ee5a172c94fa888441eaeb2f43950ccb52bb504cd45f89dc27e1c2b3f"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fire-20261130/02-consolidated-fire.png",
+      "sha256": "2de657b280b324612e94499a30d909f0c6906249b99f391a14c39b82d45bfaf6"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fire-20261130/03-water-or-clay.png",
+      "sha256": "c5e41691dc54c6999603bf28270b5ed2e76d7f6c3da2565676bb55e53e9a4c4a"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fire-20261130/04-cold-after-continue.png",
+      "sha256": "ff68cff7c98cece13f942dd39f1cc45467b166767e7f67ec5668cfa56fbad07e"
+    }
+  ],
+  "detailsScreenshot": {
+    "path": "/Users/steven/coo-verification/runs/CMenuFire20261130/packaged-equipment-5uy1thae/04-water-details.png",
+    "sha256": "a473e09a2ff478f7166399a9cfc4314c5f712f1f6abc2819f5f48f3c8d93da8b"
+  }
+}
