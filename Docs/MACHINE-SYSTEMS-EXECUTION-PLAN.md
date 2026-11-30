@@ -6,9 +6,12 @@ missed days. Save data carries the agreement, next visit and earned
 payments separately from any in-flight shipment. Registration leaves
 manual sales and one-time bookings available. Four new cases failed
 against the former implementation. The focused native test run passed
-305 cases with the change. Native player-facing verification and a Mac
-package are required before delivery.
-[Daily pickup agreement](MACHINE-WEAPON-MERCHANT-SUPPLY.md#daily-pickups)
+305 cases with the change. In the standalone Mac app, two dawn
+pickups followed Continue and a manual refill. Brinna paid seven
+drams and used the first unit in a flame-quenched long sword.
+The next slice should qualify a second finite supply and an exact
+receiver in another region. Reuse the established local carriage.
+[Verification](Verification/MachineSystems/CinderholdRecurringPickup20261130/README.md)
 
 **Paid camp pickup connects a fitting to Brinna — November 30, 2026.**
 A newly generated Cinderhold workshop has a porter who can collect one
