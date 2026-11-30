@@ -95,6 +95,12 @@ The sump pump and field guard evidence covers one loaded site and one
 resident. Site-wide certification and a paid Causeway shipment remain open.
 [Causeway outlet, bite and Continue](Verification/MachineSystems/CausewayOutletForecast20261129/README.md)
 
+A pickup approach can remain usable through a brief fresh-water film
+on firm ground. The survey distinguishes that passage from the separate
+dry loading square. Pumping a real pool onto the same approach still
+triggers the route warning.
+[Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
+
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.

@@ -126,6 +126,14 @@ namespace CavesOfOoo.Tests
             Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("West: open"));
             Assert.That(PoolUnits(14, 19), Is.Zero, "Reading a quote does not pump any mire.");
 
+            Zone.TileState.WriteCoating(14, 19, "water", 6);
+            Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("West: open"));
+            var outletHint = typeof(FieldPickupPlanPart).GetMethod("OutletAccessHint",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(outletHint.Invoke(null, new object[] { Actor, Zone, Zone.GetCell(14, 19) }),
+                Is.EqualTo("Closes the west approach to your loading square."));
+            Zone.TileState.RemoveCoating(14, 19, "water");
+
             Assert.True(ChooseRow(south, 14, 18));
             Assert.That(PoolUnits(14, 19), Is.EqualTo(20));
             Assert.That(PickupAccess(intake, Actor).Text, Does.Contain("West: blocked"));

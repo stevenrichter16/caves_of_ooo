@@ -185,7 +185,7 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
-            && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y))
+            && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step)
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 
         private static bool UnobstructedStep(Entity worker, Zone zone, Cell step, Entity ignoredPool = null)
@@ -195,6 +195,7 @@ namespace CavesOfOoo.Core
             {
                 if (owner == ignoredPool) continue;
                 if (owner.HasPart<TriggerOnStepPart>() || (owner != worker && owner.HasTag("Creature"))
+                    || owner.HasEffect<BurningEffect>() || owner.GetPart<ThermalPart>()?.IsAflame == true
                     || (owner.HasPart<LiquidPoolPart>() && !MorrowfastSceneRuntime.RiverPoolBelowDeck(step, owner))) return false;
             }
             return true;
@@ -225,9 +226,10 @@ namespace CavesOfOoo.Core
             if (step == null || at == null || end == null || step == end
                 || Math.Abs(step.X - at.X) + Math.Abs(step.Y - at.Y) != 1) return false;
             var state = zone.TileState.Get(step.X, step.Y);
-            return state != null && HasSurfaceCoating(step, state) && state.Residues.Count == 0
+            return state != null && state.Residues.Count == 0
                 && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 && string.IsNullOrEmpty(state.Cloud)
-                && SafeSlipperyCoatings(step, state) && UnobstructedStep(worker, zone, step)
+                && SurfaceCoatingsAllowWalking(step, step, state, withGrit: true, observed: false, out bool slippery)
+                && slippery && UnobstructedStep(worker, zone, step)
                 && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker, step) == 0
                 && Distance(at, end) <= MaximumSteps + 1
                 && RouteToCell(worker, end, zone, plannedStart: step) is { Count: < MaximumSteps };
@@ -236,13 +238,20 @@ namespace CavesOfOoo.Core
         // A local observation, before a particular carrier or route is known.
         // It shares footing with ClearStep and reads only disclosed obstacles.
         internal static bool? ObserveApproachStep(Zone zone, Cell step, Entity viewer)
+            => ObserveFooting(zone, step, viewer, allowBriefWater: false);
+
+        internal static bool? ObserveTransitStep(Zone zone, Cell step, Entity viewer)
+            => ObserveFooting(zone, step, viewer, allowBriefWater: true);
+
+        private static bool? ObserveFooting(Zone zone, Cell step, Entity viewer, bool allowBriefWater)
         {
             if (step == null) return false;
             if (!CellStatusReadout.IsDisclosedCell(zone, step)) return null;
             if (!MorrowfastSceneRuntime.BridgeAnchorDisclosed(step)) return null;
             bool deck = MorrowfastSceneRuntime.BridgeDeckAt(step)?.GetPart<RenderPart>()?.Visible == true;
             Cell disclosedDeck = deck ? step : null;
-            if (!HasUsableFooting(disclosedDeck, zone.TileState.Get(step.X, step.Y))) return false;
+            if (!HasUsableFooting(disclosedDeck, zone.TileState.Get(step.X, step.Y),
+                allowBriefWater ? step : null, observed: true)) return false;
             if (WorldResourceActions.DisclosedGroundOccupant(MorrowfastSceneRuntime.BlockingOwner(step, viewer), zone, step)) return false;
             bool hasGround = deck;
             foreach (var owner in step.Occupants)
@@ -259,41 +268,51 @@ namespace CavesOfOoo.Core
             return hasGround;
         }
 
-        private static bool HasSurfaceCoating(Cell step, ZoneTileState.TileState state)
-        {
-            foreach (var coating in state.Coatings)
-                if (!MorrowfastSceneRuntime.RiverCoatingBelowDeck(step, coating)) return true;
-            return false;
-        }
-
-        private static bool HasUsableFooting(Cell step, ZoneTileState.TileState state)
+        private static bool HasUsableFooting(Cell deck, ZoneTileState.TileState state, Cell waterGround, bool observed = false)
         {
             if (state == null || state.IsEmpty) return true;
             if (state.Heat != 0 || state.Cold != 0 || state.Charge != 0 || !string.IsNullOrEmpty(state.Cloud)
                 || state.Residues.Count > 1) return false;
-            if (state.Residues.Count == 0) return !HasSurfaceCoating(step, state);
 
             // The normal movement resolver already suppresses slips over this grit.
             // The freight route retains its separate checks for ground hazards and contact.
-            var grit = state.Residues[0];
-            if (grit?.Id != CombatUtilityActions.GritResidue || grit.Turns <= 0
-                || grit.Turns == ZoneTileState.Permanent || !string.IsNullOrEmpty(grit.ProjectionOwnerId)) return false;
-            return SafeSlipperyCoatings(step, state);
+            bool withGrit = state.Residues.Count == 1;
+            if (withGrit && (state.Residues[0] is not { Id: CombatUtilityActions.GritResidue,
+                Turns: > 0 and < ZoneTileState.Permanent } grit || !string.IsNullOrEmpty(grit.ProjectionOwnerId))) return false;
+            return SurfaceCoatingsAllowWalking(deck, waterGround, state, withGrit, observed, out _);
         }
 
-        private static bool SafeSlipperyCoatings(Cell step, ZoneTileState.TileState state)
+        private static bool SurfaceCoatingsAllowWalking(Cell deck, Cell waterGround, ZoneTileState.TileState state,
+            bool withGrit, bool observed, out bool slippery)
         {
+            slippery = false;
             foreach (var coating in state.Coatings)
             {
-                if (MorrowfastSceneRuntime.RiverCoatingBelowDeck(step, coating)) continue;
+                if (MorrowfastSceneRuntime.RiverCoatingBelowDeck(deck, coating)) continue;
                 if (coating == null || coating.Turns <= 0 || coating.Turns == ZoneTileState.Permanent
                     || !string.IsNullOrEmpty(coating.ProjectionOwnerId)) return false;
                 var liquid = LiquidRegistry.Get(coating.Id);
-                if (liquid is not { Slippery: true, SlipChance: > 0, BlockAction: false }
-                    || liquid.PerTurnDamage?.Amount > 0 || liquid.StatModifiers?.Count > 0
-                    || liquid.ResistanceModifiers?.Count > 0) return false;
+                if (liquid == null || liquid.BlockAction || liquid.Sticky || liquid.PerTurnDamage?.Amount > 0
+                    || liquid.StatModifiers?.Count > 0 || liquid.ResistanceModifiers?.Count > 0
+                    || !string.IsNullOrEmpty(liquid.FollowOnEffect)) return false;
+                if (coating.Id == "water" && !liquid.Slippery && SupportsBriefWater(waterGround, observed)) continue;
+                if (!withGrit || !liquid.Slippery || liquid.SlipChance <= 0) return false;
+                slippery = true;
             }
             return true;
+        }
+
+        private static bool SupportsBriefWater(Cell step, bool observed)
+        {
+            if (step == null) return false;
+            bool ground = false;
+            foreach (var owner in step.Occupants)
+            {
+                if (observed && !WorldResourceActions.DisclosedGroundOccupant(owner, step.ParentZone, step)) continue;
+                if (owner.GetPart<TileStateSourcePart>() is { Coating: "water", CoatingTurns: > 0 }) return false;
+                ground |= owner.HasTag("Terrain");
+            }
+            return ground;
         }
 
         private static int Distance(Cell a, Cell b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));

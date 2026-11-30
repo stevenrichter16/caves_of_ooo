@@ -128,6 +128,55 @@ namespace CavesOfOoo.Tests
             AssertUnchanged(porter, parcel, shelf, clay, 2, 50);
         }
 
+        [TestCase(6, false)]
+        [TestCase(5, true)]
+        public void PlainSurfaceWaterKeepsTheOnlyReceivingStepOpen(int turns, bool grit)
+        {
+            var (porter, parcel, shelf, clay) = ArrangeQuote(2);
+            var step = LeaveOneReceivingStep();
+            Place("Grass", step.X, step.Y);
+            Zone.TileState.WriteCoating(step.X, step.Y, "water", turns);
+            if (grit) Zone.TileState.WriteResidue(step.X, step.Y, CombatUtilityActions.GritResidue, 4);
+            int before = Clock.TickCount;
+
+            Assert.That(porter.TryQuote(Actor, parcel, shelf, Zone, out var quote, out var refusal), Is.True, refusal);
+            Assert.That(quote.Steps.Count, Is.EqualTo(7));
+            Assert.That(quote.Steps, Does.Contain(step));
+            Assert.That(quote.Fare, Is.EqualTo(5));
+            Assert.That(Zone.TileState.CoatingTurns(step.X, step.Y, "water"), Is.EqualTo(turns));
+            Assert.That(Clock.TickCount, Is.EqualTo(before));
+            AssertUnchanged(porter, parcel, shelf, clay, 2, 50);
+        }
+
+        [TestCase("charge")]
+        [TestCase("unknown")]
+        [TestCase("mire")]
+        [TestCase("pool")]
+        [TestCase("projected")]
+        [TestCase("permanent")]
+        [TestCase("source")]
+        [TestCase("missing-ground")]
+        public void WetSurfaceDoesNotTurnUnconfirmedGroundIntoFooting(string obstruction)
+        {
+            var (porter, parcel, shelf, clay) = ArrangeQuote(2);
+            var step = LeaveOneReceivingStep();
+            if (obstruction != "missing-ground") Place("Grass", step.X, step.Y);
+            Zone.TileState.WriteCoating(step.X, step.Y, "water",
+                obstruction == "permanent" ? ZoneTileState.Permanent : 5);
+            switch (obstruction)
+            {
+                case "charge": Zone.TileState.AddCharge(step.X, step.Y, 1); break;
+                case "unknown": Zone.TileState.WriteCoating(step.X, step.Y, "unidentified-liquid", 5); break;
+                case "mire": Zone.TileState.WriteCoating(step.X, step.Y, "bog-mire", 5); break;
+                case "pool": Place("WaterPuddle", step.X, step.Y); break;
+                case "projected": Zone.TileState.Get(step.X, step.Y).Coatings[0].ProjectionOwnerId = "other-owner"; break;
+                case "source": Place("Grass", step.X, step.Y).AddPart(new TileStateSourcePart { Coating = "water", CoatingTurns = 4 }); break;
+            }
+
+            Assert.That(porter.TryQuote(Actor, parcel, shelf, Zone, out _, out _), Is.False);
+            AssertUnchanged(porter, parcel, shelf, clay, 2, 50);
+        }
+
         [TestCase("embers")]
         [TestCase("heat")]
         [TestCase("acid")]

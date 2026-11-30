@@ -1,0 +1,750 @@
+{
+  "setup": {
+    "earnedCheckpoint": "GleanersOneMeasure20261127/Carrying1060",
+    "controlledAbility": [
+      {
+        "slot": 3,
+        "supplied": "Jet Blast",
+        "fixtureTurn": 1060
+      },
+      {
+        "slot": 3,
+        "supplied": "Jet Blast",
+        "fixtureTurn": 1060
+      }
+    ]
+  },
+  "before": {
+    "tick": 1060,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "porter": [
+      27,
+      20
+    ],
+    "worker": "2697",
+    "workerHp": 28,
+    "wetWorker": false,
+    "order": "77213bc5e1f946b99a1500d6636df64f",
+    "phase": "Carrying",
+    "fare": 7,
+    "box": "2694",
+    "holder": "2697",
+    "shelf": "2695",
+    "delivered": false,
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "water": 0,
+    "charge": 0,
+    "pool": false,
+    "ground": [
+      "Grass",
+      "RoadStone"
+    ],
+    "route": [
+      [
+        27,
+        19
+      ],
+      [
+        27,
+        18
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        32,
+        15
+      ],
+      [
+        32,
+        14
+      ],
+      [
+        32,
+        13
+      ],
+      [
+        32,
+        12
+      ],
+      [
+        32,
+        11
+      ],
+      [
+        32,
+        10
+      ],
+      [
+        33,
+        10
+      ],
+      [
+        34,
+        10
+      ],
+      [
+        35,
+        10
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        37,
+        10
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        39,
+        10
+      ],
+      [
+        40,
+        10
+      ]
+    ],
+    "abilities": [
+      {
+        "slot": 1,
+        "command": "CommandShank"
+      },
+      {
+        "slot": 2,
+        "command": "CommandFlurry"
+      }
+    ],
+    "cone": [
+      [
+        27,
+        19
+      ],
+      [
+        26,
+        19
+      ]
+    ],
+    "targeted": []
+  },
+  "nativeDryWait": {
+    "tick": 1070,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "porter": [
+      27,
+      19
+    ],
+    "worker": "2697",
+    "workerHp": 28,
+    "wetWorker": false,
+    "order": "77213bc5e1f946b99a1500d6636df64f",
+    "phase": "Carrying",
+    "fare": 7,
+    "box": "2694",
+    "holder": "2697",
+    "shelf": "2695",
+    "delivered": false,
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "water": 0,
+    "charge": 0,
+    "pool": false,
+    "ground": [
+      "Grass",
+      "RoadStone"
+    ],
+    "route": [
+      [
+        27,
+        18
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        32,
+        15
+      ],
+      [
+        32,
+        14
+      ],
+      [
+        32,
+        13
+      ],
+      [
+        32,
+        12
+      ],
+      [
+        32,
+        11
+      ],
+      [
+        32,
+        10
+      ],
+      [
+        33,
+        10
+      ],
+      [
+        34,
+        10
+      ],
+      [
+        35,
+        10
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        37,
+        10
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        39,
+        10
+      ],
+      [
+        40,
+        10
+      ]
+    ],
+    "abilities": [
+      {
+        "slot": 1,
+        "command": "CommandShank"
+      },
+      {
+        "slot": 2,
+        "command": "CommandFlurry"
+      },
+      {
+        "slot": 3,
+        "command": "CommandJetBlast"
+      }
+    ],
+    "cone": [
+      [
+        27,
+        19
+      ],
+      [
+        26,
+        19
+      ]
+    ],
+    "targeted": [
+      "Gleaners' porter"
+    ]
+  },
+  "nativeJetBlast": {
+    "tick": 1070,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "porter": [
+      27,
+      19
+    ],
+    "worker": "2697",
+    "workerHp": 28,
+    "wetWorker": false,
+    "order": "77213bc5e1f946b99a1500d6636df64f",
+    "phase": "Carrying",
+    "fare": 7,
+    "box": "2694",
+    "holder": "2697",
+    "shelf": "2695",
+    "delivered": false,
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "water": 5,
+    "charge": 0,
+    "pool": false,
+    "ground": [
+      "Grass",
+      "RoadStone"
+    ],
+    "route": [
+      [
+        27,
+        18
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        32,
+        15
+      ],
+      [
+        32,
+        14
+      ],
+      [
+        32,
+        13
+      ],
+      [
+        32,
+        12
+      ],
+      [
+        32,
+        11
+      ],
+      [
+        32,
+        10
+      ],
+      [
+        33,
+        10
+      ],
+      [
+        34,
+        10
+      ],
+      [
+        35,
+        10
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        37,
+        10
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        39,
+        10
+      ],
+      [
+        40,
+        10
+      ]
+    ],
+    "abilities": [
+      {
+        "slot": 1,
+        "command": "CommandShank"
+      },
+      {
+        "slot": 2,
+        "command": "CommandFlurry"
+      },
+      {
+        "slot": 3,
+        "command": "CommandJetBlast"
+      }
+    ],
+    "cone": [
+      [
+        27,
+        19
+      ],
+      [
+        26,
+        19
+      ]
+    ],
+    "targeted": [
+      "Gleaners' porter"
+    ]
+  },
+  "freshContinue": {
+    "tick": 1070,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "porter": [
+      27,
+      19
+    ],
+    "worker": "2697",
+    "workerHp": 28,
+    "wetWorker": false,
+    "order": "77213bc5e1f946b99a1500d6636df64f",
+    "phase": "Carrying",
+    "fare": 7,
+    "box": "2694",
+    "holder": "2697",
+    "shelf": "2695",
+    "delivered": false,
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "water": 5,
+    "charge": 0,
+    "pool": false,
+    "ground": [
+      "Grass",
+      "RoadStone"
+    ],
+    "route": [
+      [
+        27,
+        18
+      ],
+      [
+        27,
+        17
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        32,
+        15
+      ],
+      [
+        32,
+        14
+      ],
+      [
+        32,
+        13
+      ],
+      [
+        32,
+        12
+      ],
+      [
+        32,
+        11
+      ],
+      [
+        32,
+        10
+      ],
+      [
+        33,
+        10
+      ],
+      [
+        34,
+        10
+      ],
+      [
+        35,
+        10
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        37,
+        10
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        39,
+        10
+      ],
+      [
+        40,
+        10
+      ]
+    ],
+    "abilities": [
+      {
+        "slot": 1,
+        "command": "CommandShank"
+      },
+      {
+        "slot": 2,
+        "command": "CommandFlurry"
+      },
+      {
+        "slot": 3,
+        "command": "CommandJetBlast"
+      }
+    ],
+    "cone": [
+      [
+        27,
+        19
+      ],
+      [
+        26,
+        19
+      ]
+    ],
+    "targeted": [
+      "Gleaners' porter"
+    ]
+  },
+  "delivered": {
+    "tick": 1340,
+    "zone": "Overworld.11.10.0",
+    "player": [
+      28,
+      19
+    ],
+    "porter": [
+      40,
+      12
+    ],
+    "worker": "2697",
+    "workerHp": 28,
+    "wetWorker": false,
+    "order": "77213bc5e1f946b99a1500d6636df64f",
+    "phase": "Delivered",
+    "fare": 7,
+    "box": "2694",
+    "holder": "2695",
+    "shelf": "2695",
+    "delivered": true,
+    "cargo": [
+      "12586bcb43484e67b90c4aff6ecd24eb"
+    ],
+    "water": 0,
+    "charge": 0,
+    "pool": false,
+    "ground": [
+      "Grass",
+      "RoadStone"
+    ],
+    "route": [
+      [
+        40,
+        11
+      ],
+      [
+        40,
+        10
+      ]
+    ],
+    "abilities": [
+      {
+        "slot": 1,
+        "command": "CommandShank"
+      },
+      {
+        "slot": 2,
+        "command": "CommandFlurry"
+      },
+      {
+        "slot": 3,
+        "command": "CommandJetBlast"
+      }
+    ],
+    "cone": [
+      [
+        27,
+        19
+      ],
+      [
+        26,
+        19
+      ]
+    ],
+    "targeted": []
+  },
+  "normalPreservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "tests": {
+    "red": {
+      "counts": {
+        "passed": 23,
+        "failed": 2,
+        "skipped": 0
+      },
+      "failures": {
+        "PlainSurfaceWaterKeepsTheOnlyReceivingStepOpen(6,False)": "  The porter needs a short, clear route to the receiving shelf.\n  Expected: True\n  But was:  False\n",
+        "PlainSurfaceWaterKeepsTheOnlyReceivingStepOpen(5,True)": "  The porter needs a short, clear route to the receiving shelf.\n  Expected: True\n  But was:  False\n"
+      }
+    },
+    "final": {
+      "counts": {
+        "passed": 209,
+        "failed": 3,
+        "skipped": 0
+      },
+      "failures": {
+        "ASelectedWalkIsBookedWithOneBulbAndSurvivesJournalDeletionAndContinue": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n",
+        "BlockedExactLandingKeepsTheBookedCourierAndBulbInTheField": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n",
+        "ExactCrossingPreservesCarrierCargoAndTurnRegistrationAcrossARealSessionRoundTrip": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n"
+      }
+    },
+    "combined-control": {
+      "counts": {
+        "passed": 206,
+        "failed": 6,
+        "skipped": 0
+      },
+      "failures": {
+        "PlainSurfaceWaterKeepsTheOnlyReceivingStepOpen(6,False)": "  The porter needs a short, clear route to the receiving shelf.\n  Expected: True\n  But was:  False\n",
+        "PlainSurfaceWaterKeepsTheOnlyReceivingStepOpen(5,True)": "  The porter needs a short, clear route to the receiving shelf.\n  Expected: True\n  But was:  False\n",
+        "MountedOutletPreviewsItsEffectsOnPickupAccessAndIntakeBiteCoverage": "  Expected: String containing \"West: open\"\n  But was:  \"Box guard 0/8.\nNorth: open\nEast: blocked\nSouth: open\nWest: blocked\"\n",
+        "ASelectedWalkIsBookedWithOneBulbAndSurvivesJournalDeletionAndContinue": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n",
+        "BlockedExactLandingKeepsTheBookedCourierAndBulbInTheField": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n",
+        "ExactCrossingPreservesCarrierCargoAndTurnRegistrationAcrossARealSessionRoundTrip": "SetUp :   The native western allotment should have its own carrier.\n  Expected: not null\n  But was:  null\n"
+      }
+    },
+    "crossing-candidate": {
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failures": {}
+    },
+    "crossing-control": {
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failures": {}
+    }
+  },
+  "screenshots": {
+    "candidate-01-crossing.png": "cec596d940bfd5951b67a8600769e971767fe1e76146dc3532f100a00223c0fe",
+    "candidate-02-fresh-continue.png": "e52af7dbbb5d468c463988ef0f9330295cdca64b533010fdb09d45c350dd8dea",
+    "dry-01-crossing.png": "43a2191687fa6eda5cb49c2795d9cb2e52dd692e5a0ef40cfe76d208cce3d3a1",
+    "candidate-03-delivered.png": "7738ba56105557fbd08073154759797a48a7c203a07a1c161cdd66d257d7959b"
+  }
+}

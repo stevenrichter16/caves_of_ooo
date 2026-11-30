@@ -1,3 +1,12 @@
+**Differentiate a wet road from a pool for #21–27 and #41–45.**
+The Gleaners' porter crosses a short-lived fresh-water film on firm
+ground without detouring or using grit. The player can create that
+film with Jet Blast. A real pool or charge still changes route
+eligibility, and the fitting survey identifies a usable wet approach
+before a pump outlet would close it. Slower traversable ground needs
+its own movement-cost proof.
+[Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
+
 **Add a real receiver before the bridge for #21–27 and #41–45.**
 Pell’s west-bank counter pays eight drams for one raw hearthbulb.
 The earlier allotment harvest can be carried in person, with other

@@ -73,6 +73,15 @@ puddle, decoration or harmless terrain change has no extra cost unless
 it affects that actor’s movement. A missing deck, sealed door or
 insufficient clearance closes the step.
 
+The first footing distinction uses existing movement and contact rules.
+A short-lived, ownerless fresh-water film on firm ground takes the same
+step as a dry square. Jet Blast can leave that film. A maintained source,
+permanent water, an actual pool, or active charge still calls for the
+existing safe approach. Loading spots that require a dry surface keep
+their own placement check. Grit only helps when a slippery layer is
+present.
+[Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
+
 Quote a route for the actual carrier, load and equipment. For each usable
 step, estimate time from real movement costs and keep known risk separate.
 Use a bounded weighted search over local steps. Compare a quick rough

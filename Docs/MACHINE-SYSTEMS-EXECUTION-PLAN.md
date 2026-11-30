@@ -1,3 +1,13 @@
+**Brief freshwater on a loaded route — November 29, 2026.**
+The Gleaners' porter crosses ordinary firm ground briefly wetted by
+Jet Blast. The dry wait and the cast use the same next square and one
+turn. Fresh Continue keeps the porter, exact cargo and remaining film.
+The route still refuses real pools and active hazards. Pump previews
+show when a new pool closes an otherwise usable wet approach. Next
+qualify one movement cost from actual difficult footing, then compare
+it with a longer firm route without inventing a hazard.
+[Loaded footing verification](Verification/MachineSystems/PorterShallowFooting20261129/README.md)
+
 **Equipment quick read — November 29, 2026.**
 Available Gear shows damage and penetration or armor and dodge on
 the item row. The selected-item pane shows core stats, elemental

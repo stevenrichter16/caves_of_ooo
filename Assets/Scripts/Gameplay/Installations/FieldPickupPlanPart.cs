@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
             foreach (var (dx, dy) in LocalPorterPart.ApproachDirections)
             {
                 var step = zone.GetCell(loading.X + dx, loading.Y + dy);
-                bool? ready = LocalPorterPart.ObserveApproachStep(zone, step, context.Viewer);
+                bool? ready = LocalPorterPart.ObserveTransitStep(zone, step, context.Viewer);
                 string direction = SoundingRodPart.Bearing(dx, dy).ToLowerInvariant();
                 if (ready == true) open.Add(direction);
                 unseen |= !ready.HasValue;
@@ -131,14 +131,15 @@ namespace CavesOfOoo.Core
 
         internal static string OutletAccessHint(Entity actor, Zone zone, Cell outlet)
         {
-            if (LocalPorterPart.ObserveApproachStep(zone, outlet, actor) != true) return null;
+            if (LocalPorterPart.ObserveTransitStep(zone, outlet, actor) != true) return null;
             string approach = null;
             foreach (var machine in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
             {
                 var plan = machine.GetPart<FieldPickupPlanPart>();
                 if (plan?.SiteOwner != actor || !Visible(machine, zone) || !Visible(plan.Storage, zone)
                     || !plan.TryGetPickupLayout(actor, zone, out var loading) || !RouteWorkMenu.Visible(loading)) continue;
-                if (outlet == loading) return "Puts a pool on your loading square.";
+                if (outlet == loading && LocalPorterPart.ObserveApproachStep(zone, outlet, actor) == true)
+                    return "Puts a pool on your loading square.";
                 if (Math.Abs(outlet.X - loading.X) + Math.Abs(outlet.Y - loading.Y) == 1)
                     approach ??= $"Closes the {Bearing(loading, outlet).ToLowerInvariant()} approach to your loading square.";
             }
