@@ -1,3 +1,10 @@
+**Stage a delivery without blocking the bridge for #21–27 and #41–45.**
+At Morrowfast, a player-placed camp box off the bridge can hold a real
+catch until Sella books Mira. The same parcel travels to the cooking
+stock. The sign and hand sale still serve players carrying small lots.
+The Mac run kept the fish and fare through Continue and later kept the
+same serving on the shelf. [Ordinary placement and pickup](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
+
 **Combine compatible oil sources for #2, #4, #8, #21–27 and #40.**
 One bottle from the Peat Works strainer can fill the final measure for
 Slip's road lamps or Quillhold's copy desks. The action quotes the liquid

@@ -1,3 +1,10 @@
+**One town verge can hold an owned camp box for a paid pickup.**
+Morrowfast's west bridge gives one clear piece of ground ordinary
+camp box placement. A box there preserves the contents until its owner
+books through Sella. The same carrier and escrow serve the public
+sign and the box. Real deliveries feed the existing outside stove.
+[Native box pickup and kitchen result](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
+
 **Screened sand and grit can balance Wellmeet’s scales.** The temporary
 patch takes two measures in any mix from the pack. The traveler loads the
 cracked counterweight until the beam rides level. This uses the same finite

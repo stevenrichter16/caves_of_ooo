@@ -1,3 +1,13 @@
+**A camp box can supply The Second Bowl — November 30, 2026.**
+The west bridge sign identifies a dry verge two steps south where an
+ordinary camp box can stand. The Mac playtest put the original Stump
+perch in that box and booked Mira with Sella. The order quoted 41
+steps and held 8 drams. Mira carried the exact fish through Continue.
+The outside stove turned it into one serving. The traveler collected
+one dram, Mira earned seven, and another Continue kept the result.
+All 283 focused checks passed. Signed Mac runtime `aa39f40b9`.
+[Native placement, custody and payment](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
+
 **Still outputs and hearth quantities share rows — November 30, 2026.**
 At the camp still, each flask and the batch offer Water and Oil on
 one row. Hearth fuel offers one timber or a larger load on the same

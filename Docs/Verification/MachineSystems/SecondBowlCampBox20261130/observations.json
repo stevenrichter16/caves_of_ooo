@@ -1,0 +1,532 @@
+{
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "aa39f40b9357f0f6724d65bd5c5cccd711f5bb3c",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-second-bowl-camp-box-20261130/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365918957,
+    "seconds": 21.667377,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(554,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "observations": [
+    {
+      "label": "fixture",
+      "tick": 8550,
+      "box": "71590",
+      "at": "(39, 10)",
+      "boxAt": "(-1, -1)",
+      "porterAt": "(16, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "2695",
+      "roasted": [],
+      "phase": "Ready",
+      "OrderID": null,
+      "Price": 0,
+      "Fare": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 200,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "old-at-verge",
+      "tick": 8740,
+      "box": "71590",
+      "at": "(26, 16)",
+      "boxAt": "(-1, -1)",
+      "porterAt": "(16, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "2695",
+      "roasted": [],
+      "phase": "Ready",
+      "OrderID": null,
+      "Price": 0,
+      "Fare": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 200,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "placed",
+      "tick": 8750,
+      "box": "71590",
+      "at": "(26, 16)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(16, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "2695",
+      "roasted": [],
+      "phase": "Ready",
+      "OrderID": null,
+      "Price": 0,
+      "Fare": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 200,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "stocked",
+      "tick": 8750,
+      "box": "71590",
+      "at": "(26, 16)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(16, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "71590",
+      "roasted": [],
+      "phase": "Ready",
+      "OrderID": null,
+      "Price": 0,
+      "Fare": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 200,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "lane-moved",
+      "tick": 9050,
+      "box": "71590",
+      "at": "(48, 20)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(16, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "71590",
+      "roasted": [],
+      "phase": "Ready",
+      "OrderID": null,
+      "Price": 0,
+      "Fare": 0,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 200,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "booked",
+      "tick": 9060,
+      "box": "71590",
+      "at": "(48, 20)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(17, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "71590",
+      "roasted": [],
+      "phase": "Collecting",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 8,
+      "Payout": 0,
+      "reserved": "5d995e53eded4a9495d1b0cb1968d910",
+      "boxReserved": "5d995e53eded4a9495d1b0cb1968d910",
+      "buyerPurse": 192,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "carrying",
+      "tick": 9200,
+      "box": "71590",
+      "at": "(48, 21)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(26, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "morrowfast-owner:west-bank-courier",
+      "roasted": [],
+      "phase": "Carrying",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 8,
+      "Payout": 0,
+      "reserved": "5d995e53eded4a9495d1b0cb1968d910",
+      "boxReserved": null,
+      "buyerPurse": 192,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "continued",
+      "tick": 9200,
+      "box": "71590",
+      "at": "(48, 21)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(26, 14)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": "71588",
+      "custodian": "morrowfast-owner:west-bank-courier",
+      "roasted": [],
+      "phase": "Carrying",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 8,
+      "Payout": 0,
+      "reserved": "5d995e53eded4a9495d1b0cb1968d910",
+      "boxReserved": null,
+      "buyerPurse": 192,
+      "porterPurse": 0,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "received",
+      "tick": 9520,
+      "box": "71590",
+      "at": "(48, 21)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(48, 15)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": null,
+      "custodian": null,
+      "roasted": [
+        "71591"
+      ],
+      "phase": "Delivered",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 0,
+      "Payout": 1,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 192,
+      "porterPurse": 7,
+      "purse": 15,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "paid",
+      "tick": 9520,
+      "box": "71590",
+      "at": "(48, 21)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(48, 15)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": null,
+      "custodian": null,
+      "roasted": [
+        "71591"
+      ],
+      "phase": "Delivered",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 192,
+      "porterPurse": 7,
+      "purse": 16,
+      "Available": 6,
+      "Capacity": 7
+    },
+    {
+      "label": "paid-returned",
+      "tick": 9520,
+      "box": "71590",
+      "at": "(48, 21)",
+      "boxAt": "(26, 17)",
+      "porterAt": "(48, 15)",
+      "buyerAt": "(47, 20)",
+      "seller": "2695",
+      "mira": "morrowfast-owner:west-bank-courier",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "fish": null,
+      "custodian": null,
+      "roasted": [
+        "71591"
+      ],
+      "phase": "Delivered",
+      "OrderID": "5d995e53eded4a9495d1b0cb1968d910",
+      "Price": 1,
+      "Fare": 7,
+      "Escrow": 0,
+      "Payout": 0,
+      "reserved": null,
+      "boxReserved": null,
+      "buyerPurse": 192,
+      "porterPurse": 7,
+      "purse": 16,
+      "Available": 6,
+      "Capacity": 7
+    }
+  ],
+  "tests": {
+    "red": {
+      "path": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/red.xml",
+      "sha256": "20163813809b12aeae43e4c47f2725aa67d839ab65bea7f9dc4541cfc5487dea",
+      "total": 40,
+      "passed": 37,
+      "failed": 3,
+      "failureNames": [
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(False)",
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(True)",
+        "WestBridgeVergePermitsAnOrdinaryBoxWithoutOpeningTheStreetToOtherFittings"
+      ]
+    },
+    "green": {
+      "path": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/green.xml",
+      "sha256": "e9790aaaacf2a5eee752841ef438379030aadc85cd1143c7fe9ae1486387c95b",
+      "total": 283,
+      "passed": 280,
+      "failed": 3,
+      "failureNames": [
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(False)",
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(True)",
+        "WestBridgeVergePermitsAnOrdinaryBoxWithoutOpeningTheStreetToOtherFittings"
+      ]
+    },
+    "final": {
+      "path": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/final.xml",
+      "sha256": "b9589e48df9c0da04e11b5d6a8a3c142cd57c322bb2e90f6d0a9788212fb7040",
+      "total": 283,
+      "passed": 283,
+      "failed": 0,
+      "failureNames": []
+    },
+    "reviewed": {
+      "path": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/reviewed.xml",
+      "sha256": "cb1a91ef0f84f876c024edd97bad3495a2e6ae5af5ac0f7b62ec505821b64dfd",
+      "total": 283,
+      "passed": 283,
+      "failed": 0,
+      "failureNames": []
+    }
+  },
+  "screenshots": {
+    "west-bridge-storage-placement-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/west-bridge-storage-placement-20261130.png",
+      "sha256": "8978602dd496685cfacd044d3c8c09907e97c7a8111b245ed323000cd152c109"
+    },
+    "west-bridge-storage-pickup-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/west-bridge-storage-pickup-20261130.png",
+      "sha256": "45f4c924992b70c63834cef8be10abebc639f82234f6645c4e0203a26e038f6b"
+    },
+    "west-bridge-storage-payment-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/west-bridge-storage-payment-20261130.png",
+      "sha256": "d97b0d1b14581f72eba9217e40f9934ed6f66cc2cca9a195d8b2776a9af03daf"
+    }
+  },
+  "fixtureSetup": {
+    "zone": "Overworld.3.6.0",
+    "tick": 8550,
+    "actor": {
+      "Item1": 39,
+      "Item2": 10
+    },
+    "day": 15,
+    "box": "71590",
+    "buyer": {
+      "Item1": 47,
+      "Item2": 20
+    },
+    "worker": {
+      "Item1": 16,
+      "Item2": 14
+    },
+    "squares": [
+      {
+        "X": 26,
+        "Y": 17,
+        "Reasons": [
+          "poi-zone"
+        ],
+        "there": 12,
+        "home": 29,
+        "landing": {
+          "X": 26,
+          "Y": 16
+        }
+      },
+      {
+        "X": 27,
+        "Y": 17,
+        "Reasons": [
+          "poi-zone",
+          "open-neighbours"
+        ],
+        "there": 12,
+        "home": 29,
+        "landing": {
+          "X": 26,
+          "Y": 16
+        }
+      },
+      {
+        "X": 21,
+        "Y": 14,
+        "Reasons": [
+          "poi-zone"
+        ],
+        "there": 4,
+        "home": null,
+        "landing": {
+          "X": 20,
+          "Y": 14
+        }
+      },
+      {
+        "X": 21,
+        "Y": 15,
+        "Reasons": [
+          "poi-zone"
+        ],
+        "there": 4,
+        "home": null,
+        "landing": {
+          "X": 20,
+          "Y": 14
+        }
+      },
+      {
+        "X": 22,
+        "Y": 15,
+        "Reasons": [
+          "poi-zone",
+          "open-neighbours"
+        ],
+        "there": 5,
+        "home": 32,
+        "landing": {
+          "X": 21,
+          "Y": 14
+        }
+      },
+      {
+        "X": 22,
+        "Y": 16,
+        "Reasons": [
+          "poi-zone",
+          "cell-occupied",
+          "open-neighbours"
+        ],
+        "there": 6,
+        "home": null,
+        "landing": {
+          "X": 21,
+          "Y": 15
+        }
+      },
+      {
+        "X": 28,
+        "Y": 17,
+        "Reasons": [
+          "poi-zone",
+          "ground",
+          "open-neighbours"
+        ],
+        "there": 13,
+        "home": 28,
+        "landing": {
+          "X": 27,
+          "Y": 16
+        }
+      }
+    ]
+  },
+  "preservation": [
+    "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/packaged-equipment-wvdy506t/preservation.json",
+    "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/packaged-equipment-5dh6dxht/preservation.json"
+  ],
+  "packagePins": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/packaged-equipment-5dh6dxht/package-pins.json"
+}

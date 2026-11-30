@@ -63,15 +63,12 @@ after receipt. The ordinary West Bank produce order shares Mira’s time
 and keeps its own stock and payment. Direct fish sales remain available.
 [Native west bridge handoff](Verification/MachineSystems/SecondBowlBridgeHandoff20261130/README.md)
 
-### West bridge storage verge pilot
+### West bridge storage verge
 
-The proposed dry verge at (26,17) is two steps south of the public
-loading sign and clear of both bridge lanes. Give an ordinary camp box
-permission to stand there. A placement survey of the earned save found
-the town placement restriction was the only refusal. From Mira's home,
-the projected walks were 12 steps to the box and 29 onward to Sella.
-The closer west-bank sites had no safe onward walk within the local
-limit or were too crowded for the box.
+An ordinary camp box can stand on the dry verge at (26,17), two steps
+south of the public loading sign. The route lanes stay open. Placement
+still checks the ground, clearance and camp limits. The sign and exact
+local roles must be present for new placements and bookings.
 
 Sella can quote one paid collection of up to three lake perch from the
 placed box. The seller uses ordinary storage and speaks to Sella to book.
@@ -81,9 +78,11 @@ Cancellation at the public sign applies to its own handoff. The buyer
 can cancel collection from either source. A change of footing between
 booking and collection can still delay the same trip.
 
-Keep hand sale and the public handoff available. The pilot uses fish
-already acquired from finite sources. Test ordinary placement, packing,
-walking, custody and kitchen use on a private save before accepting it.
+The player can also carry the fish to Sella or send it from the sign.
+Stocking the box and arranging the trip are separate actions. The
+Mac run quoted 41 steps, with Sella paying Mira seven drams. The fish
+made one serving at the shop's stove. This is a one-off local purchase.
+[Boxed perch, collection and payout](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
 
 **Different fittings can supply one bill.** The Peat Works strainer
 produces ordinary bottled lamp oil. The Slip warden and Quillhold copyists
