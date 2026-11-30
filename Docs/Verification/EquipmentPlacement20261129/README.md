@@ -32,3 +32,12 @@ item-icon check still reports the same four entries. The playtest kept
 all 884 normal quick saves and 87 unrelated tracked files byte-exact.
 
 [Native observations](observations.json) · [Red cases](red-final.xml.gz) · [Focused checks](final-checks.xml.gz) · [Feedback control](feedback-control.xml.gz)
+
+## Mac delivery
+
+The signed universal app built from `1d7497cb3` opened the private
+turn-5980 save on Apple M5. The packaged game displayed both hands,
+opened the centered placement choices for leather armor, showed its
+automatic body slot, and returned to Equipment on Escape. The app
+includes arm64 and x86_64 binaries. The runtime check used arm64.
+[Mac verification receipt](mac-receipt.json)

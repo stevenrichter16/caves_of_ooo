@@ -1,0 +1,63 @@
+{
+  "commit": "1d7497cb320259a630fbe1b7bd2d5353ee66966b",
+  "app": "/Users/steven/coo-verification/builds/mac-1d7497cb3-20261129/CavesOfOoo.app",
+  "buildBytes": 365818061,
+  "buildWarnings": 4,
+  "verifiedOn": "Apple M5",
+  "binaryArchitectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "intelRuntimeChecked": false,
+  "freshContinueTurn": 5980,
+  "removedBodySummaryConfirmed": true,
+  "leftAndRightGreatsword": {
+    "left": {
+      "slot": {
+        "height": 0.018607567932646174,
+        "text": "left hand",
+        "width": 0.058165742800785944,
+        "x": 0.10027759323126907,
+        "y": 0.44364754089959907
+      },
+      "item": {
+        "height": 0.021053018408306645,
+        "text": "< greatsword",
+        "width": 0.0800132843164297,
+        "x": 0.10170847491982912,
+        "y": 0.4221311476695476
+      }
+    },
+    "right": {
+      "slot": {
+        "height": 0.020749324055041263,
+        "text": "right hand",
+        "width": 0.06399475611173189,
+        "x": 0.42730494723431384,
+        "y": 0.44262295096879584
+      },
+      "item": {
+        "height": 0.020512642294673533,
+        "text": "\u00ab greatsword",
+        "width": 0.0770348860667302,
+        "x": 0.43023255698116974,
+        "y": 0.42212072764169706
+      }
+    }
+  },
+  "signatureCheck": "passed",
+  "appFilesChecked": 186,
+  "universalBinariesChecked": 6,
+  "normalSaveFilesPreserved": 866,
+  "normalPreferencesPreserved": true,
+  "fixtureAndRetainedAppsPreserved": true,
+  "evidence": "/Users/steven/coo-verification/runs/EquipmentPlacement20261129/packaged-equipment-7kxyzar1",
+  "evidenceHashes": {
+    "equipment-proof.json": "cf4e30b71abb26608ba5935d7ee105bddaf0e426261c013605eb661f63f71cbb",
+    "preservation.json": "287b827b3d7afdcd52b33b7dc325fc848ec2d1054bf6a6631fcb14175596b439",
+    "package-pins.json": "d744733d68c7768030a8c118aff8fd146c2cb95784d7f85d48c4ab58144d14e1",
+    "equipment-03-body-map.png": "c451ded820dfd7290b0f42c3ed2a57608cf248879c5251668e496319aa476ba7",
+    "equipment-04-placement-dialog.png": "748eb3b7c81725d01457cc8156caecf8deb590c28428aaf38b91d381a3e4cf42",
+    "equipment-05-placement-cancelled.png": "15487977352da483ad10904edefea0b9d4c2136fa6df054df449bbb6afa33209"
+  }
+}
