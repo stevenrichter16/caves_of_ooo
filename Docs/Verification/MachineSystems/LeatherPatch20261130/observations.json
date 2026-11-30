@@ -1,0 +1,198 @@
+{
+  "source": "53533d54a28e8376f77febd403af18bfc042b061",
+  "app": "/Users/steven/coo-verification/builds/mac-leather-patch-20261130/CavesOfOoo.app",
+  "nativeCheckpoints": [
+    {
+      "label": "prepared",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.11.0",
+      "tick": 2470,
+      "armorValue": 2,
+      "broken": true,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": null,
+      "drams": 17,
+      "health": 27,
+      "cart": "12336",
+      "harnessCut": false,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": []
+    },
+    {
+      "label": "cut",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.11.0",
+      "tick": 2480,
+      "armorValue": 2,
+      "broken": true,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": null,
+      "drams": 17,
+      "health": 18,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": [
+        {
+          "ID": "12404",
+          "BlueprintName": "CuredLeatherOffcut"
+        }
+      ]
+    },
+    {
+      "label": "sill-cut",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2520,
+      "armorValue": 2,
+      "broken": true,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": null,
+      "drams": 17,
+      "health": 10,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": [
+        {
+          "ID": "12404",
+          "BlueprintName": "CuredLeatherOffcut"
+        }
+      ]
+    },
+    {
+      "label": "direct",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2520,
+      "armorValue": 3,
+      "broken": false,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": "2699",
+      "drams": 17,
+      "health": 10,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": []
+    },
+    {
+      "label": "direct-continued",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2520,
+      "armorValue": 3,
+      "broken": false,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": "2699",
+      "drams": 17,
+      "health": 10,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": []
+    },
+    {
+      "label": "binding-made",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2530,
+      "armorValue": 2,
+      "broken": true,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": null,
+      "drams": 17,
+      "health": 8,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": [
+        {
+          "ID": "12428",
+          "BlueprintName": "LeatherBindingComponent"
+        }
+      ]
+    },
+    {
+      "label": "binding-repair",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2530,
+      "armorValue": 3,
+      "broken": false,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": "2699",
+      "drams": 17,
+      "health": 8,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": []
+    },
+    {
+      "label": "binding-continued",
+      "gear": "controlled-torn-leather-armor",
+      "zone": "Overworld.10.10.0",
+      "tick": 2530,
+      "armorValue": 3,
+      "broken": false,
+      "held": true,
+      "wearer": null,
+      "repairAuthor": "2699",
+      "drams": 17,
+      "health": 8,
+      "cart": "12336",
+      "harnessCut": true,
+      "harnessCharred": false,
+      "starterDaggerStillWorn": true,
+      "leather": []
+    }
+  ],
+  "controlledSetup": "One canonical leather armor with the built-in Broken effect was added at the earned cold-cart checkpoint.",
+  "tests": {
+    "expectedRedReaderFailures": 2,
+    "focusedPassed": 248
+  },
+  "captures": {
+    "cart": {
+      "file": "/Users/steven/coo-verification/runs/LeatherPatch20261130/packaged-equipment-944vygyy/harness-before-cut.png",
+      "sha256": "738f626cc758b4dc75136f953cb58484b3d55c9c7ec9ff1d50ce82d18070fbf3"
+    },
+    "bill": {
+      "file": "/Users/steven/coo-verification/runs/LeatherPatch20261130/packaged-equipment-944vygyy/repair-bill.png",
+      "sha256": "ae2cb3826047e0697e2e0350dcdf82a19d498f70a6b38bc6760ee1f1ce9d4e39"
+    },
+    "directResult": {
+      "file": "/Users/steven/coo-verification/runs/LeatherPatch20261130/packaged-equipment-ifs2ysa3/patched-after-continue.png",
+      "sha256": "943aecec86e9b779f621fd146a62650d2dd75cc5dd14a5e69a69ac9d2ba0dd74"
+    },
+    "bindingTrim": {
+      "file": "/Users/steven/coo-verification/runs/LeatherPatch20261130/packaged-equipment-248x6i87/offcut-actions.png",
+      "sha256": "51dbe0146cac35b0355a2f4a436d75df7fb877620f42b64058801f7fa09c0465"
+    },
+    "bindingResult": {
+      "file": "/Users/steven/coo-verification/runs/LeatherPatch20261130/packaged-equipment-i9_ap5n7/binding-after-continue.png",
+      "sha256": "943aecec86e9b779f621fd146a62650d2dd75cc5dd14a5e69a69ac9d2ba0dd74"
+    }
+  },
+  "preservation": {
+    "normalSaveFiles": 866,
+    "normalPreferencesExact": true,
+    "protectedTurn44140Exact": true
+  },
+  "independentReview": "Design, source and recorded gameplay checked. Both repairs occur at the same tick as selection. Trimming costs one action."
+}

@@ -1,3 +1,12 @@
+**Reclaimed harness leather can patch armor — November 30, 2026.**
+One sound cured offcut or one finished binding restores eligible torn
+leather equipment through its existing carried repair. In the Mac
+playtest the traveler cut one strip from the overturned cart, then
+patched the same controlled armor directly or first cut the strip into
+a binding. Both routes restored armor value from 2 to 3 and held across
+Continue. The direct patch saved one preparation action.
+[Cart, repair and independent replay review](Verification/MachineSystems/LeatherPatch20261130/README.md)
+
 **A shorter C menu at camp — November 30, 2026.**
 The installed still groups processing, brewing, pickup planning and
 management. Baking offers Pack and Linked camp box on the same action.

@@ -448,6 +448,7 @@ as an alternative to one binding. The same gear stays in the pack and
 regains its armor value. A finished binding and the paid artisan remain practical
 alternatives. A strip may still be cut into a binding for uses that
 need the finished component.
+[Matched repair playtest](Verification/MachineSystems/LeatherPatch20261130/README.md)
 
 **A dry brine rim gives the scraper another field use.**
 At one freshly generated Beating Brine Lens, a wet streak gives way to a

@@ -1805,6 +1805,14 @@ each finding and implement the most valuable improvements in connected slices.
 
 ### Work suited to each environment
 
+**Reclaimed leather supports an existing field repair.** A sound strip
+cut from the overturned cart can patch torn leather equipment. The
+same strip can be trimmed into a finished binding and used for the
+same result. Both use the existing worn-gear repair contract after
+unequipping. The field patch saves one preparation action. This
+connects #2, #4, #8 and #11–14 to the same persistent armor benefit.
+[Matched repair playtest](Verification/MachineSystems/LeatherPatch20261130/README.md)
+
 | Environment | A local use for the shared systems |
 | --- | --- |
 | **Spread riverbanks and farms** | Sill’s exposed gravel can give filtration sand and footing grit. A second use for the same grades would be a farm approach where the traveler can carry small loads by the dry path, scatter grit over a short slick, or arrange one heavier delivery once the same footing is safe. |
