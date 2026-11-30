@@ -61,6 +61,7 @@ Mira delivers to Sella’s actual stock and returns by way of the loading
 point if the direct homeward walk is too long. Sella releases payment
 after receipt. The ordinary West Bank produce order shares Mira’s time
 and keeps its own stock and payment. Direct fish sales remain available.
+[Native west bridge handoff](Verification/MachineSystems/SecondBowlBridgeHandoff20261130/README.md)
 
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the

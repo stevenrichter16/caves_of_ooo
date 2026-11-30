@@ -1,11 +1,14 @@
 **A public loading point for The Second Bowl — November 30, 2026.**
-Mira Reed can take one load of lake perch from a fixed post on the east
-side of the western footbridge. The paid handoff uses the shared
-merchant pickup ledger, exact item custody, and ordinary local walking.
-The two bridge lanes can serve the same delivery. The same fish reaches
-Sella’s shop and outdoor stove, and the seller collects after receipt.
-This covers a local active-zone leg. Review the native receipt before
-treating the route or package as accepted.
+Mira Reed takes one load of lake perch from a fixed post on the east
+side of the western footbridge. In the Mac playtest, the traveler
+stood in the south lane and Mira used the north lane. The same perch
+stayed in her pack through a fresh Continue. Sella received it, cooked
+one serving and paid the traveler one dram. Mira earned six drams
+from Sella’s funds. The route uses the shared merchant pickup ledger
+and ordinary local walking. Scoped regression passed 493/493 before
+the saved-placement refinement. The final merchant suite passed
+37/37. Next qualify a paid pickup fed by the output of a field fitting.
+[Native west bridge handoff](Verification/MachineSystems/SecondBowlBridgeHandoff20261130/README.md)
 
 **A lake perch reaches The Second Bowl — November 30, 2026.**
 Sella Kettle buys lake perch in ordinary trade. On an idle turn she
