@@ -191,9 +191,18 @@ namespace CavesOfOoo.Tests
             Assert.True(store.AddItem(timber));
             Pack.MaxWeight = Pack.GetCarriedWeight();
 
-            var bake = Menu(still).SingleOrDefault(row => row.Name == "BakeClayToPickupBox" && !row.IsDisabled);
+            var stillCell = works.GetEntityCell(still);
+            var top = WorldMenuLayout.Target(still, stillCell, player);
+            Assert.That(top.Select(row => WorldInteractionSystem.ToolGroupHeading(row.Command)),
+                Does.Contain(WorldMenuLayout.Process).And.Contain(WorldMenuLayout.PickupPlan));
+            Assert.False(top.Any(row => row.Name == "BakeClayToPickupBox" || row.Name == "BakeClay"));
+            var processing = WorldMenuLayout.Children(stillCell, player, WorldMenuLayout.Process, still, false);
+            var bakeRow = processing.Single(row => row.Name == "BakeClay");
+            Assert.That(bakeRow.WorldMenuOptions.Select(option => option.Label), Is.EqualTo(new[] { "Pack", "Linked camp box" }));
+            var bake = bakeRow.WorldMenuOptions[1].Action;
             Assert.NotNull(bake, "A nearby linked box can receive a new measure even when the pack is full.");
-            Assert.That(Menu(still).Single(row => row.Name == "BakeClay").IsDisabled, Is.True);
+            Assert.That(bake.IsDisabled, Is.False);
+            Assert.That(bakeRow.WorldMenuOptions[0].Action.IsDisabled, Is.True);
             if (situation != "paid") Pack.MaxWeight = 200;
             if (situation == "locked") store.Locked = true;
             if (situation == "full") store.MaxItems = store.Contents.Count;

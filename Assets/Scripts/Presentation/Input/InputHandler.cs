@@ -3006,7 +3006,7 @@ namespace CavesOfOoo.Rendering
             // keystroke away for the things that are not simple loot.
             if (WorldInteractionSystem.IsPileCell(cell, PlayerEntity))
             {
-                var pileRows = WorldInteractionSystem.BuildPileSummaryActions(cell, PlayerEntity);
+                var pileRows = WorldMenuLayout.Pile(cell, PlayerEntity);
                 if (pileRows.Count > 0)
                 {
                     WorldActionMenuUI.Open(PlayerEntity, target, cell, pileRows, CurrentZone,
@@ -3020,42 +3020,50 @@ namespace CavesOfOoo.Rendering
             OpenWorldActionMenuFor(target, cell, includeBackRow: false);
         }
 
-        /// <summary>
-        /// The "what's here" picker: one row per object in the cell, each
-        /// opening THAT entity's own action menu.
-        ///
-        /// <para>Split out of <see cref="OpenWorldActionMenu"/> because the
-        /// pile branch there now opens the summary instead. The
-        /// "&lt;&lt; everything here" row routes here, so it must be
-        /// reachable WITHOUT going through the summary — otherwise that row
-        /// would reopen the very menu it was selected from.</para>
-        /// </summary>
-        /// <summary>Whether the menu a grouped row was chosen from was a pile summary, so its list's "back" row returns there and not to a single owner's menu.</summary>
-        private bool _toolGroupFromPile;
+        private readonly Stack<WorldActionReaderContext> _worldMenuParents = new();
+
+        private void LeaveWorldMenuGroup()
+        {
+            if (_worldMenuParents.Count > 0)
+                RestoreWorldActionReader(_worldMenuParents.Pop());
+            else
+            {
+                ExitCenteredPopupOverlayViewToGameplay();
+                _inputState = _worldActionMenuReturnState;
+            }
+        }
 
         /// <summary>Opens the list of rows a grouped row stands for, titled by its heading, or goes back from that list to the menu it came from.</summary>
-        private void OpenToolGroupMenu(InventoryAction action, Entity target, Cell cell, bool isPileCell)
+        private void OpenToolGroupMenu(InventoryAction action, Entity target, Cell cell)
         {
             if (action.Command.StartsWith(WorldInteractionSystem.ToolGroupBackPrefix, StringComparison.Ordinal))
             {
-                if (_toolGroupFromPile && cell != null) OpenWorldActionMenu(cell.X, cell.Y);
-                else OpenWorldActionMenuFor(target, cell, includeBackRow: WorldInteractionSystem.IsPileCell(cell, PlayerEntity));
+                LeaveWorldMenuGroup();
                 return;
             }
             string heading = WorldInteractionSystem.ToolGroupHeading(action.Command);
-            var rows = WorldInteractionSystem.BuildToolGroupActions(cell, PlayerEntity, heading, target, isPileCell);
-            if (WorldActionMenuUI == null || rows.Count <= 1)   // only the back row is left: nothing to choose any more
+            if (WorldActionMenuUI == null) return;
+            var previous = BuildReaderContext(WorldActionMenuUI, action);
+            var rows = WorldMenuLayout.Children(cell, PlayerEntity, heading, target, previous.GroupFromPile);
+            if (rows.Count <= 1)
             {
                 MessageLog.Add("There is nothing left to choose here.");
-                _inputState = _worldActionMenuReturnState;
+                if (_worldMenuParents.Count > 0)
+                    RestoreWorldActionReader(previous);
+                else
+                {
+                    WorldActionMenuUI.HideForReader();
+                    _inputState = _worldActionMenuReturnState;
+                }
                 return;
             }
-            _toolGroupFromPile = isPileCell;
-            WorldActionMenuUI.Open(PlayerEntity, target, cell, rows, CurrentZone, false, WorldInteractionSystem.ToolGroupTitle(heading));
+            _worldMenuParents.Push(previous);
+            WorldActionMenuUI.Open(PlayerEntity, target, cell, rows, CurrentZone, false, WorldMenuLayout.Title(heading));
             _inputState = InputState.WorldActionMenuOpen;
             EnterCenteredPopupOverlayView();
         }
 
+        /// <summary>Opens the individual objects in the cell from "everything here".</summary>
         private void OpenTargetPicker(Cell cell)
         {
             if (WorldActionMenuUI == null || cell == null) return;
@@ -3091,7 +3099,7 @@ namespace CavesOfOoo.Rendering
 
             // Actor-aware gather: stations add in-menu crafting toggle rows
             // for the player's carried items (M3-L3 live-playtest finding).
-            var actions = WorldInteractionSystem.GatherCellActions(target, cell, PlayerEntity);
+            var actions = WorldMenuLayout.Target(target, cell, PlayerEntity);
             if (actions.Count == 0)
             {
                 MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
@@ -3142,8 +3150,7 @@ namespace CavesOfOoo.Rendering
             if (WorldActionMenuUI.SelectionCancelled)
             {
                 WorldActionMenuUI.ConsumeSelection();
-                ExitCenteredPopupOverlayViewToGameplay(); // pair with the Enter on open
-                _inputState = _worldActionMenuReturnState;
+                LeaveWorldMenuGroup();
                 return;
             }
 
@@ -3195,6 +3202,7 @@ namespace CavesOfOoo.Rendering
         {
             if (action == null || target == null)
             {
+                _worldMenuParents.Clear();
                 ExitCenteredPopupOverlayViewToGameplay();
                 _inputState = _worldActionMenuReturnState;
                 return;
@@ -3213,6 +3221,10 @@ namespace CavesOfOoo.Rendering
                 _inputState = _worldActionMenuReturnState;
                 return;
             }
+
+            bool marking = action.Command?.StartsWith(CraftingMarkPart.ToggleCommandPrefix, StringComparison.Ordinal) == true;
+            if (!WorldInteractionSystem.IsToolGroupCommand(action.Command) && !marking)
+                _worldMenuParents.Clear();
 
             if (action.Command == LoadoutKeeperPart.Command)
             {
@@ -3262,7 +3274,7 @@ namespace CavesOfOoo.Rendering
             // A grouped row ("set down a kit here (6) >>") opens the list of its rows; the list's "back" row returns to the menu it came from.
             if (WorldInteractionSystem.IsToolGroupCommand(action.Command))
             {
-                OpenToolGroupMenu(action, target, cell, isPileCell);
+                OpenToolGroupMenu(action, target, cell);
                 return;
             }
 
@@ -3357,6 +3369,11 @@ namespace CavesOfOoo.Rendering
 
                 if (target != null && cell != null)
                 {
+                    if (WorldActionMenuUI.ToolGroupHeading != null)
+                    {
+                        RestoreWorldActionReader(BuildReaderContext(WorldActionMenuUI, action));
+                        return;
+                    }
                     // Reopen the STATION's menu with refreshed [x]/[ ] rows —
                     // directly, not via the cell picker (the station may
                     // share its cell with dropped loot).
@@ -4794,7 +4811,7 @@ namespace CavesOfOoo.Rendering
             public Entity Owner;
             public Cell Cell;
             public InventoryAction Identity;
-            public bool Pile, Picker, Back;
+            public bool Pile, Picker, Back, GroupFromPile;
             public string ToolGroup;   // the heading of the opened group the menu is showing, or null
         }
         private WorldActionReaderContext _worldActionReader;
@@ -4802,11 +4819,11 @@ namespace CavesOfOoo.Rendering
         private List<InventoryAction> GatherActionReaderRows(WorldActionReaderContext context)
         {
             if (context.ToolGroup != null)
-                return WorldInteractionSystem.BuildToolGroupActions(context.Cell, PlayerEntity, context.ToolGroup, context.Owner, _toolGroupFromPile);
-            if (context.Pile) return WorldInteractionSystem.BuildPileSummaryActions(context.Cell, PlayerEntity);
+                return WorldMenuLayout.Children(context.Cell, PlayerEntity, context.ToolGroup, context.Owner, context.GroupFromPile);
+            if (context.Pile) return WorldMenuLayout.Pile(context.Cell, PlayerEntity);
             if (context.Picker) return WorldInteractionSystem.BuildTargetPickerActions(context.Cell, PlayerEntity);
             // The same composition the menu was opened with, so the details reader (and the menu it restores) keeps the tool and ignition rows.
-            var actions = WorldInteractionSystem.GatherCellActions(context.Owner, context.Cell, PlayerEntity);
+            var actions = WorldMenuLayout.Target(context.Owner, context.Cell, PlayerEntity);
             if ((context.Back || WorldInteractionSystem.BuildTargetPickerActions(context.Cell, PlayerEntity).Count > 1)
                 && !actions.Exists(a => a.Command == WorldInteractionSystem.PickCellCommand))
                 actions.Add(new InventoryAction("PickCell", "<< everything here", WorldInteractionSystem.PickCellCommand, '\0', 0));
@@ -4817,17 +4834,30 @@ namespace CavesOfOoo.Rendering
         private WorldActionReaderContext BuildReaderContext(WorldActionMenuUI menu, InventoryAction selected)
             => new WorldActionReaderContext { Owner = menu.SelectedTarget, Cell = menu.SelectedCell,
                 Identity = new InventoryAction(selected.Name, selected.Display, selected.Command, selected.Key,
-                    selected.Priority, selected.FireOnActor) { Via = selected.Via }, Pile = menu.SelectedCellIsPile,
-                Picker = menu.IsTargetPicker, Back = menu.HasBackRow, ToolGroup = menu.ToolGroupHeading };
+                    selected.Priority, selected.FireOnActor) { Via = selected.Via, WorldMenuInput = selected.WorldMenuInput }, Pile = menu.SelectedCellIsPile,
+                Picker = menu.IsTargetPicker, Back = menu.HasBackRow, ToolGroup = menu.ToolGroupHeading,
+                GroupFromPile = menu.SelectedCellIsPile || (_worldMenuParents.Count > 0 && _worldMenuParents.Peek().GroupFromPile) };
 
         /// <summary>The fresh row that is the highlighted row again: same name, command and firing target, and run by the same tool (two flasks fill from one pool with one command). <paramref name="matches"/> counts the rows that fit, so an ambiguous or vanished row can be refused.</summary>
         private static InventoryAction FindReaderRow(List<InventoryAction> rows, InventoryAction selected, out int matches)
         {
-            InventoryAction fresh = null; matches = 0;
+            InventoryAction fresh = null;
+            int count = 0;
             foreach (var row in rows)
-                if (row != null && row.Name == selected.Name && row.Command == selected.Command && row.FireOnActor == selected.FireOnActor && ReferenceEquals(row.Via, selected.Via))
-                { fresh = row; matches++; }
+            {
+                if (row?.WorldMenuOptions is { } options)
+                    foreach (var option in options) Match(option.Action);
+                else
+                    Match(row);
+            }
+            matches = count;
             return fresh;
+
+            void Match(InventoryAction row)
+            {
+                if (WorldActionMenuUI.SameAction(row, selected))
+                { fresh = row; count++; }
+            }
         }
 
         private void OpenWorldActionDetailsReader()
@@ -4881,7 +4911,7 @@ namespace CavesOfOoo.Rendering
                 if (IsCurrentExamineOwner(context.Owner, context.Cell))
                 {
                     WorldActionMenuUI.Open(PlayerEntity, context.Owner, context.Cell, actions, CurrentZone, context.Pile,
-                        context.ToolGroup == null ? null : WorldInteractionSystem.ToolGroupTitle(context.ToolGroup));
+                        context.ToolGroup == null ? null : WorldMenuLayout.Title(context.ToolGroup));
                     WorldActionMenuUI.RestoreHighlight(context.Identity);
                     _inputState = InputState.WorldActionMenuOpen;
                     EnterCenteredPopupOverlayView();
@@ -4889,6 +4919,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             WorldActionMenuUI?.HideForReader();
+            _worldMenuParents.Clear();
             MessageLog.Add("That selection is no longer available.");
             _inputState = _worldActionMenuReturnState;
             ExitCenteredPopupOverlayViewToGameplay();

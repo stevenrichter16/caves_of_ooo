@@ -188,9 +188,10 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual("pour >>", pour.Display);
                 Assert.IsFalse(s.Actions.Any(action => action.Group == ToolGroups.Pour));
                 s.Choose(pour);
-                Assert.AreEqual("Pour", Title(s));
+                Assert.AreEqual("Pour onto this tile", Title(s));
                 var choices = s.Actions.Where(action => action.Group == ToolGroups.Pour).ToArray();
-                CollectionAssert.AreEquivalent(new[] { water, water, brine, brine }, choices.Select(action => action.Via));
+                CollectionAssert.AreEquivalent(new[] { water, brine }, choices.Select(action => action.Via));
+                Assert.AreEqual("5/12", choices.Single(action => action.Via == brine).WorldMenuAside);
                 s.Choose(s.Actions.Last());
                 Assert.AreSame(s.Grass, s.Menu.SelectedTarget);
                 Assert.IsNull(s.Menu.ToolGroupHeading);
@@ -199,7 +200,19 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
 
                 string actionName = amount == 1 ? "PourOneLiquid" : "PourLiquid";
-                s.Choose(s.Actions.Single(action => action.Name == actionName && action.Via == brine));
+                var brineRow = s.Actions.Single(action => action.Via == brine);
+                var selected = brineRow.WorldMenuOptions.Single(option => option.Action.Name == actionName).Action;
+                s.Menu.RestoreHighlight(selected);
+                Assert.AreSame(selected, s.Menu.HighlightedAction);
+                var context = typeof(InputHandler).GetMethod("BuildReaderContext", Private)
+                    .Invoke(s.Ui.Input, new object[] { s.Menu, selected });
+                typeof(InputHandler).GetMethod("RestoreWorldActionReader", Private).Invoke(s.Ui.Input, new[] { context });
+                Assert.AreEqual(selected.Command, s.Menu.HighlightedAction.Command,
+                    "Rebuilding the reader's menu preserves the exact vessel and amount.");
+                var select = typeof(WorldActionMenuUI).GetMethod("SelectAction", Private);
+                select.Invoke(s.Menu, new object[] { s.Actions.FindIndex(row => row.Via == brine) });
+                Assert.AreEqual(selected.Command, s.Menu.SelectedAction.Command);
+                s.Choose(s.Menu.SelectedAction);
                 Assert.AreEqual(3, waterContents.Volume);
                 Assert.AreEqual(5 - amount, brineContents.Volume);
                 var pool = s.Cell.Occupants.Select(entity => entity.GetPart<LiquidPoolPart>()).Single(part => part != null);
@@ -208,6 +221,78 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(energy - TurnManager.ActionThreshold + (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
             }
         }
+
+        [Test]
+        public void CampBoxKeepsOpenExamineAndCampWidePackingDistinctFromItsOwnManagement()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var box = s.Content.Factory.CreateEntity("CampBox");
+            var other = s.Content.Factory.CreateEntity("CampBox");
+            InstallFixture(s, box, 5, 4);
+            InstallFixture(s, other, 4, 5);
+
+            s.Open(box);
+            Assert.AreEqual("OpenContainer", s.Actions[0].Command);
+            Assert.True(s.Actions.Any(row => row.Command == "Examine"));
+            Assert.True(s.Actions.Any(row => row.Name == "PackUpCamp"));
+            Assert.False(s.Actions.Any(row => row.Name is "MoveFixture" or "TakeUpFixture" or "HandOverFixture"));
+            var manage = s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.ManageBox);
+            s.Choose(manage);
+            Assert.True(s.Actions.Any(row => row.Name == "TakeUpFixture"));
+            Assert.False(s.Actions.Any(row => row.Name == "PackUpCamp"));
+            LeaveGroup(s);
+            Assert.IsNull(s.Menu.ToolGroupHeading);
+            Assert.AreSame(box, s.Menu.SelectedTarget);
+        }
+
+        [Test]
+        public void LeavingNestedPourReturnsToTheCarriedItemsAndThenToTheSameStill()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var still = s.Content.Factory.CreateEntity("CampStill");
+            InstallFixture(s, still, 5, 4);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            flask.GetPart<LiquidVesselPart>().LiquidId = "water";
+            flask.GetPart<LiquidVesselPart>().Volume = 3;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(flask));
+            GroupedTools(s);
+            s.Open(still);
+            var carried = s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.Carried);
+            int tick = s.Turns.TickCount;
+            s.Choose(carried);
+            s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Pour));
+            Assert.AreEqual(1, s.Actions.Count(row => row.Via == flask));
+            LeaveGroup(s);
+            Assert.AreEqual(WorldMenuLayout.Carried, s.Menu.ToolGroupHeading);
+            Assert.AreEqual(ToolGroups.Pour, WorldInteractionSystem.ToolGroupHeading(s.Menu.HighlightedAction.Command));
+            LeaveGroup(s);
+            Assert.IsNull(s.Menu.ToolGroupHeading);
+            Assert.AreSame(still, s.Menu.SelectedTarget);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+        }
+
+        private static void InstallFixture(Scene scene, Entity fixture, int x, int y)
+        {
+            var installable = fixture.GetPart<InstallablePart>();
+            if (installable == null)
+            {
+                installable = new InstallablePart();
+                fixture.AddPart(installable);
+            }
+            installable.State = InstallablePart.Installed;
+            fixture.GetPart<PhysicsPart>().Takeable = false;
+            var marker = fixture.GetPart<InstallationMarkerPart>();
+            if (marker == null)
+            {
+                marker = new InstallationMarkerPart();
+                fixture.AddPart(marker);
+            }
+            marker.Origin = HeldFixtureActions.PlayerOrigin;
+            Assert.True(scene.Zone.AddEntity(fixture, x, y));
+        }
+
+        private static void LeaveGroup(Scene scene)
+            => typeof(InputHandler).GetMethod("LeaveWorldMenuGroup", Private).Invoke(scene.Ui.Input, null);
 
         static WorldToolProbePart[] GroupedTools(Scene s)
         {

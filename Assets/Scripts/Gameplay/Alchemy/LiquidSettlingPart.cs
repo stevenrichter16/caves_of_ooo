@@ -298,19 +298,19 @@ namespace CavesOfOoo.Core
                 var offer = heat.Value;
                 string command = BakeCommand + flask.ID + "|" + vessel.Volume.ToString(CultureInfo.InvariantCulture);
                 if (offer.Reason != null || room != null)
-                    actions.AddDisabled("BakeClay", label, offer.Code ?? "no_room", offer.Reason ?? room, '\0', 8);
+                    actions.AddDisabled("BakeClay", label, offer.Code ?? "no_room", offer.Reason ?? room, '\0', 8).WorldMenuInput = flask;
                 else
                     actions.AddActionWithHint("BakeClay", label, command,
-                        "Makes 1 fire clay. " + BakeQuote(zone, offer.Fire, vessel.Volume), '\0', 8, false, ActionTime.OneAction);
+                        "Makes 1 fire clay. " + BakeQuote(zone, offer.Fire, vessel.Volume), '\0', 8, false, ActionTime.OneAction).WorldMenuInput = flask;
                 if (storage == null) continue;
                 string storedLabel = "bake 1 fire clay into " + storage.Box.GetDisplayName() + tag;
                 string refusal = offer.Reason ?? BoxBakingRoom(storage);
                 if (refusal != null)
-                    actions.AddDisabled("BakeClayToPickupBox", storedLabel, offer.Code ?? "box_full", refusal, '\0', 8);
+                    actions.AddDisabled("BakeClayToPickupBox", storedLabel, offer.Code ?? "box_full", refusal, '\0', 8).WorldMenuInput = flask;
                 else
                     actions.AddActionWithHint("BakeClayToPickupBox", storedLabel, command + "|" + BakingDestination(plan),
                         $"Leave the clay in the linked box for pickup. Uses {ClayRatio} mire. " + BakeQuote(zone, offer.Fire, vessel.Volume),
-                        '\0', 8, false, ActionTime.OneAction);
+                        '\0', 8, false, ActionTime.OneAction).WorldMenuInput = flask;
             }
         }
 

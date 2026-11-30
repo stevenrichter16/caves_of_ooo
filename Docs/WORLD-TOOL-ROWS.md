@@ -17,7 +17,8 @@ One generic mechanism, no per-tool list:
 | `InventoryAction.TargetCells`, `AtCell(x, y)`, `AtEntity(zone, thing)`, `ActsOnCell(x, y)` | `Inventory/InventoryAction.cs` | A producer tags the row it already shows in the pack with the cell(s) it acts on. `AtEntity` tags every cell a big thing occupies. |
 | `WorldInteractionSystem.WorldCellActionsEvent` (`GetWorldCellActions`) | `Interaction/WorldInteractionSystem.cs` | An item that works on *whatever is in the clicked cell* (a scraper on a vent, a waterskin on a pool) answers this event with rows for that cell, instead of tagging a pack row. |
 | `WorldInteractionSystem.AppendToolActions(rows, cell, actor)` | same | For every item the actor carries or holds: the pack rows (`InventorySystem.GetActions`) that act on this cell, plus the event's rows. |
-| `WorldInteractionSystem.GatherCellActions(target, cell, actor)` | same | The one place the C menu is composed: the target's own rows, what is underfoot, the ignition row, then the tool rows. `InputHandler` builds the live menu only through it (a source pin enforces that), and the pile summary adds the tool rows too. |
+| `WorldInteractionSystem.GatherCellActions(target, cell, actor)` | same | Collects the target's own rows, underfoot actions, ignition and carried tools. The pile summary also collects carried tools. |
+| `WorldMenuLayout` | `Interaction/WorldMenuLayout.cs` | Arranges the collected offers for C. Related commands can share one row with a choice of amount or destination. |
 
 What the dispatcher does to a row before the player sees it:
 
@@ -28,7 +29,7 @@ What the dispatcher does to a row before the player sees it:
 - **Collapses duplicates, and tells apart what differs.** Four identical flasks of the same mire are one choice, not four. Items of one name that hold differently (an empty flask and a full one, a skin with 3 and a skin with 1, a stack of three raw wheat and a stack of two) both stay, each saying what it holds (`fill with water ... [liquid flask] (empty)` and `(5/12 water)`, `cook this stack ... (x2)`), through the small `IToolMenuState` hook that `LiquidVesselPart` and `WaterskinPart` implement and the stack count. Of two rows that read alike, the one you can use is kept, not the one with the lower id.
 - **Shared rows are one choice.** A row marked `Shared` is about the place or the whole kit, not the item that offers it ("make camp here" is offered by every kit and does the same whichever runs it). The menu keeps one, names no item on it and tells no items apart by what they hold.
 - **Comes after the cell's own rows**, most prominent first. The first row of a menu is never a tool, so `C`, direction, `Enter` still examines.
-- **Crowds collapse into one row that opens.** Rows that are the same kind of work share a heading (`InventoryAction.Group`). Most headings group at three rows, such as `set down a kit here (6) >>`. **Ignite** and **Pour** group by distinct source choices. Selecting a group opens the list of those choices. `<< back` returns to the original cell or pile menu. Ungrouped actions such as scraping a vent and dousing a fire stay inline.
+- **Crowds collapse into one row that opens.** Rows that are the same kind of work share a heading (`InventoryAction.Group`). Most headings group at three rows, such as `set down a kit here (6) >>`. **Ignite** groups by distinct usable sources. **Pour** opens a picker when there is a choice of vessel or amount. Escape and the back row return to the preceding menu. Ungrouped actions such as scraping a vent and dousing a fire stay inline.
 - **Nothing for an actor who cannot act**, nothing for a row meant to fire on the actor, and nothing is changed or recorded by asking.
 
 ## Choosing an ignition source
@@ -41,6 +42,24 @@ The submenu uses the same world action routing as the other tool groups.
 It rebuilds its choices from the selected cell and target. Opening it or
 going back is free. The selected command rechecks the exact source before
 lighting, so a dropped or spent item cannot silently switch to another.
+
+## Working at camp
+
+An installed camp still groups its offers under **Process mire and
+brine**, **Brew**, **Pickup plan** and **Manage still**. A bake into
+the pack and a bake from the same flask into the linked box share one
+row. Use Left or Right, the controller's directional pad, or click
+the desired option, then confirm to bake. Each option shows its own
+requirements and spends the original quoted materials.
+
+In **Pour**, highlight the vessel and choose **All** or **1 measure**.
+The preview says how much stays in the vessel and keeps any existing
+fire-cooling consequence. A single one-measure pour stays direct.
+
+At a standing camp box, **Open** stays direct. **Manage box** holds
+individual pickup, move and ownership actions. **Pack up camp** and
+**Break box** keep their own rows when available. Opening a group,
+changing an option or going back spends no turns.
 
 ## Which tools, and where they appear
 

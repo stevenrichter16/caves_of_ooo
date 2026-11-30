@@ -62,6 +62,12 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Hint = "";
 
+        // The world menu can present related commands on one row. Every
+        // option still executes the original action and its original quote.
+        public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
+        public string WorldMenuAside { get; internal set; }
+        internal Entity WorldMenuInput;
+
         /// <summary>Optional presentation for the Recipes tab. Both menus dispatch this same action.</summary>
         public PackRecipeCategory RecipeCategory { get; private set; }
         public string RecipeResult { get; private set; }

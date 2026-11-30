@@ -40,6 +40,9 @@ namespace CavesOfOoo.Rendering
         internal bool UseLedgerView;
         private LedgerModalView _ledger;
         private readonly List<Rect> _ledgerRows = new List<Rect>();
+        private readonly List<Rect> _ledgerOptions = new List<Rect>();
+        private int _optionIndex;
+        private bool _hasOptions;
 
         private const int MIN_POPUP_W = 48;
         private const int MAX_POPUP_W = CenteredPopupLayout.GridWidth - 2;
@@ -64,14 +67,28 @@ namespace CavesOfOoo.Rendering
         public const int MaxHintRows = 3;
         private int _hintRows;
         /// <summary>Lines reserved for the highlighted row's description (zero when no row has one, so every other menu keeps its shape), plus the divider above them.</summary>
-        private int HintBlockRows => _hintRows > 0 ? _hintRows + 1 : 0;
+        private int HintBlockRows => _hintRows > 0 || _hasOptions ? _hintRows + (_hasOptions ? 1 : 0) + 1 : 0;
         /// <summary>How many description lines the menu reserves for these rows at this popup width: the most any one of them needs, at most <see cref="MaxHintRows"/>.</summary>
         public static int HintRowsFor(IEnumerable<InventoryAction> actions, int popupWidth)
         {
             int most = 0;
-            if (actions != null) foreach (var a in actions) if (a != null && !string.IsNullOrWhiteSpace(a.Hint)) most = Mathf.Max(most, WrapHint(a.Hint, popupWidth - 4, MaxHintRows).Count);
+            if (actions != null)
+                foreach (var row in actions)
+                    if (row?.WorldMenuOptions is { } options)
+                        foreach (var option in options) Measure(option.Action);
+                    else
+                        Measure(row);
             return most;
+
+            void Measure(InventoryAction action)
+            {
+                string hint = ActionHint(action);
+                if (!string.IsNullOrWhiteSpace(hint))
+                    most = Mathf.Max(most, WrapHint(hint, popupWidth - 4, MaxHintRows).Count);
+            }
         }
+
+        private static string ActionHint(InventoryAction action) => action?.IsDisabled == true ? action.DisabledReason : action?.Hint;
         /// <summary>Wraps a hint at word boundaries into at most <paramref name="maxLines"/> lines of at most <paramref name="width"/> characters; text past the last line ends in "~".</summary>
         public static List<string> WrapHint(string text, int width, int maxLines)
         {
@@ -139,7 +156,9 @@ namespace CavesOfOoo.Rendering
         /// <summary>What the highlighted row says it does, or an empty string.</summary>
         public string HighlightedHint => HighlightedAction?.Hint ?? "";
 
-        public InventoryAction HighlightedAction => _isOpen && _cursorIndex >= 0 && _cursorIndex < _actions.Count ? _actions[_cursorIndex] : null;
+        private InventoryAction HighlightedRow => _isOpen && _cursorIndex >= 0 && _cursorIndex < _actions.Count ? _actions[_cursorIndex] : null;
+        private IReadOnlyList<(string Label, InventoryAction Action)> HighlightedOptions => HighlightedRow?.WorldMenuOptions;
+        public InventoryAction HighlightedAction => HighlightedOptions is { } options ? options[_optionIndex].Action : HighlightedRow;
         public bool IsTargetPicker => _actions.Count > 0 && _actions.TrueForAll(a => a != null &&
             a.Command != null && a.Command.StartsWith(WorldInteractionSystem.PickTargetCommandPrefix, System.StringComparison.Ordinal));
         public bool HasBackRow => _actions.Exists(a => a != null && a.Command == WorldInteractionSystem.PickCellCommand);
@@ -157,13 +176,39 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>The input owner may layer its reader, then rebuild current actions on return.</summary>
         public void HideForReader() => Close();
+        internal static bool SameAction(InventoryAction row, InventoryAction identity) => row != null && identity != null
+            && row.Name == identity.Name && row.Command == identity.Command && row.FireOnActor == identity.FireOnActor
+            && ReferenceEquals(row.Via, identity.Via) && ReferenceEquals(row.WorldMenuInput, identity.WorldMenuInput);
+
         public void RestoreHighlight(InventoryAction identity)
         {
             if (!_isOpen || identity == null) return;
-            // A tool row is told from another by the item that runs it too: two flasks fill from the same pool with the same command.
-            int found = _actions.FindIndex(a => a != null && a.Name == identity.Name &&
-                a.Command == identity.Command && a.FireOnActor == identity.FireOnActor && ReferenceEquals(a.Via, identity.Via));
-            if (found >= 0) { _cursorIndex = found; ScrollIntoView(); Render(); }
+            for (int row = 0; row < _actions.Count; row++)
+            {
+                var action = _actions[row];
+                if (action?.WorldMenuOptions is { } options)
+                {
+                    for (int choice = 0; choice < options.Count; choice++)
+                        if (SameAction(options[choice].Action, identity))
+                        {
+                            Show(row, choice);
+                            return;
+                        }
+                }
+                else if (SameAction(action, identity))
+                {
+                    Show(row, 0);
+                    return;
+                }
+            }
+
+            void Show(int row, int choice)
+            {
+                _cursorIndex = row;
+                _optionIndex = choice;
+                ScrollIntoView();
+                Render();
+            }
         }
 
         /// <summary>
@@ -189,6 +234,8 @@ namespace CavesOfOoo.Rendering
             _statusLines.Clear();
             if (_titleOverride == null)
                 _statusLines.AddRange(BuildStatusLinesFor(target, cell, zone, actor));
+            else if (_titleOverride == WorldMenuLayout.Title(WorldMenuLayout.Brew))
+                _statusLines.AddRange(BrewMenuReadout.Lines(actor));
             // Physical occupancy cannot distinguish a pile summary from the
             // selected owner's menu after the player chooses an exact target.
             _cellIsPile = _titleOverride == null && isPileSummary;
@@ -207,7 +254,8 @@ namespace CavesOfOoo.Rendering
             }
 
             _hintRows = HintRowsFor(_actions, _popupW);
-            _cursorIndex = 0;
+            _hasOptions = _actions.Exists(row => row?.WorldMenuOptions != null);
+            FocusRow(0);
             _scrollOffset = 0;
             ReadPointer(out _lastMousePosition, out _);
             _selectionMade = false;
@@ -260,13 +308,24 @@ namespace CavesOfOoo.Rendering
                 int hoverRow = GetRowAtMouse();
                 if (hoverRow >= 0 && hoverRow != _cursorIndex)
                 {
-                    _cursorIndex = hoverRow;
+                    FocusRow(hoverRow);
                     Render();
                 }
             }
 
             if (mousePressed)
             {
+                if (UseLedgerView && HighlightedOptions != null && _ledger != null
+                    && _ledger.TryPoint(_lastMousePosition, out var point))
+                {
+                    int option = _ledgerOptions.FindIndex(bounds => bounds.Contains(point));
+                    if (option >= 0)
+                    {
+                        _optionIndex = option;
+                        Render();
+                        return;
+                    }
+                }
                 int clickedRow = GetRowAtMouse();
                 if (clickedRow >= 0 && clickedRow < _actions.Count)
                 {
@@ -285,7 +344,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (_cursorIndex > 0)
                 {
-                    _cursorIndex--;
+                    FocusRow(_cursorIndex - 1);
                     ScrollIntoView();
                     Render();
                 }
@@ -296,10 +355,19 @@ namespace CavesOfOoo.Rendering
             {
                 if (_cursorIndex < _actions.Count - 1)
                 {
-                    _cursorIndex++;
+                    FocusRow(_cursorIndex + 1);
                     ScrollIntoView();
                     Render();
                 }
+                return;
+            }
+
+            if (HighlightedOptions != null
+                && (InputHelper.GetKeyDown(KeyCode.LeftArrow) || InputHelper.GetKeyDown(KeyCode.RightArrow)))
+            {
+                int change = InputHelper.GetKeyDown(KeyCode.LeftArrow) ? -1 : 1;
+                _optionIndex = Mathf.Clamp(_optionIndex + change, 0, HighlightedOptions.Count - 1);
+                Render();
                 return;
             }
 
@@ -315,7 +383,7 @@ namespace CavesOfOoo.Rendering
                 var key = MenuShortcutMap.Key(_shortcuts[i]);
                 if (key != KeyCode.None && InputHelper.GetKeyDown(key))
                 {
-                    if (!(_actions[i] != null && _actions[i].IsDisabled)) SelectedActivationKey = key;
+                    SelectedActivationKey = key;
                     SelectAction(i);
                     return;
                 }
@@ -327,15 +395,36 @@ namespace CavesOfOoo.Rendering
         private void SelectAction(int index)
         {
             if (index < 0 || index >= _actions.Count) return;
-            // A disabled row says why and nothing else: no selection, no turn, no transaction, and the menu stays open.
-            if (_actions[index] != null && _actions[index].IsDisabled)
+            if (index != _cursorIndex)
             {
-                ReportDisabled(_actions[index]);
+                FocusRow(index);
+                ScrollIntoView();
+            }
+            var action = HighlightedAction;
+            // A disabled row says why and nothing else: no selection, no turn, no transaction, and the menu stays open.
+            if (action?.IsDisabled == true)
+            {
+                SelectedActivationKey = KeyCode.None;
+                ReportDisabled(action);
+                Render();
                 return;
             }
             _selectionMade = true;
-            _selectedAction = _actions[index];
+            _selectedAction = action;
             Close();
+        }
+
+        private void FocusRow(int index)
+        {
+            _cursorIndex = index;
+            _optionIndex = 0;
+            if (HighlightedOptions is not { } options) return;
+            for (int i = 0; i < options.Count; i++)
+                if (!options[i].Action.IsDisabled)
+                {
+                    _optionIndex = i;
+                    return;
+                }
         }
 
         /// <summary>Logs a disabled row's reason and records the refusal (spec S3). Shared by Enter, click, hotkey and controller selection.</summary>
@@ -566,7 +655,7 @@ namespace CavesOfOoo.Rendering
                         label = label.Substring(0, maxLabelLen - 1) + "~";
                     // A disabled row is listed, but dim even when highlighted.
                     DrawText(5, rowY, label,
-                        action.IsDisabled ? QudColorParser.DarkGray : selected ? QudColorParser.White : QudColorParser.Gray);
+                        RowDisabled(action) ? QudColorParser.DarkGray : selected ? QudColorParser.White : QudColorParser.Gray);
                 }
 
                 if (_scrollOffset > 0)
@@ -575,11 +664,18 @@ namespace CavesOfOoo.Rendering
                     DrawChar(_popupW - 2, contentY + visibleCount - 1, 'v', QudColorParser.Gray);
             }
             // The highlighted row says what it does, in small text under the list.
-            if (_hintRows > 0 && HighlightedAction != null)
+            int hintY = contentY + visibleCount + 1;
+            if (_hasOptions)
             {
-                var described = WrapHint(HighlightedAction.Hint, _popupW - 4, _hintRows);
-                for (int hi = 0; hi < described.Count; hi++) DrawText(2, contentY + visibleCount + 1 + hi, described[hi], QudColorParser.Gray);
+                if (HighlightedOptions is { } options)
+                {
+                    string choice = "[< >] " + options[_optionIndex].Label;
+                    DrawText(2, hintY, choice, QudColorParser.BrightYellow);
+                }
+                hintY++;
             }
+            var described = WrapHint(ActionHint(HighlightedAction), _popupW - 4, _hintRows);
+            for (int hi = 0; hi < described.Count; hi++) DrawText(2, hintY + hi, described[hi], QudColorParser.Gray);
             string footer = controller
                 ? (_titleOverride != null ? "[A]select [B]back" : "[A]select [B]back [LT+RT]details")
                 : (_titleOverride != null ? "[Enter]ok [Esc]back" : "[F1]details [Enter]ok [Esc]back");
@@ -596,14 +692,15 @@ namespace CavesOfOoo.Rendering
             const int width = 940, line = 34, step = 39;
             int count = Mathf.Min(_actions.Count, POPUP_MAX_VISIBLE);
             int statusHeight = _statusLines.Count == 0 ? 0 : _statusLines.Count * 20 + 18;
-            int hintLines = Mathf.Max(_hintRows, _actions.Exists(a => a?.IsDisabled == true) ? 2 : 0);
-            int hintHeight = hintLines == 0 ? 0 : 24 + hintLines * 23;
+            int hintLines = Mathf.Max(_hintRows, _actions.Exists(RowDisabled) ? 2 : 0);
+            int hintHeight = (hintLines == 0 ? 0 : 24 + hintLines * 23) + (_hasOptions ? 38 : 0);
             int rangeHeight = _actions.Count > count ? 24 : 0;
             int height = 78 + statusHeight + Mathf.Max(1, count) * step + rangeHeight + hintHeight + 48;
             _ledger ??= LedgerModalView.Create(transform, "WorldActionLedger");
             _ledger.Begin(PopupCamera, width, height);
             bool details = _titleOverride == null || ToolGroupHeading != null;
             string footer = NativeGamepadInput.IsConnected ? "A Select    B Back" : "Enter Select    Esc Back";
+            if (_hasOptions) footer = (NativeGamepadInput.IsConnected ? "D-pad ←/→ Change choice    " : "←/→ Change choice    ") + footer;
             if (details) footer += NativeGamepadInput.IsConnected ? "    LT + RT Details" : "    F1 Details";
             _ledger.Card(BuildTitle(), footer);
 
@@ -622,6 +719,7 @@ namespace CavesOfOoo.Rendering
             }
 
             _ledgerRows.Clear();
+            _ledgerOptions.Clear();
             if (count == 0)
             {
                 _ledger.Label(new Rect(28, y, width - 56, step), "No actions available", LMuted);
@@ -634,9 +732,9 @@ namespace CavesOfOoo.Rendering
                 var row = new Rect(24, y, width - 48, line);
                 _ledgerRows.Add(row);
                 string key = _shortcuts[index] == '\0' || NativeGamepadInput.IsConnected ? null : _shortcuts[index].ToString();
-                bool disabled = action?.IsDisabled == true;
+                bool disabled = RowDisabled(action);
                 _ledger.Row(row, action?.Display ?? action?.Name, index == _cursorIndex,
-                    key, disabled ? "Unavailable" : null, disabled);
+                    key, disabled ? "Unavailable" : action?.WorldMenuAside, disabled);
                 y += step;
             }
             if (rangeHeight > 0)
@@ -648,17 +746,40 @@ namespace CavesOfOoo.Rendering
             }
             if (hintHeight > 0 && HighlightedAction is { } selected)
             {
-                string hint = selected.IsDisabled ? selected.DisabledReason : selected.Hint;
+                string hint = ActionHint(selected);
                 if (!string.IsNullOrWhiteSpace(hint))
                 {
                     _ledger.Box(new Rect(24, y + 2, width - 48, hintHeight - 3), LPanel);
-                    _ledger.Label(new Rect(36, y + 7, width - 72, 21),
-                        selected.IsDisabled ? "Unavailable" : "Action details", selected.IsDisabled ? LRed : LGold, 15, bold: true);
-                    _ledger.Label(new Rect(36, y + 30, width - 72, hintHeight - 30), hint,
+                    int textY = y + 30;
+                    if (HighlightedOptions is { } options)
+                    {
+                        int x = 36;
+                        for (int i = 0; i < options.Count; i++)
+                        {
+                            var chip = new Rect(x, y + 8, 164, 29);
+                            _ledgerOptions.Add(chip);
+                            _ledger.Frame(chip, i == _optionIndex ? LGold : LBorder, i == _optionIndex ? LSelected : LBackground);
+                            _ledger.Label(chip, options[i].Label, options[i].Action.IsDisabled ? LMuted : LInk, 16, TextAnchor.MiddleCenter);
+                            x += 172;
+                        }
+                        textY = y + 46;
+                    }
+                    else
+                        _ledger.Label(new Rect(36, y + 7, width - 72, 21),
+                            selected.IsDisabled ? "Unavailable" : "Action details", selected.IsDisabled ? LRed : LGold, 15, bold: true);
+                    _ledger.Label(new Rect(36, textY, width - 72, y + hintHeight - textY), hint,
                         LInk, 18, TextAnchor.UpperLeft, wrap: true, fit: true);
                 }
             }
             _ledger.End();
+        }
+
+        private static bool RowDisabled(InventoryAction row)
+        {
+            if (row?.WorldMenuOptions is not { } options) return row?.IsDisabled == true;
+            foreach (var option in options)
+                if (!option.Action.IsDisabled) return false;
+            return true;
         }
 
         private void ComputePopupPosition()
