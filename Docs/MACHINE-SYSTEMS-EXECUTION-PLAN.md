@@ -1,3 +1,13 @@
+**Shorter treatment menus at Posy — November 30, 2026.**
+The Setters’ bench groups Lacquer gear and Set a Bower sign.
+F1 returns to the exact piece, even when two pieces share a refusal.
+The signed Mac trial earned eight regard, mined one quartz and used
+it on the original cloak. One supplied resin in the private fork
+added one armor to that cloak. The sign raised regard to 13, and
+fresh Continue kept both treatments and the spent supplies.
+All 329 focused checks passed. Signed Mac runtime `2593f3673`.
+[Mac playtest and screenshots](Verification/MachineSystems/PosyBenchMenu20261130/README.md)
+
 **One screened measure can travel from the Stump to the Gleaners' well — November 30, 2026.**
 The sale box packed one measure from the original screened pair. The
 traveler stored the other in the public parcel. The steward took the

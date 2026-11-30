@@ -1,3 +1,11 @@
+**Make regional gear-work choices easier to compare.**
+At Posy, the same bench offers lacquer and the Bower sign under
+distinct headings. It previews exact gear, materials and effects.
+Fresh Mac play carried real quartz from the Gleaners’ glade to the
+bench, spent it on a worn piece and kept the saved regard. One
+supplied resin in the controlled branch exposed the lacquer choice.
+[Posy menu, supply and Continue](Verification/MachineSystems/PosyBenchMenu20261130/README.md)
+
 **Pack a screened clay pair for a one-measure buyer under #21–27 and #41–45.**
 The Gleaners' sale box takes one measure from a carried pair and leaves
 the other with the traveler. Booking reserves the exact unit for the

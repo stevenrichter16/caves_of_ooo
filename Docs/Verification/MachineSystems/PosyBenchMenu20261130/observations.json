@@ -1,0 +1,580 @@
+{
+  "earlierRuntime": "a92374602",
+  "runtime": "2593f3673c5d3c731cb47ce4f383860faa921b00",
+  "build": {
+    "output": "/Users/steven/coo-verification/builds/mac-posy-bench-menu-20261130/CavesOfOoo.app",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 22.145546
+  },
+  "tests": {
+    "red": {
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "final": {
+      "total": 329,
+      "passed": 329,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "fixture": {
+    "bench": "14514",
+    "player": "2699",
+    "quartz": "16866",
+    "resin": "16867"
+  },
+  "saves": [
+    {
+      "label": "start",
+      "tick": 16430,
+      "zone": "Overworld.11.10.0",
+      "at": "(41, 9)",
+      "hp": 40,
+      "money": 66,
+      "regard": 0,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [],
+      "quartzVein": true
+    },
+    {
+      "label": "bench-stranger",
+      "tick": 16620,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 66,
+      "regard": 0,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [],
+      "quartzVein": true
+    },
+    {
+      "label": "concern-complete",
+      "tick": 17470,
+      "zone": "Overworld.5.9.0",
+      "at": "(59, 8)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [],
+      "quartzVein": true
+    },
+    {
+      "label": "quartz-earned",
+      "tick": 17750,
+      "zone": "Overworld.11.10.0",
+      "at": "(32, 9)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [
+        {
+          "ID": "16866",
+          "BlueprintName": "GlowQuartz",
+          "count": 1
+        }
+      ],
+      "quartzVein": false
+    },
+    {
+      "label": "bench-ready",
+      "tick": 17940,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [
+        {
+          "ID": "16866",
+          "BlueprintName": "GlowQuartz",
+          "count": 1
+        }
+      ],
+      "quartzVein": false
+    },
+    {
+      "label": "working",
+      "tick": 17940,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [
+        {
+          "ID": "16866",
+          "BlueprintName": "GlowQuartz",
+          "count": 1
+        },
+        {
+          "ID": "16867",
+          "BlueprintName": "PitchpodResin",
+          "count": 1
+        }
+      ],
+      "quartzVein": false
+    },
+    {
+      "label": "browsed",
+      "tick": 17940,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        }
+      ],
+      "minerals": [
+        {
+          "ID": "16866",
+          "BlueprintName": "GlowQuartz",
+          "count": 1
+        },
+        {
+          "ID": "16867",
+          "BlueprintName": "PitchpodResin",
+          "count": 1
+        }
+      ],
+      "quartzVein": false
+    },
+    {
+      "label": "lacquered",
+      "tick": 17950,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 8,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 2,
+          "dodge": 1,
+          "lacquer": 1,
+          "sign": null
+        }
+      ],
+      "minerals": [
+        {
+          "ID": "16866",
+          "BlueprintName": "GlowQuartz",
+          "count": 1
+        }
+      ],
+      "quartzVein": false
+    },
+    {
+      "label": "signed",
+      "tick": 17960,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 13,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 2,
+          "dodge": 1,
+          "lacquer": 1,
+          "sign": "BowerFolk"
+        }
+      ],
+      "minerals": [],
+      "quartzVein": false
+    },
+    {
+      "label": "continued",
+      "tick": 17960,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 13,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 2,
+          "dodge": 1,
+          "lacquer": 1,
+          "sign": "BowerFolk"
+        }
+      ],
+      "minerals": [],
+      "quartzVein": false
+    },
+    {
+      "label": "refused",
+      "tick": 17960,
+      "zone": "Overworld.5.9.0",
+      "at": "(39, 14)",
+      "hp": 40,
+      "money": 86,
+      "regard": 13,
+      "worn": [
+        {
+          "ID": "2703",
+          "BlueprintName": "Dagger",
+          "armor": null,
+          "dodge": null,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2704",
+          "BlueprintName": "Buckler",
+          "armor": 1,
+          "dodge": 1,
+          "lacquer": null,
+          "sign": null
+        },
+        {
+          "ID": "2705",
+          "BlueprintName": "Cloak",
+          "armor": 2,
+          "dodge": 1,
+          "lacquer": 1,
+          "sign": "BowerFolk"
+        }
+      ],
+      "minerals": [],
+      "quartzVein": false
+    }
+  ],
+  "normalState": {
+    "earlier": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [
+            "PT_Run"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "ae2620e19f0a930dfb87a56a887d5297b3319b5427726e824bba99f6f6b374de",
+        "Quick.json.bak": "14373999058be6908490eeea7072763558982e2517eaa3ccfb4cbea98b7d3550",
+        "Quick.sav.gz": "48aaaa5fda6724a62f8a01873ee2fc314893134ad81721f9f1c5c0a69eb059fb",
+        "Quick.sav.gz.bak": "353ab1bd6577bca460ff33f17c69716d79aae59de83b8cb8afcb15b75b257598"
+      },
+      "playerStopped": true
+    },
+    "candidate": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "6f994cfc57fd7df38a1f675ea4f3e4624586e9c0e120ef71ce3b35a635393990",
+        "Quick.json.bak": "4aa0c665b6381bf22b556dc7cbcc182dca73b33c48a75ba5398009d03e102f13",
+        "Quick.sav.gz": "370ca574036c90613e0db08827bd4a3c25a0f20794e7b8fe512f3c10ae4d6e08",
+        "Quick.sav.gz.bak": "b889f0c4278727746682d31da78ac4614bafc3e2916e97fd15532eee79ff8040"
+      },
+      "playerStopped": true
+    }
+  },
+  "evidence": {
+    "Docs/Verification/MachineSystems/PosyBenchMenu20261130/01-earlier-bench.png": "dd00280d6192622a84feca355f70d6795bd67a3c933f02b8afd697b8fb912f4f",
+    "Docs/Verification/MachineSystems/PosyBenchMenu20261130/02-grouped-bench.png": "d1940140b847ff28e71b8cea910935a3951a5031f975f011d1eb3007304e805d",
+    "Docs/Verification/MachineSystems/PosyBenchMenu20261130/03-lacquer.png": "8364e26997688242e96029837e1cd3cc2770a99116b4d02939792677b2065be6",
+    "Docs/Verification/MachineSystems/PosyBenchMenu20261130/04-bower-sign.png": "3a9eb3bd42e30d8cd2b7e9afa453fc3aaa5a6af3130964b77611b8ce4c0a16a8",
+    "Docs/Verification/MachineSystems/PosyBenchMenu20261130/05-blocked-choice.png": "e35074b681deda97d42a4cdda80c72486ca056ac27607223ddb9ac50e5eca64b",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/red.xml": "aeef509496179af7982509888c9e47e2f5058ac20544e1212549645a1a4f0a59",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/final.xml": "447a03d1c6ff1987374b651d37f0e8b9eb8edd03606a97cbf7074188ac5f23b1",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/save-graph.json": "808bf6d4afca1a3e3abf1bf10bad76c2526372b226f7bad7005821287fbed763",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-j1vnqcnm/stranger-bench.png": "90397d453874ddf98cd4fe44b26dfdfbe6dc101846314b7502c378e9951784dc",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-j1vnqcnm/quartz-yield.png": "adcaa20f2f0212e8474c2fecac01ce1cb4b0a6ae4fecc6a297d234c88acdb947",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-uixmlf2f/lacquer-details.png": "f8556dc20c158383e302992a8e80afebf279263abf1dbbf26108cac86d74d6e5",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-uixmlf2f/lacquer-returned.png": "8dd0900044f79eb40041efd58e0061f4d41bbfab1e5237ea87f4abc7346e8c54",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-uixmlf2f/blocked-dagger-details.png": "6a4d10462db963a80290a6374ec3e0d3f7bb2b9d11bc8d1379c4b36378e224ce",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-uixmlf2f/after-sign-02-continued.png": "d4943067cf4a644dcad6b9caaca33a196ced0503ad7ecc1a2828b0ca76e435cb",
+    "/Users/steven/coo-verification/runs/PosyBenchMenu20261130/packaged-equipment-uixmlf2f/declined-sign.png": "c7ad671bab1c9a4c6861b8f0283eea357473396622d5c1d0a25a4e6eb01ace81",
+    "/Users/steven/coo-verification/builds/mac-posy-bench-menu-20261130/build-report.json": "4bde2cdee5595a85d1a2dc74dda7daeea49f81367840caa80e74c5ae9eea3bf1"
+  }
+}

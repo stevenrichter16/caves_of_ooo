@@ -1,3 +1,11 @@
+**Posy’s Setters present gear treatments by material and purpose.**
+The lacquer and Bower sign choices stay tied to the exact piece. One
+ready option stays on the first menu. Related choices share a row and
+retain each refusal. Lacquer uses finite pitchpod resin for armor.
+The Bower sign uses one glow-quartz and grants regard while worn.
+Both treatments check current regard when confirmed.
+[Native gear and save checks](Verification/MachineSystems/PosyBenchMenu20261130/README.md)
+
 **A screened clay pair can supply a one-measure sale.**
 An empty one-measure parcel offers **Pack one measure** when an exact
 compatible pair is directly carried. Splitting and packing commit together
