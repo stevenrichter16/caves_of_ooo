@@ -1,3 +1,13 @@
+**Still outputs and hearth quantities share rows — November 30, 2026.**
+At the camp still, each flask and the batch offer Water and Oil on
+one row. Hearth fuel offers one timber or a larger load on the same
+row. The selected choice shows its yield or cost, and F1 names the
+specific action. The Mac test settled 12 mire into 3 oil in the
+original flask and added 20 retained fuel from three timbers at the
+original Sill hearth. Both results survived fresh Continue. All
+346 focused checks passed. Signed Mac runtime `1a97ba260`.
+[Mac playtest, screenshots and regression](Verification/MachineSystems/CMenuChoices20261130/README.md)
+
 **Fire choices share a C-menu row — November 30, 2026.**
 The burning cart now shows Put out fire when both water and clay are
 available. Cook stays direct. The Mac run used one measure from the

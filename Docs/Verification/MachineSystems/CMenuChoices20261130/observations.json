@@ -1,0 +1,361 @@
+{
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "1a97ba26079315a482a0119bd1babed270165feb",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-choices-final-20261130/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365916397,
+    "seconds": 21.359913,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(554,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "packagePins": "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-zhx6c0f4/package-pins.json",
+  "packagePinFields": [
+    "build",
+    "buildReportSha256",
+    "inputManifestSha256",
+    "committedInputs",
+    "stagingImportChanges",
+    "appFiles",
+    "universalBinaries",
+    "retainedAppFiles",
+    "inputHelperSha256",
+    "recognizerSha256",
+    "equipmentGeometryRecognizerSha256"
+  ],
+  "tests": {
+    "red": {
+      "xml": "/Users/steven/coo-verification/runs/CMenuChoices20261130/red.xml",
+      "sha256": "320a4adeae7fb6354a5bb292f1cc21f436f0b9bd2fd7055e553327522cb1dd95",
+      "total": 25,
+      "passed": 23,
+      "failed": 2,
+      "failureNames": [
+        "HearthGroupsFuelChoicesAndOnlySpendsTheSelectedFuel",
+        "StillOffersWaterAndOilOnOneRowPerFlaskAndOneRowForTheBatch"
+      ]
+    },
+    "green": {
+      "xml": "/Users/steven/coo-verification/runs/CMenuChoices20261130/green.xml",
+      "sha256": "ceebe0ef07587c53dd757c9297004032fe153c118698c84ad56aaeff3cc62ee2",
+      "total": 346,
+      "passed": 342,
+      "failed": 4,
+      "failureNames": [
+        "RealHearthWorkRefusalOrOuterFailureSpendsNothing(\"FeedCookingFireFull\",False)",
+        "RealHearthWorkRefusalOrOuterFailureSpendsNothing(\"FeedCookingFireFull\",True)",
+        "RealHearthWorkRowDeclaresAndSpendsExactlyOneAction(\"FeedCookingFireFull\")",
+        "UndeclaredNewHearthWorkStillCommitsButLosesItsTurn_Control(\"FeedCookingFireFull\")"
+      ]
+    },
+    "final": {
+      "xml": "/Users/steven/coo-verification/runs/CMenuChoices20261130/final.xml",
+      "sha256": "0848336f3ab8276947925bb30c3553caf1e77bdea98c42c30d49f0971a3ddcca",
+      "total": 346,
+      "passed": 346,
+      "failed": 0,
+      "failureNames": []
+    },
+    "final-reader": {
+      "xml": "/Users/steven/coo-verification/runs/CMenuChoices20261130/final-reader.xml",
+      "sha256": "7f53a0c55591e1f8f95eab424b6a7c8a582cc63290f24263878bd6b49571a074",
+      "total": 346,
+      "passed": 346,
+      "failed": 0,
+      "failureNames": []
+    }
+  },
+  "snapshots": [
+    {
+      "label": "still",
+      "tick": 5170,
+      "position": "(41, 3)",
+      "fires": [
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "fuel": 19.6000137,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "bog-mire",
+          "volume": 12
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "brine",
+          "volume": 12
+        }
+      ]
+    },
+    {
+      "label": "final-still-browsed",
+      "tick": 5170,
+      "position": "(41, 3)",
+      "fires": [
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "fuel": 19.6000137,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "bog-mire",
+          "volume": 12
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "brine",
+          "volume": 12
+        }
+      ]
+    },
+    {
+      "label": "final-still-oil",
+      "tick": 5180,
+      "position": "(41, 3)",
+      "fires": [
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "fuel": 14.3000135,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 3
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "brine",
+          "volume": 12
+        }
+      ]
+    },
+    {
+      "label": "final-still-returned",
+      "tick": 5180,
+      "position": "(41, 3)",
+      "fires": [
+        {
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "fuel": 14.3000135,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 3
+        },
+        {
+          "ID": "10242",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "brine",
+          "volume": 12
+        }
+      ]
+    },
+    {
+      "label": "hearth",
+      "tick": 4280,
+      "position": "(40, 12)",
+      "fires": [
+        {
+          "ID": "9886",
+          "fuel": 9.75,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        }
+      ]
+    },
+    {
+      "label": "final-hearth-browsed",
+      "tick": 4280,
+      "position": "(40, 12)",
+      "fires": [
+        {
+          "ID": "9886",
+          "fuel": 9.75,
+          "heat": 441.5
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17596",
+          "BlueprintName": "SalvagedTimber",
+          "count": 3,
+          "liquid": null,
+          "volume": null
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        }
+      ]
+    },
+    {
+      "label": "final-hearth-loaded",
+      "tick": 4290,
+      "position": "(40, 12)",
+      "fires": [
+        {
+          "ID": "9886",
+          "fuel": 29.75,
+          "heat": 433.17
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        }
+      ]
+    },
+    {
+      "label": "final-hearth-returned",
+      "tick": 4290,
+      "position": "(40, 12)",
+      "fires": [
+        {
+          "ID": "9886",
+          "fuel": 29.75,
+          "heat": 433.17
+        }
+      ],
+      "pack": [
+        {
+          "ID": "9873",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "water",
+          "volume": 12
+        },
+        {
+          "ID": "17597",
+          "BlueprintName": "LiquidFlask",
+          "count": 1,
+          "liquid": "oil",
+          "volume": 4
+        }
+      ]
+    }
+  ],
+  "preservation": [
+    "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-t9skthmp/preservation.json",
+    "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-zhx6c0f4/preservation.json",
+    "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-wb_4pps2/preservation.json"
+  ],
+  "defaultChoiceReaders": [
+    "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-zhx6c0f4/still-water-details.txt",
+    "/Users/steven/coo-verification/runs/CMenuChoices20261130/packaged-equipment-wb_4pps2/hearth-single-details.txt"
+  ],
+  "screenshots": {
+    "c-menu-still-before-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-still-before-20261130.png",
+      "sha256": "6fc164e6fbf9ae9ceeef6273f78ef5f890902d08b1f8fed0a5046e2cb883b7c8"
+    },
+    "c-menu-still-output-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-still-output-20261130.png",
+      "sha256": "fafd1fe5f1957da6fc0d1743b1d7f7a235343280625be0b497407b9d5e9b4439"
+    },
+    "c-menu-hearth-before-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-before-20261130.png",
+      "sha256": "27a36f4d853ae73ba8a26f67487a60b3401cac5514f916659bb0d34cd1126f13"
+    },
+    "c-menu-hearth-timber-20261130.png": {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-hearth-timber-20261130.png",
+      "sha256": "5b1a345be0928b48eb42fbf4d9278ce3ea04e2cdcf71d51f1211ab44b50c6454"
+    }
+  }
+}
