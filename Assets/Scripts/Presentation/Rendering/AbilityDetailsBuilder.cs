@@ -41,7 +41,8 @@ namespace CavesOfOoo.Rendering
                         .Append(". Gear: +").Append(bonusRank).Append(" while equipped.");
                     if((long)eligibility.OldRank+bonusRank>eligibility.MaxRank)
                         text.Append(" Rank capped at ").Append(eligibility.MaxRank).Append('.');
-                    text.Append("\nGear ranks do not satisfy learning prerequisites.");
+                    if (power == null && eligibility.OldRank == 0)
+                        text.Append("\nYou can learn powers in this discipline while the gear is equipped.");
                 }
                 if(rank>0)text.Append("\nCurrent: ").Append(skill?.DescribeRank(rank));
                 if(eligibility.OldRank<eligibility.MaxRank)

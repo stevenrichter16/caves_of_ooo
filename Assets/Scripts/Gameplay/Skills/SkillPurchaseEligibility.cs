@@ -43,15 +43,17 @@ namespace CavesOfOoo.Skills
                 return Refuse(result, BuySkillAction.FailureReason.MissingPrereq, missing);
             if (HasAnyExclusion(skills, exclusion, out var excluded))
                 return Refuse(result, BuySkillAction.FailureReason.Exclusion, excluded);
-            // Use the registry's class identity, never a possibly duplicated display name.
-            if (child != null && (string.IsNullOrEmpty(child.ParentSkillClass)
-                || !SkillRegistry.TryGetSkillByClass(child.ParentSkillClass, out _)
-                || skills.GetLearnedRank(child.ParentSkillClass) <= 0))
+            if (child != null && !HasDiscipline(skills, child.ParentSkillClass))
                 return Refuse(result, BuySkillAction.FailureReason.MissingPrereq, child.ParentSkillClass);
             if (result.SpBefore < result.Cost) return Refuse(result, BuySkillAction.FailureReason.InsufficientSP);
             result.Succeeded = true;
             return result;
         }
+
+        // Gear can supply the discipline while worn. Explicit training requirements still use learned rank.
+        internal static bool HasDiscipline(SkillsPart skills, string className)
+            => !string.IsNullOrEmpty(className) && SkillRegistry.TryGetSkillByClass(className, out _)
+                && (skills?.GetRank(className) ?? 0) > 0;
 
         private static BuySkillAction.Result Refuse(BuySkillAction.Result result,
             BuySkillAction.FailureReason reason, string detail = "")

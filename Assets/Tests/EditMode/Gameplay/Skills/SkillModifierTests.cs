@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Skills;
 using NUnit.Framework;
 
@@ -52,14 +53,57 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void TemporaryRootDoesNotUnlockPermanentChildPurchases()
+        public void RainwardBeadOpensHydromancyPurchasesEvenAfterLoadingAnExistingSave()
         {
-            var receipt = SkillModifiers.Apply(Actor, Bonus("LongBladesSkill:1"));
-            Actor.GetStat("SP").BaseValue = 20;
-            var result = BuySkillAction.Execute(Actor, nameof(LongBlades_Deflect));
-            Assert.False(result.Succeeded);
+            Actor.GetStat("SP").BaseValue = 2;
+            var bead = Carry("RainwardBeadTrinket");
+            Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq,
+                BuySkillAction.Execute(Actor, nameof(Hydromancy_Quench)).Reason);
+            Assert.True(InventorySystem.Equip(Actor, bead));
+
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Actor);
+            var skills = loaded.GetPart<SkillsPart>();
+            Assert.AreEqual(0, skills.GetLearnedRank(nameof(HydromancySkill)));
+            Assert.AreEqual(1, skills.GetRank(nameof(HydromancySkill)));
+            var browser = new SkillBrowserModel();
+            browser.Open(loaded);
+            Assert.True(browser.SelectClass(nameof(HydromancySkill)));
+            StringAssert.Contains("You can learn powers in this discipline while the gear is equipped.", browser.Details);
+            Assert.True(browser.SelectClass(nameof(Hydromancy_Quench)));
+            Assert.True(browser.Selected.CanLearn);
+            StringAssert.Contains("+ Hydromancy (from gear)", browser.Requirements);
+            Assert.True(browser.ReviewPurchase());
+            Assert.True(browser.ConfirmPurchase());
+            Assert.AreEqual(1, loaded.GetStatValue("SP"));
+            Assert.AreEqual(0, skills.GetLearnedRank(nameof(HydromancySkill)));
+            Assert.True(browser.SelectClass(nameof(Hydromancy_JetBlast)));
+            Assert.True(browser.ReviewPurchase());
+
+            var equippedBead = loaded.GetPart<InventoryPart>().GetAllEquipped().Single(item => item.ID == bead.ID);
+            Assert.True(InventorySystem.UnequipItem(loaded, equippedBead));
+            Assert.False(browser.ConfirmPurchase());
+            StringAssert.Contains("You must learn Hydromancy first.", browser.Notice);
+            Assert.AreEqual(0, skills.GetRank(nameof(HydromancySkill)));
+            Assert.AreEqual(1, skills.GetLearnedRank(nameof(Hydromancy_Quench)));
+            var quench = skills.GetSkill(nameof(Hydromancy_Quench));
+            Assert.NotNull(loaded.GetPart<ActivatedAbilitiesPart>().GetAbility(quench.ActivatedAbilityID));
+            Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq,
+                BuySkillAction.Execute(loaded, nameof(Hydromancy_JetBlast)).Reason);
+            Assert.AreEqual(1, loaded.GetStatValue("SP"));
+        }
+
+        [Test]
+        public void BorrowedPowersDoNotSatisfyExplicitTrainingRequirements()
+        {
+            Assert.True(Skills.AddSkill(nameof(PersuasionSkill)));
+            var receipt = SkillModifiers.Apply(Actor, Bonus("Persuasion_Recruit:1"));
+            var browser = new SkillBrowserModel();
+            browser.Open(Actor);
+            Assert.True(browser.SelectClass(nameof(Persuasion_Dismiss)));
+            StringAssert.Contains("- Recruit (gear only; learn first)", browser.Requirements);
+            var result = BuySkillAction.Execute(Actor, nameof(Persuasion_Dismiss));
             Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq, result.Reason);
-            Assert.AreEqual(20, Actor.GetStat("SP").BaseValue);
+            Assert.AreEqual(nameof(Persuasion_Recruit), result.Detail);
             SkillModifiers.Remove(Actor, receipt);
         }
 

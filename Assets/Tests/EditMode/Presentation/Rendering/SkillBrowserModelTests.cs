@@ -113,12 +113,12 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(10,actor.GetStatValue("SP"));
         }
 
-        [Test] public void GearOnlyPrerequisite_IsShownAsStillNeedingLearning()
+        [Test] public void GearOnlyDiscipline_IsShownAsMeetingTheDisciplineRequirement()
         {
             SkillModifiers.Apply(actor,SkillModifiers.Parse("AcrobaticsSkill:1"));
             var b=new SkillBrowserModel(); b.Open(actor); b.SelectClass("Acrobatics_Vault");
-            StringAssert.Contains("- Acrobatics (gear only; learn first)",b.Requirements);
-            Assert.False(b.ReviewPurchase());
+            StringAssert.Contains("+ Acrobatics (from gear)",b.Requirements);
+            Assert.True(b.ReviewPurchase());
             Assert.AreEqual(10,actor.GetStatValue("SP"));
         }
 

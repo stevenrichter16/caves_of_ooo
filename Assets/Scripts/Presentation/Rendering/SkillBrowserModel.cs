@@ -202,15 +202,24 @@ namespace CavesOfOoo.Rendering
             if(SkillRegistry.TryGetPowerByClass(Selected.Class,out var power))
             {
                 if(!string.IsNullOrWhiteSpace(power.ParentSkillClass)) Prerequisites.Add(power.ParentSkillClass);
+                bool parentRequiresTraining = false;
                 if(!string.IsNullOrWhiteSpace(power.Requires)) foreach(var raw in power.Requires.Split(','))
-                { var cls=raw.Trim(); if(cls.Length>0 && !Prerequisites.Contains(cls)) Prerequisites.Add(cls); }
+                {
+                    var cls = raw.Trim();
+                    if (cls.Length == 0) continue;
+                    if (cls == power.ParentSkillClass) parentRequiresTraining = true;
+                    if (!Prerequisites.Contains(cls)) Prerequisites.Add(cls);
+                }
                 var lines=new StringBuilder();
+                var skills = Actor.GetPart<SkillsPart>();
                 foreach(var cls in Prerequisites)
                 {
-                    var skills=Actor.GetPart<SkillsPart>();
-                    bool learned=(skills?.GetLearnedRank(cls)??0)>0;
-                    lines.Append(learned ? "+ " : "- ").Append(SafeName(cls));
-                    if(!learned && (skills?.GetRank(cls)??0)>0) lines.Append(" (gear only; learn first)");
+                    bool learned = (skills?.GetLearnedRank(cls) ?? 0) > 0;
+                    bool meetsRequirement = cls == power.ParentSkillClass && !parentRequiresTraining
+                        ? SkillPurchaseEligibility.HasDiscipline(skills, cls) : learned;
+                    lines.Append(meetsRequirement ? "+ " : "- ").Append(SafeName(cls));
+                    if (!learned && (skills?.GetRank(cls) ?? 0) > 0)
+                        lines.Append(meetsRequirement ? " (from gear)" : " (gear only; learn first)");
                     lines.Append('\n');
                 }
                 if(!string.IsNullOrWhiteSpace(power.Minimum))
