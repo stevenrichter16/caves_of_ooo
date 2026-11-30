@@ -1,3 +1,11 @@
+**A screened clay pair can supply a one-measure sale.**
+An empty one-measure parcel offers **Pack one measure** when an exact
+compatible pair is directly carried. Splitting and packing commit together
+for the usual free handling cost. The remaining measure keeps its stack
+identity. The newly packed unit can travel with the existing Gleaners’
+steward and pair with reserved stock to restore the original well.
+[Native custody and water draw](Verification/MachineSystems/GleanersPackOne20261130/README.md)
+
 **One town verge can hold an owned camp box for a paid pickup.**
 Morrowfast's west bridge gives one clear piece of ground ordinary
 camp box placement. A box there preserves the contents until its owner

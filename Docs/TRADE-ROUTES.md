@@ -86,13 +86,14 @@ made one serving at the shop's stove. This is a one-off local purchase.
 
 ### Packing a one-measure bill
 
-Screened clay can come in pairs. The Gleaners' steward only needs one
-measure for the well. A one-measure parcel should offer to pack one
-from a sound carried pair while its slot is empty. The original stack
-keeps the other measure. The existing carrier checks the same material
-grade, exact cargo and loading square when the seller books the trip.
-The player can still split the pair by hand or use both for a direct
-repair. Packing alone earns no money and books no pickup.
+Screened clay can come in pairs. The Gleaners' steward needs one measure
+to finish the well's material bill. Use **Pack one measure** on the empty
+sale box. It takes one from a directly carried pair of fire clay or
+prepared lining clay. The other measure stays in the pack. Book at the
+loading marker, then collect payment there after the steward takes the
+exact box. The player can also split a stack by hand or carry the
+materials to the well for a direct repair.
+[Native sale, return and water draw](Verification/MachineSystems/GleanersPackOne20261130/README.md)
 
 **Different fittings can supply one bill.** The Peat Works strainer
 produces ordinary bottled lamp oil. The Slip warden and Quillhold copyists

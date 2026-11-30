@@ -1,3 +1,11 @@
+**Pack a screened clay pair for a one-measure buyer under #21–27 and #41–45.**
+The Gleaners' sale box takes one measure from a carried pair and leaves
+the other with the traveler. Booking reserves the exact unit for the
+steward's trip. The seller can collect 16 drams at the post, take the
+delivered measure and the steward's stock to the well, and draw water
+after lining it.
+[Native packing, delivery and repair](Verification/MachineSystems/GleanersPackOne20261130/README.md)
+
 **Stage a delivery without blocking the bridge for #21–27 and #41–45.**
 At Morrowfast, a player-placed camp box off the bridge can hold a real
 catch until Sella books Mira. The same parcel travels to the cooking

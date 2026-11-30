@@ -1,3 +1,13 @@
+**One screened measure can travel from the Stump to the Gleaners' well — November 30, 2026.**
+The sale box packed one measure from the original screened pair. The
+traveler stored the other in the public parcel. The steward took the
+exact boxed measure and carried it through Continue. The traveler's
+purse rose from 50 to 66. They then used the steward's two measures
+to line the original well and drank from it after fresh Continue.
+All 179 focused checks passed. Signed Mac runtime `a92374602`
+includes the packing action from `6da58f2a4`.
+[Native custody, payment and water draw](Verification/MachineSystems/GleanersPackOne20261130/README.md)
+
 **Shorter ground and brine menus — November 30, 2026.**
 The ground menu groups pairs of available kits, devices, seeds and
 spreadable materials. Lone usable actions stay direct. A still shows
@@ -5,8 +15,7 @@ the two brine results on one row per flask pair. In private Mac play
 the traveler laid the selected strip, then kept one water and one
 crust from the original brine. F1 returned to the same choice.
 Both actions persisted through fresh Continue. Signed Mac runtime
-`a92374602`. The Gleaners clay delivery remains a separate local
-checkpoint awaiting its full native handoff and repair check.
+`a92374602`.
 [Screenshots and saved outcomes](Verification/MachineSystems/CMenuGroundDistil20261130/README.md)
 
 **A camp box can supply The Second Bowl — November 30, 2026.**

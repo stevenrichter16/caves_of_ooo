@@ -1,0 +1,688 @@
+{
+  "sourceRuntime": "6da58f2a4",
+  "nativeRuntime": "a923746027a3999b613bd290a8732315815b9361",
+  "earlierControlRuntime": "aa39f40b9",
+  "build": {
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-ground-distil-20261130/CavesOfOoo.app",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4
+  },
+  "setup": {
+    "stash": "(29, 19)",
+    "post": "2696",
+    "box": "11857",
+    "buyer": "11856",
+    "well": "2689",
+    "clay": "11850",
+    "count": 2,
+    "stock": "11858",
+    "budget": 16
+  },
+  "tests": {
+    "red": {
+      "total": 21,
+      "passed": 18,
+      "failed": 3,
+      "skipped": 0
+    },
+    "green": {
+      "total": 178,
+      "passed": 178,
+      "failed": 0,
+      "skipped": 0
+    },
+    "reviewed": {
+      "total": 179,
+      "passed": 178,
+      "failed": 1,
+      "skipped": 0
+    },
+    "final": {
+      "total": 179,
+      "passed": 179,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "stages": [
+    {
+      "label": "earned",
+      "tick": 15060,
+      "zone": "Overworld.2.5.0",
+      "at": "(43, 13)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": null,
+      "held": null,
+      "budget": null,
+      "phase": null,
+      "id": null,
+      "buyerAt": null,
+      "goods": null,
+      "holder": null,
+      "sold": null,
+      "approved": null,
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11850",
+          "BlueprintName": "FireClay",
+          "count": 2
+        }
+      ],
+      "loaded": null,
+      "remainder": []
+    },
+    {
+      "label": "fixture",
+      "tick": 15060,
+      "zone": "Overworld.2.5.0",
+      "at": "(43, 13)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 16,
+      "phase": "Open",
+      "id": null,
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": null,
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11850",
+          "BlueprintName": "FireClay",
+          "count": 2
+        }
+      ],
+      "loaded": [],
+      "remainder": []
+    },
+    {
+      "label": "baseline-arrival",
+      "tick": 15360,
+      "zone": "Overworld.11.10.0",
+      "at": "(40, 12)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 16,
+      "phase": "Open",
+      "id": null,
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": null,
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11850",
+          "BlueprintName": "FireClay",
+          "count": 2
+        }
+      ],
+      "loaded": [],
+      "remainder": []
+    },
+    {
+      "label": "old-near",
+      "tick": 15660,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 16,
+      "phase": "Open",
+      "id": null,
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": null,
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11850",
+          "BlueprintName": "FireClay",
+          "count": 2
+        }
+      ],
+      "loaded": [],
+      "remainder": []
+    },
+    {
+      "label": "packed",
+      "tick": 15660,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 16,
+      "phase": "Open",
+      "id": null,
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": null,
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11850",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": []
+    },
+    {
+      "label": "stowed",
+      "tick": 15660,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 16,
+      "phase": "Open",
+      "id": null,
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": null,
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "booked",
+      "tick": 15670,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 16,
+      "budget": 0,
+      "phase": "Collecting",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": null,
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "carrying",
+      "tick": 16030,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 16,
+      "held": 0,
+      "budget": 0,
+      "phase": "Carrying",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(27, 17)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 16030,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 50,
+      "grit": "11852",
+      "hp": 40,
+      "income": 16,
+      "held": 0,
+      "budget": 0,
+      "phase": "Carrying",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(27, 17)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "paid",
+      "tick": 16030,
+      "zone": "Overworld.11.10.0",
+      "at": "(28, 19)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Carrying",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(27, 17)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "at-well",
+      "tick": 16240,
+      "zone": "Overworld.11.10.0",
+      "at": "(40, 9)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Carrying",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(37, 10)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [],
+      "loaded": [
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "holder": "11857",
+          "mark": null
+        }
+      ],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "released",
+      "tick": 16420,
+      "zone": "Overworld.11.10.0",
+      "at": "(41, 9)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Released",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": false,
+      "pack": [
+        {
+          "ID": "11858",
+          "BlueprintName": "FireClay",
+          "count": 1
+        },
+        {
+          "ID": "100da4d3e7374e689343832c8fd4d613",
+          "BlueprintName": "FireClay",
+          "count": 1
+        }
+      ],
+      "loaded": [],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "repaired",
+      "tick": 16430,
+      "zone": "Overworld.11.10.0",
+      "at": "(41, 9)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Released",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": true,
+      "pack": [],
+      "loaded": [],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "well-continued",
+      "tick": 16430,
+      "zone": "Overworld.11.10.0",
+      "at": "(41, 9)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Released",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": true,
+      "pack": [],
+      "loaded": [],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "drank",
+      "tick": 16430,
+      "zone": "Overworld.11.10.0",
+      "at": "(41, 9)",
+      "purse": 66,
+      "grit": "11852",
+      "hp": 40,
+      "income": 0,
+      "held": 0,
+      "budget": 0,
+      "phase": "Released",
+      "id": "GleanersClayBook:2696|2699|0|11857|100da4d3e7374e689343832c8fd4d613|24|24|28|18",
+      "buyerAt": "(40, 8)",
+      "goods": "11857",
+      "holder": "11856",
+      "sold": "100da4d3e7374e689343832c8fd4d613",
+      "approved": "11858",
+      "wellReady": true,
+      "pack": [],
+      "loaded": [],
+      "remainder": [
+        {
+          "ID": "11850",
+          "holder": "2694",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [
+            "PT_Run"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "8f5d58f48fc8f792fd124225d9f247f073f9e008f6830042041eb9971ad2e8e8",
+        "Quick.json.bak": "f22bccd6cea6420edf6f0e1504890409b2f05760e5b2234cfb2640a9f7c333c9",
+        "Quick.sav.gz": "47eebf2a3b06ea9f9d78ee597ed8900c6f57cd7a956ff7078e9944925d687061",
+        "Quick.sav.gz.bak": "20d303eeedff7af809a71a6916c30e01c5d4a8846cc72741d546bb4104b10ec2"
+      },
+      "playerStopped": true
+    },
+    "initialMenu": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "8f5d58f48fc8f792fd124225d9f247f073f9e008f6830042041eb9971ad2e8e8",
+        "Quick.json.bak": "f22bccd6cea6420edf6f0e1504890409b2f05760e5b2234cfb2640a9f7c333c9",
+        "Quick.sav.gz": "47eebf2a3b06ea9f9d78ee597ed8900c6f57cd7a956ff7078e9944925d687061",
+        "Quick.sav.gz.bak": "20d303eeedff7af809a71a6916c30e01c5d4a8846cc72741d546bb4104b10ec2"
+      },
+      "playerStopped": true
+    },
+    "fullRun": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "b3d9f20c6be15f610bae91825f91b8b1497e9b9c3c0974808096f218ab3ffcb7",
+        "Quick.json.bak": "f775f57efb8077ca16a9341f487d4f358e6b8aa20916737cd3c8cb64a3da89bc",
+        "Quick.sav.gz": "4f9cdcd470493ac6d6e59a8f2bfe349278bce41c00b0ae7425bf4c8089049c36",
+        "Quick.sav.gz.bak": "0e58263799e8aac221415287a27823048bf8649d06f2c5f005207694292fd510"
+      },
+      "playerStopped": true
+    }
+  },
+  "evidence": {
+    "Docs/Verification/MachineSystems/GleanersPackOne20261130/01-pack-one.png": "1bcb1e7253e98aa7d23067fccedb9a71dd91ba08caa13c8e8a21d3298b935842",
+    "Docs/Verification/MachineSystems/GleanersPackOne20261130/02-quote.png": "d37e21213a25e0ffbaed96c43bf5c393477ca796eeb74e217994f437d0111b2f",
+    "Docs/Verification/MachineSystems/GleanersPackOne20261130/03-payment.png": "99cc4d49d8482c2c33f618fe7efe0fff65f00bd8694f3e075ee4ab425accf87b",
+    "Docs/Verification/MachineSystems/GleanersPackOne20261130/04-water.png": "d7ab61fac0e972410d7ca3577fdb2b9ba024756cb5a3ba3f8c4deeaa1df3f492",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/save-graph.json": "814984d2cc944f66e53d7104af474848f7e3f5d16d0c4ebf802e4dd38ff6b515",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/final.xml": "084efff9057f9e8a3b9afb3220c3932c050468e317460493345f846584375ae6",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/red.xml": "7d846ee6d96308afbb0d88a9490904501de8e7131352c1915fcdf60c1c7743e7",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-7zbcg4ch/old-sale-box.png": "d0f9254dd239d0271f315db4ad2050fb8ca3f9b5cbe477b5be62aa23e1cccede",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-bmf0i5df/drink.png": "956c8d2ed358e9c979a5cbedcee1949c8edcc66dc2428a8a151b3b760c14cdb9",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-bmf0i5df/repair-menu.png": "2c21ff28b9c68ea62674776dd437309812844659cc34e692d7917b98991b0992",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-bmf0i5df/returned-steward.png": "d959ae3ce5ebecb93e037fb1f153205430623cbbc5ba45a6ad463e492477bca2",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-bmf0i5df/after-pickup-02-continued.png": "e9e237bc808314a5c686a2eb8c38d1a5f591b95dfb915fe123aef4073c2cf8dc",
+    "/Users/steven/coo-verification/runs/GleanersPackOne20261130/packaged-equipment-bmf0i5df/after-repair-02-continued.png": "6442e398f35c4ee2d46c89ddf63f11b41a577899aae1e156e26d26a4da78bf5a",
+    "/Users/steven/coo-verification/builds/mac-c-menu-ground-distil-20261130/build-report.json": "1fba127028afc79fb80393cc6971596724d19cc61deb690daafdaa55a0d6fa50"
+  }
+}
