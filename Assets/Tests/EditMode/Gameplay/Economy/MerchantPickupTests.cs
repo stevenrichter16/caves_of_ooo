@@ -107,6 +107,33 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BuyerGroupsNewPickupArrangementsAndKeepsCancelAndStopDirect()
+        {
+            const string arrange = "arrange pickup";
+            var cell = zone.GetEntityCell(buyer);
+            var root = WorldMenuLayout.Target(buyer, cell, seller);
+            Assert.AreEqual(1, root.Count(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == arrange));
+            Assert.False(root.Any(row => row.Command.StartsWith(Book) || row.Command.StartsWith(Schedule)));
+            var choices = WorldMenuLayout.Children(cell, seller, arrange, buyer, false);
+            var schedule = choices.Single(row => row.Command.StartsWith(Schedule));
+            Assert.AreEqual(ActionTime.Free, schedule.Time);
+            Assert.AreEqual(ActionTime.OneAction, choices.Single(row => row.Command.StartsWith(Book)).Time);
+            Assert.That(schedule.Hint, Does.Contain("At least"));
+            Assert.That(order.ScheduleId, Is.Null);
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+
+            Assert.True(Act(buyer, schedule.Command));
+            root = WorldMenuLayout.Target(buyer, cell, seller);
+            Assert.True(root.Any(row => row.Command.StartsWith(Stop)));
+            var booking = root.Single(row => row.Command.StartsWith(Book));
+            Assert.False(root.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == arrange));
+            Assert.True(Act(buyer, booking.Command));
+            root = WorldMenuLayout.Target(buyer, cell, seller);
+            Assert.True(root.Any(row => row.Command.StartsWith(Cancel)));
+            Assert.True(root.Any(row => row.Command.StartsWith(Stop)));
+        }
+
+        [Test]
         public void ChangedQuoteAndCancellationLeaveStockAndMoneyIntact()
         {
             string stale = Row(buyer, Book).Command;

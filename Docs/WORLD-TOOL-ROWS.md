@@ -70,6 +70,23 @@ fittings share **Manage fitting**, with **Pickup plan** for multiple
 collection choices. The camp-wide packing action sits outside these
 groups.
 
+## Filling, pumping and arranging pickups
+
+A source with several usable containers shows **Fill a vessel**. Open
+it to choose a flask, waterskin or other vessel and read what that draw
+will do. The list keeps different fill levels distinct and groups
+interchangeable vessels as before. A single vessel stays right on the
+source menu.
+
+An installed pump intake with several clear outlets shows **Pump
+liquid**. The choices say where the liquid will go. A single clear
+outlet stays directly visible. A blocked outlet drops out of the list.
+
+When a buyer can offer more than one new pickup arrangement, **Arrange
+pickup** shows the individual quotes. One-off requests and recurring
+agreements keep their own terms. Stopping a schedule, cancelling a
+booked trip, collecting payment and talking to the buyer stay direct.
+
 ## Which tools, and where they appear
 
 | Tool (carried or held) | Row | Offered on | Tagged in |

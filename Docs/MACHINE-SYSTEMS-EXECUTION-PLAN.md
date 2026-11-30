@@ -1,3 +1,10 @@
+**Filling, pump outlets and pickup arrangements in the C menu — November 30, 2026.**
+Available vessels share Fill a vessel. Mounted pump outlets share Pump
+liquid, and new quotes from a buyer share Arrange pickup. Single
+choices, payment and cancellation stay direct. The focused Unity run
+passed all 278 checks. Packaged play follows this source checkpoint.
+[Interaction design](WORLD-TOOL-ROWS.md#filling-pumping-and-arranging-pickups)
+
 **Screened ballast gives a second use for Sill gravel — November 30, 2026.**
 The player carried the original sand and grit from one Sill packet to
 Wellmeet. The old Mac counted one measure. The updated app accepted both

@@ -10,6 +10,8 @@ namespace CavesOfOoo.Core
         public const string Process = "process mire and brine";
         public const string Brew = "brew";
         public const string PickupPlan = "pickup plan";
+        public const string ArrangePickup = "arrange pickup";
+        public const string PumpLiquid = "pump liquid";
         public const string ManageStill = "manage still";
         public const string ManageBox = "manage box";
         public const string ManageFitting = "manage fitting";
@@ -18,7 +20,8 @@ namespace CavesOfOoo.Core
         public const string Carried = "use a carried item";
 
         internal static bool IsMenuGroup(string heading) =>
-            heading is Process or Brew or PickupPlan or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
+            heading is Process or Brew or PickupPlan or ArrangePickup or PumpLiquid
+                or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
 
         internal static bool IsCampStill(Entity target) =>
             target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Still }
@@ -36,6 +39,8 @@ namespace CavesOfOoo.Core
                 GroupRepeatedRows(rows, management, FuelFire);
                 GroupRepeatedRows(rows, management, DryGear);
                 GroupRepeatedRows(rows, management, PickupPlan);
+                GroupRepeatedRows(rows, management, ArrangePickup);
+                GroupRepeatedRows(rows, management, PumpLiquid);
                 GroupRepeatedRows(rows, management, ManageFitting);
                 return rows;
             }
@@ -48,6 +53,8 @@ namespace CavesOfOoo.Core
                 AddGroup(Brew, "Choose your reagents and brew one mix or a full batch.");
             }
             AddGroup(PickupPlan, GroupHint(PickupPlan));
+            AddGroup(ArrangePickup, GroupHint(ArrangePickup), allowSingle: false);
+            AddGroup(PumpLiquid, GroupHint(PumpLiquid), allowSingle: false);
             AddGroup(FuelFire, GroupHint(FuelFire), allowSingle: false);
             AddGroup(DryGear, GroupHint(DryGear), allowSingle: false);
             AddGroup(management, GroupHint(management));
@@ -124,6 +131,8 @@ namespace CavesOfOoo.Core
             if (row.Name is "TakeUpFixture" or "MoveFixture" or "HandOverFixture" or "NameCamp")
                 return management;
             if (row.Name is "PlanFieldPickup" or "ClearFieldPickup" or "SetPickupGuard" or "MoveBookedPickup") return PickupPlan;
+            if (row.Name is "Book merchant pickup" or "Schedule merchant pickup" or "Hand off merchant delivery") return ArrangePickup;
+            if (row.Command?.StartsWith("PumpLiquid|", StringComparison.Ordinal) == true) return PumpLiquid;
             if (row.Name == "DryGear") return DryGear;
             if (row.Name is "FeedCookingFire" or "FeedCookingFireFull" or "StokeCookingFire" or "FeedReagentFuel"
                 || StoredTimberFeed.IsCommand(row.Command) || LiquidHearthFuel.IsCommand(row.Command)) return FuelFire;
@@ -150,6 +159,8 @@ namespace CavesOfOoo.Core
             FuelFire => "Choose which fuel to add and how much.",
             DryGear => "Choose a wet item to dry beside the fire.",
             PickupPlan => "Choose where a buyer will collect the output.",
+            ArrangePickup => "See the available deliveries and pickup terms.",
+            PumpLiquid => "Choose where the liquid will go.",
             _ => "Take it up, move it, hand it over, or name this camp."
         };
 

@@ -223,6 +223,44 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AWaterSourceGroupsTheFlaskAndWaterskinAndFillsOnlyTheSelectedVessel()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var pool = s.Content.Factory.CreateEntity("PouredLiquidPool");
+            var water = pool.GetPart<LiquidPoolPart>();
+            water.LiquidId = "water";
+            water.Volume = 15;
+            Assert.True(s.Zone.AddEntity(pool, 5, 4));
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var skin = s.Content.Factory.CreateEntity("Waterskin");
+            skin.GetPart<WaterskinPart>().Charges = 0;
+            var pack = s.Player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(flask));
+            Assert.True(pack.AddObject(skin));
+
+            s.Open(pool);
+            var fill = s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Fill);
+            Assert.False(s.Actions.Any(row => row.Name is "FillLiquid" or "FillWater"));
+            int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+            s.Choose(fill);
+            CollectionAssert.AreEquivalent(new[] { flask, skin }, s.Actions.Where(row => row.Via != null).Select(row => row.Via));
+            LeaveGroup(s);
+            Assert.AreEqual(fill.Command, s.Menu.HighlightedAction.Command);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            s.Choose(s.Menu.HighlightedAction);
+            s.Choose(s.Actions.Single(row => row.Via == flask));
+            Assert.AreEqual(12, flask.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(0, skin.GetPart<WaterskinPart>().Charges);
+            Assert.AreEqual(3, water.Volume);
+            int elapsed = s.Turns.TickCount - tick;
+            Assert.Greater(elapsed, 0);
+            Assert.AreEqual(energy - TurnManager.ActionThreshold + elapsed * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
+            s.Open(pool);
+            Assert.AreSame(skin, s.Actions.Single(row => row.Name == "FillWater").Via);
+            Assert.False(s.Actions.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Fill));
+        }
+
+        [Test]
         public void CampBoxKeepsOpenExamineAndCampWidePackingDistinctFromItsOwnManagement()
         {
             using var s = new Scene(loadLiquids: true);

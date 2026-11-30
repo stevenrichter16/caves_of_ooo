@@ -49,7 +49,8 @@ namespace CavesOfOoo.Tests
         [Test] public void TwoFlasksThatHoldDifferentlyEachOfferToFillFromThePool_AndSayWhichIsWhich()
         {
             Pool(9, "water", 11, 10); var empty = Flask(0, "water", 12); var part = Flask(5, "water", 12); var other = Flask(5, "water", 12);
-            var rows = Rows(11, 10, "FillLiquid"); Assert.AreEqual(2, rows.Length, string.Join(" / ", rows.Select(r => r.Display)));
+            StringAssert.Contains("(2)", Groups(11, 10, ToolGroups.Fill).Single().Display);
+            var rows = Listed(11, 10, ToolGroups.Fill); Assert.AreEqual(2, rows.Count, string.Join(" / ", rows.Select(r => r.Display)));
             Assert.AreEqual(1, rows.Count(r => r.Via == empty && r.Display.Contains("(empty)"))); Assert.AreEqual(1, rows.Count(r => (r.Via == part || r.Via == other) && r.Display.Contains("(5/12 water)")), "two flasks that hold the same are one choice");
         }
 

@@ -277,6 +277,36 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void IntakeGroupsClearOutletsAndRefreshesTheRemainingChoice()
+        {
+            const string pumpMenu = "pump liquid";
+            var source = EnterCausewayBank();
+            var pump = Tool();
+            var intake = SetDownCausewayIntake();
+            var south = Zone.GetCell(13, 19);
+            var toad = south.Objects.Single(e => e.BlueprintName == "MawToad");
+            Assert.True(Zone.MoveEntity(toad, 13, 20));
+            var cell = Zone.GetEntityCell(intake);
+            var root = WorldMenuLayout.Target(intake, cell, Actor);
+            Assert.AreEqual(1, root.Count(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == pumpMenu));
+            Assert.False(root.Any(row => row.Command.StartsWith("PumpLiquid|")));
+            var offers = WorldMenuLayout.Children(cell, Actor, pumpMenu, intake, false);
+            var west = offers.Single(row => row.Command.StartsWith(CausewayStroke(source), StringComparison.Ordinal));
+            Assert.True(offers.Any(row => row.Display.Contains("to the south")));
+            Assert.AreEqual(60, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.True(Zone.MoveEntity(toad, 13, 19));
+
+            var refreshed = WorldMenuLayout.Children(cell, Actor, pumpMenu, intake, false);
+            Assert.AreEqual(west.Command, refreshed.Single(row => row.Command.StartsWith("PumpLiquid|")).Command);
+            Assert.True(WorldMenuLayout.Target(intake, cell, Actor).Any(row => row.Command == west.Command));
+            Assert.True(ChooseRow(west, 13, 18));
+            Assert.AreEqual(40, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.AreEqual(20, PoolUnits(12, 18));
+            Assert.Zero(PoolUnits(13, 19));
+            Assert.Contains(pump, Pack.Objects);
+        }
+
+        [Test]
         public void ContaminatingTheBoundMireInvalidatesTheMountedStrokeWithoutMovingStock()
         {
             var source = EnterCausewayBank();

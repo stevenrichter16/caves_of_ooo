@@ -137,6 +137,19 @@ namespace CavesOfOoo.Tests
             return hearth;
         }
 
+        static InventoryAction HearthWorkRow(WorldActionMenuUI menu, InputHandler input, TurnManager turns, string command)
+        {
+            var direct = Rows(menu).SingleOrDefault(row => row.Name == command);
+            if (direct != null) return direct;
+
+            var fuel = Rows(menu).Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.FuelFire);
+            int tick = turns.TickCount;
+            typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", Hidden).Invoke(input,
+                new object[] { fuel, menu.SelectedTarget, menu.SelectedCell, false });
+            Assert.AreEqual(tick, turns.TickCount);
+            return Rows(menu).Single(row => row.Name == command);
+        }
+
         [TestCase("FeedCookingFire")] [TestCase("FeedCookingFireFull")]
         [TestCase("RelightCookingFire")] [TestCase("StokeCookingFire")] [TestCase("DryGear")]
         public void RealHearthWorkRowDeclaresAndSpendsExactlyOneAction(string command)
@@ -148,7 +161,7 @@ namespace CavesOfOoo.Tests
             int strikes = striker.Strikes;
             int spent = WorldMenu(hearth, (menu, input, turns) =>
             {
-                var row = Rows(menu).Single(r => r.Name == command);
+                var row = HearthWorkRow(menu, input, turns, command);
                 Assert.AreEqual(ActionTime.OneAction, row.Time, "real work rows own their turn cost");
                 return row;
             });
@@ -171,7 +184,7 @@ namespace CavesOfOoo.Tests
             int strikes = striker.Strikes;
             int spent = WorldMenu(hearth, (menu, input, turns) =>
             {
-                var row = Rows(menu).Single(r => r.Name == command);
+                var row = HearthWorkRow(menu, input, turns, command);
                 if (veto) FailAfter();
                 else foreach (var item in Pack.Objects.Where(e => e.BlueprintName == "SalvagedTimber"
                     || command == "StokeCookingFire" && e.BlueprintName == "FlintStriker").ToArray()) Pack.RemoveObject(item);
@@ -191,7 +204,7 @@ namespace CavesOfOoo.Tests
             var hearth = WorkHearth(command);
             int spent = WorldMenu(hearth, (menu, input, turns) =>
             {
-                var row = Rows(menu).Single(r => r.Name == command);
+                var row = HearthWorkRow(menu, input, turns, command);
                 row.Time = ActionTime.Unspecified;
                 return row;
             });

@@ -327,7 +327,7 @@ namespace CavesOfOoo.Core
         /// cell, plus any the item offers for it through <see cref="WorldCellActionsEvent"/>. Each row is run by the item that offered it (<see cref="InventoryAction.Via"/>) with the command and checks the pack row has;
         /// a row that declares no turn cost costs one action, as the pack charges for these; hotkeys are dropped so none can clash with the menu's own; a label that does not say which item is told which; identical rows from identical items collapse to one; and rows come
         /// after the cell's own, most prominent first, so the first row of a menu is never a tool. Rows under one heading (<see cref="InventoryAction.Group"/>) collapse into a single row that opens them once there
-        /// are <see cref="ToolGroupAt"/> of them. Cooking groups two or more choices. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
+        /// are <see cref="ToolGroupAt"/> of them. Cooking and filling group two or more choices. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
         /// </summary>
         public static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor)
         {
@@ -337,7 +337,7 @@ namespace CavesOfOoo.Core
                 .GroupBy(o => o.row.Group)
                 .Where(group => group.Key == ToolGroups.Pour
                     ? group.Select(member => member.item).Distinct().Skip(1).Any()
-                    : group.Count() >= (group.Key == ToolGroups.Cook ? 2 : ToolGroupAt))
+                    : group.Count() >= (group.Key is ToolGroups.Cook or ToolGroups.Fill ? 2 : ToolGroupAt))
                 .ToDictionary(group => group.Key, group => group.ToList());
             var opened = new HashSet<string>();
             foreach (var (row, _) in offered)
@@ -411,6 +411,9 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Pour)
                 return new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which liquid to pour and how much." };
+            if (heading == ToolGroups.Fill)
+                return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose which vessel to fill from this tile." };
 
             var names = members.Select(m => ToolName(m.item)).Distinct().ToList();
             string hint = "Choose from: " + string.Join(", ", names.Take(4)) + (names.Count > 4 ? " and " + (names.Count - 4) + " more" : "") + ".";

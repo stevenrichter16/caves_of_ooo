@@ -26,7 +26,8 @@ namespace CavesOfOoo.Core
             foreach (var source in cell.Objects.ToArray())
                 if (IsFreshSource(actor, zone, source))
                     actions.AddActionWithHint("FillWater", "fill the waterskin from the " + source.GetDisplayName() + " (" + skin.Charges + "/" + skin.Capacity + ")", FillSourcePrefix + Uri.EscapeDataString(source.ID),
-                        "Fills the waterskin from this water, up to what it holds and what the water has.", '\0', 19, false, ActionTime.OneAction);
+                        "Fills the waterskin from this water, up to what it holds and what the water has.", '\0', 19, false, ActionTime.OneAction)
+                        .InGroup(ToolGroups.Fill);
         }
 
         static bool RecipientCurrent(Entity actor, Entity vessel, Zone zone, out WaterskinPart skin)
