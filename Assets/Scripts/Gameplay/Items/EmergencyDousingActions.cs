@@ -27,7 +27,11 @@ namespace CavesOfOoo.Core
                     (clay ? "smother flames on " : "drench ") + (target == actor ? "yourself" : target.GetDisplayName())
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
                 // A burning thing that is not a creature (a fire, a barrel) is the environment, offered on its own menu; a creature, yourself included, stays in the pack.
-                if (!target.HasTag("Creature")) row.AtEntity(zone, target);
+                if (!target.HasTag("Creature"))
+                {
+                    row.Hint = "Uses one fire clay to smother the flames.";
+                    row.AtVisibleEntity(zone, target).InGroup(ToolGroups.Extinguish);
+                }
             }
         }
 

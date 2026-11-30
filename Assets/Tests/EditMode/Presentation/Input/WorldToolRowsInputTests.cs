@@ -223,6 +223,134 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OneWayToPutOutTheCartFireStaysDirectWithCooking()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var cart = BurningCart(s);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var water = flask.GetPart<LiquidVesselPart>();
+            water.LiquidId = "water";
+            water.Volume = 3;
+            var raw = s.Content.Factory.CreateEntity("RawMeat");
+            var pack = s.Player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(raw));
+            Assert.True(pack.AddObject(flask));
+
+            s.Open(cart);
+            Assert.True(s.Actions.Any(row => row.Name == "Cook" && row.Via == raw));
+            Assert.AreSame(flask, s.Actions.Single(row => row.Name == "DouseWorld").Via);
+            Assert.False(s.Actions.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == "put out fire"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FireChoicesSpendOnlyTheSelectedSupplyAndKeepCookingAccessible(bool smother)
+        {
+            using var s = new Scene(loadLiquids: true);
+            var cart = BurningCart(s);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var water = flask.GetPart<LiquidVesselPart>();
+            water.LiquidId = "water";
+            water.Volume = 3;
+            var clay = s.Content.Factory.CreateEntity("FireClay");
+            var raw = s.Content.Factory.CreateEntity("RawMeat");
+            var pack = s.Player.GetPart<InventoryPart>();
+            foreach (var item in new[] { flask, clay, raw }) Assert.True(pack.AddObject(item));
+
+            s.Open(cart);
+            Assert.True(s.Actions.Any(row => row.Name == "Cook" && row.Via == raw));
+            Assert.False(s.Actions.Any(row => row.Name is "DouseWorld" or "SmotherFire"));
+            var extinguish = s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == "put out fire");
+            int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+            s.Choose(extinguish);
+            CollectionAssert.AreEquivalent(new[] { flask, clay }, s.Actions.Where(row => row.Via != null).Select(row => row.Via));
+            LeaveGroup(s);
+            Assert.AreEqual(extinguish.Command, s.Menu.HighlightedAction.Command);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            s.Choose(s.Menu.HighlightedAction);
+            s.Choose(s.Actions.Single(row => row.Via == (smother ? clay : flask)));
+
+            Assert.False(cart.HasEffect<BurningEffect>());
+            Assert.AreEqual(!smother, cart.HasEffect<WetEffect>());
+            Assert.AreEqual(smother ? 3 : 2, water.Volume);
+            Assert.AreEqual(!smother, pack.Objects.Contains(clay));
+            Assert.Contains(raw, pack.Objects);
+            int elapsed = s.Turns.TickCount - tick;
+            Assert.Greater(elapsed, 0);
+            Assert.AreEqual(energy - TurnManager.ActionThreshold + elapsed * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
+            s.Open(cart);
+            Assert.False(s.Actions.Any(row => row.Name is "Cook" or "DouseWorld" or "SmotherFire"
+                || WorldInteractionSystem.ToolGroupHeading(row.Command) == "put out fire"));
+        }
+
+        [Test]
+        public void PutOutFireChoicesHideAnUnseenCartAndRefuseAMovedOne()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var cart = BurningCart(s);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var water = flask.GetPart<LiquidVesselPart>();
+            water.LiquidId = "water";
+            water.Volume = 3;
+            var clay = s.Content.Factory.CreateEntity("FireClay");
+            var pack = s.Player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(flask));
+            Assert.True(pack.AddObject(clay));
+            var render = cart.GetPart<RenderPart>();
+            render.Visible = false;
+            s.Open();
+            Assert.False(s.Actions.Any(row => row.Name is "DouseWorld" or "SmotherFire"
+                || WorldInteractionSystem.ToolGroupHeading(row.Command) == "put out fire"));
+
+            render.Visible = true;
+            s.Open(cart);
+            s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == "put out fire"));
+            var selected = s.Actions.Single(row => row.Via == flask);
+            var destination = s.Zone.GetCell(4, 5);
+            destination.IsVisible = destination.Explored = true;
+            Assert.True(s.Zone.MoveEntity(cart, 4, 5));
+            int tick = s.Turns.TickCount;
+            s.Choose(selected);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            Assert.True(cart.HasEffect<BurningEffect>());
+            Assert.AreEqual(3, water.Volume);
+            Assert.Contains(clay, pack.Objects);
+        }
+
+        [Test]
+        public void ExtinguishingDetailsDescribeTheActualCartEvenFromTheGrassMenu()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var cart = BurningCart(s);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            flask.GetPart<LiquidVesselPart>().LiquidId = "water";
+            flask.GetPart<LiquidVesselPart>().Volume = 3;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(flask));
+            var announcement = s.Ui.Root.AddComponent<AnnouncementUI>();
+            s.Ui.Input.AnnouncementUI = announcement;
+            s.Open();
+            Assert.AreSame(s.Grass, s.Menu.SelectedTarget);
+            s.Menu.RestoreHighlight(s.Actions.Single(row => row.Name == "DouseWorld"));
+
+            int tick = s.Turns.TickCount;
+            typeof(InputHandler).GetMethod("OpenWorldActionDetailsReader", Private).Invoke(s.Ui.Input, null);
+            Assert.True(announcement.IsOpen);
+            StringAssert.Contains("You see an overturned cart.", string.Join(" ", announcement.VisibleLines));
+            Assert.True(cart.HasEffect<BurningEffect>());
+            Assert.AreEqual(tick, s.Turns.TickCount);
+        }
+
+        private static Entity BurningCart(Scene scene)
+        {
+            var cart = scene.Content.Factory.CreateEntity("OverturnedCart");
+            Assert.True(scene.Zone.AddEntity(cart, 5, 4));
+            var here = scene.Zone.GetEntityCell(scene.Player);
+            here.IsVisible = here.Explored = true;
+            Assert.True(cart.ApplyEffect(new BurningEffect(1f, scene.Player), scene.Player, scene.Zone));
+            return cart;
+        }
+
+        [Test]
         public void AWaterSourceGroupsTheFlaskAndWaterskinAndFillsOnlyTheSelectedVessel()
         {
             using var s = new Scene(loadLiquids: true);

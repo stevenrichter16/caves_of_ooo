@@ -178,7 +178,8 @@ namespace CavesOfOoo.Rendering
         public void HideForReader() => Close();
         internal static bool SameAction(InventoryAction row, InventoryAction identity) => row != null && identity != null
             && row.Name == identity.Name && row.Command == identity.Command && row.FireOnActor == identity.FireOnActor
-            && ReferenceEquals(row.Via, identity.Via) && ReferenceEquals(row.WorldMenuInput, identity.WorldMenuInput);
+            && ReferenceEquals(row.Via, identity.Via) && ReferenceEquals(row.WorldMenuInput, identity.WorldMenuInput)
+            && ReferenceEquals(row.VisibleWorldTarget, identity.VisibleWorldTarget);
 
         public void RestoreHighlight(InventoryAction identity)
         {

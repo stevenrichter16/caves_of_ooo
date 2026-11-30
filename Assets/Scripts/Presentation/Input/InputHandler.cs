@@ -3226,6 +3226,13 @@ namespace CavesOfOoo.Rendering
             if (!WorldInteractionSystem.IsToolGroupCommand(action.Command) && !marking)
                 _worldMenuParents.Clear();
 
+            if (!action.IsWorldTargetAvailable(CurrentZone, cell))
+            {
+                MessageLog.Add("That target is no longer visible on this tile.");
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
             if (action.Command == LoadoutKeeperPart.Command)
             {
                 if (!LoadoutKeeperPart.CanServe(PlayerEntity, target, out string loadoutReason))
@@ -3285,10 +3292,11 @@ namespace CavesOfOoo.Rendering
             // zone. Everything that ACTS requires being there; menu
             // navigation and Examine stay rangeless (examining at a
             // distance is what look mode IS).
+            Entity reachTarget = action.VisibleWorldTarget ?? target;
             if (ActionRequiresReach(action.Command)
-                && !DestructionSystem.IsWithinStrikeReach(PlayerEntity, target, CurrentZone))
+                && !DestructionSystem.IsWithinStrikeReach(PlayerEntity, reachTarget, CurrentZone))
             {
-                MessageLog.Add($"{target.GetDisplayName()} is out of reach.");
+                MessageLog.Add($"{reachTarget.GetDisplayName()} is out of reach.");
                 _inputState = _worldActionMenuReturnState;
                 return;
             }
@@ -4834,7 +4842,8 @@ namespace CavesOfOoo.Rendering
         private WorldActionReaderContext BuildReaderContext(WorldActionMenuUI menu, InventoryAction selected)
             => new WorldActionReaderContext { Owner = menu.SelectedTarget, Cell = menu.SelectedCell,
                 Identity = new InventoryAction(selected.Name, selected.Display, selected.Command, selected.Key,
-                    selected.Priority, selected.FireOnActor) { Via = selected.Via, WorldMenuInput = selected.WorldMenuInput }, Pile = menu.SelectedCellIsPile,
+                    selected.Priority, selected.FireOnActor) { Via = selected.Via, WorldMenuInput = selected.WorldMenuInput,
+                        VisibleWorldTarget = selected.VisibleWorldTarget }, Pile = menu.SelectedCellIsPile,
                 Picker = menu.IsTargetPicker, Back = menu.HasBackRow, ToolGroup = menu.ToolGroupHeading,
                 GroupFromPile = menu.SelectedCellIsPile || (_worldMenuParents.Count > 0 && _worldMenuParents.Peek().GroupFromPile) };
 
@@ -4879,20 +4888,21 @@ namespace CavesOfOoo.Rendering
                 RestoreWorldActionReader(context);
                 return;
             }
-            Entity described = context.Owner;
+            Entity described = fresh.VisibleWorldTarget ?? context.Owner;
             if (context.Picker)
             {
                 described = WorldInteractionSystem.FindInCell(context.Cell,
                     fresh.Command.Substring(WorldInteractionSystem.PickTargetCommandPrefix.Length));
-                if (!IsCurrentExamineOwner(described, context.Cell))
-                { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             }
+            if (!IsCurrentExamineOwner(described, context.Cell))
+            { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             var part = described.GetPart<ExaminablePart>();
             string text = "Selected action (reading only):\n" + (fresh.Display ?? fresh.Name ?? "") + "\n\n"
                 + (FieldWorkRigRules.IsRig(described) ? InventoryDecisionDetails.FieldRigRefit(PlayerEntity, described, CurrentZone, fresh.Command) : "")
                 + (part != null && ReferenceEquals(part.ParentEntity, described)
                     ? part.BuildWorldExamineLine(CurrentZone, context.Cell, PlayerEntity) : described.GetDisplayName());
             if (!IsCurrentExamineOwner(context.Owner, context.Cell) || !IsCurrentExamineOwner(described, context.Cell)
+                || !fresh.IsWorldTargetAvailable(CurrentZone, context.Cell)
                 || !ReferenceEquals(described.GetPart<ExaminablePart>(), part))
             { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             _worldActionReader = context;

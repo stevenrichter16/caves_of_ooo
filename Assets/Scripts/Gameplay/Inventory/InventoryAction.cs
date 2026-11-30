@@ -67,6 +67,7 @@ namespace CavesOfOoo.Core
         public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
         public string WorldMenuAside { get; internal set; }
         internal Entity WorldMenuInput;
+        internal Entity VisibleWorldTarget;
 
         /// <summary>Optional presentation for the Recipes tab. Both menus dispatch this same action.</summary>
         public PackRecipeCategory RecipeCategory { get; private set; }
@@ -144,6 +145,15 @@ namespace CavesOfOoo.Core
             return this;
         }
 
+        internal InventoryAction AtVisibleEntity(Zone zone, Entity target)
+        {
+            VisibleWorldTarget = target;
+            return AtEntity(zone, target);
+        }
+
+        internal bool IsWorldTargetAvailable(Zone zone, Cell cell) => VisibleWorldTarget == null
+            || WorldResourceActions.DisclosedGroundOccupant(VisibleWorldTarget, zone, cell);
+
         /// <summary>Whether this row acts on the cell (<paramref name="x"/>, <paramref name="y"/>).</summary>
         public bool ActsOnCell(int x, int y)
         {
@@ -185,7 +195,7 @@ namespace CavesOfOoo.Core
     public static class ToolGroups
     {
         public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour", Spread = "spread a material here",
-            Fill = "fill a vessel", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite";
+            Fill = "fill a vessel", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite", Extinguish = "put out fire";
     }
 
     /// <summary>

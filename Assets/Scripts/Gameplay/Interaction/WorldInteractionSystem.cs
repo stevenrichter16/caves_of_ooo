@@ -327,7 +327,7 @@ namespace CavesOfOoo.Core
         /// cell, plus any the item offers for it through <see cref="WorldCellActionsEvent"/>. Each row is run by the item that offered it (<see cref="InventoryAction.Via"/>) with the command and checks the pack row has;
         /// a row that declares no turn cost costs one action, as the pack charges for these; hotkeys are dropped so none can clash with the menu's own; a label that does not say which item is told which; identical rows from identical items collapse to one; and rows come
         /// after the cell's own, most prominent first, so the first row of a menu is never a tool. Rows under one heading (<see cref="InventoryAction.Group"/>) collapse into a single row that opens them once there
-        /// are <see cref="ToolGroupAt"/> of them. Cooking and filling group two or more choices. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
+        /// are <see cref="ToolGroupAt"/> of them. Cooking, filling and extinguishing group two or more choices. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
         /// </summary>
         public static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor)
         {
@@ -337,7 +337,7 @@ namespace CavesOfOoo.Core
                 .GroupBy(o => o.row.Group)
                 .Where(group => group.Key == ToolGroups.Pour
                     ? group.Select(member => member.item).Distinct().Skip(1).Any()
-                    : group.Count() >= (group.Key is ToolGroups.Cook or ToolGroups.Fill ? 2 : ToolGroupAt))
+                    : group.Count() >= (group.Key is ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish ? 2 : ToolGroupAt))
                 .ToDictionary(group => group.Key, group => group.ToList());
             var opened = new HashSet<string>();
             foreach (var (row, _) in offered)
@@ -376,11 +376,6 @@ namespace CavesOfOoo.Core
                 var rows = pileSummary ? ComposePileActions(cell, actor, groupIgnition: false)
                     : ComposeCellActions(target ?? ResolveTarget(cell, actor), cell, actor, groupIgnition: false);
                 result = rows.Where(IsIgnitionChoice).ToList();
-                foreach (var sameLabel in result.GroupBy(row => row.Display).Where(group => group.Count() > 1).ToArray())
-                {
-                    int number = 1;
-                    foreach (var row in sameLabel) row.Display += " #" + number++;
-                }
             }
             else
             {
@@ -388,6 +383,12 @@ namespace CavesOfOoo.Core
                 var offered = CollectToolRows(cell, actor);
                 if (offered != null) foreach (var (row, _) in offered) if (row.Group == heading) result.Add(row);
             }
+            if (heading is ToolGroups.Ignite or ToolGroups.Extinguish)
+                foreach (var sameLabel in result.GroupBy(row => row.Display).Where(group => group.Count() > 1))
+                {
+                    int number = 1;
+                    foreach (var row in sameLabel) row.Display += " #" + number++;
+                }
             result.Add(new InventoryAction("ToolGroupBack", "<< back", ToolGroupBackPrefix + heading, '\0', 0));
             return result;
         }
@@ -414,6 +415,9 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Fill)
                 return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which vessel to fill from this tile." };
+            if (heading == ToolGroups.Extinguish)
+                return new InventoryAction("ToolGroup", "put out fire >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose what to use to put out the fire." };
 
             var names = members.Select(m => ToolName(m.item)).Distinct().ToList();
             string hint = "Choose from: " + string.Join(", ", names.Take(4)) + (names.Count > 4 ? " and " + (names.Count - 4) + " more" : "") + ".";
@@ -428,11 +432,13 @@ namespace CavesOfOoo.Core
             var offered = new List<(InventoryAction row, Entity item)>();
             foreach (var item in pack.Objects.Concat(pack.EquippedItems.Values).Where(i => i != null).Distinct().ToArray())
             {
-                foreach (var row in InventorySystem.GetActions(actor, item)) if (row != null && !row.FireOnActor && row.ActsOnCell(cell.X, cell.Y)) offered.Add((row, item));
+                foreach (var row in InventorySystem.GetActions(actor, item))
+                    if (row != null && !row.FireOnActor && row.ActsOnCell(cell.X, cell.Y) && row.IsWorldTargetAvailable(zone, cell)) offered.Add((row, item));
                 var list = new InventoryActionList(); var e = GameEvent.New(WorldCellActionsEvent);
                 e.SetParameter("Actor", (object)actor); e.SetParameter("Zone", (object)zone); e.SetParameter("Cell", (object)cell); e.SetParameter("Actions", (object)list);
                 item.FireEventAndRelease(e);
-                foreach (var row in list.Actions) if (row != null && !row.FireOnActor) offered.Add((row, item));
+                foreach (var row in list.Actions)
+                    if (row != null && !row.FireOnActor && row.IsWorldTargetAvailable(zone, cell)) offered.Add((row, item));
             }
             if (offered.Count == 0) return null;
             foreach (var (row, item) in offered)
@@ -447,6 +453,7 @@ namespace CavesOfOoo.Core
                 int c = b.row.Priority.CompareTo(a.row.Priority); if (c != 0) return c;
                 c = string.CompareOrdinal(a.row.Display, b.row.Display); if (c != 0) return c;
                 c = a.row.IsDisabled.CompareTo(b.row.IsDisabled); if (c != 0) return c;   // of two rows that read alike, the one you can use is the one kept
+                c = string.CompareOrdinal(a.row.VisibleWorldTarget?.ID, b.row.VisibleWorldTarget?.ID); if (c != 0) return c;
                 return string.CompareOrdinal(a.item.ID, b.item.ID);
             });
             // An empty flask and a full one read alike ("fill with water (11,10) [liquid flask]") but do different things: where items of the same name differ in what they hold, each row says what its item holds.
@@ -457,10 +464,10 @@ namespace CavesOfOoo.Core
             }
             // Four flasks of the same mire all read "pour bog mire east (12) [liquid flask]": the same choice four times. Rows that read alike collapse to the first (lowest id), so a full pack does not multiply a menu. A shared
             // row ("make camp here") is offered by every kit and is one choice whichever runs it.
-            var seen = new HashSet<string>(); var kept = new List<(InventoryAction row, Entity item)>();
+            var seen = new HashSet<(string label, Entity target)>(); var kept = new List<(InventoryAction row, Entity item)>();
             foreach (var pair in offered)
                 if (pair.row.Group == ToolGroups.Ignite
-                    || seen.Add(pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display)) kept.Add(pair);
+                    || seen.Add((pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display, pair.row.VisibleWorldTarget))) kept.Add(pair);
             return kept;
         }
 

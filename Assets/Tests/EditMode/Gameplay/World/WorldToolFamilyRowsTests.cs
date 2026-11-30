@@ -18,7 +18,9 @@ namespace CavesOfOoo.Tests
         Entity BurningProp(int x = 11, int y = 10)
         {
             var prop = Place("PhysicalObject", x, y); prop.AddPart(new ThermalPart { Temperature = 450, FlameTemperature = 300 });
-            prop.AddPart(new FuelPart { FuelMass = 20, MaxFuel = 20 }); prop.AddPart(new MaterialPart { MaterialTagsRaw = "Wood,Flammable" }); Assert.True(prop.ApplyEffect(new BurningEffect(1)), "fixture: it burns"); return prop;
+            prop.AddPart(new FuelPart { FuelMass = 20, MaxFuel = 20 }); prop.AddPart(new MaterialPart { MaterialTagsRaw = "Wood,Flammable" }); Assert.True(prop.ApplyEffect(new BurningEffect(1)), "fixture: it burns");
+            var cell = Zone.GetCell(x, y); cell.IsVisible = cell.Explored = true;
+            return prop;
         }
 
         // ── liquid vessels ──
@@ -83,6 +85,25 @@ namespace CavesOfOoo.Tests
             var creature = Place("MarlbackScrabbler", 10, 11); var heat = creature.GetPart<ThermalPart>(); heat.FlameTemperature = 400; heat.HeatCapacity = 1.6f; Assert.True(creature.ApplyEffect(new BurningEffect(1))); heat.Temperature = 500;
             Assert.True(Actions(clay).Any(a => a.Name == "SmotherFire" && a.Command.Contains(Id(creature))), "fixture: the pack offers to smother the creature"); Assert.IsEmpty(Rows(10, 11, "SmotherFire"), "a creature is care, not work on the environment");
             Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.False(prop.HasEffect<BurningEffect>());
+        }
+
+        [Test]
+        public void TwoSameNamedBurningObjectsKeepTheirOwnWaterChoices()
+        {
+            var first = BurningProp();
+            var second = BurningProp();
+            var skin = Skin(3);
+            var cell = Zone.GetCell(11, 10);
+            Assert.AreEqual(1, Groups(11, 10, "put out fire").Length);
+            var children = WorldMenuLayout.Children(cell, Actor, "put out fire", first, false);
+            var firstCommand = "DouseWorld|" + Id(first);
+            var secondCommand = "DouseWorld|" + Id(second);
+            CollectionAssert.AreEquivalent(new[] { firstCommand, secondCommand }, children.Where(row => row.Via == skin).Select(row => row.Command));
+            Assert.AreEqual(2, children.Where(row => row.Via == skin).Select(row => row.Display).Distinct().Count());
+            Assert.True(ChooseRow(children.Single(row => row.Command == firstCommand), 11, 10));
+            Assert.False(first.HasEffect<BurningEffect>());
+            Assert.True(second.HasEffect<BurningEffect>());
+            Assert.AreEqual(2, Units(skin));
         }
 
         // ── cooking at a fire ──
