@@ -113,8 +113,8 @@ and return terms still apply. [Route sources](TRADE-ROUTES.md#where-a-route-come
 draws one tradeable fire-moss from their pack at the daily special-stock
 boundary. The shop supplies dry kindling and an ordinary blade from the
 lot. Existing alchemy and quenching rules produce the burning effect.
-Hand delivery uses ordinary trade. A future fitting shipment will need
-to put the actual moss in that same receiver's stock.
+Hand delivery uses ordinary trade. A fitting shipment must put the
+actual moss in that same receiver's stock.
 The Cinderhold workshop yard adds one finite patch of three ordinary
 fire-moss to newly generated instances. Harvest, trade and weapon
 tempering use their shared rules. The patch also supplies portable
@@ -123,6 +123,10 @@ Brinna can fund a local pickup of an exact stack from an owned camp
 box. The order connects installed storage, the usual walking rules,
 real custody and trade stock. The installed box stays available for
 other work after collection, and payment is ready only after receipt.
+An optional daily agreement reuses that transaction against a particular
+box placement. It checks finite stock, workshop room, funds and the
+local route. The seller can stop future pickups or collect accumulated
+sale payments while the next load is in transit.
 [Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-finite-field-source-near-the-workshop)
 
 **A guarded loading square can be a pickup condition.** A camp still's

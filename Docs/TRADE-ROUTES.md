@@ -37,8 +37,12 @@ a stack of fire-moss from an owned camp box. The porter takes the exact
 goods and leaves the fitting. Brinna's workshop can use a unit from
 the delivered stack in its next daily weapon lot. The same buyer
 accepts hand sales and the same moss can be used independently.
-The route uses current local footing. Longer routes and repeat
-scheduling remain separate milestones.
+The route uses current local footing. A daily agreement can repeat
+this same pickup from the agreed box. A scheduled visit requires
+eligible stock, workshop room, funds and a currently usable local
+route. The first eligible departure is at dawn. Missed days do
+not accumulate, and the agreement only checks while the local
+zone is active.
 [Weapon merchant pickup](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its

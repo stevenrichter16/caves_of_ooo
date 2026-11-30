@@ -1,3 +1,15 @@
+**Daily camp pickup at Brinna’s workshop — November 30, 2026.**
+The seller can register or stop a daily agreement for the same installed
+box. The next attempt begins at dawn, using available moss, workshop
+room, funds and an eligible local route. Delayed visits never make up
+missed days. Save data carries the agreement, next visit and earned
+payments separately from any in-flight shipment. Registration leaves
+manual sales and one-time bookings available. Four new cases failed
+against the former implementation. The focused native test run passed
+305 cases with the change. Native player-facing verification and a Mac
+package are required before delivery.
+[Daily pickup agreement](MACHINE-WEAPON-MERCHANT-SUPPLY.md#daily-pickups)
+
 **Paid camp pickup connects a fitting to Brinna — November 30, 2026.**
 A newly generated Cinderhold workshop has a porter who can collect one
 tradeable stack of up to three fire-moss from an owned camp box. Brinna
@@ -5,8 +17,6 @@ funds the sale and the fare. The porter keeps the exact cargo through
 the ordinary local route. Receipt earns the fare and opens the
 seller's payment. The workshop consumes the same physical stock on
 its existing daily schedule. The focused native run passed 301 tests.
-Next qualify a repeat collection schedule
-against independently supplied finite stock.
 [Pickup contract](MACHINE-WEAPON-MERCHANT-SUPPLY.md#a-paid-pickup-from-a-camp-box)
 
 **Cinderhold workshop yard supplies finite fire-moss — November 30, 2026.**

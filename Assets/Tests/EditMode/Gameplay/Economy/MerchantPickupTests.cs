@@ -11,6 +11,8 @@ namespace CavesOfOoo.Tests
         private const string Book = "MerchantPickupBook|";
         private const string Pay = "MerchantPickupPay|";
         private const string Cancel = "MerchantPickupCancel|";
+        private const string Schedule = "MerchantPickupSchedule|";
+        private const string Stop = "MerchantPickupStop|";
         private Zone zone;
         private Entity seller, buyer, worker, box, moss, spare;
         private MerchantPickupPart order;
@@ -151,6 +153,99 @@ namespace CavesOfOoo.Tests
             Assert.That(order.Payout, Is.Zero);
         }
 
+        [Test]
+        public void DailyScheduleUsesRealLotsAndKeepsEarlierUncollectedPayments()
+        {
+            moss.GetPart<StackerPart>().StackCount = 1;
+            var schedule = Row(buyer, Schedule);
+            Assert.That(schedule.Hint, Does.Contain("day 2").And.Contain("Dawn"));
+            Assert.IsTrue(Act(buyer, schedule.Command));
+            Assert.IsFalse(Act(buyer, schedule.Command));
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            var day = WorldClock.DayLengthTicks;
+            Tick(day - 1);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Ready));
+            Tick(day);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            int firstPay = order.Payout;
+            Assert.That(firstPay, Is.GreaterThan(0));
+            string firstClaim = Row(buyer, Pay).Command;
+            Assert.That(order.Revision, Is.EqualTo(1));
+
+            var second = CinderholdCompositionTests.Factory().CreateEntity("FireMoss");
+            Assert.IsTrue(box.GetPart<ContainerPart>().AddItem(second));
+            Tick(day + 100);
+            Assert.That(order.Revision, Is.EqualTo(1));
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(second));
+            Tick(day * 2);
+            Assert.That(order.Revision, Is.EqualTo(2));
+            Assert.That(order.Payout, Is.EqualTo(firstPay));
+            WalkUntil(MerchantPickupPhase.Delivered);
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
+            Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(second));
+            Assert.That(order.Payout, Is.EqualTo(firstPay + order.Price));
+            Assert.IsFalse(Act(buyer, firstClaim));
+            Assert.IsTrue(Act(buyer, Row(buyer, Pay).Command));
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(4 + firstPay + order.Price));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.EqualTo(new[] { spare }));
+        }
+
+        [Test]
+        public void MissedDaysAndUnavailableFundsNeverCreateExtraBookings()
+        {
+            Assert.IsTrue(Act(buyer, Row(buyer, Schedule).Command));
+            var store = box.GetPart<ContainerPart>();
+            Assert.IsTrue(store.RemoveItem(moss));
+            int day = WorldClock.DayLengthTicks;
+            Tick(day * 9);
+            Assert.That(order.Revision, Is.Zero);
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+            Assert.IsTrue(store.AddItem(moss));
+            TradeSystem.SetDrams(buyer, 0);
+            Tick(day * 9 + 100);
+            Assert.That(order.Revision, Is.Zero);
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            TradeSystem.SetDrams(buyer, 25);
+            Tick(day * 9 + 200);
+            WalkUntil(MerchantPickupPhase.Delivered);
+            var replacement = CinderholdCompositionTests.Factory().CreateEntity("FireMoss");
+            Assert.IsTrue(store.AddItem(replacement));
+            Tick(day * 9 + 300);
+            Assert.That(order.Revision, Is.EqualTo(1));
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(replacement));
+        }
+
+        [Test]
+        public void ScheduleStaysWithTheAgreedPlacementAndCanBeStopped()
+        {
+            Assert.IsTrue(Act(buyer, Row(buyer, Schedule).Command));
+            Assert.IsTrue(zone.MoveEntity(box, 17, 11));
+            int day = WorldClock.DayLengthTicks;
+            Tick(day);
+            Assert.That(order.Revision, Is.Zero);
+            Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            Assert.IsTrue(Act(buyer, Row(buyer, Stop).Command));
+            Tick(day * 2);
+            Assert.That(order.Revision, Is.Zero);
+        }
+
+        [Test]
+        public void FullWorkshopDrawsDownBeforeTheNextScheduledStack()
+        {
+            moss.GetPart<StackerPart>().StackCount = 1;
+            Assert.IsTrue(Act(buyer, Row(buyer, Schedule).Command));
+            var held = CinderholdCompositionTests.Factory().CreateEntity("FireMoss");
+            held.GetPart<StackerPart>().StackCount = 3;
+            Assert.IsTrue(buyer.GetPart<InventoryPart>().AddObject(held));
+            Tick(WorldClock.DayLengthTicks);
+            Assert.That(order.Revision, Is.Zero);
+            held.GetPart<StackerPart>().StackCount = 2;
+            Tick(WorldClock.DayLengthTicks + 100);
+            Assert.That(order.Revision, Is.EqualTo(1));
+            Assert.IsTrue(LocalPorterReservationPart.Blocks(moss));
+        }
+
         [TestCase("untakeable")]
         [TestCase("too-large")]
         [TestCase("no-trade")]
@@ -177,6 +272,11 @@ namespace CavesOfOoo.Tests
         private InventoryAction Row(Entity target, string prefix) => Rows(target, prefix).Single();
         private bool Act(Entity target, string command) =>
             InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(target, command), seller, zone).Success;
+        private void Tick(int tick)
+        {
+            typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(TurnManager.Active, tick);
+            AIBoredEvent.Check(worker);
+        }
         private void WalkUntil(MerchantPickupPhase phase)
         {
             for (int step = 0; order.Phase != phase && step < 32; step++) AIBoredEvent.Check(worker);

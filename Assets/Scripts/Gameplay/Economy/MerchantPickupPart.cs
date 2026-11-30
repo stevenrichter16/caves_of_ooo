@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
 
     // One funded local sale. The box stays installed, and the material keeps
     // its identity from the seller's box through the carrier to the buyer.
-    public sealed class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed partial class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState
     {
         private const string Book = "MerchantPickupBook|", Cancel = "MerchantPickupCancel|", Pay = "MerchantPickupPay|";
 
@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
         public Entity Worker, Seller, Box, Cargo;
         public string MaterialBlueprint, MaterialName, OrderID, Note;
         public int MaxUnits, Units, Price, Fare, Escrow, Payout, Revision;
+        public long PayoutRevision;
         public int BoxX, BoxY, LandingX, LandingY;
         public MerchantPickupPhase Phase;
 
@@ -25,17 +26,18 @@ namespace CavesOfOoo.Core
         public int Order => 36;
         private Entity Buyer => ParentEntity;
         private bool Active => Phase is MerchantPickupPhase.Collecting or MerchantPickupPhase.Carrying;
-        private bool Funded => Price > 0 && Fare > 0 && Escrow == (long)Price + Fare && Payout == 0;
-        private string PaymentKey => Pay + OrderID;
+        private bool Funded => Price > 0 && Fare > 0 && Escrow == (long)Price + Fare;
+        private string PaymentKey => $"{Pay}{Buyer.ID}|{PayoutRevision}|{Payout}";
         private string CancellationKey => Cancel + OrderID;
 
         public bool OwnsInventoryReceipt(string command) => command != null
             && (command.StartsWith(Book, StringComparison.Ordinal) || command.StartsWith(Cancel, StringComparison.Ordinal)
-                || command.StartsWith(Pay, StringComparison.Ordinal));
+                || command.StartsWith(Pay, StringComparison.Ordinal) || IsScheduleCommand(command));
 
         public string DescribeState(DescribeContext context)
         {
-            if (Seller != context.Viewer) return null;
+            string schedule = ScheduleDescription(context.Viewer, context.Zone);
+            if (Seller != context.Viewer) return schedule;
             string state = Phase switch
             {
                 MerchantPickupPhase.Collecting => $"Pickup booked. The porter will collect {CargoName()} from your camp box.",
@@ -45,7 +47,10 @@ namespace CavesOfOoo.Core
                 MerchantPickupPhase.Released => "The pickup ended without a sale. Any surviving cargo can be recovered.",
                 _ => null
             };
-            return state == null || string.IsNullOrEmpty(Note) ? state : state + " " + Note;
+            if (state != null && !string.IsNullOrEmpty(Note)) state += " " + Note;
+            if (Payout > 0 && Phase != MerchantPickupPhase.Delivered)
+                state = $"{state} {Payout} drams from earlier deliveries are ready to collect.".TrimStart();
+            return schedule == null ? state : state == null ? schedule : state + "\n" + schedule;
         }
 
         public override bool HandleEvent(GameEvent e)
@@ -74,20 +79,23 @@ namespace CavesOfOoo.Core
                 if (actions == null) return true;
                 if (actor == Seller && Payout > 0)
                     actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({Payout} drams)",
-                        PaymentKey, "Take your payment for the goods the buyer received.", '\0', 57, time: ActionTime.Free);
-                else if (atBuyer && actor == Seller && Phase == MerchantPickupPhase.Collecting)
+                        PaymentKey, "Take the earnings from goods already received.", '\0', 57, time: ActionTime.Free);
+                if (atBuyer && actor == Seller && Phase == MerchantPickupPhase.Collecting)
                     actions.AddActionWithHint("Cancel merchant pickup", "cancel pickup", CancellationKey,
                         "Release the reservation. The goods stay in your box.", '\0', 56, time: ActionTime.Free);
-                else if (atBuyer && !Active && Payout == 0)
+                if (atBuyer && !Active && Payout == 0)
                     AddQuotes(actor, zone, actions);
+                if (atBuyer) AddStopSchedule(actor, zone, actions);
                 return true;
             }
             var command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)
                 return true;
-            e.Handled = command == PaymentKey && actor == Seller ? CollectPayment(actor, counter, zone, tx)
-                : atBuyer && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller
-                    ? Release(zone, tx) : atBuyer && TryBook(actor, zone, command, tx);
+            if (command == PaymentKey && actor == Seller) e.Handled = CollectPayment(actor, counter, zone, tx);
+            else if (atBuyer && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller)
+                e.Handled = Release(zone, tx);
+            else if (atBuyer) e.Handled = IsScheduleCommand(command)
+                ? ChangeSchedule(actor, zone, command, tx) : TryBook(actor, zone, command, tx);
             return !e.Handled;
         }
 
@@ -111,6 +119,7 @@ namespace CavesOfOoo.Core
                     $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
                     quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
                     'v', 55, time: ActionTime.OneAction);
+                AddScheduleQuote(actor, box, site, quote, actions);
                 offered = true;
             }
             if (!offered)
@@ -127,10 +136,11 @@ namespace CavesOfOoo.Core
             public string Command;
         }
 
-        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote)
+        private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote, bool scheduled = false)
         {
             quote = null;
-            if (Active || Payout != 0 || Revision == int.MaxValue || !BuyerCurrent(zone) || !CarrierCurrent(zone)
+            if (Active || Payout > 0 && (!scheduled || actor != Seller) || Revision == int.MaxValue
+                || !BuyerCurrent(zone) || !CarrierCurrent(zone)
                 || !FieldSitePart.StandingBox(box, zone) || LocalPorterReservationPart.Blocks(box)
                 || WorldClock.CurrentTick < 0 || !LocalPorterPart.CanDoLocalWork(Worker, zone)
                 || TradeSystem.TraderUnableToTrade(Buyer, out _)
@@ -149,7 +159,7 @@ namespace CavesOfOoo.Core
             int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
-            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer)) return false;
+            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return false;
             var (x, y) = zone.GetEntityPosition(box);
             quote = new Quote {
                 Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps,
@@ -167,7 +177,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private bool Reserve(Entity actor, Entity box, Quote quote, Zone zone, InventoryTransaction tx)
+        private bool Reserve(Entity actor, Entity box, Quote quote, Zone zone, InventoryTransaction tx, bool scheduled = false)
         {
             var cargo = quote.Cargo;
             if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
@@ -191,15 +201,20 @@ namespace CavesOfOoo.Core
             cargo.AddPart(cargoMark);
             tx.DeferCurrencyDebit(Buyer, Escrow);
             tx.BeforeCommit(() => Pending(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
-                && WorldResourceActions.Nearby(actor, Buyer, zone) && !FactionManager.IsHostile(Buyer, actor)
+                && (scheduled ? ScheduleMatches(actor, box, zone) : WorldResourceActions.Nearby(actor, Buyer, zone))
+                && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
-            tx.AfterCommit(() => MessageLog.Add($"{Buyer.GetDisplayName()} books the porter and sets aside {Price} drams for the sale."));
+            tx.AfterCommit(() => {
+                if (!scheduled || zone.GetEntityCell(Buyer)?.IsVisible == true)
+                    MessageLog.Add($"{Buyer.GetDisplayName()} books the porter and sets aside {Price} drams for the sale.");
+            });
             return true;
         }
 
         internal bool TakeIdleTurn(Zone zone)
         {
-            if (!Active || !CurrentZone(zone)) return false;
+            if (!CurrentZone(zone)) return false;
+            if (!Active) return TryScheduledPickup(zone);
             if (!BuyerCurrent(zone) || !CarrierCurrent(zone) || !LocalGatheringClaims.Alive(Seller)
                 || (Phase == MerchantPickupPhase.Collecting ? !Pending(zone) : !Loaded()))
                 return Execute(tx => Release(zone, tx));
@@ -287,8 +302,9 @@ namespace CavesOfOoo.Core
             if (!source.Apply(() => carrierPack.RemoveObject(cargo))) return false;
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => buyerPack.AddRetrievedObject(cargo))) return false;
-            tx.Do(() => { Phase = MerchantPickupPhase.Delivered; Escrow = 0; Payout = Price; },
-                () => { Phase = MerchantPickupPhase.Carrying; Escrow = Price + Fare; Payout = 0; });
+            var earlier = (Payout, PayoutRevision);
+            tx.Do(() => { Phase = MerchantPickupPhase.Delivered; Escrow = 0; Payout += Price; PayoutRevision++; },
+                () => { Phase = MerchantPickupPhase.Carrying; Escrow = Price + Fare; (Payout, PayoutRevision) = earlier; });
             tx.DeferCurrencyCredit(Worker, Fare);
             tx.BeforeCommit(() => CurrentZone(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
                 && WorldResourceActions.Nearby(Worker, Buyer, zone) && WorldResourceActions.Carried(Buyer, cargo, single: false)
@@ -302,11 +318,11 @@ namespace CavesOfOoo.Core
 
         private bool CollectPayment(Entity actor, Entity counter, Zone zone, InventoryTransaction tx)
         {
-            if (Phase != MerchantPickupPhase.Delivered || Payout <= 0 || !tx.TryClaim(Buyer, actor, Name)) return false;
+            if (Payout <= 0 || !tx.TryClaim(Buyer, actor, Name)) return false;
             int amount = Payout;
             var cargo = Cargo;
             var box = Box;
-            tx.Do(() => { Payout = 0; Cargo = Box = null; },
+            tx.Do(() => { Payout = 0; if (!Active) Cargo = Box = null; },
                 () => { Payout = amount; Cargo = cargo; Box = box; });
             tx.DeferCurrencyCredit(actor, amount);
             tx.BeforeCommit(() => WorldResourceActions.Nearby(actor, counter, zone) && actor == Seller

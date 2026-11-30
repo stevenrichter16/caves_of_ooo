@@ -48,8 +48,24 @@ and surviving cargo remains recoverable. The porter earns their fee
 at receipt. Collect your payment from Brinna after the delivery.
 The workshop uses the same received stock that it uses after a hand sale.
 One booking may be active at a time. A new one requires real stock and
-funds after the last one clears. Repeat schedules and longer routes are
-later work.
+funds after the last one clears.
+
+### Daily pickups
+
+With an eligible stack in the box, ask Brinna to schedule daily pickup.
+The quote shows the exact box, the first Dawn, and the minimum sale
+price per unit. The schedule can wait for stock, room at the workshop,
+funds, or a clear path. It never sends more than one scheduled order for
+missed days. A successful dispatch sets the next attempt for the following
+Dawn. The ordinary manual sale and pickup remain available.
+
+Each delivery still carries a real lot using the loaded area's turns.
+Sales from completed deliveries accumulate at the counter and can be
+collected together. Taking that payment during a later trip leaves the
+current cargo and its funding intact. Moving the box suspends collection
+at the old placement. Stop or set a new schedule at the counter. Stopping
+the schedule leaves any existing order in force. Longer routes and
+off-area carriage are separate work.
 
 ## Earlier standard-stock work
 

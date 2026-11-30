@@ -1,0 +1,150 @@
+using System;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+
+namespace CavesOfOoo.Core
+{
+    public sealed partial class MerchantPickupPart
+    {
+        private const string Schedule = "MerchantPickupSchedule|", Stop = "MerchantPickupStop|";
+        private const int RetryTicks = 60;
+
+        public Entity ScheduleSeller, ScheduleBox;
+        public string ScheduleId, ScheduleNote;
+        public int ScheduleX, ScheduleY, SchedulePlacement, ScheduleMinimumPrice;
+        public int NextCollectionTick, NextScheduleCheck;
+
+        private static bool IsScheduleCommand(string command) =>
+            command.StartsWith(Schedule, StringComparison.Ordinal) || command.StartsWith(Stop, StringComparison.Ordinal);
+
+        private static int NextDawn(int now)
+        {
+            long next = ((long)now / WorldClock.DayLengthTicks + 1) * WorldClock.DayLengthTicks;
+            return next <= int.MaxValue ? (int)next : -1;
+        }
+
+        private static string DawnLabel(int tick) => $"day {tick / WorldClock.DayLengthTicks + 1}, Dawn";
+
+        private bool ScheduleMatches(Entity actor, Entity box, Zone zone) =>
+            ScheduleId != null && actor != null && box != null && actor == ScheduleSeller && box == ScheduleBox
+            && LocalGatheringClaims.Alive(actor) && actor.SpatialZone == zone && FieldSitePart.StandingBox(box, zone)
+            && zone.GetEntityPosition(box) == (ScheduleX, ScheduleY)
+            && box.GetPart<PackableFixturePart>().PlacementSerial == SchedulePlacement;
+
+        private string ScheduleDescription(Entity viewer, Zone zone)
+        {
+            if (ScheduleId == null || viewer != ScheduleSeller) return null;
+            string site = $"Daily pickup from the box at {ScheduleX},{ScheduleY}.";
+            if (!ScheduleMatches(viewer, ScheduleBox, zone))
+                return site + " Collection is paused until you restore the agreed setup or make a new schedule.";
+            if (NextCollectionTick < 0) return site + " No further pickup time is available.";
+            if (WorldClock.CurrentTick < NextCollectionTick) return site + $" Next attempt on {DawnLabel(NextCollectionTick)}.";
+            return site + " A pickup is due." + (ScheduleNote == null ? "" : " " + ScheduleNote);
+        }
+
+        private void AddScheduleQuote(Entity actor, Entity box, string site, Quote quote, InventoryActionList actions)
+        {
+            int next = NextDawn(WorldClock.CurrentTick);
+            if (ScheduleId != null || next < 0) return;
+            int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
+            if (minimum <= 0) return;
+            var (x, y) = box.SpatialZone.GetEntityPosition(box);
+            actions.AddActionWithHint("Schedule merchant pickup",
+                $"schedule daily pickup from {site}", ScheduleKey(quote, minimum, next),
+                $"First attempt on {DawnLabel(next)}. Box at {x},{y}. At least {minimum} drams per unit. The buyer pays the fare and collects when there is room for the goods.",
+                '\0', 54, time: ActionTime.Free);
+        }
+
+        private static string ScheduleKey(Quote quote, int minimum, int tick) => $"{Schedule}{minimum}|{tick}|{quote.Command}";
+
+        private void AddStopSchedule(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            string status = ScheduleDescription(actor, zone);
+            if (status == null) return;
+            actions.AddActionWithHint("Stop pickup schedule", "stop daily pickup", Stop + ScheduleId,
+                status + " This stops future orders. Any current delivery continues.", '\0', 54, time: ActionTime.Free);
+        }
+
+        private bool ChangeSchedule(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (command == Stop + ScheduleId && ScheduleId != null && actor == ScheduleSeller)
+            {
+                if (!tx.TryClaim(Buyer, actor, Name)) return false;
+                var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote);
+                tx.Do(() => { ScheduleId = ScheduleNote = null; ScheduleSeller = ScheduleBox = null; },
+                    () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote) = prior);
+                tx.AfterCommit(() => MessageLog.Add("Daily pickups are stopped."));
+                return true;
+            }
+
+            int day = NextDawn(WorldClock.CurrentTick);
+            if (!command.StartsWith(Schedule, StringComparison.Ordinal) || ScheduleId != null || day < 0) return false;
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+            {
+                if (!TryQuote(actor, zone, box, out var quote)) continue;
+                int minimum = TradeSystem.GetSellPrice(quote.Cargo, TradeSystem.GetTradePerformance(actor), Buyer, 1);
+                if (minimum <= 0 || command != ScheduleKey(quote, minimum, day)) continue;
+                if (!Claim(tx, actor, quote.Cargo) || !tx.TryClaim(box, actor, Name)) return false;
+                string id = Guid.NewGuid().ToString("N");
+                var prior = (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
+                    SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck);
+                tx.Do(() =>
+                {
+                    ScheduleId = id; ScheduleSeller = actor; ScheduleBox = box; ScheduleNote = null;
+                    (ScheduleX, ScheduleY) = zone.GetEntityPosition(box);
+                    SchedulePlacement = box.GetPart<PackableFixturePart>().PlacementSerial;
+                    ScheduleMinimumPrice = minimum;
+                    NextCollectionTick = day;
+                    NextScheduleCheck = day;
+                }, () => (ScheduleId, ScheduleSeller, ScheduleBox, ScheduleNote, ScheduleX, ScheduleY,
+                    SchedulePlacement, ScheduleMinimumPrice, NextCollectionTick, NextScheduleCheck) = prior);
+                tx.BeforeCommit(() => ScheduleId == id && ScheduleMatches(actor, box, zone) && BuyerCurrent(zone)
+                    && WorldResourceActions.Nearby(actor, Buyer, zone) && NextDawn(WorldClock.CurrentTick) == day
+                    && TryQuote(actor, zone, box, out var current) && ScheduleKey(current, minimum, day) == command);
+                tx.AfterCommit(() => MessageLog.Add($"Daily pickup arranged. First attempt on {DawnLabel(day)}."));
+                return true;
+            }
+            return false;
+        }
+
+        private bool TryScheduledPickup(Zone zone)
+        {
+            int now = WorldClock.CurrentTick;
+            var actor = ScheduleSeller;
+            var box = ScheduleBox;
+            if (NextCollectionTick <= 0 || now < NextCollectionTick || now < NextScheduleCheck
+                || !ScheduleMatches(actor, box, zone)) return false;
+            NextScheduleCheck = (int)Math.Min(int.MaxValue, (long)now + RetryTicks);
+            if (FactionManager.IsHostile(Buyer, actor) || !TryQuote(actor, zone, box, out var quote, scheduled: true))
+            {
+                ScheduleNote = "Waiting for eligible stock, a clear walk or buyer funds.";
+                return false;
+            }
+            if ((long)quote.Units * ScheduleMinimumPrice > quote.Price)
+            {
+                ScheduleNote = "The current offer is below your agreed price.";
+                return false;
+            }
+            var stock = Buyer.GetPart<InventoryPart>().Objects;
+            long onHand = stock.Where(item => item?.BlueprintName == MaterialBlueprint
+                    && WorldResourceActions.Carried(Buyer, item, single: false))
+                .Sum(item => (long)Count(item));
+            if (onHand + quote.Units > MaxUnits)
+            {
+                ScheduleNote = "The workshop still has stock to use.";
+                return false;
+            }
+            return Execute(tx =>
+            {
+                if (!Reserve(actor, box, quote, zone, tx, scheduled: true)) return false;
+                var prior = (NextCollectionTick, NextScheduleCheck, ScheduleNote);
+                // Missed days collapse into one opportunity. A successful
+                // dispatch sets the next date from the current world day.
+                int next = NextDawn(now);
+                tx.Do(() => { NextCollectionTick = NextScheduleCheck = next; ScheduleNote = null; },
+                    () => (NextCollectionTick, NextScheduleCheck, ScheduleNote) = prior);
+                return true;
+            });
+        }
+    }
+}
