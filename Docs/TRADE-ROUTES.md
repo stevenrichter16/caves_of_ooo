@@ -51,6 +51,17 @@ and roasts it for her shop. The same clear-footing rules used by local
 freight govern the approach. Obstruction leaves the fish in her stock.
 Hand-carry links the Stump catch to the shop.
 
+The west bridge loading point also accepts one carried stack of up to
+three lake perch. The sign stands off the bridge lane on the east bank.
+Sella sets aside the sale price and Mira Reed’s fare at handoff. The sign
+holds the exact stack until Mira reaches it. Opening one safe lane is
+enough for her to cross. If both lanes close, the load can wait, or the
+seller can cancel and recover the fish at the sign before collection.
+Mira delivers to Sella’s actual stock and returns by way of the loading
+point if the direct homeward walk is too long. Sella releases payment
+after receipt. The ordinary West Bank produce order shares Mira’s time
+and keeps its own stock and payment. Direct fish sales remain available.
+
 At Gleaners’, opening a wall cut a tested trip from 25 to 23 steps and its
 fare from eight to seven drams. A hostile encounter on that trip killed the
 porter and spilled the exact cargo. The six unearned drams were refunded.

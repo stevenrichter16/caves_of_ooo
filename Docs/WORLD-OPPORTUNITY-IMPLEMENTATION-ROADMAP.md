@@ -1,3 +1,10 @@
+**Share a staffed loading point for #21–27 and #41–45.**
+Morrowfast’s west bridge loading point connects one carried fish lot to
+Sella’s actual stove stock. Mira shares her time between this handoff and
+the existing produce work. Opening either bridge lane serves the same
+physical passage. The traveler can still carry, sell or cook the fish
+independently. [West bridge dispatch](TRADE-ROUTES.md)
+
 **Quote an outfitted carrier's pace for #21–27 and #41–45.**
 The Gleaners' porter can wear boots that trade armor for walking pace.
 The hire quote uses his loaded Speed to estimate the clear walk, with

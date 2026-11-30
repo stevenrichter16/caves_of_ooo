@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 using UnityEngine;
@@ -171,6 +172,129 @@ namespace CavesOfOoo.Tests
                 Assert.True(AIBoredEvent.Check(merchant), "The normal home goal can return her to the counter.");
             }
             finally { MaterialReactionResolver.Factory = old; }
+        }
+
+        [TestCase("clear")]
+        [TestCase("blocked")]
+        [TestCase("unfunded")]
+        [TestCase("other duty")]
+        [TestCase("cancel")]
+        [TestCase("three")]
+        public void WestBridgeHandoffCarriesExactPerchForSella(string situation)
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var post = zone.GetCell(26, 15).Objects.SingleOrDefault(item => item.ID == "morrowfast-west-bridge-loading-point");
+            Assert.That(post, Is.Not.Null, "The west bridge needs its public loading point.");
+            var courier = zone.GetReadOnlyEntities().Single(item => item.ID == WestBankProduceCourierPart.CourierId);
+            var buyer = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var player = factory.CreateEntity("Player");
+            var perch = factory.CreateEntity("LakePerch");
+            int lotSize = situation == "three" ? 3 : 1;
+            perch.GetPart<StackerPart>().StackCount = lotSize;
+            Assert.That(zone.AddEntity(player, 26, 16), Is.True);
+            Assert.That(player.GetPart<InventoryPart>().AddObject(perch), Is.True);
+
+            InventoryAction[] Actions(Entity source, string command) =>
+                WorldInteractionSystem.GatherCellActions(source, zone.GetEntityCell(source), player)
+                    .Where(row => row.Command?.StartsWith(command, StringComparison.Ordinal) == true).ToArray();
+            bool Act(Entity source, string command) => InventorySystem.ExecuteCommand(
+                new PerformInventoryActionCommand(source, command), player, zone).Success;
+
+            Assert.That(Actions(post, "MerchantHandoff|"), Has.Length.EqualTo(1), "The exact carried fish needs a delivery quote.");
+            var term = Actions(post, "MerchantHandoff|").Single();
+            var order = buyer.GetPart<MerchantPickupPart>();
+            int purse = TradeSystem.GetDrams(player);
+            int funds = TradeSystem.GetDrams(buyer);
+            if (situation is "unfunded" or "other duty")
+            {
+                if (situation == "unfunded") TradeSystem.SetDrams(buyer, 0);
+                else zone.GetReadOnlyEntities().Single(item => item.ID == WestBankProduceOrderPart.PostID)
+                    .GetPart<WestBankProduceOrderPart>().KitchenRunner = courier;
+                Assert.That(Act(post, term.Command), Is.False);
+                Assert.That(Actions(post, "MerchantHandoff|"), Is.Empty);
+                Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+                Assert.That(order.Escrow, Is.Zero);
+                return;
+            }
+            Assert.That(Act(post, term.Command), Is.True);
+            Assert.That(Act(post, term.Command), Is.False);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Collecting));
+            Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.SameAs(post));
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(funds - order.Price - order.Fare));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(purse));
+
+            if (situation == "cancel")
+            {
+                var cancellation = Actions(post, "MerchantPickupCancel|").Single();
+                Assert.That(Act(post, cancellation.Command), Is.True);
+                Assert.That(Act(post, cancellation.Command), Is.False);
+                Assert.That(zone.GetEntityCell(perch), Is.SameAs(zone.GetEntityCell(post)));
+                Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.Null);
+                Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(funds));
+                Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Released));
+                return;
+            }
+            if (situation == "blocked")
+            {
+                var north = factory.CreateEntity("TepuiStone");
+                var south = factory.CreateEntity("TepuiStone");
+                north.GetPart<PhysicsPart>().Solid = south.GetPart<PhysicsPart>().Solid = true;
+                Assert.That(zone.AddEntity(north, 24, 13), Is.True);
+                Assert.That(zone.AddEntity(south, 24, 14), Is.True);
+                for (int turn = 0; turn < 18; turn++) AIBoredEvent.Check(courier);
+                Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Collecting));
+                Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.SameAs(post));
+                Assert.That(order.Payout, Is.Zero);
+                zone.RemoveEntity(north);
+                for (int turn = 0; turn < 20 && zone.GetEntityPosition(courier).x < 24; turn++) AIBoredEvent.Check(courier);
+                Assert.That(zone.GetEntityPosition(courier), Is.EqualTo((24, 13)));
+                zone.RemoveEntity(south);
+            }
+            for (int turn = 0; turn < 24 && order.Phase != MerchantPickupPhase.Carrying; turn++) AIBoredEvent.Check(courier);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Carrying));
+            Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.SameAs(courier));
+            Assert.That(order.Payout, Is.Zero);
+            for (int turn = 0; turn < 40 && order.Phase != MerchantPickupPhase.Delivered; turn++) AIBoredEvent.Check(courier);
+            Assert.That(order.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+            Assert.That(perch.GetPart<PhysicsPart>().InInventory, Is.SameAs(buyer));
+            Assert.That(perch.GetPart<StackerPart>().StackCount, Is.EqualTo(lotSize));
+            Assert.That(order.Payout, Is.EqualTo(order.Price));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(purse));
+            for (int turn = 0; turn < 48; turn++) AIBoredEvent.Check(courier);
+            Assert.That(zone.GetEntityPosition(courier), Is.EqualTo((WestBankProduceCourierPart.CourierHomeX, WestBankProduceCourierPart.CourierHomeY)));
+            Assert.That(zone.MoveEntity(player, 48, 19), Is.True);
+            var payment = Actions(buyer, "MerchantPickupPay|").Single();
+            Assert.That(Act(buyer, payment.Command), Is.True);
+            Assert.That(Act(buyer, payment.Command), Is.False);
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(purse + order.Price));
+        }
+
+        [Test]
+        public void ExistingSaveGainsLoadingPointWithActorAndLooseItemAlreadyThere()
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            var cell = zone.GetCell(26, 15);
+            var buyer = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var old = buyer.GetPart<MerchantPickupPart>();
+            Assert.That(old, Is.Not.Null);
+            Assert.That(zone.RemoveEntity(old.LoadingPost), Is.True);
+            old.Worker.RemovePart(old.Worker.GetPart<MerchantPickupCarrierPart>());
+            buyer.RemovePart(old);
+            var timber = factory.CreateEntity("SalvagedTimber");
+            var player = factory.CreateEntity("Player");
+            Assert.That(zone.AddEntity(timber, cell.X, cell.Y), Is.True);
+            Assert.That(zone.AddEntity(player, cell.X, cell.Y), Is.True);
+
+            Assert.That(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory), Is.True);
+            var order = buyer.GetPart<MerchantPickupPart>();
+            Assert.That(order.Worker, Is.SameAs(old.Worker));
+            Assert.That(zone.GetEntityCell(order.LoadingPost), Is.SameAs(cell));
+            CollectionAssert.IsSubsetOf(new[] { timber, player }, cell.Objects);
+            Assert.That(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory), Is.True);
+            Assert.That(buyer.GetPart<MerchantPickupPart>(), Is.SameAs(order));
         }
 
         [Test]

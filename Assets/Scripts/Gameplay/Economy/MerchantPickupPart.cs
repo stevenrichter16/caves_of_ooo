@@ -25,14 +25,14 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
         private Entity Buyer => ParentEntity;
-        private bool Active => Phase is MerchantPickupPhase.Collecting or MerchantPickupPhase.Carrying;
+        internal bool Active => Phase is MerchantPickupPhase.Collecting or MerchantPickupPhase.Carrying;
         private bool Funded => Price > 0 && Fare > 0 && Escrow == (long)Price + Fare;
         private string PaymentKey => $"{Pay}{Buyer.ID}|{PayoutRevision}|{Payout}";
         private string CancellationKey => Cancel + OrderID;
 
         public bool OwnsInventoryReceipt(string command) => command != null
             && (command.StartsWith(Book, StringComparison.Ordinal) || command.StartsWith(Cancel, StringComparison.Ordinal)
-                || command.StartsWith(Pay, StringComparison.Ordinal) || IsScheduleCommand(command));
+                || command.StartsWith(Pay, StringComparison.Ordinal) || IsScheduleCommand(command) || IsHandoffCommand(command));
 
         public string DescribeState(DescribeContext context)
         {
@@ -40,7 +40,7 @@ namespace CavesOfOoo.Core
             if (Seller != context.Viewer) return schedule;
             string state = Phase switch
             {
-                MerchantPickupPhase.Collecting => $"Pickup booked. The porter will collect {CargoName()} from your camp box.",
+                MerchantPickupPhase.Collecting => $"Pickup booked. The porter will collect {CargoName()} from {(Box == LoadingPost ? "the loading point" : "your camp box")}.",
                 MerchantPickupPhase.Carrying => $"The porter has your {CargoName()} and is carrying it to {Buyer.GetDisplayName()}.",
                 MerchantPickupPhase.Delivered when Payout > 0 => $"Delivery received. {Payout} drams are ready to collect.",
                 MerchantPickupPhase.Delivered => "Delivery paid.",
@@ -71,19 +71,24 @@ namespace CavesOfOoo.Core
             if (actor?.HasTag("Player") != true || !CurrentZone(zone) || !PreparationActions.CurrentActor(actor, zone)
                 || !WorldResourceActions.Nearby(actor, counter, zone)) return true;
             bool atBuyer = counter == Buyer && BuyerCurrent(zone) && !FactionManager.IsHostile(Buyer, actor);
+            bool atLoadingPoint = counter == LoadingPost && LoadingPointCurrent(zone);
             // The carrier can release earned funds if the shopkeeper died after receipt.
-            if (!atBuyer && (counter != Worker || BuyerCurrent(zone) || !CarrierCurrent(zone))) return true;
+            bool atPayment = atBuyer || counter == Worker && !BuyerCurrent(zone) && CarrierCurrent(zone);
+            if (!atPayment && !atLoadingPoint) return true;
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions == null) return true;
-                if (actor == Seller && Payout > 0)
+                if (atPayment && actor == Seller && Payout > 0)
                     actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({Payout} drams)",
                         PaymentKey, "Take the earnings from goods already received.", '\0', 57, time: ActionTime.Free);
-                if (atBuyer && actor == Seller && Phase == MerchantPickupPhase.Collecting)
+                if ((atBuyer || atLoadingPoint) && actor == Seller && Phase == MerchantPickupPhase.Collecting)
                     actions.AddActionWithHint("Cancel merchant pickup", "cancel pickup", CancellationKey,
-                        "Release the reservation. The goods stay in your box.", '\0', 56, time: ActionTime.Free);
-                if (atBuyer && !Active && Payout == 0)
+                        atLoadingPoint || Box == LoadingPost ? "Release the fish onto the ground at the loading point."
+                            : "Release the reservation. The goods stay in your box.", '\0', 56, time: ActionTime.Free);
+                if (atLoadingPoint && !Active && Payout == 0)
+                    AddHandoffs(actor, zone, actions);
+                if (atBuyer && LoadingPost == null && !Active && Payout == 0)
                     AddQuotes(actor, zone, actions);
                 if (atBuyer) AddStopSchedule(actor, zone, actions);
                 return true;
@@ -91,10 +96,11 @@ namespace CavesOfOoo.Core
             var command = e.GetStringParameter("Command");
             if (!OwnsInventoryReceipt(command) || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)
                 return true;
-            if (command == PaymentKey && actor == Seller) e.Handled = CollectPayment(actor, counter, zone, tx);
-            else if (atBuyer && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller)
+            if (atPayment && command == PaymentKey && actor == Seller) e.Handled = CollectPayment(actor, counter, zone, tx);
+            else if ((atBuyer || atLoadingPoint) && command == CancellationKey && Phase == MerchantPickupPhase.Collecting && actor == Seller)
                 e.Handled = Release(zone, tx);
-            else if (atBuyer) e.Handled = IsScheduleCommand(command)
+            else if (atLoadingPoint && IsHandoffCommand(command)) e.Handled = TryHandoff(actor, zone, command, tx);
+            else if (atBuyer && LoadingPost == null) e.Handled = IsScheduleCommand(command)
                 ? ChangeSchedule(actor, zone, command, tx) : TryBook(actor, zone, command, tx);
             return !e.Handled;
         }
@@ -151,21 +157,27 @@ namespace CavesOfOoo.Core
             int units = Count(cargo);
             if (units < 1 || units > MaxUnits || !Contained(box, cargo) || LocalPorterReservationPart.Blocks(cargo)
                 || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) return false;
-            var there = LocalPorterPart.Route(Worker, box, zone);
-            if (there == null) return false;
+            quote = QuoteFor(actor, zone, box, cargo);
+            return quote != null;
+        }
+
+        private Quote QuoteFor(Entity actor, Zone zone, Entity source, Entity cargo)
+        {
+            var there = LocalPorterPart.Route(Worker, source, zone);
+            if (there == null) return null;
             var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
             var back = HomeRoute(zone, landing);
-            if (back == null) return false;
+            if (back == null) return null;
             int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);
             int steps = there.Count + back.Count;
             int fare = 1 + (steps + 7) / 8;
-            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return false;
-            var (x, y) = zone.GetEntityPosition(box);
-            quote = new Quote {
+            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
+            var (x, y) = zone.GetEntityPosition(source);
+            int units = Count(cargo);
+            return new Quote {
                 Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Steps = steps,
-                Command = $"{Book}{Buyer.ID}|{actor.ID}|{Revision}|{box.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"
+                Command = $"{(source == LoadingPost ? Handoff : Book)}{Buyer.ID}|{actor.ID}|{Revision}|{source.ID}|{cargo.ID}|{units}|{price}|{fare}|{steps}|{x}|{y}|{landing.X}|{landing.Y}"
             };
-            return true;
         }
 
         private bool TryBook(Entity actor, Zone zone, string command, InventoryTransaction tx)
@@ -201,7 +213,8 @@ namespace CavesOfOoo.Core
             cargo.AddPart(cargoMark);
             tx.DeferCurrencyDebit(Buyer, Escrow);
             tx.BeforeCommit(() => Pending(zone) && BuyerCurrent(zone) && CarrierCurrent(zone)
-                && (scheduled ? ScheduleMatches(actor, box, zone) : WorldResourceActions.Nearby(actor, Buyer, zone))
+                && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
+                    : scheduled ? ScheduleMatches(actor, box, zone) : WorldResourceActions.Nearby(actor, Buyer, zone))
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {
@@ -264,24 +277,30 @@ namespace CavesOfOoo.Core
         {
             var box = Box;
             var cargo = Cargo;
-            var store = box.GetPart<ContainerPart>();
+            var publicPack = box == LoadingPost ? box.GetPart<InventoryPart>() : null;
+            var store = publicPack == null ? box.GetPart<ContainerPart>() : null;
             var pack = Worker.GetPart<InventoryPart>();
             var mark = Mark(box);
             if (!Claim(tx, Worker, cargo) || !tx.TryClaim(box, Worker, Name)) return false;
-            var source = InventoryTransferSnapshot.Capture(store);
+            var source = publicPack == null ? InventoryTransferSnapshot.Capture(store)
+                : InventoryTransferSnapshot.Capture(publicPack);
             var destination = InventoryTransferSnapshot.Capture(pack, cargo);
             tx.Do(null, source.Restore);
-            if (!source.Apply(() => store.RemoveItem(cargo))) return false;
+            if (!source.Apply(() => publicPack == null ? store.RemoveItem(cargo) : publicPack.RemoveObject(cargo))) return false;
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => pack.AddRetrievedObject(cargo))) return false;
             tx.Do(() => { box.RemovePart(mark); Phase = MerchantPickupPhase.Carrying; },
                 () => { box.AddPart(mark); Phase = MerchantPickupPhase.Collecting; });
             var here = zone.GetCell(LandingX, LandingY);
             tx.BeforeCommit(() => Loaded() && zone.GetEntityCell(Worker) == here && BuyerCurrent(zone)
-                && CarrierCurrent(zone) && FieldSitePart.StandingBox(box, zone) && box.GetPart<ContainerPart>() == store
-                && !store.Contents.Contains(cargo) && !LocalPorterReservationPart.Blocks(box) && HomeRoute(zone) != null);
+                && CarrierCurrent(zone) && StandingSource(box, zone)
+                && (publicPack == null ? box.GetPart<ContainerPart>() == store && !store.Contents.Contains(cargo)
+                    : box.GetPart<InventoryPart>() == publicPack && !publicPack.Objects.Contains(cargo))
+                && !LocalPorterReservationPart.Blocks(box) && HomeRoute(zone) != null);
             tx.AfterCommit(() => {
-                if (here.IsVisible) MessageLog.Add($"{Worker.GetDisplayName()} takes the {CargoName()}. The camp box stays here.");
+                if (here.IsVisible) MessageLog.Add(box == LoadingPost
+                    ? $"{Worker.GetDisplayName()} collects the {CargoName()} from the loading point."
+                    : $"{Worker.GetDisplayName()} takes the {CargoName()}. The camp box stays here.");
             });
             return true;
         }
@@ -340,9 +359,12 @@ namespace CavesOfOoo.Core
         {
             var cargo = Cargo;
             if (!Active || Escrow <= 0 || !Claim(tx, Seller, cargo) || Box != null && !tx.TryClaim(Box, Seller, Name)) return false;
-            if (WorldResourceActions.Carried(Worker, cargo, single: false) && zone.GetEntityCell(Worker) is { } here)
+            bool atPublicPost = Phase == MerchantPickupPhase.Collecting && Box != null && Box == LoadingPost;
+            var custodian = atPublicPost ? Box : Worker;
+            if (WorldResourceActions.Carried(custodian, cargo, single: false)
+                && (atPublicPost ? zone.GetCell(BoxX, BoxY) : zone.GetEntityCell(Worker)) is { } here)
             {
-                var pack = Worker.GetPart<InventoryPart>();
+                var pack = custodian.GetPart<InventoryPart>();
                 var origin = InventoryTransferSnapshot.Capture(pack);
                 tx.Do(null, origin.Restore);
                 if (!origin.Apply(() => pack.RemoveObject(cargo))) return false;
@@ -370,8 +392,12 @@ namespace CavesOfOoo.Core
             && tx.TryClaim(Worker, actor, Name) && tx.TryClaim(cargo, actor, Name);
         private bool TermsMatch() => Cargo?.BlueprintName == MaterialBlueprint && Units > 0 && Units == Count(Cargo);
         private bool Pending(Zone zone) => Phase == MerchantPickupPhase.Collecting && Funded && TermsMatch()
-            && FieldSitePart.StandingBox(Box, zone) && zone.GetEntityPosition(Box) == (BoxX, BoxY)
-            && Mark(Box) != null && Mark(Cargo) != null && Contained(Box, Cargo);
+            && StandingSource(Box, zone) && zone.GetEntityPosition(Box) == (BoxX, BoxY)
+            && Mark(Box) != null && Mark(Cargo) != null && SourceContains(Box, Cargo);
+        private bool StandingSource(Entity source, Zone zone) => source != null && source == LoadingPost
+            ? LoadingPointCurrent(zone) : FieldSitePart.StandingBox(source, zone);
+        private bool SourceContains(Entity source, Entity cargo) => source == LoadingPost
+            ? WorldResourceActions.Carried(source, cargo, single: false) : Contained(source, cargo);
         private bool Loaded() => Phase == MerchantPickupPhase.Carrying && Funded && TermsMatch() && Mark(Cargo) != null
             && WorldResourceActions.Carried(Worker, Cargo, single: false);
         private bool Fits(Entity cargo, bool alreadyCarried = false) =>
@@ -408,6 +434,8 @@ namespace CavesOfOoo.Core
         public Entity Buyer;
         private MerchantPickupPart OrderPart => Buyer?.GetPart<MerchantPickupPart>() is { } order
             && order.Worker == ParentEntity ? order : null;
+        internal bool HasActiveOrder => OrderPart?.Active == true;
+        internal List<Cell> ReturnViaLoadingPoint(Zone zone) => OrderPart?.ReturnViaLoadingPoint(zone);
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
         public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;

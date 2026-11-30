@@ -36,6 +36,7 @@ namespace CavesOfOoo.Core
         public string Note;
 
         private Entity ReservedCarrier => PendingCarrier ?? Courier;
+        internal bool HasWorkFor(Entity courier) => (PendingCrop != null && ReservedCarrier == courier) || KitchenRunner == courier;
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 26;
@@ -446,7 +447,8 @@ namespace CavesOfOoo.Core
             var home = zone.GetCell(WestBankProduceCourierPart.CourierHomeX, WestBankProduceCourierPart.CourierHomeY);
             if (zone.GetEntityCell(courier) == home || !LocalPorterPart.CanDoLocalWork(courier, zone)) return false;
             var nearHome = zone.GetCell(home.X - 1, home.Y);
-            var route = LocalPorterPart.RouteToCell(courier, nearHome, zone, cell => cell == home);
+            var route = LocalPorterPart.RouteToCell(courier, nearHome, zone, cell => cell == home)
+                ?? courier.GetPart<MerchantPickupCarrierPart>()?.ReturnViaLoadingPoint(zone);
             return route is { Count: > 0 } && Step(courier, zone, route[0],
                 () => CourierPresent(courier, zone) && (PendingCrop == null || ReservedCarrier != courier)
                     && LocalPorterPart.CanDoLocalWork(courier, zone));
@@ -542,6 +544,7 @@ namespace CavesOfOoo.Core
             && LocalGatheringClaims.Alive(courier) && WorldResourceActions.Ground(courier, zone);
 
         private bool AtCourier(Entity seller, Entity courier, Zone zone) => ActiveZone(zone) && CourierPresent(courier, zone)
+            && courier.GetPart<MerchantPickupCarrierPart>()?.HasActiveOrder != true
             && seller?.HasTag("Player") == true && RouteWorkMenu.ActorReady(seller, zone) && WorldResourceActions.Nearby(seller, courier, zone);
 
         private bool HasReservedCrop() => PendingSeller != null && IsCurrentCourier(ReservedCarrier) && LocalGatheringClaims.Alive(ReservedCarrier)

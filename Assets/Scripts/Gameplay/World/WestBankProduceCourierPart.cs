@@ -5,7 +5,7 @@ using CavesOfOoo.Diagnostics;
 namespace CavesOfOoo.Core
 {
     /// <summary>A porter who works the west-bank counter's provision order.</summary>
-    public sealed class WestBankProduceCourierPart : Part, IPostCommitInventoryActionNotification
+    public sealed class WestBankProduceCourierPart : Part, IPostCommitInventoryActionNotification, IPorterDuty
     {
         public const int CourierHomeX = 16;
         public const int CourierHomeY = 14;
@@ -24,6 +24,8 @@ namespace CavesOfOoo.Core
         public Entity Counter;
         public bool Field;
         public bool ReadyToCross;
+
+        bool IPorterDuty.HasActiveDuty => Counter?.GetPart<WestBankProduceOrderPart>()?.HasWorkFor(ParentEntity) == true;
 
         [NonSerialized] private bool _advancing;
 
@@ -44,7 +46,8 @@ namespace CavesOfOoo.Core
             }
             if (e.ID != AIBoredEvent.ID) return order.HandleCourierEvent(courier, e);
 
-            if (_advancing || courier.SpatialZone is not { } zone) return true;
+            if (_advancing || courier.GetPart<MerchantPickupCarrierPart>()?.HasActiveOrder == true
+                || courier.SpatialZone is not { } zone) return true;
             _advancing = true;
             try
             {

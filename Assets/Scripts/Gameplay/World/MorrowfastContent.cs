@@ -124,6 +124,48 @@ namespace CavesOfOoo.Core
             });
         }
 
+        internal static void EnsureSecondBowlHandoff(Zone zone, EntityFactory factory)
+        {
+            const string id = "morrowfast-west-bridge-loading-point";
+            const int x = 26, y = 15;
+            var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var courier = WestBankProduceOrderPart.AtCounter(zone)?.Courier;
+            if (cook?.HasPart<MerchantKitchenPart>() != true || cook.HasPart<MerchantPickupPart>()
+                || courier?.GetPart<WestBankProduceCourierPart>() is not { Field: false }
+                || courier.HasPart<MerchantPickupCarrierPart>() || !LocalGatheringClaims.Alive(courier)
+                || !WorldResourceActions.Ground(cook, zone) || !WorldResourceActions.Ground(courier, zone)
+                || factory?.Blueprints.ContainsKey("Signpost") != true) return;
+            foreach (var entity in zone.GetReadOnlyEntities())
+                if (entity.ID == id) return;
+            var cell = zone.GetCell(x, y);
+            bool dryGround = false;
+            foreach (var entity in cell.Occupants)
+            {
+                if (entity.HasPart<LiquidPoolPart>() || entity.GetPart<PhysicsPart>() is { Solid: true }
+                    && !entity.HasTag("Creature") && !entity.HasTag("Player")) return;
+                if (entity.HasTag(MorrowfastSceneRuntime.TerrainTag)) dryGround = true;
+            }
+            if (!dryGround) return;
+            var post = factory.CreateEntity("Signpost");
+            if (post?.GetPart<PhysicsPart>() is not { Takeable: false } physics
+                || post.GetPart<RenderPart>() is not { } render || post.GetPart<ExaminablePart>() is not { } examine) return;
+            if (post.GetPart<RegionalSignpostPart>() is { } directionSign) post.RemovePart(directionSign);
+            post.ID = id;
+            physics.Solid = false;
+            render.DisplayName = "west bridge loading point";
+            render.RenderLayer = 7;
+            examine.Text = "Leave up to three lake perch here for Mira Reed to take to the Second Bowl. Sella pays after delivery.";
+            post.AddPart(new InventoryPart());
+            post.AddPart(new MerchantPickupHandoffPart { Buyer = cook });
+            if (!zone.AddEntity(post, x, y)) return;
+            cook.AddPart(new MerchantPickupPart {
+                Worker = courier, LoadingPost = post, LoadingX = x, LoadingY = y,
+                MaterialBlueprint = FishTrapPart.FishBlueprint, MaterialName = "lake perch", MaxUnits = 3
+            });
+            courier.AddPart(new MerchantPickupCarrierPart { Buyer = cook });
+            ZoneRenderHooks.MarkCellDirty(cell, "WestBridgeLoadingPointPlaced");
+        }
+
         internal static void StageHandSieve(Entity merchant, EntityFactory factory)
         {
             const string blueprint = "HandSieve";

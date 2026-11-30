@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core.Inventory;
+
+namespace CavesOfOoo.Core
+{
+    internal interface IPorterDuty
+    {
+        bool HasActiveDuty { get; }
+    }
+
+    public sealed partial class MerchantPickupPart
+    {
+        private const string Handoff = "MerchantHandoff|";
+        public Entity LoadingPost;
+        public int LoadingX, LoadingY;
+
+        private static bool IsHandoffCommand(string command) => command?.StartsWith(Handoff, StringComparison.Ordinal) == true;
+
+        private bool LoadingPointCurrent(Zone zone) => LoadingPost != null && CurrentZone(zone)
+            && WorldResourceActions.Ground(LoadingPost, zone) && zone.GetEntityPosition(LoadingPost) == (LoadingX, LoadingY)
+            && LoadingPost.GetPart<MerchantPickupHandoffPart>()?.Buyer == Buyer && LoadingPost.HasPart<InventoryPart>();
+
+        internal List<Cell> ReturnViaLoadingPoint(Zone zone) => LoadingPost != null && CurrentZone(zone)
+            ? LocalPorterPart.RouteToCell(Worker, zone.GetCell(LoadingX, LoadingY), zone) : null;
+
+        private bool HandoffReady(Entity actor, Zone zone, bool reserved = false) => LoadingPointCurrent(zone)
+            && PreparationActions.CurrentActor(actor, zone) && WorldResourceActions.Nearby(actor, LoadingPost, zone)
+            && BuyerCurrent(zone) && CarrierCurrent(zone) && !TradeSystem.TraderUnableToTrade(Buyer, out _)
+            && !FactionManager.IsHostile(Buyer, actor) && LocalPorterPart.CanDoLocalWork(Worker, zone)
+            && !Worker.Parts.Exists(part => part is IPorterDuty { HasActiveDuty: true })
+            && (reserved || !Active && Payout == 0 && Revision < int.MaxValue && !LocalPorterReservationPart.Blocks(LoadingPost));
+
+        private IEnumerable<Quote> HandoffQuotes(Entity actor, Zone zone)
+        {
+            if (!HandoffReady(actor, zone) || LoadingPost.GetPart<InventoryPart>().Objects.Count != 0
+                || actor.GetPart<InventoryPart>() is not { } pack) yield break;
+            foreach (var cargo in pack.Objects)
+            {
+                if (cargo?.BlueprintName != MaterialBlueprint || Count(cargo) < 1 || Count(cargo) > MaxUnits
+                    || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
+                    || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell") || !Fits(cargo)) continue;
+                if (QuoteFor(actor, zone, LoadingPost, cargo) is { } offer) yield return offer;
+            }
+        }
+
+        private void AddHandoffs(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            bool offered = false;
+            foreach (var quote in HandoffQuotes(actor, zone))
+            {
+                actions.AddActionWithHint("Hand off merchant delivery", $"send {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} to {Buyer.GetDisplayName()} ({quote.Price} drams)",
+                    quote.Command, $"{Worker.GetDisplayName()} collects it here. About {quote.Steps} steps. Collect your pay from the buyer after delivery.",
+                    'v', 55, time: ActionTime.OneAction);
+                offered = true;
+            }
+            if (!offered)
+                actions.AddDisabled("Hand off merchant delivery", $"send {MaterialName} to {Buyer.GetDisplayName()}", "merchant-handoff-not-ready",
+                    $"Bring a tradeable stack of up to {MaxUnits} {MaterialName}. The courier needs a clear route and the buyer needs funds.", 'v', 55);
+        }
+
+        private bool TryHandoff(Entity actor, Zone zone, string command, InventoryTransaction tx)
+        {
+            Quote chosen = null;
+            foreach (var quote in HandoffQuotes(actor, zone))
+                if (quote.Command == command) { chosen = quote; break; }
+            if (chosen == null || !Claim(tx, actor, chosen.Cargo) || !tx.TryClaim(LoadingPost, actor, Name)) return false;
+            var cargo = chosen.Cargo;
+            var from = actor.GetPart<InventoryPart>();
+            var to = LoadingPost.GetPart<InventoryPart>();
+            var source = InventoryTransferSnapshot.Capture(from);
+            var destination = InventoryTransferSnapshot.Capture(to, cargo);
+            tx.Do(null, source.Restore);
+            if (!source.Apply(() => from.RemoveObject(cargo))) return false;
+            tx.Do(null, destination.Restore);
+            if (!destination.Apply(() => to.AddRetrievedObject(cargo))) return false;
+            return Reserve(actor, LoadingPost, chosen, zone, tx);
+        }
+    }
+
+    // The public loading point stores only the exact reserved lot in its pack.
+    public sealed class MerchantPickupHandoffPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    {
+        public override string Name => "MerchantPickupHandoff";
+        public Entity Buyer;
+        private MerchantPickupPart OrderPart => Buyer?.GetPart<MerchantPickupPart>() is { } order
+            && order.LoadingPost == ParentEntity ? order : null;
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 36;
+        public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;
+        public string DescribeState(DescribeContext context) => OrderPart?.DescribeState(context);
+        public override bool HandleEvent(GameEvent e) => OrderPart?.HandleCounter(ParentEntity, e) ?? true;
+    }
+}

@@ -1,3 +1,12 @@
+**A public loading point for The Second Bowl — November 30, 2026.**
+Mira Reed can take one load of lake perch from a fixed post on the east
+side of the western footbridge. The paid handoff uses the shared
+merchant pickup ledger, exact item custody, and ordinary local walking.
+The two bridge lanes can serve the same delivery. The same fish reaches
+Sella’s shop and outdoor stove, and the seller collects after receipt.
+This covers a local active-zone leg. Review the native receipt before
+treating the route or package as accepted.
+
 **A lake perch reaches The Second Bowl — November 30, 2026.**
 Sella Kettle buys lake perch in ordinary trade. On an idle turn she
 brings her own stock to the outdoor stove through the usual safe

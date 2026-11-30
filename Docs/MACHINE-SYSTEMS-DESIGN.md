@@ -135,7 +135,9 @@ to Sella Kettle. She brings one fish from her actual stock to the
 outdoor stove when her approach is clear. She offers the roasted
 serving in ordinary trade. Her stove and the portable alternatives
 use the same cooking rule. A blocked approach leaves the raw stock
-intact. This is the receiver for a future fish pickup.
+intact. One physical lot can also reach her through the west bridge
+loading point using the same escrow, stock and walking rules as a
+camp pickup. [West bridge handoff](TRADE-ROUTES.md#how-the-pieces-fit)
 
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
