@@ -4,8 +4,13 @@ brings her own stock to the outdoor stove through the usual safe
 movement rules. Blocking the stove approach leaves the fish raw.
 She cooks one unit at a time and waits while a serving is in stock.
 A stack keeps its exact remaining units. This slice begins with
-hand-carry between the Stump and Morrowfast. Future porter pickups
-still need a field and town route agreement.
+hand-carry between the Stump and Morrowfast. Native play verified
+the one-dram sale, blocked approach, Continue, cooking after the
+traveler moved aside and purchase of the exact roast for 15 drams.
+359 of 384 focused tests passed, with all 25 failures reproduced on
+the previous fire-reader implementation. Next qualify a local public
+loading handoff to this buyer using the existing physical carrier.
+[Second Bowl playtest](Verification/MachineSystems/SecondBowlPerchSale20261130/README.md)
 
 **Portable storage and the recipe catalogue — November 30, 2026.**
 Two knotflax cord make an empty field satchel. Six sound timbers make
