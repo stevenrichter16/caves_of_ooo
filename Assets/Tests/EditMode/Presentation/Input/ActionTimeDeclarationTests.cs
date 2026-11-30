@@ -147,7 +147,11 @@ namespace CavesOfOoo.Tests
             typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", Hidden).Invoke(input,
                 new object[] { fuel, menu.SelectedTarget, menu.SelectedCell, false });
             Assert.AreEqual(tick, turns.TickCount);
-            return Rows(menu).Single(row => row.Name == command);
+            var work = Rows(menu)
+                .SelectMany(row => row.WorldMenuOptions?.Select(option => option.Action) ?? new[] { row })
+                .Single(row => row.Name == command);
+            menu.RestoreHighlight(work);
+            return menu.HighlightedAction;
         }
 
         [TestCase("FeedCookingFire")] [TestCase("FeedCookingFireFull")]

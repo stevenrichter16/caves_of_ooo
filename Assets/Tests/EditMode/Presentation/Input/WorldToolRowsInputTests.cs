@@ -433,7 +433,11 @@ namespace CavesOfOoo.Tests
             Assert.True(s.Actions.Any(row => row.Name == "RelightCookingFire"));
             s.Choose(menu);
             var feed = s.Actions.Single(row => row.Name == "FeedCookingFire");
-            Assert.True(s.Actions.Any(row => row.Name == "FeedCookingFireFull"));
+            Assert.False(s.Actions.Any(row => row.Name == "FeedCookingFireFull"));
+            CollectionAssert.AreEqual(new[] { "1 timber", "Up to capacity" }, feed.WorldMenuOptions.Select(option => option.Label));
+            StringAssert.Contains("3 timber", feed.WorldMenuOptions[1].Action.Hint);
+            s.Menu.RestoreHighlight(feed.WorldMenuOptions[1].Action);
+            Assert.AreEqual("FeedCookingFireFull", s.Menu.HighlightedAction.Command);
             Assert.AreEqual(5, fuel.FuelMass);
             Assert.AreEqual(tick, s.Turns.TickCount);
             LeaveGroup(s);
@@ -444,6 +448,57 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, timber.GetPart<StackerPart>().StackCount);
             Assert.Less(hearth.GetPart<ThermalPart>().Temperature, CookingService.MinimumFiniteCookingTemperature);
             Assert.AreEqual(energy - TurnManager.ActionThreshold + (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
+        }
+
+        [Test]
+        public void StillOffersWaterAndOilOnOneRowPerFlaskAndOneRowForTheBatch()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var still = s.Content.Factory.CreateEntity("CampStill");
+            InstallFixture(s, still, 5, 4);
+            var hearth = s.Content.Factory.CreateEntity("CampHearth");
+            InstallFixture(s, hearth, 4, 5);
+            hearth.GetPart<FuelPart>().FuelMass = 30;
+            hearth.GetPart<ThermalPart>().Temperature = 250;
+            var pack = s.Player.GetPart<InventoryPart>();
+
+            Entity Mire(int volume)
+            {
+                var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+                var contents = flask.GetPart<LiquidVesselPart>();
+                contents.LiquidId = LiquidSettlingPart.Feed;
+                contents.Volume = volume;
+                Assert.True(pack.AddObject(flask));
+                return flask;
+            }
+
+            var first = Mire(12);
+            var second = Mire(8);
+            var tooSmall = Mire(1);
+            int tick = s.Turns.TickCount;
+
+            s.Open(still);
+            s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == "process mire and brine"));
+            var single = s.Actions.Where(row => row.Name == "SettleLiquid" && !row.IsDisabled).ToArray();
+            CollectionAssert.AreEquivalent(new[] { first.ID, second.ID }, single.Select(row => row.Command.Split('|')[2]));
+            var batch = s.Actions.Single(row => row.Name == "SettleAll");
+            CollectionAssert.AreEqual(new[] { "Water", "Oil" }, batch.WorldMenuOptions.Select(option => option.Label));
+            StringAssert.Contains("5 oil", batch.WorldMenuOptions[1].Action.Hint);
+            Assert.IsTrue(s.Actions.Any(row => row.Name == "SettleLiquid" && row.IsDisabled && row.WorldMenuOptions == null));
+
+            var oil = single.Single(row => row.Command.Split('|')[2] == second.ID).WorldMenuOptions[1].Action;
+            StringAssert.Contains("2 oil", oil.Hint);
+            s.Menu.RestoreHighlight(oil);
+            var context = typeof(InputHandler).GetMethod("BuildReaderContext", Private).Invoke(s.Ui.Input, new object[] { s.Menu, oil });
+            typeof(InputHandler).GetMethod("RestoreWorldActionReader", Private).Invoke(s.Ui.Input, new[] { context });
+            Assert.AreEqual(oil.Command, s.Menu.HighlightedAction.Command);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+
+            s.Choose(s.Menu.HighlightedAction);
+            Assert.AreEqual("oil", second.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.AreEqual(2, second.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(12, first.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(1, tooSmall.GetPart<LiquidVesselPart>().Volume);
         }
 
         [Test]

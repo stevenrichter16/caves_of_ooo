@@ -40,7 +40,8 @@ namespace CavesOfOoo.Core
         const string InvalidBakeVolume = "That flask cannot hold the selected mire.";
 
         /// <summary>The small text under a settle row: what it turns the mire into, at what rate, and what the fire pays.</summary>
-        static string SettleHint(string output, string heat) => "Settles bog-mire into clean " + output + ", " + Ratio + " mire to 1. " + heat;
+        static string SettleHint(string scope, int yield, string output, string heat)
+            => $"Settle {scope} into {yield} {output}. {heat}";
         const float WetLimit = 0.35f;
 
         public override bool HandleEvent(GameEvent e)
@@ -259,11 +260,10 @@ namespace CavesOfOoo.Core
                 string code = vessel.Volume < Ratio ? "too_little" : heat.Code;
                 string reason = vessel.Volume < Ratio ? "Settling needs at least " + Ratio + " mire in one flask." : heat.Reason;
                 if (code != null) { actions.AddDisabled("SettleLiquid", "settle " + vessel.Volume + " mire" + tag, code, reason, '\0', 12); continue; }
-                int yield = vessel.Volume / Ratio;
-                actions.AddActionWithHint("SettleLiquid", "settle " + vessel.Volume + " mire to " + yield + " water" + tag, CommandFor(Water, flask, vessel), SettleHint(Water, quote), '\0', 12, false, ActionTime.OneAction);
-                actions.AddActionWithHint("SettleLiquid", "settle " + vessel.Volume + " mire to " + yield + " oil" + tag, CommandFor(Oil, flask, vessel), SettleHint(Oil, quote), '\0', 11, false, ActionTime.OneAction);
+                AddSettleChoices(actions, "SettleLiquid", $"{vessel.Volume} mire", vessel.Volume / Ratio, quote,
+                    CommandFor(Water, flask, vessel), CommandFor(Oil, flask, vessel), 12, tag);
             }
-            // Two or more flasks: one row for all of them, saying how many the fires could pay for and what comes out.
+            // The batch quote says how many flasks the fires can process and what comes out.
             var settleable = SettleableFlasks(flasks);
             if (settleable.Length >= 2 && heat.Reason == null)
             {
@@ -271,10 +271,20 @@ namespace CavesOfOoo.Core
                 int yield = 0; for (int i = 0; i < batches; i++) yield += settleable[i].GetPart<LiquidVesselPart>().Volume / Ratio;
                 string scope = batches == settleable.Length ? "all " + batches + " flasks" : batches + " of " + settleable.Length + " flasks";
                 string batchQuote = SettlingQuote(zone, heat.Vent, heat.Fire, batches);
-                actions.AddActionWithHint("SettleAll", "settle " + scope + " to " + yield + " water", AllCommand + Water, SettleHint(Water, batchQuote), '\0', 10, false, ActionTime.OneAction);
-                actions.AddActionWithHint("SettleAll", "settle " + scope + " to " + yield + " oil", AllCommand + Oil, SettleHint(Oil, batchQuote), '\0', 9, false, ActionTime.OneAction);
+                AddSettleChoices(actions, "SettleAll", scope, yield, batchQuote, AllCommand + Water, AllCommand + Oil, 10);
             }
             AddBakeRows(actor, zone, actions, flasks, heat.Vent != null);
+        }
+
+        static void AddSettleChoices(InventoryActionList actions, string name, string scope, int yield, string heat,
+            string waterCommand, string oilCommand, int priority, string tag = "")
+        {
+            string label = $"settle {scope}";
+            var water = actions.AddActionWithHint(name, $"{label} to {yield} water{tag}", waterCommand,
+                SettleHint(scope + tag, yield, Water, heat), '\0', priority, time: ActionTime.OneAction);
+            var oil = actions.AddActionWithHint(name, $"{label} to {yield} oil{tag}", oilCommand,
+                SettleHint(scope + tag, yield, Oil, heat), '\0', priority - 1, time: ActionTime.OneAction);
+            actions.PairWorldChoices(label + tag, ("Water", water), ("Oil", oil));
         }
 
         /// <summary>One "bake" row per flask holding enough mire: boils the water off and bakes what is left into one fire clay. Needs the camp's hands (the content factory), a lit fire that can spare ten fuel, and room in the pack.</summary>

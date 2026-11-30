@@ -58,6 +58,11 @@ row. Use Left or Right, the controller's directional pad, or click
 the desired option, then confirm to bake. Each option shows its own
 requirements and spends the original quoted materials.
 
+Each mire flask has one settling row with **Water** and **Oil** as
+choices. The batch has one row too. The selected choice shows the
+yield and heat cost. A flask that needs more mire or heat still
+shows the reason in the list.
+
 In **Pour**, highlight the vessel and choose **All** or **1 measure**.
 The preview says how much stays in the vessel and keeps any existing
 fire-cooling consequence. A single one-measure pour stays direct.
@@ -68,7 +73,9 @@ individual pickup, move and ownership actions. **Pack up camp** and
 changing an option or going back spends no turns.
 
 At cooking fires, multiple ways to add fuel share **Fuel fire**.
-A choice still names the material and amount. **Dry gear** and
+A single **Add salvaged timber** row offers one timber or a larger
+load when both amounts fit. The larger load shows how much wood
+it will spend and fuel it will add. **Dry gear** and
 **Cook food here** open when there are at least two choices in their
 category. With one choice, it appears directly. Resting, lighting and
 examination remain on the main list when available. Other standing

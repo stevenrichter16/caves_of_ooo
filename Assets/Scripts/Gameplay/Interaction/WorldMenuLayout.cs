@@ -104,7 +104,7 @@ namespace CavesOfOoo.Core
             }
             else
             {
-                var offered = WorldInteractionSystem.GatherCellActions(target, cell, actor);
+                var offered = WorldInteractionSystem.GatherGroupedCellActions(target, cell, actor);
                 ConsolidateSingleVessel(offered);
                 string management = ManagementHeading(target);
                 rows = offered.Where(row => Section(row, management) == heading).ToList();

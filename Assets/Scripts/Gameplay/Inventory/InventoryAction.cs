@@ -214,6 +214,16 @@ namespace CavesOfOoo.Core
     public class InventoryActionList
     {
         public List<InventoryAction> Actions = new List<InventoryAction>();
+        internal bool CompactWorldChoices { get; set; }
+
+        internal void PairWorldChoices(string display, (string Label, InventoryAction Action) first,
+            (string Label, InventoryAction Action) second)
+        {
+            if (!CompactWorldChoices) return;
+            first.Action.Display = display;
+            first.Action.WorldMenuOptions = new[] { first, second };
+            Actions.Remove(second.Action);
+        }
 
         public InventoryAction AddAction(string name, string display, string command,
             char key = '\0', int priority = 0, bool fireOnActor = false, ActionTime time = ActionTime.Unspecified)

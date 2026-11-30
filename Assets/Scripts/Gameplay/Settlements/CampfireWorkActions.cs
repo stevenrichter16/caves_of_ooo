@@ -69,9 +69,17 @@ namespace CavesOfOoo.Core
             if (!Fuel(fire, out var fuel)) return;
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
-                actions.AddActionWithHint("FeedCookingFire", "feed coals (1 salvaged timber, up to 10 fuel)", "FeedCookingFire", "Adds one timber to the fire. Cold coals still need a flame to light.", 'f', 18, time: ActionTime.OneAction);
-            if (feedN >= 2)
-                actions.AddActionWithHint("FeedCookingFireFull", "feed coals to full (" + feedN + " timber, +" + (int)Math.Min(fuel.MaxFuel - fuel.FuelMass, 10 * feedN) + " fuel)", FeedFullCommand, "Adds timber until the fire is full, all in one action. It does not light it.", 'u', 18, time: ActionTime.OneAction);
+            {
+                var single = actions.AddActionWithHint("FeedCookingFire", "feed coals (1 salvaged timber, up to 10 fuel)", "FeedCookingFire",
+                    "Adds one timber to the fire. Cold coals still need a flame to light.", 'f', 18, time: ActionTime.OneAction);
+                if (feedN >= 2)
+                {
+                    int gain = (int)Math.Min(fuel.MaxFuel - fuel.FuelMass, 10 * feedN);
+                    var load = actions.AddActionWithHint("FeedCookingFireFull", $"feed coals ({feedN} timber, +{gain} fuel)", FeedFullCommand,
+                        $"Adds {feedN} timber for {gain} fuel in one action. Cold coals still need a flame to light.", 'u', 18, time: ActionTime.OneAction);
+                    actions.PairWorldChoices("add salvaged timber", ("1 timber", single), ("Up to capacity", load));
+                }
+            }
             var flame = IgnitionSources.Find(actor, zone, fire.ParentEntity);
             // A fire that is already burning is not relit: the light rows appear only for a fire that is out (cold, or out of fuel), so nothing offers to spend a strike on a flame.
             bool burning = Hot(fire);

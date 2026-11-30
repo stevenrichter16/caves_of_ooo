@@ -103,10 +103,13 @@ namespace CavesOfOoo.Core
         /// single-arg form remains actor-less.
         /// </summary>
         public static List<InventoryAction> GatherActions(Entity target, Entity actor)
+            => GatherActions(target, actor, compactWorldChoices: false);
+
+        private static List<InventoryAction> GatherActions(Entity target, Entity actor, bool compactWorldChoices)
         {
             if (!IsQueryable(target)) return new List<InventoryAction>(0);
 
-            var list = new InventoryActionList();
+            var list = new InventoryActionList { CompactWorldChoices = compactWorldChoices };
             var e = GameEvent.New("GetInventoryActions");
             e.SetParameter("Actions", list);
             if (actor != null)
@@ -490,9 +493,13 @@ namespace CavesOfOoo.Core
         public static List<InventoryAction> GatherCellActions(Entity target, Cell cell, Entity actor)
             => ComposeCellActions(target, cell, actor, groupIgnition: true);
 
-        private static List<InventoryAction> ComposeCellActions(Entity target, Cell cell, Entity actor, bool groupIgnition)
+        internal static List<InventoryAction> GatherGroupedCellActions(Entity target, Cell cell, Entity actor)
+            => ComposeCellActions(target, cell, actor, groupIgnition: true, compactWorldChoices: true);
+
+        private static List<InventoryAction> ComposeCellActions(Entity target, Cell cell, Entity actor, bool groupIgnition,
+            bool compactWorldChoices = false)
         {
-            var actions = GatherActions(target, actor);
+            var actions = GatherActions(target, actor, compactWorldChoices);
             PortableKindling.AddWorldChoices(actions, actor, target, cell, showSingle: !groupIgnition);
             AppendUnderfootActions(actions, cell, actor, target);
             LocalShipmentReceiverPart.AppendWitnessActions(actions, cell, actor, target);
