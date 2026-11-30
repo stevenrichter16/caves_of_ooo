@@ -348,6 +348,85 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SelectingAvailableGearShowsBothPlacementChoicesAndExactAutomaticReplacements()
+        {
+            using (var r = new Rig())
+            {
+                var hands = r.Player.GetPart<Body>().GetEquippableSlots("Hand");
+                var dagger = r.Carry("Dagger", "left blade");
+                var buckler = r.Carry("Buckler", "right shield");
+                Assert.True(r.Pack.EquipToBodyPart(dagger, hands[0]));
+                Assert.True(r.Pack.EquipToBodyPart(buckler, hands[1]));
+                var sword = r.Carry("Greatsword");
+                r.Open();
+                var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+                int row = rows.FindIndex(entry => entry.item == sword);
+                r.ActivatePainted(r.FindHit("EquipmentGear", row));
+                Assert.AreEqual(0, Get(r.UI, "_panel"));
+                Assert.NotNull(Get(r.UI, "_itemActionPopup"));
+                var modal = (Rect)Get(r.UI, "_ledgerModalBounds");
+                Assert.That(modal.center, Is.EqualTo(new Vector2(640, 400)));
+                string text = r.UI.SelectedDecisionDetails();
+                StringAssert.Contains(hands[0].GetDisplayName() + ": left blade", text);
+                StringAssert.Contains(hands[1].GetDisplayName() + ": right shield", text);
+                Assert.That(ActionIndex(r, "equip_manual"), Is.GreaterThanOrEqualTo(0));
+                Assert.AreSame(dagger, hands[0]._Equipped);
+                Assert.AreSame(buckler, hands[1]._Equipped);
+                Assert.True(r.Pack.Contains(sword));
+
+                r.ActivatePainted(r.FindHit("Cancel", 0));
+                Assert.IsNull(Get(r.UI, "_itemActionPopup"));
+                Assert.AreSame(dagger, hands[0]._Equipped);
+                Assert.AreSame(buckler, hands[1]._Equipped);
+                r.ActivatePainted(r.FindHit("EquipmentGear", row));
+                r.ActivatePainted(r.FindHit("PopupRow", ActionIndex(r, "equip_auto")));
+                Assert.IsNull(Get(r.UI, "_itemActionPopup"));
+                Assert.IsNull(Get(r.UI, "_displaceConfirm"));
+                Assert.That(hands.All(hand => hand._Equipped == sword));
+                CollectionAssert.Contains(r.Pack.Objects, dagger);
+                CollectionAssert.Contains(r.Pack.Objects, buckler);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
+        public void ManualPlacementFromAvailableGearUsesTheExactSelectedHand()
+        {
+            using (var r = new Rig())
+            {
+                var hands = r.Player.GetPart<Body>().GetEquippableSlots("Hand");
+                var first = r.Carry("Dagger", "first hand blade");
+                var second = r.Carry("Dagger", "second hand blade");
+                Assert.True(r.Pack.EquipToBodyPart(first, hands[0]));
+                Assert.True(r.Pack.EquipToBodyPart(second, hands[1]));
+                var sword = r.Carry("LongSword");
+                r.Open();
+                var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+                r.ActivatePainted(r.FindHit("EquipmentGear", rows.FindIndex(entry => entry.item == sword)));
+                r.ActivatePainted(r.FindHit("PopupRow", ActionIndex(r, "equip_manual")));
+                var picker = Get(r.UI, "_itemActionPopup");
+                Assert.True((bool)Get(picker, "InBodyPartPicker"));
+                var choices = (List<BodyPart>)Get(picker, "BodyParts");
+                r.ActivatePainted(r.FindHit("PopupRow", choices.IndexOf(hands[1])));
+                Assert.True(HasPaintedDisplacement(r, new InventorySystem.Displacement { BodyPart = hands[1], Item = second }));
+                Assert.AreSame(first, hands[0]._Equipped);
+                Assert.AreSame(second, hands[1]._Equipped);
+                var changed = r.Carry("Buckler", "new right-hand shield");
+                Assert.True(r.Pack.UnequipFromBodyPart(hands[1]));
+                Assert.True(r.Pack.EquipToBodyPart(changed, hands[1]));
+                r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+                Assert.AreSame(changed, hands[1]._Equipped);
+                Assert.True(HasPaintedDisplacement(r, new InventorySystem.Displacement { BodyPart = hands[1], Item = changed }));
+                r.ActivatePainted(r.FindHit("DisplaceYes", 0));
+                Assert.AreSame(first, hands[0]._Equipped);
+                Assert.AreSame(sword, hands[1]._Equipped);
+                CollectionAssert.Contains(r.Pack.Objects, second);
+                CollectionAssert.Contains(r.Pack.Objects, changed);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+            }
+        }
+
+        [Test]
         public void NativeMouseHeldPressDoesNotRepeatTheActualCraftPick()
         {
             using (var input = new NativeMouseScope())

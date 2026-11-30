@@ -107,6 +107,14 @@ namespace CavesOfOoo.Rendering
             {
                 var item = _itemActionPopup.Item;
                 if (!InventoryDecisionDetails.Owned(PlayerEntity, item)) return null;
+                if (_itemActionPopup.AutomaticPlacement is { IsValid: true } placement && !_itemActionPopup.InBodyPartPicker)
+                {
+                    string slots = string.Join(", ", placement.ClaimedParts.Select(part => part.GetDisplayName()));
+                    return item.GetDisplayName() + "\n\nAutomatic placement\nEquip to " + slots + "\n\n"
+                        + (placement.Displacements.Count == 0 ? "No equipment will be removed."
+                            : "Will unequip:\n" + string.Join("\n", placement.Displacements.Select(entry =>
+                                entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName())));
+                }
                 if (_itemActionPopup.CursorIndex >= 0 && _itemActionPopup.CursorIndex < _itemActionPopup.Actions.Count)
                 {
                     var action = _itemActionPopup.Actions[_itemActionPopup.CursorIndex];

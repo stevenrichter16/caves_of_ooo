@@ -409,7 +409,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreNotEqual(combat.color, damage.color); Assert.AreEqual(combat.color, protection.color);
                 AssertTextFits(combat); AssertTextFits(protection); AssertTextFits(damage);
                 Assert.True(labels.Any(label => label.Content.Contains("Armor value (AV): +2.\nDodge value (DV): +1.")));
-                Assert.True(labels.Any(label => label.Content.Contains("Full details")));
+                Assert.False(labels.Any(label => label.Content.Contains("Full details")));
                 Assert.AreSame(r.Player, item.GetPart<PhysicsPart>().Equipped);
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
             }
@@ -487,7 +487,7 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void EquipmentKeepsTwelveGearRowsVisibleAndScrollsTheRest()
+        public void EquipmentKeepsFourteenGearRowsVisibleAndScrollsTheRest()
         {
             using (var r = new Rig(false))
             {
@@ -497,17 +497,17 @@ namespace CavesOfOoo.Tests
                 r.Open();
                 RequireView(r);
                 var visible = VisibleLabels(r);
-                Assert.That(visible.Count(label => label.Content.StartsWith("Spare blade ", StringComparison.Ordinal)), Is.EqualTo(11));
-                Assert.That(visible.Any(label => label.Content == "1-12 / 16 rows"));
-                Assert.That(visible.Any(label => label.Content == "Spare blade 11"));
-                Assert.That(visible.Any(label => label.Content == "Spare blade 12"), Is.False);
+                Assert.That(visible.Count(label => label.Content.StartsWith("Spare blade ", StringComparison.Ordinal)), Is.EqualTo(13));
+                Assert.That(visible.Any(label => label.Content == "1-14 / 16 rows"));
+                Assert.That(visible.Any(label => label.Content == "Spare blade 13"));
+                Assert.That(visible.Any(label => label.Content == "Spare blade 14"), Is.False);
 
                 Call(r.UI, "MoveEquipmentGear", 1, 14);
                 Call(r.UI, "Render");
                 visible = VisibleLabels(r);
-                Assert.That(visible.Any(label => label.Content == "5-16 / 16 rows"));
+                Assert.That(visible.Any(label => label.Content == "3-16 / 16 rows"));
                 Assert.That(visible.Any(label => label.Content == "Spare blade 15"));
-                Assert.That(visible.Any(label => label.Content.Contains("Full details")));
+                Assert.That(visible.Any(label => label.Content.Contains("Full details")), Is.False);
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
             }
         }

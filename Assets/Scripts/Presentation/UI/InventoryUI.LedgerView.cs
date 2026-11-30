@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
             ClearPicks, CraftCommit, ClearAbility, PopupRow, DisplaceYes, DisplaceNo,
             Cancel, Details, Close, LoadoutRow, LoadoutAction, PackTextScale, PackGrouping, PackCategory, PackSort, PackBrowse,
             StorageLabelField, StorageLabelDecrease, StorageLabelIncrease, ItemActions,
-            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage, EquipmentGear, EquipmentGearFilter, EquipmentGearEquip
+            ToolRow, ToolActions, ToolRecipes, ToolWork, ToolDetailsPage, EquipmentGear, EquipmentGearFilter
         }
         static readonly string[] LedgerTabNames = { "Equipment", "Inventory", "Tinkering", "Abilities", "Crafting", "Loadouts", "Tools" };
         static readonly string[] CompactLedgerTabNames = { "Gear", "Pack", "Mods", "Slots", "Craft", "Kits", "Tools" };
@@ -481,7 +481,7 @@ namespace CavesOfOoo.Rendering
             else if (_panel == PANEL_CRAFTING && pad) hint = "D-pad: browse   A: craft   X: commands and subtabs   B: back   Y: next panel   LT+RT: details";
             else if (_panel == PANEL_EQUIPMENT) hint = pad
                 ? "D-pad: slots and gear   A: choose   Y: next tab   LT+RT: details   B: close"
-                : "Arrows: browse   Space: switch pane   F: filter gear   Enter: equip   E: unequip   F1: details   Tab: next";
+                : "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next";
             else if (pad) hint = "D-pad: browse  A: select  X: commands  B: back  Y: mode  LB/RB: mode  LT+RT: details";
             else if (_panel == PANEL_CRAFTING) hint = _craftingMode == CraftingMode.Recipes
                 ? "Arrows: browse   Enter: make   F/B/P: subtab   Tab: next panel   F1: details   Esc: close"

@@ -1,0 +1,3486 @@
+{
+  "suiteCounts": {
+    "red-final": {
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "final-checks": {
+      "passed": 393,
+      "failed": 12,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "feedback-control": {
+      "passed": 30,
+      "failed": 11,
+      "skipped": 0,
+      "inconclusive": 0
+    }
+  },
+  "baseFailures": {
+    "ActualSingleCraftKeepsReadableCompletionWithoutRepeatingOnRedraw(False)": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "ActualSingleCraftKeepsReadableCompletionWithoutRepeatingOnRedraw(True)": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "BrewPreviewGateShowsFailureWithoutConsumingInvalidReagents(True)": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "CompletedCraftStatusRetiresWhenTheUserChangesItsContext(\"mode\")": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "CompletedCraftStatusRetiresWhenTheUserChangesItsContext(\"pick\")": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "CompletedCraftStatusRetiresWhenTheUserChangesItsContext(\"panel\")": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "CompletedCraftStatusRetiresWhenTheUserChangesItsContext(\"close\")": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "FailureIsDrawnInTheSharedDetailRowWithoutReplacingActionLegend": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "IncompleteForgeShowsReasonAndCompletedKitClearsIt": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "MergedBrewBatchReportsNewUnitsInsteadOfTheWholeResidentStack": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "OffStationBatchRefusesVisiblyWhileSingleForgeRemainsValid(False)": "System.NullReferenceException : Object reference not set to an instance of an object",
+    "EveryPortableBlueprintAndStorageOwnerHasAnIcon": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"GleanersSaleBox\", \"GodRecipeBook\" >\n"
+  },
+  "preservation": {
+    "quick": {
+      "count": 884,
+      "changed": []
+    },
+    "tracked": {
+      "count": 87,
+      "changed": []
+    }
+  },
+  "frames": {
+    "01-fourteen-available-rows.png": "df155e12e49384610d44a9dc5910ea98bb690348e45bcc16e23dadcefe6265bf",
+    "02-centered-placement.png": "2ea7c53728e800341322b169488b5ced5f8a79cc33ade250eb3589bce41718a7",
+    "03-manual-slot-picker.png": "bca0a80e426095dfc9f17736e3b13016aca24239298ea341db473dea4e84f776",
+    "04-manual-replacement.png": "109b1c85e0969bc6927f0e26c89e05db6e9bf9647764d2b62ca3ea19e4631216",
+    "05-greatsword-equipped.png": "49657006fa7af450653438bee76d5af9c6a7ef95176189b2bfcae5426f431d97"
+  },
+  "state": {
+    "01-continued": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": false,
+      "mode": "Normal",
+      "panel": 0,
+      "gearFocus": false,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": null,
+      "selectedBlueprint": null,
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": null,
+      "gear": [],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [],
+      "popup": null,
+      "labels": []
+    },
+    "02-supplied": {
+      "note": "A controlled selection of thirteen authored spare items.",
+      "spares": [
+        {
+          "ID": "17880",
+          "BlueprintName": "FlamingSword"
+        },
+        {
+          "ID": "17881",
+          "BlueprintName": "ColdwardCloak"
+        },
+        {
+          "ID": "17882",
+          "BlueprintName": "Torch"
+        },
+        {
+          "ID": "17883",
+          "BlueprintName": "Greatsword"
+        },
+        {
+          "ID": "17884",
+          "BlueprintName": "IceSword"
+        },
+        {
+          "ID": "17885",
+          "BlueprintName": "ThunderHammer"
+        },
+        {
+          "ID": "17886",
+          "BlueprintName": "LongSword"
+        },
+        {
+          "ID": "17887",
+          "BlueprintName": "Hatchet"
+        },
+        {
+          "ID": "17888",
+          "BlueprintName": "LeatherArmor"
+        },
+        {
+          "ID": "17889",
+          "BlueprintName": "IronshodBoots"
+        },
+        {
+          "ID": "17890",
+          "BlueprintName": "AcidworkerApron"
+        },
+        {
+          "ID": "17891",
+          "BlueprintName": "GroundwireScreen"
+        },
+        {
+          "ID": "17892",
+          "BlueprintName": "LampveinFan"
+        }
+      ]
+    },
+    "03-fourteen-available-rows": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17883",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "greatsword",
+        "Wgt 12 lb",
+        "COMBAT",
+        "Damage: 1d12 per penetration.\nHit bonus: +0.\nPenetration bonus: +4.",
+        "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+        "25%: Bleeding - 1d2\ndamage a turn until\nstaunched (save 15).",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "04-automatic-placement": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17883",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": {
+        "automatic": true,
+        "x": 640.0,
+        "y": 400.0,
+        "chooser": false,
+        "partCursor": 0,
+        "parts": null,
+        "planned": [
+          {
+            "part": 7,
+            "item": "2703"
+          },
+          {
+            "part": 8,
+            "item": "2704"
+          }
+        ]
+      },
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "greatsword",
+        "Wgt 12 lb",
+        "COMBAT",
+        "Damage: 1d12 per penetration.\nHit bonus: +0.\nPenetration bonus: +4.",
+        "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+        "25%: Bleeding - 1d2\ndamage a turn until\nstaunched (save 15).",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next",
+        "PLACE EQUIPMENT",
+        "greatsword",
+        "a) Auto-equip",
+        "b) Choose a slot",
+        "AUTOMATIC PLACEMENT",
+        "Equip to left hand, right hand",
+        "Will unequip:",
+        "left hand: dagger",
+        "right hand: buckler",
+        "Esc  Back",
+        "Arrows: browse   Enter: select"
+      ]
+    },
+    "05-cancelled": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17883",
+      "selectedBlueprint": "Greatsword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "greatsword",
+        "Wgt 12 lb",
+        "COMBAT",
+        "Damage: 1d12 per penetration.\nHit bonus: +0.\nPenetration bonus: +4.",
+        "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+        "25%: Bleeding - 1d2\ndamage a turn until\nstaunched (save 15).",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "06-slot-picker": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17886",
+      "selectedBlueprint": "LongSword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": {
+        "automatic": true,
+        "x": 640.0,
+        "y": 400.0,
+        "chooser": true,
+        "partCursor": 0,
+        "parts": [
+          {
+            "ID": 7,
+            "name": "left hand"
+          },
+          {
+            "ID": 8,
+            "name": "right hand"
+          }
+        ],
+        "planned": [
+          {
+            "part": 7,
+            "item": "2703"
+          }
+        ]
+      },
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "long sword",
+        "Wgt 8 lb",
+        "COMBAT",
+        "Damage: 1d8 per penetration.\nHit bonus: +0.\nPenetration bonus: +2.",
+        "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+        "25%: Bleeding - 1d2\ndamage a turn until\nstaunched (save 15).",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next",
+        "EQUIP TO BODY PART",
+        "long sword",
+        "a) left hand",
+        "b) right hand",
+        "Esc  Back",
+        "Arrows: browse   Enter: select"
+      ]
+    },
+    "07-exact-manual-replacement": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17886",
+      "selectedBlueprint": "LongSword",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        }
+      ],
+      "confirm": {
+        "candidate": "17886",
+        "target": 8,
+        "yes": true,
+        "replacements": [
+          {
+            "part": 8,
+            "name": "right hand",
+            "item": "2704",
+            "blueprint": "Buckler"
+          }
+        ]
+      },
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": {
+        "automatic": true,
+        "x": 640.0,
+        "y": 400.0,
+        "chooser": true,
+        "partCursor": 1,
+        "parts": [
+          {
+            "ID": 7,
+            "name": "left hand"
+          },
+          {
+            "ID": 8,
+            "name": "right hand"
+          }
+        ],
+        "planned": [
+          {
+            "part": 7,
+            "item": "2703"
+          }
+        ]
+      },
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 2   DV 11",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "buckler",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "long sword",
+        "Wgt 8 lb",
+        "COMBAT",
+        "Damage: 1d8 per penetration.\nHit bonus: +0.\nPenetration bonus: +2.",
+        "ON DAMAGING HITS\n(TARGET MAY RESIST)",
+        "25%: Bleeding - 1d2\ndamage a turn until\nstaunched (save 15).",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next",
+        "Will unequip:",
+        "right hand: buckler",
+        "Replace",
+        "Keep current",
+        "REPLACE EQUIPMENT?",
+        "long sword",
+        "Esc  Back",
+        "Arrows: browse   Enter: select"
+      ]
+    },
+    "08-manual-right-hand": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17890",
+      "selectedBlueprint": "AcidworkerApron",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "17886",
+          "blueprint": "LongSword"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17883",
+          "blueprint": "Greatsword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "2704",
+          "blueprint": "Buckler",
+          "fits": false
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 13,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 14,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "17886",
+          "blueprint": "LongSword"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        },
+        {
+          "id": "2704",
+          "blueprint": "Buckler"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        324,
+        345,
+        369,
+        390,
+        414,
+        438,
+        459,
+        486
+      ],
+      "popup": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 1   DV 10",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "dagger",
+        "right arm",
+        "Empty",
+        "right hand",
+        "long sword",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "greatsword",
+        "DMG 1d12  PEN +4",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "buckler",
+        "AV +1  DV +1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "EQUIPMENT",
+        "1-14 / 16 rows",
+        "acidworker apron",
+        "Wgt 12 lb",
+        "PROTECTION",
+        "Armor value (AV): +1.\nDodge value (DV): -1.\nSpeed: -5 while equipped.",
+        "EQUIPPED BONUSES",
+        "Acid resistance +50",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next"
+      ]
+    },
+    "09-two-handed-automatic-placement": {
+      "tick": 5980,
+      "zone": "Overworld.17.7.0",
+      "player": "2699",
+      "at": [
+        56,
+        4
+      ],
+      "hp": 30,
+      "purse": 16,
+      "open": true,
+      "mode": "InventoryOpen",
+      "panel": 0,
+      "gearFocus": true,
+      "fitsOnly": false,
+      "activeSlotIndex": 0,
+      "selectedGear": "17890",
+      "selectedBlueprint": "AcidworkerApron",
+      "equipPopup": false,
+      "gearBounds": [
+        796.0,
+        132.0,
+        460.0,
+        572.0
+      ],
+      "mouse": {
+        "name": "Mouse",
+        "pressed": false,
+        "x": 2468.0,
+        "y": -23.0
+      },
+      "slots": [
+        {
+          "index": 0,
+          "id": 10,
+          "type": "Body",
+          "name": "body",
+          "grid": [
+            1,
+            2
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 1,
+          "id": 11,
+          "type": "Head",
+          "name": "head",
+          "grid": [
+            1,
+            0
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 2,
+          "id": 9,
+          "type": "Back",
+          "name": "back",
+          "grid": [
+            0,
+            2
+          ],
+          "worn": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "index": 3,
+          "id": 13,
+          "type": "Arm",
+          "name": "left arm",
+          "grid": [
+            0,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 4,
+          "id": 7,
+          "type": "Hand",
+          "name": "left hand",
+          "grid": [
+            0,
+            3
+          ],
+          "worn": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 5,
+          "id": 15,
+          "type": "Arm",
+          "name": "right arm",
+          "grid": [
+            2,
+            1
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 6,
+          "id": 8,
+          "type": "Hand",
+          "name": "right hand",
+          "grid": [
+            2,
+            3
+          ],
+          "worn": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "index": 7,
+          "id": 17,
+          "type": "Feet",
+          "name": "feet",
+          "grid": [
+            1,
+            4
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 8,
+          "id": 21,
+          "type": "Trinket",
+          "name": "trinket 1",
+          "grid": [
+            0,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        },
+        {
+          "index": 9,
+          "id": 22,
+          "type": "Trinket",
+          "name": "trinket 2",
+          "grid": [
+            1,
+            5
+          ],
+          "worn": null,
+          "blueprint": null
+        }
+      ],
+      "gear": [
+        {
+          "index": 0,
+          "heading": "Weapons",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 1,
+          "heading": null,
+          "id": "2703",
+          "blueprint": "Dagger",
+          "fits": false
+        },
+        {
+          "index": 2,
+          "heading": null,
+          "id": "17880",
+          "blueprint": "FlamingSword",
+          "fits": false
+        },
+        {
+          "index": 3,
+          "heading": null,
+          "id": "17887",
+          "blueprint": "Hatchet",
+          "fits": false
+        },
+        {
+          "index": 4,
+          "heading": null,
+          "id": "17884",
+          "blueprint": "IceSword",
+          "fits": false
+        },
+        {
+          "index": 5,
+          "heading": null,
+          "id": "17886",
+          "blueprint": "LongSword",
+          "fits": false
+        },
+        {
+          "index": 6,
+          "heading": null,
+          "id": "17885",
+          "blueprint": "ThunderHammer",
+          "fits": false
+        },
+        {
+          "index": 7,
+          "heading": "Armor",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 8,
+          "heading": null,
+          "id": "17890",
+          "blueprint": "AcidworkerApron",
+          "fits": true
+        },
+        {
+          "index": 9,
+          "heading": null,
+          "id": "2704",
+          "blueprint": "Buckler",
+          "fits": false
+        },
+        {
+          "index": 10,
+          "heading": null,
+          "id": "17881",
+          "blueprint": "ColdwardCloak",
+          "fits": false
+        },
+        {
+          "index": 11,
+          "heading": null,
+          "id": "17891",
+          "blueprint": "GroundwireScreen",
+          "fits": false
+        },
+        {
+          "index": 12,
+          "heading": null,
+          "id": "17889",
+          "blueprint": "IronshodBoots",
+          "fits": false
+        },
+        {
+          "index": 13,
+          "heading": null,
+          "id": "17888",
+          "blueprint": "LeatherArmor",
+          "fits": true
+        },
+        {
+          "index": 14,
+          "heading": "Equipment",
+          "id": null,
+          "blueprint": null,
+          "fits": false
+        },
+        {
+          "index": 15,
+          "heading": null,
+          "id": "17892",
+          "blueprint": "LampveinFan",
+          "fits": false
+        },
+        {
+          "index": 16,
+          "heading": null,
+          "id": "17882",
+          "blueprint": "Torch",
+          "fits": false
+        }
+      ],
+      "worn": [
+        {
+          "partId": 9,
+          "name": "back",
+          "type": "Back",
+          "laterality": 0,
+          "id": "2705",
+          "blueprint": "Cloak"
+        },
+        {
+          "partId": 7,
+          "name": "left hand",
+          "type": "Hand",
+          "laterality": 1,
+          "id": "17883",
+          "blueprint": "Greatsword"
+        },
+        {
+          "partId": 8,
+          "name": "right hand",
+          "type": "Hand",
+          "laterality": 2,
+          "id": "17883",
+          "blueprint": "Greatsword"
+        }
+      ],
+      "pack": [
+        {
+          "id": "2707",
+          "blueprint": "DriedMeat"
+        },
+        {
+          "id": "10241",
+          "blueprint": "SilverSand"
+        },
+        {
+          "id": "15246",
+          "blueprint": "SpringTrap"
+        },
+        {
+          "id": "17824",
+          "blueprint": "KnotflaxCord"
+        },
+        {
+          "id": "17876",
+          "blueprint": "GodRecipeBook"
+        },
+        {
+          "id": "17880",
+          "blueprint": "FlamingSword"
+        },
+        {
+          "id": "17881",
+          "blueprint": "ColdwardCloak"
+        },
+        {
+          "id": "17882",
+          "blueprint": "Torch"
+        },
+        {
+          "id": "17884",
+          "blueprint": "IceSword"
+        },
+        {
+          "id": "17885",
+          "blueprint": "ThunderHammer"
+        },
+        {
+          "id": "17887",
+          "blueprint": "Hatchet"
+        },
+        {
+          "id": "17888",
+          "blueprint": "LeatherArmor"
+        },
+        {
+          "id": "17889",
+          "blueprint": "IronshodBoots"
+        },
+        {
+          "id": "17890",
+          "blueprint": "AcidworkerApron"
+        },
+        {
+          "id": "17891",
+          "blueprint": "GroundwireScreen"
+        },
+        {
+          "id": "17892",
+          "blueprint": "LampveinFan"
+        },
+        {
+          "id": "2704",
+          "blueprint": "Buckler"
+        },
+        {
+          "id": "2703",
+          "blueprint": "Dagger"
+        },
+        {
+          "id": "17886",
+          "blueprint": "LongSword"
+        }
+      ],
+      "confirm": null,
+      "rightRowLanes": [
+        186,
+        207,
+        231,
+        252,
+        276,
+        300,
+        321,
+        348,
+        369,
+        390,
+        414,
+        438,
+        459,
+        483
+      ],
+      "popup": null,
+      "labels": [
+        "PACK & EQUIPMENT",
+        "Weight 116/240 lb   Drams 16   Ink 53",
+        "Equipment",
+        "Inventory",
+        "Tinkering",
+        "Abilities",
+        "Crafting",
+        "Loadouts",
+        "Tools",
+        "BODY & EQUIPMENT",
+        "HP 30/43   AV 1   DV 10",
+        "body",
+        "Empty",
+        "head",
+        "Empty",
+        "back",
+        "cloak",
+        "left arm",
+        "Empty",
+        "left hand",
+        "greatsword",
+        "right arm",
+        "Empty",
+        "right hand",
+        "greatsword",
+        "feet",
+        "Empty",
+        "trinket 1",
+        "Empty",
+        "trinket 2",
+        "Empty",
+        "AVAILABLE GEAR",
+        "All gear",
+        "WEAPONS",
+        "dagger",
+        "DMG 1d4  PEN +1",
+        "flaming sword",
+        "DMG 1d8  PEN +2",
+        "hatchet",
+        "DMG 1d6  PEN +2",
+        "ice sword",
+        "DMG 1d8  PEN +2",
+        "long sword",
+        "DMG 1d8  PEN +2",
+        "thunder hammer",
+        "DMG 1d8+1  PEN +3",
+        "ARMOR",
+        "acidworker apron",
+        "AV +1  DV -1",
+        "buckler",
+        "AV +1  DV +1",
+        "coldward cloak",
+        "AV +0  DV -1",
+        "groundwire screen",
+        "AV +0  DV +0",
+        "ironshod boots",
+        "AV +2  DV +0",
+        "leather armor",
+        "AV +3  DV -1",
+        "1-14 / 17 rows",
+        "acidworker apron",
+        "Wgt 12 lb",
+        "PROTECTION",
+        "Armor value (AV): +1.\nDodge value (DV): -1.\nSpeed: -5 while equipped.",
+        "EQUIPPED BONUSES",
+        "Acid resistance +50",
+        "Arrows: browse   Space: switch pane   F: filter gear   Enter: choose   E: unequip   F1: details   Tab: next"
+      ]
+    }
+  }
+}

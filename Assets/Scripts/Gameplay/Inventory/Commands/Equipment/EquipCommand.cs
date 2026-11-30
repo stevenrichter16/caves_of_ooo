@@ -11,13 +11,20 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly Entity _item;
         public Entity AudioItem { get; private set; }
         private readonly BodyPart _targetBodyPart;
+        private readonly System.Func<Entity, bool> _validatePreparedChoice;
 
         public string Name => "Equip";
 
         public EquipCommand(Entity item, BodyPart targetBodyPart = null)
+            : this(item, targetBodyPart, null)
+        {
+        }
+
+        internal EquipCommand(Entity item, BodyPart targetBodyPart, System.Func<Entity, bool> validatePreparedChoice)
         {
             _item = item;
             _targetBodyPart = targetBodyPart;
+            _validatePreparedChoice = validatePreparedChoice;
         }
 
         public InventoryValidationResult Validate(InventoryContext context)
@@ -84,6 +91,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 _targetBodyPart,
                 allowDisplacements: true,
                 emitPlanFailureMessage: true,
+                validatePreparedChoice: _validatePreparedChoice,
                 reportPrepared: prepared=>AudioItem=prepared);
         }
 

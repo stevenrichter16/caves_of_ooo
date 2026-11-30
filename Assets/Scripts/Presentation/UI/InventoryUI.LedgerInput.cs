@@ -125,8 +125,7 @@ namespace CavesOfOoo.Rendering
                 case LedgerHitKind.ToolRecipes: OpenToolRecipes(); return;
                 case LedgerHitKind.ToolWork: ActivateToolWork(); return;
                 case LedgerHitKind.ToolDetailsPage: MoveToolDetailsPage(hit.Index); return;
-                case LedgerHitKind.EquipmentGear: Render(); return;
-                case LedgerHitKind.EquipmentGearEquip: ActivateEquipmentGear(); return;
+                case LedgerHitKind.EquipmentGear: ActivateEquipmentGear(); return;
                 case LedgerHitKind.EquipmentGearFilter: ToggleEquipmentGearFilter(); return;
                 case LedgerHitKind.Equipment:
                     if (_equipSlots != null && hit.Index >= 0 && hit.Index < _equipSlots.Count) OpenEquipPopup(_equipSlots[hit.Index]); return;

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
     {
         private static readonly EquipPlanner EquipmentPlanner = new EquipPlanner();
         private const int VisibleBodyRows = 7;
-        private const int VisibleGearRows = 12;
+        private const int VisibleGearRows = 14;
         private const int GearListTop = 182;
         private const int GearRowHeight = 23;
         private const int GearListBottom = GearListTop + VisibleGearRows * GearRowHeight;
@@ -129,10 +129,10 @@ namespace CavesOfOoo.Rendering
                     slot.EquippedItem == null ? LMuted : LInk, 18);
                 LHit(card, LedgerHitKind.Equipment, i);
             }
-            RenderAvailableGear(active);
+            RenderAvailableGear();
         }
 
-        private void RenderAvailableGear(InventoryScreenData.EquipmentSlot active)
+        private void RenderAvailableGear()
         {
             LFrame(GearBounds, _equipmentGearFocus ? LGold : LBorder, LPanel);
             LLabel(new Rect(812, 144, 240, 24), "AVAILABLE GEAR", LGold, 22);
@@ -167,37 +167,17 @@ namespace CavesOfOoo.Rendering
             if (_equipmentGear.Count > VisibleGearRows)
                 LLabel(new Rect(812, GearListBottom + 4, 428, 18), $"{_equipmentGearOffset + 1}-{Mathf.Min(_equipmentGearOffset + VisibleGearRows, _equipmentGear.Count)} / {_equipmentGear.Count} rows", LMuted, 16);
             LBox(new Rect(812, GearDetailsDivider, 428, 1), LBorder);
-            RenderSelectedEquipment(active);
+            RenderSelectedEquipment();
         }
 
-        private void RenderSelectedEquipment(InventoryScreenData.EquipmentSlot active)
+        private void RenderSelectedEquipment()
         {
             var document = LedgerSelectionPresentation(out _);
-            if (document != null)
-            {
-                LLabel(new Rect(812, GearDetailsDivider + 9, 328, 24), SkillScreenText.Fit(document.Title, 32, 1), LGold, 20);
-                LLabel(new Rect(1146, GearDetailsDivider + 12, 90, 20), $"Wgt {HandlingService.GetWeight(document.Subject)} lb", LMuted, 16);
-                int factsTop = GearDetailsDivider + 37;
-                RenderEquipmentFacts(document, new Rect(812, factsTop, 424, (_equipmentGearFocus ? 646 : 665) - factsTop));
-                RenderEquipmentDetailsButton();
-            }
-            if (!_equipmentGearFocus || _equipmentGearItem == null) return;
-            var item = _equipmentGearItem;
-            var bodyPart = RealEquipmentPart(active);
-            var plan = bodyPart == null ? null : EquipmentPlanner.Build(PlayerEntity, item, bodyPart);
-            bool fits = plan?.IsValid ?? GearFits(item, active);
-            string result = plan?.IsValid == true && plan.Displacements.Count > 0
-                ? "Replaces " + string.Join(", ", plan.Displacements.Select(move => move.Item.GetDisplayName()).Distinct()) + "."
-                : fits ? "" : "Choose a compatible body slot.";
-            if (result.Length > 0)
-                LLabel(new Rect(812, 648, 424, 20), SkillScreenText.Fit(result, 53, 1), fits ? LGreen : LMuted, 16);
-            if (fits)
-            {
-                var equip = new Rect(812, 674, 128, 23);
-                LFrame(equip, LGold, LSelected);
-                LLabel(new Rect(823, 678, 106, 17), "Equip", LGold, 16);
-                LHit(equip, LedgerHitKind.EquipmentGearEquip);
-            }
+            if (document == null) return;
+            LLabel(new Rect(812, GearDetailsDivider + 9, 328, 24), SkillScreenText.Fit(document.Title, 32, 1), LGold, 20);
+            LLabel(new Rect(1146, GearDetailsDivider + 12, 90, 20), $"Wgt {HandlingService.GetWeight(document.Subject)} lb", LMuted, 16);
+            int factsTop = GearDetailsDivider + 37;
+            RenderEquipmentFacts(document, new Rect(812, factsTop, 424, 692 - factsTop));
         }
 
         private static readonly string[] EquipmentFactHeadings =
@@ -263,14 +243,6 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private void RenderEquipmentDetailsButton()
-        {
-            var details = new Rect(1030, 674, 207, 23);
-            LFrame(details, LBorder, LBackground);
-            LLabel(new Rect(1040, 678, 188, 17), NativeGamepadInput.IsConnected ? "LT+RT Full details" : "F1 Full details", LMuted, 16);
-            LHit(details, LedgerHitKind.Details);
-        }
-
         private static string GearRowStats(Entity item)
         {
             var weapon = item.GetPart<MeleeWeaponPart>();
@@ -334,12 +306,99 @@ namespace CavesOfOoo.Rendering
 
         private void ActivateEquipmentGear()
         {
-            var slot = CurrentEquipmentSlot;
             var item = _equipmentGearItem;
-            if (!GearFits(item, slot)) return;
-            OpenEquipPopup(slot);
-            int index = _equipPopup.Items.IndexOf(item);
-            if (index >= 0) EquipFromPopup(index);
+            if (!InventoryDecisionDetails.Owned(PlayerEntity, item) || item.GetPart<EquippablePart>() == null) return;
+            if (PlayerEntity.GetPart<Body>() == null)
+            {
+                var fallback = _equipSlots.FirstOrDefault(slot => GearFits(item, slot));
+                if (fallback == null) return;
+                OpenEquipPopup(fallback);
+                int index = _equipPopup.Items.IndexOf(item);
+                if (index >= 0) _equipPopup.CursorIndex = index + (_equipPopup.HasRemoveOption ? 1 : 0);
+                Render();
+                return;
+            }
+            ClearActionStatus();
+            _itemActionPopup = new ItemActionPopupState
+            {
+                Item = item,
+                AutomaticPlacement = EquipmentPlanner.Build(PlayerEntity, item),
+                PreferredPart = RealEquipmentPart(CurrentEquipmentSlot),
+                Actions = new List<ItemAction>
+                {
+                    new ItemAction { Label = "Auto-equip", Command = "equip_auto" },
+                    new ItemAction { Label = "Choose a slot", Command = "equip_manual" }
+                }
+            };
+            Render();
+        }
+
+        private void ConfirmAutomaticEquipmentPlacement()
+        {
+            var shown = _itemActionPopup.AutomaticPlacement;
+            if (TryCommitEquipmentPlacement(shown)) FinishEquipmentPlacement();
+            else
+            {
+                _itemActionPopup.AutomaticPlacement = EquipmentPlanner.Build(PlayerEntity, shown.Item);
+                Render();
+            }
+        }
+
+        private void ChooseManualEquipmentPlacement(Entity item, BodyPart part)
+        {
+            var plan = EquipmentPlanner.Build(PlayerEntity, item, part);
+            if (!plan.IsValid) SetActionFailure(plan.FailureReason);
+            else if (plan.Displacements.Count > 0) ShowManualReplacement(plan);
+            else if (TryCommitEquipmentPlacement(plan)) { FinishEquipmentPlacement(); return; }
+            Render();
+        }
+
+        private void ConfirmManualEquipmentPlacement()
+        {
+            var shown = _displaceConfirm.EquipmentPlacement;
+            if (TryCommitEquipmentPlacement(shown)) { FinishEquipmentPlacement(); return; }
+            var current = EquipmentPlanner.Build(PlayerEntity, shown.Item, shown.TargetBodyPart);
+            if (current.IsValid && current.Displacements.Count > 0) ShowManualReplacement(current);
+            else _displaceConfirm = null;
+            Render();
+        }
+
+        private void ShowManualReplacement(EquipPlan plan)
+        {
+            _displaceConfirm = new DisplaceConfirmState
+            {
+                ItemToEquip = plan.Item,
+                TargetPart = plan.TargetBodyPart,
+                Displacements = plan.Displacements.Select(move => new InventorySystem.Displacement
+                    { BodyPart = move.BodyPart, Item = move.Item }).ToList(),
+                CursorOnYes = true,
+                FromItemAction = true,
+                EquipmentPlacement = plan
+            };
+        }
+
+        private bool TryCommitEquipmentPlacement(EquipPlan shown)
+        {
+            bool Matches(EquipPlan plan) => plan.IsValid && shown.IsValid
+                && plan.ClaimedParts.SequenceEqual(shown.ClaimedParts)
+                && plan.Displacements.SequenceEqual(shown.Displacements);
+            var current = EquipmentPlanner.Build(PlayerEntity, shown.Item, shown.TargetBodyPart);
+            if (!Matches(current))
+            {
+                SetActionFailure(current.IsValid ? "Equipment changed. Review the new placement." : current.FailureReason);
+                return false;
+            }
+            return TryEquipWithPlacement(shown.Item, shown.TargetBodyPart,
+                prepared => Matches(EquipmentPlanner.Build(PlayerEntity, prepared, shown.TargetBodyPart)));
+        }
+
+        private void FinishEquipmentPlacement()
+        {
+            _displaceConfirm = null;
+            _itemActionPopup = null;
+            Rebuild();
+            ClampCursor();
+            Render();
         }
     }
 }

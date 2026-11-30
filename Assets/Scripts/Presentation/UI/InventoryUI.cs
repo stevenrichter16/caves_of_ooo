@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Core.Inventory.Planning;
 using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
@@ -235,6 +236,7 @@ namespace CavesOfOoo.Rendering
             public BodyPart TargetPart; // null for auto-equip
             public List<InventorySystem.Displacement> Displacements;
             public bool CursorOnYes; // true = Yes selected, false = No selected
+            public EquipPlan EquipmentPlacement;
 
             // Which popup to close after confirming (tracks origin)
             public bool FromEquipPopup;
@@ -247,6 +249,8 @@ namespace CavesOfOoo.Rendering
             public InventoryScreenData.ItemDisplay ItemDisplay;
             public List<ItemAction> Actions;
             public int CursorIndex;
+            public EquipPlan AutomaticPlacement;
+            public BodyPart PreferredPart;
 
             // Body part picker sub-state (for manual equip)
             public List<BodyPart> BodyParts;
@@ -1177,6 +1181,11 @@ namespace CavesOfOoo.Rendering
 
         private void ConfirmDisplacement()
         {
+            if (_displaceConfirm.EquipmentPlacement != null)
+            {
+                ConfirmManualEquipmentPlacement();
+                return;
+            }
             var item = _displaceConfirm.ItemToEquip;
             var target = _displaceConfirm.TargetPart;
             bool fromEquipPopup = _displaceConfirm.FromEquipPopup;
@@ -1459,6 +1468,11 @@ namespace CavesOfOoo.Rendering
             switch (action.Command)
             {
                 case "equip_auto":
+                    if (_itemActionPopup.AutomaticPlacement != null)
+                    {
+                        ConfirmAutomaticEquipmentPlacement();
+                        return;
+                    }
                     var displacements = InventorySystem.PreviewDisplacements(PlayerEntity, item);
                     if (displacements.Count > 0)
                     {
@@ -1671,13 +1685,16 @@ namespace CavesOfOoo.Rendering
         /// Command-first equip seam.
         /// </summary>
         private bool TryEquipViaCommand(Entity item, BodyPart targetBodyPart = null)
+            => TryEquipWithPlacement(item, targetBodyPart, null);
+
+        private bool TryEquipWithPlacement(Entity item, BodyPart targetBodyPart, Func<Entity, bool> validatePreparedChoice)
         {
             ClearActionStatus();
             if (item == null)
             { SetActionFailure("That item is no longer available."); return false; }
 
             var result = InventorySystem.ExecuteCommand(
-                new EquipCommand(item, targetBodyPart),
+                new EquipCommand(item, targetBodyPart, validatePreparedChoice),
                 PlayerEntity,
                 CurrentZone);
 
@@ -1870,14 +1887,14 @@ namespace CavesOfOoo.Rendering
             var body = PlayerEntity.GetPart<Body>();
             if (body == null) return;
 
-            string[] slotTypes = equippable.GetSlotArray();
-            string primarySlot = slotTypes[0].Trim();
-            var parts = body.GetEquippableSlots(primarySlot);
+            var parts = _itemActionPopup.AutomaticPlacement != null
+                ? body.GetParts().Where(part => EquipmentPlanner.Build(PlayerEntity, item, part).IsValid).ToList()
+                : body.GetEquippableSlots(equippable.GetSlotArray()[0].Trim());
 
             if (parts.Count == 0) return;
 
             _itemActionPopup.BodyParts = parts;
-            _itemActionPopup.BodyPartCursor = 0;
+            _itemActionPopup.BodyPartCursor = Math.Max(0, parts.IndexOf(_itemActionPopup.PreferredPart));
             _itemActionPopup.InBodyPartPicker = true;
             Render();
         }
@@ -1947,6 +1964,11 @@ namespace CavesOfOoo.Rendering
 
             var part = _itemActionPopup.BodyParts[index];
             var item = _itemActionPopup.Item;
+            if (_itemActionPopup.AutomaticPlacement != null)
+            {
+                ChooseManualEquipmentPlacement(item, part);
+                return;
+            }
 
             // Check for displacements and show confirmation if needed
             var displacements = InventorySystem.PreviewDisplacements(PlayerEntity, item, part);

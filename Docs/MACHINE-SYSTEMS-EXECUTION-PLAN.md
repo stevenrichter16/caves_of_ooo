@@ -1,3 +1,12 @@
+**Choose equipment placement from the gear list — November 29, 2026.**
+Select a row in Available Gear to open a centered placement menu. The
+automatic choice names the slots and worn items it affects. Manual
+placement lists compatible slots and previews the chosen replacement
+before it commits. A changed replacement needs a fresh confirmation.
+The shorter stats pane makes room for fourteen rows, including group
+headings. The full detail reader is available from the keyboard.
+[Equipment placement verification](Verification/EquipmentPlacement20261129/README.md)
+
 **A porter quotes the pace of the packed walk — November 29, 2026.**
 At Gleaners' the player gave the local porter ironshod boots through
 Interact. They added two armor and changed his pace from Speed 100 to

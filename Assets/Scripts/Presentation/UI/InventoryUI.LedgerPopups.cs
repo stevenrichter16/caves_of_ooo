@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using UnityEngine;
 using static CavesOfOoo.Rendering.LedgerPalette;
@@ -60,8 +61,8 @@ namespace CavesOfOoo.Rendering
                 AddLedgerCommand(_equipmentGearFocus ? "Browse body slots" : "Browse available gear", () =>
                 { _equipmentGearFocus = !_equipmentGearFocus; Render(); });
                 AddLedgerCommand(_equipmentFitsOnly ? "Show all available gear" : "Show only fits for selected slot", ToggleEquipmentGearFilter);
-                if (_equipmentGearFocus && _equipmentGearItem != null && GearFits(_equipmentGearItem, CurrentEquipmentSlot))
-                    AddLedgerCommand("Equip the selected gear", ActivateEquipmentGear);
+                if (_equipmentGearFocus && _equipmentGearItem != null)
+                    AddLedgerCommand("Place selected gear", ActivateEquipmentGear);
                 AddLedgerCommand("Choose equipment", () =>
                 { if (_equipSlots != null && _equipCursorIndex >= 0 && _equipCursorIndex < _equipSlots.Count) OpenEquipPopup(_equipSlots[_equipCursorIndex]); });
                 AddLedgerCommand("Unequip selected", () =>
@@ -115,8 +116,10 @@ namespace CavesOfOoo.Rendering
                 _ledgerPaintScale = Mathf.Min(1, _denseLayout.Width / 1280, _denseLayout.Height / 800);
                 _ledgerPaintOffset = new Vector2((_denseLayout.Width - 1280 * _ledgerPaintScale) / 2, (_denseLayout.Height - 800 * _ledgerPaintScale) / 2);
             }
-            _ledgerModalBounds = LedgerPaintRect(new Rect(250, 142, 780, 556));
-            const float x = 250, y = 142, width = 780, height = 556;
+            bool equipmentPlacement = _itemActionPopup?.AutomaticPlacement != null;
+            const float x = 250, width = 780, height = 556;
+            float y = equipmentPlacement ? (800 - height) / 2 : 142;
+            _ledgerModalBounds = LedgerPaintRect(new Rect(x, y, width, height));
             LFrame(new Rect(x, y, width, height), LGold, LPanel);
             if (StorageLabelEditorOpen)
             {
@@ -168,6 +171,7 @@ namespace CavesOfOoo.Rendering
                 }
                 else
                 {
+                    if (equipmentPlacement) title = "PLACE EQUIPMENT";
                     count = _itemActionPopup.Actions.Count;
                     cursor = _itemActionPopup.CursorIndex;
                     label = i => _itemActionPopup.Actions[i].Label;
@@ -229,6 +233,8 @@ namespace CavesOfOoo.Rendering
                     LLabel(new Rect(x + 24, y + 382, width - 48, 92), SkillScreenText.Fit(label(cursor), 73, 4), LInk);
                 }
             }
+            if (equipmentPlacement && _displaceConfirm == null && !_itemActionPopup.InBodyPartPicker)
+                RenderAutomaticEquipmentPreview(x, y, width);
             LedgerChoiceButton(new Rect(x + 24, y + 492, 162, 40), NativeGamepadInput.IsConnected ? "B  Back" : "Esc  Back", LedgerHitKind.Cancel, false);
             bool candidateDetails = _grimoirePicker != null && count > 0;
             string controls = NativeGamepadInput.IsConnected
@@ -236,6 +242,34 @@ namespace CavesOfOoo.Rendering
                 : (candidateDetails ? "Arrows: browse  Enter: select  F1: candidate details" : "Arrows: browse   Enter: select");
             LLabel(new Rect(x + 210, y + 502, width - 234, 24), controls, LMuted, 18);
         }
+
+        private void RenderAutomaticEquipmentPreview(float x, float y, float width)
+        {
+            var plan = _itemActionPopup.AutomaticPlacement;
+            var header = new Rect(x + 24, y + 225, width - 48, 24);
+            LBox(new Rect(header.x, header.y - 8, header.width, 1), LBorder);
+            LLabel(header, "AUTOMATIC PLACEMENT", LGold, 18);
+            if (!plan.IsValid)
+            {
+                LLabel(new Rect(header.x, y + 258, header.width, 66), SkillScreenText.Fit(plan.FailureReason, 72, 3), LMuted);
+                return;
+            }
+
+            string slots = string.Join(", ", plan.ClaimedParts.Select(part => part.GetDisplayName()));
+            LLabel(new Rect(header.x, y + 258, header.width, 24), SkillScreenText.Fit("Equip to " + slots, 72, 1), LInk);
+            LLabel(new Rect(header.x, y + 289, header.width, 22), plan.Displacements.Count == 0 ? "No equipment will be removed." : "Will unequip:", LMuted, 18);
+            for (int i = 0; i < Math.Min(6, plan.Displacements.Count); i++)
+            {
+                var entry = plan.Displacements[i];
+                string line = entry.BodyPart.GetDisplayName() + ": " + entry.Item.GetDisplayName();
+                LLabel(new Rect(header.x, y + 314 + i * 23, header.width, 22), SkillScreenText.Fit(line, 72, 1), LInk, 18);
+            }
+            if (plan.Displacements.Count > 6 || plan.Displacements.Any(entry =>
+                entry.BodyPart.GetDisplayName().Length + entry.Item.GetDisplayName().Length + 2 > 72))
+                LLabel(new Rect(header.x, y + 456, header.width, 22),
+                    NativeGamepadInput.IsConnected ? "LT+RT for all replacements" : "F1 for all replacements", LMuted, 18);
+        }
+
         void LedgerChoiceButton(Rect rect, string text, LedgerHitKind kind, bool selected)
         {
             LFrame(rect, selected ? LGold : LBorder, selected ? LSelected : LPanel);
