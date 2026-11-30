@@ -115,6 +115,74 @@ namespace CavesOfOoo.Tests
 
     public sealed class ConnectedInkDeskTests:ConnectedInkFixture
     {
+        [Test]
+        public void TheDeskPreviewsLiveIngredientsFeeAndOneVialBeforeAnyPayment()
+        {
+            ConfigureDesk();
+            Supply("SootrootPulp");
+            var shortBill = WorldInteractionSystem.GatherActions(Desk, Actor).Single(row => row.Name == "PrepareInk");
+            Assert.True(shortBill.IsDisabled);
+            StringAssert.Contains("2 sootroot pulp (1 available)", shortBill.DisabledReason);
+            StringAssert.Contains("1 pitchpod resin (0 available)", shortBill.DisabledReason);
+            StringAssert.Contains("3 drams (10 carried)", shortBill.DisabledReason);
+            StringAssert.Contains("1 ink vial", shortBill.DisabledReason);
+
+            Supply("SootrootPulp");
+            Supply("PitchpodResin");
+            var ready = WorldInteractionSystem.GatherActions(Desk, Actor).Single(row => row.Name == "PrepareInk");
+            Assert.False(ready.IsDisabled);
+            Assert.That(ready.Command, Is.EqualTo(Prepare));
+            StringAssert.Contains("2 sootroot pulp (2 available)", ready.Hint);
+            StringAssert.Contains("1 pitchpod resin (1 available)", ready.Hint);
+            StringAssert.Contains("1 ink vial", ready.Hint);
+            Assert.That(Units("SootrootPulp"), Is.EqualTo(2));
+            Assert.That(Units("PitchpodResin"), Is.EqualTo(1));
+            Assert.That(Units("InkVial"), Is.Zero);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(10));
+            Assert.That(TradeSystem.GetDrams(Worker), Is.EqualTo(7));
+        }
+
+        [Test]
+        public void AReservedBillDoesNotCountAsAvailableOrLoseItsExactPulp()
+        {
+            ConfigureDesk();
+            var pulp = Supply("SootrootPulp", 2);
+            var reserved = new LocalPorterReservationPart();
+            pulp.AddPart(reserved);
+            Supply("PitchpodResin");
+            var blocked = WorldInteractionSystem.GatherActions(Desk, Actor).Single(row => row.Name == "PrepareInk");
+            Assert.True(blocked.IsDisabled);
+            StringAssert.Contains("2 sootroot pulp (0 available)", blocked.DisabledReason);
+            Assert.False(Act(Desk, Prepare));
+            Assert.That(pulp.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(pulp.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(10));
+            pulp.RemovePart(reserved);
+            Assert.True(Act(Desk, Prepare));
+        }
+
+        [TestCase("attendant", "attendant")]
+        [TestCase("currency", "fee")]
+        [TestCase("output", "usable ink")]
+        public void TheSameServiceRefusalAppearsBeforeSelectionAndAtExecution(string failure, string reason)
+        {
+            ConfigureDesk();
+            Ingredients();
+            if (failure == "attendant") Assert.True(Zone.MoveEntity(Worker, 10, 10));
+            if (failure == "currency") TradeSystem.SetDrams(Actor, 2);
+            if (failure == "output") Factory.Blueprints.Remove("InkVial");
+
+            var row = WorldInteractionSystem.GatherActions(Desk, Actor).Single(action => action.Name == "PrepareInk");
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain(reason));
+            Assert.That(row.DisabledReason, Does.Contain("1 ink vial"));
+            Assert.False(Act(Desk, Prepare));
+            Assert.That(Units("SootrootPulp"), Is.EqualTo(2));
+            Assert.That(Units("PitchpodResin"), Is.EqualTo(1));
+            Assert.That(Units("InkVial"), Is.Zero);
+            Assert.That(TradeSystem.GetDrams(Worker), Is.EqualTo(7));
+        }
+
         [Test] public void ActualIngredientsBecomeOneVialAndTheFeeReachesTheBoundWorker()
         {ConfigureDesk();Ingredients();Assert.True(Act(Desk,Prepare));Assert.AreEqual(0,Units("SootrootPulp"));Assert.AreEqual(0,Units("PitchpodResin"));Assert.AreEqual(1,Units("InkVial"));Assert.AreEqual(7,TradeSystem.GetDrams(Actor));Assert.AreEqual(10,TradeSystem.GetDrams(Worker));}
         [TestCase("SootrootPulp")][TestCase("PitchpodResin")]

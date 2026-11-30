@@ -115,6 +115,13 @@ are blocked. F1 returns to the exact recipe you inspected. The usual
 regard gate applies when you confirm either treatment, and worn
 pieces take effect immediately.
 
+## At Marrowstye’s root-ink desk
+
+**Prepare ink** shows the two pulp, one resin and three-dram fee next
+to the available amounts and one-vial result. A blocked row identifies
+what the desk needs before it can work. Supplies set aside for porter
+orders or other processing cannot pay the bill.
+
 ## Which tools, and where they appear
 
 | Tool (carried or held) | Row | Offered on | Tagged in |

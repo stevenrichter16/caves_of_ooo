@@ -12,6 +12,7 @@ namespace CavesOfOoo.Tests
         [Test] public void LiveInkDeskStillOffersItsServiceToTheAdjacentPlayer()
         {
             ConfigureDesk();
+            Ingredients();
             Assert.True(WorldInteractionSystem.GatherActions(Desk, Actor).Any(a => a.Command == Prepare));
             Assert.AreEqual(10, TradeSystem.GetDrams(Actor));
             Assert.AreEqual(7, TradeSystem.GetDrams(Worker));
@@ -38,6 +39,7 @@ namespace CavesOfOoo.Tests
             List<InventoryAction> actions = null;
             Assert.DoesNotThrow(() => actions = WorldInteractionSystem.GatherActions(loaded, Actor));
             Assert.False(actions.Any(a => a.Command == Prepare));
+            StringAssert.Contains("attendant", actions.Single(a => a.Name == "PrepareInk" && a.IsDisabled).DisabledReason);
             Assert.AreEqual(10, TradeSystem.GetDrams(Actor));
         }
 
