@@ -1,5 +1,24 @@
 # Weapon merchant standard stock and specials — November 23, 2026
 
+## Fire-moss for the smith’s next lot
+
+Weaponsmiths can now use delivered fire-moss from their own stock. One
+tradeable unit and the shop's dry knotflax chaff temper one ordinary long sword
+in the next daily consignment. The blade occupies one of the two regular
+special slots. The other special, staple floors and any project stock
+keep their existing rules. The standard fire brew and weapon quench
+give the blade a chance to burn a target and the ordinary temper wear.
+
+Selling moss fills the smith's shelf immediately. The special changes at
+the next normal rotation. The smith can make one flame-quenched special
+per eligible lot while the physical moss lasts. A rejected consignment
+uses no moss. The current lot and unused material persist through
+Continue. The trade screen shows whether moss is on hand for the next
+lot. Hand sale is the first route to the shelf. A later porter shipment
+can supply the same workshop by depositing actual eligible moss there.
+
+## Earlier standard-stock work
+
 User-requested extension now qualified in the Editor after independent source
 and gameplay-evidence review with0remainingP1/P2. It extends the earlier
 Cinderhold-only profile to every genuine WeaponsmithStock declaration. See the

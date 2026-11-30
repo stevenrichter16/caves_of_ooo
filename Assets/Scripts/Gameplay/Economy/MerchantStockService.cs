@@ -47,6 +47,8 @@ namespace CavesOfOoo.Core
             new[] { "Mushroom", "RawMeat", "EmberwheatSeed", "WaterTonic", "CampHearth", "PoisonGasGrenade" });
         static readonly string[] WeaponChoices = { "SplitHaftTokenTrinket", "Mace", "Hatchet", "LongSword", "Battleaxe", "Warhammer",
             "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
+        // The daily lot includes the smith's ration of dry knotflax chaff.
+        static readonly IReadOnlyList<BrewPropertyAmount> WorkshopKindling = new[] { new BrewPropertyAmount("combustible", 1) };
         static readonly Profile Weaponsmith = new Profile("WeaponsmithStock",
             new[] { "Dagger", "ShortSword", "Spear", "OakHaftComponent", "LeatherBindingComponent" }, new[] { 1, 1, 1, 1, 1 }, WeaponChoices);
         static readonly Profile CinderholdSmith = new Profile("WeaponsmithStock",
@@ -196,6 +198,32 @@ namespace CavesOfOoo.Core
             if (bonus) result.Add(profile.Project.Item);
             return result.ToArray();
         }
+        static bool HasWeaponWorkshop(Profile profile) => profile == Weaponsmith || profile == CinderholdSmith;
+
+        static Entity WorkshopMoss(Entity merchant)
+        {
+            var pack = merchant.GetPart<InventoryPart>();
+            return pack?.Objects.FirstOrDefault(item => item?.BlueprintName == "FireMoss"
+                && item.GetPart<ReagentPart>() is { } reagent && reagent.ParentEntity == item
+                && !LocalPorterReservationPart.Blocks(item) && pack.CanConsumeOne(item) && Key(merchant, item) != null
+                && BurningQuench(ResolveWorkshopBrew(reagent)));
+        }
+
+        static BrewResult ResolveWorkshopBrew(ReagentPart reagent)
+            => BrewResolver.Resolve(new[] { reagent.GetProperties(), WorkshopKindling });
+
+        static bool BurningQuench(BrewResult brew) => brew.IsBrew && brew.Effects.Count == 1 && brew.HasEffect("Burning");
+
+        static bool ApplyWorkshopTemper(Entity blade, Entity moss)
+        {
+            // Same resolved burning brew and metal fatigue the player's quench uses.
+            var melee = blade.GetPart<MeleeWeaponPart>();
+            if (melee?.GetType() != typeof(MeleeWeaponPart) || melee.BaseDamage != "1d8" || melee.PenBonus != 2
+                || melee.HitBonus != 0 || melee.Stat != "Strength" || melee.Attributes != "Cutting LongBlades"
+                || melee.OnHitEffectsRaw != "" || melee.EmitGasOnHitRaw != "") return false;
+            var brew = ResolveWorkshopBrew(moss.GetPart<ReagentPart>());
+            return BurningQuench(brew) && WeaponTemperingService.TryTemperPreparedBlade(blade, brew);
+        }
         static long UsableUnits(Entity merchant, string blueprint, string key)
         {
             long count = 0;
@@ -314,6 +342,9 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!transaction.TryClaim(merchant, merchant, "MerchantConsignment")) return false;
+                var moss = specialDue && HasWeaponWorkshop(profile) ? WorkshopMoss(merchant) : null;
+                string mossKey = moss == null ? null : Key(merchant, moss);
+                int mossUnits = moss == null ? 0 : BarterDeal.Units(moss);
                 var expected = state == null ? null : new StateReceipt(state);
                 var products = new List<Entity>(); var newSpecials = new List<Entity>(); var newKeys = new List<string>();
                 var productKeys = new Dictionary<Entity, string>(); var productCounts = new Dictionary<Entity, int>();
@@ -354,10 +385,20 @@ namespace CavesOfOoo.Core
                 int generation = state == null ? 0 : state.Generation + (specialDue ? 1 : 0);
                 bool bonus = specialDue && ProjectBonus(profile, zone);
                 string[] selected = specialDue ? Selection(profile, merchant, generation, bonus) : null;
+                int temperAt = -1;
+                if (moss != null)
+                {
+                    temperAt = Array.IndexOf(selected, "LongSword");
+                    if (temperAt < 0) { temperAt = 1; selected[temperAt] = "LongSword"; }
+                }
                 if (specialDue)
-                    foreach (string bp in selected)
+                    for (int n = 0; n < selected.Length; n++)
                     {
-                        var item = create(bp); products.Add(item); newSpecials.Add(item); string key = Key(staging, item); newKeys.Add(key);
+                        var item = create(selected[n]);
+                        if (n == temperAt && !ApplyWorkshopTemper(item, moss)) return false;
+                        string key = Key(staging, item);
+                        if (key == null) return false;
+                        products.Add(item); newSpecials.Add(item); newKeys.Add(key);
                         productKeys.Add(item, key); productCounts.Add(item, 1); productIds.Add(item, item.ID);
                     }
                 // Factory callbacks may have changed independent state. Preserve that
@@ -365,6 +406,7 @@ namespace CavesOfOoo.Core
                 if (!Valid(merchant, zone, profile) || TraderRestockSystem.Factory != factory
                     || merchant.GetPart<InventoryPart>() != pack || merchant.GetPart<MerchantStockPart>() != state
                     || activity.Views > 0 || activity.Trades > 0 || HasOffer(activity)
+                    || moss != null && (WorkshopMoss(merchant) != moss || Key(merchant, moss) != mossKey || BarterDeal.Units(moss) != mossUnits)
                     || specialDue && ProjectBonus(profile, zone) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
                     || products.Any(i => i.ID != productIds[i] || BarterDeal.Units(i) != productCounts[i] || Key(staging, i) != productKeys[i])
@@ -383,11 +425,13 @@ namespace CavesOfOoo.Core
                     }
                 foreach (var item in retire.Concat(products))
                     if (!transaction.TryClaim(item, merchant, "MerchantConsignment")) return false;
+                if (moss != null && !transaction.TryClaim(moss, merchant, "MerchantConsignment")) return false;
                 var receipt = InventoryTransferSnapshot.Capture(pack, products.ToArray());
                 transaction.Do(null, receipt.Restore);
                 if (!receipt.Apply(() =>
                 {
                     foreach (var item in retire) if (!pack.RemoveObject(item)) return false;
+                    if (moss != null && !pack.TryStageConsumeOne(moss, transaction)) return false;
                     foreach (var item in products)
                     {
                         if (!stagedPack.RemoveObject(item)) return false;
@@ -411,6 +455,9 @@ namespace CavesOfOoo.Core
                 transaction.BeforeCommit(() => Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
                     && merchant.GetPart<InventoryPart>() == pack && merchant.GetPart<MerchantStockPart>() == installed
                     && activity.Views == 0 && activity.Trades == 0 && !HasOffer(activity)
+                    && (moss == null || (mossUnits == 1
+                        ? !pack.Objects.Contains(moss) && moss.GetPart<PhysicsPart>()?.InInventory == null
+                        : Key(merchant, moss) == mossKey && BarterDeal.Units(moss) == mossUnits - 1))
                     && (!specialDue || ProjectBonus(profile, zone) == bonus)
                     && newSpecials.All(i => pack.Objects.Contains(i) && i.ID == productIds[i] && BarterDeal.Units(i) == productCounts[i]
                         && productKeys[i] != null && Key(merchant, i) == productKeys[i])
@@ -454,6 +501,9 @@ namespace CavesOfOoo.Core
             if (state.ProfileId == GantryCaravan.Id)
                 return state.BonusApplied && ProfileFor(merchant) == GantryCaravan
                     ? "* Wellmeet imports restock after a game day." : "";
+            if (HasWeaponWorkshop(ProfileFor(merchant)))
+                return WorkshopMoss(merchant) != null ? "* Daily specials. Fire-moss ready for the next lot."
+                    : "* Daily specials. Sell fire-moss for flame quenching.";
             return "* Specials change after a game day. Staples return periodically.";
         }
         public static string ProjectBenefit(Entity merchant)

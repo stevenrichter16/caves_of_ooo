@@ -142,6 +142,16 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // A new consignment blade is private until its enclosing stock transaction publishes it.
+        internal static bool TryTemperPreparedBlade(Entity weapon, BrewResult brew)
+        {
+            if (weapon?.GetPart<MeleeWeaponPart>() == null || weapon.HasPart<WeaponTemperPart>()
+                || brew is not { IsBrew: true, Effects: { Count: > 0 } }) return false;
+            var effects = brew.Effects.ConvertAll(effect => new BrewPropertyAmount(effect.Effect, effect.Potency));
+            ApplyTemper(weapon, effects, null, out _, out _);
+            return true;
+        }
+
         private static void ApplyTemper(Entity weapon, IReadOnlyList<BrewPropertyAmount> effects,
             WeaponCraftingOperation operation, out string joined, out int penaltyApplied)
         {
@@ -151,7 +161,7 @@ namespace CavesOfOoo.Core
             {
                 temper = new WeaponTemperPart();
                 var added = temper;
-                operation.Undo(() => weapon.RemovePart(added));
+                operation?.Undo(() => weapon.RemovePart(added));
                 weapon.AddPart(temper);
             }
             // ── Apply: effects → on-hit specs ──

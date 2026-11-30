@@ -109,6 +109,14 @@ The Peat Works fitting pickup can use a player-recorded outbound walk
 to the exact loading square. Guard coverage and the existing pickup
 and return terms still apply. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
 
+**Workshop demand gives shipments a downstream effect.** A weaponsmith
+draws one tradeable fire-moss from their pack at the daily special-stock
+boundary. The shop supplies dry kindling and an ordinary blade from the
+lot. Existing alchemy and quenching rules produce the burning effect.
+Hand delivery uses ordinary trade. A future fitting shipment will need
+to put the actual moss in that same receiver's stock.
+[Weaponsmith supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#fire-moss-for-the-smiths-next-lot)
+
 **A guarded loading square can be a pickup condition.** A camp still's
 pickup plan can require its linked box's frame to reach the loading square.
 Ressa waits with her paid appointment intact if that coverage falls away.

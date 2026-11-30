@@ -1,3 +1,12 @@
+**Merchant demand can change a daily weapon lot — November 29, 2026.**
+One real unit of the weaponsmith's tradeable fire-moss goes into a
+flame-quenched long sword at the next rotation. The shop supplies dry chaff,
+and the sword takes one existing special slot. This gives hand sales a
+visible downstream use and defines the stock a future fitting shipment
+must reach. Next qualify a finite natural source and one physical
+delivery with the smith as its exact receiver.
+[Workshop supply](MACHINE-WEAPON-MERCHANT-SUPPLY.md#fire-moss-for-the-smiths-next-lot)
+
 **A recorded walk can guide the Peat Works pickup — November 29, 2026.**
 The clay sale accepts an eligible same-zone route from near Ressa to
 the exact booked loading square. The chosen approach is copied with

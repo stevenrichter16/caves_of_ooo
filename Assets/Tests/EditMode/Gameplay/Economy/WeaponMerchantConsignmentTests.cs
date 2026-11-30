@@ -58,6 +58,93 @@ namespace CavesOfOoo.Tests
             {if(n>0)Assert.True(MerchantStockService.Reconcile(e,Zone,10+n*1200));Assert.AreEqual(2,s.Specials.Count);foreach(var x in s.Specials){seen.Add(x.BlueprintName);Assert.AreEqual(1,BarterDeal.Units(x));}}
             CollectionAssert.AreEquivalent(Choices,seen);Assert.AreEqual(1,Units(e,"ShortSword"));Assert.AreEqual(1,Units(e,"Spear"));
         }
+
+        [Test]
+        public void SoldFireMossSustainsOneFlameQuenchedSpecialPerRotation()
+        {
+            var smith = Smith();
+            var other = Place("Weaponsmith", 12, 10);
+            TradeSystem.SetDrams(other, 500);
+            var stock = Start(smith);
+            var ordinary = Start(other);
+            for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.AreEqual(2, Units(smith, "FireMoss"));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("fire-moss").IgnoreCase);
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1209));
+            Assert.False(stock.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
+            for (int day = 1; day <= 2; day++)
+            {
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + 1200 * day));
+                Assert.AreEqual(2, stock.Specials.Count);
+                var sword = stock.Specials.Single(x => x.HasPart<WeaponTemperPart>());
+                Assert.AreEqual("LongSword", sword.BlueprintName);
+                Assert.That(sword.GetDisplayName(), Does.Contain("flame-quenched"));
+                Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
+                Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
+                Assert.AreEqual(2 - day, Units(smith, "FireMoss"));
+            }
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 3610));
+            Assert.False(stock.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
+            Assert.True(MerchantStockService.Reconcile(other, Zone, 1210));
+            Assert.False(ordinary.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
+        }
+
+        [Test]
+        public void TheSmithsMossAndItsNextConsignmentSurviveContinue()
+        {
+            var original = Smith();
+            Start(original);
+            Assert.True(TradeSystem.SellToTrader(Actor, original, Carry("FireMoss")));
+            var smith = Saved(original);
+            Assert.True(Zone.RemoveEntity(original));
+            Assert.True(Zone.AddEntity(smith, 11, 10));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var stock = smith.GetPart<MerchantStockPart>();
+            var sword = stock.Specials.SingleOrDefault(item => item.HasPart<WeaponTemperPart>());
+            Assert.NotNull(sword);
+            Assert.Zero(Units(smith, "FireMoss"));
+            var loaded = Saved(smith);
+            Assert.AreEqual(sword.ID, loaded.GetPart<MerchantStockPart>().Specials.Single(item => item.HasPart<WeaponTemperPart>()).ID);
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, sword));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 2410));
+            Assert.Contains(sword, Pack.Objects);
+            Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
+        }
+
+        [Test]
+        public void MissingBladeDefersTheLotAndKeepsTheActualMoss()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var original = stock.Specials.ToArray();
+            var moss = Carry("FireMoss");
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, moss));
+            var blueprint = Factory.Blueprints["LongSword"];
+            Assert.True(Factory.Blueprints.Remove("LongSword"));
+            try
+            {
+                Assert.False(MerchantStockService.Reconcile(smith, Zone, 1210));
+                Assert.AreEqual(10, stock.LastSpecialTick);
+                CollectionAssert.AreEqual(original, stock.Specials);
+                Assert.AreSame(smith, moss.GetPart<PhysicsPart>().InInventory);
+            }
+            finally { Factory.Blueprints.Add("LongSword", blueprint); }
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.Zero(Units(smith, "FireMoss"));
+        }
+
+        [Test]
+        public void AFreeUntradeableReagentCannotSupplyACommercialTemper()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            var moss = Factory.CreateEntity("FireMoss");
+            moss.SetTag("NoTrade");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(moss));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            Assert.False(stock.Specials.Any(item => item.HasPart<WeaponTemperPart>()));
+            Assert.AreSame(smith, moss.GetPart<PhysicsPart>().InInventory);
+        }
         [TestCase("both")] [TestCase("staples")] [TestCase("specials")]
         public void SavedPromotedSpecialsSurviveBothIndependentClockBoundaries(string clock)
         {
