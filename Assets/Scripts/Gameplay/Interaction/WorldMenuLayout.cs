@@ -8,6 +8,7 @@ namespace CavesOfOoo.Core
     public static class WorldMenuLayout
     {
         public const string Process = "process mire and brine";
+        public const string DistilBrine = "distil brine";
         public const string Brew = "brew";
         public const string PickupPlan = "pickup plan";
         public const string ArrangePickup = "arrange pickup";
@@ -20,7 +21,7 @@ namespace CavesOfOoo.Core
         public const string Carried = "use a carried item";
 
         internal static bool IsMenuGroup(string heading) =>
-            heading is Process or Brew or PickupPlan or ArrangePickup or PumpLiquid
+            heading is Process or DistilBrine or Brew or PickupPlan or ArrangePickup or PumpLiquid
                 or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
 
         internal static bool IsCampStill(Entity target) =>
@@ -36,6 +37,7 @@ namespace CavesOfOoo.Core
             bool box = management == ManageBox;
             if (!still && !box)
             {
+                GroupRepeatedRows(rows, management, DistilBrine, countDisabled: false);
                 GroupRepeatedRows(rows, management, FuelFire);
                 GroupRepeatedRows(rows, management, DryGear);
                 GroupRepeatedRows(rows, management, PickupPlan);
@@ -136,27 +138,30 @@ namespace CavesOfOoo.Core
             if (row.Name == "DryGear") return DryGear;
             if (row.Name is "FeedCookingFire" or "FeedCookingFireFull" or "StokeCookingFire" or "FeedReagentFuel"
                 || StoredTimberFeed.IsCommand(row.Command) || LiquidHearthFuel.IsCommand(row.Command)) return FuelFire;
+            if (row.Name is "DistillBrine" or "DistillBrineKeepCrust")
+                return management == ManageStill ? Process : DistilBrine;
             if (management != ManageStill) return null;
             return row.Name switch
             {
-                "SettleLiquid" or "SettleAll" or "BakeClay" or "BakeClayToPickupBox"
-                    or "DistillBrine" or "DistillBrineKeepCrust" => Process,
+                "SettleLiquid" or "SettleAll" or "BakeClay" or "BakeClayToPickupBox" => Process,
                 "Brew" or "BrewBatch" or "CraftToggle" => Brew,
                 _ => null
             };
         }
 
-        private static void GroupRepeatedRows(List<InventoryAction> rows, string management, string heading)
+        private static void GroupRepeatedRows(List<InventoryAction> rows, string management, string heading, bool countDisabled = true)
         {
-            int first = rows.FindIndex(row => Section(row, management) == heading);
-            if (first < 0 || rows.FindIndex(first + 1, row => Section(row, management) == heading) < 0) return;
-            rows.RemoveAll(row => Section(row, management) == heading);
+            bool InSection(InventoryAction row) => Section(row, management) == heading;
+            int first = rows.FindIndex(InSection);
+            if (first < 0 || rows.Count(row => InSection(row) && (countDisabled || !row.IsDisabled)) < 2) return;
+            rows.RemoveAll(InSection);
             rows.Insert(first, Group(heading, GroupHint(heading)));
         }
 
         private static string GroupHint(string heading) => heading switch
         {
             FuelFire => "Choose which fuel to add and how much.",
+            DistilBrine => "Choose the flasks and whether to keep the brine crust.",
             DryGear => "Choose a wet item to dry beside the fire.",
             PickupPlan => "Choose where a buyer will collect the output.",
             ArrangePickup => "See the available deliveries and pickup terms.",

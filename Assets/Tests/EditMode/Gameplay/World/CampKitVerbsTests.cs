@@ -536,10 +536,21 @@ namespace CavesOfOoo.Tests
             Assert.True(ChooseRow(rows[0], AX + 1, AY), string.Join("|", MessageLog.GetRecent(3))); Assert.NotNull(wild.GetCell(AX + 1, AY).Objects.FirstOrDefault(e => e.ID == hearth.ID)); Assert.False(Pack.Objects.Contains(hearth));
         }
 
-        [Test] public void EachCarriedKitOffersItsOwnRowOnTheSameCell_AndTheyAreToldApart()
+        [Test] public void TwoCarriedKitsShareOnePlacementRowThatKeepsBothExactChoices()
         {
-            var hearth = Carry("CampHearth"); var box = Carry("CampBox"); var rows = CellMenu(AX + 1, AY).Where(a => a.Name == "SetDownFixture").ToArray();
-            Assert.AreEqual(2, rows.Length); CollectionAssert.AreEquivalent(new[] { hearth, box }, rows.Select(r => r.Via).ToArray()); Assert.AreEqual(2, rows.Select(r => r.Display).Distinct().Count(), string.Join(" | ", rows.Select(r => r.Display)));
+            var hearth = Carry("CampHearth");
+            var box = Carry("CampBox");
+            var menu = CellMenu(AX + 1, AY);
+            var group = menu.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.SetDown);
+            StringAssert.Contains("(2)", group.Display);
+            Assert.IsFalse(menu.Any(row => row.Name == "SetDownFixture"));
+            var choices = WorldInteractionSystem.BuildToolGroupActions(Zone.GetCell(AX + 1, AY), Actor, ToolGroups.SetDown)
+                .Where(row => row.Name == "SetDownFixture").ToArray();
+            CollectionAssert.AreEquivalent(new[] { hearth, box }, choices.Select(row => row.Via));
+            Assert.AreEqual(2, choices.Select(row => row.Display).Distinct().Count());
+            Assert.True(ChooseRow(choices.Single(row => row.Via == box), AX + 1, AY));
+            Assert.AreSame(Zone.GetCell(AX + 1, AY), Zone.GetEntityCell(box));
+            Assert.Contains(hearth, Pack.Objects);
         }
 
         [Test] public void MakeCampIsOfferedOnceByTheCellYouStandIn_NotOncePerKit_AndRunsAsInThePack()

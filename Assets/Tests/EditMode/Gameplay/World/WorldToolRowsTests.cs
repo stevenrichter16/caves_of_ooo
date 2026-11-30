@@ -218,6 +218,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, GroupRows(11, 10).Length); Assert.True(WorldInteractionSystem.BuildToolGroupActions(Zone.GetCell(11, 10), Actor, Heading).Any(a => a.IsDisabled), "the refusal is in the list, where the player will look");
         }
 
+        [Test]
+        public void AProhibitedDeviceDoesNotHideTheOnlyUsableDeviceBehindAGroup()
+        {
+            Tool(out var probe);
+            Place("Grass", 11, 10);
+            probe.PackRows.Add(Grouped("lay cord", "ProbeIt|cord", ToolGroups.Lay));
+            var prohibited = Grouped("lay flame trap", "ProbeIt|trap", ToolGroups.Lay);
+            prohibited.Disabled = "Fire is not laid on the Choir's ground.";
+            probe.PackRows.Add(prohibited);
+
+            Assert.IsEmpty(GroupRows(11, 10));
+            var rows = Menu(11, 10).Where(row => row.Group == ToolGroups.Lay).ToArray();
+            Assert.That(rows.Count(row => !row.IsDisabled), Is.EqualTo(1));
+            Assert.That(rows.Single(row => row.IsDisabled).DisabledReason, Is.EqualTo(prohibited.Disabled));
+
+            probe.PackRows.Add(Grouped("lay strip", "ProbeIt|strip", ToolGroups.Lay));
+            Assert.That(GroupRows(11, 10).Length, Is.EqualTo(1));
+            var choices = WorldInteractionSystem.BuildToolGroupActions(Zone.GetCell(11, 10), Actor, ToolGroups.Lay);
+            Assert.That(choices.Count(row => row.Group == ToolGroups.Lay && !row.IsDisabled), Is.EqualTo(2));
+            Assert.That(choices.Single(row => row.IsDisabled).DisabledReason, Is.EqualTo(prohibited.Disabled));
+        }
+
         [Test] public void GroupCommandsRoundTripTheirHeading_AndNothingElseIsAGroupCommand_Counter()
         {
             Assert.True(WorldInteractionSystem.IsToolGroupCommand(WorldInteractionSystem.ToolGroupPrefix + Heading)); Assert.True(WorldInteractionSystem.IsToolGroupCommand(WorldInteractionSystem.ToolGroupBackPrefix + Heading));

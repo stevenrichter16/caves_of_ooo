@@ -41,6 +41,62 @@ namespace CavesOfOoo.Tests
         string LiveUseGuide() => UseGuides.SectionText(still, Zone, Zone.GetEntityCell(still), Actor)
             .Split('\n').Single(line => line.StartsWith("Right now", StringComparison.Ordinal));
 
+        [TestCase("AlchemyStill", "distil brine")]
+        [TestCase("CampStill", "process mire and brine")]
+        public void TheWorldMenuPairsOutputsForEachExactSetOfFlasks(string blueprint, string heading)
+        {
+            ShowDryWorkCell();
+            if (blueprint == "CampStill")
+            {
+                Assert.True(Zone.RemoveEntity(still));
+                still = Place(blueprint);
+                still.GetPart<PackableFixturePart>().SetTick = 0;
+                still.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+                still.GetPart<PhysicsPart>().Takeable = false;
+            }
+            var firstSource = source;
+            var secondSource = Flask(12, "brine");
+            var firstOutput = receiver;
+            var secondOutput = Flask(0, "", 8);
+            var cell = Zone.GetEntityCell(still);
+            var parent = WorldMenuLayout.Target(still, cell, Actor);
+            Assert.That(parent.Count(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == heading), Is.EqualTo(1));
+            Assert.False(parent.Any(row => row.Name == "DistillBrine" || row.Name == KeepCrust));
+            var pairs = WorldMenuLayout.Children(cell, Actor, heading, still, false)
+                .Where(row => row.WorldMenuOptions != null).ToArray();
+            Assert.That(pairs.Length, Is.EqualTo(4));
+            var exact = pairs.Single(row => row.WorldMenuOptions.All(option =>
+                option.Action.Command.Split('|').Skip(1).Take(2).SequenceEqual(new[] { Id(secondSource), Id(secondOutput) })));
+            Assert.That(exact.WorldMenuOptions.Select(option => option.Label),
+                Is.EqualTo(new[] { "2 water", "1 water + crust" }));
+            Assert.That(exact.WorldMenuOptions[0].Action.Hint, Does.Contain("no salt").And.Contain("5 fuel"));
+            var keep = exact.WorldMenuOptions[1].Action;
+            Assert.That(keep.Hint, Does.Contain("at your feet"));
+            Assert.That(keep.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(ChooseRow(keep, cell.X, cell.Y));
+            Assert.That(V(firstSource).Volume, Is.EqualTo(8));
+            Assert.That(V(firstOutput).Volume, Is.Zero);
+            Assert.That(V(secondSource).Volume, Is.EqualTo(8));
+            Assert.That(V(secondOutput).Volume, Is.EqualTo(1));
+            Assert.That(Crust(Zone).Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AReceiverWithRoomForOneKeepsItsOnlyValidOutputDirect()
+        {
+            ShowDryWorkCell();
+            V(receiver).Capacity = 1;
+            var cell = Zone.GetEntityCell(still);
+            const string heading = "distil brine";
+            var rows = WorldMenuLayout.Target(still, cell, Actor);
+            Assert.False(rows.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == heading));
+            var crust = rows.Single(row => row.Name == KeepCrust);
+            Assert.False(crust.IsDisabled);
+            Assert.IsNull(crust.WorldMenuOptions);
+            Assert.That(rows.Single(row => row.Name == "DistillBrine").DisabledReason,
+                Does.Contain("holds 2 water"));
+        }
+
         [TestCase("brine", "4 brine in one flask", "hot fire within 2 cells")]
         [TestCase("receiver", "separate empty single flask", "hot fire within 2 cells")]
         [TestCase("fire", "hot fire within 2 cells", "separate empty single flask")]

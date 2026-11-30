@@ -330,7 +330,8 @@ namespace CavesOfOoo.Core
         /// cell, plus any the item offers for it through <see cref="WorldCellActionsEvent"/>. Each row is run by the item that offered it (<see cref="InventoryAction.Via"/>) with the command and checks the pack row has;
         /// a row that declares no turn cost costs one action, as the pack charges for these; hotkeys are dropped so none can clash with the menu's own; a label that does not say which item is told which; identical rows from identical items collapse to one; and rows come
         /// after the cell's own, most prominent first, so the first row of a menu is never a tool. Rows under one heading (<see cref="InventoryAction.Group"/>) collapse into a single row that opens them once there
-        /// are <see cref="ToolGroupAt"/> of them. Cooking, filling and extinguishing group two or more choices. Pour opens a list when more than one vessel offers a distinct choice. Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
+        /// are enough of them. Common tool headings group two or more choices. Pour opens a list when more than one vessel offers a distinct choice.
+        /// Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
         /// </summary>
         public static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor)
         {
@@ -338,9 +339,14 @@ namespace CavesOfOoo.Core
             var offered = CollectToolRows(cell, actor); if (offered == null) return;
             var crowded = offered.Where(o => !string.IsNullOrEmpty(o.row.Group) && o.row.Group != ToolGroups.Ignite)
                 .GroupBy(o => o.row.Group)
-                .Where(group => group.Key == ToolGroups.Pour
-                    ? group.Select(member => member.item).Distinct().Skip(1).Any()
-                    : group.Count() >= (group.Key is ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish ? 2 : ToolGroupAt))
+                .Where(group => group.Key switch
+                {
+                    ToolGroups.Pour => group.Select(member => member.item).Distinct().Skip(1).Any(),
+                    ToolGroups.SetDown or ToolGroups.Lay or ToolGroups.Plant or ToolGroups.Spread =>
+                        group.Count(member => !member.row.IsDisabled) >= 2,
+                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish => group.Count() >= 2,
+                    _ => group.Count() >= ToolGroupAt
+                })
                 .ToDictionary(group => group.Key, group => group.ToList());
             var opened = new HashSet<string>();
             foreach (var (row, _) in offered)
@@ -350,7 +356,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        /// <summary>How many rows under one heading it takes before the menu shows one row that opens them instead of the rows themselves.</summary>
+        /// <summary>Default minimum for tool headings without a two-choice rule.</summary>
         public const int ToolGroupAt = 3;
 
         /// <summary>The command of a grouped row (this prefix and the heading), which the input handler turns into the list of that group's rows; and of that list's "back" row.</summary>

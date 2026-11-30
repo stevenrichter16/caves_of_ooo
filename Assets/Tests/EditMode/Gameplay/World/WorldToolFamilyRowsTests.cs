@@ -202,6 +202,28 @@ namespace CavesOfOoo.Tests
         InventoryAction[] Groups(int x, int y, string heading) => CellMenu(x, y).Where(a => a.Name == "ToolGroup" && a.Command == WorldInteractionSystem.ToolGroupPrefix + heading).ToArray();
         List<InventoryAction> Listed(int x, int y, string heading) => WorldInteractionSystem.BuildToolGroupActions(Zone.GetCell(x, y), Actor, heading).Where(a => a.Via != null).ToList();
 
+        [TestCase(ToolGroups.Lay, "HushStrip", "KnotflaxCord")]
+        [TestCase(ToolGroups.Plant, "CandyCarrotSeed", "EmberwheatSeed")]
+        [TestCase(ToolGroups.Spread, "FrogOil", "SilverSand")]
+        public void TwoDistinctGroundChoicesShareOneRowButASingleChoiceStaysDirect(string heading, string first, string second)
+        {
+            Bed();
+            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+            var firstItem = Carry(first);
+            Assert.That(CellMenu(11, 10).Count(row => row.Group == heading && row.Via == firstItem), Is.EqualTo(1));
+            Assert.IsEmpty(Groups(11, 10, heading));
+
+            var secondItem = Carry(second);
+            var group = Groups(11, 10, heading).Single();
+            StringAssert.Contains("(2)", group.Display);
+            Assert.IsFalse(CellMenu(11, 10).Any(row => row.Group == heading));
+            CollectionAssert.AreEquivalent(new[] { firstItem, secondItem }, Listed(11, 10, heading).Select(row => row.Via));
+
+            Assert.True(Pack.RemoveObject(secondItem));
+            Assert.IsEmpty(Groups(11, 10, heading));
+            Assert.That(CellMenu(11, 10).Count(row => row.Group == heading && row.Via == firstItem), Is.EqualTo(1));
+        }
+
         [Test] public void AStripACordAndALoadedTrapAreOneLayRowThatOpensTheirList()
         {
             Place("Grass", 11, 10); var strip = Carry("HushStrip"); var cord = Carry("KnotflaxCord"); var trap = Carry("SpringTrap"); Carry("FireMoss"); Assert.True(Act(trap, Actions(trap).Single(a => a.Name == "LoadSpringTrap").Command), "fixture: a loaded trap");

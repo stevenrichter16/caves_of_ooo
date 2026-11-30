@@ -29,7 +29,7 @@ What the dispatcher does to a row before the player sees it:
 - **Collapses duplicates, and tells apart what differs.** Four identical flasks of the same mire are one choice, not four. Items of one name that hold differently (an empty flask and a full one, a skin with 3 and a skin with 1, a stack of three raw wheat and a stack of two) both stay, each saying what it holds (`fill with water ... [liquid flask] (empty)` and `(5/12 water)`, `cook this stack ... (x2)`), through the small `IToolMenuState` hook that `LiquidVesselPart` and `WaterskinPart` implement and the stack count. Of two rows that read alike, the one you can use is kept, not the one with the lower id.
 - **Shared rows are one choice.** A row marked `Shared` is about the place or the whole kit, not the item that offers it ("make camp here" is offered by every kit and does the same whichever runs it). The menu keeps one, names no item on it and tells no items apart by what they hold.
 - **Comes after the cell's own rows**, most prominent first. The first row of a menu is never a tool, so `C`, direction, `Enter` still examines.
-- **Crowds collapse into one row that opens.** Rows that are the same kind of work share a heading (`InventoryAction.Group`). Most headings group at three rows, such as `set down a kit here (6) >>`. **Ignite** groups by distinct usable sources. **Pour** opens a picker when there is a choice of vessel or amount. Escape and the back row return to the preceding menu. Scraping a vent stays direct.
+- **Related choices share one row.** Setting down kits, laying devices, planting seeds and spreading materials each group when two choices are usable. A lone usable choice stays direct, and blocked rows keep their reasons. **Ignite** groups by distinct usable sources. **Pour** opens a picker when there is a choice of vessel or amount. Escape and the back row return to the preceding menu. Scraping a vent stays direct.
 - **Nothing for an actor who cannot act**, nothing for a row meant to fire on the actor, and nothing is changed or recorded by asking.
 
 ## Choosing an ignition source
@@ -62,6 +62,12 @@ Each mire flask has one settling row with **Water** and **Oil** as
 choices. The batch has one row too. The selected choice shows the
 yield and heat cost. A flask that needs more mire or heat still
 shows the reason in the list.
+
+Brine distillation has one row for each exact pair of flasks. When
+both results are possible, choose **2 water** or **1 water + crust**.
+The preview names the flasks, the five fuel and where the crust will
+land. At a fixed still with multiple ready choices, open **Distil brine**.
+At a camp still, find the rows in **Process mire and brine**.
 
 In **Pour**, highlight the vessel and choose **All** or **1 measure**.
 The preview says how much stays in the vessel and keeps any existing

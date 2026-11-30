@@ -204,20 +204,27 @@ namespace CavesOfOoo.Core
                     int receiverNumber = Array.IndexOf(receivers, receiver) + 1;
                     string from = "brine flask " + sourceNumber + " (" + plan.Input.Volume + "/" + plan.Input.Capacity + ")";
                     string to = "empty flask " + receiverNumber + " (0/" + plan.Output.Capacity + ")";
+                    InventoryAction waterRow = null, crustRow = null;
                     if (water != null)
                     {
                         anyWater = true;
-                        actions.AddActionWithHint(WaterAction, "distil " + from + " into " + to + " (2 water; 5 fuel)", water.Command,
-                            "Uses 4 brine from " + from + " and receives 2 water in " + to + ". Two units of concentrate are discarded; no salt is recovered.",
+                        waterRow = actions.AddActionWithHint(WaterAction, "distil " + from + " into " + to + " (2 water; 5 fuel)", water.Command,
+                            "Uses 4 brine from " + from + " and 5 fuel. Receives 2 water in " + to + ". Discards the concentrate. Recovers no salt.",
                             '\0', 7, false, ActionTime.OneAction);
                     }
                     if (crust != null)
                     {
                         anyCrust = true;
-                        actions.AddActionWithHint(CrustAction, "keep crust, get 1 water (brine " + sourceNumber + " to flask " + receiverNumber + "; 5 fuel)", crust.Command,
+                        crustRow = actions.AddActionWithHint(CrustAction, "keep crust, get 1 water (brine " + sourceNumber + " to flask " + receiverNumber + "; 5 fuel)", crust.Command,
                             "Uses 4 brine from " + from + " and 5 fuel in one action. Receives 1 water in " + to
                             + " and leaves one pound of brine crust at your feet. Keeping the crust costs one water.",
                             '\0', 7, false, ActionTime.OneAction);
+                    }
+                    if (waterRow != null && crustRow != null)
+                    {
+                        string pair = $"distil brine {sourceNumber} ({plan.Input.Volume}/{plan.Input.Capacity})"
+                            + $" into flask {receiverNumber} (0/{plan.Output.Capacity})";
+                        actions.PairWorldChoices(pair, ("2 water", waterRow), ("1 water + crust", crustRow));
                     }
                 }
             if (!anyWater) AddBlocked(WaterAction, "distill brine into water", Water);
