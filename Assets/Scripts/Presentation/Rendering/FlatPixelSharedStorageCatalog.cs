@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Identity only, not permission to reveal or render an owner.</summary>
         public static bool HasKnownRole(Entity owner)
-            => owner?.BlueprintName == "Chest" || owner?.BlueprintName == "LockedChest"
+            => owner?.BlueprintName == "Chest" || owner?.BlueprintName == "LockedChest" || owner?.BlueprintName == "BaseChest"
                 || owner?.BlueprintName == "Crate" || owner?.BlueprintName == "StrongBox"
                 || owner?.BlueprintName == "OreCache" || owner?.BlueprintName == "MimicChest"
                 || owner?.BlueprintName == "HollowLog";
@@ -52,7 +52,8 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Entity owner, out Tile tile)
         {
             tile = null;
-            if (disposed || !HasKnownRole(owner) || owner.HasTag("Player") || owner.HasTag("Item")
+            if (disposed || !HasKnownRole(owner) || owner.HasTag("Player")
+                || owner.HasTag("Item") && !(owner.BlueprintName == "BaseChest" && HeldFixtureActions.IsPlayerHeld(owner))
                 || owner.HasTag("Terrain") || owner.HasTag("Crop") || ForeignMeaning(owner)) return false;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
             if (render == null || !render.Visible || physics == null || physics.Takeable
@@ -79,6 +80,7 @@ namespace CavesOfOoo.Rendering
             switch (owner.BlueprintName)
             {
                 case "Chest":
+                case "BaseChest":
                     if (render.RenderString == "=" && WoodBody(owner, 14, 1, true)) tile = chest;
                     break;
                 case "LockedChest":

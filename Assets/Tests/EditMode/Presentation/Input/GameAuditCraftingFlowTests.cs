@@ -200,6 +200,8 @@ namespace CavesOfOoo.Tests
                 Is.EqualTo(PackRecipeCategory.Storage));
             Assert.That(rows.Single(action => action.RecipeId == "make_camp_box").RecipeCategory,
                 Is.EqualTo(PackRecipeCategory.Storage));
+            Assert.That(rows.Single(action => action.RecipeId == "make_wooden_chest").RecipeCategory,
+                Is.EqualTo(PackRecipeCategory.Storage));
             Assert.That(rows.Single(action => action.RecipeId == "forge:quench").DisabledReason, Does.Contain("Forge"));
             Assert.That(rows.Single(action => action.RecipeId == "still:distill-water").Display,
                 Does.Contain("4 brine").And.Contain("5 fuel"));

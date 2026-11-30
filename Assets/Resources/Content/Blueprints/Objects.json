@@ -27487,6 +27487,23 @@
       ]
     },
     {
+      "Name": "BaseChest",
+      "Inherits": "Chest",
+      "Parts": [
+        { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "wooden chest" }] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "true" },
+          { "Key": "Solid", "Value": "false" },
+          { "Key": "Weight", "Value": "20" }
+        ] },
+        { "Name": "Container", "Params": [{ "Key": "MaxItems", "Value": "24" }] },
+        { "Name": "ContainerLoad" },
+        { "Name": "Examinable", "Params": [{ "Key": "Description", "Value": "A deep wooden chest with pegged corners and a wooden hinge." }] },
+        { "Name": "PackableFixture", "Params": [{ "Key": "Kind", "Value": "base-chest" }] }
+      ],
+      "Tags": [{ "Key": "Item", "Value": "true" }]
+    },
+    {
       "Name": "StillleafFileCabinet",
       "Inherits": "Chest",
       "Parts": [

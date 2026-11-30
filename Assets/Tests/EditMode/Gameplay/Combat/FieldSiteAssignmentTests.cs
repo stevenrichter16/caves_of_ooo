@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -14,6 +15,7 @@ namespace CavesOfOoo.Tests
         const string Swap = "SwapFieldGuard|";
         const string Make = "PrepareRecipe|make_camp_guard";
         const string MakeBox = "PrepareRecipe|make_camp_box";
+        const string MakeChest = "PrepareRecipe|make_wooden_chest";
         OverworldZoneManager manager;
         Entity box;
 
@@ -319,6 +321,64 @@ namespace CavesOfOoo.Tests
             Assert.That(stack.StackCount, Is.EqualTo(4));
             Assert.That(Pack.Objects, Is.EqualTo(packBefore));
             Assert.That(Clock.TickCount, Is.EqualTo(tick));
+        }
+
+        [Test]
+        public void CraftedWoodenChestCanBePlacedStockedAndTakenUpThroughContinue()
+        {
+            var original = Place("Chest", 16, 10);
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 7;
+            int before = Pack.GetCarriedWeight();
+            Assert.That(Actions(timber).Single(row => row.Command == MakeChest).RecipeCategory,
+                Is.EqualTo(PackRecipeCategory.Storage));
+            Assert.True(Act(timber, MakeChest));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            var crafted = Pack.Objects.Single(item => item.BlueprintName == "BaseChest");
+            Assert.That(Pack.GetCarriedWeight(), Is.EqualTo(before + 14));
+            var storage = crafted.GetPart<ContainerPart>();
+            Assert.That(storage.MaxItems, Is.EqualTo(24));
+            Assert.That(storage.Contents, Is.Empty);
+
+            Assert.True(Act(crafted, Choice(crafted, "SetDown|", row => row.ActsOnCell(13, 10))));
+            Assert.True(crafted.GetPart<PhysicsPart>().Solid);
+            Assert.True(HeldFixtureActions.IsPlayerHeld(crafted));
+            Assert.That(InventorySystem.GetDepositContainers(Actor, Zone), Does.Contain(crafted));
+            Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(crafted, timber), Actor, Zone).Success);
+            Assert.That(storage.Contents.Single(), Is.SameAs(timber));
+            Assert.That(original.GetPart<ContainerPart>().MaxItems, Is.EqualTo(10));
+            Assert.False(original.GetPart<PhysicsPart>().Takeable);
+
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("chest-test", "crafted-chest", manager, Clock, Actor).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var restored = GameSessionState.Load(new SaveReader(bytes, Factory));
+            Zone = restored.ZoneManager.ActiveZone;
+            Actor = restored.Player;
+            SettlementRuntime.ActiveZone = Zone;
+            Zone.GetCell(13, 10).IsVisible = Zone.GetCell(13, 10).Explored = true;
+            var chest = Zone.GetReadOnlyEntities().Single(item => item.ID == crafted.ID);
+            Assert.That(chest.GetPart<ContainerPart>().Contents.Single().ID, Is.EqualTo(timber.ID));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(chest));
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 20;
+            Assert.False(Act(chest, "TakeUp|" + Uri.EscapeDataString(Zone.ZoneID) + "|" + chest.ID),
+                "The loaded chest weighs 21 lb.");
+            Pack.MaxWeight++;
+            Assert.True(Act(chest, Choice(chest, "TakeUp|")));
+            Assert.True(CarriedStorage.TryBrowse(Actor, chest, out var carried));
+            Assert.That(carried.Contents.Single().ID, Is.EqualTo(timber.ID));
+        }
+
+        [Test]
+        public void WoodenChestDoesNotSpendTimberWhenTheFinalPackWouldBeTooHeavy()
+        {
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 6;
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 13;
+            Assert.That(Actions(timber).Single(row => row.Name == "make_wooden_chest").DisabledCode, Is.EqualTo("over-capacity"));
+            Assert.False(Act(timber, MakeChest));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(6));
+            Assert.That(Pack.Objects.Any(item => item.BlueprintName == "BaseChest"), Is.False);
         }
 
         void Stand(int x)

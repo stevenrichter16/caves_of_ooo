@@ -92,6 +92,7 @@ namespace CavesOfOoo.Core
             {
                 "CampBox" => "Carry up to 12 stacks of supplies or set it down at camp.",
                 "FieldSatchel" => "Carry up to six stacks of supplies in your pack.",
+                "BaseChest" => "Set it down to store up to 24 stacks of supplies at your base.",
                 "CampGuard" => "Set it near camp equipment to protect the site.",
                 "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",
                 "KnotflaxBandage" => "Apply it to a bleeding wound.",

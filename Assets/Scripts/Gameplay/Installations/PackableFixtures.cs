@@ -123,6 +123,7 @@ namespace CavesOfOoo.Core
         public const string Guard = "camp-guard";
         public const string PumpIntake = "camp-pump-intake";
         public const string Trough = "camp-trough";
+        public const string Chest = "base-chest";
     }
 
     /// <summary>

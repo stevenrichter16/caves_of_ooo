@@ -221,12 +221,15 @@ The paid pickup uses this exact carrier and the existing porter rules.
 [Peat Works visitor and route qualification](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
 
 **Craft portable storage.**
-The Storage section in Crafting → Recipes lists a field satchel and
-a camp box. Two knotflax cord make the one-pound satchel, which holds
-six stacks. Four sound timbers make the 12-pound box, which holds 12
-stacks and can be installed for camp work and pickups. Both recipes
-are also available on their materials. Crafted storage uses the same
-contents and carry-weight rules as purchased storage.
+The Storage section in Crafting → Recipes lists a field satchel, a
+camp box and a wooden chest. Two knotflax cord make the one-pound
+satchel, which holds six stacks. Four sound timbers make the 12-pound
+box, which holds 12 stacks and can be installed for camp work and
+pickups. Six sound timbers make a 20-pound chest with 24 stacks of
+storage. Set it down at a base or take it up if the chest and its
+contents fit in the pack. The recipes are also available on their
+materials. A made chest uses the existing placement and contents
+rules. World chests keep their original storage and ownership.
 [Camp box craft and storage](Verification/MachineSystems/CampBoxCraft20261129/README.md)
 
 **The God Recipe Book covers other workstations.**

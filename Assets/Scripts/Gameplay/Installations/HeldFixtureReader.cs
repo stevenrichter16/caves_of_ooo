@@ -143,10 +143,10 @@ namespace CavesOfOoo.Core
                 {
                     int caught = tray.HeldNow(e.SpatialZone, WorldClock.CurrentTick); if (caught > 0) parts.Add("settling tray holds " + caught + " by now");
                 }
-                else if (kind == CampKinds.Box && e.GetPart<ContainerPart>() is ContainerPart box)
+                else if (kind is CampKinds.Box or CampKinds.Chest && e.GetPart<ContainerPart>() is ContainerPart box)
                 {
                     int things = 0; foreach (var item in box.Contents) things += item.GetPart<StackerPart>()?.StackCount ?? 1;
-                    if (things > 0) parts.Add("box holds " + things);
+                    if (things > 0) parts.Add((kind == CampKinds.Chest ? "chest holds " : "box holds ") + things);
                 }
             }
             return parts.Count == 0 ? "" : " As you left it: " + string.Join(", ", parts) + ".";

@@ -24,13 +24,20 @@ namespace CavesOfOoo.Core
 
             return vessel.BlueprintName == "FieldSatchel"
                 || vessel.GetPart<PackableFixturePart>() is PackableFixturePart kit
-                && kit.ParentEntity == vessel && kit.Kind == CampKinds.Box
+                && kit.ParentEntity == vessel && kit.Kind == StorageFixtureKind(vessel)
                 && vessel.GetPart<InstallablePart>()?.State != InstallablePart.Installed;
         }
 
         internal static bool UsesCarriedContents(Entity vessel)
-            => (vessel?.BlueprintName == "FieldSatchel" || vessel?.BlueprintName == "CampBox")
+            => (vessel?.BlueprintName == "FieldSatchel" || StorageFixtureKind(vessel) != null)
                 && vessel.GetPart<ContainerLoadPart>()?.ParentEntity == vessel;
+
+        private static string StorageFixtureKind(Entity vessel) => vessel?.BlueprintName switch
+        {
+            "CampBox" => CampKinds.Box,
+            "BaseChest" => CampKinds.Chest,
+            _ => null
+        };
 
         /// <summary>New acquisition fits the same pounds allowance as the loose goods.</summary>
         internal static bool CanAcceptNewLoad(InventoryPart pack, Entity vessel)

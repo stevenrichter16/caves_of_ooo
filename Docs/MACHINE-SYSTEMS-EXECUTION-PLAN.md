@@ -1,7 +1,8 @@
 **Portable storage and the recipe catalogue — November 30, 2026.**
-Two knotflax cord make an empty field satchel. Crafting → Recipes groups
-it with the existing camp box under Storage. The new satchel follows
-the same carry, labeling and contents rules as a bought one. Reading
+Two knotflax cord make an empty field satchel. Six sound timbers make
+a 24-stack wooden chest. Crafting → Recipes groups both with the
+existing camp box under Storage. The satchel uses ordinary pack
+storage. The chest uses existing set-down, take-up and weight rules. Reading
 the God Recipe Book now lists still batches, forge quenching and
 Tinkering costs from the live definitions. An already-read book opens
 the expanded catalogue on Continue. Tinkering still uses its own
