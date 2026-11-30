@@ -29,10 +29,9 @@ namespace CavesOfOoo.Core
             if (!standing) guide.How.Add("Once it is set down, press C beside it to feed it, light it, cook on it, dry wet gear and rest.");
             else
             {
-                guide.How.Add("Press C beside it. Feed coals with salvaged timber (or feed to full); light it with relight coals, or stoke to feed and light in one action. Once it burns, dry wet gear on it.");
-                guide.How.Add("You can feed one timber straight from your installed camp box when both fixtures are beside you.");
-                guide.How.Add("At an installed camp hearth, keep your installed camp box beside it and stand within reach of both. Choose feed oil from camp box; the flask stays in the box.");
-                guide.How.Add("Cook raw food by choosing cook this stack beside a fire from the food in your pack.");
+                guide.How.Add("Press C on the hearth. Open Fuel fire when there are several fuel choices. Stoke adds timber and lights the coals in one action.");
+                guide.How.Add("While it burns, use C on the hearth to cook food or dry wet gear.");
+                guide.How.Add("Stand within reach of both fixtures to feed one timber from your installed camp box. If the box is next to your installed hearth, you can feed oil from its flask too.");
             }
             guide.Needs.Add("to feed it: salvaged timber (each timber is 10 fuel" + (fuel != null && fuel.MaxFuel > 0 ? "; it holds up to " + fuel.MaxFuel.ToString("G5", System.Globalization.CultureInfo.InvariantCulture) : "") + ")");
             guide.Needs.Add("optional fuel: one dry, stable combustible reagent; pitchpod resin gives " + ReagentFireFuel.FuelPerTier + " fuel, lamp-oil gives " + 3 * ReagentFireFuel.FuelPerTier + ", up to capacity. Feeding does not light it; volatile mixtures are unsuitable");

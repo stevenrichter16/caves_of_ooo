@@ -61,6 +61,15 @@ individual pickup, move and ownership actions. **Pack up camp** and
 **Break box** keep their own rows when available. Opening a group,
 changing an option or going back spends no turns.
 
+At cooking fires, multiple ways to add fuel share **Fuel fire**.
+A choice still names the material and amount. **Dry gear** and
+**Cook food here** open when there are at least two choices in their
+category. With one choice, it appears directly. Resting, lighting and
+examination remain on the main list when available. Other standing
+fittings share **Manage fitting**, with **Pickup plan** for multiple
+collection choices. The camp-wide packing action sits outside these
+groups.
+
 ## Which tools, and where they appear
 
 | Tool (carried or held) | Row | Offered on | Tagged in |
@@ -94,7 +103,7 @@ Already on the right menu before this change: lighting from a fire, a torch or a
 
 ## Why this shape
 
-A loaded camp (six kits, two flasks, a strip, a cord) would put about fifteen placement rows on every open cell. With grouping that cell shows four tool rows. The kits and pours each take one row, alongside the strip and the cord (`CampKitVerbsTests.AFullyLoadedPackOnOpenGroundGivesAShortMenu_...`). **Pour** opens a list when multiple vessels offer distinct choices. Each choice names the liquid and the amount. A single vessel's pours stay directly in the cell menu, and equivalent flasks share choices. The F1 details reader inside an opened list rebuilds that list and puts the highlight back (`WorldActionReaderContext.ToolGroup`). Opening or leaving a list is free. The game checks reach and available contents when the traveler chooses a pour.
+A loaded camp (six kits, two flasks, a strip, a cord) would put about fifteen placement rows on every open cell. With grouping that cell shows four tool rows. The kits and pours each take one row, alongside the strip and the cord (`CampKitVerbsTests.AFullyLoadedPackOnOpenGroundGivesAShortMenu_...`). **Pour** opens a list when there is a choice of vessel or amount. Each row names the liquid and shows the vessel's fill level. Equivalent flasks share choices. The F1 details reader inside an opened list rebuilds that list and puts the highlight back (`WorldActionReaderContext.ToolGroup`). Opening or leaving a list is free. The game checks reach and available contents when the traveler chooses a pour.
 
 ## How to give a new tool this
 

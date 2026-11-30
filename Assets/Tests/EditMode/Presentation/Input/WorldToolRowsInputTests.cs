@@ -246,6 +246,93 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HearthGroupsFuelChoicesAndOnlySpendsTheSelectedFuel()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var hearth = s.Content.Factory.CreateEntity("CampHearth");
+            InstallFixture(s, hearth, 5, 4);
+            var fuel = hearth.GetPart<FuelPart>();
+            fuel.FuelMass = 5;
+            hearth.GetPart<ThermalPart>().Temperature = 25;
+            var pack = s.Player.GetPart<InventoryPart>();
+            var timber = s.Content.Factory.CreateEntity("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(pack.AddObject(timber));
+            int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+
+            s.Open(hearth);
+            var menu = s.Actions.Single(row => row.Display == "fuel fire >>");
+            Assert.False(s.Actions.Any(row => row.Name == "FeedCookingFire"));
+            Assert.True(s.Actions.Any(row => row.Name == "HearthRest"));
+            Assert.True(s.Actions.Any(row => row.Name == "RelightCookingFire"));
+            s.Choose(menu);
+            var feed = s.Actions.Single(row => row.Name == "FeedCookingFire");
+            Assert.True(s.Actions.Any(row => row.Name == "FeedCookingFireFull"));
+            Assert.AreEqual(5, fuel.FuelMass);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            LeaveGroup(s);
+            Assert.AreEqual(menu.Command, s.Menu.HighlightedAction.Command);
+            s.Choose(s.Menu.HighlightedAction);
+            s.Choose(s.Actions.Single(row => row.Command == feed.Command));
+            Assert.AreEqual(15, fuel.FuelMass);
+            Assert.AreEqual(2, timber.GetPart<StackerPart>().StackCount);
+            Assert.Less(hearth.GetPart<ThermalPart>().Temperature, CookingService.MinimumFiniteCookingTemperature);
+            Assert.AreEqual(energy - TurnManager.ActionThreshold + (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
+        }
+
+        [Test]
+        public void HearthGroupsTwoFoodChoicesAndDriesOnlyTheSelectedItem()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var hearth = s.Content.Factory.CreateEntity("CampHearth");
+            InstallFixture(s, hearth, 5, 4);
+            hearth.GetPart<FuelPart>().FuelMass = 20;
+            hearth.GetPart<ThermalPart>().Temperature = 450;
+            var pack = s.Player.GetPart<InventoryPart>();
+            var cloak = s.Content.Factory.CreateEntity("Cloak");
+            var torch = s.Content.Factory.CreateEntity("Torch");
+            var grain = s.Content.Factory.CreateEntity("Emberwheat");
+            var meat = s.Content.Factory.CreateEntity("RawMeat");
+            foreach (var item in new[] { cloak, torch, grain, meat }) Assert.True(pack.AddObject(item));
+            Assert.True(cloak.ApplyEffect(new WetEffect(0.75f)));
+            Assert.True(torch.ApplyEffect(new WetEffect(0.75f)));
+            float cloakMoisture = cloak.GetEffect<WetEffect>().Moisture;
+            float torchMoisture = torch.GetEffect<WetEffect>().Moisture;
+
+            s.Open(hearth);
+            s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Cook));
+            CollectionAssert.AreEquivalent(new[] { grain, meat }, s.Actions.Where(row => row.Name == "Cook").Select(row => row.Via));
+            LeaveGroup(s);
+            s.Choose(s.Actions.Single(row => row.Display == "dry gear >>"));
+            s.Choose(s.Actions.Single(row => row.Display.Contains("torch")));
+            Assert.That(torch.GetEffect<WetEffect>().Moisture, Is.LessThanOrEqualTo(torchMoisture - 0.25f));
+            Assert.That(cloak.GetEffect<WetEffect>().Moisture, Is.EqualTo(cloakMoisture).Within(0.02f));
+
+            pack.RemoveObject(meat);
+            s.Open(hearth);
+            Assert.AreSame(grain, s.Actions.Single(row => row.Name == "Cook").Via);
+        }
+
+        [Test]
+        public void OtherInstalledFittingsUseTheSameManagementMenu()
+        {
+            using var s = new Scene();
+            var awning = s.Content.Factory.CreateEntity("CampAwning");
+            InstallFixture(s, awning, 5, 4);
+            int tick = s.Turns.TickCount;
+            s.Open(awning);
+            Assert.True(s.Actions.Any(row => row.Command == "Examine"));
+            Assert.False(s.Actions.Any(row => row.Name == "TakeUpFixture"));
+            s.Choose(s.Actions.Single(row => row.Display == "manage fitting >>"));
+            Assert.True(s.Actions.Any(row => row.Name == "HandOverFixture"));
+            Assert.True(s.Actions.Any(row => row.Name == "MoveFixture"));
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            s.Choose(s.Actions.Single(row => row.Name == "TakeUpFixture"));
+            Assert.True(s.Player.GetPart<InventoryPart>().Objects.Contains(awning));
+            Assert.IsNull(s.Zone.GetEntityCell(awning));
+        }
+
+        [Test]
         public void LeavingNestedPourReturnsToTheCarriedItemsAndThenToTheSameStill()
         {
             using var s = new Scene(loadLiquids: true);

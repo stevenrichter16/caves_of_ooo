@@ -235,7 +235,7 @@ namespace CavesOfOoo.Tests
             Assert.That(carried, Does.StartWith("How to use: Press C toward open ground beside you and choose set down"), "the kit sentence is first while it is carried: " + carried);
             StringAssert.Contains("Once it is set down", carried); Assert.That(carried, Does.Not.Contain("Feed coals"), "a carried hearth cannot be fed: its how-to is how to set it down");
             var standing = Guide(Standing("CampHearth"));
-            StringAssert.Contains("Feed coals", Line(standing, "How to use"));
+            StringAssert.Contains("Fuel fire", Line(standing, "How to use"));
             StringAssert.DoesNotContain("take it up", Line(standing, "How to use"));
             StringAssert.Contains("take it up", Line(standing, UseGuides.NotesHeading));
         }
@@ -417,8 +417,8 @@ namespace CavesOfOoo.Tests
         [Test] public void TheHearthExplainsFeedingLightingAndCooking_AndOnlyTheCampHearthDoes()
         {
             var hearth = Standing("CampHearth"); var lines = Guide(hearth);
-            StringAssert.Contains("Feed coals", Line(lines, "How to use")); StringAssert.Contains("cook this stack beside a fire", Line(lines, "How to use"));
-            StringAssert.Contains("to feed it: salvaged timber", Line(lines, "Needs")); StringAssert.Contains("to light it: a flame", Line(lines, "Needs")); StringAssert.Contains("to rest by it: no hostile creature within " + RestSystem.HostileScanRadius + " cells", Line(lines, "Needs")); StringAssert.Contains("goes out when the fuel does", Line(lines, "Cost and limits"));
+            StringAssert.Contains("Fuel fire", Line(lines, "How to use")); StringAssert.Contains("cook food", Line(lines, "How to use"));
+            StringAssert.Contains("to feed it: salvaged timber", Line(lines, "Needs")); StringAssert.Contains("to light it: a nearby burning fire", Line(lines, "Needs")); StringAssert.Contains("to rest by it: no hostile creature within " + RestSystem.HostileScanRadius + " cells", Line(lines, "Needs")); StringAssert.Contains("goes out when the fuel does", Line(lines, "Cost and limits"));
             StringAssert.Contains("rest, or rest until a time of day", Line(lines, "How to use"), "resting beside it is explained too");
             var village = Place("Campfire", 11, 11); Assert.False(UseGuides.Collect(village, Zone, Zone.GetEntityCell(village), Actor, new List<string>()), "an ordinary campfire has no guide");
         }

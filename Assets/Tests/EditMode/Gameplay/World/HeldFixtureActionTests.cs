@@ -279,9 +279,15 @@ namespace CavesOfOoo.Tests
                     var menu = ui.Root.AddComponent<WorldActionMenuUI>(); ui.Input.WorldActionMenuUI = menu;
                     var state = typeof(InputHandler).GetField("_worldActionMenuReturnState", hidden); state.SetValue(ui.Input, Enum.Parse(state.FieldType, "Normal"));
                     typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", hidden).Invoke(ui.Input, new object[] { kit, wild.GetEntityCell(kit), false });
-                    var action = ((List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", hidden).GetValue(menu)).Single(a => a.Name == "TakeUpFixture");
                     int before = turns.TickCount;
-                    typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", hidden).Invoke(ui.Input, new object[] { action, kit, wild.GetEntityCell(kit), false });
+                    var select = typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", hidden);
+                    var offered = typeof(WorldActionMenuUI).GetField("_actions", hidden);
+                    var management = ((List<InventoryAction>)offered.GetValue(menu)).Single(row =>
+                        WorldInteractionSystem.ToolGroupHeading(row.Command) == WorldMenuLayout.ManageFitting);
+                    select.Invoke(ui.Input, new object[] { management, kit, wild.GetEntityCell(kit), false });
+                    Assert.AreEqual(before, turns.TickCount, "Opening management does not spend a turn.");
+                    var action = ((List<InventoryAction>)offered.GetValue(menu)).Single(row => row.Name == "TakeUpFixture");
+                    select.Invoke(ui.Input, new object[] { action, kit, wild.GetEntityCell(kit), false });
                     return turns.TickCount - before;
                 }
                 // set down: the pack popup

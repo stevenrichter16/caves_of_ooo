@@ -12,10 +12,13 @@ namespace CavesOfOoo.Core
         public const string PickupPlan = "pickup plan";
         public const string ManageStill = "manage still";
         public const string ManageBox = "manage box";
+        public const string ManageFitting = "manage fitting";
+        public const string FuelFire = "fuel fire";
+        public const string DryGear = "dry gear";
         public const string Carried = "use a carried item";
 
         internal static bool IsMenuGroup(string heading) =>
-            heading is Process or Brew or PickupPlan or ManageStill or ManageBox or Carried;
+            heading is Process or Brew or PickupPlan or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried;
 
         internal static bool IsCampStill(Entity target) =>
             target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Still }
@@ -25,10 +28,17 @@ namespace CavesOfOoo.Core
         {
             var rows = WorldInteractionSystem.GatherCellActions(target, cell, actor);
             ConsolidateSingleVessel(rows);
-            bool still = IsCampStill(target);
-            bool box = target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box }
-                && !PackableFixturePart.IsInertKit(target);
-            if (!still && !box) return rows;
+            string management = ManagementHeading(target);
+            bool still = management == ManageStill;
+            bool box = management == ManageBox;
+            if (!still && !box)
+            {
+                GroupRepeatedRows(rows, management, FuelFire);
+                GroupRepeatedRows(rows, management, DryGear);
+                GroupRepeatedRows(rows, management, PickupPlan);
+                GroupRepeatedRows(rows, management, ManageFitting);
+                return rows;
+            }
 
             var result = new List<InventoryAction>();
             if (box) result.AddRange(rows.Where(row => row.Command == "OpenContainer"));
@@ -36,16 +46,18 @@ namespace CavesOfOoo.Core
             {
                 AddGroup(Process, "Settle mire, bake fire clay, or distil brine.");
                 AddGroup(Brew, "Choose your reagents and brew one mix or a full batch.");
-                AddGroup(PickupPlan, "Choose where a buyer will collect the output.");
             }
-            AddGroup(still ? ManageStill : ManageBox, "Take it up, move it, hand it over, or name this camp.");
+            AddGroup(PickupPlan, GroupHint(PickupPlan));
+            AddGroup(FuelFire, GroupHint(FuelFire), allowSingle: false);
+            AddGroup(DryGear, GroupHint(DryGear), allowSingle: false);
+            AddGroup(management, GroupHint(management));
             result.AddRange(rows.Where(row => row.Name == "PackUpCamp"));
             AddGroup(Carried, "Choose how to use something from your pack or hands.", allowSingle: false);
             result.AddRange(rows.Where(row => row.Command == "Examine"));
             var consumed = new HashSet<InventoryAction>(result);
             foreach (var row in rows)
             {
-                if (consumed.Contains(row) || Section(row, still) != null) continue;
+                if (consumed.Contains(row) || Section(row, management) != null) continue;
                 if (box && row.Command == DestructiblePart.BreakCommand)
                 {
                     row.Display = "break box";
@@ -57,7 +69,7 @@ namespace CavesOfOoo.Core
 
             void AddGroup(string heading, string hint, bool allowSingle = true)
             {
-                var members = rows.Where(row => Section(row, still) == heading).ToList();
+                var members = rows.Where(row => Section(row, management) == heading).ToList();
                 if (members.Count == 0) return;
                 result.Add(members.Count == 1 && !allowSingle ? members[0] : Group(heading, hint));
             }
@@ -87,7 +99,8 @@ namespace CavesOfOoo.Core
             {
                 var offered = WorldInteractionSystem.GatherCellActions(target, cell, actor);
                 ConsolidateSingleVessel(offered);
-                rows = offered.Where(row => Section(row, IsCampStill(target)) == heading).ToList();
+                string management = ManagementHeading(target);
+                rows = offered.Where(row => Section(row, management) == heading).ToList();
                 if (heading == Process) CombineBakeDestinations(rows);
             }
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
@@ -97,21 +110,48 @@ namespace CavesOfOoo.Core
         internal static string Title(string heading) => heading == ToolGroups.Pour
             ? "Pour onto this tile" : WorldInteractionSystem.ToolGroupTitle(heading);
 
-        private static string Section(InventoryAction row, bool still)
+        private static string ManagementHeading(Entity target)
+        {
+            if (IsCampStill(target)) return ManageStill;
+            if (target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box }
+                && !PackableFixturePart.IsInertKit(target)) return ManageBox;
+            return ManageFitting;
+        }
+
+        private static string Section(InventoryAction row, string management)
         {
             if (row.Via != null || WorldInteractionSystem.IsToolGroupCommand(row.Command)) return Carried;
             if (row.Name is "TakeUpFixture" or "MoveFixture" or "HandOverFixture" or "NameCamp")
-                return still ? ManageStill : ManageBox;
-            if (!still) return null;
+                return management;
+            if (row.Name is "PlanFieldPickup" or "ClearFieldPickup" or "SetPickupGuard" or "MoveBookedPickup") return PickupPlan;
+            if (row.Name == "DryGear") return DryGear;
+            if (row.Name is "FeedCookingFire" or "FeedCookingFireFull" or "StokeCookingFire" or "FeedReagentFuel"
+                || StoredTimberFeed.IsCommand(row.Command) || LiquidHearthFuel.IsCommand(row.Command)) return FuelFire;
+            if (management != ManageStill) return null;
             return row.Name switch
             {
                 "SettleLiquid" or "SettleAll" or "BakeClay" or "BakeClayToPickupBox"
                     or "DistillBrine" or "DistillBrineKeepCrust" => Process,
                 "Brew" or "BrewBatch" or "CraftToggle" => Brew,
-                "PlanFieldPickup" or "ClearFieldPickup" or "SetPickupGuard" or "MoveBookedPickup" => PickupPlan,
                 _ => null
             };
         }
+
+        private static void GroupRepeatedRows(List<InventoryAction> rows, string management, string heading)
+        {
+            int first = rows.FindIndex(row => Section(row, management) == heading);
+            if (first < 0 || rows.FindIndex(first + 1, row => Section(row, management) == heading) < 0) return;
+            rows.RemoveAll(row => Section(row, management) == heading);
+            rows.Insert(first, Group(heading, GroupHint(heading)));
+        }
+
+        private static string GroupHint(string heading) => heading switch
+        {
+            FuelFire => "Choose which fuel to add and how much.",
+            DryGear => "Choose a wet item to dry beside the fire.",
+            PickupPlan => "Choose where a buyer will collect the output.",
+            _ => "Take it up, move it, hand it over, or name this camp."
+        };
 
         private static InventoryAction Group(string heading, string hint) =>
             new InventoryAction("ToolGroup", heading + " >>", WorldInteractionSystem.ToolGroupPrefix + heading, '\0', 0) { Hint = hint };
