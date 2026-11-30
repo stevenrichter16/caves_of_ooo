@@ -129,6 +129,7 @@ namespace CavesOfOoo.Tests
         const string Haft = "PrepareRecipe|shape_haft";
         const string Binding = "PrepareRecipe|braid_binding";
         const string Bandage = "PrepareRecipe|bandage";
+        const string Satchel = "PrepareRecipe|make_field_satchel";
 
         [Test]
         public void StarterBookIsAReadableInventoryItem()
@@ -195,10 +196,94 @@ namespace CavesOfOoo.Tests
             Assert.That(rows.Any(action => action.RecipeId == "brew:brew_burning"));
             Assert.That(rows.Any(action => action.RecipeId == "forge:assembly"));
             Assert.That(rows.Any(action => action.RecipeId.StartsWith("repair:", StringComparison.Ordinal)));
+            Assert.That(rows.Single(action => action.RecipeId == "make_field_satchel").RecipeCategory,
+                Is.EqualTo(PackRecipeCategory.Storage));
+            Assert.That(rows.Single(action => action.RecipeId == "make_camp_box").RecipeCategory,
+                Is.EqualTo(PackRecipeCategory.Storage));
+            Assert.That(rows.Single(action => action.RecipeId == "forge:quench").DisabledReason, Does.Contain("Forge"));
+            Assert.That(rows.Single(action => action.RecipeId == "still:distill-water").Display,
+                Does.Contain("4 brine").And.Contain("5 fuel"));
+            Assert.That(rows.Single(action => action.RecipeId == "still:bake-clay").Display,
+                Does.Contain("8 bog mire").And.Contain("10 fuel"));
 
             var replacement = PartRoundTripHelper.RoundTripEntityWithBodies(Player);
             Assert.True(replacement.GetPart<RecipeKnowledgePart>().KnowsAll);
             Assert.False(replacement.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == RecipeBookPart.StarterBlueprint));
+        }
+
+        [Test]
+        public void TheGodRecipeBookListsTinkeringWithoutTeachingSchematics()
+        {
+            var bits = new BitLockerPart();
+            Player.AddPart(bits);
+            var knowledge = new RecipeKnowledgePart { KnowsAll = true, StarterBookGranted = true };
+            Player.AddPart(knowledge);
+            OpenRecipes();
+            var rows = ((IList)Get("_craftRows")).Cast<object>()
+                .Select(row => (InventoryAction)Field(row, "RecipeAction")).Where(action => action != null).ToArray();
+            var recipes = TinkerRecipeRegistry.GetAllRecipes().Where(recipe => recipe.Type == "Mod" ||
+                recipe.Type == "Build" && Factory.Blueprints.ContainsKey(recipe.Blueprint)).ToArray();
+            var indexed = rows.Where(action => action.RecipeCategory == PackRecipeCategory.Tinkering).ToArray();
+            CollectionAssert.AreEquivalent(recipes.Select(recipe => "tinker:" + recipe.ID), indexed.Select(action => action.RecipeId));
+            Assert.That(indexed.All(action => action.IsDisabled && action.DisabledReason.Contains("Tinkering")));
+            Assert.That(indexed.Single(action => action.RecipeId == "tinker:craft_dagger").Display, Does.Contain("1 × B").And.Contain("1 × C"));
+            Assert.That(indexed.Single(action => action.RecipeId == "tinker:mod_sharp_melee").RecipePurpose, Does.Contain("penetration"));
+            Assert.That(bits.GetKnownRecipes(), Is.Empty);
+        }
+
+        [Test]
+        public void SatchelRecipeUsesTwoCordAndStoresGoodsThroughContinue()
+        {
+            var cord = Carry("KnotflaxCord", 3);
+            var timber = Carry("SalvagedTimber", 2);
+            Assert.That(cord.GetPart<PreparationRecipePart>().RecipeIds, Is.EqualTo("braid_binding,bandage"),
+                "The original permission on previously saved cord supports weaving.");
+            var before = Inventory.GetCarriedWeight();
+            var oldFactory = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                OpenRecipes();
+                var row = FindRecipe(cord, Satchel);
+                Assert.That(row.Action.RecipeCategory, Is.EqualTo(PackRecipeCategory.Storage));
+                Assert.False(row.Action.IsDisabled);
+                Set("_craftCursorIndex", row.Index);
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.True(UI.ConsumePendingEverydayTurn());
+            }
+            finally { SeedPart.Factory = oldFactory; }
+
+            Assert.That(cord.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            var satchel = Inventory.Objects.Single(item => item.BlueprintName == "FieldSatchel");
+            Assert.That(Inventory.GetCarriedWeight(), Is.EqualTo(before - 1));
+            Assert.That(satchel.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(satchel.GetPart<ContainerPart>().MaxItems, Is.EqualTo(6));
+            Assert.True(CarriedStorage.TryDeposit(Player, satchel, timber, Zone, out string refusal), refusal);
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Player);
+            var restoredSatchel = restored.GetPart<InventoryPart>().Objects.Single(item => item.ID == satchel.ID);
+            Assert.True(CarriedStorage.TryBrowse(restored, restoredSatchel, out var contents));
+            Assert.That(contents.Contents.Single().ID, Is.EqualTo(timber.ID));
+            Assert.That(restored.GetPart<InventoryPart>().GetCarriedWeight(), Is.EqualTo(before - 1));
+        }
+
+        [TestCase(1, 50, "short-on-material")]
+        [TestCase(2, -2, "over-capacity")]
+        public void AnUnavailableSatchelRecipeSpendsNothing(int units, int room, string disabledCode)
+        {
+            var cord = Carry("KnotflaxCord", units);
+            Inventory.MaxWeight = Inventory.GetCarriedWeight() + room;
+            var oldFactory = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                OpenRecipes();
+                var recipe = InventorySystem.GetActions(Player, cord).Single(action => action.RecipeId == "make_field_satchel");
+                Assert.That(recipe.DisabledCode, Is.EqualTo(disabledCode));
+                Assert.False(InventorySystem.PerformAction(Player, cord, Satchel, Zone));
+            }
+            finally { SeedPart.Factory = oldFactory; }
+            Assert.That(cord.GetPart<StackerPart>().StackCount, Is.EqualTo(units));
+            Assert.False(Inventory.Objects.Any(item => item.BlueprintName == "FieldSatchel"));
         }
 
         [Test]

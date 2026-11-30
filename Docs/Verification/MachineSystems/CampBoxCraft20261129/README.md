@@ -1,6 +1,6 @@
 # Make a camp box from salvaged timber
 
-Select **Camp box** under **Crafting → Recipes → Field supplies** or
+Select **Camp box** under **Crafting → Recipes → Storage** or
 use the action on a stack of salvaged timber. Four sound timbers make
 one empty camp box. The box weighs 12 pounds and holds 12 separate
 items. The recipe uses the usual carried-storage weight limit.

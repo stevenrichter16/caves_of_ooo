@@ -36,16 +36,16 @@ namespace CavesOfOoo.Core
         internal static bool CanAcceptNewLoad(InventoryPart pack, Entity vessel)
             => UsesCarriedContents(vessel) && FitsCombinedLoad(pack, InventoryPart.GetItemWeight(vessel));
 
-        internal static bool FitsCombinedLoad(InventoryPart pack, long incomingWeight)
+        internal static bool FitsCombinedLoad(InventoryPart pack, long incomingWeight, long removedWeight = 0)
         {
-            if (pack == null || incomingWeight < 0 || incomingWeight >= int.MaxValue) return false;
+            if (pack == null || incomingWeight < 0 || incomingWeight >= int.MaxValue || removedWeight < 0) return false;
 
             int limit = pack.MaxWeight;
             int strengthLimit = pack.ParentEntity?.HasTag("Player") == true ? pack.GetMaxCarryWeight() : -1;
             if (strengthLimit >= 0)
                 limit = limit < 0 ? strengthLimit : Math.Min(limit, strengthLimit);
-            long total = pack.GetCarriedWeight() + incomingWeight;
-            return total < int.MaxValue && (limit < 0 || total <= limit);
+            long total = pack.GetCarriedWeight() + incomingWeight - removedWeight;
+            return total >= 0 && total < int.MaxValue && (limit < 0 || total <= limit);
         }
 
         public static bool IsCarried(Entity actor, Entity vessel)

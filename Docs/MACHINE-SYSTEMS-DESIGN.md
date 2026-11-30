@@ -220,12 +220,21 @@ Peat Works. Examining her gives the same clay bill as the rig itself.
 The paid pickup uses this exact carrier and the existing porter rules.
 [Peat Works visitor and route qualification](Verification/MachineSystems/PeatWorksCutter20261129/README.md)
 
-**Salvaged timber can become a camp box.**
-Four sound timbers make the ordinary empty box from the pack or
-Crafting Recipes. The result uses the same weight, contents and
-placement rules as a purchased box. This gives a field still another
-way to acquire storage for its pickup draft.
+**Craft portable storage.**
+The Storage section in Crafting → Recipes lists a field satchel and
+a camp box. Two knotflax cord make the one-pound satchel, which holds
+six stacks. Four sound timbers make the 12-pound box, which holds 12
+stacks and can be installed for camp work and pickups. Both recipes
+are also available on their materials. Crafted storage uses the same
+contents and carry-weight rules as purchased storage.
 [Camp box craft and storage](Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
+**The God Recipe Book covers other workstations.**
+The Recipes ledger draws Tinkering build and modification references
+from the live registry. It also lists forge quenching, mire settling,
+clay baking and brine distillation. These rows point to the existing
+menus with their requirements. Reading teaches the catalogue. The
+ordinary Tinkering schematic requirement still governs the action.
 
 **A camp still can plan a pickup before the fire is lit.**
 Stand on the loading square beside an installed camp still and the box

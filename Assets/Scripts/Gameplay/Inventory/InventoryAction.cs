@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
     public enum PackRecipeCategory : byte
     {
         None, WeaponParts, MedicalSupplies, ToolsAndGear, Food,
-        AlchemySupplies, FieldSupplies, Materials, Reclamation, EquipmentWork
+        AlchemySupplies, FieldSupplies, Materials, Reclamation, EquipmentWork, Storage, Tinkering
     }
 
     /// <summary>

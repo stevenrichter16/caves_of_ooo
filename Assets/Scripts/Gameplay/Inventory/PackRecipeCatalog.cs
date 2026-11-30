@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
@@ -70,6 +71,10 @@ namespace CavesOfOoo.Core
             AddReference(rows, "forge:assembly", PackRecipeCategory.WeaponParts, "Assemble a weapon",
                 "Combine components to make a weapon.", "Select one head or blade, one haft, and one binding under Forge.",
                 "Use the Forge tab.");
+            AddReference(rows, "forge:quench", PackRecipeCategory.EquipmentWork, "Quenched weapon",
+                "Give a newly assembled weapon the effect of a compatible coating.",
+                "At a working forge, choose a brewed weapon coating alongside the components for one weapon.",
+                "Use the Forge tab.");
             foreach (var rule in BrewRuleRegistry.GetAllRules())
             {
                 string label = rule.ID.StartsWith("brew_", StringComparison.Ordinal) ? rule.ID.Substring(5) : rule.ID;
@@ -85,7 +90,70 @@ namespace CavesOfOoo.Core
                 AddReference(rows, "repair:" + repair.Id, PackRecipeCategory.FieldSupplies, repair.ActionText,
                     repair.RepairedText, requirement, "Examine the damaged object and choose Repair.");
             }
+
+            AddStillRecipes(rows, factory);
+            foreach (var recipe in TinkerRecipeRegistry.GetAllRecipes())
+                AddTinkeringRecipe(rows, factory, recipe);
             return rows;
+        }
+
+        private const string StillMenu = "Use the standing still's interaction menu.";
+        private const string TinkeringMenu = "Use the Tinkering tab with the schematic learned.";
+
+        private static void AddStillRecipes(InventoryActionList rows, EntityFactory factory)
+        {
+            string mire = $"Use {LiquidSettlingPart.Ratio} bog mire per unit of output. The still needs a nearby hot vent or a lit fire with {LiquidSettlingPart.FuelPerBatch} fuel per batch.";
+            AddReference(rows, "still:settle-water", PackRecipeCategory.AlchemySupplies, "Water from bog mire",
+                "Settle bog mire into clean water.", mire, StillMenu);
+            AddReference(rows, "still:settle-oil", PackRecipeCategory.AlchemySupplies, "Oil from bog mire",
+                "Settle bog mire into oil for fuel and other uses.", mire, StillMenu);
+            if (factory.Blueprints.ContainsKey(LiquidSettlingPart.ClayBlueprint))
+                AddProduct(rows, factory, "still:bake-clay", PackRecipeCategory.Materials, LiquidSettlingPart.ClayBlueprint,
+                    $"Use {LiquidSettlingPart.ClayRatio} bog mire and {LiquidSettlingPart.ClayFuel} fuel from a nearby lit fire.", reason: StillMenu);
+
+            string brine = $"Use {BrineDistillation.Feed} brine, a separate empty flask, and {BrineDistillation.Fuel} fuel from a nearby lit fire.";
+            AddReference(rows, "still:distill-water", PackRecipeCategory.AlchemySupplies, "Water from brine",
+                $"Distill {BrineDistillation.Water} units of clean water.", brine, StillMenu);
+            if (factory.Blueprints.ContainsKey(BrineDistillation.CrustBlueprint))
+                AddReference(rows, "still:distill-crust", PackRecipeCategory.Materials, MaterialProcessActions.Label(factory, BrineDistillation.CrustBlueprint),
+                    "Keep a conductive crust and one unit of water.", brine + " Clear the ground underfoot for the crust.", StillMenu);
+        }
+
+        private static void AddTinkeringRecipe(InventoryActionList rows, EntityFactory factory, TinkerRecipe recipe)
+        {
+            if (recipe == null || string.IsNullOrWhiteSpace(recipe.ID) || string.IsNullOrWhiteSpace(recipe.Blueprint)) return;
+            string id = "tinker:" + recipe.ID;
+            var costs = BitCost.ToCounts(recipe.Cost);
+            string requirements = costs.Count == 0 ? "" : "Bits needed " + string.Join(", ",
+                costs.OrderBy(pair => pair.Key).Select(pair => $"{pair.Value} × {pair.Key}")) + ".";
+            if (!string.IsNullOrWhiteSpace(recipe.Ingredient))
+            {
+                var ingredients = recipe.Ingredient.Split(',').Select(name => MaterialProcessActions.Label(factory, name.Trim()));
+                requirements += (requirements.Length > 0 ? " " : "") + "Use " + string.Join(" or ", ingredients) + ".";
+            }
+
+            if (string.Equals(recipe.Type, "Build", StringComparison.OrdinalIgnoreCase))
+            {
+                string result = recipe.NumberMade > 1
+                    ? $"{recipe.NumberMade} × {MaterialProcessActions.Label(factory, recipe.Blueprint)}" : null;
+                AddProduct(rows, factory, id, PackRecipeCategory.Tinkering, recipe.Blueprint,
+                    requirements, result, TinkeringMenu);
+            }
+            else if (string.Equals(recipe.Type, "Mod", StringComparison.OrdinalIgnoreCase))
+            {
+                string title = string.IsNullOrWhiteSpace(recipe.DisplayName) ? recipe.Blueprint : recipe.DisplayName;
+                if (title.StartsWith("Apply ", StringComparison.OrdinalIgnoreCase)) title = title.Substring(6);
+                string target = !string.IsNullOrWhiteSpace(recipe.TargetBlueprint)
+                    ? MaterialProcessActions.Label(factory, recipe.TargetBlueprint) : recipe.TargetPart switch
+                    {
+                        "MeleeWeapon" => "a melee weapon",
+                        "Armor" => "a piece of armor",
+                        "Equippable" => "an equippable item",
+                        _ => "compatible equipment"
+                    };
+                requirements = "Target " + target + "." + (requirements.Length > 0 ? " " + requirements : "");
+                AddReference(rows, id, PackRecipeCategory.Tinkering, title, recipe.Description, requirements, TinkeringMenu);
+            }
         }
 
         private static void AddProcess(InventoryActionList rows, EntityFactory factory, MaterialProcessDefinition process)
@@ -95,11 +163,12 @@ namespace CavesOfOoo.Core
         }
 
         private static void AddProduct(InventoryActionList rows, EntityFactory factory, string id,
-            PackRecipeCategory category, string product, string requirements, string result = null)
+            PackRecipeCategory category, string product, string requirements, string result = null,
+            string reason = "Gather the listed requirements to make it available.")
         {
             if (!factory.Blueprints.ContainsKey(product)) return;
             var preview = PackRecipeEffects.FromBlueprint(factory, product);
-            var row = rows.AddDisabled(id, requirements, "recipe-reference", "Gather the listed requirements to make it available.");
+            var row = rows.AddDisabled(id, requirements, "recipe-reference", reason);
             row.AsRecipe(category, MaterialProcessActions.Label(factory, product), result, preview.Details,
                 requirements, preview.Highlights, preview.Purpose);
         }

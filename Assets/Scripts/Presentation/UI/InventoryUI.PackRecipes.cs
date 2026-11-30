@@ -77,6 +77,8 @@ namespace CavesOfOoo.Rendering
             PackRecipeCategory.Materials => "Materials",
             PackRecipeCategory.Reclamation => "Reclamation",
             PackRecipeCategory.EquipmentWork => "Equipment work",
+            PackRecipeCategory.Storage => "Storage",
+            PackRecipeCategory.Tinkering => "Tinkering",
             _ => "Recipes"
         };
 

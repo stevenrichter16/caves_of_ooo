@@ -267,7 +267,7 @@ namespace CavesOfOoo.Tests
             timber.GetPart<StackerPart>().StackCount = 5;
             var recipe = Actions(timber).SingleOrDefault(row => row.Command == MakeBox && !row.IsDisabled);
             Assert.That(recipe, Is.Not.Null, "Sound salvaged timber offers the camp box in Recipes.");
-            Assert.That(recipe.RecipeCategory, Is.EqualTo(PackRecipeCategory.FieldSupplies));
+            Assert.That(recipe.RecipeCategory, Is.EqualTo(PackRecipeCategory.Storage));
             Assert.True(Act(timber, recipe.Command));
 
             Assert.That(Pack.Objects, Does.Contain(timber));

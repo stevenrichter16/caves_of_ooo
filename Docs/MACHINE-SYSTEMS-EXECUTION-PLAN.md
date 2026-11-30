@@ -1,3 +1,13 @@
+**Portable storage and the recipe catalogue — November 30, 2026.**
+Two knotflax cord make an empty field satchel. Crafting → Recipes groups
+it with the existing camp box under Storage. The new satchel follows
+the same carry, labeling and contents rules as a bought one. Reading
+the God Recipe Book now lists still batches, forge quenching and
+Tinkering costs from the live definitions. An already-read book opens
+the expanded catalogue on Continue. Tinkering still uses its own
+schematics. Existing ordinary storage and workshop fixtures retain
+their own access and ownership rules.
+
 **Daily camp pickup at Brinna’s workshop — November 30, 2026.**
 The seller can register or stop a daily agreement for the same installed
 box. The next attempt begins at dawn, using available moss, workshop
