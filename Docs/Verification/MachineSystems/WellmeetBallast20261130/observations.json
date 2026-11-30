@@ -1,0 +1,246 @@
+{
+  "source": {
+    "ordinarySillArchive": "/Users/steven/coo-verification/runs/SillGravelSieve20261128/archives/TwoFractions/c6079358f8fc4e4d83fd8416612932e3",
+    "initialSaveHashes": {
+      "Quick.sav.gz": "f9d55aa863e3f25d9a23cf8884120239092da64b2622eee505381fefda2f4fc5",
+      "Quick.json": "8596a232b312696f67196cadf90180f38873bd040021efaedbc1c1e30157e400"
+    }
+  },
+  "runtimeCommit": "3627f9c7e80a90bec9eca0a2c9205e19bf8b79c8",
+  "universalApp": "/Users/steven/coo-verification/builds/mac-wellmeet-ballast-20261130/CavesOfOoo.app",
+  "appWarnings": 4,
+  "nativeTests": {
+    "initialRed": {
+      "total": 24,
+      "passed": 18,
+      "sha256": "58cc28ae10d8871bb78abe8062f2498c528baf94ad7d6d3340a5a185a3d1f44c",
+      "path": "/Users/steven/coo-verification/runs/WellmeetBallast20261130/red.xml"
+    },
+    "broadFinalSource": {
+      "total": 260,
+      "passed": 258,
+      "sha256": "4a8faf226f73fabf3782c0e2402ed9d67c5687fbef596681543f68dcd6ceca1f",
+      "path": "/Users/steven/coo-verification/runs/WellmeetBallast20261130/verified.xml"
+    },
+    "isolatedFinal": {
+      "total": 25,
+      "passed": 25,
+      "sha256": "7cbf9969fbe625b468feab126d80e2fae095ef3c194752e28f2b2d13e7a26121",
+      "path": "/Users/steven/coo-verification/runs/WellmeetBallast20261130/verified-final.xml"
+    },
+    "distinctPassing": 260
+  },
+  "scalesSnapshots": [
+    {
+      "label": "arrived",
+      "tick": 1720,
+      "x": 39,
+      "y": 11,
+      "hp": 29,
+      "scales": "14682",
+      "stage": "Fouled",
+      "method": "None",
+      "resolved": -1,
+      "expires": null,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        },
+        {
+          "ID": "12315",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "12316",
+          "BlueprintName": "CoarseGrit",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "at-scales",
+      "tick": 1910,
+      "x": 20,
+      "y": 9,
+      "hp": 26,
+      "scales": "14682",
+      "stage": "Fouled",
+      "method": "None",
+      "resolved": -1,
+      "expires": null,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        },
+        {
+          "ID": "12315",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "12316",
+          "BlueprintName": "CoarseGrit",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "before-trade",
+      "tick": 2080,
+      "x": 35,
+      "y": 5,
+      "hp": 14,
+      "scales": "14682",
+      "stage": "Fouled",
+      "method": "None",
+      "resolved": -1,
+      "expires": null,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        },
+        {
+          "ID": "12315",
+          "BlueprintName": "SilverSand",
+          "count": 1
+        },
+        {
+          "ID": "12316",
+          "BlueprintName": "CoarseGrit",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "patched",
+      "tick": 1920,
+      "x": 20,
+      "y": 9,
+      "hp": 23,
+      "scales": "14682",
+      "stage": "TemporarilyPurified",
+      "method": "PatchedRepair",
+      "resolved": 1910,
+      "expires": 2810,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "working-trade",
+      "tick": 2080,
+      "x": 35,
+      "y": 5,
+      "hp": 23,
+      "scales": "14682",
+      "stage": "TemporarilyPurified",
+      "method": "PatchedRepair",
+      "resolved": 1910,
+      "expires": 2810,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "continued",
+      "tick": 1920,
+      "x": 20,
+      "y": 9,
+      "hp": 23,
+      "scales": "14682",
+      "stage": "TemporarilyPurified",
+      "method": "PatchedRepair",
+      "resolved": 1910,
+      "expires": 2810,
+      "reported": false,
+      "stocks": [
+        {
+          "ID": "9240",
+          "BlueprintName": "HandSieve",
+          "count": 1
+        },
+        {
+          "ID": "9244",
+          "BlueprintName": "LiquidFlask",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "liveMarket": {
+    "tick": 2080,
+    "merchant": "Parrit Westcloth, merchant",
+    "merchantID": "14569",
+    "baselineFactor": 1.0,
+    "patchFactor": 0.97,
+    "baselineQuotePerTonic": 36,
+    "patchQuotePerTonic": 35,
+    "sameTonic": {
+      "ID": "14570",
+      "BlueprintName": "HealingTonic",
+      "count": 2
+    }
+  },
+  "screenshots": {
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/wellmeet-ballast-20261130/01-original-bill.png": "c57fa613c1d8071b8be9de44cfd94029b6e15efae6db3957aa861e5f1c36ea1b",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/wellmeet-ballast-20261130/02-mixed-bill.png": "385259b3a81639fa94c26b570e595de4de26387a4ec0553ce583b595ed1df6c8",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/wellmeet-ballast-20261130/03-continued-scales.png": "8751dc387b9a1415c41e3bb6f667244e51265c4ebbc4b9b0cd416421c8d249e5",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/wellmeet-ballast-20261130/04-working-market.png": "729022e52df7b048a83789a4626e2751e5f46fd0391db44e8214b22be244d3a2",
+    "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/wellmeet-ballast-20261130/05-ordinary-market.png": "1de47e82d185c84a0beef23e082743c5b513b23d225fa408146cbfccdea54b4f"
+  },
+  "guardReceipts": {
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-aqf5ux9t/preservation.json": "3eeb19fe90044cc5df2272c2c48972c7a2650b75a1c16ee0e640f6ed225f6722",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-hqc745lt/preservation.json": "7ee4c20bf875f4d760f8f3f642ca1e51e1db4d3a76697f4d95aa13a1f5c02512",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-ie5xv1nv/preservation.json": "aafce6dd828f4a721c0c9af494e5a9f7aad7e1fd4864bbf11c268aa0301fdb2c",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-llzj7_7i/preservation.json": "243397fb74079cbb52531164d26580da8f11829088c45c6105ae0c33f28b2269",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-ntp885b5/preservation.json": "9da528f54bc06707e898b287e42875891c72528aaa6f95538c8cbc16df3d7dae",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-oy269yp8/preservation.json": "2d56cbb53f6d0bb23271f693725eaad262f24ff2479fa5df6eba86ff24c9b4e4",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-s_7d12iw/preservation.json": "12722266b87b1ccd411da6232622e5991b56a4e9e58bf590b91528968edcd9f6",
+    "/Users/steven/coo-verification/runs/WellmeetBallast20261130/packaged-equipment-zj2lw8i4/preservation.json": "5a7b0d310f5b64b3e966fa80e4954108057411ea69888363a6b4e64f511a4914"
+  }
+}

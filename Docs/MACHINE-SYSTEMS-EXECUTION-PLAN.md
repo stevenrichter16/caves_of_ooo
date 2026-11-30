@@ -1,3 +1,14 @@
+**Screened ballast gives a second use for Sill gravel — November 30, 2026.**
+The player carried the original sand and grit from one Sill packet to
+Wellmeet. The old Mac counted one measure. The updated app accepted both
+at the original scales and kept the propped state on Continue. At tick
+2080, Parrit's same healing tonic stock quoted 36 per unit before the
+patch and 35 after it. The trade screen names the working scales. The
+patch is finite and both exact inputs are spent. The signed universal
+Mac runtime is `3627f9c7e`. All 260 distinct focused checks passed across
+the broad and isolated runs.
+[Native travel, repair, trade and save verification](Verification/MachineSystems/WellmeetBallast20261130/README.md)
+
 **Hearth and fitting groups in the C menu — November 30, 2026.**
 The same hearth now opens with 9 rows, down from 16. Fuel, drying and
 cooking group when several choices are available. Rest and Examine
