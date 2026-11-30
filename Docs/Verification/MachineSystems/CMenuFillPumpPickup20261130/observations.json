@@ -1,0 +1,462 @@
+{
+  "package": {
+    "commit": "1269e5553f64f2cc65b0cea41ee482441a54148d",
+    "output": "/Users/steven/coo-verification/builds/mac-c-menu-fill-pump-pickup-20261130/CavesOfOoo.app",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 21.335093999999998,
+    "buildReport": {
+      "path": "/Users/steven/coo-verification/builds/mac-c-menu-fill-pump-pickup-20261130/build-report.json",
+      "sha256": "9b406e0a9f82ab1d92eb5f2b70ef70875c908753c617a179ae8eb32f47ce2fb4"
+    },
+    "inputManifest": {
+      "path": "/Users/steven/coo-verification/builds/mac-c-menu-fill-pump-pickup-20261130/input-pins.json",
+      "sha256": "65ccb6da79ea5ff160bea953e6ea070ba870dafb33705ad4ee7bd467be94a72e"
+    }
+  },
+  "tests": {
+    "red.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/red.xml",
+      "sha256": "ca981a386ee7952bf57496eb54546729adf7e3da5cc58f3f05000a17bbd679cd",
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0
+    },
+    "green.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/green.xml",
+      "sha256": "542577c8892bbb2d898b59c6664d68db0de96b738130efc368974baffadc457b",
+      "total": 278,
+      "passed": 268,
+      "failed": 10,
+      "skipped": 0
+    },
+    "final.xml": {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/final.xml",
+      "sha256": "17111e44793497cd3c50888d52b5e6e62fa8ae9afa44d0b8de26a1576f1ff31f",
+      "total": 278,
+      "passed": 278,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "controlledSetup": {
+    "merchant": {
+      "aim": "U",
+      "steps": []
+    },
+    "pump": {
+      "aim": "Keypad3",
+      "steps": []
+    },
+    "water": {
+      "aim": "Up",
+      "steps": [],
+      "well": "12057",
+      "x": 40,
+      "y": 12,
+      "stock": -1,
+      "skin": "12320",
+      "flask": "12321",
+      "rows": [
+        "draw water",
+        "examine",
+        "fill a vessel (2) >>"
+      ]
+    }
+  },
+  "macCheckpoints": [
+    {
+      "label": "merchant",
+      "tick": 8350,
+      "player": {
+        "Item1": 54,
+        "Item2": 8
+      },
+      "data": {
+        "ScheduleId": null,
+        "NextCollectionTick": 0,
+        "Phase": 0,
+        "lot": [
+          "30805"
+        ],
+        "buyerPurse": 300,
+        "playerPurse": 5,
+        "Payout": 0
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "1a42496a42f1a5d726c91552517f9995aef0c2777f69d0fdd73f5d3e3a0ecb1f"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "d746e874f159215193a9a37d047cdcc967377f5c7d716e9a33fb02c2de571507"
+        }
+      ]
+    },
+    {
+      "label": "merchant-browsed",
+      "tick": 8350,
+      "player": {
+        "Item1": 54,
+        "Item2": 8
+      },
+      "data": {
+        "ScheduleId": null,
+        "NextCollectionTick": 0,
+        "Phase": 0,
+        "lot": [
+          "30805"
+        ],
+        "buyerPurse": 300,
+        "playerPurse": 5,
+        "Payout": 0
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-browsed/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "1d80e5cf63e86c64611118955808d1b9f728d1ec170eb3c1b2a6fa8a13c338f6"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-browsed/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "92b243018e6db193e0909d2980429828dd2c80838a730df527d2503d287e5084"
+        }
+      ]
+    },
+    {
+      "label": "merchant-scheduled",
+      "tick": 8350,
+      "player": {
+        "Item1": 54,
+        "Item2": 8
+      },
+      "data": {
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 8400,
+        "Phase": 0,
+        "lot": [
+          "30805"
+        ],
+        "buyerPurse": 300,
+        "playerPurse": 5,
+        "Payout": 0
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-scheduled/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "6c0b7c7db7b16275c6ce5b69f6345608f901e7303a097fcd379e0dc2305b55df"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-scheduled/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "2d655cbb45051101efc2b8787f1e7efb999ec00dc192b486c8824069f37dc5ae"
+        }
+      ]
+    },
+    {
+      "label": "merchant-continued",
+      "tick": 8350,
+      "player": {
+        "Item1": 54,
+        "Item2": 8
+      },
+      "data": {
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 8400,
+        "Phase": 0,
+        "lot": [
+          "30805"
+        ],
+        "buyerPurse": 300,
+        "playerPurse": 5,
+        "Payout": 0
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "7669dd5cc10363878ff748431ef631e2a03212aacc439d858b84582e9f8301a9"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/merchant-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "e12f2505205ddac6d979a074473a20bae871e24d4dff0e495bdcac1856c38592"
+        }
+      ]
+    },
+    {
+      "label": "pump",
+      "tick": 5280,
+      "player": {
+        "Item1": 12,
+        "Item2": 17
+      },
+      "data": {
+        "source": 40,
+        "serial": 1,
+        "nearbyPools": [
+          {
+            "ID": "18122",
+            "at": {
+              "Item1": 12,
+              "Item2": 18
+            },
+            "Volume": 20
+          },
+          {
+            "ID": "17249",
+            "at": {
+              "Item1": 13,
+              "Item2": 17
+            },
+            "Volume": 40
+          },
+          {
+            "ID": "17251",
+            "at": {
+              "Item1": 14,
+              "Item2": 17
+            },
+            "Volume": 60
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "b30483b7b6be1444c7a4a1b748046b5007b00e749afda664fd7c89d5632e323d"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "5e2f624ae5d6082cd28e57151f10071e5a12f625a804f08129fac1dd319453c0"
+        }
+      ]
+    },
+    {
+      "label": "pump-used",
+      "tick": 5290,
+      "player": {
+        "Item1": 12,
+        "Item2": 17
+      },
+      "data": {
+        "source": 20,
+        "serial": 1,
+        "nearbyPools": [
+          {
+            "ID": "18122",
+            "at": {
+              "Item1": 12,
+              "Item2": 18
+            },
+            "Volume": 40
+          },
+          {
+            "ID": "17249",
+            "at": {
+              "Item1": 13,
+              "Item2": 17
+            },
+            "Volume": 20
+          },
+          {
+            "ID": "17251",
+            "at": {
+              "Item1": 14,
+              "Item2": 17
+            },
+            "Volume": 60
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump-used/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "ee7c07e5369f9d1fa2d0cadc3b39f6c22c774609d28fdbe4ee0e58b1ca149733"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump-used/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "2ecab5bc85336533ce65113990ebb7ae7e0eefa89803c847b8fc8d1e7d1e0f98"
+        }
+      ]
+    },
+    {
+      "label": "pump-continued",
+      "tick": 5290,
+      "player": {
+        "Item1": 12,
+        "Item2": 17
+      },
+      "data": {
+        "source": 20,
+        "serial": 1,
+        "nearbyPools": [
+          {
+            "ID": "18122",
+            "at": {
+              "Item1": 12,
+              "Item2": 18
+            },
+            "Volume": 40
+          },
+          {
+            "ID": "17249",
+            "at": {
+              "Item1": 13,
+              "Item2": 17
+            },
+            "Volume": 20
+          },
+          {
+            "ID": "17251",
+            "at": {
+              "Item1": 14,
+              "Item2": 17
+            },
+            "Volume": 60
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "3356bcc3de76b2656aa42dcbc08a36d3fb3340e9a5a5aa932072e2851126d439"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/pump-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "a6452efc15ab94da7a5be0ab776d2323233727a07cf5e3273c50559efadc8652"
+        }
+      ]
+    },
+    {
+      "label": "water",
+      "tick": 1540,
+      "player": {
+        "Item1": 40,
+        "Item2": 13
+      },
+      "data": {
+        "stock": -1,
+        "charges": 0,
+        "volume": 0
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "8596a232b312696f67196cadf90180f38873bd040021efaedbc1c1e30157e400"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "00c9bee5a6769546aaa61dea9ba2f645186d94362bcbb39aa723b17be69f5284"
+        }
+      ]
+    },
+    {
+      "label": "water-used",
+      "tick": 1550,
+      "player": {
+        "Item1": 40,
+        "Item2": 13
+      },
+      "data": {
+        "stock": -1,
+        "charges": 0,
+        "volume": 12
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water-used/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "fde8ca6c78068809384743471c284eac008cefc92cb2995011ed26bd6aa0b21d"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water-used/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "677863f716abcb1cad7ffe41045677afa61977f521c3bf228cf96038d56e38d5"
+        }
+      ]
+    },
+    {
+      "label": "water-continued",
+      "tick": 1550,
+      "player": {
+        "Item1": 40,
+        "Item2": 13
+      },
+      "data": {
+        "stock": -1,
+        "charges": 0,
+        "volume": 12
+      },
+      "files": [
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.json",
+          "sha256": "006d8dd12f03f3760a4af338f56d2cc55aae7ca4fc38e43e8866730136523f1d"
+        },
+        {
+          "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/water-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+          "sha256": "d97231b07782b4bc7d684d1fc46de7878c2055c77b073e9260c94a9aab0583c0"
+        }
+      ]
+    }
+  ],
+  "preservationReceipts": [
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-6r7p6zag/preservation.json",
+      "sha256": "0cbaacfddf6c7096c5fc385a88d4395f1fe6c0ee43e20cdc45180195f655bbc1"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-aoskdy9b/preservation.json",
+      "sha256": "2805a5e7de03c1d5540f982ffb43f81aabc1c3592d82c13f5e961478eeaf153b"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-psqht4v7/preservation.json",
+      "sha256": "011620c575174fd20683e0fe8642ee75f7f14f50478cda8b095d61f98f302015"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fill-pump-pickup-20261130/arrange-pickup.png",
+      "sha256": "eba435ce24bc45857efad9854ee76dfd07ac40ada293d33b175b199b41469d13"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fill-pump-pickup-20261130/fill-vessel.png",
+      "sha256": "38a872e687df2c3685a2cf19ee824a3da80fa0347534be0d9d9ba11a074217e8"
+    },
+    {
+      "path": "/Users/steven/.codex/visualizations/2026/09/26/01a0de55-1e2b-74d1-ba36-b52698cfe3e5/c-menu-fill-pump-pickup-20261130/pump-outlets.png",
+      "sha256": "52aead1c3d0a2bafd9a96226e5684dd2fa35f5d3b61eadc13a9d3e478305b233"
+    }
+  ],
+  "additionalNativeCaptures": [
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-aoskdy9b/01-arrange-root.png",
+      "sha256": "7aefce2324a27b5935e65c870846f06b636897da86068454c8013ecfb943fa7e"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-aoskdy9b/04-arrange-continues.png",
+      "sha256": "a50033d9acf9c3cbb9bd5ee005999eb6f70c5463dacab5dd21f280417cc09799"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-6r7p6zag/05-pump-root.png",
+      "sha256": "2ac9cb1bea4b22f27cd6cefcb7091a6540ca7fb5dd277694ff4b835bee042dd8"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-6r7p6zag/06b-pump-reader.png",
+      "sha256": "f75a39696274a3f5c5910932d2557e9ccf5142d18ebd6d708de465fb844e2561"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-6r7p6zag/07b-pump-continues.png",
+      "sha256": "020fe453c318ddeb845625ea095bcb1f2636a933a04ff6f779500fc932851477"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-psqht4v7/08-fill-root.png",
+      "sha256": "3f653b0546197035fadafb67ab2bb4d6879c187f448a66ae9ee52bc8c1d998f7"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-psqht4v7/11-fill-direct.png",
+      "sha256": "a2a59a6eaed81a922d5f50202f699ee3e79030fa4245b1caac160fceec4504fb"
+    },
+    {
+      "path": "/Users/steven/coo-verification/runs/CMenuFillPumpPickup20261130/packaged-equipment-psqht4v7/12-fill-continues.png",
+      "sha256": "553a14f43d7d15f0eb041435b3f3ad49c165a19d3bb63c2fccea02156a8dd212"
+    }
+  ]
+}

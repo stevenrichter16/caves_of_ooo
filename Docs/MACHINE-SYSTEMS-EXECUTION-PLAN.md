@@ -1,9 +1,11 @@
 **Filling, pump outlets and pickup arrangements in the C menu — November 30, 2026.**
 Available vessels share Fill a vessel. Mounted pump outlets share Pump
 liquid, and new quotes from a buyer share Arrange pickup. Single
-choices, payment and cancellation stay direct. The focused Unity run
-passed all 278 checks. Packaged play follows this source checkpoint.
-[Interaction design](WORLD-TOOL-ROWS.md#filling-pumping-and-arranging-pickups)
+choices, payment and cancellation stay direct. The Mac playtest filled
+one flask, moved 20 measures to the selected west outlet, and scheduled
+the daily fire-moss pickup without advancing the clock. Fresh Continue
+kept all three results. All 278 focused checks passed.
+[Mac playtest and verification](Verification/MachineSystems/CMenuFillPumpPickup20261130/README.md)
 
 **Screened ballast gives a second use for Sill gravel — November 30, 2026.**
 The player carried the original sand and grit from one Sill packet to
