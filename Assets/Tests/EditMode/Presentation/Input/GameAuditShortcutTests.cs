@@ -78,7 +78,20 @@ namespace CavesOfOoo.Tests
         [Test] public void PickupNavigationKeepsItsReservedKeys()
         {var ui=Pickup(Drops(11));Press(Key.J,ui.HandleInput);Assert.AreEqual(1,Get(ui,"_cursorIndex"));Press(Key.K,ui.HandleInput);Assert.AreEqual(0,Get(ui,"_cursorIndex"));Assert.IsEmpty(Inventory.Objects);}
         [Test] public void SeventhRealChestEntryUsesUsableShortcut()
-        {var chest=Item("Chest");Assert.IsTrue(Zone.AddEntity(chest,10,10));var items=GroundBlueprints.Select(Item).ToList();foreach(var item in items)Assert.IsTrue(chest.GetPart<ContainerPart>().AddItem(item));var ui=Pickup(items,chest);Assert.AreEqual('h',RowKey(ui,ui.Tilemap,6));Press(Key.H,ui.HandleInput);Assert.IsTrue(Inventory.Contains(items[6]));Assert.AreEqual(6,chest.GetPart<ContainerPart>().Contents.Count);}
+        {
+            var chest = Item("Chest");
+            Assert.True(Zone.AddEntity(chest, 10, 10));
+            var items = GroundBlueprints.Select(Item).ToList();
+            var contents = chest.GetPart<ContainerPart>();
+            foreach (var item in items) Assert.True(contents.AddItem(item));
+            var ui = Pickup(items, chest);
+            var categories = items.GroupBy(ItemCategory.GetCategory).OrderBy(group => ItemCategory.GetSortOrder(group.Key)).ToList();
+            var seventh = categories.SelectMany(group => group).Last();
+            Assert.AreEqual('h', RowKey(ui, ui.Tilemap, 6 + categories.Count));
+            Press(Key.H, ui.HandleInput);
+            Assert.True(Inventory.Contains(seventh));
+            Assert.AreEqual(6, contents.Contents.Count);
+        }
         [TestCase(false)] [TestCase(true)] public void CrowdedContainerPickerSelectsShownSeventhOrCloses(bool close)
         {var items=Enumerable.Range(0,7).Select(_=>Item("Chest")).ToList();var ui=Containers(items);Assert.AreEqual('h',RowKey(ui,ui.Tilemap,6));Press(close?Key.G:Key.H,ui.HandleInput);Assert.IsFalse(ui.IsOpen);Assert.AreEqual(!close,ui.SelectionMade);Assert.AreSame(close?null:items[6],ui.SelectedContainer);}
         [TestCase(false)] [TestCase(true)] public void ActualBreakRowHasUsableShortcutOnlyWhenDestructible(bool indestructible)

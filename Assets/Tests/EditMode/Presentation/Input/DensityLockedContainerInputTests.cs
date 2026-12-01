@@ -9,6 +9,39 @@ namespace CavesOfOoo.Tests
 {
     public sealed class DensityLockedContainerInputTests : ShortcutFixture
     {
+        [Test]
+        public void StorageGroupsBothSidesAndOnlyItemRowsCanTransfer()
+        {
+            var chest = Item("Chest");
+            var container = chest.GetPart<ContainerPart>();
+            Assert.True(Zone.AddEntity(chest, 11, 10));
+            Assert.True(container.AddItem(Item("Dagger")));
+            var timber = Give(Player, "SalvagedTimber");
+            var tonic = Give(Player, "HealingTonic");
+            var input = OpenChest(chest, ledger: true);
+
+            bool Shows(string category) => input.PickupUI.GetComponentsInChildren<Text>().Any(label => label.text == category);
+            Assert.True(Shows(ItemCategory.MeleeWeapons));
+            Press(Key.RightArrow, input.PickupUI.HandleInput);
+            Assert.True(Shows(ItemCategory.Tonics));
+            Assert.True(Shows(ItemCategory.Materials));
+            Press(Key.DownArrow, input.PickupUI.HandleInput);
+            Press(Key.Enter, input.PickupUI.HandleInput);
+            Assert.That(container.Contents, Does.Contain(timber));
+            Assert.False(Shows(ItemCategory.Materials), "The heading is removed when its last item is stored.");
+            Assert.True(Inventory.Contains(tonic));
+
+            Press(Key.A, input.PickupUI.HandleInput);
+            Assert.That(container.Contents, Does.Contain(tonic));
+            Press(Key.LeftArrow, input.PickupUI.HandleInput);
+            Assert.True(Shows(ItemCategory.MeleeWeapons));
+            Assert.True(Shows(ItemCategory.Tonics));
+            Assert.True(Shows(ItemCategory.Materials));
+            Press(Key.B, input.PickupUI.HandleInput);
+            Assert.True(Inventory.Contains(tonic), "The shortcut refers to the second item, not the second heading.");
+            Assert.That(container.Contents, Does.Contain(timber));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void OpenStorageLetsThePlayerDepositFromTheirPack(bool alreadyStocked)

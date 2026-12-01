@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
@@ -57,7 +59,9 @@ namespace CavesOfOoo.Rendering
         private ContainerPart _openedStorage;
         private Cell _openedStorageCell;
         private bool _depositing;
+        private readonly List<(string Heading, int ItemIndex, int ShortcutIndex)> _storageRows = new();
 
+        private int RowCount => _openedStorage == null ? _items.Count : _storageRows.Count;
         private int RowsTop => LedgerRowsTop + (_openedStorage != null ? LedgerStorageTabsHeight : 0);
         private Rect ContentsTab => new Rect(LedgerInset, LedgerRowsTop, 165, 29);
         private Rect DepositTab => new Rect(ContentsTab.xMax + 8, LedgerRowsTop, 190, 29);
@@ -91,8 +95,10 @@ namespace CavesOfOoo.Rendering
         public bool PickedUpAny => _pickedUpAny;
         public string SelectedDecisionDetails()
         {
-            if (!_isOpen || _cursorIndex < 0 || _cursorIndex >= _items.Count) return null;
-            var item = _items[_cursorIndex];
+            if (!_isOpen || _cursorIndex < 0 || _cursorIndex >= RowCount) return null;
+            int itemIndex = RowAt(_cursorIndex).ItemIndex;
+            if (itemIndex < 0) return null;
+            var item = _items[itemIndex];
             string details = _depositing ? InventoryDecisionDetails.Container(PlayerEntity, CurrentZone, _sourceContainer, item)
                 : InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, item, _sourceContainer);
             return string.IsNullOrEmpty(details) ? null : details
@@ -143,6 +149,7 @@ namespace CavesOfOoo.Rendering
             ClosingActivationKey = KeyCode.None;
             _statusMessage = null;
             _storedSuccessfully = false;
+            RefreshRowsAfterTransfer();
             if (UseLedgerView) _lastLedgerPointer = ReadLedgerPointer(out _);
             Render();
         }
@@ -156,6 +163,7 @@ namespace CavesOfOoo.Rendering
             _openedStorage = null;
             _openedStorageCell = null;
             _depositing = false;
+            _storageRows.Clear();
         }
 
         private void OnDisable()
@@ -214,7 +222,8 @@ namespace CavesOfOoo.Rendering
                 pointerRow = GetRowAtMouse();
             }
 
-            if (pointerRow >= 0 && pointerRow != _cursorIndex)
+            int pointedItem = pointerRow >= 0 ? RowAt(pointerRow).ItemIndex : -1;
+            if (pointedItem >= 0 && pointerRow != _cursorIndex)
             {
                 _cursorIndex = pointerRow;
                 Render();
@@ -222,30 +231,22 @@ namespace CavesOfOoo.Rendering
 
             if (clicked)
             {
-                if (pointerRow >= 0) PickupItem(pointerRow);
-                else Close();
+                if (pointedItem >= 0) PickupItem(pointedItem);
+                else if (pointerRow < 0) Close();
                 return;
             }
 
             // Up/Down navigation
             if (InputHelper.GetKeyDown(KeyCode.UpArrow) || InputHelper.GetKeyDown(KeyCode.K))
             {
-                if (_cursorIndex > 0)
-                {
-                    _cursorIndex--;
-                    ScrollIntoView();
-                }
+                MoveSelection(-1);
                 Render();
                 return;
             }
 
             if (InputHelper.GetKeyDown(KeyCode.DownArrow) || InputHelper.GetKeyDown(KeyCode.J))
             {
-                if (_cursorIndex < _items.Count - 1)
-                {
-                    _cursorIndex++;
-                    ScrollIntoView();
-                }
+                MoveSelection(1);
                 Render();
                 return;
             }
@@ -254,19 +255,21 @@ namespace CavesOfOoo.Rendering
             if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.Space))
             {
                 if (_items.Count > 0)
-                    PickupItem(_cursorIndex);
+                    PickupItem(RowAt(_cursorIndex).ItemIndex);
                 return;
             }
 
-            // Labels and dispatch share absolute row bindings.
-            for (int i = 0; i < _items.Count; i++)
+            for (int i = 0; i < RowCount; i++)
             {
-                var key = MenuShortcutMap.Key(MenuShortcutMap.Positional(i, closesWithG: true));
+                var row = RowAt(i);
+                if (row.ItemIndex < 0) continue;
+                var key = MenuShortcutMap.Key(MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true));
                 if (key == KeyCode.None) break;
                 if (InputHelper.GetKeyDown(key))
                 {
                     ClosingActivationKey = key;
-                    PickupItem(i);
+                    if (_openedStorage != null) _cursorIndex = i;
+                    PickupItem(row.ItemIndex);
                     return;
                 }
             }
@@ -295,9 +298,7 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
 
-                // Clamp cursor
-                _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1));
-                ScrollIntoView();
+                RefreshRowsAfterTransfer();
             }
             else
             {
@@ -318,7 +319,7 @@ namespace CavesOfOoo.Rendering
                 else if (!string.IsNullOrEmpty(reason) && !refusals.Contains(reason)) refusals.Add(reason);
             }
             if (_items.Count == 0) { Close(); return; }
-            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1)); ScrollIntoView();
+            RefreshRowsAfterTransfer();
             _statusMessage = "Took " + taken + "; " + _items.Count + " remain. " + string.Join(" ", refusals);
             Render();
         }
@@ -366,7 +367,49 @@ namespace CavesOfOoo.Rendering
                 }
                 else if (!_depositing) _items.AddRange(_openedStorage.Contents);
             }
-            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1));
+            RefreshRowsAfterTransfer();
+        }
+
+        private (string Heading, int ItemIndex, int ShortcutIndex) RowAt(int index)
+            => _openedStorage == null ? (null, index, index) : _storageRows[index];
+
+        private void RebuildStorageRows()
+        {
+            _storageRows.Clear();
+            if (_openedStorage == null) return;
+            var groups = Enumerable.Range(0, _items.Count)
+                .GroupBy(index => ItemCategory.GetCategory(_items[index]))
+                .OrderBy(group => ItemCategory.GetSortOrder(group.Key))
+                .ThenBy(group => group.Key, StringComparer.Ordinal);
+            int shortcut = 0;
+            foreach (var group in groups)
+            {
+                _storageRows.Add((group.Key, -1, shortcut));
+                foreach (int itemIndex in group)
+                    _storageRows.Add((null, itemIndex, shortcut++));
+            }
+        }
+
+        private void RefreshRowsAfterTransfer()
+        {
+            RebuildStorageRows();
+            SelectAvailableRow();
+            ScrollIntoView();
+        }
+
+        private void SelectAvailableRow()
+        {
+            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, RowCount - 1));
+            if (RowCount > 0 && RowAt(_cursorIndex).ItemIndex < 0)
+                _cursorIndex++; // A heading is always followed by an item.
+        }
+
+        private void MoveSelection(int direction)
+        {
+            int next = _cursorIndex + direction;
+            if (next >= 0 && next < RowCount && RowAt(next).ItemIndex < 0) next += direction;
+            if (next < 0 || next >= RowCount) return;
+            _cursorIndex = next;
             ScrollIntoView();
         }
 
@@ -426,9 +469,9 @@ namespace CavesOfOoo.Rendering
 
         private void ScrollIntoView()
         {
-            int visible = Mathf.Min(_items.Count, POPUP_MAX_VISIBLE);
+            int visible = Mathf.Min(RowCount, POPUP_MAX_VISIBLE);
             if (visible <= 0) return;
-            _scrollOffset = Mathf.Min(_scrollOffset, _items.Count - visible);
+            _scrollOffset = Mathf.Min(_scrollOffset, RowCount - visible);
             if (_cursorIndex < _scrollOffset)
                 _scrollOffset = _cursorIndex;
             else if (_cursorIndex >= _scrollOffset + visible)
@@ -442,7 +485,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private void ComputePopupPosition()
         {
-            int totalRows = _items.Count;
+            int totalRows = RowCount;
             int visibleCount = Mathf.Min(totalRows > 0 ? totalRows : 1, POPUP_MAX_VISIBLE);
             _popupH = visibleCount + 6; // top border + title + separator + content + bottom border + action bar + status
             _worldOriginX = CenteredPopupLayout.GetCenteredOriginX(POPUP_W);
@@ -468,7 +511,7 @@ namespace CavesOfOoo.Rendering
             if (Tilemap == null) return;
             ComputePopupPosition();
 
-            int totalRows = _items.Count;
+            int totalRows = RowCount;
             int visibleCount = Mathf.Min(totalRows > 0 ? totalRows : 1, POPUP_MAX_VISIBLE);
             int borderH = visibleCount + 4; // border rows (not including action bar)
 
@@ -502,14 +545,20 @@ namespace CavesOfOoo.Rendering
                     if (idx >= totalRows) break;
 
                     int rowY = contentY + vi;
+                    var row = RowAt(idx);
+                    if (row.Heading != null)
+                    {
+                        DrawText(2, rowY, TruncateStorageTitle(row.Heading, POPUP_W - 4), QudColorParser.BrightYellow);
+                        continue;
+                    }
                     bool selected = (idx == _cursorIndex);
-                    var item = _items[idx];
+                    var item = _items[row.ItemIndex];
 
                     if (selected)
                         DrawChar(1, rowY, '>', QudColorParser.White);
 
                     // Hotkey
-                    char hotkey = MenuShortcutMap.Positional(idx, closesWithG: true);
+                    char hotkey = MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true);
                     if (hotkey != '\0')
                     {
                         string hk = hotkey + ")";
@@ -562,7 +611,7 @@ namespace CavesOfOoo.Rendering
 
         private void RenderLedger()
         {
-            int count = _items.Count;
+            int count = RowCount;
             int visible = Mathf.Min(count, POPUP_MAX_VISIBLE);
             int rowsEnd = RowsTop + Mathf.Max(visible, 1) * LedgerRowHeight;
             int counterHeight = count > visible ? LedgerCounterHeight : 0;
@@ -586,16 +635,26 @@ namespace CavesOfOoo.Rendering
             {
                 int index = _scrollOffset + i;
                 if (index >= count) break;
-                Entity item = _items[index];
+                var row = RowAt(index);
+                if (row.Heading != null)
+                {
+                    _ledgerView.Label(LedgerRowBounds(i), row.Heading, LGold, 17, bold: true);
+                    continue;
+                }
+                Entity item = _items[row.ItemIndex];
                 int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
-                char key = MenuShortcutMap.Positional(index, closesWithG: true);
+                char key = MenuShortcutMap.Positional(row.ShortcutIndex, closesWithG: true);
                 _ledgerView.Row(LedgerRowBounds(i), item.GetDisplayName(includeStackCount: false), index == _cursorIndex,
                     key == '\0' ? null : key.ToString(), units > 1 ? "×" + units : null, icon: InventoryItemIcons.For(item));
             }
 
             if (counterHeight > 0)
+            {
+                var last = RowAt(_scrollOffset + visible - 1);
+                int end = last.ShortcutIndex + (last.ItemIndex < 0 ? 0 : 1);
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd, LedgerWidth - 2 * LedgerInset, counterHeight),
-                    $"{_scrollOffset + 1}–{_scrollOffset + visible} of {count}", LMuted, 16, TextAnchor.MiddleRight);
+                    $"{RowAt(_scrollOffset).ShortcutIndex + 1}–{end} of {_items.Count}", LMuted, 16, TextAnchor.MiddleRight);
+            }
             if (!string.IsNullOrEmpty(_statusMessage))
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight, LedgerWidth - 2 * LedgerInset, LedgerStatusHeight),
                     _statusMessage, _storedSuccessfully ? LGreen : LRed, 18, wrap: true);
@@ -622,7 +681,7 @@ namespace CavesOfOoo.Rendering
             if (_ledgerView == null || !_ledgerView.TryPoint(screen, out var point)) return -1;
             int row = Mathf.FloorToInt((point.y - RowsTop) / LedgerRowHeight);
             int index = _scrollOffset + row;
-            return row >= 0 && row < POPUP_MAX_VISIBLE && index < _items.Count && LedgerRowBounds(row).Contains(point) ? index : -1;
+            return row >= 0 && row < POPUP_MAX_VISIBLE && index < RowCount && LedgerRowBounds(row).Contains(point) ? index : -1;
         }
 
         // ===== Mouse =====
@@ -648,7 +707,7 @@ namespace CavesOfOoo.Rendering
             int gx = gridX - _worldOriginX;
             int gy = _worldTopY - gridY;
 
-            int totalRows = _items.Count;
+            int totalRows = RowCount;
             int visibleCount = Mathf.Min(totalRows, POPUP_MAX_VISIBLE);
             int contentY = 3;
 
