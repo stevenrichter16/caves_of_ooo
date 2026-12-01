@@ -12,6 +12,11 @@ namespace CavesOfOoo.Tests
 {
  public sealed class DensityLiquidVesselTests
  {
+  static readonly (string Blueprint, int Capacity)[] MeasuredVessels =
+  {
+   ("LiquidFlask", 12), ("TonicFlask", 4), ("ClayFlask", 12), ("GreybladderCup", 6)
+  };
+
   EntityFactory factory,oldFactory;Entity actor;Zone zone;Dictionary<string,LiquidDefinition> saved;bool initialized;
   static FieldInfo Registry=>typeof(LiquidRegistry).GetField("_byId",BindingFlags.Static|BindingFlags.NonPublic);
   static FieldInfo Init=>typeof(LiquidRegistry).GetField("_initialized",BindingFlags.Static|BindingFlags.NonPublic);
@@ -73,19 +78,77 @@ namespace CavesOfOoo.Tests
   }
 
   [Test]
-  public void PoolMenuDoesNotOfferAnEmptyFlaskAsTheFixForAnUnavailablePool()
+  public void HiddenOrUnreachablePoolsDoNotExplainFillBlockers()
   {
    var nearby = Pool("bog-mire", 20);
-   Assert.That(PoolMenuStatus(nearby), Is.Empty);
-   var stack = Flask("water", 12);
-   stack.AddPart(new StackerPart { StackCount = 2 });
-   Assert.That(PoolMenuStatus(nearby), Is.Empty);
    Flask("water", 12);
    Assert.That(PoolMenuStatus(nearby, visible: false), Is.Empty);
    Assert.That(PoolMenuStatus(Pool("bog-mire", 20, 14, 10)), Is.Empty);
-   Assert.That(PoolMenuStatus(Pool("bog-mire", 0, 10, 11)), Is.Empty);
-   Pool("acid", 5);
-   Assert.That(PoolMenuStatus(nearby), Is.Empty);
+  }
+
+  [TestCase("empty", "This pool is empty.")]
+  [TestCase("empty frozen", "This pool is empty.")]
+  [TestCase("empty mixed", "This pool is empty.")]
+  [TestCase("frozen", "The liquid is frozen. Thaw it before filling.")]
+  [TestCase("mixed", "This pool is mixed. Fill from an unmixed source.")]
+  public void VisiblePoolMenuExplainsWhyTheSourceCannotBeDrawn(string condition, string reason)
+  {
+   var pool = Pool("water", condition.StartsWith("empty", StringComparison.Ordinal) ? 0 : 7);
+   var flask = Flask();
+   if (condition.EndsWith("frozen", StringComparison.Ordinal)) zone.TileState.WriteCoating(11, 10, "ice", 5);
+   if (condition.EndsWith("mixed", StringComparison.Ordinal)) Pool("acid", 5);
+
+   Assert.That(InventorySystem.GetActions(actor, flask).Any(a => a.Name == "FillLiquid"), Is.False);
+   Assert.That(PoolMenuStatus(pool), Is.EqualTo(new[] { reason }));
+   Assert.That(Get<int>(flask, "Volume"), Is.Zero);
+  }
+
+  [TestCase("water", "Bring a container that can hold water.", false)]
+  [TestCase("bog-mire", "Bring a flask or cup to collect bog mire.", false)]
+  [TestCase("bog-mire", "Choose Separate one on a flask or cup in your pack before filling.", true)]
+  public void VisiblePoolMenuExplainsWhenNoSingleUsableVesselIsCarried(string liquid, string reason, bool stacked)
+  {
+   var pool = Pool(liquid, 7);
+   if (stacked)
+   {
+    var flask = Flask();
+    flask.AddPart(new StackerPart { StackCount = 2 });
+    Assert.That(InventorySystem.GetActions(actor, flask).Any(row => row.Name == "FillLiquid"), Is.False);
+   }
+   Assert.That(PoolMenuStatus(pool), Is.EqualTo(new[] { reason }));
+  }
+
+  [Test]
+  public void FreshWaterChargeCarrierWithRoomSuppressesTheFlaskBlocker()
+  {
+   var pool = Pool("water", 7);
+   Flask("oil", 5);
+   var skin = factory.CreateEntity("Waterskin");
+   Assert.True(actor.GetPart<InventoryPart>().AddObject(skin));
+
+   Assert.That(PoolMenuStatus(pool), Is.Empty);
+   var row = WorldInteractionSystem.GatherCellActions(pool, zone.GetEntityCell(pool), actor)
+    .Single(action => action.Command.StartsWith(WaterVesselService.FillSourcePrefix, StringComparison.Ordinal));
+   Assert.That(row.Via, Is.SameAs(skin));
+   Assert.That(Act(row.Via, row.Command), Is.True);
+   Assert.That(skin.GetPart<WaterskinPart>().Charges, Is.EqualTo(3));
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(4));
+  }
+
+  [TestCase("brine", "brine")]
+  [TestCase("bog-mire", "bog mire")]
+  public void WaterChargeCarrierDoesNotOfferFillFromAnotherWaterFamilyLiquid(string liquid, string displayName)
+  {
+   var pool = Pool(liquid, 7);
+   var skin = factory.CreateEntity("Waterskin");
+   Assert.True(actor.GetPart<InventoryPart>().AddObject(skin));
+
+   Assert.That(PoolMenuStatus(pool), Is.EqualTo(new[] { $"Bring a flask or cup to collect {displayName}." }));
+   var rows = WorldInteractionSystem.GatherCellActions(pool, zone.GetEntityCell(pool), actor);
+   Assert.That(rows.Any(row => row.Group == ToolGroups.Fill), Is.False);
+   Assert.That(Act(skin, WaterVesselService.FillSourcePrefix + Uri.EscapeDataString(pool.ID)), Is.False);
+   Assert.That(skin.GetPart<WaterskinPart>().Charges, Is.Zero);
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(7));
   }
 
   [TestCase(false)]
@@ -169,6 +232,96 @@ namespace CavesOfOoo.Tests
    Assert.True(Act(flask, worldRow.Command));
    Assert.That(Get<int>(flask, "Volume"), Is.EqualTo(7));
    Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.Zero);
+  }
+
+  static IEnumerable<TestCaseData> MeasuredVesselCases() => MeasuredVessels
+   .Select(vessel => new TestCaseData(vessel.Blueprint, vessel.Capacity));
+
+  [Test]
+  public void MeasuredVesselMatrixMatchesEveryResolvedBlueprint()
+  {
+   var authoredVessels = factory.Blueprints.Values.Where(blueprint => blueprint.Parts.ContainsKey("LiquidVessel"))
+    .Select(blueprint => blueprint.Name);
+   CollectionAssert.AreEquivalent(MeasuredVessels.Select(vessel => vessel.Blueprint), authoredVessels);
+  }
+
+  [TestCaseSource(nameof(MeasuredVesselCases))]
+  public void AuthoredMeasuredVesselFillsAndPoursEachRegisteredLiquid(string blueprint, int capacity)
+  {
+   var vessel = factory.CreateEntity(blueprint);
+   var contents = vessel.GetPart<LiquidVesselPart>();
+   Assert.That(contents.Capacity, Is.EqualTo(capacity));
+   Assert.That(contents.Volume, Is.Zero);
+   Assert.That(contents.LiquidId, Is.Empty);
+   Assert.True(actor.GetPart<InventoryPart>().AddObject(vessel));
+   var definitions = (Dictionary<string, LiquidDefinition>)Registry.GetValue(null);
+   Assert.That(definitions.Keys, Is.Not.Empty);
+
+   foreach (var liquid in definitions.Values.OrderBy(definition => definition.Id, StringComparer.Ordinal))
+   {
+    string caseName = $"{blueprint}, {liquid.Id}";
+    Assert.True(zone.RemoveEntity(actor), caseName);
+    zone = new Zone("liquid-vessel-matrix");
+    Assert.True(zone.AddEntity(actor, 10, 10), caseName);
+    contents.LiquidId = liquid.Id;
+    contents.Volume = 2;
+
+    var source = Pool(liquid.Id, capacity);
+    var sourceContents = source.GetPart<LiquidPoolPart>();
+    var sourceCell = zone.GetEntityCell(source);
+    var fill = WorldInteractionSystem.GatherCellActions(source, sourceCell, actor)
+     .SingleOrDefault(row => row.Name == "FillLiquid");
+    Assert.That(fill, Is.Not.Null, caseName);
+    Assert.That(fill.Via, Is.SameAs(vessel), caseName);
+    Assert.That(fill.Command, Is.EqualTo(Fill(vessel, source)), caseName);
+    Assert.True(Act(fill.Via, fill.Command), caseName);
+    Assert.That(contents.Volume, Is.EqualTo(capacity), caseName);
+    Assert.That(contents.LiquidId, Is.EqualTo(liquid.Id), caseName);
+    Assert.That(sourceContents.Volume, Is.EqualTo(2), caseName);
+
+    var ground = factory.CreateEntity("Grass");
+    Assert.True(zone.AddEntity(ground, 10, 11), caseName);
+    var destination = zone.GetEntityCell(ground);
+    destination.Explored = destination.IsVisible = true;
+    var beforePour = WorldPourChoice(ground, destination, vessel, caseName);
+    var one = beforePour.WorldMenuOptions.Single(option => option.Action.Name == "PourOneLiquid").Action;
+    Assert.That(one.Via, Is.SameAs(vessel), caseName);
+    Assert.That(InventorySystem.GetActions(actor, vessel).Any(row => row.Command == one.Command), Is.True, caseName);
+    Assert.True(Act(one.Via, one.Command), caseName);
+    Assert.That(contents.Volume, Is.EqualTo(capacity - 1), caseName);
+    Assert.That(contents.ToolMenuState(), Is.EqualTo($"{capacity - 1}/{capacity} {liquid.DisplayName}"), caseName);
+    var puddle = destination.Objects.Single(owner => owner.BlueprintName == LiquidVesselService.PoolBlueprint);
+    var poured = puddle.GetPart<LiquidPoolPart>();
+    Assert.That(poured.LiquidId, Is.EqualTo(liquid.Id), caseName);
+    Assert.That(poured.Volume, Is.EqualTo(1), caseName);
+
+    var afterPour = WorldPourChoice(puddle, destination, vessel, caseName);
+    Assert.That(afterPour.WorldMenuAside, Does.Contain($"{capacity - 1}/{capacity}"), caseName);
+    Assert.That(afterPour.WorldMenuAside, Does.Contain(liquid.DisplayName), caseName);
+    var all = afterPour.WorldMenuOptions.Single(option => option.Action.Name == "PourLiquid").Action;
+    Assert.That(all.Via, Is.SameAs(vessel), caseName);
+    Assert.That(all.Command, Is.EqualTo(Pour(vessel, destination.X, destination.Y)), caseName);
+    Assert.True(Act(all.Via, all.Command), caseName);
+    Assert.That(contents.Volume, Is.Zero, caseName);
+    Assert.That(contents.LiquidId, Is.Empty, caseName);
+    Assert.That(contents.ToolMenuState(), Is.EqualTo("empty"), caseName);
+    Assert.That(destination.Objects.Single(owner => owner.HasPart<LiquidPoolPart>()), Is.SameAs(puddle), caseName);
+    Assert.That(poured.Volume, Is.EqualTo(capacity), caseName);
+    Assert.That(sourceContents.Volume + poured.Volume + contents.Volume, Is.EqualTo(capacity + 2), caseName);
+   }
+  }
+
+  InventoryAction WorldPourChoice(Entity target, Cell destination, Entity vessel, string caseName)
+  {
+   var group = WorldMenuLayout.Target(target, destination, actor)
+    .SingleOrDefault(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Pour);
+   Assert.That(group, Is.Not.Null, caseName);
+   var row = WorldMenuLayout.Children(destination, actor, ToolGroups.Pour, target, pile: false)
+    .SingleOrDefault(choice => choice.Via == vessel && choice.Group == ToolGroups.Pour);
+   Assert.That(row, Is.Not.Null, caseName);
+   Assert.That(row.WorldMenuOptions, Is.Not.Null, caseName);
+   Assert.AreEqual(2, row.WorldMenuOptions.Count, caseName);
+   return row;
   }
 
   [TestCase("water")][TestCase("oil")][TestCase("acid")]

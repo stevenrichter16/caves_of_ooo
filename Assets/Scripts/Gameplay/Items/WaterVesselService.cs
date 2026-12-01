@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
                         .InGroup(ToolGroups.Fill);
         }
 
-        static bool RecipientCurrent(Entity actor, Entity vessel, Zone zone, out WaterskinPart skin)
+        internal static bool RecipientCurrent(Entity actor, Entity vessel, Zone zone, out WaterskinPart skin)
         {
             skin = vessel?.GetPart<WaterskinPart>();
             return WorldResourceActions.ActorCurrent(actor, zone) && HydrationReliefReceipt.ValidContext(actor) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true

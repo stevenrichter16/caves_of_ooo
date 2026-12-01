@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CavesOfOoo.Tests
 {
@@ -254,6 +256,116 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("empty flasks", reason);
             Assert.AreEqual(1, moss.GetPart<StackerPart>().StackCount);
             Assert.AreEqual(1, oil.GetPart<StackerPart>().StackCount);
+        }
+
+        private static EntityFactory CreateAuthoredBrewFactory()
+        {
+            var blueprints = Resources.Load<TextAsset>("Content/Blueprints/Objects");
+            var rules = Resources.Load<TextAsset>("Content/Data/Alchemy/BrewRules");
+            Assert.NotNull(blueprints);
+            Assert.NotNull(rules);
+            BrewRuleRegistry.InitializeFromJson(rules.text);
+            return CreateFactory(blueprints.text);
+        }
+
+        [Test]
+        public void GroundShellAliasedIntoPackCannotPayForBrew()
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var pack = crafter.GetPart<InventoryPart>();
+            var frost = GiveItem(crafter, factory, "FrostLichen");
+            var zone = new Zone("brew-shell-custody");
+            var shell = factory.CreateEntity("ClayFlask");
+            Assert.True(zone.AddEntity(shell, 11, 10));
+            pack.Objects.Add(shell); // Stale list reference to a still-ground flask.
+
+            AssertShellRefusal(crafter, factory, frost);
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(shell));
+            Assert.Null(shell.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DuplicateShellIdentityCannotPayForBrew(bool sameReference)
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var pack = crafter.GetPart<InventoryPart>();
+            var frost = GiveItem(crafter, factory, "FrostLichen");
+            var shell = GiveItem(crafter, factory, "ClayFlask");
+            if (sameReference)
+                pack.Objects.Add(shell);
+            else
+                GiveItem(crafter, factory, "TonicFlask").ID = shell.ID;
+
+            AssertShellRefusal(crafter, factory, frost);
+            Assert.AreSame(crafter, shell.GetPart<PhysicsPart>().InInventory);
+        }
+
+        private static void AssertShellRefusal(Entity crafter, EntityFactory factory, Entity reagent)
+        {
+            var pack = crafter.GetPart<InventoryPart>();
+            var prior = pack.Objects.ToArray();
+            var reagents = new[] { reagent };
+            var preview = BrewingService.PreviewBrew(reagents);
+            Assert.True(preview.IsValid);
+            int shells = PreviewShellCount(crafter);
+            int batch = PreviewBatchCount(crafter, reagents, preview);
+
+            bool brewed = BrewingService.TryBrew(crafter, factory, reagents, out var output, out _, out var reason);
+
+            Assert.False(brewed, "no dose may be brewed from a shell with ambiguous custody");
+            Assert.Null(output);
+            Assert.AreEqual(BrewingService.MissingVessel, reason);
+            CollectionAssert.AreEqual(prior, pack.Objects, "no exact input changes and no dose appears");
+            Assert.Zero(shells, "the reader counts only shells with unambiguous custody");
+            Assert.Zero(batch, "the preview must agree with execution");
+        }
+
+        private static int PreviewShellCount(Entity crafter)
+            => (int)typeof(BrewingService).GetMethod("VesselCount", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { crafter });
+
+        private static int PreviewBatchCount(Entity crafter, IReadOnlyList<Entity> reagents, BrewPreview preview)
+            => (int)typeof(BrewingService).GetMethod("GetMaxBatchCount", BindingFlags.Static | BindingFlags.NonPublic,
+                    null, new[] { typeof(Entity), typeof(IReadOnlyList<Entity>), typeof(BrewPreview) }, null)
+                .Invoke(null, new object[] { crafter, reagents, preview });
+
+        [TestCase("LiquidFlask", "MendleafSprig", "Tonic")]
+        [TestCase("TonicFlask", "ShamblerSporeSac", "Throwable")]
+        [TestCase("ClayFlask", "FrostLichen", "Coating")]
+        [TestCase("GreybladderCup", "PitchpodResin", "Coating")]
+        [TestCase(null, "EmberFruit", "Food")]
+        public void AuthoredBrewUsesCompatibleShellOnlyForLiquid(string vesselBlueprint, string reagentBlueprint, string form)
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var pack = crafter.GetPart<InventoryPart>();
+            var reagent = GiveItem(crafter, factory, reagentBlueprint);
+            var shell = vesselBlueprint != null ? GiveItem(crafter, factory, vesselBlueprint) : null;
+            var reagents = new[] { reagent };
+            var preview = BrewingService.PreviewBrew(reagents);
+
+            Assert.True(preview.IsValid);
+            Assert.AreEqual(form, preview.Form);
+            Assert.AreEqual(shell != null ? 1 : 0, PreviewShellCount(crafter));
+            Assert.AreEqual(1, PreviewBatchCount(crafter, reagents, preview));
+            Assert.True(BrewingService.TryBrew(crafter, factory, reagents, out var output, out var result, out var reason), reason);
+            Assert.AreEqual(form, result.Form);
+            Assert.True(pack.Contains(output));
+            Assert.False(pack.Contains(reagent));
+            if (shell != null)
+            {
+                Assert.False(pack.Contains(shell));
+                Assert.Null(shell.GetPart<PhysicsPart>().InInventory);
+            }
+            else
+            {
+                var food = output.GetPart<TonicPart>();
+                Assert.True(food.PreparedFood);
+                Assert.False(food.HasThrowablePayload());
+            }
         }
 
         [Test]

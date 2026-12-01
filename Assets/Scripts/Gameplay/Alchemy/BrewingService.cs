@@ -41,11 +41,15 @@ namespace CavesOfOoo.Core
         internal static bool EmptyVessel(Entity item) => item?.GetPart<LiquidVesselPart>() is { Capacity: > 0, Volume: 0 } vessel
             && vessel.ParentEntity == item && string.IsNullOrEmpty(vessel.LiquidId) && !item.HasEffect<BrokenEffect>();
 
+        private static bool CarriedBrewVessel(InventoryPart pack, Entity item)
+            => EmptyVessel(item) && !item.HasPart<ReagentPart>() && pack.CanConsumeOne(item)
+                && WorldResourceActions.Carried(pack.ParentEntity, item, single: false);
+
         private static IEnumerable<Entity> AvailableVessels(InventoryPart pack)
         {
             if (pack == null) yield break;
             foreach (var item in pack.Objects)
-                if (EmptyVessel(item) && !item.HasPart<ReagentPart>() && pack.CanConsumeOne(item))
+                if (CarriedBrewVessel(pack, item))
                     yield return item;
         }
 
@@ -215,7 +219,7 @@ namespace CavesOfOoo.Core
                         return RejectDiag(crafter, reason);
                     }
                 }
-                if (vessel != null && (!EmptyVessel(vessel) || !inventory.CanConsumeOne(vessel)
+                if (vessel != null && (!CarriedBrewVessel(inventory, vessel)
                     || !transaction.TryClaim(vessel, crafter, "Brew")))
                 {
                     reason = MissingVessel;

@@ -434,44 +434,70 @@ namespace CavesOfOoo.Core
             var source = context.Owner;
             var pack = actor?.GetPart<InventoryPart>();
             if (pack == null || !WorldResourceActions.DisclosedGroundOccupant(source, zone, context.Cell)
-                || ValidSource(zone, actor, source, pool, null) != null) return null;
+                || SpatialQuery.DistanceToCell(zone, actor, context.Cell.X, context.Cell.Y) > 1
+                || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return null;
 
-            bool full = false, otherLiquid = false;
+            string sourceIssue = ValidSource(zone, actor, source, pool, null, requireVolume: false);
+            if (pool?.Volume == 0 && (sourceIssue == null || sourceIssue is "frozen-water" or "mixed-source"))
+                return "This pool is empty.";
+            if (sourceIssue != null)
+                return sourceIssue switch
+                {
+                    "frozen-water" => "The liquid is frozen. Thaw it before filling.",
+                    "mixed-source" => "This pool is mixed. Fill from an unmixed source.",
+                    _ => null
+                };
+            bool freshWater = pool.LiquidId == "water";
+            bool full = false, otherLiquid = false, stacked = false;
             foreach (var vessel in pack.Objects)
             {
-                if (Validate(actor, vessel, zone, out var part) != null || !PoolRecipient(actor, vessel, zone, part))
+                if (freshWater && WaterVesselService.RecipientCurrent(actor, vessel, zone, out var skin))
+                {
+                    if (skin.Charges < skin.Capacity) return null;
+                    full = true;
+                    continue;
+                }
+                if (Validate(actor, vessel, zone, out var part, allowStack: true) != null
+                    || !PoolRecipient(actor, vessel, zone, part, single: false))
                     continue;
                 if (part.Volume == part.Capacity) full = true;
-                else if (part.Volume == 0 || part.LiquidId == pool.LiquidId) return null;
-                else otherLiquid = true;
+                else if (part.Volume > 0 && part.LiquidId != pool.LiquidId) otherLiquid = true;
+                else if (vessel.GetPart<StackerPart>()?.StackCount > 1) stacked = true;
+                else return null;
             }
 
+            if (stacked) return "Choose Separate one on a flask or cup in your pack before filling.";
+            if (!full && !otherLiquid)
+                return freshWater ? "Bring a container that can hold water." : $"Bring a flask or cup to collect {LiquidName(pool.LiquidId)}.";
+
+            string vesselName = freshWater ? "water containers" : "flasks";
             string reason = (full, otherLiquid) switch
             {
-                (true, true) => "Your flasks are full or hold another liquid.",
-                (true, false) => "Your flasks are full.",
-                (false, true) => "Your flasks hold another liquid.",
-                _ => null
+                (true, true) => $"Your {vesselName} are full or hold another liquid.",
+                (true, false) => $"Your {vesselName} are full.",
+                _ => $"Your {vesselName} hold another liquid."
             };
-            return reason == null ? null : $"{reason} Use an empty flask to collect {LiquidName(pool.LiquidId)}.";
+            return freshWater ? reason + " Use a water container with room."
+                : $"{reason} Use an empty flask to collect {LiquidName(pool.LiquidId)}.";
         }
 
-        static string Validate(Entity actor, Entity vessel, Zone zone, out LiquidVesselPart part)
+        static string Validate(Entity actor, Entity vessel, Zone zone, out LiquidVesselPart part, bool allowStack = false)
         {
             part = vessel?.GetPart<LiquidVesselPart>();
             if (actor == null || part == null || zone?.GetEntityCell(actor) == null) return "missing-context";
             if (CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0)) return "actor-dead";
             if (actor.GetPart<InventoryPart>()?.Objects.Contains(vessel) != true
                 || vessel.SpatialZone != null || vessel.GetPart<PhysicsPart>()?.InInventory != actor
-                || vessel.GetPart<PhysicsPart>()?.Equipped != null || (vessel.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return "not-carried";
+                || vessel.GetPart<PhysicsPart>()?.Equipped != null
+                || !allowStack && (vessel.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return "not-carried";
             if (part.Capacity <= 0 || part.Volume < 0 || part.Volume > part.Capacity
                 || (part.Volume == 0 ? !string.IsNullOrEmpty(part.LiquidId) : string.IsNullOrEmpty(part.LiquidId))) return "invalid-vessel";
             if (!LiquidRegistry.IsInitialized || (part.Volume > 0 && LiquidRegistry.Get(part.LiquidId) == null)) return "unknown-liquid";
             return null;
         }
-        static bool PoolRecipient(Entity actor, Entity vessel, Zone zone, LiquidVesselPart part)
+        static bool PoolRecipient(Entity actor, Entity vessel, Zone zone, LiquidVesselPart part, bool single = true)
             => WorldResourceActions.ActorCurrent(actor, zone) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
-                && WorldResourceActions.Carried(actor, vessel) && part.ParentEntity == vessel
+                && WorldResourceActions.Carried(actor, vessel, single) && part.ParentEntity == vessel
                 && vessel.GetPart<LiquidVesselPart>() == part && vessel.Parts.Count(candidate => candidate is LiquidVesselPart) == 1;
 
         private static bool StoredRecipient(Entity vessel, LiquidVesselPart part)
