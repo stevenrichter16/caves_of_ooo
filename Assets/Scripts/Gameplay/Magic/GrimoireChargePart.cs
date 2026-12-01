@@ -21,13 +21,14 @@ namespace CavesOfOoo.Core
     /// ~10 charges with cheap re-inking. The prime→detonate loop should
     /// become a habit before it becomes a ration.</para>
     /// </summary>
-    public class GrimoireChargePart : Part, IDescribeState
+    public class GrimoireChargePart : Part, IDescribeState, IInventoryActionReceiptOwner
     {
         public override string Name => "GrimoireCharge";
         public const string ReinkCommand = "ReinkGrimoire";
         internal const string QuotedReinkPrefix = ReinkCommand + "|";
         public static bool IsReinkCommand(string command) => command == ReinkCommand
             || command?.StartsWith(QuotedReinkPrefix, System.StringComparison.Ordinal) == true;
+        public bool OwnsInventoryReceipt(string command) => IsReinkCommand(command);
 
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 30;

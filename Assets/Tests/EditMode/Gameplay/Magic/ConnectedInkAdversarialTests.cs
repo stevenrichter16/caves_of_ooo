@@ -65,6 +65,22 @@ namespace CavesOfOoo.Tests
             Assert.That(vial.GetPart<PhysicsPart>().InInventory, Is.Null);
             Assert.False(Pack.Objects.Contains(vial));
         }
+        [Test] public void InterruptedRefillDoesNotDuplicateAnIndependentlyMovedBook()
+        {
+            var vial = Supply("InkVial");
+            string command = InventorySystem.GetActions(Actor, Book).Single(row => row.Name == "Reink" && !row.IsDisabled).Command;
+            bool moved = false;
+            Actor.AddPart(new AfterProbe { Callback = () => moved = Pack.RemoveObject(Book) && Zone.AddEntity(Book, 4, 4) });
+
+            Assert.False(Act(Book, command));
+            Assert.True(moved);
+            Assert.That(Charges.Charges, Is.EqualTo(3));
+            Assert.That(Zone.GetEntityCell(Book), Is.SameAs(Zone.GetCell(4, 4)));
+            Assert.That(Book.GetPart<PhysicsPart>().InInventory, Is.Null);
+            Assert.False(Pack.Objects.Contains(Book));
+            Assert.True(Pack.Objects.Contains(vial));
+            Assert.That(Units("InkVial"), Is.EqualTo(1));
+        }
         [TestCase("worker-hostile")][TestCase("worker-frozen")][TestCase("moved-desk")][TestCase("distant-player")]
         public void StaleOrUnavailableServiceRefusesWithoutPayment(string fault)
         {
