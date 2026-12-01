@@ -1,8 +1,11 @@
 **Pack Up checks the camp's combined weight — December 1, 2026.**
 The menu uses the same weight rule the action will use. An overweight
-batch stays put. The hint says when packing ends an assigned guard or
-puts out a lit hearth. Handed-over fittings remain in the world and a
-booked box prevents pickup. [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+batch stays put. The hint says when packing clears an assignment or puts
+out a lit hearth. In the signed universal `9991a0c12` Mac app, one Causeway
+action packed the original intake, extended guard and loaded box. Fresh
+Continue kept all three kits, the fitted spar and the silver sand inside
+the box. All 314 focused cases passed. Next, audit saved loadout swaps.
+[Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Camp move checks use the current destination — December 1, 2026.**
 Move previews the effect on an assigned guard. The same fitting, camp name
