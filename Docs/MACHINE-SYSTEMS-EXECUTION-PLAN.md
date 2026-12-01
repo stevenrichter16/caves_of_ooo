@@ -2,8 +2,14 @@
 The last-copy supply accepts three sealed or measured portions at
 25 blots each. The exact bill keeps reusable vessels and uses the
 existing reward and place condition. The independent source review
-and 276 focused Unity checks passed. Packaged play is pending.
-[Supply rules](ECONOMY-SYSTEM.md#writing-ink-for-tines-last-copy)
+and 276 focused Unity checks passed. In the signed universal `5516ce98b`
+Mac build, the traveler carried an earned Marrowstye vial to Tine and
+paid its 25 blots plus two supplied sealed vials. The reusable vial
+stayed in the pack. Controlling the same conversation before and after
+payment verified one handover, the existing copy and 50 XP. Fresh
+Continue kept the payment and reward.
+[Supply rules](ECONOMY-SYSTEM.md#writing-ink-for-tines-last-copy) ·
+[Independent play review](Verification/MachineSystems/TineMeasuredInk20261201/README.md)
 
 **Quillhold five-blot note implementation — December 1, 2026.**
 An original shelf issues one note by moving five pure blots from the

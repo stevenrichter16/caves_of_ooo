@@ -27,13 +27,15 @@ after they are spent. In native play the vial gave 25 spendable rental
 ink that survived Continue.
 [Marrowstye playtest and evidence](Verification/MachineSystems/MarrowstyeInkPreview20261130/README.md)
 
-**Carry prepared ink to another settlement for #2, #8, #21 and #36–40.**
+**Carry prepared ink to another settlement for #2, #8, #36 and #39.**
 Marrowstye’s finite botanical materials can supply a portion of Tine’s
 last copy. A player can combine measured writing ink and sealed vials
 or bring back the Quillhold account. The scribe uses the same quote for
 all physical deliveries and returns the reusable shells. Focused
-native verification passed. Actual delivery replay is pending.
-[Tine’s supply rules](ECONOMY-SYSTEM.md#writing-ink-for-tines-last-copy)
+native verification passed. The Mac trip carried one earned vial to
+Tine and used it alongside two supplied sealed vials. Fresh Continue
+kept the empty vial, completed copy and 50 XP.
+[Tine playtest](Verification/MachineSystems/TineMeasuredInk20261201/README.md)
 
 **Make regional gear-work choices easier to compare.**
 At Posy, the same bench offers lacquer and the Bower sign under

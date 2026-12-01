@@ -3307,6 +3307,13 @@ The user prioritizes reclamation of damaged finds and regional raw materials int
 
 ## Dependency matrix for the twelve machines
 
+The existing Marrowstye ink desk now has a verified off-site consumer.
+Tine’s scribe accepts measured writing ink and genuine sealed vials on
+the same bill. One exact measured vial reached Tine, paid part of the
+bill and stayed in the player’s pack empty. This qualifies that supply
+handover and its existing copy reward.
+[Tine ink delivery](Verification/MachineSystems/TineMeasuredInk20261201/README.md)
+
 The Gleaners’ loaded-zone work account buys one real measure to complete the
 exact well’s repair bill. The steward uses the shared freight route and takes
 custody before making payment available. The original public freight remains a

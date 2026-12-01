@@ -1,0 +1,440 @@
+{
+  "build": {
+    "commit": "5516ce98bf9495a51f883ff1651a1314ce04d325",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 23.77523,
+    "output": "/Users/steven/coo-verification/builds/mac-tine-measured-ink-20261201/CavesOfOoo.app"
+  },
+  "supplies": {
+    "origin": "/Users/steven/coo-verification/runs/MeasuredInk20261201/measured-prepared/c6079358f8fc4e4d83fd8416612932e3",
+    "player": "2699",
+    "measured": "14339",
+    "supplied": [
+      "14340"
+    ],
+    "tick": 17720,
+    "zoneId": "Overworld.12.12.0",
+    "at": {
+      "X": 35,
+      "Y": 6
+    },
+    "ink": 50,
+    "drams": 63
+  },
+  "native": {
+    "red": {
+      "path": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/red.xml",
+      "total": 6,
+      "passed": 2,
+      "failed": 4,
+      "skipped": 0
+    },
+    "receipt": {
+      "path": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/receipt.xml",
+      "total": 276,
+      "passed": 276,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "marrow-ink-control": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/marrow-ink-control/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "075ac7c74c4ae18a79a38d525a2cca88a0f709fd2eee0be072e6bdc85c17a70b",
+      "zone": "Overworld.12.12.0",
+      "tick": 17720,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        35,
+        6
+      ],
+      "scribes": [
+        [
+          "14331",
+          [
+            59,
+            20
+          ]
+        ],
+        [
+          "14271",
+          [
+            66,
+            6
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 25,
+          "Capacity": 25
+        },
+        {
+          "id": "14340",
+          "bp": "InkVial",
+          "InkAmount": 25,
+          "StackCount": 2
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [],
+        "concern.tine.scribe.approach": [],
+        "Tine.ScribeCopyFinished": []
+      }
+    },
+    "marrow-arrived-tine": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/marrow-arrived-tine/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "233933cdc45bf5039fbcdfdf5668b59b659aec92e1f2df932feef13459f0b974",
+      "zone": "Overworld.13.7.0",
+      "tick": 17850,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        39,
+        11
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 25,
+          "Capacity": 25
+        },
+        {
+          "id": "14340",
+          "bp": "InkVial",
+          "InkAmount": 25,
+          "StackCount": 2
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [],
+        "concern.tine.scribe.approach": [],
+        "Tine.ScribeCopyFinished": []
+      }
+    },
+    "tine-ink-inspected": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-ink-inspected/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "1c7e3de9f96f1a7a6ee0c38b24362c59a0fcf5b9b5f4c0fd984eefa4e60cbd5d",
+      "zone": "Overworld.13.7.0",
+      "tick": 18250,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 25,
+          "Capacity": 25
+        },
+        {
+          "id": "14340",
+          "bp": "InkVial",
+          "InkAmount": 25,
+          "StackCount": 2
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [],
+        "concern.tine.scribe.approach": [],
+        "Tine.ScribeCopyFinished": []
+      }
+    },
+    "tine-ink-paid": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-ink-paid/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "9156e227156352e7df8357026a5bd813ef098093dc078dee0a594aea04366981",
+      "zone": "Overworld.13.7.0",
+      "tick": 18250,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 0,
+          "Capacity": 25
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [
+          1
+        ],
+        "concern.tine.scribe.approach": [],
+        "Tine.ScribeCopyFinished": []
+      }
+    },
+    "tine-ink-paid-continued": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-ink-paid-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "9a2ecbc0e631689a7b28ca852e3530a13ac41f30c650d491a6a8937d4b8ae91b",
+      "zone": "Overworld.13.7.0",
+      "tick": 18250,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 0,
+          "Capacity": 25
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [
+          1
+        ],
+        "concern.tine.scribe.approach": [],
+        "Tine.ScribeCopyFinished": []
+      }
+    },
+    "tine-copy-finished": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-copy-finished/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "39c78161ba7a17c243eb5ea97cfc90e38b3d2ec71738bf9e781b66b416a3d496",
+      "zone": "Overworld.13.7.0",
+      "tick": 18260,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 0,
+          "Capacity": 25
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [
+          1
+        ],
+        "concern.tine.scribe.approach": [
+          1
+        ],
+        "Tine.ScribeCopyFinished": [
+          0
+        ]
+      }
+    },
+    "tine-copy-rewarded": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-copy-rewarded/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "c2ed6a5fd863321de05da3964eea50afbd5c4fa6f0aa230aada4b9f83b687e37",
+      "zone": "Overworld.13.7.0",
+      "tick": 18260,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 0,
+          "Capacity": 25
+        },
+        {
+          "id": "17119",
+          "bp": "Codex05",
+          "StackCount": 1
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [
+          1
+        ],
+        "concern.tine.scribe.approach": [
+          1
+        ],
+        "Tine.ScribeCopyFinished": [
+          0
+        ]
+      }
+    },
+    "tine-copy-continued": {
+      "archive": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/tine-copy-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "c2ed6a5fd863321de05da3964eea50afbd5c4fa6f0aa230aada4b9f83b687e37",
+      "zone": "Overworld.13.7.0",
+      "tick": 18260,
+      "hp": "40/40",
+      "actor": "2699",
+      "at": [
+        12,
+        17
+      ],
+      "scribes": [
+        [
+          "17103",
+          [
+            9,
+            16
+          ]
+        ],
+        [
+          "17001",
+          [
+            12,
+            18
+          ]
+        ]
+      ],
+      "ink": 50,
+      "drams": 63,
+      "items": [
+        {
+          "id": "14339",
+          "bp": "WritingInkVial",
+          "Volume": 0,
+          "Capacity": 25
+        },
+        {
+          "id": "17119",
+          "bp": "Codex05",
+          "StackCount": 1
+        }
+      ],
+      "facts": {
+        "concern.tine.scribe.ink.done": [
+          1
+        ],
+        "concern.tine.scribe.approach": [
+          1
+        ],
+        "Tine.ScribeCopyFinished": [
+          0
+        ]
+      }
+    }
+  },
+  "preservation": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/packaged-equipment-kfzk5jlv/preservation.json",
+  "baselinePreservation": "/Users/steven/coo-verification/runs/TineMeasuredInk20261201/packaged-equipment-pifqvmam/preservation.json"
+}

@@ -177,6 +177,7 @@ delivery. Short vessels can be combined through normal liquid transfer
 before delivery. The scribe accepts one complete portion per selected
 vessel. A changed or reserved item invalidates the bill before the ink is
 spent. The completion fact and the exact payment settle together.
+[Marrowstye-to-Tine Mac playtest](Verification/MachineSystems/TineMeasuredInk20261201/README.md)
 
 ## Job and mission rewards
 
