@@ -1,11 +1,16 @@
 **Bellows name the direction and settle the actual cloud move — December 1, 2026.**
 The pack and world action say which way a disclosed cloud moves by
 one square. The commit moves the exact cloud or refuses the action.
-The first six targeted cases reproduced missing bearings, hidden-cloud
-access or a successful command with no move. The initial broad run
-passed 176 checks. Review added exact reversal checks for two
-different later moves. Mac candidate verification is pending.
-[Bellows rules](MACHINE-SYSTEMS-DESIGN.md#hand-bellows-explain-the-limits-of-moving-gas)
+Six initial cases reproduced missing bearings, hidden-cloud access or
+a successful command with no move. All 177 targeted checks passed,
+including exact rollback with independent later cloud movement. In
+the signed Mac build `f31b248cf`, a push and two steps reached the
+same Brine Camp spot as a four-input north detour. The push route
+took one less action and cost one more HP. Fresh Continue retained
+the displaced cloud, and a later Continue retained the acid crust
+skimmed from its former square with a dagger.
+[Bellows rules](MACHINE-SYSTEMS-DESIGN.md#hand-bellows-explain-the-limits-of-moving-gas) ·
+[Mac playtest](Verification/MachineSystems/BellowsPassage20261201/README.md)
 
 **Use the hammer already in hand at the anvil — December 1, 2026.**
 A sound warhammer or peat-packing mallet can dress the same recovered

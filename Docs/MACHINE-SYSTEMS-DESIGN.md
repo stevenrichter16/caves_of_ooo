@@ -714,7 +714,10 @@ The push preview uses the direction on the map and shows the density
 in its details. One action moves the selected visible cloud one
 square. The move settles with that action. If placement refuses,
 the traveler keeps their turn. Normal gas drift, liquid contact and
-nearby heat still apply to the passage.
+nearby heat still apply to the passage. At Brine Camp a traveler
+crossed the vacated square and skimmed acid crust. A north detour
+reached the same place with one more input and one more HP.
+[Matched Mac playtest](Verification/MachineSystems/BellowsPassage20261201/README.md)
 
 **A sounding rod reports terrain and can draw sound hunters.**
 The survey reach and the noise warning are visible separately.
