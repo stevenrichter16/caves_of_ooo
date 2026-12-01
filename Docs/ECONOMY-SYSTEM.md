@@ -115,6 +115,31 @@ any remaining sealed vials in the stack. The new reusable bottle can
 transfer and re-ink. A converted vial is spent, and the action leaves the
 rental balance alone. Notes and measured payments remain subsequent work.
 
+### First ink-note playtest proposal
+
+Start at Quillhold's existing loan shelf with a finite stock of dry
+five-blot notes. Preparing one transfers five blots of pure writing ink
+from the player's chosen vessel into one physical note. Show the exact
+ink and note before the player confirms. Keep that note's identity when
+the player extracts all five blots into a compatible vessel with room.
+The note becomes dry and can be filled again. Extracted ink uses the
+existing liquid transfer, pouring and grimoire rules.
+
+The same shelf can quote an existing book loan using one filled note
+plus the remaining wallet Ink. A 24-Ink quote would show a five-blot
+note and 19 wallet Ink. Move the exact note to the shelf, debit the
+wallet and lend the exact book as one transaction. The loan records the
+total paid, so its normal return still quotes 12 Ink in this example.
+The shelf continues to accept ordinary wallet payment. Change, larger
+denominations and other counters can follow after this path works.
+
+Test wrong, mixed, full and stacked vessels, replaced books and notes,
+stale prices, insufficient Ink, a full pack and interruption after
+staged transfers. Verify both extraction and tender after fresh Continue.
+Use a dose of the recovered liquid on a grimoire and return a note-paid
+loan through the existing shelf. The original sealed-vial and copy-room
+paths retain their existing values.
+
 ## Job and mission rewards
 
 November 26, 2026. Size rewards by what they let the player do after payment.
