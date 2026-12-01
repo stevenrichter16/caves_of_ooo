@@ -1,0 +1,325 @@
+{
+  "baselineSource": "c3e2b362f4ccfcf641d97dce41110f59080a4997",
+  "candidateSource": "bc73aa6077ff983ded0bb7250f94e7c462b586f3",
+  "build": {
+    "output": "/Users/steven/coo-verification/builds/mac-pickup-weight-20261201/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 22.300005,
+    "bytes": 366068237
+  },
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "macHardware": "Apple M5",
+  "suppliedItems": 0,
+  "observed": [
+    {
+      "label": "baseline",
+      "WorldSeed": 65,
+      "tick": 4270,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 36,
+      "packWeight": 20,
+      "hardLimit": 22,
+      "strengthLimit": 240,
+      "pack": [
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "weight": 1
+        },
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        }
+      ],
+      "crate": "18295",
+      "contents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "weight": 3
+        }
+      ],
+      "underfoot": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": null,
+          "weight": 4
+        }
+      ],
+      "saveSha256": "08afdfa32618c327f9cf149d6585331579d68fdaa96a04211535be7580816875"
+    },
+    {
+      "label": "still-over",
+      "WorldSeed": 65,
+      "tick": 4270,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 36,
+      "packWeight": 20,
+      "hardLimit": 22,
+      "strengthLimit": 240,
+      "pack": [
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "weight": 1
+        },
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        }
+      ],
+      "crate": "18295",
+      "contents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "weight": 3
+        }
+      ],
+      "underfoot": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": null,
+          "weight": 4
+        }
+      ],
+      "saveSha256": "4ff073591ab13479f8f0e54556dabfed12678478f19164b8ac05794c22837586"
+    },
+    {
+      "label": "one-pound-down",
+      "WorldSeed": 65,
+      "tick": 4270,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 36,
+      "packWeight": 19,
+      "hardLimit": 22,
+      "strengthLimit": 240,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        }
+      ],
+      "crate": "18295",
+      "contents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "weight": 3
+        }
+      ],
+      "underfoot": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": null,
+          "weight": 4
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": null,
+          "weight": 1
+        }
+      ],
+      "saveSha256": "5b6bed89d87024a3eeeb28513f728941e65e39e2a14fcfbf6fe8e49ccfd469e0"
+    },
+    {
+      "label": "exact-fit-taken",
+      "WorldSeed": 65,
+      "tick": 4280,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 33,
+      "packWeight": 22,
+      "hardLimit": 22,
+      "strengthLimit": 240,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        }
+      ],
+      "crate": "18295",
+      "contents": [],
+      "underfoot": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": null,
+          "weight": 4
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": null,
+          "weight": 1
+        }
+      ],
+      "saveSha256": "08d354aac4e034fe553cdba353c777c68f8bb2930ec9f9aff7d19405bcd3d5cf"
+    },
+    {
+      "label": "exact-fit-continued",
+      "WorldSeed": 65,
+      "tick": 4280,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 33,
+      "packWeight": 22,
+      "hardLimit": 22,
+      "strengthLimit": 240,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "2699",
+          "weight": 3
+        }
+      ],
+      "crate": "18295",
+      "contents": [],
+      "underfoot": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": null,
+          "weight": 4
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": null,
+          "weight": 1
+        }
+      ],
+      "saveSha256": "08d354aac4e034fe553cdba353c777c68f8bb2930ec9f9aff7d19405bcd3d5cf"
+    }
+  ],
+  "testResults": {
+    "matchedBaseline": {
+      "total": 18,
+      "passed": 10,
+      "failed": 8,
+      "seconds": 1.2398862,
+      "sha256": "05a80ff76d39db5b24dba39311f231cd285f46633a0a6e5649535807c7382874",
+      "failures": [
+        "TradeQuoteNamesWholeStackAndActualPurseAfter(True)",
+        "TradeQuoteNamesWholeStackAndActualPurseAfter(False)",
+        "HighlightingAnOffscreenShortcutScrollsItsRowIntoView",
+        "LoadedVesselShowsCombinedWeightAndStrengthLimit",
+        "RefusalStaysForTheSameSelectionAndClearsWhenChoosingAnotherItem",
+        "SelectedLootShowsWeightBeforeTheAction(22,3,\"3 lb | Pack 20/22 lb | 1 lb over\")",
+        "SelectedLootShowsWeightBeforeTheAction(22,2,\"2 lb | Pack 20/22 lb\")",
+        "SelectedLootShowsWeightBeforeTheAction(-1,3,\"3 lb | Pack 20 lb\")"
+      ]
+    },
+    "finalPickupFilter": {
+      "total": 212,
+      "passed": 212,
+      "failed": 0,
+      "seconds": 14.5167667,
+      "sha256": "4514ea0ee57cd73815803d730126d9ab6df5d837dd4fc68bcba751a668f0513f",
+      "failures": []
+    },
+    "tradeReaderFixtureFollowup": {
+      "passed": 41,
+      "failed": 0,
+      "seconds": 1.8819605,
+      "sha256": "aa14de294ff52a4a92ac16d6463f3b6be27fc097d77d9df62a9ed112afdd57b4"
+    }
+  },
+  "preservation": [
+    {
+      "run": "packaged-equipment-faq5uzlt",
+      "matchedNormalSaves": 866,
+      "bothPreferencesExact": true,
+      "fixtureAndAppPinsMatched": true,
+      "stopped": true,
+      "receiptSha256": "6013f12621dc5e077c6e743b10b77eb0efa131f2127db495a0b9ca395a651456"
+    },
+    {
+      "run": "packaged-equipment-zvto3876",
+      "matchedNormalSaves": 866,
+      "bothPreferencesExact": true,
+      "fixtureAndAppPinsMatched": true,
+      "stopped": true,
+      "receiptSha256": "c92416fef39922a282ab78b4933d0e0194c969c4a5378d0152611b3c82faa9db"
+    }
+  ],
+  "screenshotsSha256": {
+    "01-old-list.png": "c2b290959ba3a7bf3d2ab0ff07962914ab20d3280569910435d88023d2410a5d",
+    "02-one-pound-over.png": "c9547683725f94a561a756c05bb654d0d2dc9183245e59b5ccbb69a9501b9e90",
+    "03-exact-fit.png": "7520d208a880a00f687d64b97e321c9dde99e67472deab0c55ab36a913f0c899",
+    "04-ground-selection.png": "00f6ce506f1dc62cb9c046e69e2094c43f544a82e945491645829db6c7882367",
+    "05-empty-after-continue.png": "23a0964ea24bddc6e4ef343141b5def34551348c1e4cee1fa82a2748e3c0e746"
+  }
+}

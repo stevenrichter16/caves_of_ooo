@@ -1,3 +1,13 @@
+**Ordinary pickup shows the selected weight before Take — December 1, 2026.**
+The selected stack shows its weight and the applicable pack limit in the
+existing pickup status line. The same line shows actual refusals, then
+refreshes as the traveler browses. A loaded vessel includes its contents.
+In the signed Mac `bc73aa607`, the original Cinderhold clay showed one
+pound over before Take. Putting down one pound cleared the warning and
+the same packet fit at 22 pounds. Fresh Continue kept it in the pack and
+the crate empty. All 212 focused checks passed.
+[Mac playtest](Verification/MachineSystems/PickupWeight20261201/README.md)
+
 **A released workshop crate offers two usable finds — December 1, 2026.**
 The existing Cinderhold workshop crate starts with a loose iron spike
 and one three-pound dry clay packet when the town is newly generated.
