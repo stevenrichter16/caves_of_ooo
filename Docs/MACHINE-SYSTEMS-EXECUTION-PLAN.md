@@ -1,3 +1,14 @@
+**A recipe book can teach one verified lesson — December 1, 2026.**
+All 210 focused cases passed. The signed universal `8e6e7ec8c` Mac app
+read a controlled partial edition of the existing starter book and listed
+only the rough field haft. Crafting consumed one earned timber and
+provided a second haft. Repeat reading cost no turn. Fresh Continue kept
+the learned recipe after the original book was set down. The two edited
+lesson fields and the original save are recorded in the evidence.
+The sealed and measured ink desk work is already qualified for item 29.
+Next, check what the Sill pocket says after one of its two gathers.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Repair details show the actual clay mix ready in your pack — December 1, 2026.**
 The signed universal `9fab743a1` Mac app showed one fire clay and one
 prepared lining clay on both F1 and Examine. Each read stayed at 3170.
@@ -5,8 +16,7 @@ One action restored the original Peat Works rig and spent the two exact
 measures. Fresh Continue kept the restoration at 3180. One prepared
 measure was supplied in the private copy. All 314 focused cases passed
 across the six authored repair bills and the existing rig paths. The
-same selector protects booked and reserved materials. Next, audit
-recipe books and the partial lesson form.
+same selector protects booked and reserved materials.
 [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Lamp oil shows its actual refill and appears before spreading — December 1, 2026.**
