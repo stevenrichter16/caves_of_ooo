@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Data;
 
@@ -52,7 +53,7 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Stand beside the anvil and choose Dress iron point on a recovered iron blank.");
-            guide.Needs.Add("one recovered iron blank and a sound warhammer or assembled peat-packing mallet loose in your pack");
+            guide.Needs.Add("one recovered iron blank and a sound warhammer or assembled peat-packing mallet, carried or wielded");
             guide.Limits.Add("One action spends the blank and makes one iron spike in your pack. Keep the hammer.");
         }
     }
@@ -66,6 +67,9 @@ namespace CavesOfOoo.Core
         readonly Cell actorCell, anvilCell;
         readonly Func<bool> toolIdentity;
         readonly PhysicsPart physics;
+        readonly InventoryPart pack;
+        readonly Entity equippedBy;
+        readonly (BodyPart Slot, int Id, bool First)[] grip;
         readonly int weight;
         readonly WeaponAssemblyPart assembly;
         readonly string head, haft, binding;
@@ -85,6 +89,9 @@ namespace CavesOfOoo.Core
             anvilCell = zone.GetEntityCell(anvil);
             toolIdentity = RouteWorkMenu.Identity(tool);
             physics = tool.GetPart<PhysicsPart>();
+            pack = actor.GetPart<InventoryPart>();
+            equippedBy = physics.Equipped;
+            grip = Grip(actor, tool);
             weight = physics.Weight;
             assembly = tool.GetPart<WeaponAssemblyPart>();
             head = assembly?.BladeBlueprint;
@@ -116,24 +123,52 @@ namespace CavesOfOoo.Core
         {
             var anvil = FindAnvil(actor, zone);
             if (anvil == null) return null;
-            var hammer = actor.GetPart<InventoryPart>().Objects
+            var pack = actor.GetPart<InventoryPart>();
+            var hammer = pack.Objects.Concat(pack.EquippedItems.Values).Distinct()
                 .Where(item => Available(actor, source, anvil, item, zone, factory))
-                .OrderBy(item => item.ID, StringComparer.Ordinal).FirstOrDefault();
+                .OrderBy(item => item.GetPart<PhysicsPart>().Equipped == actor)
+                .ThenBy(item => item.ID, StringComparer.Ordinal).FirstOrDefault();
             return hammer == null ? null : new AnvilPointWorkReceipt(actor, source, anvil, hammer, zone, factory);
+        }
+
+        static (BodyPart Slot, int Id, bool First)[] Grip(Entity actor, Entity hammer)
+            => actor.GetPart<Body>()?.GetParts().Where(slot => slot._Equipped?.ID == hammer.ID)
+                .Select(slot => (slot, slot.ID, slot.FirstSlotForEquipped)).ToArray()
+                ?? Array.Empty<(BodyPart, int, bool)>();
+
+        static bool HasHammer(Entity actor, Entity hammer)
+        {
+            var pack = actor.GetPart<InventoryPart>();
+            if (WorldResourceActions.Carried(actor, hammer))
+                return !pack.EquippedItems.Values.Any(item => item?.ID == hammer.ID);
+
+            var physics = hammer.GetPart<PhysicsPart>();
+            if (pack?.ParentEntity != actor || physics?.ParentEntity != hammer || !physics.Takeable
+                || hammer.GetPart<StackerPart>() is { StackCount: not 1 }
+                || !BladeDefense.IsHeldWeapon(actor, hammer.GetPart<MeleeWeaponPart>())
+                || pack.Objects.Any(item => item?.ID == hammer.ID))
+                return false;
+
+            var grip = Grip(actor, hammer);
+            return grip.Count(hand => hand.First) == 1
+                && grip.Select(hand => hand.Id).Distinct().Count() == grip.Length
+                && pack.EquippedItems.Values.Count(item => item?.ID == hammer.ID) == grip.Length
+                && grip.All(hand => hand.Slot.Type == "Hand" && hand.Slot._Equipped == hammer
+                    && !hand.Slot.Abstract && !hand.Slot.IsUnsupported()
+                    && pack.EquippedItems.TryGetValue(hand.Id.ToString(), out var item) && item == hammer);
         }
 
         static bool Available(Entity actor, Entity source, Entity anvil, Entity hammer, Zone zone, EntityFactory factory)
         {
-            if (hammer == null || hammer.ID == actor.ID || hammer.ID == source.ID || hammer.ID == anvil.ID
-                || !WorldResourceActions.Carried(actor, hammer) || hammer.GetPart<PhysicsPart>().Solid
+            if (string.IsNullOrEmpty(hammer?.ID) || hammer.ID == actor.ID || hammer.ID == source.ID || hammer.ID == anvil.ID
+                || !HasHammer(actor, hammer) || hammer.GetPart<PhysicsPart>().Solid
                 || !hammer.HasTag("Item") || hammer.HasTag("Creature") || hammer.HasTag("Terrain")
                 || hammer.HasPart<SpatialFootprintPart>() || hammer.HasEffect<BrokenEffect>() || hammer.HasEffect<FrozenEffect>()
                 || RepairablePart.BlocksFunction(hammer) || CombatSystem.IsDeathHandled(hammer)
                 || hammer.GetStat("Hitpoints") != null && hammer.GetStatValue("Hitpoints") <= 0
                 || hammer.GetPart<DestructiblePart>() is { Gone: true } || hammer.GetPart<DestructiblePart>() is { HP: <= 0 }
                 || hammer.GetPart<MeleeWeaponPart>()?.ParentEntity != hammer
-                || zone.GetReadOnlyEntities().Any(e => e.ID == hammer.ID)
-                || actor.GetPart<InventoryPart>().EquippedItems.Values.Any(e => e?.ID == hammer.ID))
+                || zone.GetReadOnlyEntities().Any(e => e.ID == hammer.ID))
                 return false;
 
             if (hammer.BlueprintName == "Warhammer") return !hammer.HasPart<WeaponAssemblyPart>();
@@ -151,7 +186,8 @@ namespace CavesOfOoo.Core
                 && component.TryGetValue("Slot", out var declared) && string.Equals(declared, slot, StringComparison.OrdinalIgnoreCase);
 
         public bool Current()
-            => toolIdentity() && Tool.GetPart<PhysicsPart>() == physics && physics.Weight == weight
+            => actor.GetPart<InventoryPart>() == pack && toolIdentity() && Tool.GetPart<PhysicsPart>() == physics
+                && physics.Weight == weight && physics.Equipped == equippedBy && Grip(actor, Tool).SequenceEqual(grip)
                 && Tool.GetPart<WeaponAssemblyPart>() == assembly && assembly?.BladeBlueprint == head
                 && assembly?.HaftBlueprint == haft && assembly?.BindingBlueprint == binding
                 && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(Anvil) == anvilCell

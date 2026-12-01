@@ -57,7 +57,7 @@ namespace CavesOfOoo.Core
             {
                 bool acceptsAnvil = AnvilPointWorkReceipt.Supports(d);
                 if (acceptsAnvil && AnvilPointWorkReceipt.FindAnvil(actor, zone) != null)
-                    misses.Add(new Miss(NoTool, "Carry a sound warhammer or assembled peat-packing mallet loose in your pack."));
+                    misses.Add(new Miss(NoTool, "Carry or wield a sound warhammer or assembled peat-packing mallet."));
                 else
                 {
                     // An unready forge or rig within reach explains its own fault.

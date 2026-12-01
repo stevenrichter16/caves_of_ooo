@@ -1137,7 +1137,7 @@ local rate follows the physical working scales and the saved expiry.
     [Evidence](Verification/MachineSystems/FieldHaftDoorBrace20261126/README.md)
 
     The recovered iron blank has an anvil method with a sound carried
-    hammer. The ready forge and anvil pay the same blank and produce the
+    or wielded hammer. The ready forge and anvil pay the same blank and produce the
     same spike. At Cinderhold the player used the new spike and recovered
     wood to make bellows with an ordinary bought and cut binding.
     [Evidence](Verification/MachineSystems/AnvilColdDressing20261126/README.md)

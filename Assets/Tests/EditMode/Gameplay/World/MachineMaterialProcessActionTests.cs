@@ -48,9 +48,11 @@ namespace CavesOfOoo.Tests
             Zone.RemoveEntity(forge);Assert.True(Act(Packed("SalvagedTimber"),"PrepareRecipe|shape_haft"));Assert.AreEqual(1,Count("FieldHaftComponent"));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void PhysicalAnvilAndSoundHammerGiveTheExistingPoint(bool peatMallet)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void PhysicalAnvilAndSoundHammerGiveTheExistingPoint(bool peatMallet, bool equip)
         {
             Entity hammer;
             if (peatMallet)
@@ -58,6 +60,7 @@ namespace CavesOfOoo.Tests
                     Carry("OakHaftComponent"), Carry("LeatherBindingComponent"), out hammer, out _));
             else
                 hammer = Carry("Warhammer");
+            if (equip) Assert.True(InventorySystem.Equip(Actor, hammer));
             var blank = Carry(Blank);
             var anvil = Place("SmithAnvil");
             Assert.IsNull(anvil.GetPart<ForgePart>());
@@ -69,7 +72,13 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(blank, row.Command));
             Assert.AreEqual(0, Count(Blank));
             Assert.AreEqual(1, Count("IronSpikeComponent"));
-            Assert.AreSame(hammer, Pack.Objects.Single(e => e.ID == hammer.ID));
+            if (equip)
+            {
+                Assert.That(hammer.GetPart<PhysicsPart>().Equipped, Is.SameAs(Actor));
+                Assert.That(Pack.EquippedItems.Values.Distinct().Single(e => e.ID == hammer.ID), Is.SameAs(hammer));
+                Assert.That(Pack.Objects.Contains(hammer), Is.False);
+            }
+            else Assert.AreSame(hammer, Pack.Objects.Single(e => e.ID == hammer.ID));
             Assert.AreEqual(0, Count("SalvagedTimber"));
         }
 
@@ -77,11 +86,14 @@ namespace CavesOfOoo.Tests
         [TestCase("anvil-denied")]
         [TestCase("hammer-displaced")]
         [TestCase("hammer-changed")]
+        [TestCase("hammer-lost-grip")]
         public void AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(string change)
         {
             var blank = Carry(Blank);
             var anvil = Place("SmithAnvil");
             var hammer = Carry("Warhammer");
+            if (change == "hammer-lost-grip") Assert.True(InventorySystem.Equip(Actor, hammer));
+            var hand = Pack.FindEquippedBodyPart(hammer);
             var gate = new TestAnvilAccess();
             anvil.AddPart(gate);
             string command = Cmd(blank, "point");
@@ -99,12 +111,14 @@ namespace CavesOfOoo.Tests
                     Assert.True(Zone.AddEntity(hammer, 10, 10));
                 }
                 if (change == "hammer-changed") hammer.GetPart<PhysicsPart>().Weight++;
+                if (change == "hammer-lost-grip") hand._Equipped = null;
             } });
             Assert.False(Act(blank, command));
             Assert.AreSame(blank, Packed(Blank));
             Assert.AreEqual(0, Count("IronSpikeComponent"));
             if (change == "hammer-displaced") Assert.NotNull(Zone.GetEntityCell(hammer));
             if (change == "hammer-changed") Assert.AreEqual(17, hammer.GetPart<PhysicsPart>().Weight);
+            if (change == "hammer-lost-grip") Assert.IsNull(hand._Equipped);
         }
 
         sealed class TestAnvilAccess : Part, IStationAccessGuard

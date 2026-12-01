@@ -1,3 +1,14 @@
+**Use the hammer already in hand at the anvil — December 1, 2026.**
+A sound warhammer or peat-packing mallet can dress the same recovered
+blank while wielded. The receipt keeps the exact tool and valid grip.
+The original loose route and ready forge still work. The Mac
+baseline assembled a mallet from the existing Peat Works head,
+reclaimed timber and braided cord. The old anvil's option disappeared
+when the player equipped it. Both equipped native cases initially
+failed, both loose controls passed, and all 282 focused checks passed
+after the change. Mac candidate verification is pending.
+[Reclamation](MACHINE-RECLAMATION-PROCESSING.md#cold-dressing-at-a-separate-anvil)
+
 **A boxed perch pickup explains the blocked leg — December 1, 2026.**
 At The Second Bowl, Sella's unavailable pickup row can distinguish
 Mira's walk to the box from the loaded walk to the buyer. The new

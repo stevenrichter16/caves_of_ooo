@@ -25,7 +25,7 @@ The iron blank weighs 3, matching IronSpikeComponent. The released source weighs
 ### Cold dressing at a separate anvil
 
 The existing point process can also use an intact adjoining anvil and one
-sound hammer carried loose. It preserves the same blank, one-action
+sound hammer carried loose or already wielded. It preserves the same blank, one-action
 cost, iron spike and pack destination. The forge method remains the first
 choice within reach. A warhammer and an assembled peat-packing mallet qualify.
 Neither a loose head nor a generic cudgel qualifies. The anvil offers only cold
@@ -34,7 +34,8 @@ dressing of this blank. It supplies no heat, dismantling or general forge work.
 The exact anvil, actor, hammer, assembled components and blank are captured in
 the existing process quote. Visibility, access, custody and readiness must
 survive execution and its callbacks. Finish once or leave the source and output
-unchanged. Existing anvils gain only the stateless capability on load, without
+unchanged. Wielded tools use the actor's valid hand slots. Losing or changing
+the quoted grip stops the action. Existing anvils gain only the stateless capability on load, without
 creation replay. Mundane metalwork follows the material culture documented in
 `Lore/History/08_MaterialCulture.md` and leaves lore and faction ownership intact.
 
@@ -46,6 +47,13 @@ made the spike and retained the mallet. The player used the spike, reclaimed
 wood and a binding cut from a bought offcut to make hand bellows. Two fresh
 Continues kept the spike and the later bellows, respectively.
 [Evidence](Verification/MachineSystems/AnvilColdDressing20261126/README.md)
+
+The December 1 Cinderhold baseline reclaimed the original released tool,
+shaped its recovered timber, and braided a carried cord. These parts and
+the head from Peat Works made a sound field-hafted mallet. The old anvil
+offered the same blank while the mallet was loose. Equipping the mallet
+removed that offer from the anvil menu. The new receipt keeps track of
+the exact tool and grip without changing the ordinary forge option.
 
 ## Source corrections and boundaries
 
