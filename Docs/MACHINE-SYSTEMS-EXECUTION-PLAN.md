@@ -1,3 +1,11 @@
+**Cinderhold box placement is the next trade dependency — November 30, 2026.**
+Native take-up kept both moss units in the same box. The packed road
+at (40,11) refused redeployment. The original long-return trip used a
+box preinstalled by the old private setup. Two off-road grass sites
+pass physical checks and require a workshop placement permission.
+The surveyed routes are 23 out and 23 back, or 27 out and 19 back.
+[Native refusal, exact cargo and placement survey](Verification/MachineSystems/CinderholdLoadingPlacement20261130/README.md)
+
 **Cinderhold’s next daily lot reaches Brinna across town — November 30, 2026.**
 The exact old save showed 12 steps out and a 52-step clear return.
 At dawn the porter took the two-unit stack. Fresh Continue preserved

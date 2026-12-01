@@ -11,8 +11,9 @@ and a clear 52-step return from its loading stance to Brinna. The runtime
 comparison resumed the same privately staged save at tick 9600. Brinna
 was at (19,19), the box was at (66,12), and the second lot was already
 inside. The earlier controlled setup regenerated Cinderhold, cleared its
-hostiles, split the originally harvested stack, positioned the player and
-set the initial clock before the agreement. This replay left that setup
+hostiles, installed the supplied box on packed road, split the originally
+harvested stack, positioned the player and set the initial clock before
+the agreement. [Ordinary placement follow-up](../CinderholdLoadingPlacement20261130/README.md) This replay left that setup
 intact and used normal movement, waiting, Examine, trade and Continue.
 
 | Checkpoint | What happened |

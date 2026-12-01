@@ -12,7 +12,7 @@
     ]
   },
   "baseSave": "/Users/steven/coo-verification/runs/TradeRepeatMoss20261130/second-away/c6079358f8fc4e4d83fd8416612932e3",
-  "fixtureScope": "Original controlled Cinderhold branch with generated town, initial hostile removals, initial split, player placement and clock adjustments. Outcomes in this replay use normal movement, waiting, Examine, Continue and trade.",
+  "fixtureScope": "Original controlled Cinderhold branch with generated town, initial hostile removals, a supplied box installed on packed road, initial split, player placement and clock adjustments. Outcomes in this replay use normal movement, waiting, Examine, Continue and trade.",
   "tests": {
     "red": {
       "artifact": "/Users/steven/coo-verification/runs/TradeLongReturn20261130/red.xml",

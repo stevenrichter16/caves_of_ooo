@@ -1,0 +1,243 @@
+{
+  "runtime": "f8061141d6e2f216db2b7f377ccaffad7be94e18",
+  "nativeRefusal": "/Users/steven/coo-verification/runs/TradeMidtownBox20261130/packaged-equipment-f95dxic0/placement-refusal.txt",
+  "surveyArtifact": "/Users/steven/coo-verification/runs/TradeMidtownBox20261130/verge-survey.json",
+  "surveyChecksum": "db25dfa0a95f9f9f305b4a1986b22bc0f201d964016f31e52072907d5435a035",
+  "surveySelection": {
+    "snapshots": [
+      {
+        "label": "pre-dawn",
+        "tick": 8910,
+        "at": "(52, 7)",
+        "boxInPack": false,
+        "placementSerial": 1,
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "Payout": 0,
+        "Escrow": 0,
+        "ScheduleNote": null,
+        "boxID": "33206",
+        "boxAt": "(66, 12)",
+        "cargo": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "count": 2
+          }
+        ],
+        "purse": 7,
+        "hp": 42
+      },
+      {
+        "label": "lifted",
+        "tick": 9070,
+        "at": "(65, 11)",
+        "boxInPack": true,
+        "placementSerial": 1,
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "Payout": 0,
+        "Escrow": 0,
+        "ScheduleNote": null,
+        "boxID": "33206",
+        "boxAt": null,
+        "cargo": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "count": 2
+          }
+        ],
+        "purse": 7,
+        "hp": 42
+      },
+      {
+        "label": "packed-midpoint",
+        "tick": 9310,
+        "at": "(41, 11)",
+        "boxInPack": true,
+        "placementSerial": 1,
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "Payout": 0,
+        "Escrow": 0,
+        "ScheduleNote": null,
+        "boxID": "33206",
+        "boxAt": null,
+        "cargo": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "count": 2
+          }
+        ],
+        "purse": 7,
+        "hp": 42
+      }
+    ],
+    "outcomes": [
+      {
+        "name": "dawn",
+        "tick": 9600,
+        "buyer": "(19, 19)",
+        "sites": [
+          {
+            "x": 34,
+            "y": 10,
+            "Reasons": [
+              "poi-zone"
+            ],
+            "terrain": [
+              "Grass"
+            ],
+            "outbound": 23,
+            "home": 23
+          },
+          {
+            "x": 34,
+            "y": 15,
+            "Reasons": [
+              "poi-zone"
+            ],
+            "terrain": [
+              "Grass"
+            ],
+            "outbound": 27,
+            "home": 19
+          },
+          {
+            "x": 40,
+            "y": 11,
+            "Reasons": [
+              "poi-zone",
+              "ground",
+              "open-neighbours",
+              "stairs-doors"
+            ],
+            "terrain": [
+              "RoadStone"
+            ],
+            "outbound": 17,
+            "home": 29
+          },
+          {
+            "x": 66,
+            "y": 12,
+            "Reasons": [
+              "poi-zone",
+              "ground"
+            ],
+            "terrain": [
+              "RoadStone",
+              "CampBox"
+            ],
+            "outbound": 12,
+            "home": null
+          }
+        ]
+      },
+      {
+        "name": "packed",
+        "tick": 9310,
+        "buyer": "(55, 7)",
+        "sites": [
+          {
+            "x": 34,
+            "y": 10,
+            "Reasons": [
+              "poi-zone"
+            ],
+            "terrain": [
+              "Grass"
+            ],
+            "outbound": 23,
+            "home": 21
+          },
+          {
+            "x": 34,
+            "y": 15,
+            "Reasons": [
+              "poi-zone"
+            ],
+            "terrain": [
+              "Grass"
+            ],
+            "outbound": 27,
+            "home": 25
+          },
+          {
+            "x": 40,
+            "y": 11,
+            "Reasons": [
+              "poi-zone",
+              "ground",
+              "open-neighbours",
+              "stairs-doors"
+            ],
+            "terrain": [
+              "RoadStone"
+            ],
+            "outbound": 17,
+            "home": 15
+          },
+          {
+            "x": 66,
+            "y": 12,
+            "Reasons": [
+              "poi-zone",
+              "ground"
+            ],
+            "terrain": [
+              "RoadStone"
+            ],
+            "outbound": 12,
+            "home": 12
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "artifact": "/Users/steven/coo-verification/runs/TradeMidtownBox20261130/packaged-equipment-f95dxic0/preservation.json",
+    "sha256": "dae8d7a1d5c3b2237a199bae7a27e100343e217ccd7c88c0f50903a9ab6a416a",
+    "receipt": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "a034dd38c98db1c9908d3ce5bf9a467813684e8709167ce6a95415f17a964f13",
+        "Quick.json.bak": "fa43a3236ac18da5456195dd94e607fcd6cd286f7b62e253ecfce732e4a6f507",
+        "Quick.sav.gz": "7c57ddd832275e1b8817dda82f38eda7c3bd12fdae906eca0fdead21d70be818",
+        "Quick.sav.gz.bak": "4145ef7b72057673d7400403998df9c6340b3b7fe49add5330b89ac728197bfb"
+      },
+      "playerStopped": true
+    }
+  },
+  "screenshots": {
+    "01-midtown-refusal.png": "8d36616dcc207dc94f1008ec5fdcb4db011f98ba7d35b59792c058be35f641d0"
+  }
+}
