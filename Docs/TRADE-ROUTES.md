@@ -220,6 +220,24 @@ include the current visible footing along the quoted walk. The fare
 and ordinary shortest-clear-walk fallback still use steps. Unknown
 footing stays out of the quote.
 
+#### Ressa’s clay pickup over soft peat
+
+The two ways to book this local sale use the same existing 16-dram
+payment and exact box. The standard walk follows the clear route. A
+saved outbound walk can go around the softer ground and still reach
+the same dry landing. Ressa chooses a clear return to the rig after
+loading. The booking quote uses the porter’s existing walking
+estimate for both legs. Visible footing adds its actual effort, rounded
+at the end of each leg using Ressa’s current pace and the loaded pace for
+the return. The estimate covers walking time. Pickup, stops and later
+obstructions affect actual arrival.
+
+The Mac baseline reached the generated six-square soft patch and
+installed a supplied still and box on the dry south side. The player
+put one supplied clay measure in the box and saved a firm approach.
+The original quote offered both walks for 16 drams. It showed 13
+steps for the standard route and about 15 for the recorded approach.
+
 #### Where a route comes from
 
 The paid local loading marker offers three route sources. The standard

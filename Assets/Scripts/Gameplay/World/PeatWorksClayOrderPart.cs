@@ -179,23 +179,32 @@ namespace CavesOfOoo.Core
             string refusal = null;
             foreach (var still in zone.GetReadOnlyEntitiesWithPart<FieldPickupPlanPart>())
             {
-                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out int there, out int back, out string reason))
+                if (!Quote(role, seller, zone, order, still, out var plan, out var clay, out var landing, out var outward, out var inward, out string reason))
                 {
                     refusal ??= reason;
                     continue;
                 }
-                string key = BookingKey(seller, role.ParentEntity, plan, clay, landing, order?.Revision ?? 0, there, back);
+                var buyer = role.ParentEntity;
+                int there = outward.Count;
+                string key = BookingKey(seller, buyer, plan, clay, landing, order?.Revision ?? 0, there, inward.Count);
                 string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
                 const string payment = "No fee. Pay ready at pickup. Claim from Ressa or cutters' notice.";
-                string loaded = $"{back} loaded to rig.";
-                rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — standard route", key,
+                string loaded = $"{inward.Count} loaded to rig.";
+                int pace = buyer.GetStatValue("Speed", TurnManager.DefaultSpeed);
+                int loadedPace = buyer.GetPart<InventoryPart>().SpeedWithAddedObject(clay);
+                var backTurns = LocalPorterQuote.EstimateWalkingTurns(inward, loadedPace, out _);
+                var standard = rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — standard route", key,
                     $"{there} {(there == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                     'v', 55, time: ActionTime.OneAction);
-                foreach (var choice in PickupWalks(seller, role.ParentEntity, zone, landing))
-                    rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — saved route: {choice.walk.Route.Name}",
+                standard.WorldMenuAside = WalkingEstimate(outward, pace, backTurns);
+                foreach (var choice in PickupWalks(seller, buyer, zone, landing))
+                {
+                    var saved = rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — saved route: {choice.walk.Route.Name}",
                         key + "|" + choice.key,
-                        $"About {choice.steps} {(choice.steps == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
+                        $"About {choice.steps.Count} {(choice.steps.Count == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                         '\0', 54, time: ActionTime.OneAction);
+                    saved.WorldMenuAside = WalkingEstimate(choice.steps, pace, backTurns);
+                }
                 offered = true;
             }
             if (!offered)
@@ -203,10 +212,17 @@ namespace CavesOfOoo.Core
                     refusal ?? "Plan a pickup from your camp still and put one measure of clay in its box.", 'v', 55);
         }
 
-        private static bool Quote(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, Entity still,
-            out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out int there, out int back, out string refusal)
+        private static string WalkingEstimate(IReadOnlyList<Cell> outward, int pace, int? back)
         {
-            plan = still.GetPart<FieldPickupPlanPart>(); clay = null; landing = null; there = back = 0;
+            var there = LocalPorterQuote.EstimateWalkingTurns(outward, pace, out _);
+            return there.HasValue && back.HasValue ? $"≈{there.Value}/{back.Value} turns" : null;
+        }
+
+        private static bool Quote(PeatWorksCutterPart role, Entity seller, Zone zone, PeatWorksClayOrderPart order, Entity still,
+            out FieldPickupPlanPart plan, out Entity clay, out Cell landing, out IReadOnlyList<Cell> outward,
+            out IReadOnlyList<Cell> inward, out string refusal)
+        {
+            plan = still.GetPart<FieldPickupPlanPart>(); clay = null; landing = null; outward = inward = null;
             refusal = null;
             var buyer = role.ParentEntity;
             if (plan == null || !plan.TryGetStillPickupLayout(seller, zone, out landing) || LocalPorterReservationPart.Blocks(plan.Storage))
@@ -225,11 +241,10 @@ namespace CavesOfOoo.Core
             if (!LocalPorterPart.ClearStep(buyer, zone, landing) || PlacementCheck.Hazard(zone, landing, buyer))
                 return Hold("Ressa needs a clear loading square. Clear it or choose a different one at the still.", out refusal);
             var stop = landing;
-            var outward = LocalPorterPart.Route(buyer, plan.Storage, zone, cell => cell == stop);
-            var inward = RouteHome(buyer, zone, stop);
+            outward = LocalPorterPart.Route(buyer, plan.Storage, zone, cell => cell == stop);
+            inward = RouteHome(buyer, zone, stop);
             if (outward == null || inward == null)
                 return Hold("Ressa needs a short, clear route to the box and back. Clear a passage or set up closer.", out refusal);
-            there = outward.Count; back = inward.Count;
             return true;
         }
 
@@ -239,7 +254,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private static IEnumerable<(BookedFreightWalk walk, int steps, string key)> PickupWalks(
+        private static IEnumerable<(BookedFreightWalk walk, IReadOnlyList<Cell> steps, string key)> PickupWalks(
             Entity seller, Entity buyer, Zone zone, Cell landing)
         {
             if (RouteRecording.Get(seller)?.Saved is not { } routes) yield break;
@@ -251,7 +266,7 @@ namespace CavesOfOoo.Core
                 string key = Uri.EscapeDataString(route.Name) + ":"
                     + string.Join(",", walk.Route.Points.Select(point => $"{point.X}/{point.Y}/{point.Required}")) + ":"
                     + string.Join(",", steps.Select(step => $"{step.X}/{step.Y}"));
-                yield return (walk, steps.Count, key);
+                yield return (walk, steps, key);
             }
         }
 
@@ -263,9 +278,9 @@ namespace CavesOfOoo.Core
             var anchor = Notice(zone);
             var account = At(zone);
             if (still == null || anchor == null || !Quote(role, seller, zone, account, still, out var plan, out var clay,
-                    out var landing, out int there, out int back, out _)) return false;
+                    out var landing, out var outward, out var inward, out _)) return false;
             var buyer = role.ParentEntity;
-            string key = BookingKey(seller, buyer, plan, clay, landing, account?.Revision ?? 0, there, back);
+            string key = BookingKey(seller, buyer, plan, clay, landing, account?.Revision ?? 0, outward.Count, inward.Count);
             string walkKey = bits.Length == 12 ? bits[11] : null;
             var walk = walkKey == null ? null : PickupWalks(seller, buyer, zone, landing).FirstOrDefault(choice => choice.key == walkKey).walk;
             if (walkKey == null ? command != key : walk == null || command != key + "|" + walkKey) return false;

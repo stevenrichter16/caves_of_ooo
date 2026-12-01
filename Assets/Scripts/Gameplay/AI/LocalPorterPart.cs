@@ -375,14 +375,19 @@ namespace CavesOfOoo.Core
             FreeBefore = freeBefore;
             Steps = steps;
             Pace = pace;
+            ClearWalkingTurns = EstimateWalkingTurns(steps, pace, out int energy);
+            WalkingEnergy = energy;
+        }
+
+        internal static int? EstimateWalkingTurns(IReadOnlyList<Cell> steps, int pace, out int energy)
+        {
             // The scheduler retains extra energy between steps, so round the
             // leg once. One normal turn earns a whole action at DefaultSpeed.
-            int energy = steps.Count * TurnManager.ActionThreshold;
+            energy = steps.Count * TurnManager.ActionThreshold;
             foreach (Cell step in steps)
                 energy += WalkingFootingPart.EntrySurcharge(step, disclosedOnly: true);
             long energyPerNormalTurn = (long)TurnManager.ActionThreshold * pace;
-            WalkingEnergy = energy;
-            ClearWalkingTurns = pace > 0
+            return pace > 0
                 ? (int)(((long)energy * TurnManager.DefaultSpeed + energyPerNormalTurn - 1) / energyPerNormalTurn)
                 : null;
         }

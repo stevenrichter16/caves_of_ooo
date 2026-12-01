@@ -273,6 +273,40 @@ namespace CavesOfOoo.Tests
             return RouteRecording.Get(player).Saved.Single();
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ClayQuotesAccountForDisclosedFootingOnBothLegs(bool visible)
+        {
+            var (cutter, _, box, _) = PrepareClaySale();
+            var recorded = RecordPickupWalk(cutter, box);
+            Assert.That(cutter.GetStatValue("Speed"), Is.EqualTo(TurnManager.DefaultSpeed));
+            var landing = works.GetCell(41, 3);
+            var home = works.GetEntityCell(cutter);
+            var finder = typeof(LocalPorterPart).GetMethod("RouteToCell", BindingFlags.Static | BindingFlags.NonPublic);
+            List<Cell> Route(Cell target, Cell finish, Cell start = null) => (List<Cell>)finder.Invoke(null,
+                new object[] { cutter, target, works, new Func<Cell, bool>(cell => cell == finish), start, Type.Missing });
+            var outward = Route(works.GetEntityCell(box), landing);
+            var inward = Route(works.GetCell(56, 5), home, landing);
+            var savedFinder = typeof(BookedFreightWalk).GetMethod("FromLocalToLanding", BindingFlags.Static | BindingFlags.NonPublic);
+            var arguments = new object[] { recorded, cutter, works, landing, null };
+            Assert.That(savedFinder.Invoke(null, arguments), Is.Not.Null);
+            var saved = (List<Cell>)arguments[4];
+            var soft = outward.Intersect(inward).Intersect(saved).First(cell => cell.Objects.Any(item => item.HasTag("Terrain")));
+            soft.Objects.First(item => item.HasTag("Terrain")).AddPart(new WalkingFootingPart { ExtraStepEnergy = 500 });
+            soft.Explored = true;
+            soft.IsVisible = visible;
+
+            var rows = Menu(cutter);
+            var standard = rows.Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            var walked = rows.Single(row => row.Name == "BookPeatClayViaWalk" && !row.IsDisabled);
+            int added = visible ? 1 : 0;
+            Assert.That(standard.WorldMenuAside, Is.EqualTo($"≈{outward.Count + added}/{inward.Count + added} turns"));
+            Assert.That(walked.WorldMenuAside, Is.EqualTo($"≈{saved.Count + added}/{inward.Count + added} turns"));
+            Assert.That(standard.Display, Does.Contain("16 drams"));
+            Assert.That(walked.Display, Does.Contain("16 drams"));
+            Assert.False(LocalPorterReservationPart.Blocks(box));
+        }
+
         [Test]
         public void SavedPickupWalkWaitsForARequiredVisitAndKeepsThePaidClayOrder()
         {

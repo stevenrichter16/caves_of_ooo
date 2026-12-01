@@ -1,3 +1,11 @@
+**Walking estimates for Ressa’s clay pickup — December 1, 2026.**
+Ressa’s standard and saved pickup offers show estimated walking turns
+for the approach and loaded return. The estimate uses disclosed terrain
+and the porter’s actual pace. Both offers still pay 16 drams for the
+selected clay. All 133 focused Unity checks passed. Mac play verification
+is pending.
+[Trade routes](TRADE-ROUTES.md#ressas-clay-pickup-over-soft-peat)
+
 **A field blade shaves rime from natural cold — December 1, 2026.**
 A sound dagger or short sword can take one flake from an adjacent
 visible frost vent or natural sheet ice. The one-action shave draws
