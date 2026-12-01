@@ -571,8 +571,8 @@ Hand-picking gives one measure of sand and leaves the larger stones in
 the bank. Taking the two-pound packet spends the same reserve. A hand
 sieve separates the packet into one measure of silver sand and one of
 coarse grit. The sand fits ordinary well work or trail marking, and the
-grit can steady footing. The existing clear or covered terrain and
-spent scrape apply to both harvests.
+grit can steady footing. Either gather leaves the same empty scrape in
+the bank. Examine reports that the pocket is empty.
 [Sill gravel, footing and trail marking](Verification/MachineSystems/SillGravelSieve20261128/README.md)
 
 **An ordinary camp awning gives a wayfarer somewhere to rest.**

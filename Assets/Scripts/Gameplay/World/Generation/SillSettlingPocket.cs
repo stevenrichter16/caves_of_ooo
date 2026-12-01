@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
             DepositState.Exposed => OffersGravel()
                 ? "The water has cleared. Fine silver sand lies between the coarse stones. Pick the sand or take the whole loose gravel to sieve."
                 : "The water has cleared. One measure of silver sand lies exposed.",
-            DepositState.Spent => "A short scrape marks where the silver sand was gathered.",
+            DepositState.Spent => "A short scrape marks the empty pocket. Nothing remains to gather.",
             _ => null
         };
 

@@ -394,6 +394,7 @@ namespace CavesOfOoo.Tests
             Assert.That(Count("SilverSand"), Is.EqualTo(product == "SilverSand" ? 1 : 0));
             Assert.That(Count(Gravel), Is.EqualTo(product == Gravel ? 1 : 0));
             Assert.That(Count("CoarseGrit"), Is.Zero);
+            AssertSpentPocket(deposit, Zone, Actor);
 
             var restored = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("sill-settling", "choice", manager, Clock, Actor));
             var restoredZone = restored.ZoneManager.GetZone(Sill);
@@ -401,6 +402,19 @@ namespace CavesOfOoo.Tests
             Assert.True(restoredDeposit.GetPart<HarvestablePart>().Harvested);
             Assert.That(restored.Player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == product)
                 .GetPart<StackerPart>()?.StackCount ?? 1, Is.EqualTo(1));
+            AssertSpentPocket(restoredDeposit, restoredZone, restored.Player);
+        }
+
+        private static void AssertSpentPocket(Entity deposit, Zone zone, Entity viewer)
+        {
+            var cell = zone.GetEntityCell(deposit);
+            cell.IsVisible = cell.Explored = true;
+            var document = ExamineDocumentBuilder.BuildWorld(deposit, zone, cell, viewer);
+            Assert.NotNull(document);
+            Assert.That(document.ToPlainText(), Does.Contain("A short scrape marks the empty pocket. Nothing remains to gather."));
+            var renderCue = typeof(SillSettlingDepositPart).GetMethod("Appearance", BindingFlags.Instance | BindingFlags.NonPublic);
+            var appearance = ((string Glyph, string Color))renderCue.Invoke(deposit.GetPart<SillSettlingDepositPart>(), new object[] { zone });
+            Assert.That(appearance.Glyph, Is.EqualTo("_"));
         }
 
         [Test]
