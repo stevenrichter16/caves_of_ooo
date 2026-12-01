@@ -42,7 +42,7 @@ namespace CavesOfOoo.Core
                     var at=zone.GetEntityCell(target);
                     Add(actions,item,zone,origin,verb,verb=="Kindle"?"":liquid,target,at.X,at.Y,count,
                         Label(verb)+" "+(target==actor?"yourself":target.GetDisplayName())
-                        +(Provokes(actor,target,verb)?" (1 item; provokes)":" (1 item)"));
+                        +(HostilityRecipient(actor, target, verb) != null ? " (1 item; provokes)" : " (1 item)"));
                 }
             if(verb=="Cool"||verb=="Warm"||verb=="Coat")return;
             foreach(var direction in Directions)
@@ -150,13 +150,19 @@ namespace CavesOfOoo.Core
                 if(current())return true;
                 Reject(actor,item,"changed-before-commit");return false;
             });
-            bool provokes=target!=null&&Provokes(actor,target,verb);
+            var reaction = HostilityRecipient(actor, target, verb);
+            bool provoked = false;
             // Thermal effects and network reactions can destroy or hurt actors;
             // they must never execute while a later inventory veto can refund.
             if(verb!="Coat")tx.AfterCommit(()=>Apply(actor,target,zone,verb,liquid,x,y));
-            if(provokes)tx.AfterCommit(()=>target.GetPart<BrainPart>()?.SetPersonallyHostile(actor));
+            if (reaction != null) tx.AfterCommit(() =>
+            {
+                if (target.GetPart<BrainPart>() != reaction || reaction.ParentEntity != target) return;
+                reaction.SetPersonallyHostile(actor);
+                provoked = true;
+            });
             tx.AfterCommit(()=>ZoneRenderHooks.MarkCellDirty(x,y,"MaterialField"));
-            tx.AfterCommit(()=>Diag.Record("event","MaterialFieldUsed",actor,target??item,new{blueprint,verb,liquid,x,y,spent=1,provoked=provokes}));
+            tx.AfterCommit(()=>Diag.Record("event","MaterialFieldUsed",actor,target??item,new{blueprint,verb,liquid,x,y,spent=1,provoked}));
             tx.AfterCommit(()=>MessageLog.Add(Message(verb,liquid)));
             return true;
         }
@@ -276,7 +282,13 @@ namespace CavesOfOoo.Core
             &&Finite(heat.Temperature)&&Finite(heat.AmbientTemperature)&&Finite(heat.HeatCapacity)&&heat.HeatCapacity>0
             &&Finite(heat.FlameTemperature)&&Finite(heat.FreezeTemperature)&&Finite(heat.VaporTemperature)
             &&Finite(heat.Temperature+KindlingJoules/heat.HeatCapacity)&&Finite(heat.Temperature+CoolingJoules/heat.HeatCapacity);
-        static bool Provokes(Entity actor,Entity target,string verb)=>(verb=="Coat"||verb=="Cool")&&target!=actor&&!BrainPart.ArePartyAligned(actor,target);
+        static BrainPart HostilityRecipient(Entity actor, Entity target, string verb)
+        {
+            if ((verb != "Coat" && verb != "Cool") || target == actor
+                || target?.GetPart<BrainPart>() is not BrainPart brain || brain.ParentEntity != target
+                || BrainPart.ArePartyAligned(actor, target)) return null;
+            return brain;
+        }
         static ZoneTileState.Layer Layer(Zone zone,int x,int y,string id)
         {var state=zone.TileState.Get(x,y);if(state!=null)foreach(var layer in state.Coatings)if(layer?.Id==id)return layer;return null;}
         static string Label(string verb)=>verb=="Kindle"?"kindle":verb=="Cool"?"apply cold pack to":verb=="Warm"?"warm frozen":verb=="Coat"?"smear sticky coating on":verb=="Freeze"?"freeze wet ground":"discharge into conductor";

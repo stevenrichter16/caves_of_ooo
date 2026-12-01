@@ -88,6 +88,35 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(312.5f, target.GetPart<ThermalPart>().Temperature, .001f);
             Assert.False(target.HasEffect<BurningEffect>());
         }
+
+        [TestCase("AshBed", false, false)]
+        [TestCase("WoodenBarrel", false, false)]
+        [TestCase("MarlbackScrabbler", false, true)]
+        [TestCase("MarlbackScrabbler", true, false)]
+        public void ColdPackWarnsOfHostilityOnlyForARecipientThatCanReact(string blueprint, bool allied, bool provokes)
+        {
+            var target = Place(blueprint);
+            if (allied) Assert.That(target.GetPart<BrainPart>().SetPartyLeader(Actor), Is.True);
+            var heat = target.GetPart<ThermalPart>();
+            heat.Temperature = 180;
+            var salt = Carry("GlacierSalt");
+            var command = Select(salt, "Cool", target);
+            var row = Actions(salt).Single(choice => choice.Command == command);
+            Assert.That(row.Display.Contains("provokes"), Is.EqualTo(provokes));
+            var worldRow = CellMenu(11, 10).SingleOrDefault(choice => choice.Command == command);
+            if (!target.HasTag("Creature"))
+            {
+                Assert.That(worldRow, Is.Not.Null);
+                Assert.That(worldRow.Display, Does.Not.Contain("provokes"));
+            }
+
+            Assert.That(Act(salt, command), Is.True);
+            Assert.That(heat.Temperature, Is.LessThan(180));
+            Assert.That(Pack.Objects.Contains(salt), Is.False);
+            Assert.That(target.GetPart<BrainPart>()?.IsPersonallyHostileTo(Actor) ?? false, Is.EqualTo(provokes));
+            var used = DiagQuery.Apply(new DiagQuery.Filter { Category = "event", Kind = "MaterialFieldUsed", Limit = 4 }).Records.Single();
+            Assert.That(used.PayloadJson, Does.Contain(provokes ? "\"provoked\":true" : "\"provoked\":false"));
+        }
         [Test] public void ColdPackRefusesAmbientTargetsAndMayFreezeAnOnlyModeratelyHotBody()
         {
             var target = Place("MarlbackScrabbler"); var item = Carry("GlacierSalt");

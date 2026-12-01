@@ -979,6 +979,11 @@ undisclosed source appears as nearby steady heat. Heat and the finite
 stock of scale are separate uses of the same terrain.
 [Matched hot ash and flame playtest](Verification/MachineSystems/AshBedChoice20261201/README.md)
 
+A glacier-salt cold pack can cool a hot object through the same thermal
+rule used for creatures. The hostility warning requires a target with
+a brain that can react. The terrain's separate steady heat still follows
+its own world-source rule.
+
 Ordinary watering shows the carried vessel's text label or named
 color mark beside its water amount. The same mark appears in the
 result. A dry crop costs one unit from the exact flask the player selects.

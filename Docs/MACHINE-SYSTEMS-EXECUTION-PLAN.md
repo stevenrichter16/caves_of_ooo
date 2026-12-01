@@ -1,3 +1,9 @@
+**Cold packs warn about hostility where a target can react — December 1, 2026.**
+The cold-pack action keeps the same thermal effect and material cost.
+The warning now uses the existing hostility capability on the target.
+The same check governs the action's record. Old Mac play at the hot
+ash exposed the false warning. Native and revised Mac checks are pending.
+
 **The still distinguishes hot ash from steam — December 1, 2026.**
 Natural heat already settles mire without fuel. The action result and
 clay refusal now name the same disclosed source as the preview.
