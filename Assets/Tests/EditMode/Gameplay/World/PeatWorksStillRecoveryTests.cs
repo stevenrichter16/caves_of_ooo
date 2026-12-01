@@ -276,9 +276,12 @@ namespace CavesOfOoo.Tests
         {
             var (cutter, _, box, clay) = PrepareClaySale();
             var recorded = RecordPickupWalk(cutter, box);
-            var quote = Menu(cutter).SingleOrDefault(row => row.Name == "BookPeatClayViaWalk" && !row.IsDisabled);
+            var rows = Menu(cutter);
+            var standard = rows.Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.That(standard.Display, Does.Contain("standard route"));
+            var quote = rows.SingleOrDefault(row => row.Name == "BookPeatClayViaWalk" && !row.IsDisabled);
             Assert.NotNull(quote);
-            Assert.That(quote.Display, Does.Contain("ridge").And.Contain("16 drams"));
+            Assert.That(quote.Display, Does.Contain("saved route: ridge").And.Contain("16 drams"));
             var required = recorded.Points.Single(point => point.Required);
             required.Required = false;
             Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));

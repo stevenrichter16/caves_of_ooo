@@ -220,7 +220,8 @@ namespace CavesOfOoo.Core
                     string leg = IsField(zone)
                         ? $"{route.Count} steps to the east edge. Once Nell is ready, cross one square south of her."
                         : $"{route.Count} steps to the counter.";
-                    actions?.AddActionWithHint("WestBankSendHearthbulb", label, SendKey(seller, courier, crop),
+                    string routeLabel = IsField(zone) ? label + " — standard route" : label;
+                    actions?.AddActionWithHint("WestBankSendHearthbulb", routeLabel, SendKey(seller, courier, crop),
                         $"Pell pays {Price} drams on delivery. {leg}", 'v', 45, time: ActionTime.OneAction);
                 }
                 if (canCarry && courier == FieldCourier && IsField(zone))
@@ -229,7 +230,7 @@ namespace CavesOfOoo.Core
                     {
                         int required = walk.Route.Points.Count(p => p.Required);
                         string visits = required == 1 ? "1 required stop" : $"{required} required stops";
-                        actions?.AddActionWithHint("WestBankSendHearthbulbByWalk", $"{label} via {walk.Route.Name}", key,
+                        actions?.AddActionWithHint("WestBankSendHearthbulbByWalk", $"{label} via saved route: {walk.Route.Name}", key,
                             $"Follow {walk.Route.Name} with {visits}. Pell pays {Price} drams on delivery.", 'j', 44,
                             time: ActionTime.OneAction);
                     }

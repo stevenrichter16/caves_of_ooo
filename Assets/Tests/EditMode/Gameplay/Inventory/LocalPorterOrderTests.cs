@@ -27,7 +27,7 @@ namespace CavesOfOoo.Tests
         {
             var ledger = Arrange();
             var recorded = RecordRidgeWalk();
-            var option = RouteChoice(ledger, "ridge");
+            var option = SavedWalkChoice(ledger, "ridge");
             Assert.NotNull(option);
             Assert.That(option.Hint, Does.Contain("8 steps"));
             Assert.True(Act(ledger.ParentEntity, option.Command));
@@ -38,32 +38,15 @@ namespace CavesOfOoo.Tests
             WorkUntil(ledger, LocalPorterPhase.Delivered);
             Assert.That(ledger.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(ledger.Box));
             ResetDelivery(ledger);
-            Assert.That(RouteChoice(ledger, "ridge"), Is.Null);
-            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+            Assert.That(SavedWalkChoice(ledger, "ridge"), Is.Null);
+            Assert.That(RememberedWalkChoice(ledger), Is.Null);
         }
 
         [Test]
         public void APorterRemembersOnlyAfterTwoMatchingStandardDeliveries()
         {
-            Assert.True(Zone.RemoveEntity(Actor));
-            Zone = new Zone("Overworld.11.10.0");
-            Assert.True(Zone.AddEntity(Actor, 10, 10));
-            var ledger = Arrange();
-            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
-            manager.SetActiveZone(Zone);
-            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
-            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
-            WorkUntil(ledger, LocalPorterPhase.Delivered);
-            ResetDelivery(ledger);
-            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
-            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
-            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
-            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
-            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
-            WorkUntil(ledger, LocalPorterPhase.Delivered);
-            ResetDelivery(ledger);
-            ledger = ContinueOrder(manager, ledger);
-            var choice = RouteChoice(ledger, "remembered");
+            var ledger = ArrangeRememberedWalk();
+            var choice = RememberedWalkChoice(ledger);
             Assert.NotNull(choice);
             Assert.True(Act(ledger.ParentEntity, choice.Command));
             WorkUntil(ledger, LocalPorterPhase.Delivered);
@@ -71,11 +54,63 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HireLabelsDistinguishASavedRouteNamedRememberedWalkFromPorterMemory()
+        {
+            var ledger = ArrangeRememberedWalk();
+            string standardCommand = Hire(ledger);
+            string rememberedCommand = RememberedWalkChoice(ledger).Command;
+            const string routeName = "remembered walk";
+            RecordRidgeWalk(routeName);
+            int tick = Clock.TickCount;
+            int payerFunds = TradeSystem.GetDrams(Actor);
+            int porterFunds = TradeSystem.GetDrams(ledger.Worker);
+
+            var standard = HireRow(ledger);
+            var saved = SavedWalkChoice(ledger, routeName);
+            var remembered = RememberedWalkChoice(ledger);
+
+            Assert.NotNull(saved);
+            Assert.NotNull(remembered);
+            Assert.That(standard.Command, Is.EqualTo(standardCommand));
+            Assert.That(remembered.Command, Is.EqualTo(rememberedCommand));
+            Assert.That(saved.Command, Is.Not.EqualTo(remembered.Command));
+            Assert.That(standard.Display, Does.Contain("standard route").IgnoreCase);
+            Assert.That(saved.Display, Does.Contain("saved route: remembered walk").IgnoreCase);
+            Assert.That(remembered.Display, Does.Contain("remembered route").IgnoreCase);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(payerFunds));
+            Assert.That(TradeSystem.GetDrams(ledger.Worker), Is.EqualTo(porterFunds));
+            Assert.That(TradeSystem.GetDrams(ledger.ParentEntity), Is.Zero);
+        }
+
+        private LocalPorterLedgerPart ArrangeRememberedWalk()
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone("Overworld.11.10.0");
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            var ledger = Arrange();
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            manager.SetActiveZone(Zone);
+            Assert.That(RememberedWalkChoice(ledger), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            Assert.That(RememberedWalkChoice(ledger), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+            Assert.That(RememberedWalkChoice(ledger), Is.Null);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            WorkUntil(ledger, LocalPorterPhase.Delivered);
+            ResetDelivery(ledger);
+            return ContinueOrder(manager, ledger);
+        }
+
+        [Test]
         public void AnEditedJournalOrADifferentDeliveryDoesNotQualifyForTheOldChoice()
         {
             var ledger = Arrange();
             var recorded = RecordRidgeWalk();
-            var option = RouteChoice(ledger, "ridge");
+            var option = SavedWalkChoice(ledger, "ridge");
             Assert.NotNull(option);
             recorded.Points[1].Required = true;
             Assert.False(Act(ledger.ParentEntity, option.Command));
@@ -87,7 +122,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
             WorkUntil(ledger, LocalPorterPhase.Delivered);
             ResetDelivery(ledger);
-            Assert.That(RouteChoice(ledger, "remembered"), Is.Null);
+            Assert.That(RememberedWalkChoice(ledger), Is.Null);
         }
 
         [Test]
@@ -147,7 +182,7 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = cell.Explored = true;
             var role = worker.GetPart<LocalPorterPart>();
             Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var before, out var refusal), refusal);
-            Assert.That(HireRow(ledger).Display, Is.EqualTo("hire porter (5 drams)"));
+            Assert.That(HireRow(ledger).Display, Does.Contain("hire porter").And.Contain("(5 drams)"));
 
             var outfit = WorldInteractionSystem.GatherCellActions(worker, cell, Actor)
                 .Single(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled);
@@ -160,7 +195,7 @@ namespace CavesOfOoo.Tests
             Assert.That(after.Steps, Is.EqualTo(before.Steps));
             Assert.That(after.Fare, Is.EqualTo(before.Fare));
             Assert.That(after.FreeBefore, Is.EqualTo(before.FreeBefore - InventoryPart.GetItemWeight(boots)));
-            Assert.That(HireRow(ledger).Display, Is.EqualTo("hire porter (5 drams, walk about 8 turns)"));
+            Assert.That(HireRow(ledger).Display, Does.Contain("hire porter").And.Contain("(5 drams, walk about 8 turns)"));
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
             Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Open));
         }
@@ -176,7 +211,7 @@ namespace CavesOfOoo.Tests
             int speed = Clock.GetSpeed(worker);
 
             var row = HireRow(ledger);
-            Assert.That(row.Display, Is.EqualTo("hire porter (5 drams, walk about 9 turns)"));
+            Assert.That(row.Display, Does.Contain("hire porter").And.Contain("(5 drams, walk about 9 turns)"));
             Assert.That(Clock.GetSpeed(worker), Is.EqualTo(speed));
             Assert.That(Clock.TickCount, Is.EqualTo(tick));
             Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(ledger.Box));
@@ -208,7 +243,7 @@ namespace CavesOfOoo.Tests
             Assert.That(one.Steps, Is.EqualTo(two.Steps));
             Assert.AreEqual(two.Fare - 1, one.Fare);
             var fresh = HireRow(ledger);
-            Assert.That(fresh.Display, Is.EqualTo($"hire porter ({one.Fare} drams)"));
+            Assert.That(fresh.Display, Does.Contain("hire porter").And.Contain($"({one.Fare} drams)"));
             Assert.That(fresh.Hint, Does.Contain("4 lb boxed").And.Contain("1 lb loose"));
             Assert.That(fresh.Command, Is.Not.EqualTo(old.Command));
             Assert.False(Act(ledger.ParentEntity, old.Command));
@@ -546,7 +581,7 @@ namespace CavesOfOoo.Tests
 
             Assert.True(UseGuides.Collect(ledger.ParentEntity, Zone, Zone.GetEntityCell(ledger.ParentEntity), Actor, lines));
             Assert.That(string.Join(" ", lines), Does.Contain("one measure at a time or both loose")
-                .And.Contain("shorter clear walk").And.Contain("hire porter (5 drams)")
+                .And.Contain("shorter clear walk").And.Contain("hire porter").And.Contain("(5 drams)")
                 .And.Contain("The porter pauses while you are away from this area."));
             Assert.That(Hire(ledger), Is.EqualTo(quote));
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
@@ -579,7 +614,7 @@ namespace CavesOfOoo.Tests
             int tick = Clock.TickCount;
 
             var hire = HireRow(ledger);
-            Assert.That(hire.Display, Is.EqualTo("hire porter (5 drams)"));
+            Assert.That(hire.Display, Does.Contain("hire porter").And.Contain("(5 drams)"));
             Assert.That(hire.Hint, Does.Contain("5 lb boxed").And.Contain("2 lb loose").And.Contain("7 steps"));
             Assert.That(hire.Hint, Does.Match(@"(?i)porter room[^0-9]*16 lb"));
             Assert.That(hire.Hint, Does.Match(@"(?i)hard pack room[^0-9]*14 lb"));
@@ -1012,10 +1047,16 @@ namespace CavesOfOoo.Tests
         private InventoryAction HireRow(LocalPorterLedgerPart ledger) =>
             Actions(ledger.ParentEntity).Single(a => a.Command.StartsWith(LocalPorterLedgerPart.HirePrefix));
 
-        private InventoryAction RouteChoice(LocalPorterLedgerPart ledger, string routeName) =>
-            Actions(ledger.ParentEntity).SingleOrDefault(row => row.Display.Contains("via " + routeName, StringComparison.Ordinal));
+        private InventoryAction SavedWalkChoice(LocalPorterLedgerPart ledger, string routeName) =>
+            Actions(ledger.ParentEntity).SingleOrDefault(row =>
+                row.Command.StartsWith("LocalPorterHireVia:saved:", StringComparison.Ordinal)
+                && row.Command.Contains($":{Uri.EscapeDataString(routeName)}:", StringComparison.Ordinal));
 
-        private RecordedRoute RecordRidgeWalk()
+        private InventoryAction RememberedWalkChoice(LocalPorterLedgerPart ledger) =>
+            Actions(ledger.ParentEntity).SingleOrDefault(row =>
+                row.Command.StartsWith("LocalPorterHireVia:remembered:", StringComparison.Ordinal));
+
+        private RecordedRoute RecordRidgeWalk(string name = "ridge")
         {
             Assert.True(Zone.MoveEntity(Actor, 11, 9));
             Assert.True(RouteRecording.Start(Actor, Zone));
@@ -1024,7 +1065,7 @@ namespace CavesOfOoo.Tests
                 Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
                 if (x == 13) Assert.True(RouteRecording.MarkRequired(Actor, Zone));
             }
-            Assert.True(RouteRecording.Save(Actor, Zone, "ridge"));
+            Assert.True(RouteRecording.Save(Actor, Zone, name));
             Assert.True(Zone.MoveEntity(Actor, 10, 10));
             return RouteRecording.Get(Actor).Saved.Single();
         }

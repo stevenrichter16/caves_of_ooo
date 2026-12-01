@@ -98,10 +98,13 @@ namespace CavesOfOoo.Core
                         HireHint(actor, quote), 'h', 50, time: ActionTime.OneAction);
                     if (actions != null)
                         foreach (var choice in GuidedChoices(actor, zone, quote, OrderID))
+                        {
+                            string route = choice.source == "saved" ? $"saved route: {choice.walk.Route.Name}" : "remembered route";
                             actions.AddActionWithHint("Hire porter via walk",
-                                $"hire porter via {choice.walk.Route.Name} ({choice.quote.Fare} drams)",
+                                $"hire porter ({choice.quote.Fare} drams) — {route}",
                                 choice.key, HireHint(actor, choice.quote) + $" About {choice.quote.ClearWalkingTurns} walking turns.",
                                 '\0', 49, time: ActionTime.OneAction);
+                        }
                 }
                 else
                     actions?.AddDisabled("Hire porter", "hire porter", "porter-unavailable", refusal, 'h', 50);
@@ -629,8 +632,8 @@ namespace CavesOfOoo.Core
         private static bool Exact(Entity owner, Zone zone) => WorldResourceActions.Ground(owner, zone)
             && zone.GetReadOnlyEntities().Count(e => e.ID == owner.ID) == 1;
         private static string QuoteTitle(LocalPorterQuote quote) => quote.ClearWalkingTurns is { } walk && walk != quote.Steps.Count
-            ? $"hire porter ({quote.Fare} drams, walk about {walk} turns)"
-            : $"hire porter ({quote.Fare} drams)";
+            ? $"hire porter ({quote.Fare} drams, walk about {walk} turns) — standard route"
+            : $"hire porter ({quote.Fare} drams) — standard route";
         private static string HireHint(Entity actor, LocalPorterQuote quote)
         {
             var pack = actor.GetPart<InventoryPart>();
@@ -660,7 +663,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private IEnumerable<(BookedFreightWalk walk, LocalPorterQuote quote, string key)> GuidedChoices(
+        private IEnumerable<(BookedFreightWalk walk, LocalPorterQuote quote, string key, string source)> GuidedChoices(
             Entity actor, Zone zone, LocalPorterQuote ordinary, string priorOrderID)
         {
             var saved = RouteRecording.Get(actor)?.Saved;
@@ -673,7 +676,7 @@ namespace CavesOfOoo.Core
                 yield return memoryChoice;
         }
 
-        private (BookedFreightWalk walk, LocalPorterQuote quote, string key)? TryGuidedChoice(Entity actor, Zone zone,
+        private (BookedFreightWalk walk, LocalPorterQuote quote, string key, string source)? TryGuidedChoice(Entity actor, Zone zone,
             LocalPorterQuote ordinary, string priorOrderID, RecordedRoute route, string source)
         {
             if (string.IsNullOrWhiteSpace(route?.Name) || route.Name.Length > RouteRecording.MaxNameLength) return null;
@@ -687,7 +690,7 @@ namespace CavesOfOoo.Core
                 + $"{quote.Pace}:{quote.WalkingEnergy}:{WalkIndex(zone.GetEntityCell(Worker))}:"
                 + string.Join(",", walk.Route.Points.Select(point => $"{point.Y * Zone.Width + point.X}/{point.Required}")) + ":"
                 + string.Join(",", steps.Select(WalkIndex));
-            return (walk, quote, key);
+            return (walk, quote, key, source);
         }
 
         private static int WalkIndex(Cell cell) => cell.Y * Zone.Width + cell.X;

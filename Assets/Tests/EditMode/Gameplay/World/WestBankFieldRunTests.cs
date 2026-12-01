@@ -160,9 +160,11 @@ namespace CavesOfOoo.Tests
             player.AddPart(journal);
 
             var rows = WorldInteractionSystem.GatherCellActions(runner, on, player);
-            Assert.That(rows.Any(row => row.Name == "WestBankSendHearthbulb" && !row.IsDisabled), Is.True);
+            var standard = rows.Single(row => row.Name == "WestBankSendHearthbulb" && !row.IsDisabled);
+            Assert.That(standard.Display, Does.Contain("standard route"));
             var selected = rows.SingleOrDefault(row => row.Name == "WestBankSendHearthbulbByWalk" && !row.IsDisabled);
             Assert.That(selected, Is.Not.Null);
+            Assert.That(selected.Display, Does.Contain("saved route: west bank"));
             string key = selected.Command;
             trace.Points[2].Required = false;
             Assert.That(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(runner, key), player, field).Success, Is.False);

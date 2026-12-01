@@ -188,11 +188,11 @@ namespace CavesOfOoo.Core
                 string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
                 const string payment = "No fee. Pay ready at pickup. Claim from Ressa or cutters' notice.";
                 string loaded = $"{back} loaded to rig.";
-                rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams)", key,
+                rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — standard route", key,
                     $"{there} {(there == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                     'v', 55, time: ActionTime.OneAction);
                 foreach (var choice in PickupWalks(seller, role.ParentEntity, zone, landing))
-                    rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} via {choice.walk.Route.Name} ({Price} drams)",
+                    rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams) — saved route: {choice.walk.Route.Name}",
                         key + "|" + choice.key,
                         $"About {choice.steps} {(choice.steps == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                         '\0', 54, time: ActionTime.OneAction);
