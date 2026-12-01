@@ -171,7 +171,7 @@ namespace CavesOfOoo.Core
             string look = SourceStockPart.Look(p.StockLeft + p.Taken, p.Capacity);
             string amount = p.Taken == 0 ? "Holds " + Held
                 : (Held > 0 ? "Holds " + Held + ". " : "") + "Ready to gather " + p.Held;
-            string next = Held >= MaxHeld ? " It is full: it settles no more until you empty it." : NextCatch(now, p, " The next is ");
+            string next = p.Held >= MaxHeld ? " The tray is full. Gather some to make room." : NextCatch(now, p, " The next is ");
             return "Settling " + name + " from the " + source + ". " + amount + " (it takes " + MaxHeld + "). The source looks " + look + "." + next;
         }
 
@@ -227,7 +227,7 @@ namespace CavesOfOoo.Core
             if (actions == null || actor == null || zone == null || !Standing(zone) || !WorldResourceActions.Nearby(actor, ParentEntity, zone)) return;
             var p = Project(zone, WorldClock.CurrentTick);
             var kind = p.Held > 0 ? ProofingRegistry.ById(Element) ?? p.Kind : p.Kind;
-            const string hint = "Empties the pan into your pack. It settles again while it stands, up to four at a time, from the source's own supply.";
+            const string hint = "Move as much as fits into your pack. The rest stays in the tray.";
             if (p.Held > 0) actions.AddActionWithHint("GatherTray", "gather the " + ReagentName(kind) + " (" + p.Held + ")", Command, hint, 'g', 20, false, ActionTime.OneAction);
             else if (!p.Source) actions.AddDisabled("GatherTray", "gather the reagent", "no-source", "There is nothing near enough to settle from. Move it within two cells of a steam vent, a frost vent, or a pool of brine, acid or mire.", 'g', 20);
             else actions.AddDisabled("GatherTray", "gather the reagent", "empty", p.StockLeft == 0 ? "The source is spent for now. It gives a little more each day." : "Nothing in it yet. It settles at most one every half day." + NextCatch(WorldClock.CurrentTick, p, " The next is "), 'g', 20);

@@ -608,7 +608,11 @@ namespace CavesOfOoo.Tests
         [Test] public void AFullPackTakesAsManyAsFitAndTheRestStayInTheTray()
         {
             Source(); var tray = SetTray(); Days(2.1); var scale = Factory.CreateEntity("VentScale"); int unit = HandlingService.GetWeight(scale); Pack.MaxWeight = Pack.GetCarriedWeight() + unit * 2;
-            Assert.True(Act(tray, TakeRow(tray).Command)); Assert.AreEqual(2, Got("VentScale")); Assert.AreEqual(2, Part(tray).Held, "two stay in the tray"); Assert.AreEqual("heat", Part(tray).Element, "and it still holds heat"); StringAssert.Contains("pack is full", string.Join(" ", MessageLog.GetRecent(3)));
+            var gather = TakeRow(tray);
+            StringAssert.Contains("(4)", gather.Display);
+            Assert.AreEqual("Move as much as fits into your pack. The rest stays in the tray.", gather.Hint);
+            Assert.True(Act(tray, gather.Command)); Assert.AreEqual(2, Got("VentScale")); Assert.AreEqual(2, Part(tray).Held, "two stay in the tray"); Assert.AreEqual("heat", Part(tray).Element, "and it still holds heat"); StringAssert.Contains("pack is full", string.Join(" ", MessageLog.GetRecent(3)));
+            StringAssert.Contains("Holds 2", Read(tray));
             Pack.MaxWeight = Pack.GetCarriedWeight(); Assert.False(Act(tray, TakeRow(tray).Command)); Assert.AreEqual(2, Part(tray).Held, "a full pack takes nothing and changes nothing");
         }
 
@@ -748,8 +752,10 @@ namespace CavesOfOoo.Tests
         {
             Source(); var tray = SetTray(); Days(2.5); string preview = Read(tray);
             StringAssert.Contains("Ready to gather 4", preview); StringAssert.DoesNotContain("Holds 4", preview); StringAssert.DoesNotContain("due", preview);
+            StringAssert.Contains("The tray is full. Gather some to make room.", preview);
+            Assert.Zero(Part(tray).Held, "the full preview still costs the source nothing");
             Assert.AreEqual(4, Part(tray).Reconcile(wild, WorldClock.CurrentTick));
-            string held = Read(tray); StringAssert.Contains("Holds 4", held); StringAssert.Contains("It is full: it settles no more until you empty it", held); StringAssert.DoesNotContain("due", held);
+            string held = Read(tray); StringAssert.Contains("Holds 4", held); StringAssert.Contains("The tray is full. Gather some to make room.", held); StringAssert.DoesNotContain("due", held);
         }
 
         [Test] public void TheDisabledGatherRowOfAnEmptyTraySaysWhenToComeBack()
