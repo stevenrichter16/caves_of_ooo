@@ -186,7 +186,10 @@ comes from two completed standard deliveries that followed the same
 course. An agreed walk and its exact cargo persist through Continue.
 The Peat Works fitting pickup can use a player-recorded outbound walk
 to the exact loading square. Guard coverage and the existing pickup
-and return terms still apply. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from)
+and return terms still apply. Ressa's booking rows show estimated
+walking turns for each leg using disclosed footing and her pace with
+the load. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from) ·
+[Peat Works estimates](TRADE-ROUTES.md#ressas-clay-pickup-over-soft-peat)
 
 **Workshop demand gives shipments a downstream effect.** A weaponsmith
 draws one tradeable fire-moss from their pack at the daily special-stock

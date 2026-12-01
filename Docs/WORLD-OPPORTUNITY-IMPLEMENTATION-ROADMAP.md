@@ -363,9 +363,11 @@ is active. [Daily pickup agreement](MACHINE-WEAPON-MERCHANT-SUPPLY.md#daily-pick
 **Shared walking cost for #21–27.** Optional soft peat at fresh Peat Works
 gives the traveler a reason to take firm ground. The same movement rule
 charges time to a loaded carrier. Keep that cost distinct from hazard
-refusals. Local freight quotes can read visible extra time on the current
-shortest walk. A separately chosen faster firm path needs its own
-comparison before deployment. [Trade routes](TRADE-ROUTES.md#terrain-and-route-costs)
+refusals. Ressa's local clay sale shows estimated walking time on the
+standard route and an eligible recorded approach to the same box. Both
+quotes use the same clear loaded return. The recorded approach can be
+longer and still encounter soft ground.
+[Trade routes](TRADE-ROUTES.md#ressas-clay-pickup-over-soft-peat)
 
 **Second pass across #13–14 and #36–40.** Below Tine, a steam vent
 behind solid rock was within the scraper’s former pack range. The

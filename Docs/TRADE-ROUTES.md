@@ -235,8 +235,14 @@ obstructions affect actual arrival.
 The Mac baseline reached the generated six-square soft patch and
 installed a supplied still and box on the dry south side. The player
 put one supplied clay measure in the box and saved a firm approach.
-The original quote offered both walks for 16 drams. It showed 13
-steps for the standard route and about 15 for the recorded approach.
+Both offers paid 16 drams. The original quote showed 13 steps out for
+the standard route and about 15 for the recorded approach, with 13
+steps back on both. The new quote showed 14 and 16 walking turns out,
+respectively, and 14 walking turns back. The saved approach used the
+recorded west point and crossed some of the same soft peat. In matched
+replays Ressa took the exact clay from the same box, returned with it
+and paid once on each route.
+[Mac playtest](Verification/MachineSystems/RessaSoftRoute20261201/README.md)
 
 #### Where a route comes from
 
