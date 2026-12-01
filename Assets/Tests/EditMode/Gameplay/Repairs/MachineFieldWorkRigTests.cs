@@ -14,7 +14,14 @@ namespace CavesOfOoo.Tests
     {
         const string Blueprint = "AbandonedFieldWorkRig";
         EntityFactory oldForge;
-        [SetUp] public void SetupRig() { oldForge = ForgePart.Factory; ForgePart.Factory = Factory; RepairRecipeRegistry.ResetForTests(); }
+        [SetUp]
+        public void SetupRig()
+        {
+            MessageLog.Clear();
+            oldForge = ForgePart.Factory;
+            ForgePart.Factory = Factory;
+            RepairRecipeRegistry.ResetForTests();
+        }
         [TearDown] public void RestoreRig() { ForgePart.Factory = oldForge; RepairRecipeRegistry.ResetForTests(); }
 
         // The pre-content RED fixture uses real native Parts, not replacement services.

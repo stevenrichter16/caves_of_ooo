@@ -176,7 +176,9 @@ namespace CavesOfOoo.Core
             string name = ParentEntity?.GetDisplayName() ?? "something";
             string article = GetArticle(name);
             string baseLine = $"You see {article}{name}.";
-            var repair = RepairExamine.Section(ParentEntity);
+            bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+            var repair = RepairExamine.Section(ParentEntity, disclosed ? viewer : null, disclosed ? zone : null);
             if (repair != null) baseLine += "\n\n" + repair.Heading.ToUpperInvariant() + "\n" + repair.Text + "\n";
             if (!string.IsNullOrEmpty(intent)) baseLine += "\n" + intent;
             if (!string.IsNullOrEmpty(threat)) baseLine += "\n" + threat;
@@ -185,8 +187,6 @@ namespace CavesOfOoo.Core
             // The state lines come from one collector (film, kitchen, dressing, oil, contained liquid, repair, trap, and any Part added later).
             bool fieldRig = FieldWorkRigRules.Payload(ParentEntity);
             var stateLines = new System.Collections.Generic.List<string>();
-            bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
-                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
             StateReader.Collect(ParentEntity, false, disclosed ? zone : ParentEntity?.SpatialZone,
                 disclosed ? cell : null, disclosed ? viewer : null, stateLines,
                 part => (!(part is RepairablePart) || !fieldRig && repair == null)

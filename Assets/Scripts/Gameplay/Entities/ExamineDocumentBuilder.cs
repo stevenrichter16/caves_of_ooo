@@ -40,7 +40,7 @@ namespace CavesOfOoo.Core
             var render = target.GetPart<RenderPart>();
             var display = sections == null ? new List<AnnouncementSection>() : new List<AnnouncementSection>(sections);
             if (!display.Exists(section => section?.Heading == RepairExamine.Heading)
-                && RepairExamine.Section(target) is AnnouncementSection repair) display.Insert(0, repair);
+                && RepairExamine.Section(target, viewer) is AnnouncementSection repair) display.Insert(0, repair);
             var document = new AnnouncementDocument(target.GetDisplayName(), "EXAMINE", display, facts,
                 target.BlueprintName, string.IsNullOrEmpty(render.RenderString) ? (char?)null : render.RenderString[0],
                 render.ColorString, target, null, null, viewer);
@@ -100,7 +100,7 @@ namespace CavesOfOoo.Core
             bool inWorld=zone!=null&&cell!=null;
             string warning=inWorld?LocalGatheringClaims.WarningFor(viewer,owner,zone):null;
             Add(sections,"Attention",warning,AnnouncementTone.Warning);
-            var repair = RepairExamine.Section(owner);
+            var repair = RepairExamine.Section(owner, viewer, zone);
             if (repair != null) sections.Add(repair);
 
             if (CellStatusReadout.TryFireLines(owner, out var fireFuel, out var fireTurns))

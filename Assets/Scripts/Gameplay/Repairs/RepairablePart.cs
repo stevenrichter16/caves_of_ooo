@@ -152,11 +152,29 @@ namespace CavesOfOoo.Core
 
         private string LocalStockHint(Entity viewer, Zone zone, RepairRecipe recipe)
         {
-            if (string.IsNullOrEmpty(recipe.MaterialGrade) || Context(viewer, zone, recipe) != null
-                || FieldWorkRigRules.IsRig(ParentEntity) && ParentEntity.HasPart<DraggedPart>()) return "";
+            if (string.IsNullOrEmpty(recipe.MaterialGrade) || !CanReadLocalPayment(viewer, zone, recipe)) return "";
             int payable = SelectPayment(viewer, zone, viewer.GetPart<InventoryPart>(), recipe, compatible: true)
                 .Sum(payment => payment.Units);
             return " " + StockCount(payable, recipe);
+        }
+
+        private bool CanReadLocalPayment(Entity viewer, Zone zone, RepairRecipe recipe)
+            => UsesCompatibleMaterials(recipe) && Context(viewer, zone, recipe) == null
+                && !(FieldWorkRigRules.IsRig(ParentEntity) && ParentEntity.HasPart<DraggedPart>());
+
+        internal string ReadyMaterialSummary(Entity viewer, Zone zone, RepairRecipe recipe)
+        {
+            if (!CanReadLocalPayment(viewer, zone, recipe)) return null;
+            var payment = SelectPayment(viewer, zone, viewer.GetPart<InventoryPart>(), recipe, compatible: true).ToArray();
+            if (payment.Sum(entry => entry.Units) != recipe.Quantity) return null;
+
+            return string.Join("\n", payment.GroupBy(entry => entry.Blueprint).Select(group =>
+            {
+                string name = group.Key == recipe.MaterialBlueprint ? recipe.MaterialName
+                    : group.Key == recipe.SubstituteBlueprint ? recipe.SubstituteName
+                    : InventoryPart.GetUnitDisplayName(group.First().Item);
+                return $"- {group.Sum(entry => entry.Units)} {name}";
+            }));
         }
 
         private static string StockCount(int payable, RepairRecipe recipe)
@@ -219,7 +237,8 @@ namespace CavesOfOoo.Core
                     if (item == null || (item.BlueprintName != recipe.MaterialBlueprint) != alternate
                         || !Carried(item, actor, inventory, item.BlueprintName)) continue;
                     if (compatible && (string.IsNullOrEmpty(item.ID) ||
-                        inventory.Objects.Count(other => other?.ID == item.ID) != 1)) continue;
+                        inventory.Objects.Count(other => other?.ID == item.ID) != 1
+                        || LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item))) continue;
                     if (!RepairMaterialPart.ReadPayment(factory, item, recipe, out var state)) continue;
                     int units = Math.Min(remaining, item.GetPart<StackerPart>()?.StackCount ?? 1);
                     yield return new Payment(item, units, state);
@@ -231,7 +250,8 @@ namespace CavesOfOoo.Core
 
         private static bool PaymentCommitted(Entity actor, InventoryPart inventory, Payment bill)
         {
-            if (!bill.Current || inventory.Objects.Any(other => other != bill.Item && other?.ID == bill.ID))
+            if (!bill.Current || LocalPorterReservationPart.Blocks(bill.Item)
+                || inventory.Objects.Any(other => other != bill.Item && other?.ID == bill.ID))
                 return false;
             int remainder = bill.Count - bill.Units;
             if (remainder > 0)

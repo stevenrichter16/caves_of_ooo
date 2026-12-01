@@ -14,6 +14,80 @@ namespace CavesOfOoo.Tests
         const string Offcut = "CuredLeatherOffcut";
         const string Binding = "LeatherBindingComponent";
 
+        [TestCase("RepairLinedWell")]
+        [TestCase("ConnectedBatchPan")]
+        [TestCase("AbandonedFieldWorkRig")]
+        public void FullRepairDetailsShowTheCurrentMixedBillAcrossAllClayFixtures(string blueprint)
+        {
+            var fixture = Place(blueprint);
+            var alternate = Carry(Prepared);
+            alternate.GetPart<StackerPart>().StackCount = 2;
+            var exact = Carry("FireClay");
+            string text = ExamineRepair(fixture, Actor);
+            Assert.That(text, Does.Contain("Ready from your pack\n- 1 fire clay\n- 1 prepared lining clay"));
+            Assert.That(ExamineRepair(fixture, null), Does.Not.Contain("Ready from your pack"));
+            var cell = Zone.GetEntityCell(fixture);
+            var reader = fixture.GetPart<ExaminablePart>();
+            Assert.That(reader.BuildWorldExamineLine(Zone, cell, Actor), Does.Contain("Ready from your pack"));
+            cell.IsVisible = false;
+            Assert.That(reader.BuildWorldExamineLine(Zone, cell, Actor), Does.Not.Contain("Ready from your pack"));
+            cell.IsVisible = true;
+            Assert.True(fixture.GetPart<RepairablePart>().TryRepair(Actor, Zone));
+            Assert.False(Pack.Objects.Contains(exact));
+            Assert.That(alternate.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+        }
+
+        [TestCase("PeatWorksStillCase", "KnotflaxCord", "knotflax cord")]
+        [TestCase("SoddenDressingBench", FieldHaft, "rough field haft")]
+        [TestCase("LeatherArmor", Offcut, "cured leather offcut")]
+        public void FullRepairDetailsCoverEachNamedAlternative(string blueprint, string material, string name)
+        {
+            bool portable = blueprint == "LeatherArmor";
+            var item = portable ? Carry(blueprint) : Place(blueprint);
+            if (portable) Assert.True(item.ApplyEffect(new BrokenEffect(), Actor, Zone));
+            if (blueprint == "SoddenDressingBench") Carry(Timber);
+            var payment = Carry(material);
+            Assert.That(ExamineRepair(item, Actor), Does.Contain("Ready from your pack"));
+            Assert.That(ExamineRepair(item, Actor), Does.Contain("- 1 " + name));
+            Assert.True(item.GetPart<RepairablePart>().TryRepair(Actor, Zone));
+            Assert.False(Pack.Objects.Contains(payment));
+        }
+
+        [Test]
+        public void AReservedExactMeasureDoesNotAppearInThePlanOrPayTheBill()
+        {
+            var well = Place("RepairLinedWell");
+            var reserved = Carry("FireClay");
+            reserved.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
+            var prepared = Carry(Prepared);
+            Assert.That(ExamineRepair(well, Actor), Does.Not.Contain("Ready from your pack"));
+            Assert.False(well.GetPart<RepairablePart>().TryRepair(Actor, Zone));
+            Assert.That(Pack.Objects, Does.Contain(reserved));
+            Assert.That(Pack.Objects, Does.Contain(prepared));
+        }
+
+        [Test]
+        public void FullRepairDetailsPreferAvailableOriginalMaterials()
+        {
+            var well = Place("RepairLinedWell");
+            Carry(Prepared);
+            var exact = Carry("FireClay");
+            exact.GetPart<StackerPart>().StackCount = 2;
+            string text = ExamineRepair(well, Actor);
+            Assert.That(text, Does.Contain("Ready from your pack\n- 2 fire clay"));
+            Assert.That(text, Does.Not.Contain("\n- 1 prepared lining clay"));
+        }
+
+        private string ExamineRepair(Entity item, Entity viewer)
+        {
+            var cell = Zone.GetEntityCell(item);
+            if (cell != null) cell.IsVisible = cell.Explored = true;
+            var document = cell == null ? ExamineDocumentBuilder.BuildInventory(item, viewer)
+                : ExamineDocumentBuilder.BuildWorld(item, Zone, cell, viewer);
+            Assert.NotNull(document);
+            return document.Sections.Single(section => section.Heading == "Needs repair").Text;
+        }
+
         [TestCase(Binding)]
         [TestCase(Offcut)]
         public void LeatherPatchAndFinishedBindingRestoreTheSameArmor(string material)

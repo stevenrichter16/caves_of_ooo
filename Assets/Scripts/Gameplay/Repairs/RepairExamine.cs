@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
         internal const string Heading = "Needs repair";
         internal const string NoTools = "Tools and machines\nNone required.";
 
-        internal static AnnouncementSection Section(Entity owner)
+        internal static AnnouncementSection Section(Entity owner, Entity viewer = null, Zone zone = null)
         {
             if (owner == null || owner.HasTag("Creature") || owner.HasTag("Player")) return null;
 
@@ -28,7 +28,10 @@ namespace CavesOfOoo.Core
                 return Warning(repair == null ? "No known repair method for this object."
                     : "The damage cannot be repaired with a known method.");
 
-            string text = recipe.Diagnosis + "\n\nMaterials needed\n- " + repair.Bill(recipe) + "\n\n" + NoTools;
+            string text = recipe.Diagnosis + "\n\nMaterials needed\n- " + repair.Bill(recipe);
+            string ready = repair.ReadyMaterialSummary(viewer, zone ?? viewer?.SpatialZone, recipe);
+            if (!string.IsNullOrEmpty(ready)) text += "\n\nReady from your pack\n" + ready;
+            text += "\n\n" + NoTools;
             if (repair.PortableEquipment)
                 text += "\n\nRepair one item from your pack. Unequip it first if worn or wielded.";
             return Warning(text);

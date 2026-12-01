@@ -1293,6 +1293,11 @@ spent mixed grades from a tray withdrawal and native trade while leaving the
 last unclaimed measure at the tray.
 [Evidence](Verification/MachineSystems/RepairBillReaders20261125/README.md)
 
+Examine and F1 show the materials selected from the player's current pack
+when the compatible bill is covered. The same selector checks the paid
+action. It prefers the original material and uses valid alternatives for
+the shortfall. Booked cargo and material already in use cannot pay.
+
 **A station uses its real worker and exact held goods — November 25 UTC, 2026.**
 The kitchen uses the ordinary action-blocking status capability at start
 and deadline. A recoverable block keeps the paid escrow and displays the
