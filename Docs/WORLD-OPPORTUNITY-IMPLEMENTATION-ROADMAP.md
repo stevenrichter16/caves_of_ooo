@@ -1,3 +1,9 @@
+**Collect fuel at a Stump foothill seep for #11, #14 and #18.**
+Nearby C and Examine show the drawable oil and its practical use.
+The traveler can walk around the slick or fill a flask from the dry
+edge. Ground oil can remain after the last drawable measure is gone.
+[Mac playtest](Verification/MachineSystems/StumpSeepOil20261201/README.md)
+
 **Show why one water pour can change footing for #11, #18 and #36.**
 The selected flask previews slippery ice when visible cold terrain and
 the existing reaction support it. An ordinary cave crossing stayed

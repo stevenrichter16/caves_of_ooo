@@ -1,3 +1,13 @@
+**Natural Stump oil can replenish a torch from dry ground — December 1, 2026.**
+Nearby C and Examine say how much oil can be drawn and name torch and
+hearth fuel. At the original foothill seep, an ordinary 14-step walk
+reached the dry edge. A private replay supplied a flask and torch. One
+draw took 12 of 95 oil, and one refill brought the same unlit torch
+to 50 fuel. Fresh Continue kept 11 oil in the flask and 83 in the seep.
+A controlled last-measure draw persisted zero stock and an oily film.
+The signed Mac uses `8e49f722e`. All 373 focused checks passed.
+[Mac playtest](Verification/MachineSystems/StumpSeepOil20261201/README.md)
+
 **Visible cold changes the selected water pour preview — December 1, 2026.**
 The selected flask warns when spilled water can form slippery ice. It
 uses the existing reaction table and visible terrain. In matched play,

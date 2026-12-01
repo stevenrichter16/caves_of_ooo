@@ -1,0 +1,218 @@
+[
+  {
+    "label": "tar-unprepared",
+    "tick": 8040,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 95,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": null,
+    "volume": null,
+    "liquid": null,
+    "light": null,
+    "fuel": null,
+    "flame": null,
+    "enabled": null
+  },
+  {
+    "label": "seep-equipped-95",
+    "tick": 8040,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 95,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69514",
+    "volume": 0,
+    "liquid": "",
+    "light": "69515",
+    "fuel": 42.0,
+    "flame": true,
+    "enabled": true
+  },
+  {
+    "label": "seep-last-measure",
+    "tick": 8040,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 1,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69516",
+    "volume": 0,
+    "liquid": "",
+    "light": "69517",
+    "fuel": 42.0,
+    "flame": true,
+    "enabled": true
+  },
+  {
+    "label": "seep-drawn",
+    "tick": 8050,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 83,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69514",
+    "volume": 12,
+    "liquid": "oil",
+    "light": "69515",
+    "fuel": 42.0,
+    "flame": true,
+    "enabled": true
+  },
+  {
+    "label": "seep-ready-refill",
+    "tick": 8060,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 83,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69514",
+    "volume": 12,
+    "liquid": "oil",
+    "light": "69515",
+    "fuel": 42.0,
+    "flame": false,
+    "enabled": false
+  },
+  {
+    "label": "seep-refueled",
+    "tick": 8070,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 35,
+    "ID": "65081",
+    "stock": 83,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69514",
+    "volume": 11,
+    "liquid": "oil",
+    "light": "69515",
+    "fuel": 50.0,
+    "flame": false,
+    "enabled": false
+  },
+  {
+    "label": "seep-continue",
+    "tick": 8070,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 35,
+    "ID": "65081",
+    "stock": 83,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69514",
+    "volume": 11,
+    "liquid": "oil",
+    "light": "69515",
+    "fuel": 50.0,
+    "flame": false,
+    "enabled": false
+  },
+  {
+    "label": "seep-drained",
+    "tick": 8050,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 0,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69516",
+    "volume": 1,
+    "liquid": "oil",
+    "light": "69517",
+    "fuel": 42.0,
+    "flame": true,
+    "enabled": true
+  },
+  {
+    "label": "seep-drained-continue",
+    "tick": 8050,
+    "at": {
+      "x": 15,
+      "y": 11
+    },
+    "hp": 38,
+    "ID": "65081",
+    "stock": 0,
+    "poolFilm": [
+      {
+        "Id": "oil",
+        "Turns": 2147483647
+      }
+    ],
+    "flask": "69516",
+    "volume": 1,
+    "liquid": "oil",
+    "light": "69517",
+    "fuel": 42.0,
+    "flame": true,
+    "enabled": true
+  }
+]

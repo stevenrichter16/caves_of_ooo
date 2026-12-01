@@ -3492,6 +3492,7 @@ traveler can fill a suitable flask from the edge. Walking around the seep
 and bringing bought fuel remain useful alternatives. The finite drawable
 stock and the film on the ground have separate lifetimes. If the stock
 is empty while oil still coats the tile, the reader says both things.
+[Ordinary discovery and Mac playtest](Verification/MachineSystems/StumpSeepOil20261201/README.md)
 
 The Brine Camp recovery comparison confirmed that an empty bed's
 saved reservation can block ordinary rest after an NPC's arrival

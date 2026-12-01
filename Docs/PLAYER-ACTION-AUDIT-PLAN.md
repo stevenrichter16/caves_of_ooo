@@ -125,6 +125,13 @@ Use the same category coverage for these. Each row starts with one action in the
 
 ## First category audit
 
+- **7 and 26. Oil from a natural seep.** The adjacent C and Examine
+  readers now name the drawable stock and the existing fuel uses. A Mac
+  replay filled one flask from dry ground, then spent one of those
+  measures to refill an unlit torch. Continue kept both. In a controlled
+  last-measure replay, the same source kept its oily ground and refused
+  further drawing through Continue. [Stump evidence](Verification/MachineSystems/StumpSeepOil20261201/README.md)
+
 - **1. Container contents.** `HollowLog` is the only authored container with timber salvage. The standard Break action is also relevant for `WellmeetGuestLocker`, `CounterStoreChest`, `SoddenWorksLocker`, `WoodenBarrel`, `Chest`, `BaseChest`, `StillleafFileCabinet`, `LockedChest`, `Crate`, `GantryExchangeCounter`, `QuillholdArchiveShelf`, and `CampBox`. The iron field case and botanical conservation case are protected fixtures and deliberately offer neither action.
 - **2. Timber sources.** Inherited blueprint data gives eight sources. `Tree` yields 3, `DeadTree` yields 2, `HollowLog` yields 1, `RepairTimberPile` and `SoddenWorksSalvage` each yield 4, `GleanersTimberPallet` and `AbandonedFieldWorkRig` each yield 2, and `GleanersDryBranch` yields 1 under its dry-ground and seasonal rules. The hatchet is the only authored wood-stock cutter. Hollow stumps give coins, the old stump serves a quest, and processing a sealbark slat is a pack recipe. The timber pile and collapsed drying frame previously offered generic “harvest” wording. Their shared fallback now identifies timber and a fixed yield in both the available and disabled row.
 - The Unity tests broke the 12 authored breakable containers and took the spilled items through ordinary pickup, including the single-slot cabinet. A round trip restored the log's spilled cord stack and dagger with their original identities. Both protected cases retained their contents. The timber tests covered all eight sources, including the generated dry branch. The Grovelands follow-up verified the prepared bed with an actor and a crop, and verified that floodwater takes over its ground layer until the water is gone. Interactive depth and site coverage remain open.
