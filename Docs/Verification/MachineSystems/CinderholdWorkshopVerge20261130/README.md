@@ -28,7 +28,7 @@ the old settlement refusal before the fix. The final suite also covered
 a late invalid setup and preservation of the loaded box. Independent
 source and recorded gameplay reviews passed for the stated scope.
 
-The signed universal Mac runtime is \`1565391aa\`. The Apple Silicon run
+The signed universal Mac runtime is `1565391aa`. The Apple Silicon run
 verified all 866 normal save files, the archived source and retained apps,
 and byte-exact restoration of both preference domains. This run proved the
 first pickup from the new placement. The subsequent dawn and shop use of

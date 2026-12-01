@@ -1,8 +1,8 @@
 **Open a workshop loading verge for #21–27 and #41–45.**
 An ordinary loaded camp box can stand off the road at Cinderhold’s marked
 grass. Moving the box pauses its old agreement. The seller can set up a new
-agreement with Brinna and keep hand sales available. The Mac trial delivered
-the exact two fire-moss and paid once after fresh Continue.
+agreement with Brinna and keep hand sales available. The Mac trial kept
+the exact two fire-moss through Continue, delivered them and paid once.
 [Native loading and delivery](Verification/MachineSystems/CinderholdWorkshopVerge20261130/README.md)
 
 **Carry a second daily lot to a buyer elsewhere in the same town for #21–27 and #41–45.**
