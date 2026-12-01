@@ -8,27 +8,36 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class InventoryLedgerInteractionTests
     {
-        [TestCase(false)]
-        [TestCase(true)]
-        public void ExpandedSatchelDrinksTheExactStoredTonicAndQueuesOneTurn(bool cancel)
+        [TestCase(2, false)]
+        [TestCase(1, false)]
+        [TestCase(2, true)]
+        public void ExpandedSatchelDrinksTheExactStoredTonicAndQueuesOneTurn(int doses, bool cancel)
         {
             using var r = new Rig();
             var tonic = r.Factory.CreateEntity("HealingTonic");
             var looseTonic = r.Factory.CreateEntity("HealingTonic");
             var vessel = r.Factory.CreateEntity("FieldSatchel");
-            tonic.GetPart<StackerPart>().StackCount = 2;
+            tonic.GetPart<StackerPart>().StackCount = doses;
             looseTonic.GetPart<StackerPart>().StackCount = 2;
             var container = vessel.GetPart<ContainerPart>();
             Assert.True(container.AddItem(tonic));
             Assert.True(r.Pack.AddObject(vessel));
             Assert.True(r.Pack.AddObject(looseTonic));
             Assert.True(tonic.GetPart<TonicPart>().Drink);
+            var hp = r.Player.GetStat("Hitpoints");
+            hp.BaseValue = 10;
+            int originalHp = hp.Value;
 
             r.Open();
             r.Tab(1);
             r.ActivatePainted(r.FindHit("Item", r.InventoryRow(vessel)));
             Assert.AreEqual(r.InventoryRow(vessel) + 1, r.InventoryRow(tonic));
             r.ActivatePainted(r.FindHit("Item", r.InventoryRow(tonic)));
+            Assert.AreSame(tonic, DenseSelected(r));
+            var displayed = DenseOwners(r);
+            int storedPosition = Array.IndexOf(displayed, tonic);
+            var survivingRows = displayed.Where(item => item != tonic).ToArray();
+            var fallback = survivingRows[Math.Min(storedPosition, survivingRows.Length - 1)];
 
             var options = ((IList)Get(r.UI, "_ledgerCommands")).Cast<object>().ToArray();
             var drinkRows = Enumerable.Range(0, options.Length).Where(index =>
@@ -41,13 +50,37 @@ namespace CavesOfOoo.Tests
             else
                 r.ActivatePainted(r.FindHit("PopupRow", drinkRows[0]));
 
-            Assert.AreEqual(cancel ? 2 : 1, tonic.GetPart<StackerPart>().StackCount);
-            Assert.AreSame(vessel, tonic.GetPart<PhysicsPart>().InInventory);
-            CollectionAssert.AreEqual(new[] { tonic }, container.Contents);
+            int remaining = cancel ? doses : doses - 1;
+            if (remaining > 0)
+            {
+                Assert.AreEqual(remaining, tonic.GetPart<StackerPart>().StackCount);
+                Assert.AreSame(vessel, tonic.GetPart<PhysicsPart>().InInventory);
+                CollectionAssert.AreEqual(new[] { tonic }, container.Contents);
+            }
+            else
+            {
+                Assert.IsEmpty(container.Contents);
+                Assert.IsNull(tonic.GetPart<PhysicsPart>().InInventory);
+            }
             Assert.AreEqual(2, looseTonic.GetPart<StackerPart>().StackCount);
             Assert.AreSame(r.Player, looseTonic.GetPart<PhysicsPart>().InInventory);
-            Assert.AreEqual(cancel, r.UI.IsOpen);
+            Assert.True(r.UI.IsOpen);
             Assert.AreEqual(!cancel, r.UI.ConsumePendingEverydayTurn());
+            var selection = (Entity)Call(r.UI, "ConsumePendingHealingSelection");
+            if (cancel)
+            {
+                Assert.AreEqual(originalHp, hp.Value);
+                Assert.IsNull(selection);
+            }
+            else
+            {
+                Assert.Greater(hp.Value, originalHp);
+                Assert.AreSame(tonic, selection);
+                Call(r.UI, "RefreshAfterHealing", selection);
+            }
+
+            Assert.AreSame(remaining > 0 ? tonic : fallback, DenseSelected(r));
+            if (remaining == 0) CollectionAssert.DoesNotContain(DenseOwners(r), tonic);
             Assert.False(r.UI.ConsumePendingEverydayTurn());
         }
 
