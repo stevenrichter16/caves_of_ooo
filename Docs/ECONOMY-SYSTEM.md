@@ -23,6 +23,25 @@ describes how scheduled imports can coexist with physical merchant deliveries.
 
 ## Material banks and local credit
 
+### First playable bank
+
+November 30, 2026. The owner has queued this after the currently scheduled
+work. Design the common bank and deposit Parts first, then implement one
+simple policy shared by every bank. Every bank accepts every item for
+safekeeping. A deposit earns fixed interest on the stored items over saved
+game time. Show the rate, when the next return is due, and what the player
+can withdraw. Keep the original stack or individual item, including its
+contents, label and condition, through deposit and withdrawal.
+
+Set the rate, period, rounding and payout rules during the design pass.
+Account for deposits of one item, unique or modified equipment, and filled
+containers. Pay a due return once through the same custody transaction as
+withdrawal or collection. Verify ordinary deposits at two banks, early and
+due withdrawals, travel and fresh Continue. Regional acceptance and deposit
+terms, trade expansion and branch supply are later work.
+
+### Regional expansion
+
 Proposed direction, approved in conversation November 26, 2026. The player
 can store materials at banks and receive more of the same material over
 game time. Different branches reflect the work and supply of their
