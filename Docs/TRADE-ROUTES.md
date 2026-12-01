@@ -58,6 +58,7 @@ A player can place their own camp box on the marked grass while the
 bound buyer and porter are present in town. The square is west of the
 well apron. The usual placement checks still apply. A saved agreement
 keeps its original box placement identity until the seller rebooks.
+[Native placement and a paid daily pickup](Verification/MachineSystems/CinderholdWorkshopVerge20261130/README.md)
 
 A proposed receiving point would let a buyer and a carrier agree on a
 stable local handoff. The booking must preview which point is staffed

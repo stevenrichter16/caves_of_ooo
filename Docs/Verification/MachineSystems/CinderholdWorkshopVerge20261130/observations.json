@@ -1,0 +1,778 @@
+{
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "1565391aa9c13b69ab52b1d90d50edcb1d109b88",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-cinderhold-loading-verge-20261130/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365930893,
+    "seconds": 22.000117,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(554,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "native": {
+    "sourceArchive": "/Users/steven/coo-verification/runs/TradeMidtownBox20261130/packed-midpoint/c6079358f8fc4e4d83fd8416612932e3",
+    "sourceQuickSaveSha256": "7c57ddd832275e1b8817dda82f38eda7c3bd12fdae906eca0fdead21d70be818",
+    "seed": 65,
+    "standaloneEvidence": "/Users/steven/coo-verification/runs/TradeLoadingVerge20261130/packaged-equipment-71c5l85k",
+    "normalSaveAndPreferencePreservation": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "9f1f264720e778032f1921ef2dcb765e1314a5983f8a27c2da5ff5244e241eab",
+        "Quick.json.bak": "54d45715eda6889ff326869576c1bfab8e72d8aa58f555fc1c38e56e52226f1f",
+        "Quick.sav.gz": "5ff19c4704d098c77ced5dfb949d0084a9a44f2dc63d85f452a76a28e273c25d",
+        "Quick.sav.gz.bak": "5ff19c4704d098c77ced5dfb949d0084a9a44f2dc63d85f452a76a28e273c25d"
+      },
+      "playerStopped": true
+    },
+    "checkpoints": [
+      {
+        "label": "packed-start",
+        "tick": 9310,
+        "zone": "Overworld.6.6.0",
+        "at": "(41, 11)",
+        "playerPurse": 7,
+        "buyerPurse": 294,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(56, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0adb6d3e17304ca0bc8c83b6be5d44f7",
+        "phase": "Delivered",
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "NextScheduleCheck": 9600,
+        "ScheduleNote": null,
+        "DailyReturn": false,
+        "ScheduleX": 66,
+        "ScheduleY": 12,
+        "SchedulePlacement": 1,
+        "boxPlacement": 1,
+        "boxHp": 14,
+        "boxAt": null,
+        "boxInPack": true,
+        "Escrow": 0,
+        "Price": 2,
+        "Fare": 4,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "installed",
+        "tick": 9390,
+        "zone": "Overworld.6.6.0",
+        "at": "(34, 14)",
+        "playerPurse": 7,
+        "buyerPurse": 294,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(56, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0adb6d3e17304ca0bc8c83b6be5d44f7",
+        "phase": "Delivered",
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "NextScheduleCheck": 9600,
+        "ScheduleNote": null,
+        "DailyReturn": false,
+        "ScheduleX": 66,
+        "ScheduleY": 12,
+        "SchedulePlacement": 1,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 2,
+        "Fare": 4,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "survey",
+        "tick": 9610,
+        "zone": "Overworld.6.6.0",
+        "at": "(19, 18)",
+        "playerPurse": 7,
+        "buyerPurse": 294,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(56, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0adb6d3e17304ca0bc8c83b6be5d44f7",
+        "phase": "Delivered",
+        "ScheduleId": "23ddf53993bf46588a7d4710d96322f9",
+        "NextCollectionTick": 9600,
+        "NextScheduleCheck": 9600,
+        "ScheduleNote": null,
+        "DailyReturn": false,
+        "ScheduleX": 66,
+        "ScheduleY": 12,
+        "SchedulePlacement": 1,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 2,
+        "Fare": 4,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "agreement",
+        "tick": 10060,
+        "zone": "Overworld.6.6.0",
+        "at": "(54, 8)",
+        "playerPurse": 7,
+        "buyerPurse": 294,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(56, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0adb6d3e17304ca0bc8c83b6be5d44f7",
+        "phase": "Delivered",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 10800,
+        "NextScheduleCheck": 10800,
+        "ScheduleNote": null,
+        "DailyReturn": false,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 2,
+        "Fare": 4,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "booked",
+        "tick": 10820,
+        "zone": "Overworld.6.6.0",
+        "at": "(54, 8)",
+        "playerPurse": 7,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(56, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Collecting",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 13,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 0,
+        "cargo": "ae63158ff043418093ad02f012f9d223",
+        "boxPiles": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "carrying",
+        "tick": 11110,
+        "zone": "Overworld.6.6.0",
+        "at": "(36, 14)",
+        "playerPurse": 7,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(35, 13)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Carrying",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 13,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 0,
+        "cargo": "ae63158ff043418093ad02f012f9d223",
+        "boxPiles": [],
+        "playerMoss": [],
+        "porterMoss": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "carrying-continued",
+        "tick": 11110,
+        "zone": "Overworld.6.6.0",
+        "at": "(36, 14)",
+        "playerPurse": 7,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 4,
+        "workerAt": "(35, 13)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Carrying",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 13,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 0,
+        "cargo": "ae63158ff043418093ad02f012f9d223",
+        "boxPiles": [],
+        "playerMoss": [],
+        "porterMoss": [
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "delivered",
+        "tick": 11620,
+        "zone": "Overworld.6.6.0",
+        "at": "(54, 9)",
+        "playerPurse": 7,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 12,
+        "workerAt": "(54, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Delivered",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 5,
+        "cargo": "ae63158ff043418093ad02f012f9d223",
+        "boxPiles": [],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          },
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "paid",
+        "tick": 11630,
+        "zone": "Overworld.6.6.0",
+        "at": "(55, 8)",
+        "playerPurse": 12,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 12,
+        "workerAt": "(54, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Delivered",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          },
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      },
+      {
+        "label": "continued",
+        "tick": 11630,
+        "zone": "Overworld.6.6.0",
+        "at": "(55, 8)",
+        "playerPurse": 12,
+        "buyerPurse": 281,
+        "buyerAt": "(55, 7)",
+        "workerPurse": 12,
+        "workerAt": "(54, 8)",
+        "workerHP": 28,
+        "playerHP": 42,
+        "ID": "33122",
+        "OrderID": "0ca71a1de13c46968b78b3631483e5a2",
+        "phase": "Delivered",
+        "ScheduleId": "a69b5065fc6a45d59725e6caa52122f4",
+        "NextCollectionTick": 12000,
+        "NextScheduleCheck": 12000,
+        "ScheduleNote": null,
+        "DailyReturn": true,
+        "ScheduleX": 34,
+        "ScheduleY": 15,
+        "SchedulePlacement": 2,
+        "boxPlacement": 2,
+        "boxHp": 14,
+        "boxAt": "(34, 15)",
+        "boxInPack": false,
+        "Escrow": 0,
+        "Price": 5,
+        "Fare": 8,
+        "Payout": 0,
+        "cargo": null,
+        "boxPiles": [],
+        "playerMoss": [],
+        "porterMoss": [],
+        "buyerMoss": [
+          {
+            "ID": "30805",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss",
+            "count": 1
+          },
+          {
+            "ID": "ae63158ff043418093ad02f012f9d223",
+            "BlueprintName": "FireMoss",
+            "display": "fire-moss (x2)",
+            "count": 2
+          }
+        ],
+        "specials": [
+          {
+            "ID": "33204",
+            "BlueprintName": "SplitHaftTokenTrinket",
+            "display": "split-haft token",
+            "count": 1
+          },
+          {
+            "ID": "33205",
+            "BlueprintName": "Mace",
+            "display": "mace",
+            "count": 1
+          }
+        ],
+        "Generation": 0,
+        "LastSpecialTick": 7200
+      }
+    ]
+  },
+  "tests": {
+    "before": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0,
+      "file": "/Users/steven/coo-verification/runs/TradeLoadingVerge20261130/red-physical-actor.xml",
+      "sha256": "25236079cb486d26e92e3234ce682f7ed1b3248a055e2c932889d7a248a03b79"
+    },
+    "candidate": {
+      "total": 341,
+      "passed": 341,
+      "failed": 0,
+      "skipped": 0,
+      "file": "/Users/steven/coo-verification/runs/TradeLoadingVerge20261130/verified.xml",
+      "sha256": "70d089522a121fc1f4d8d6bfe55e1da866f03d78cb4324a2433b3fb6a3b1b44b"
+    }
+  },
+  "screenshots": {
+    "01-workshop-marker.png": "dcd4b7516736cb8a73a830c03c627b3c92d93a3e3b6ca414b4ae606c15fc8fcb",
+    "02-set-down.png": "a84fef3f89ab789619a7cf6c82774011a08c5e70e9f8acb23a6cf70e44d9bfa9",
+    "03-daily-terms.png": "6ddbe306beb7f0c18f775037691ff1a26366751c135f14a49e4c95f1d2cbf3db",
+    "04-load-after-continue.png": "eb50e0869bbc3eb1bbf09bcdd529e6cf7b9dddd1a623bbf73a753dbf2311ab23",
+    "05-collect-payment.png": "20d307ebe81df347c73bcbb283a9cc95bd83ed957c42e06e5580d581340dbaf5"
+  },
+  "independentSourceAndRecordedPlayReview": "Pass within the controlled loaded-zone trial."
+}

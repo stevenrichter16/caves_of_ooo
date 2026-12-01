@@ -1,4 +1,14 @@
-**Cinderhold box placement is the next trade dependency — November 30, 2026.**
+**The Cinderhold workshop verge serves ordinary camp boxes — November 30, 2026.**
+In the signed Mac app, the trader carried the original loaded box to the
+gold mark west of the well square and set it down through Interact. Brinna
+showed why the old agreement was paused. The new one dispatched at dawn,
+held 13 drams, carried the same two fire-moss through Continue, and paid
+the porter eight drams and the seller five after physical receipt. Fresh
+Continue kept the delivered stock and cleared payment. All 341 focused
+checks passed. Next move to a distinct trade or fitting in another region.
+[Native loading, custody and payment](Verification/MachineSystems/CinderholdWorkshopVerge20261130/README.md)
+
+**Cinderhold box placement dependency survey — November 30, 2026.**
 Native take-up kept both moss units in the same box. The packed road
 at (40,11) refused redeployment. The original long-return trip used a
 box preinstalled by the old private setup. Two off-road grass sites
