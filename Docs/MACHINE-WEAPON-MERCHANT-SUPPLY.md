@@ -40,10 +40,13 @@ names the box and its location, the normal hand-sale price, the walk,
 and the fee Brinna pays the porter. The porter takes the exact stack.
 The camp box and its other contents stay in place.
 
-The Cinderhold trials used a box already installed by their setup.
-Ordinary placement in Cinderhold still requires a permitted loading
-verge. Hand sales to Brinna are available.
-[Placement refusal and candidate ground](Verification/MachineSystems/CinderholdLoadingPlacement20261130/README.md)
+In Cinderhold, set a camp box on the marked grass just west of the
+well square’s southwest corner. The noticeboard points it out while
+Brinna and her workshop porter are available. The spot leaves the road
+open and follows the ordinary checks for space, hazards and camp limits.
+Hand sales to Brinna are available. Moving an installed box pauses its
+existing daily agreement. Stop it with Brinna and make a new one from
+the new position.
 
 The workers' usual local pathfinding governs both legs. A blocked
 loading stance suspends pickup with the goods still in the box.

@@ -193,6 +193,7 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(ground)) baseLine += "\n" + ground;
                 if (!string.IsNullOrEmpty(cooking)) baseLine += "\n" + cooking;
                 if (!string.IsNullOrEmpty(growth)) baseLine += "\n" + growth;
+                if (CinderholdLoadingVerge.Notice(ParentEntity, zone) is { } vergeNotice) baseLine += "\n" + vergeNotice;
             }
             // How to use it, what it needs and whether it can be used right now (machines and tools): ahead of the flavor, which is only what the thing is.
             var useLines = new System.Collections.Generic.List<string>();

@@ -53,6 +53,12 @@ The agreed range is stored on the active delivery, so cancelling future
 pickups lets the funded trip finish. One-off and public handoffs stay
 within their usual range.
 
+The Cinderhold noticeboard identifies one workshop loading verge.
+A player can place their own camp box on the marked grass while the
+bound buyer and porter are present in town. The square is west of the
+well apron. The usual placement checks still apply. A saved agreement
+keeps its original box placement identity until the seller rebooks.
+
 A proposed receiving point would let a buyer and a carrier agree on a
 stable local handoff. The booking must preview which point is staffed
 or accepts authorized storage. If the receiver is absent or the walk is

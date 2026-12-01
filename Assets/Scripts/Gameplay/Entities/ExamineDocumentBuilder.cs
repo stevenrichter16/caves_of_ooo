@@ -138,6 +138,7 @@ namespace CavesOfOoo.Core
             {
                 Add(state,owner.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone,cell));
                 Add(state,owner.GetPart<CropPart>()?.DescribeGrowth(zone,cell));
+                Add(state,CinderholdLoadingVerge.Notice(owner,zone));
             }
             Add(sections,"Current state",string.Join("\n",state));
             bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections);

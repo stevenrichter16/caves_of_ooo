@@ -120,12 +120,18 @@ namespace CavesOfOoo.Core
         public sealed class PlacementBatch
         {
             readonly Zone zone; readonly string zoneCode; readonly int zoneCount; readonly int worldCount;
-            public PlacementBatch(OverworldZoneManager manager, Zone zone)
+            public PlacementBatch(OverworldZoneManager manager, Zone zone) : this(manager, zone, null) { }
+
+            // Commit validation counts existing fixtures without counting the one just staged twice.
+            internal PlacementBatch(OverworldZoneManager manager, Zone zone, Entity stagedFixture)
             {
                 this.zone = zone;
                 if (zone == null) return;
                 zoneCode = HeldPlaceZones.RefusalCode(HeldPlaceZones.Classify(manager, zone.ZoneID));
-                zoneCount = CountInZone(zone); worldCount = manager != null ? CountInWorld(manager) : 0;
+                bool staged = stagedFixture != null && zone.GetEntityCell(stagedFixture) != null && IsHeld(stagedFixture);
+                zoneCount = CountInZone(zone) - (staged ? 1 : 0);
+                worldCount = manager != null ? CountInWorld(manager) - (staged
+                    && manager.CachedZones.TryGetValue(zone.ZoneID, out var cached) && cached == zone ? 1 : 0) : 0;
             }
 
             public PlacementResult Evaluate(int x, int y, PlacementSpec spec, Entity fixture = null, bool requireVisibleIntake = false)
@@ -143,7 +149,8 @@ namespace CavesOfOoo.Core
 
                 // A settlement can permit a fixture kind on one piece of ground.
                 // All physical and capacity checks still run there.
-                if (zoneCode != null && (zoneCode != PoiZone || !MorrowfastContent.PermitsBoxOnBridgeVerge(cell, fixture)))
+                if (zoneCode != null && (zoneCode != PoiZone || !(MorrowfastContent.PermitsBoxOnBridgeVerge(cell, fixture)
+                    || CinderholdLoadingVerge.PermitsBox(cell, fixture))))
                     result.Reasons.Insert(0, zoneCode);
 
                 if (!intake)

@@ -843,6 +843,9 @@ namespace CavesOfOoo.Rendering
         private int _fieldOpportunityPaintSeason = -1;
         private int _catchClothPaintWindow = -1;
         private int _fishPaintTick = int.MinValue;
+        private Cell _loadingVergeCell;
+        private bool _loadingVergeMarked;
+        private int _loadingVergePaintTick = int.MinValue;
         private Dictionary<Cell, FishPond.Activity> _fishMarks = new Dictionary<Cell, FishPond.Activity>();
         private Dictionary<Cell, FishPond.Activity> _nextFishMarks = new Dictionary<Cell, FishPond.Activity>();
 
@@ -864,6 +867,19 @@ namespace CavesOfOoo.Rendering
                         MarkCellDirty(entry.Key, "Fish activity");
             }
             (_fishMarks, _nextFishMarks) = (_nextFishMarks, _fishMarks);
+        }
+
+        private void RefreshLoadingVergeMark()
+        {
+            var cell = CinderholdLoadingVerge.CellIn(CurrentZone);
+            int tick = WorldClock.CurrentTick;
+            if (cell == _loadingVergeCell && tick == _loadingVergePaintTick && _dirtyCells.Count == 0) return;
+            bool marked = CinderholdLoadingVerge.IsMarked(cell);
+            if (cell == _loadingVergeCell && marked != _loadingVergeMarked)
+                MarkCellDirty(cell, "Workshop loading verge");
+            _loadingVergeCell = cell;
+            _loadingVergeMarked = marked;
+            _loadingVergePaintTick = tick;
         }
 
         // A wait can change local bloom or rain without moving the player.
@@ -1073,6 +1089,7 @@ namespace CavesOfOoo.Rendering
                 }
 
                 if (!_fullDirty) RefreshFishMarks(fullRedraw: false);
+                RefreshLoadingVergeMark();
 
                 // Retain this trigger before the world pass consumes its dirty set.
                 // The actual query follows FOV recomputation and visible-world painting.
@@ -1430,7 +1447,7 @@ namespace CavesOfOoo.Rendering
             var state = CurrentZone.TileState.Get(x, y);
             if (state == null)
             {
-                if (!TryPaintFishMark(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
+                if (!TryPaintFishMark(tilePos, cell) && !TryPaintLoadingVerge(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
                 return;
             }
 
@@ -1523,7 +1540,7 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                _tileStateTilemap.SetTile(tilePos, null);
+                if (!TryPaintLoadingVerge(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
                 return;
             }
 
@@ -1542,6 +1559,18 @@ namespace CavesOfOoo.Rendering
         }
 
         private static readonly Matrix4x4 FishRingTransform = Matrix4x4.Scale(new Vector3(0.65f, 0.65f, 1f));
+
+        private bool TryPaintLoadingVerge(Vector3Int position, Cell cell)
+        {
+            if (!CinderholdLoadingVerge.IsMarked(cell)) return false;
+            foreach (var owner in cell.Occupants)
+                if (!WorldInteractionSystem.IsTerrain(owner)) return false;
+            _tileStateTilemap.SetTile(position, CP437TilesetGenerator.GetTile('+'));
+            _tileStateTilemap.SetTileFlags(position, TileFlags.None);
+            _tileStateTilemap.SetColor(position, new Color(0.91f, 0.77f, 0.48f));
+            _tileStateTilemap.SetTransformMatrix(position, Matrix4x4.identity);
+            return true;
+        }
 
         private bool TryPaintFishMark(Vector3Int position, Cell cell)
         {

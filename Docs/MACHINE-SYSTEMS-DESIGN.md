@@ -1,3 +1,11 @@
+**A marked loading verge lets the player set up the Cinderhold route.**
+The existing workshop agreement admits one ordinary camp box on the
+grass just west of the well square. Look, Interact and the noticeboard
+identify the same square. The bound buyer and porter supply the town’s
+permission. Ground, clearance and capacity use the existing checks.
+No marker entity occupies the loading square. Old saved towns with
+the service can expose the same permission.
+
 **Daily crates can serve a buyer elsewhere in the same town.**
 The porter uses the same checked footing as local freight. A daily
 agreement can search 64 steps for a loaded return while the collection

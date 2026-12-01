@@ -213,6 +213,7 @@ namespace CavesOfOoo.Core
             bool preparedBed = HasDisclosedPreparedBed(zone, cell);
             bool deck = MorrowfastSceneRuntime.BridgeAnchorDisclosed(cell)
                 && MorrowfastSceneRuntime.BridgeDeckAt(cell)?.GetPart<RenderPart>()?.Visible == true;
+            bool loadingVerge = CinderholdLoadingVerge.IsMarked(cell);
             string poisonGas = includePoisonGas && HasDisclosedPoisonGas(zone, cell)
                 ? (withCounts ? PoisonGasAdvice : "poison gas") : null;
             var activity = includeFishActivity ? FishPond.VisibleActivity(zone, cell, WorldClock.CurrentTick) : FishPond.Activity.None;
@@ -225,9 +226,10 @@ namespace CavesOfOoo.Core
             };
             if (state == null)
             {
-                if (!deck && !preparedBed && fishActivity == null && poisonGas == null) return null;
+                if (!deck && !preparedBed && !loadingVerge && fishActivity == null && poisonGas == null) return null;
                 var visible = new List<string>();
                 if (deck) visible.Add("bridge deck");
+                if (loadingVerge) visible.Add("workshop loading verge");
                 if (poisonGas != null) visible.Add(poisonGas);
                 if (preparedBed) visible.Add("prepared planting bed");
                 if (fishActivity != null) visible.Add(fishActivity);
@@ -236,6 +238,7 @@ namespace CavesOfOoo.Core
 
             var parts = new List<string>();
             if (deck) parts.Add("bridge deck");
+            if (loadingVerge) parts.Add("workshop loading verge");
             if (poisonGas != null) parts.Add(poisonGas);
             bool gritted = LiquidSlipSystem.HasGrit(zone, cell.X, cell.Y);
             for (int i = 0; i < state.Coatings.Count; i++)

@@ -237,6 +237,81 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(-5,PlayerReputation.Get("SaccharineConcord"));Assert.IsFalse(HasItem(p,"PruningWrit"));Assert.IsFalse(StoryletPart.Current.IsQuestActive("PruningContract"));Assert.AreEqual(0,TradeSystem.GetDrams(p));
             });
         }
+        [TestCase("install")]
+        [TestCase("authority changed")]
+        [TestCase("ground changed")]
+        [TestCase("neighbour changed after placement")]
+        [TestCase("installation changed after placement")]
+        public void WorkshopLoadingVergeUsesOrdinaryBoxPlacement(string outcome)
+        {
+            var factory = Factory();
+            var manager = new OverworldZoneManager(factory, 65);
+            var zone = manager.GetZone(Id);
+            manager.SetActiveZone(zone);
+            var player = Player();
+            player.AddPart(new PhysicsPart { Solid = true, Takeable = false });
+            var pack = player.GetPart<InventoryPart>();
+            var box = factory.CreateEntity("CampBox");
+            var moss = factory.CreateEntity("FireMoss");
+            moss.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(box.GetPart<ContainerPart>().AddItem(moss));
+            Assert.True(pack.AddObject(box));
+            Assert.True(zone.AddEntity(player, 34, 14));
+
+            var target = zone.GetCell(34, 15);
+            target.Explored = target.IsVisible = true;
+            var grass = target.Objects.Single(e => e.BlueprintName == "Grass");
+            var spec = PackableFixtureRegistry.Get(CampKinds.Box).Spec;
+            Assert.That(PlacementCheck.Evaluate(manager, zone, 33, 15, spec, box).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            Assert.That(PlacementCheck.Evaluate(manager, zone, 35, 15, spec, box).Reasons, Does.Contain(PlacementCheck.PoiZone));
+            Assert.That(PlacementCheck.Evaluate(manager, zone, 34, 15, spec, factory.CreateEntity("CampHearth")).Reasons,
+                Does.Contain(PlacementCheck.PoiZone));
+            var decision = PlacementCheck.Evaluate(manager, zone, 34, 15, spec, box);
+            Assert.That(decision.Ok, Is.True, string.Join(", ", decision.Reasons));
+            var row = WorldInteractionSystem.GatherCellActions(grass, target, player)
+                .SingleOrDefault(action => action.Name == "SetDownFixture" && action.Via == box);
+            Assert.NotNull(row, "Ordinary Interact should offer the loaded box here.");
+            StringAssert.Contains("loading verge", CellStatusReadout.GroundLine(zone, target));
+            var notice = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+            var noticeCell = zone.GetEntityCell(notice);
+            noticeCell.Explored = noticeCell.IsVisible = true;
+            var document = ExamineDocumentBuilder.BuildWorld(notice, zone, noticeCell, player);
+            Assert.NotNull(document);
+            Assert.That(document.Sections.Any(section => section.Text?.Contains("southwest corner") == true), Is.True);
+
+            if (outcome == "authority changed")
+            {
+                var worker = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CinderholdWorkshopPorter");
+                box.AddPart(new BeforeVergeInstall { Change = () => worker.GetPart<MerchantPickupCarrierPart>().Buyer = null });
+            }
+            if (outcome == "ground changed")
+                box.AddPart(new BeforeVergeInstall { Change = () => zone.AddEntity(factory.CreateEntity("SandstoneWall"), 34, 15) });
+            if (outcome == "neighbour changed after placement")
+                player.AddPart(new BeforeVergeInstall { Event = "AfterInventoryAction",
+                    Change = () => zone.AddEntity(factory.CreateEntity("SandstoneWall"), 33, 15) });
+            if (outcome == "installation changed after placement")
+                player.AddPart(new BeforeVergeInstall { Event = "AfterInventoryAction",
+                    Change = () => box.GetPart<InstallablePart>().State = InstallablePart.Loose });
+
+            bool success = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(box, row.Command), player, zone).Success;
+            Assert.That(success, Is.EqualTo(outcome == "install"));
+            Assert.That(zone.GetEntityCell(box), Is.EqualTo(success ? target : null));
+            Assert.That(pack.Objects.Contains(box), Is.EqualTo(!success));
+            Assert.That(box.GetPart<PackableFixturePart>().PlacementSerial, Is.EqualTo(success ? 1 : 0));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.EqualTo(new[] { moss }));
+        }
+
+        private sealed class BeforeVergeInstall : Part
+        {
+            public string Event = InstallEvents.BeforeInstall;
+            public Action Change;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == Event) Change();
+                return true;
+            }
+        }
+
         public static Entity Player()
         {
             var p=new Entity{BlueprintName="Player"};p.SetTag("Player");p.SetTag("Creature");p.AddPart(new RenderPart());p.AddPart(new InventoryPart{MaxWeight=1000});
