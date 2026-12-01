@@ -4,7 +4,10 @@ loose iron spike and a separate clay-spoil packet. Take the spike by
 hand and the packet stays available. The carried sieve recovers two
 fire clay and one coarse grit from the ordinary packet. The smith
 still sells spikes and the original forge still takes reclaimed stock.
-[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock)
+An actual 22-pound carry limit left the clay in the crate. After making
+room, the traveler turned the find into a hearth nozzle and firm footing.
+[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock) ·
+[Mac playtest](Verification/MachineSystems/CinderholdScreenedStock20261201/README.md)
 
 **Show where moving a cloud opens ground for #11–14 and #36–40.**
 Hand bellows name the direction and one-square displacement in the

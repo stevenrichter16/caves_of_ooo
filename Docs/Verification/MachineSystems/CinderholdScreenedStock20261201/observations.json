@@ -1,0 +1,992 @@
+{
+  "baselineSource": "13ef98fdce5eced145b0d16fb191950caea125bf",
+  "candidateSource": "c3e2b362f4ccfcf641d97dce41110f59080a4997",
+  "worldSeed": 65,
+  "providedItems": 0,
+  "originalSave": "QuietBell3900",
+  "capacityComparison": {
+    "initialCappedPounds": 22,
+    "postSpikeCarriedPounds": 20,
+    "clayPacketPounds": 3,
+    "refusalSpentTurns": 0
+  },
+  "observed": [
+    {
+      "checkpoint": "earned Morrowfast start",
+      "WorldSeed": 65,
+      "tick": 3900,
+      "zone": "Overworld.3.6.0",
+      "at": [
+        37,
+        2
+      ],
+      "hp": 40,
+      "townCached": false,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": null,
+      "crateName": null,
+      "crateAt": null,
+      "crateContents": null,
+      "forge": null,
+      "forgeAt": null,
+      "ground": [],
+      "footing": null
+    },
+    {
+      "checkpoint": "old town with empty crate",
+      "WorldSeed": 65,
+      "tick": 3980,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        39,
+        11
+      ],
+      "hp": 40,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "wooden crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [],
+      "footing": null,
+      "saveSha256": "ec6596d14efe88bef0b0b23fbfb0dc8763f821a04f1c4934afca35494c774aac"
+    },
+    {
+      "checkpoint": "first arrival with salvage",
+      "WorldSeed": 65,
+      "tick": 3980,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        39,
+        11
+      ],
+      "hp": 40,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "18295",
+          "manifest": null
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [],
+      "footing": null,
+      "saveSha256": "1e68f59530b3da76200104b760ed0f939a5c02354b9599a2fb298a7558e66e92"
+    },
+    {
+      "checkpoint": "both finds before pickup",
+      "WorldSeed": 65,
+      "tick": 4260,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 40,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "18295",
+          "manifest": null
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [],
+      "footing": null,
+      "saveSha256": "2da0561d659fadab56f1af716122c27ef51382ef58f518bd494a761f715ddf20"
+    },
+    {
+      "checkpoint": "sieve put down",
+      "WorldSeed": 65,
+      "tick": 4260,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 40,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "18295",
+          "manifest": null
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17486",
+            "BlueprintName": "HandSieve",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "0affa5a3f8c376bb7bb1b83e59faa3005cb30b4c3978848c6e61688a336db3ef"
+    },
+    {
+      "checkpoint": "take only spike",
+      "WorldSeed": 65,
+      "tick": 4270,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17486",
+            "BlueprintName": "HandSieve",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "08afdfa32618c327f9cf149d6585331579d68fdaa96a04211535be7580816875"
+    },
+    {
+      "checkpoint": "clay retained after Continue and weight refusal",
+      "WorldSeed": 65,
+      "tick": 4270,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        64,
+        8
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17524",
+          "BlueprintName": "FireClay",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17526",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17486",
+            "BlueprintName": "HandSieve",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "874f9af5c72ae95d95b07dd4400bfec2e1e3d3c03ab2def019e7a2a5efcf025b"
+    },
+    {
+      "checkpoint": "other supplies put down",
+      "WorldSeed": 65,
+      "tick": 4290,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        65,
+        8
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "18295",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17486",
+            "BlueprintName": "HandSieve",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "03603ec484ea2cfbed258d0ef6e4dd3ee1abeb0990e7d9536f89899d93b369cd"
+    },
+    {
+      "checkpoint": "same sieve and exact packet taken",
+      "WorldSeed": 65,
+      "tick": 4320,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        65,
+        8
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19853",
+          "BlueprintName": "DryClaySpoil",
+          "count": 1,
+          "custody": "2699",
+          "manifest": "FireClay:2:0;CoarseGrit:1:2"
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "e3d79626d1f2310c3c162a37769e43b4835b09ddb389951a6fa8a73522ec4d3a"
+    },
+    {
+      "checkpoint": "screened stock in pack",
+      "WorldSeed": 65,
+      "tick": 4330,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        65,
+        8
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "19852",
+          "BlueprintName": "IronSpikeComponent",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19991",
+          "BlueprintName": "FireClay",
+          "count": 2,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19993",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "af32c6c35d2bb5180fb672b60f3f3d1c180ea4e79bbcea0ee6d912c14b31d32d"
+    },
+    {
+      "checkpoint": "output from public forge",
+      "WorldSeed": 65,
+      "tick": 4450,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        56,
+        6
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19993",
+          "BlueprintName": "CoarseGrit",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19994",
+          "BlueprintName": "HearthNozzle",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": null,
+      "saveSha256": "ba625aeb84959acf72823e3985e4ed0a4e4afd52a36b1e4a6550da99ce0e543e"
+    },
+    {
+      "checkpoint": "place grit and step onto it",
+      "WorldSeed": 65,
+      "tick": 4470,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        57,
+        6
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19994",
+          "BlueprintName": "HearthNozzle",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": [
+        {
+          "Id": "grit",
+          "Turns": 10
+        }
+      ],
+      "saveSha256": "fb742a305e2bbd7809c0840cf72c96642c64ef45a8cd292728ecb86d52f417f9"
+    },
+    {
+      "checkpoint": "fresh Continue",
+      "WorldSeed": 65,
+      "tick": 4470,
+      "zone": "Overworld.6.6.0",
+      "at": [
+        57,
+        6
+      ],
+      "hp": 36,
+      "townCached": true,
+      "pack": [
+        {
+          "ID": "17486",
+          "BlueprintName": "HandSieve",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        },
+        {
+          "ID": "19994",
+          "BlueprintName": "HearthNozzle",
+          "count": 1,
+          "custody": "2699",
+          "manifest": null
+        }
+      ],
+      "crate": "18295",
+      "crateName": "released salvage crate",
+      "crateAt": [
+        65,
+        7
+      ],
+      "crateContents": [],
+      "forge": "19826",
+      "forgeAt": [
+        55,
+        5
+      ],
+      "ground": [
+        {
+          "item": {
+            "ID": "17524",
+            "BlueprintName": "FireClay",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        },
+        {
+          "item": {
+            "ID": "17526",
+            "BlueprintName": "CoarseGrit",
+            "count": 1,
+            "custody": null,
+            "manifest": null
+          },
+          "at": [
+            64,
+            8
+          ]
+        }
+      ],
+      "footing": [
+        {
+          "Id": "grit",
+          "Turns": 10
+        }
+      ],
+      "saveSha256": "fb742a305e2bbd7809c0840cf72c96642c64ef45a8cd292728ecb86d52f417f9"
+    }
+  ],
+  "tests": {
+    "red": {
+      "total": 14,
+      "passed": 11,
+      "failed": 3,
+      "seconds": 7.9911146,
+      "sha256": "0ff5f7bc8c45aa155fc49f22e53f4e3b0418d91a80297982bac521a5286e9cc9",
+      "missingOpeningStockCases": [
+        "FreshWorkshopLetsTheTravelerTakeTheSpikeWithoutSpendingTheClay(64)",
+        "FreshWorkshopLetsTheTravelerTakeTheSpikeWithoutSpendingTheClay(65)",
+        "FreshWorkshopLetsTheTravelerTakeTheSpikeWithoutSpendingTheClay(1729)"
+      ]
+    },
+    "final": {
+      "total": 456,
+      "passed": 456,
+      "failed": 0,
+      "seconds": 36.3790501,
+      "sha256": "95ec362e97eeed61e1676d5e7ac5a5f5252289df99be97c57a0cdd8d6de5b014"
+    }
+  },
+  "build": {
+    "output": "/Users/steven/coo-verification/builds/mac-cinderhold-salvage-20261201/CavesOfOoo.app",
+    "seconds": 21.825864,
+    "bytes": 366067213,
+    "errors": 0,
+    "warnings": 4
+  },
+  "hardware": "Apple M5",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "preservation": [
+    {
+      "run": "packaged-equipment-fc8b7w9q",
+      "receiptSha256": "837d18a9f64abc80534d4ff124b8ef00ebed3a29b41ca6908d33aa209464728a",
+      "normalSaveFiles": 866,
+      "preferencesExact": true,
+      "fixtureAndAppsExact": true,
+      "playerStopped": true
+    },
+    {
+      "run": "packaged-equipment-1bqkqpvt",
+      "receiptSha256": "06f237f1800f1c2623357da250fbbb3a6050590dcfdf257e254ea7850a95d261",
+      "normalSaveFiles": 866,
+      "preferencesExact": true,
+      "fixtureAndAppsExact": true,
+      "playerStopped": true
+    },
+    {
+      "run": "packaged-equipment-gr55oekn",
+      "receiptSha256": "b05c2eb5f5cf0b36366f3923a7ec6a45d53d2b4611bd39b70bd2278c385867d2",
+      "normalSaveFiles": 866,
+      "preferencesExact": true,
+      "fixtureAndAppsExact": true,
+      "playerStopped": true
+    }
+  ],
+  "screenshotsSha256": {
+    "01-open-crate.png": "5f085e3480613515b29c9d326ed465d9cea213c3c94f97c30b2f6203fc611d1d",
+    "02-clay-left-after-continue.png": "c2b290959ba3a7bf3d2ab0ff07962914ab20d3280569910435d88023d2410a5d",
+    "03-screening.png": "00d7580ace80905e177d8ee5a0db88c64866a9dacefd875559ebef121954996c",
+    "04-forge-nozzle.png": "cfcaeaf1fe5904544b8a84c7221bcf40eaa065f82060c42c9c83926982f90332",
+    "05-firm-footing.png": "c1df0ee3943d35356506dd78c78f8c16fcb1dbed15035db7083c45d664e08fc0"
+  }
+}

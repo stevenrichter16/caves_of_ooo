@@ -3,8 +3,14 @@ The existing Cinderhold workshop crate starts with a loose iron spike
 and one three-pound dry clay packet when the town is newly generated.
 Take either independently through ordinary storage. A sieve sorts the
 packet into two fire clay and one coarse grit. Previously visited towns
-keep their saved crate contents.
-[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock)
+keep their saved crate contents. In Mac play, the traveler took the
+spike without the sieve. Continue kept the exact packet in the crate.
+The extra three pounds exceeded the 22-pound cap. After making room,
+the traveler screened the packet, made a hearth nozzle, and stepped
+onto the firm footing supplied by its grit. Continue kept the output.
+All 456 focused checks passed. The signed Mac uses `c3e2b362f`.
+[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock) ·
+[Mac playtest](Verification/MachineSystems/CinderholdScreenedStock20261201/README.md)
 
 **An awning is a place to dry wet gear in a shower — December 1, 2026.**
 The standing waxed cloth offers the existing sheltered drying action.
