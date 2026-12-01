@@ -129,6 +129,11 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(LocalPorterReservationPart.Blocks(moss));
             Assert.IsTrue(LocalPorterReservationPart.Blocks(box));
             Assert.IsEmpty(Rows(buyer, Pay));
+            string booked = PickupSlip(box, seller);
+            Assert.That(booked, Does.Contain("3 fire-moss").And.Contain("reserved in this box")
+                .And.Contain($"Payment held: {quote} drams").And.Contain("after delivery"));
+            Assert.That(PickupSlip(box, worker), Does.Not.Contain("Payment held"));
+            Assert.That(PickupSlip(buyer, seller), Does.Contain("reserved in your camp box"));
 
             WalkUntil(MerchantPickupPhase.Carrying);
             Assert.That(worker.GetPart<InventoryPart>().Objects, Does.Contain(moss));
@@ -139,6 +144,8 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(Rows(buyer, Pay));
             Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(4));
             Assert.That(TradeSystem.GetDrams(worker), Is.Zero);
+            Assert.That(PickupSlip(box, seller), Does.Contain("is carrying 3 fire-moss").And.Contain("Payment held"));
+            Assert.That(PickupSlip(box, seller), Does.Not.Contain("ready to collect"));
 
             WalkUntil(MerchantPickupPhase.Delivered);
             Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
@@ -146,12 +153,19 @@ namespace CavesOfOoo.Tests
             Assert.That(order.Escrow, Is.Zero);
             Assert.That(TradeSystem.GetDrams(worker), Is.EqualTo(order.Fare));
             Assert.IsFalse(LocalPorterReservationPart.Blocks(moss));
+            Assert.That(PickupSlip(box, seller), Does.Contain("received 3 fire-moss")
+                .And.Contain($"Payment ready: {quote} drams").And.Contain("Collect from"));
             var payout = Row(buyer, Pay);
             Assert.IsTrue(Act(buyer, payout.Command));
             Assert.IsFalse(Act(buyer, payout.Command));
             Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(4 + quote));
             Assert.IsEmpty(Rows(buyer, Book));
+            Assert.That(PickupSlip(buyer, seller), Does.Contain("Payment collected"));
+            Assert.That(PickupSlip(box, seller), Does.Not.Contain("Payment"));
         }
+
+        private string PickupSlip(Entity target, Entity viewer)
+            => string.Join("\n", WorldActionMenuUI.BuildStatusLinesFor(target, zone.GetEntityCell(target), zone, viewer));
 
         [Test]
         public void BuyerGroupsNewPickupArrangementsAndKeepsCancelAndStopDirect()
@@ -255,6 +269,8 @@ namespace CavesOfOoo.Tests
             Tick(day * 2);
             Assert.That(order.Revision, Is.EqualTo(2));
             Assert.That(order.Payout, Is.EqualTo(firstPay));
+            Assert.That(PickupSlip(box, seller), Does.Contain($"Payment held: {order.Price} drams")
+                .And.Contain($"Earlier deliveries: {firstPay} drams ready to collect"));
             WalkUntil(MerchantPickupPhase.Delivered);
             Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(moss));
             Assert.That(buyer.GetPart<InventoryPart>().Objects, Does.Contain(second));

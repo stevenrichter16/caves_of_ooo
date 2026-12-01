@@ -539,6 +539,17 @@ namespace CavesOfOoo.Tests
             Assert.True(LocalPorterReservationPart.Blocks(box));
             Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
             Assert.That(Menu(cutter).Any(row => row.Name == "CollectPeatClay"), Is.False);
+            var notice = works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single();
+            string ReadPickup(Entity target, Entity viewer)
+            {
+                var rows = new System.Collections.Generic.List<string>();
+                StateReader.Collect(target, true, works, works.GetEntityCell(target), viewer, rows);
+                return string.Join("\n", rows);
+            }
+            Assert.That(ReadPickup(box, player), Does.Contain("reserved in this box").And.Contain("Payment held: 16 drams")
+                .And.Contain("Ready when Ressa picks up"));
+            Assert.That(ReadPickup(notice, player), Does.Contain("Payment held: 16 drams"));
+            Assert.That(ReadPickup(box, cutter), Does.Not.Contain("Payment held"));
             var stock = cutter.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "FireClay");
             Assert.False(TradeSystem.CanBeTraded(stock, player, cutter, "Buy"));
             CollectionAssert.DoesNotContain(TradeSystem.GetTraderStock(cutter), stock);
@@ -548,8 +559,14 @@ namespace CavesOfOoo.Tests
             for (int i = 0; i < 4; i++) Assert.False(AIBoredEvent.Check(cutter));
             Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
             Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.That(ReadPickup(box, player), Does.Contain("Step off the loading square").And.Contain("Payment held: 16 drams"));
             Assert.True(works.MoveEntity(player, 44, 1));
-            for (int i = 0; i < 80; i++) AIBoredEvent.Check(cutter);
+            var order = notice.GetPart<PeatWorksClayOrderPart>();
+            for (int i = 0; i < 40 && order.Phase != PeatClayOrderPhase.Returning; i++) AIBoredEvent.Check(cutter);
+            Assert.That(order.Phase, Is.EqualTo(PeatClayOrderPhase.Returning));
+            Assert.That(ReadPickup(box, player), Does.Contain("Ressa has the clay").And.Contain("Payment ready: 16 drams")
+                .And.Contain("cutters' notice"));
+            for (int i = 0; i < 40; i++) AIBoredEvent.Check(cutter);
             Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
             Assert.That(works.GetEntityPosition(box), Is.EqualTo((40, 3)));
             Assert.False(LocalPorterReservationPart.Blocks(box));
@@ -562,6 +579,7 @@ namespace CavesOfOoo.Tests
             Assert.True(InventorySystem.PerformAction(player, cutter, pay, works));
             Assert.False(InventorySystem.PerformAction(player, cutter, pay, works));
             Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before + 16));
+            Assert.That(ReadPickup(notice, player), Does.Contain("Payment collected"));
             string take = Menu(cutter).Single(row => row.Name == "TakePeatWorkClay").Command;
             Assert.True(InventorySystem.PerformAction(player, cutter, take, works));
             Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));

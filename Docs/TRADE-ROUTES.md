@@ -30,6 +30,16 @@ porter rechecks at dispatch. Ressa’s distinct clay sale makes payment
 available at pickup and shows both collection locations and any guard
 requirement before booking.
 
+An installed box used for a booked merchant or Peat Works pickup shows
+the seller where the goods are and whether payment is held or ready.
+The same status is available at the merchant or the cutters' notice.
+If the seller is standing on a visible loading square, the status asks
+them to step aside. While a daily pickup is underway, the new price held
+and any uncollected payment from earlier trips appear on separate lines.
+Brinna and Sella release payment when they receive the goods. Ressa
+releases it as soon as she takes the clay and the seller can collect at
+the cutters' notice while Ressa walks back to the rig.
+
 | Foundation | Verified scope | Where it fits |
 | --- | --- | --- |
 | Hired local freight | At Gleaners’, a real porter takes the selected box and its contents from an exact loading point to a receiving shelf. The quote fixes the fare and checks the worker’s actual capacity and a short walking route. Pickup and receipt release payment in stages. Travel away pauses the worker with the cargo and escrow intact. | Reuse booking, custody, carrier movement and settlement. The current service uses one active order at a loading marker and a bounded same-zone route. [Local hire](Verification/MachineSystems/LocalPorter20261125/README.md) · [Departure and return](Verification/MachineSystems/PorterAwayLifecycle20261126/README.md) |

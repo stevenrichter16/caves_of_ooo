@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
 
     // One funded local sale. The box stays installed, and the material keeps
     // its identity from the seller's box through the carrier to the buyer.
-    public sealed partial class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed partial class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
     {
         private const string Book = "MerchantPickupBook|", Cancel = "MerchantPickupCancel|", Pay = "MerchantPickupPay|";
 
@@ -38,21 +38,61 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
-            string schedule = ScheduleDescription(context.Viewer, context.Zone);
-            if (Seller != context.Viewer) return schedule;
-            string state = Phase switch
+            var lines = new List<string>();
+            AppendMenuStatus(context, lines);
+            return lines.Count > 0 ? string.Join("\n", lines) : null;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+            => AppendPickupStatus(context, lines, box: null);
+
+        internal void AppendPickupStatus(DescribeContext context, List<string> lines, Entity box)
+        {
+            var viewer = context.Viewer;
+            var zone = context.Zone;
+            if (viewer == null || !CurrentZone(zone)) return;
+            if (viewer == Seller && (box == null || box == Box))
             {
-                MerchantPickupPhase.Collecting => $"Pickup booked. The porter will collect {CargoName()} from {(Box == LoadingPost ? "the loading point" : "your camp box")}.",
-                MerchantPickupPhase.Carrying => $"The porter has your {CargoName()} and is carrying it to {Buyer.GetDisplayName()}.",
-                MerchantPickupPhase.Delivered when Payout > 0 => $"Delivery received. {Payout} drams are ready to collect.",
-                MerchantPickupPhase.Delivered => "Delivery paid.",
-                MerchantPickupPhase.Released => "The pickup ended without a sale. Any surviving cargo can be recovered.",
-                _ => null
-            };
-            if (state != null && !string.IsNullOrEmpty(Note)) state += " " + Note;
-            if (Payout > 0 && Phase != MerchantPickupPhase.Delivered)
-                state = $"{state} {Payout} drams from earlier deliveries are ready to collect.".TrimStart();
-            return schedule == null ? state : state == null ? schedule : state + "\n" + schedule;
+                string lot = $"{Units} {CargoName()}";
+                string source = box != null ? "this box" : Box == LoadingPost ? "the loading point" : "your camp box";
+                string carrier = Worker?.GetProperty("LocalPersonalName", Worker.GetDisplayName()) ?? "The porter";
+                bool buyerPresent = BuyerCurrent(zone);
+                bool canUseBuyer = buyerPresent && !FactionManager.IsHostile(Buyer, viewer);
+                string counter = canUseBuyer ? PickupBuyerName : !buyerPresent && CarrierCurrent(zone) ? carrier : null;
+                string collect = counter == null ? "" : $" Collect from {counter}.";
+                switch (Phase)
+                {
+                    case MerchantPickupPhase.Collecting:
+                        lines.Add(Pending(zone) ? $"{lot} reserved in {source}." : "The reserved lot is unavailable for pickup.");
+                        if (Funded) lines.Add($"Payment held: {DramAmount(Price)}. Ready after delivery to {PickupBuyerName}.");
+                        if (CellStatusReadout.IsDisclosedCell(zone, zone.GetCell(LandingX, LandingY))
+                            && zone.GetEntityCell(viewer) == zone.GetCell(LandingX, LandingY))
+                            lines.Add("Step off the loading square to let the porter in.");
+                        else if (!string.IsNullOrEmpty(Note)) lines.Add(Note);
+                        if (Box == LoadingPost && LoadingPointCurrent(zone)) lines.Add(canUseBuyer
+                            ? "You can cancel at the loading point or with the buyer."
+                            : "You can cancel at the loading point before pickup.");
+                        else if (canUseBuyer) lines.Add($"You can cancel with {PickupBuyerName} before pickup.");
+                        break;
+                    case MerchantPickupPhase.Carrying:
+                        lines.Add(Loaded() ? $"{carrier} is carrying {lot} to {PickupBuyerName}." : "The porter is missing the reserved lot.");
+                        if (Funded) lines.Add($"Payment held: {DramAmount(Price)}. Ready after delivery.");
+                        if (!string.IsNullOrEmpty(Note)) lines.Add(Note);
+                        break;
+                    case MerchantPickupPhase.Delivered:
+                        if (Cargo != null) lines.Add($"{PickupBuyerName} received {lot}.");
+                        lines.Add(Payout > 0 ? $"Payment ready: {DramAmount(Payout)}.{collect}" : "Payment collected.");
+                        break;
+                    case MerchantPickupPhase.Released:
+                        lines.Add("Pickup ended without a sale. You can recover any surviving goods.");
+                        break;
+                }
+                if (Payout > 0 && Phase != MerchantPickupPhase.Delivered)
+                    lines.Add($"Earlier deliveries: {DramAmount(Payout)} ready to collect.{collect}");
+            }
+            if (box != null && box != ScheduleBox) return;
+            string schedule = ScheduleDescription(context.Viewer, context.Zone);
+            if (schedule != null) lines.Add(schedule);
         }
 
         public override bool HandleEvent(GameEvent e)

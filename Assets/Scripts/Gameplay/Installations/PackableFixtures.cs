@@ -130,7 +130,7 @@ namespace CavesOfOoo.Core
     /// The only Part home/base owns (design 5.2): the definition key and the one timestamp readers need. Primitives and strings only. It hosts the verbs:
     /// a carried kit offers "set down" in the pack menu, a standing fixture offers "take up" and "hand over" in the world menu.
     /// </summary>
-    public sealed class PackableFixturePart : Part, IDescribeState, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
+    public sealed class PackableFixturePart : Part, IDescribeState, IMenuStatus, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         public string Kind = "";
 
@@ -169,10 +169,28 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 80;
         public string DescribeState(DescribeContext context)
-            => (context.Full && Kind == CampKinds.PumpIntake
+        {
+            if ((context.Full && Kind == CampKinds.PumpIntake
                 && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed)
-                || ((Kind == CampKinds.FishTrap || Kind == CampKinds.Trough) && ParentEntity?.SpatialZone == null)
-                ? null : HeldFixtureReader.Describe(ParentEntity, this);
+                || ((Kind == CampKinds.FishTrap || Kind == CampKinds.Trough) && ParentEntity?.SpatialZone == null)) return null;
+            string fixture = HeldFixtureReader.Describe(ParentEntity, this);
+            if (Kind != CampKinds.Box) return fixture;
+            var rows = new List<string>();
+            AppendMenuStatus(context, rows);
+            if (rows.Count == 0) return fixture;
+            if (fixture != null) rows.Add(fixture);
+            return string.Join("\n", rows);
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            var box = ParentEntity;
+            var zone = context.Zone;
+            if (Kind != CampKinds.Box || context.Viewer?.HasTag("Player") != true || !FieldSitePart.StandingBox(box, zone)) return;
+            PeatWorksClayOrderPart.At(zone)?.AppendPickupStatus(context, lines, box);
+            foreach (var buyer in zone.GetReadOnlyEntitiesWithPart<MerchantPickupPart>())
+                buyer.GetPart<MerchantPickupPart>()?.AppendPickupStatus(context, lines, box);
+        }
 
         /// <summary>A kit being carried explains how to set it down first; a standing one explains what it does first and how to move it last.</summary>
         int IDescribeUse.Order => HeldFixtureActions.IsPlayerHeld(ParentEntity) ? 100 : 0;

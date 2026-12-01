@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
     }
 
     // The public loading point stores only the exact reserved lot in its pack.
-    public sealed class MerchantPickupHandoffPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed class MerchantPickupHandoffPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
     {
         public override string Name => "MerchantPickupHandoff";
         public Entity Buyer;
@@ -105,6 +105,7 @@ namespace CavesOfOoo.Core
             && order.LoadingPost == ParentEntity ? order : null;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
+        public void AppendMenuStatus(DescribeContext context, List<string> lines) => OrderPart?.AppendMenuStatus(context, lines);
         public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;
         internal Cell BoxVerge(Zone zone, bool westBank = false) => MorrowfastContent.SecondBowlBoxVerge(zone, ParentEntity, westBank);
         public string DescribeState(DescribeContext context)

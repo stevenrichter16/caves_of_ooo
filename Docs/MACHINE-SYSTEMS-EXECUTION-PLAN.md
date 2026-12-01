@@ -1,3 +1,13 @@
+**Pickup status at the box and buyer — November 30, 2026.**
+The seller sees who has the goods, which money is held or ready, and
+where to collect it. Ressa pays at pickup. Brinna and Sella pay at
+receipt. A visible loading square gives a specific instruction when the
+seller is standing on it. Daily trips show earlier uncollected payouts
+separately from the current booking. The same build keeps regular tree
+sprites in the Stump, Grovelands and Spread alongside hatchet harvesting.
+The focused Unity run passed 812 cases, with three skipped. The
+scheduled task remains paused for player testing.
+
 **Two loaded orders share Morrowfast’s west bridge — November 30, 2026.**
 A marked west-bank box let Mira carry one perch east to Sella. The
 quote used five steps to the box and 32 to Sella. An occupied approach

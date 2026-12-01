@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     public enum PeatClayOrderPhase { Open, AwaitingPickup, Returning, Delivered, HandedOver, Lost, KeptAfterRepair }
 
     /// <summary>One local clay purchase retained by the original cutters' notice.</summary>
-    public sealed partial class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed partial class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
     {
         internal const int Price = 16;
         internal const string BookPrefix = "PeatClayBook|";
@@ -61,20 +61,67 @@ namespace CavesOfOoo.Core
         public bool OwnsInventoryReceipt(string command) => command != null
             && (command.StartsWith(PayoutPrefix, StringComparison.Ordinal) || command.StartsWith(CancelPrefix, StringComparison.Ordinal));
 
-        public string DescribeState(DescribeContext context) => context.Viewer == Seller && CurrentAccount(context.Zone) ? Phase switch
+        public string DescribeState(DescribeContext context)
         {
-            PeatClayOrderPhase.AwaitingPickup when RequiresLoadingGuard && LayoutCurrent(context.Zone) && !LoadingGuardReady(context.Zone)
-                => $"Ressa is waiting for the loading guard. The clay stays reserved and {Escrow} drams stay set aside.",
-            PeatClayOrderPhase.AwaitingPickup => $"Ressa will collect one measure from the camp box at the agreed loading spot. {Escrow} drams set aside."
-                + (PickupWalk?.Route is { } walk ? $" Her booked walk is {walk.Name}." : "") + SupplyStatus(context.Zone),
-            PeatClayOrderPhase.Returning => "Ressa has the clay and is returning to the rig." + SupplyStatus(context.Zone),
-            PeatClayOrderPhase.Delivered => "Ressa has two measures for the rig.",
-            PeatClayOrderPhase.HandedOver => Rig?.GetPart<RepairablePart>()?.Repaired == true
-                ? "The rig is repaired." : "Ressa handed you both measures for the rig.",
-            PeatClayOrderPhase.KeptAfterRepair => "Ressa kept the clay when the rig stopped needing the order.",
-            PeatClayOrderPhase.Lost => "The clay did not reach the rig.",
-            _ => null
-        } : null;
+            var lines = new List<string>();
+            AppendMenuStatus(context, lines);
+            return lines.Count > 0 ? string.Join("\n", lines) : null;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+            => AppendPickupStatus(context, lines, box: null);
+
+        internal void AppendPickupStatus(DescribeContext context, List<string> lines, Entity box)
+        {
+            var zone = context.Zone;
+            if (Seller == null || context.Viewer != Seller || !CurrentAccount(zone) || box != null && box != Box) return;
+            switch (Phase)
+            {
+                case PeatClayOrderPhase.AwaitingPickup:
+                    string source = box == null ? "your camp box" : "this box";
+                    lines.Add(Cargo != null && OneClay(Box, zone) == Cargo && OwnMark() != null
+                        ? $"One measure of clay reserved in {source}." : "The reserved clay is unavailable for pickup.");
+                    if (Escrow == Price) lines.Add($"Payment held: {Price} drams. Ready when Ressa picks up.");
+                    if (LoadingAdvice(zone) is { } advice) lines.Add(advice);
+                    lines.Add("You can cancel at the cutters' notice before pickup.");
+                    if (PickupWalk?.Route is { } walk) lines.Add($"Booked walk: {walk.Name}.");
+                    break;
+                case PeatClayOrderPhase.Returning:
+                    lines.Add(ExactCarried(Buyer, Cargo) ? "Ressa has the clay and is returning to the rig." : "Ressa is missing the clay.");
+                    break;
+                case PeatClayOrderPhase.Delivered:
+                    lines.Add("Ressa has two measures for the rig.");
+                    break;
+                case PeatClayOrderPhase.HandedOver:
+                    lines.Add(Rig?.GetPart<RepairablePart>()?.Repaired == true
+                        ? "The rig is repaired." : "Ressa handed you both measures for the rig.");
+                    break;
+                case PeatClayOrderPhase.KeptAfterRepair:
+                    lines.Add("Ressa kept the clay when the rig stopped needing the order.");
+                    break;
+                case PeatClayOrderPhase.Lost:
+                    lines.Add("The clay did not reach the rig.");
+                    break;
+            }
+            if (Payout == Price)
+                lines.Add($"Payment ready: {Price} drams. Collect at the cutters' notice"
+                    + (LocalGatheringClaims.Alive(Buyer) ? " or from Ressa." : "."));
+            else if (Phase is PeatClayOrderPhase.Returning or PeatClayOrderPhase.Delivered or PeatClayOrderPhase.HandedOver
+                or PeatClayOrderPhase.KeptAfterRepair or PeatClayOrderPhase.Lost)
+                lines.Add("Payment collected.");
+            if (Phase is PeatClayOrderPhase.AwaitingPickup or PeatClayOrderPhase.Returning
+                && SupplyStatus(zone).Trim() is { Length: > 0 } supply) lines.Add(supply);
+        }
+
+        private string LoadingAdvice(Zone zone)
+        {
+            var landing = Landing(zone);
+            if (!CellStatusReadout.IsDisclosedCell(zone, landing) || !LayoutCurrent(zone)) return null;
+            if (zone.GetEntityCell(Seller) == landing) return "Step off the loading square to let Ressa in.";
+            if (!LoadingGuardReady(zone)) return "Ressa is waiting for the loading guard. Set up or restore the guard.";
+            if (!LandingSafe(zone)) return "The loading square is unsafe or blocked. Clear it so Ressa can pick up.";
+            return null;
+        }
 
         public override bool HandleEvent(GameEvent e)
         {

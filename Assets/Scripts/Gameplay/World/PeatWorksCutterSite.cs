@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Diagnostics;
 
@@ -75,7 +76,7 @@ namespace CavesOfOoo.Core
     }
 
     /// <summary>Binds a visiting cutter to the original rig at Peat Works.</summary>
-    public sealed class PeatWorksCutterPart : Part, IDescribeState, IInventoryActionReceiptOwner, ITraderStockPolicy
+    public sealed class PeatWorksCutterPart : Part, IDescribeState, IMenuStatus, IInventoryActionReceiptOwner, ITraderStockPolicy
     {
         public override string Name => "PeatWorksCutter";
         public Entity Rig;
@@ -98,6 +99,12 @@ namespace CavesOfOoo.Core
                 : !PeatWorksClayOrderPart.AcceptsClay(item, zone));
 
         public override bool HandleEvent(GameEvent e) => PeatWorksClayOrderPart.HandleCutter(this, e);
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (PeatWorksClayOrderPart.At(context.Zone) is { } order && order.Buyer == ParentEntity)
+                order.AppendMenuStatus(context, lines);
+        }
 
         public string DescribeState(DescribeContext context)
         {
