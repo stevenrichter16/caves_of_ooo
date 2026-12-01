@@ -1,3 +1,13 @@
+**Field binding and proofing show the actual change before payment — December 1, 2026.**
+The signed universal `41b80b518` Mac app quoted the exact weapon binding
+and cutter. The player kept the head, haft and dagger through a one-action
+refit and fresh Continue. The original earned cold-proofing flask supplied
+two coats to one worn cloak. The second added time at the same +35
+strength and saved 199 turns after the ordinary wear turn. Both F1 readers
+returned to the same selection. The two focused runs passed all 99 and
+202 cases. Next verify the grimoire's current charge and exact source
+preview. [Action audit and native receipts](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Screening destinations and winnowing receipts — December 1, 2026.**
 The signed `46d34f87a` Mac app showed “Both to pack” and “Grit to
 ground” in Recipes. Ordinary Sill gravel screening kept the recipe
@@ -6,8 +16,7 @@ fresh Continue. One earned knotflax bundle became one seed and dry chaff
 at the public frame. The action log named all three and fresh Continue
 kept both outputs. All 218 focused checks passed. Five older seasonal
 setup cases passed separately after failing in the mixed run before and
-after this change. Next compare the old and new parts in a field binding
-preview. [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+after this change. [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **The Gleaners' porter remembers a route after two matching deliveries — December 1, 2026.**
 The signed `f426367ed` Mac app distinguished Standard from a player walk named
