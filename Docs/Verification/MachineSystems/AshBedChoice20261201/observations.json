@@ -1,0 +1,934 @@
+{
+  "build": {
+    "commit": "2b53578d8c5f27c2d8bcb072fc15fc1fbfb4bc7d",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 23.973986
+  },
+  "checks": {
+    "red": {
+      "total": 6,
+      "passed": 0,
+      "failed": 6,
+      "skipped": 0
+    },
+    "green": {
+      "total": 348,
+      "passed": 348,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "ash-ready": {
+      "turn": 2500,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "bog-mire",
+          8
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 21.400009155273438,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "e6dee1385431eb348c37e9830297f8893ac5bdc278383ec8572434e765aa4ea0",
+        "Quick.json.bak": "022d3d967fd6390fd47b2c86f0c308bb52c4ab2a590c739a24d7fd64601ded06",
+        "Quick.sav.gz": "00eceb63288bd580c291523e9ea8303a26a7db4fd689ccc6e939d535cdb37f61",
+        "Quick.sav.gz.bak": "deba9fa7cd7443ca0228934d70eb71c2f0d87229efbb9c4213921a4a83ed277b"
+      }
+    },
+    "old-ash-water": {
+      "turn": 2510,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "water",
+          2
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 21.10000991821289,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "851385a6794049a2fc027a68500dd16b9bcea4c4b4f80ea9f76d2574b0a41d99",
+        "Quick.json.bak": "e6dee1385431eb348c37e9830297f8893ac5bdc278383ec8572434e765aa4ea0",
+        "Quick.sav.gz": "99e5dc4a908d3702cdee56101358c466817aed871c266030c36817c4d68c283a",
+        "Quick.sav.gz.bak": "00eceb63288bd580c291523e9ea8303a26a7db4fd689ccc6e939d535cdb37f61"
+      }
+    },
+    "ash-water": {
+      "turn": 2510,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "water",
+          2
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 21.10000991821289,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "bcbbdb2e0bd1ad6cf15f1ac13735e5f5a8ca79a43c6ee4e864473c529c7697eb",
+        "Quick.json.bak": "e6dee1385431eb348c37e9830297f8893ac5bdc278383ec8572434e765aa4ea0",
+        "Quick.sav.gz": "859cc75bb2afc73ab3458c93aa7a8de06b22fc5c7f9cea74043fd9443755e7ca",
+        "Quick.sav.gz.bak": "00eceb63288bd580c291523e9ea8303a26a7db4fd689ccc6e939d535cdb37f61"
+      }
+    },
+    "ash-water-continued": {
+      "turn": 2510,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "water",
+          2
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 21.10000991821289,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "28744ffc067a9a7c977cb07639fe9de1d49504551bc5704fa699f72eb6f5c551",
+        "Quick.json.bak": "bcbbdb2e0bd1ad6cf15f1ac13735e5f5a8ca79a43c6ee4e864473c529c7697eb",
+        "Quick.sav.gz": "82f5ce7247b950d853796d7611984ad529f190c064e6025b0eea5610e8c15f76",
+        "Quick.sav.gz.bak": "859cc75bb2afc73ab3458c93aa7a8de06b22fc5c7f9cea74043fd9443755e7ca"
+      }
+    },
+    "ash-scale": {
+      "turn": 2560,
+      "position": [
+        47,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "water",
+          2
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {
+        "2755": 1
+      },
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": 3
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 19.600013732910156,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "9adcbb9a0887aabf3bbae1c7ae3cd42c6a0d7dc33f801adb11fe797103e24643",
+        "Quick.json.bak": "28744ffc067a9a7c977cb07639fe9de1d49504551bc5704fa699f72eb6f5c551",
+        "Quick.sav.gz": "d308a72480552612e45631cb2df1fe4a65cbbde307152552b3a3e95fd77d57c8",
+        "Quick.sav.gz.bak": "82f5ce7247b950d853796d7611984ad529f190c064e6025b0eea5610e8c15f76"
+      }
+    },
+    "ash-coat-continued": {
+      "turn": 2570,
+      "position": [
+        47,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "heat-proofing",
+          1
+        ],
+        "2233": [
+          "water",
+          2
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": 3
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": null,
+          "fuel": 19.30001449584961,
+          "equipped": true,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "84bdd9ae3e894da4dbecfff15f635994396ea791ebf2013a2beeb25601169d91",
+        "Quick.json.bak": "a13be49c8b3ef672a3e74f1c893e6817f3e85d2112763d0b0e32216811b9b8db",
+        "Quick.sav.gz": "f025f954bb6300a6714e3c9033d7d8aeb614b9b0d0a6e75c6b0af93544480ce1",
+        "Quick.sav.gz.bak": "fe5b2ee43727b53bdbedb4ebed468e41113f9851ae16b6caa8844761f5649c6d"
+      }
+    },
+    "ash-fire-ready": {
+      "turn": 2500,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "bog-mire",
+          8
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": [
+            45,
+            4
+          ],
+          "fuel": 21.400009155273438,
+          "equipped": false,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26
+      },
+      "files": {
+        "Quick.json": "dba401e2d5a70a578e00e64542fc7d0928428318f3d912fd8949b2e651dc1347",
+        "Quick.json.bak": "e6dee1385431eb348c37e9830297f8893ac5bdc278383ec8572434e765aa4ea0",
+        "Quick.sav.gz": "bc021235fad5203cb14c386ce3b54764bc396ddd47fec16402a9f59e5a47d7b7",
+        "Quick.sav.gz.bak": "00eceb63288bd580c291523e9ea8303a26a7db4fd689ccc6e939d535cdb37f61"
+      }
+    },
+    "ash-fire-baked": {
+      "turn": 2510,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "",
+          0
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": [
+            45,
+            4
+          ],
+          "fuel": 11.100008964538574,
+          "equipped": false,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26,
+        "2733": 1
+      },
+      "files": {
+        "Quick.json": "61f17f4069fd1b0ca2172159cd82d75cb64181ae9e9de2c1b950fa909bc0762a",
+        "Quick.json.bak": "dba401e2d5a70a578e00e64542fc7d0928428318f3d912fd8949b2e651dc1347",
+        "Quick.sav.gz": "f57acbd255496b9b803e1c3b99fa980a1cbeec86793394966fa8d104bfa9a6b2",
+        "Quick.sav.gz.bak": "bc021235fad5203cb14c386ce3b54764bc396ddd47fec16402a9f59e5a47d7b7"
+      }
+    },
+    "ash-fire-continued": {
+      "turn": 2510,
+      "position": [
+        45,
+        4
+      ],
+      "hp": "343/400",
+      "flasks": {
+        "2232": [
+          "",
+          0
+        ],
+        "2233": [
+          "",
+          0
+        ],
+        "2234": [
+          "water",
+          3
+        ],
+        "2235": [
+          "brine",
+          4
+        ]
+      },
+      "scale": {},
+      "still": {
+        "2148": {
+          "bp": "CampStill",
+          "at": [
+            46,
+            4
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2383": {
+          "bp": "SteamVent",
+          "at": [
+            48,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2384": {
+          "bp": "SteamVent",
+          "at": [
+            50,
+            7
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2385": {
+          "bp": "AshBed",
+          "at": [
+            48,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        },
+        "2386": {
+          "bp": "AshBed",
+          "at": [
+            50,
+            5
+          ],
+          "carried": false,
+          "stock": null
+        }
+      },
+      "torches": {
+        "9be07b23c7a24a079adb7aeb10f66c7b": {
+          "at": [
+            45,
+            4
+          ],
+          "fuel": 11.100008964538574,
+          "equipped": false,
+          "carried": false
+        },
+        "2298": {
+          "at": null,
+          "fuel": 50.0,
+          "equipped": false,
+          "carried": true
+        }
+      },
+      "clay": {
+        "2243": 26,
+        "2733": 1
+      },
+      "files": {
+        "Quick.json": "5f126c98bfdc4367f6fe4d5833d029d21eafaadfe37c2c60c347cccefdce7ab1",
+        "Quick.json.bak": "61f17f4069fd1b0ca2172159cd82d75cb64181ae9e9de2c1b950fa909bc0762a",
+        "Quick.sav.gz": "860d435022a0d9b41398b4be64e53d20250881e9f94ee52476fa39427bf1095e",
+        "Quick.sav.gz.bak": "f57acbd255496b9b803e1c3b99fa980a1cbeec86793394966fa8d104bfa9a6b2"
+      }
+    }
+  },
+  "closedSessions": {
+    "old": {
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    "ash": {
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    "flame": {
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    }
+  }
+}

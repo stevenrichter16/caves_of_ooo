@@ -410,6 +410,7 @@ reserve. The ordinary shower remains a separate local opportunity.
 steady heat for a still. The result names the disclosed source that
 settled the mire, and the clay row explains when a fire is needed.
 The ordinary scraper can take a finite scale separately from the heat.
+[Water, fire clay, and field proofing](Verification/MachineSystems/AshBedChoice20261201/README.md)
 
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible

@@ -6,7 +6,11 @@ a lit fire. Six native cases reproduced the old vent wording and all
 348 targeted checks passed. At the authored Workshop site, old Mac
 play confirmed both mismatches after moving the original camp still
 to a bed of hot ash and combining two carried four-mire flasks.
-Candidate play is pending.
+The signed Mac `2b53578d8` then settled the same eight mire into two
+water without a fuel charge. A matched flame branch baked one fire
+clay for ten fuel. Ordinary scraping and pressing produced a separate
+heat-proofing coat. Fresh Continue kept the results of both branches.
+[Mac playtest](Verification/MachineSystems/AshBedChoice20261201/README.md)
 
 **Choose marked carried water at a dry crop — December 1, 2026.**
 Ordinary crop watering uses the same text labels and color marks as
