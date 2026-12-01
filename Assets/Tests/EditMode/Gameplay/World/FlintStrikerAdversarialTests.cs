@@ -27,19 +27,25 @@ namespace CavesOfOoo.Tests
         int Strikes(Entity s) => s.GetPart<FlintStrikerPart>().Strikes;
         Entity DarkTorch(int x = 11, int y = 10) { var t = Place("Torch", x, y); Assert.True(Act(t, "ExtinguishTorch")); return t; }
         string SparkRow(Entity s) => Actions(s).Single(a => a.Name == "StrikeSpark" && a.Display.StartsWith("strike a spark east", StringComparison.Ordinal)).Command;
+        void ExposeOil(int x = 11)
+        {
+            Zone.TileState.WriteCoating(x, 10, Oil, 5);
+            var cell = Zone.GetCell(x, 10);
+            cell.IsVisible = cell.Explored = true;
+        }
 
         // ── atomicity: the world write must never outlive a rolled-back action ──
 
         [Test] public void ASparkWhoseActionFailsAfterwardWritesNoHeatAndKeepsTheStrikeAndTheSlick()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); string row = SparkRow(s); FailAfter();
+            var s = Striker(); ExposeOil(); string row = SparkRow(s); FailAfter();
             Assert.False(Act(s, row)); Assert.AreEqual(20, Strikes(s)); Assert.True(Zone.TileState.HasCoating(11, 10, Oil), "the slick did not burn"); Assert.AreEqual(0, Zone.TileState.Heat(11, 10));
             Assert.False(Zone.TileState.HasResidue(11, 10, "embers"));
         }
 
         [Test] public void ASparkIsOneStrikeOneAtATimeNotACascadeOfStrikes()
         {
-            var s = Striker(); foreach (int x in new[] { 11, 9 }) Zone.TileState.WriteCoating(x, 10, Oil, 5);
+            var s = Striker(); ExposeOil(); ExposeOil(9);
             Assert.True(Act(s, SparkRow(s))); Assert.AreEqual(19, Strikes(s), "one action, one strike, even with two slicks beside you"); Assert.True(Zone.TileState.HasCoating(9, 10, Oil), "the far slick is untouched unless the reaction itself spreads");
         }
 
@@ -91,13 +97,13 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ADeadActorStrikesNothing()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); string row = SparkRow(s); Actor.GetStat("Hitpoints").BaseValue = 0;
+            var s = Striker(); ExposeOil(); string row = SparkRow(s); Actor.GetStat("Hitpoints").BaseValue = 0;
             Assert.False(Act(s, row)); Assert.AreEqual(20, Strikes(s)); Assert.True(Zone.TileState.HasCoating(11, 10, Oil));
         }
 
         [Test] public void AMalformedOrForgedSparkCommandIsRefusedAndCostsNothing()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); string good = SparkRow(s); string[] f = good.Split('|');
+            var s = Striker(); ExposeOil(); string good = SparkRow(s); string[] f = good.Split('|');
             foreach (var bad in new[] { "StrikeSpark|", "StrikeSpark|x|y|z", string.Join("|", f.Take(6)), string.Join("|", f.Take(4).Concat(new[] { "99", "99", f[6] })), string.Join("|", f.Take(6).Concat(new[] { "Entity-forged" })), f[0] + "|" + f[1] + "|a|b|c|d|" + f[6] })
                 Assert.False(Act(s, bad), bad);
             Assert.AreEqual(20, Strikes(s)); Assert.True(Zone.TileState.HasCoating(11, 10, Oil));
@@ -107,7 +113,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ACreatureStandingInTheSlickTakesTheReactionsFireDamage()
         {
-            var frog = Place("Bandfrog", 11, 10); int hp = frog.GetStatValue("Hitpoints"); var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5);
+            var frog = Place("Bandfrog", 11, 10); int hp = frog.GetStatValue("Hitpoints"); var s = Striker(); ExposeOil();
             Assert.True(Act(s, SparkRow(s))); Assert.Less(frog.GetStatValue("Hitpoints"), hp, "the shared reaction's occupant damage reaches whoever stands there");
         }
 

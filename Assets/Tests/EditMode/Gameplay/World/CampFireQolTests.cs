@@ -29,6 +29,13 @@ namespace CavesOfOoo.Tests
         void Timber(int n) { for (int i = 0; i < n; i++) Carry("SalvagedTimber"); }
         float Fuel(Entity h) => h.GetPart<FuelPart>().FuelMass;
         InventoryAction Row(Entity h, string name) => Actions(h).SingleOrDefault(a => a.Name == name);
+        Cell VisibleOilCell()
+        {
+            Zone.TileState.WriteCoating(11, 10, Oil, 5);
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            return cell;
+        }
 
         // ── hotkeys ──
 
@@ -116,14 +123,14 @@ namespace CavesOfOoo.Tests
         {
             var h = Hearth(10); Striker(17); StringAssert.Contains("1 strike, 17 left", Row(h, "RelightCookingFire").Display);
             Zone.RemoveEntity(h); var coals = Place("SpreadCookingCoals", 9, 10); coals.GetPart<FuelPart>().FuelMass = 10; coals.GetPart<ThermalPart>().Temperature = 500;
-            Place("Grass", 11, 10); Zone.TileState.WriteCoating(11, 10, Oil, 5); var rows = new System.Collections.Generic.List<InventoryAction>(); WorldInteractionSystem.AppendIgnitionActions(rows, Zone.GetCell(11, 10), Actor);
+            Place("Grass", 11, 10); var rows = new System.Collections.Generic.List<InventoryAction>(); WorldInteractionSystem.AppendIgnitionActions(rows, VisibleOilCell(), Actor);
             StringAssert.Contains("1 strike, 17 left", rows.Single().Display);
         }
 
         [Test] public void TheLiveCMenuCompositionStillCarriesTheLightItRow()
         {
-            Striker(17); var grass = Place("Grass", 11, 10); Zone.TileState.WriteCoating(11, 10, Oil, 5);
-            var rows = WorldInteractionSystem.GatherCellActions(grass, Zone.GetCell(11, 10), Actor); StringAssert.Contains("1 strike, 17 left", rows.Single(a => a.Name == "LightCell").Display, "the input handler builds the menu only through this composition, so the ignition row must come through it");
+            Striker(17); var grass = Place("Grass", 11, 10);
+            var rows = WorldInteractionSystem.GatherCellActions(grass, VisibleOilCell(), Actor); StringAssert.Contains("1 strike, 17 left", rows.Single(a => a.Name == "LightCell").Display, "the input handler builds the menu only through this composition, so the ignition row must come through it");
         }
 
         [Test] public void TheFiresOwnMenuOffersToLightTheTorchInHandAtIt_RunByTheTorch_AndNoOtherCellDoes()
@@ -269,8 +276,8 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheLightRowWarnsWhenACampKitStandsBesideTheSlick()
         {
-            Striker(); Place("Grass", 11, 10); Zone.TileState.WriteCoating(11, 10, Oil, 5); var rows = new System.Collections.Generic.List<InventoryAction>();
-            WorldInteractionSystem.AppendIgnitionActions(rows, Zone.GetCell(11, 10), Actor); StringAssert.DoesNotContain("next to", rows.Single().Display);
+            Striker(); Place("Grass", 11, 10); var rows = new System.Collections.Generic.List<InventoryAction>();
+            WorldInteractionSystem.AppendIgnitionActions(rows, VisibleOilCell(), Actor); StringAssert.DoesNotContain("next to", rows.Single().Display);
             Place("CampBox", 12, 10); rows.Clear(); WorldInteractionSystem.AppendIgnitionActions(rows, Zone.GetCell(11, 10), Actor); StringAssert.Contains("camp box", rows.Single().Display); StringAssert.Contains("next to", rows.Single().Display);
         }
     }

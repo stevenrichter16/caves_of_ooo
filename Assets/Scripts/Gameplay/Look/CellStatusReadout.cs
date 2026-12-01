@@ -57,6 +57,8 @@ namespace CavesOfOoo.Core
         {
             if (TryFireLines(entity, out string fuelLine, out string flameLine))
                 return fuelLine + "\n" + flameLine;
+            if (TryTorchLines(entity, out fuelLine, out flameLine, out _))
+                return fuelLine + "\n" + flameLine;
 
             var fuel = entity?.GetPart<FuelPart>();
             if (fuel == null || fuel.ParentEntity != entity || float.IsNaN(fuel.FuelMass) || float.IsInfinity(fuel.FuelMass) || fuel.FuelMass < 0f) return null;
@@ -84,6 +86,52 @@ namespace CavesOfOoo.Core
                     + " / " + fuel.MaxFuel.ToString("G5", CultureInfo.InvariantCulture)
                 : "Fuel: unavailable";
             flameLine = "Flame remaining: " + (validFuel ? EstimateFlameTurns(entity, fire, fuel, heat) : "unavailable");
+            return true;
+        }
+
+        internal static bool TryTorchLines(Entity owner, out string fuelLine, out string flameLine, out string state)
+        {
+            fuelLine = flameLine = state = null;
+            var torch = owner?.GetPart<TorchLightPart>();
+            if (torch == null) return false;
+
+            var fuel = owner.GetPart<FuelPart>();
+            var heat = owner.GetPart<ThermalPart>();
+            var light = owner.GetPart<LightSourcePart>();
+            bool validFuel = fuel?.ParentEntity == owner && WorldResourceActions.Finite(fuel.FuelMass)
+                && WorldResourceActions.Finite(fuel.MaxFuel) && fuel.FuelMass >= 0f && fuel.MaxFuel > 0f
+                && fuel.FuelMass <= fuel.MaxFuel;
+            fuelLine = validFuel
+                ? "Fuel: " + fuel.FuelMass.ToString("G5", CultureInfo.InvariantCulture)
+                    + "/" + fuel.MaxFuel.ToString("G5", CultureInfo.InvariantCulture)
+                    + " per " + InventoryPart.GetUnitDisplayName(owner)
+                : "Fuel: unavailable";
+            flameLine = "Flame remaining: unavailable";
+            if (!validFuel || torch.ParentEntity != owner || heat?.ParentEntity != owner || light?.ParentEntity != owner
+                || !WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0f
+                || !WorldResourceActions.Finite(heat.Temperature) || !WorldResourceActions.Finite(heat.FlameTemperature))
+                return true;
+
+            bool lit = torch.ControlledFlameActive;
+            string reason = !lit && light.Enabled
+                ? (fuel.FuelMass == 0f ? " (no fuel)" : owner.HasEffect<FrozenEffect>() ? " (frozen)"
+                    : owner.GetEffect<WetEffect>()?.Moisture > 0.35f ? " (wet)" : "")
+                : "";
+            state = lit ? "Controlled flame: Lit" : "Controlled flame: Out" + reason;
+            if (owner.GetEffect<BurningEffect>() is { Duration: not 0 } burning && burning.Owner == owner)
+                return true;
+
+            if (!lit)
+            {
+                flameLine = "Flame remaining: 0 turns" + reason;
+                return true;
+            }
+
+            // The last positive amount is spent on one final fuel tick.
+            double turns = Math.Ceiling(fuel.FuelMass / (double)fuel.BurnRate);
+            if (turns <= int.MaxValue)
+                flameLine = "Flame remaining: " + FormatFlameTurns((int)turns)
+                    + (owner.GetPart<PhysicsPart>()?.InInventory != null ? " when held or set down" : "");
             return true;
         }
 

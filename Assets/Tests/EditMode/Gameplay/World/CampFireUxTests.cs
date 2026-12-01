@@ -26,7 +26,14 @@ namespace CavesOfOoo.Tests
 
         Entity Hearth(float fuel = 20f, float temperature = 25f) { var h = Place("CampHearth", 11, 10); h.GetPart<PhysicsPart>().Takeable = false; h.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed }); h.GetPart<FuelPart>().FuelMass = fuel; h.GetPart<ThermalPart>().Temperature = temperature; return h; }
         Entity Striker(int strikes = 20) { var s = Carry("FlintStriker"); s.GetPart<FlintStrikerPart>().Strikes = strikes; return s; }
-        Cell OilCell(int x = 11, int y = 10) { Place("Grass", x, y); Zone.TileState.WriteCoating(x, y, Oil, 5); return Zone.GetCell(x, y); }
+        Cell OilCell(int x = 11, int y = 10)
+        {
+            Place("Grass", x, y);
+            Zone.TileState.WriteCoating(x, y, Oil, 5);
+            var cell = Zone.GetCell(x, y);
+            cell.IsVisible = cell.Explored = true;
+            return cell;
+        }
         InventoryAction[] CellRows(Cell cell) { var rows = new System.Collections.Generic.List<InventoryAction>(); WorldInteractionSystem.AppendIgnitionActions(rows, cell, Actor); return rows.ToArray(); }
 
         [Test]
@@ -255,10 +262,10 @@ namespace CavesOfOoo.Tests
             oven.AddPart(new CampfirePart());
             Assert.IsNull(CellStatusReadout.FuelLine(oven));
             StringAssert.Contains("deep baking chamber", oven.GetPart<ExaminablePart>().BuildExamineLine());
-            var torch = Factory.CreateEntity("Torch");
-            var torchReadout = CellStatusReadout.FuelLine(torch);
-            StringAssert.StartsWith("Fuel:", torchReadout);
-            StringAssert.DoesNotContain("Flame remaining:", torchReadout);
+            var oil = Factory.CreateEntity("LanternOil");
+            var oilReadout = CellStatusReadout.FuelLine(oil);
+            StringAssert.StartsWith("Fuel:", oilReadout);
+            StringAssert.DoesNotContain("Flame remaining:", oilReadout);
         }
 
         [Test] public void AnotherOwnersThermalPartCannotAuthorizeACompactFireReadout()
@@ -295,11 +302,87 @@ namespace CavesOfOoo.Tests
             Assert.False(Zone.TileState.HasCoating(11, 10, Oil)); Assert.True(Zone.TileState.HasResidue(11, 10, "embers")); Assert.AreEqual(19, s.GetPart<FlintStrikerPart>().Strikes);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HiddenOilDoesNotOfferWorldOrPackIgnition(bool explored)
+        {
+            var cell = OilCell();
+            cell.IsVisible = false;
+            cell.Explored = explored;
+            var striker = Striker().GetPart<FlintStrikerPart>();
+
+            Assert.IsEmpty(CellRows(cell));
+            Assert.False(Actions(striker.ParentEntity).Any(row => row.Name == "StrikeSpark"));
+            striker.Strikes = 0;
+            Assert.IsEmpty(CellRows(cell), "Even a disabled row would reveal the slick.");
+            Assert.False(Actions(striker.ParentEntity).Any(row => row.Name == "StrikeSpark"));
+            Carry("Torch");
+            Assert.IsEmpty(CellRows(cell));
+        }
+
+        [TestCase("Torch")]
+        [TestCase("FlintStriker")]
+        public void ADisclosedSurfaceIgnitionChoiceDoesNotWorkAfterVisibilityIsLost(string blueprint)
+        {
+            var cell = OilCell();
+            var tool = blueprint == "Torch" ? Carry(blueprint) : Striker();
+            var row = CellRows(cell).Single();
+            cell.IsVisible = false;
+
+            Assert.False(Act(tool, row.Command));
+            Assert.True(Zone.TileState.HasCoating(cell.X, cell.Y, Oil));
+            Assert.False(Zone.TileState.HasResidue(cell.X, cell.Y, "embers"));
+            Assert.AreEqual(0, Zone.TileState.Heat(cell.X, cell.Y));
+            if (tool.GetPart<FlintStrikerPart>() is { } striker)
+                Assert.AreEqual(20, striker.Strikes);
+            else
+                Assert.True(tool.GetPart<LightSourcePart>().Enabled);
+
+            cell.IsVisible = true;
+            Assert.True(Act(tool, CellRows(cell).Single().Command));
+            Assert.False(Zone.TileState.HasCoating(cell.X, cell.Y, Oil));
+            Assert.True(Zone.TileState.HasResidue(cell.X, cell.Y, "embers"));
+            if (tool.GetPart<FlintStrikerPart>() is { } spentStriker)
+                Assert.AreEqual(19, spentStriker.Strikes);
+        }
+
+        [TestCase("Torch")]
+        [TestCase("FlintStriker")]
+        public void LosingSightBeforeCommitKeepsTheSurfaceAndTheToolUnchanged(string blueprint)
+        {
+            var cell = OilCell();
+            var tool = blueprint == "Torch" ? Carry(blueprint) : Striker();
+            var row = CellRows(cell).Single();
+            Actor.AddPart(new HideIgnitionTargetAfterAction(cell));
+
+            Assert.False(Act(tool, row.Command));
+            Assert.False(cell.IsVisible);
+            Assert.True(Zone.TileState.HasCoating(cell.X, cell.Y, Oil));
+            Assert.False(Zone.TileState.HasResidue(cell.X, cell.Y, "embers"));
+            Assert.AreEqual(0, Zone.TileState.Heat(cell.X, cell.Y));
+            if (tool.GetPart<FlintStrikerPart>() is { } striker)
+                Assert.AreEqual(20, striker.Strikes);
+            else
+                Assert.True(tool.GetPart<LightSourcePart>().Enabled);
+        }
+
+        private sealed class HideIgnitionTargetAfterAction : Part
+        {
+            private readonly Cell _cell;
+            internal HideIgnitionTargetAfterAction(Cell cell) => _cell = cell;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") _cell.IsVisible = false;
+                return true;
+            }
+        }
+
         [Test] public void NoRowWithoutAMeansOfLightingOrWithoutAnythingToCatchOrOutOfReachOrUnderfoot_Counters()
         {
             var cell = OilCell(); Assert.IsEmpty(CellRows(cell), "no striker, no torch");
             Striker(); Assert.IsEmpty(CellRows(Zone.GetCell(12, 10)), "nothing there would catch"); Assert.IsEmpty(CellRows(OilCell(14, 10)), "three cells away");
-            Place("Grass", 10, 10); Zone.TileState.WriteCoating(10, 10, Oil, 5); Assert.IsEmpty(CellRows(Zone.GetCell(10, 10)), "the cell you stand in is not lit from a menu");
+            Assert.IsEmpty(CellRows(OilCell(10, 10)), "the cell you stand in is not lit from a menu");
         }
 
         [Test] public void AWetOrWornStrikerShowsADisabledRowThatSaysWhy()

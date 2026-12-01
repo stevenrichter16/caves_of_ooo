@@ -18,10 +18,11 @@ namespace CavesOfOoo.Core
 
         public bool IsExhausted => FuelMass <= 0f;
 
-        // Every fuel-bearing thing says how much it has and how many turns that is, in both examine readers.
+        // The equipment reader supplies portable flames with the refueling guidance.
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 30;
-        public string DescribeState(DescribeContext context) => CellStatusReadout.FuelLine(ParentEntity);
+        public string DescribeState(DescribeContext context) => ParentEntity?.HasTag("Item") == true
+            && ParentEntity.HasPart<TorchLightPart>() ? null : CellStatusReadout.FuelLine(ParentEntity);
 
         public override bool HandleEvent(GameEvent e)
         {

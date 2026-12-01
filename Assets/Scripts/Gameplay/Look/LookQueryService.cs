@@ -79,7 +79,8 @@ namespace CavesOfOoo.Core
                 && cell.Occupants.Contains(primary) && primary.GetPart<RenderPart>()?.ParentEntity == primary
                 && primary.GetPart<RenderPart>().Visible && primary.GetPart<PhysicsPart>()?.ParentEntity == primary
                 && primary.GetPart<PhysicsPart>().InInventory == null && primary.GetPart<PhysicsPart>().Equipped == null;
-            bool compactFire = CellStatusReadout.TryFireLines(primary, out var fireFuel, out var fireTurns);
+            bool compactFire = CellStatusReadout.TryFireLines(primary, out var fireFuel, out var fireTurns)
+                || CellStatusReadout.TryTorchLines(primary, out fireFuel, out fireTurns, out _);
             if (compactFire)
             {
                 if (currentFireCell) { details.Add(fireFuel); details.Add(fireTurns); }

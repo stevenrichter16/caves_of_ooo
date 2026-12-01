@@ -67,7 +67,11 @@ namespace CavesOfOoo.Core
             var row=actions.AddAction("MaterialField",label,command,'\0',18);
             // Ground and objects are the environment; a creature (or yourself) is not, so those rows stay in the pack.
             if(target==null)row.AtCell(x,y).InGroup(ToolGroups.Spread);else if(!target.HasTag("Creature"))row.AtEntity(zone,target);
-            if (verb == "Kindle") row.InGroup(ToolGroups.Ignite);
+            if (verb == "Kindle")
+            {
+                row.InGroup(ToolGroups.Ignite);
+                row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground coating") + " · 1 fire-moss";
+            }
         }
 
         internal static bool TryAct(Entity actor,Entity item,Zone zone,string command,InventoryTransaction tx)

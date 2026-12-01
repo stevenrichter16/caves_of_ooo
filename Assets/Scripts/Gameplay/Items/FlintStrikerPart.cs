@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// <list type="bullet">
     /// <item>It answers the shared "is there a flame in reach" lookup (<see cref="IgnitionSources"/>) when a carried striker has a strike left and is dry, so a torch or a finite
     /// cooking fire lights from it through their ordinary verbs; a burning fire in reach is always used first and costs nothing.</item>
-    /// <item>It offers "strike a spark" toward an adjacent cell only where one point of heat would light something (<see cref="TileReactionSystem.HeatWouldIgnite"/>), and writes that
+    /// <item>It offers "strike a spark" toward a visible adjacent cell only where one point of heat would light something (<see cref="TileReactionSystem.HeatWouldIgnite"/>), and writes that
     /// heat through <see cref="ZoneTileStateSystem.ApplyFireToTile"/>, the routine every fire ability uses, so an oil slick burns by the shared reactions and whatever the world already does for those fires happens here too. No law, damage or spread
     /// rule is written or bypassed in this class.</item>
     /// </list>
@@ -83,7 +83,7 @@ namespace CavesOfOoo.Core
         /// <summary>How to use it, what it needs and costs, from the live constants (the owner, 2026-11-21). The "right now" line is built from <see cref="AddActions"/>'s own rows.</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Press C on a flammable slick beside you. Choose the flint striker under Ignite if several items are available. You can also strike a spark from the pack.");
+            guide.How.Add("Press C on a visible flammable slick beside you. Choose the flint striker under Ignite if several items are available. You can also strike a spark from the pack.");
             guide.How.Add("It also lights a torch or a camp hearth when no fire is near: use their light row and the striker gives the flame.");
             guide.How.Add("When the flint is worn, choose knap an edge with an iron spike in your pack.");
             guide.How.Add("An accessible cold-work bench or forge can restore up to " + BenchStrikes + " strikes from the same spike.");
@@ -210,14 +210,14 @@ namespace CavesOfOoo.Core
             var zone = actor?.SpatialZone;
             if (actions == null || zone == null || !WorldResourceActions.Carried(actor, ParentEntity, false)) return;
             var origin = zone.GetEntityCell(actor);
-            if (origin != null && WorldResourceActions.ActorCurrent(actor, zone) && !Usable(actor, ParentEntity) && Catchable(zone, origin))
+            if (origin != null && WorldResourceActions.ActorCurrent(actor, zone) && !Usable(actor, ParentEntity) && Catchable(actor, zone, origin))
                 actions.AddDisabled("StrikeSpark", "strike a spark", "striker_unusable", Strikes <= 0 ? "The flint is worn smooth." : "The flint will not spark while it is wet or frozen.", '\0', 16);
             if (origin != null && WorldResourceActions.ActorCurrent(actor, zone) && Usable(actor, ParentEntity))
             {
                 foreach (var d in Directions)
                 {
                     int x = origin.X + d.x, y = origin.Y + d.y;
-                    if (zone.GetCell(x, y) == null || !TileReactionSystem.HeatWouldIgnite(zone, x, y)) continue;
+                    if (!FireStarting.Ignitable(actor, zone, x, y)) continue;
                     // A slick you are standing in burns toward you: say so on the row, before the strike is spent.
                     string warning = TileReactionSystem.HeatWouldIgnite(zone, origin.X, origin.Y) ? " (underfoot)" : "";
                     actions.AddActionWithHint("StrikeSpark", "strike a spark " + d.label + warning, SparkCommand(zone, origin, x, y, ParentEntity), "Spends 1 strike to throw a spark into that cell; it lights what burns.", '\0', 16, false, ActionTime.OneAction);
@@ -231,9 +231,10 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Some adjacent cell would catch a spark, so a refusal row is worth showing.</summary>
-        static bool Catchable(Zone zone, Cell origin)
+        static bool Catchable(Entity actor, Zone zone, Cell origin)
         {
-            foreach (var d in Directions) if (zone.GetCell(origin.X + d.x, origin.Y + d.y) != null && TileReactionSystem.HeatWouldIgnite(zone, origin.X + d.x, origin.Y + d.y)) return true;
+            foreach (var d in Directions)
+                if (FireStarting.Ignitable(actor, zone, origin.X + d.x, origin.Y + d.y)) return true;
             return false;
         }
 
@@ -256,7 +257,7 @@ namespace CavesOfOoo.Core
             if (Math.Abs((long)x - origin.X) > 1 || Math.Abs((long)y - origin.Y) > 1 || (x == origin.X && y == origin.Y) || zone.GetCell(x, y) == null)
                 return Reject(actor, "not_adjacent", "You can only strike a spark at the cell beside you.");
             if (!Usable(actor, ParentEntity)) return Reject(actor, "striker_unusable", Strikes <= 0 ? "The flint is worn smooth." : "The flint will not spark while it is wet or frozen.");
-            if (!TileReactionSystem.HeatWouldIgnite(zone, x, y)) return Reject(actor, "nothing_to_catch", "A spark there would catch on nothing.");
+            if (!FireStarting.Ignitable(actor, zone, x, y)) return Reject(actor, "nothing_to_catch", "A spark there would catch on nothing.");
             bool own = transaction == null; transaction ??= new InventoryTransaction();
             try
             {

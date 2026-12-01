@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Lighting what is beside you from the interact (C) menu of the thing you are lighting, without opening the pack. A cell offers a "light it" row when one point of heat there would
-    /// ignite a combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it.
+    /// ignite a visible combustible coating (<see cref="TileReactionSystem.HeatWouldIgnite"/>), you are next to it, and you carry a way to light it.
     /// Each row names the exact carried item that performs it (<see cref="InventoryAction.Via"/>).
     /// Fires and torches already light from their own menus through <see cref="IgnitionSources"/>; this is the same idea for a tile that has no object to hang a row on.
     /// </summary>
@@ -17,11 +17,13 @@ namespace CavesOfOoo.Core
     {
         internal const string TorchCellPrefix = "TorchLightCell|";
 
-        /// <summary>A cell beside the actor (not their own) where a spark would light something.</summary>
+        /// <summary>A visible cell beside the actor (not their own) where a spark would light something.</summary>
         internal static bool Ignitable(Entity actor, Zone zone, int x, int y)
         {
-            var origin = zone?.GetEntityCell(actor);
-            if (origin == null || zone.GetCell(x, y) == null) return false;
+            var target = zone?.GetCell(x, y);
+            if (actor == null || !RouteWorkMenu.Visible(target) || target.ParentZone != zone) return false;
+            var origin = zone.GetEntityCell(actor);
+            if (origin == null) return false;
             return Math.Abs((long)x - origin.X) <= 1 && Math.Abs((long)y - origin.Y) <= 1 && !(x == origin.X && y == origin.Y) && TileReactionSystem.HeatWouldIgnite(zone, x, y);
         }
 
@@ -81,7 +83,8 @@ namespace CavesOfOoo.Core
         internal static void AddCellRows(List<InventoryAction> rows, Cell cell, Entity actor)
         {
             var zone = cell?.ParentZone;
-            if (rows == null || zone == null || actor == null || !WorldResourceActions.ActorCurrent(actor, zone) || !Ignitable(actor, zone, cell.X, cell.Y)) return;
+            if (rows == null || zone == null || zone.GetCell(cell.X, cell.Y) != cell
+                || !WorldResourceActions.ActorCurrent(actor, zone) || !Ignitable(actor, zone, cell.X, cell.Y)) return;
             var origin = zone.GetEntityCell(actor);
             string warning = Warning(zone, cell);
             Entity unusableStriker = null;
@@ -90,21 +93,21 @@ namespace CavesOfOoo.Core
             if (pack == null || !EquipmentUtilityActions.ActorReady(actor, zone)) return;
             foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
             {
-                string label, command;
+                string command, aside;
                 if (UsableTorch(actor, item))
                 {
-                    label = "light the surface with " + IgnitionSources.Label(item);
                     command = CellCommand(TorchCellPrefix, zone, origin, cell.X, cell.Y, item);
+                    aside = "Ground coating";
                 }
-                else if (item?.GetPart<FlintStrikerPart>() is { } striker && WorldResourceActions.Carried(actor, item, false))
+                else if (item?.GetPart<FlintStrikerPart>() != null && WorldResourceActions.Carried(actor, item, false))
                 {
                     if (!FlintStrikerPart.Usable(actor, item)) { unusableStriker ??= item; continue; }
-                    label = "light the surface with " + IgnitionSources.Label(item);
                     command = FlintStrikerPart.SparkCommand(zone, origin, cell.X, cell.Y, item);
+                    aside = "Ground coating · 1 strike";
                 }
                 else continue;
-                rows.Add(new InventoryAction("LightCell", label + warning, command, '\0', 40)
-                    { Time = ActionTime.OneAction, Via = item, Group = ToolGroups.Ignite });
+                rows.Add(new InventoryAction("LightCell", "light the surface with " + IgnitionSources.Label(item) + warning, command, '\0', 40)
+                    { Time = ActionTime.OneAction, Via = item, Group = ToolGroups.Ignite, WorldMenuItemAside = aside });
                 offered = true;
             }
             if (!offered && unusableStriker != null)

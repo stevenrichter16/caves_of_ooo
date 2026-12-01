@@ -1,8 +1,10 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -25,12 +27,12 @@ namespace CavesOfOoo.Tests
         void Hold() => Assert.True(pack.Equip(torch, "Hand"));
         void Tick() { var e = GameEvent.New("EndTurn"); e.SetParameter("Zone", (object)zone); actor.FireEventAndRelease(e); }
 
-        [Test] public void ActualHeldTick_IsVisibleWithoutEstimatedLifetime()
+        [Test] public void ActualHeldTick_ShowsFuelAndTheControlledFlameHorizon()
         {
             Hold(); Tick();
             StringAssert.Contains("Fuel: 49.7/50 per torch", Read());
             StringAssert.Contains("Controlled flame: Lit", Read());
-            StringAssert.DoesNotContain("turns remaining", Read());
+            StringAssert.Contains("Flame remaining: about 166 turns", Read());
             StringAssert.Contains("extinguish", Read()); StringAssert.Contains("unequip", Read());
             StringAssert.Contains("25 fuel", Read());
         }
@@ -39,11 +41,13 @@ namespace CavesOfOoo.Tests
             Hold(); Tick(); Assert.True(InventorySystem.PerformAction(actor, torch, "ExtinguishTorch", zone));
             StringAssert.Contains("Controlled flame: Out", Read());
             StringAssert.Contains("Fuel: 49.7/50 per torch", Read());
+            StringAssert.Contains("Flame remaining: 0 turns", Read());
         }
         [Test] public void StowedStack_ReportsPerTorchAndExplainsSuspendedConsumption()
         {
             torch.GetPart<StackerPart>().StackCount = 4; Tick();
             StringAssert.Contains("Fuel: 50/50 per torch", Read());
+            StringAssert.Contains("Flame remaining: about 167 turns when held or set down", Read());
             StringAssert.Contains("stowed torches retain their state", Read());
             StringAssert.DoesNotContain("200", Read());
         }
@@ -58,7 +62,56 @@ namespace CavesOfOoo.Tests
         {
             Hold(); torch.ApplyEffect(new WetEffect(moisture));
             StringAssert.Contains(lit ? "Controlled flame: Lit" : "Controlled flame: Out (wet)", Read());
+            StringAssert.Contains(lit ? "Flame remaining: about 167 turns" : "Flame remaining: 0 turns (wet)", Read());
+            StringAssert.DoesNotContain("of burning.", Read());
         }
+
+        [TestCase("Torch", "torch", 50)]
+        [TestCase("WickrushCandle", "wickrush candle", 24)]
+        public void PortableLightReadersAgreeOnTheLastFuelTickAndOnWetSuppression(string blueprint, string name, int capacity)
+        {
+            var item = factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(item, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            item.GetPart<FuelPart>().FuelMass = 0.25f;
+            item.GetPart<ThermalPart>().Temperature = 450f;
+            item.GetPart<LightSourcePart>().Enabled = true;
+            string fuel = $"Fuel: 0.25/{capacity} per {name}";
+            Check("Flame remaining: about 1 turn");
+
+            if (!item.HasPart<StatusEffectsPart>()) item.AddPart(new StatusEffectsPart());
+            Assert.True(item.ApplyEffect(new WetEffect(0.36f)));
+            Assert.True(item.GetPart<ThermalPart>().IsAflame, "Residual heat is not the controlled flame.");
+            Check("Flame remaining: 0 turns (wet)");
+
+            cell.IsVisible = false;
+            Assert.False(LookQueryService.BuildSnapshot(actor, zone, cell.X, cell.Y).DetailLines.Any(IsFuelOrFlame));
+            Assert.False(WorldActionMenuUI.BuildStatusLinesFor(item, cell, zone, actor).Any(IsFuelOrFlame));
+
+            void Check(string flame)
+            {
+                var expected = new[] { fuel, flame };
+                Assert.AreEqual(string.Join("\n", expected), CellStatusReadout.FuelLine(item));
+                CollectionAssert.AreEqual(expected, LookQueryService.BuildSnapshot(actor, zone, cell.X, cell.Y).DetailLines.Where(IsFuelOrFlame));
+                CollectionAssert.AreEqual(expected, WorldActionMenuUI.BuildStatusLinesFor(item, cell, zone, actor).Where(IsFuelOrFlame));
+                string quick = item.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell, actor);
+                CollectionAssert.AreEqual(expected, quick.Split('\n').Where(IsFuelOrFlame));
+                var document = ExamineDocumentBuilder.BuildWorld(item, zone, cell, actor);
+                CollectionAssert.AreEqual(expected, document.Sections.SelectMany(section => section.Text.Split('\n')).Where(IsFuelOrFlame));
+                StringAssert.Contains("unequip into your pack", quick);
+                Assert.AreEqual(0.25f, item.GetPart<FuelPart>().FuelMass);
+            }
+        }
+
+        [Test] public void FullUnlitWickrushCandleHasFuelButNoCurrentFlame()
+        {
+            var candle = factory.CreateEntity("WickrushCandle");
+            Assert.AreEqual("Fuel: 24/24 per wickrush candle\nFlame remaining: 0 turns", CellStatusReadout.FuelLine(candle));
+        }
+
+        static bool IsFuelOrFlame(string line) => line.StartsWith("Fuel:", StringComparison.Ordinal)
+            || line.StartsWith("Flame remaining:", StringComparison.Ordinal);
         [Test] public void WetBearer_DoesNotInventWetTorch()
         { Hold(); actor.ApplyEffect(new WetEffect(1)); StringAssert.Contains("Controlled flame: Lit", Read()); }
         [Test] public void FrozenOwner_IsDisclosed()

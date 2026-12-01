@@ -36,6 +36,12 @@ namespace CavesOfOoo.Tests
         Entity ColdCoals() { var c = Place("SpreadCookingCoals"); c.GetPart<FuelPart>().FuelMass = 10; c.GetPart<ThermalPart>().Temperature = 25; return c; }
         string SparkRow(Entity striker, string direction) => Actions(striker).Single(a => a.Name == "StrikeSpark" && a.Display == "strike a spark " + direction).Command;
         int Records(string kind) => DiagQuery.Apply(new DiagQuery.Filter { Category = "event", Kind = kind, Limit = 50 }).Records.Count;
+        void ExposeOil(int x = 11)
+        {
+            Zone.TileState.WriteCoating(x, 10, Oil, 5);
+            var cell = Zone.GetCell(x, 10);
+            cell.IsVisible = cell.Explored = true;
+        }
 
         // ── the blueprint is a small finite tool, not a fire ──
 
@@ -118,7 +124,7 @@ namespace CavesOfOoo.Tests
         [Test] public void SparkRowsAppearOnlyForAdjacentCellsWhereHeatWouldIgnite()
         {
             var s = Striker(); Assert.False(Actions(s).Any(a => a.Name == "StrikeSpark"), "nothing here would catch, so no row invites a wasted strike");
-            Zone.TileState.WriteCoating(11, 10, Oil, 5); Zone.TileState.WriteCoating(14, 10, Oil, 5); // one adjacent, one out of reach
+            ExposeOil(); ExposeOil(14); // one adjacent, one out of reach
             var rows = Actions(s).Where(a => a.Name == "StrikeSpark").ToArray(); Assert.AreEqual(1, rows.Length); Assert.AreEqual("strike a spark east", rows[0].Display);
             Assert.True(TileReactionSystem.HeatWouldIgnite(Zone, 11, 10)); Assert.False(TileReactionSystem.HeatWouldIgnite(Zone, 12, 10));
             Assert.AreEqual(ActionTime.OneAction, rows[0].Time);
@@ -126,13 +132,13 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ARowWarnsWhenYouAreStandingInTheSlickYouAreAboutToLight()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); Assert.AreEqual("strike a spark east", Actions(s).Single(a => a.Name == "StrikeSpark").Display);
-            Zone.TileState.WriteCoating(10, 10, Oil, 5); Assert.AreEqual("strike a spark east (underfoot)", Actions(s).Single(a => a.Name == "StrikeSpark" && a.Display.Contains("east")).Display);
+            var s = Striker(); ExposeOil(); Assert.AreEqual("strike a spark east", Actions(s).Single(a => a.Name == "StrikeSpark").Display);
+            ExposeOil(10); Assert.AreEqual("strike a spark east (underfoot)", Actions(s).Single(a => a.Name == "StrikeSpark" && a.Display.Contains("east")).Display);
         }
 
         [Test] public void ASparkLightsAnOilSlickThroughTheSharedReactionAndSpendsOneStrike()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); Assert.False(Zone.TileState.HasResidue(11, 10, "embers"));
+            var s = Striker(); ExposeOil(); Assert.False(Zone.TileState.HasResidue(11, 10, "embers"));
             Assert.True(Act(s, SparkRow(s, "east")), string.Join("|", MessageLog.GetRecent(2)));
             Assert.False(Zone.TileState.HasCoating(11, 10, Oil), "the slick burned"); Assert.True(Zone.TileState.HasResidue(11, 10, "embers")); Assert.AreEqual(19, Strikes(s));
             Assert.AreEqual(1, Records("StrikerSpark"));
@@ -140,19 +146,19 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ASparkIntoACellWithNothingToCatchIsRefusedAndKeepsTheStrike_Counter()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); string row = SparkRow(s, "east");
+            var s = Striker(); ExposeOil(); string row = SparkRow(s, "east");
             Zone.TileState.RemoveCoating(11, 10, Oil); Assert.False(Act(s, row), "the slick is gone by the time of the strike"); Assert.AreEqual(20, Strikes(s)); Assert.AreEqual(1, Records("StrikerRejected"));
         }
 
         [Test] public void AStaleSparkSelectionAfterMovingIsRefused()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); string row = SparkRow(s, "east"); Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, 15, 15));
+            var s = Striker(); ExposeOil(); string row = SparkRow(s, "east"); Zone.RemoveEntity(Actor); Assert.True(Zone.AddEntity(Actor, 15, 15));
             Assert.False(Act(s, row)); Assert.AreEqual(20, Strikes(s)); Assert.True(Zone.TileState.HasCoating(11, 10, Oil));
         }
 
         [Test] public void AWetStrikerOffersNoUsableSparkRowButSaysWhy()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); Assert.True(s.ApplyEffect(new WetEffect(1f))); Assert.False(Actions(s).Any(a => a.Name == "StrikeSpark" && !a.IsDisabled));
+            var s = Striker(); ExposeOil(); Assert.True(s.ApplyEffect(new WetEffect(1f))); Assert.False(Actions(s).Any(a => a.Name == "StrikeSpark" && !a.IsDisabled));
             var why = Actions(s).Single(a => a.Name == "StrikeSpark"); Assert.True(why.IsDisabled); StringAssert.Contains("wet", why.DisabledReason);
             s.GetEffect<WetEffect>().Moisture = 0f; s.RemoveEffect<WetEffect>(); s.GetPart<FlintStrikerPart>().Strikes = 0; StringAssert.Contains("worn", Actions(s).Single(a => a.Name == "StrikeSpark").DisabledReason);
         }
@@ -164,7 +170,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ColdAlreadyOnAnOilCellEatsTheSparkSoNoRowInvitesAWastedStrike()
         {
-            var s = Striker(); Zone.TileState.WriteCoating(11, 10, Oil, 5); Zone.TileState.AddCold(11, 10, 1);
+            var s = Striker(); ExposeOil(); Zone.TileState.AddCold(11, 10, 1);
             Assert.False(TileReactionSystem.HeatWouldIgnite(Zone, 11, 10), "heat 1 meets cold 1 and both cancel"); Assert.False(Actions(s).Any(a => a.Name == "StrikeSpark" && !a.IsDisabled));
             Zone.TileState.AddHeat(11, 10, 1); Assert.True(TileReactionSystem.HeatWouldIgnite(Zone, 11, 10), "with heat already there the spark clears the cold");
         }

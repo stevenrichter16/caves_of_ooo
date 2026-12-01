@@ -99,6 +99,7 @@ namespace CavesOfOoo.Core
             if (verb == "TouchTorch" && target != null)
             {
                 row.InGroup(ToolGroups.Ignite);
+                row.WorldMenuItemAside = target.GetDisplayName() + " · 1 fuel";
                 row.Display += " (1 fuel, " + N(item.GetPart<FuelPart>().FuelMass) + " left)";
             }
             else if (verb == "FanGas") row.Hint = "Gas can change again as the turn advances.";

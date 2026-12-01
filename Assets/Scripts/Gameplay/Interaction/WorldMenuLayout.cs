@@ -139,7 +139,8 @@ namespace CavesOfOoo.Core
                 if (item == null || row.Shared) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 row.Display = InventoryPart.GetUnitDisplayName(item);
-                row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
+                if (row.Group != ToolGroups.Ignite)
+                    row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
                 items.Add((row, item));
             }
 
@@ -148,7 +149,7 @@ namespace CavesOfOoo.Core
             foreach (var group in items.GroupBy(choice => choice.row.Display).Where(group => group.Skip(1).Any()))
             {
                 foreach (var (row, item) in group)
-                    row.WorldMenuAside ??= item.Parts.OfType<IToolMenuState>()
+                    row.WorldMenuAside ??= row.WorldMenuItemAside ?? item.Parts.OfType<IToolMenuState>()
                         .Select(state => state.ToolMenuState()).FirstOrDefault(state => !string.IsNullOrEmpty(state));
                 foreach (var ties in group.GroupBy(choice => choice.row.WorldMenuAside).Where(ties => ties.Skip(1).Any()))
                 {

@@ -73,37 +73,18 @@ namespace CavesOfOoo.Core
 
         private static void DescribeTorch(Entity item, List<string> lines)
         {
-            var torch = item.GetPart<TorchLightPart>();
-            if (torch == null) return;
-            var fuel = item.GetPart<FuelPart>();
-            var heat = item.GetPart<ThermalPart>();
-            var light = item.GetPart<LightSourcePart>();
-            if (torch.ParentEntity != item || fuel?.ParentEntity != item || heat?.ParentEntity != item
-                || light?.ParentEntity != item || !Finite(fuel.FuelMass) || !Finite(fuel.MaxFuel)
-                || fuel.FuelMass < 0 || fuel.MaxFuel <= 0 || fuel.FuelMass > fuel.MaxFuel
-                || !Finite(fuel.BurnRate) || fuel.BurnRate <= 0
-                || !Finite(heat.Temperature) || !Finite(heat.FlameTemperature))
+            if (!CellStatusReadout.TryTorchLines(item, out string fuel, out string flame, out string state)) return;
+            if (state == null)
             {
-                lines.Add("Torch reading unavailable; its flame or fuel state is invalid.");
+                lines.Add(fuel + "\n" + flame + "\nTorch reading unavailable; its flame or fuel state is invalid.");
                 return;
             }
 
-            string state = torch.ControlledFlameActive ? "Lit" : "Out";
-            if (!torch.ControlledFlameActive && light.Enabled)
-            {
-                if (fuel.FuelMass <= 0) state += " (no fuel)";
-                else if (item.HasEffect<FrozenEffect>()) state += " (frozen)";
-                else if (item.GetEffect<WetEffect>()?.Moisture > 0.35f) state += " (wet)";
-            }
-            lines.Add("Controlled flame: " + state + ". Fuel: "
-                + fuel.FuelMass.ToString("G5", CultureInfo.InvariantCulture) + "/"
-                + fuel.MaxFuel.ToString("G5", CultureInfo.InvariantCulture) + " per torch.");
+            lines.Add(fuel + "\n" + flame + "\n" + state + ".");
             lines.Add("Lit held or loose torches use fuel; stowed torches retain their state.");
             lines.Add("To refuel: extinguish, unequip into your pack, then use lamp oil or an oil-filled flask."
                 + " One measure or liquid oil unit adds up to 25 fuel, capped at capacity. Relight beside a burning fire.");
         }
-
-        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         /// <summary>Live equipment contributions, including a body's untagged natural weapon.
         /// This formatter does not establish ownership or equip eligibility; callers must do so.</summary>

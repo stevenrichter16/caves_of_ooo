@@ -527,7 +527,8 @@ namespace CavesOfOoo.Rendering
             // A fire or torch always says its fuel and what that is in turns (not on a pile summary, whose lines are not about one thing).
             string fuelLine = null;
             int fuelRows = 0;
-            if (CellStatusReadout.TryFireLines(target, out var fireFuel, out var fireTurns))
+            if (CellStatusReadout.TryFireLines(target, out var fireFuel, out var fireTurns)
+                || CellStatusReadout.TryTorchLines(target, out fireFuel, out fireTurns, out _))
             {
                 fuelLine = null;
                 var fireAnchor = zone?.GetEntityCell(target);

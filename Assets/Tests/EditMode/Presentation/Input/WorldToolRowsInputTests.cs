@@ -190,6 +190,53 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Ground coating", false)]
+        [TestCase("bush · 1 fuel", true)]
+        public void IgnitePickerDistinguishesTheBushFromOilUnderIt(string aside, bool lightsBush)
+        {
+            const BindingFlags statics = BindingFlags.Static | BindingFlags.NonPublic;
+            var reactionField = typeof(TileReactionSystem).GetField("_reactions", statics);
+            var initializedField = typeof(TileReactionSystem).GetField("<IsInitialized>k__BackingField", statics);
+            var reactions = (List<TileReactionSystem.TileReaction>)reactionField.GetValue(null);
+            var oldReactions = reactions.ToArray();
+            bool oldInitialized = TileReactionSystem.IsInitialized;
+            try
+            {
+                TileReactionSystem.Initialize(Resources.Load<TextAsset>("Content/Data/TileReactions/Reactions").text);
+                using var s = new Scene(loadLiquids: true);
+                var bush = s.Content.Factory.CreateEntity("Bush");
+                var torch = s.Content.Factory.CreateEntity("Torch");
+                var striker = s.Content.Factory.CreateEntity("FlintStriker");
+                var pack = s.Player.GetPart<InventoryPart>();
+                Assert.True(s.Zone.AddEntity(bush, s.Cell.X, s.Cell.Y));
+                Assert.True(pack.AddObject(torch));
+                Assert.True(pack.AddObject(striker));
+                s.Zone.TileState.WriteCoating(s.Cell.X, s.Cell.Y, "oil", 5);
+                float fuel = torch.GetPart<FuelPart>().FuelMass;
+                int strikes = striker.GetPart<FlintStrikerPart>().Strikes;
+
+                s.Open(bush);
+                s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Ignite));
+                var choices = s.Actions.Where(row => row.Via == torch).ToArray();
+                Assert.AreEqual(2, choices.Length);
+                Assert.True(choices.All(row => row.Display == "torch"));
+                CollectionAssert.AreEquivalent(new[] { "Ground coating", "bush · 1 fuel" }, choices.Select(row => row.WorldMenuAside));
+                Assert.That(s.Actions.Single(row => row.Via == striker).Display, Is.EqualTo("flint striker"));
+
+                s.Choose(choices.Single(row => row.WorldMenuAside == aside));
+                Assert.AreEqual(lightsBush ? fuel - 1 : fuel, torch.GetPart<FuelPart>().FuelMass);
+                Assert.AreEqual(strikes, striker.GetPart<FlintStrikerPart>().Strikes);
+                if (lightsBush) Assert.NotNull(bush.GetEffect<BurningEffect>());
+                else Assert.False(s.Zone.TileState.HasCoating(s.Cell.X, s.Cell.Y, "oil"));
+            }
+            finally
+            {
+                TileReactionSystem.ResetForTests();
+                reactions.AddRange(oldReactions);
+                initializedField.SetValue(null, oldInitialized);
+            }
+        }
+
         [TestCase(1)]
         [TestCase(5)]
         public void PourPickerOffersTheLiquidAndAmountAndChargesOnlyForThePour(int amount)
