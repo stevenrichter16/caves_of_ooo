@@ -53,6 +53,30 @@ the return on a workshop project. Such connections need real consumers
 and shared finite stock. Branch storage and credit are future systems,
 with implementation and actual-play acceptance still open.
 
+## Ink notes
+
+Design proposal from November 30, 2026. Special paper carries measured ink
+as an **ink note**. A **blot** is one unit of ink. A 10-blot note holds 10
+blots. The existing vial supplies 25 units of rental ink. Candidate note
+denominations are 5, 10 and 25 blots.
+
+An accepting counter can take notes directly for an ink-priced payment
+or exchange them for bottled ink. A player with a compatible empty vial
+can also extract the ink, leaving the dry paper. Two 10-blot notes and a
+5-blot note fill a 25-blot vial. Use one ink unit across the note, vial and
+existing balance, with exact custody and conserved amounts through payment,
+conversion and Continue. The extraction method, change and issuing desks
+remain design decisions.
+
+Loose ink uses the standard liquid definition and vessel Parts. It follows
+ordinary capacity, transfer, pouring, spills, ground coatings and mixture
+rules, including through travel and saves. The paper holds a measured quantity
+of that same liquid. A note releases its ink through extraction, and the
+receiving vessel's capacity and contents determine how much can transfer.
+Existing vials currently grant a numeric Ink balance. A future migration
+needs to preserve that value and distinguish usable ink from mixed or
+contaminated liquid when quoting a payment, printing a note or inking a book.
+
 ## Job and mission rewards
 
 November 26, 2026. Size rewards by what they let the player do after payment.
