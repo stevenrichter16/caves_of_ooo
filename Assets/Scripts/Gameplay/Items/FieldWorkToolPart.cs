@@ -142,6 +142,7 @@ namespace CavesOfOoo.Core
             }
             if(kind=="water" && LiquidRegistry.IsInitialized && LiquidRegistry.Get("water")!=null)
             {
+                var receivers = WaterReceivers(actor, pack);
                 foreach(var vent in zone.GetReadOnlyEntities().Where(e=>Steam(actor,e,zone)).OrderBy(e=>e.ID,StringComparer.Ordinal))
                 {
                     var element=ProofingSources.ElementOf(vent);var holder=ProofingSources.StockHolder(zone,vent,element);if(holder==null)continue;
@@ -167,9 +168,8 @@ namespace CavesOfOoo.Core
                         && zone.GetEntityCell(holder)==holderCell && ProofingSources.StockHolder(zone,vent,element)==holder
                         && holder.GetPart<SourceStockPart>()==stock && (stock==null || stock.Capacity==capacity && stock.Available==raw && stock.LastTick==last)
                         && (TurnManager.Active?.TickCount??0)==now;
-                    foreach(var vessel in pack.Objects.ToArray())
+                    foreach (var (vessel, initial, max, name) in receivers)
                     {
-                        if (!CanReceiveWater(actor, vessel, out int initial, out int max) || initial >= max) continue;
                         var skin = vessel.GetPart<WaterskinPart>();
                         var liquid = vessel.GetPart<LiquidVesselPart>();
                         var vesselIdentity = Identity(vessel);
@@ -181,7 +181,6 @@ namespace CavesOfOoo.Core
                             && paidStock.LastTick==paidLast && Steam(actor,vent,zone) && zone.GetEntityCell(vent)==ventCell
                             && ProofingSources.StockHolder(zone,vent,element)==holder && (TurnManager.Active?.TickCount??0)==now;
                         string fill = $"{initial}/{max} to {initial + 1}/{max}";
-                        string name = InventoryPart.GetUnitDisplayName(vessel);
                         string hint = "One action spends one shared vent catch. The same supply serves scrapers and trays and restores one per game day.";
                         if (liquid != null) hint += " Split a flask stack first.";
                         yield return Make(Water,"condense 1 water into "+name+" ("+fill+")",hint,ventCell,new[]{vent,holder,vessel},
@@ -211,6 +210,32 @@ namespace CavesOfOoo.Core
                 }
             }
         }
+
+        static IEnumerable<(Entity Vessel, int Initial, int Capacity, string Name)> WaterReceivers(Entity actor, InventoryPart pack)
+        {
+            var candidates = new List<(Entity Vessel, int Initial, int Capacity, string Name)>();
+            foreach (var vessel in pack.Objects)
+            {
+                if (!CanReceiveWater(actor, vessel, out int initial, out int capacity) || initial >= capacity) continue;
+                string name = StorageLabels.WithMark(vessel, InventoryPart.GetUnitDisplayName(vessel));
+                candidates.Add((vessel, initial, capacity, name));
+            }
+
+            // The world menu collapses rows with identical titles. Preserve an exact choice for every receiver.
+            foreach (var sameTitle in candidates.GroupBy(candidate => (candidate.Name, candidate.Initial, candidate.Capacity)))
+            {
+                int number = 0;
+                bool repeated = sameTitle.Count() > 1;
+                foreach (var candidate in sameTitle)
+                {
+                    string name = repeated
+                        ? StorageLabels.WithMark(candidate.Vessel, InventoryPart.GetUnitDisplayName(candidate.Vessel) + " " + ++number)
+                        : candidate.Name;
+                    yield return (candidate.Vessel, candidate.Initial, candidate.Capacity, name);
+                }
+            }
+        }
+
         static bool CanReceiveWater(Entity actor, Entity vessel, out int units, out int capacity)
             => WaterTransferActions.Vessel(actor, vessel, out units, out capacity)
                 && !vessel.HasEffect<FrozenEffect>() && !vessel.HasEffect<BrokenEffect>()

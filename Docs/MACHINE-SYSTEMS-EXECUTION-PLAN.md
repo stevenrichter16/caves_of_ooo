@@ -1,3 +1,12 @@
+**Choose the right flask at a steam vent — December 1, 2026.**
+The condenser’s pack and world choices now show each eligible
+vessel's text label or named color mark. Identical choices with the
+same amount receive numbers. Previously the vent menu collapsed two
+equally filled vessels into one row. The exact selected vessel and
+the common stock still settle together. Baseline play reproduced the
+missing choice at an existing natural vent. Candidate play is pending.
+[Condenser rules](MACHINE-SYSTEMS-DESIGN.md#steam-caught-in-either-water-only-vessel-can-serve-an-ordinary-crop)
+
 **Bellows name the direction and settle the actual cloud move — December 1, 2026.**
 The pack and world action say which way a disclosed cloud moves by
 one square. The commit moves the exact cloud or refuses the action.

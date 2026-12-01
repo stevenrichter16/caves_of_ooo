@@ -177,12 +177,7 @@ namespace CavesOfOoo.Core
             Vessel(actor, item) && EmptyReceiver(item.GetPart<LiquidVesselPart>(), keepCrust ? CrustWater : Water);
 
         static string VesselName(Entity item, int number)
-        {
-            var label = StorageLabels.Read(item);
-            string mark = label.Mode == StorageLabelMode.ColorMark ? StorageLabels.ColorNames[label.ColorIndex] + " mark" : label.Text;
-            string name = InventoryPart.GetUnitDisplayName(item) + " " + number;
-            return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
-        }
+            => StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item) + " " + number);
 
         static Plan Make(Entity actor, LiquidSettlingPart still, Zone zone, Entity source, Entity receiver, Entity fire, bool keepCrust)
         {

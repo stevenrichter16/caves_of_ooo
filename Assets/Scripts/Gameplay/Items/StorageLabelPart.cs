@@ -108,6 +108,13 @@ namespace CavesOfOoo.Core
 
         internal static StorageLabelValue Read(Entity item) => TryRead(item, out var value) ? value : default;
 
+        internal static string WithMark(Entity item, string name)
+        {
+            var label = Read(item);
+            string mark = label.Mode == StorageLabelMode.ColorMark ? ColorNames[label.ColorIndex] + " mark" : label.Text;
+            return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
+        }
+
         internal static bool TryRead(Entity item, out StorageLabelValue value)
         {
             value = default;
