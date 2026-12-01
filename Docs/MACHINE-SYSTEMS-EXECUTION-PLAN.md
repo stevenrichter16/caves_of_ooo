@@ -1,11 +1,27 @@
+**Wellmeet’s guest locker explains how to claim it — December 1, 2026.**
+The C menu tells a traveler without guest-right to ask the host. In the
+signed universal `0dcd2719b` Mac app, Sennel named the traveler a guest.
+One action claimed the original locker. The normal Storage menu kept
+two dried meat through fresh Continue and returned them to the pack.
+All 475 focused cases passed, including expired, broken, withdrawn and
+interrupted claims. Next, check the exact six-dram locksmith offer and
+its visible targets. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
+**Rental counters return the selected loan and quoted Ink — December 1, 2026.**
+The Tally Quartermaster took the original loaner dagger and paid 11 Ink
+in one action. Quillhold took back the studied Drying Breeze volume for
+12 Ink. Both outcomes survived fresh Continue. All 522 focused cases
+passed across the five authored loans, equipment and transaction paths.
+A stale quote refuses another item or refund, and an interrupted return
+keeps the independently moved loan intact. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **The Sill settling pocket says when the last material is gone — December 1, 2026.**
 In the signed universal `8e8cb8016` Mac app, F1 and Examine both
 reported an empty pocket after hand-picking sand or taking the whole
 loose gravel. Neither read took a turn. The original spent pockets and
 earned goods persisted at 980 and 1540. All nine isolated Sill cases
 passed. The mixed suite had the same nine setup failures on the pinned
-baseline and candidate. Next, verify the rental return quote and credit
-at Quillhold or Tally. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+baseline and candidate. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **A recipe book can teach one verified lesson — December 1, 2026.**
 All 210 focused cases passed. The signed universal `8e6e7ec8c` Mac app
