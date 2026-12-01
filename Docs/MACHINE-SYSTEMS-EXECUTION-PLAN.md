@@ -6,9 +6,11 @@ focused cases passed. The signed universal `f1796b63f` Mac app filled
 the selected marked greybladder cup and left the other flask empty.
 Fresh Continue preserved both and the loose crust. The original crust
 then went into the pack through ordinary pickup. The bake row in the
-same mixed menu now keeps its action and yield instead of showing only
-the flask name. All 125 focused cases passed. The Mac bake replay is
-pending.
+same mixed menu keeps its action, yield and both destination choices.
+All 125 focused cases passed. In the signed universal `608ef13b6` Mac
+app the linked choice used eight mire and ten fuel, leaving one fire clay
+in the original box through Continue. The next economy slice is a
+five-blot ink-note proposal at Quillhold.
 [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Hearth heat rechecks whether the selected ground can ignite — December 1, 2026.**

@@ -1109,6 +1109,9 @@ The receiving cup or flask takes priority in the batch picker. Its label
 and the brine source's label identify the exact owners in the quote
 and reader. The marked-cup comparison kept the other vessel empty,
 then retained its selected water and exact loose crust through Continue.
+The mixed menu also retains the clay-baking action name, cost and yield
+when both pack and linked camp box are available. The same private camp
+used the linked choice and kept one post-bake clay in the box on Continue.
 [Distillation vessel audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 The open-pool flask action checks both physical owners through commit.
