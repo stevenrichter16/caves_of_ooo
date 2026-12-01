@@ -4,7 +4,12 @@ set is selected. The refusal is visible before activation. The first Mac
 replay found that the inventory's routine turn check cleared the open
 name prompt, selected loadout and outfitter. These now reset at inventory
 open and close. The wider verification passed 327 of 329, with the same
-two baseline failures. The corrected Mac replay is pending.
+two baseline failures. In the signed universal `ee9c81fd8` Mac app, the
+traveler saved two loadouts using the keyboard. With B selected and ready,
+A named the greatsword lying on the floor. Attempting A cost no turn or
+change of equipment. Fresh Continue preserved both sets and the sword.
+Picking up the original sword made A available again. Next, verify the
+hearth nozzle when the target's ignition conditions change.
 [Prepared loadout audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Pack Up checks the camp's combined weight — December 1, 2026.**
