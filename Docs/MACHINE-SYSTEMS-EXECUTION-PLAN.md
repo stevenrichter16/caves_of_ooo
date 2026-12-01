@@ -1,3 +1,12 @@
+**Cinderhold’s next daily lot reaches Brinna across town — November 30, 2026.**
+The exact old save showed 12 steps out and a 52-step clear return.
+At dawn the porter took the two-unit stack. Fresh Continue preserved
+the loaded porter and 14 drams held. Physical receipt earned the
+porter 9 drams and the player 5. Both units reached the shop. A second
+Continue kept the cleared payout. All 237 focused checks passed.
+Signed universal Mac runtime `f8061141d`.
+[Native long return, exact custody and payment](Verification/MachineSystems/CinderholdLongReturn20261130/README.md)
+
 **Trade routes and fittings resumed at Cinderhold — November 30, 2026.**
 In Mac play the stored daily agreement sent a real porter. One exact
 fire-moss traveled from the camp box to Brinna. Continue kept the
