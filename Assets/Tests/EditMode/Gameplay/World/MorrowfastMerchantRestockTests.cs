@@ -19,8 +19,8 @@ namespace CavesOfOoo.Tests
         private System.Random previousRng;
         private static readonly string[] MenderItems = { "Torch", "Dagger", "Spear", "LeatherArmor", "Tepuibone", "FireClay", "SalvagedTimber", "KnotflaxCord", "QuarryToothTrinket", "TonguelessBellTrinket" };
         private static readonly int[] MenderCounts = { 4, 2, 1, 1, 3, 4, 4, 3, 1, 1 };
-        private static readonly string[] FoodItems = { "Mushroom", "DriedMeat", "HealingTonic", "BurnSalve", "WaterTonic", "Waterskin", "LiquidFlask", "KnotflaxSeed", "HearthbulbSeed", "SeamleafSeed", "InertSludge", "FieldSatchel" };
-        private static readonly int[] FoodCounts = { 8, 4, 2, 2, 3, 1, 1, 2, 2, 2, 2, 1 };
+        private static readonly string[] FoodItems = { "Mushroom", "DriedMeat", "HealingTonic", "BurnSalve", "WaterTonic", "Waterskin", "LiquidFlask", "TonicFlask", "KnotflaxSeed", "HearthbulbSeed", "SeamleafSeed", "InertSludge", "FieldSatchel" };
+        private static readonly int[] FoodCounts = { 8, 4, 2, 2, 3, 1, 1, 2, 2, 2, 2, 2, 1 };
 
         [SetUp] public void SetUp()
         {
@@ -336,9 +336,32 @@ namespace CavesOfOoo.Tests
             Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, fish), seller, zone).Success, Is.True);
             Assert.That(zone.MoveEntity(seller, 48, 19), Is.True);
             Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty, "Standing in the north approach blocks Mira's quote.");
+            var refusal = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                .Single(row => row.DisabledCode == "merchant-pickup-not-ready");
+            Assert.That(refusal.DisabledReason, Is.EqualTo("The porter needs a clear walk from your box to the buyer."));
+            Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(order.Escrow, Is.Zero);
             Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
 
             var booking = Actions(buyer, "MerchantPickupBook|").Single();
+            Assert.That(WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                .Any(row => row.DisabledCode == "merchant-pickup-not-ready"), Is.False);
+            if (cancel)
+            {
+                var north = factory.CreateEntity("TepuiStone");
+                var south = factory.CreateEntity("TepuiStone");
+                north.GetPart<PhysicsPart>().Solid = south.GetPart<PhysicsPart>().Solid = true;
+                Assert.That(zone.AddEntity(north, 24, 13), Is.True);
+                Assert.That(zone.AddEntity(south, 24, 14), Is.True);
+                refusal = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                    .Single(row => row.DisabledCode == "merchant-pickup-not-ready");
+                Assert.That(refusal.DisabledReason, Is.EqualTo("The porter needs a clear walk to the box."));
+                Assert.That(Act(buyer, booking.Command), Is.False);
+                Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+                Assert.That(order.Escrow, Is.Zero);
+                zone.RemoveEntity(north);
+                zone.RemoveEntity(south);
+            }
             Assert.That(Actions(buyer, "MerchantPickupSchedule|"), Is.Empty);
             var post = order.LoadingPost;
             order.LoadingPost = null;

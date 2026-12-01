@@ -136,6 +136,29 @@ east side to carry a hearthbulb west. Each buyer keeps their own budget,
 goods and receipt.
 [Two loads through the same bridge lane](Verification/MachineSystems/MorrowfastSharedBridge20261130/README.md)
 
+#### A clear walk for boxed fish
+
+Sella's existing local purchase gives the Stump catch a known use at
+The Second Bowl. A traveler still has to carry a Stump catch to
+Morrowfast before hand sale, public handoff or collection from a town
+verge. Mira's local route starts inside Morrowfast. The fishing ledge
+has no qualified buyer or carrier connection of its own.
+
+At a permitted verge, a player can have one eligible stack in the
+box and still leave Mira without a path. In the prior Mac app, stepping
+into the narrow approach beside Sella removed the offer and brought back
+the generic stocking instructions. Stepping aside restored the same
+offer. The disabled row now distinguishes the walk to the box from
+the walk carrying the goods to the buyer. The message describes the
+leg that needs a clear walk. An eligible offer takes precedence over
+the refusal. The public handoff and longer daily return use their
+usual rules.
+
+Sella offers two empty tonic flasks in a fresh shop and on a normal
+low-stock refill. The authored shop table and the manual opening
+stock agree. Old saves keep the shelf they already have until normal
+restocking occurs.
+
 ### Packing a one-measure bill
 
 Screened clay can come in pairs. The Gleaners' steward needs one measure

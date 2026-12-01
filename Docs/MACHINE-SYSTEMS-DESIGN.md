@@ -191,6 +191,11 @@ walking turns for each leg using disclosed footing and her pace with
 the load. [Route sources](TRADE-ROUTES.md#where-a-route-comes-from) ·
 [Peat Works estimates](TRADE-ROUTES.md#ressas-clay-pickup-over-soft-peat)
 
+A merchant's pickup menu can distinguish a blocked approach to an
+eligible box from a blocked loaded walk to the buyer. The reason is a
+property of the route quote. It can guide the player without exposing
+unseen obstacles. [Boxed fish at The Second Bowl](TRADE-ROUTES.md#a-clear-walk-for-boxed-fish)
+
 **Workshop demand gives shipments a downstream effect.** A weaponsmith
 draws one tradeable fire-moss from their pack at the daily special-stock
 boundary. The shop supplies dry kindling and an ordinary blade from the

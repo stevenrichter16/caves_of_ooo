@@ -1,3 +1,12 @@
+**Explain a blocked collection leg for #21–27 and #36–39.**
+At Morrowfast a traveler can have the correct catch in the verge box
+and still stand in Mira's delivery approach. Sella's booking menu
+reports the blocked leg once the goods are ready. Stepping aside makes
+the same local pickup available. Two small brew vessels also enter
+Sella's ordinary opening and eligible refill stock, matching the
+manual stock already supplied by the settlement.
+[The Second Bowl](TRADE-ROUTES.md#a-clear-walk-for-boxed-fish)
+
 **Serve two buyers from the same bridge for #21–27 and #41–45.**
 Mira carries a perch from the marked west-bank camp box to Sella and
 can carry a separate bulb back west to Pell. Both trips used the same

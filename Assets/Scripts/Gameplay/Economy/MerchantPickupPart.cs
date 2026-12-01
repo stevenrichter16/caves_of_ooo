@@ -169,9 +169,11 @@ namespace CavesOfOoo.Core
         {
             bool offered = false;
             bool canSchedule = !UsesPublicHandoff && ScheduleId == null;
+            string firstWait = null;
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
             {
-                bool oneOff = TryQuote(actor, zone, box, out var quote, out _);
+                bool oneOff = TryQuote(actor, zone, box, out var quote, out string wait);
+                firstWait ??= wait;
                 bool daily = canSchedule && (oneOff || TryQuote(actor, zone, box, out quote, out _, dailyReturn: true));
                 if (!oneOff && !daily) continue;
                 string camp = box.GetPart<PackableFixturePart>()?.CampName;
@@ -189,7 +191,7 @@ namespace CavesOfOoo.Core
             }
             if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds.",
+                    firstWait ?? $"Put one tradeable stack of up to {MaxUnits} {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}. The porter needs a clear walk and the buyer needs funds.",
                     'v', 55);
         }
 
@@ -260,8 +262,9 @@ namespace CavesOfOoo.Core
             }
             if (back == null)
             {
-                if (dailyReturn)
-                    wait = $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer.";
+                wait = dailyReturn
+                    ? $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer."
+                    : "The porter needs a clear walk from your box to the buyer.";
                 return null;
             }
             int price = TradeSystem.GetSellPrice(cargo, TradeSystem.GetTradePerformance(actor), Buyer);

@@ -1,3 +1,13 @@
+**A boxed perch pickup explains the blocked leg — December 1, 2026.**
+At The Second Bowl, Sella's unavailable pickup row can distinguish
+Mira's walk to the box from the loaded walk to the buyer. The new
+diagnostic applies when the goods and box qualify. A valid offer
+takes precedence. The same suite reproduced an older stock mismatch.
+Two empty tonic flasks now appear on Sella's authored opening and
+normal low-stock refill, matching her existing manual stock. All 147
+focused Unity checks passed. Mac play verification is pending.
+[Trade routes](TRADE-ROUTES.md#a-clear-walk-for-boxed-fish)
+
 **Walking estimates for Ressa’s clay pickup — December 1, 2026.**
 Ressa’s standard and saved pickup offers show estimated walking turns
 for the approach and loaded return. The estimate uses disclosed terrain

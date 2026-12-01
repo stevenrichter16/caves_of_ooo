@@ -51,6 +51,7 @@
       "Name": "MorrowfastProvisionerStock",
       "Entries": [
         { "Blueprint": "InertSludge", "MinCount": 2, "MaxCount": 2 },
+        { "Blueprint": "TonicFlask", "MinCount": 2, "MaxCount": 2 },
         {
           "Blueprint": "LiquidFlask",
           "MinCount": 1,
