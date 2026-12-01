@@ -106,7 +106,8 @@ namespace CavesOfOoo.Core
                     var pool=gas.GetPart<GasPoolPart>();var physics=gas.GetPart<PhysicsPart>();
                     if(pool?.ParentEntity!=gas || physics?.ParentEntity!=gas || !gas.HasTag("Gas") || pool.Density<1
                         || gas.HasPart<SpatialFootprintPart>() || gas.HasPart<MultiCellPilotPropPart>() || gas.HasTag("Creature")
-                        || zone.GetEntityCell(gas)!=from || !WorldResourceActions.Ground(gas,zone) || physics.Takeable)continue;
+                        || gas.HasPart<LiquidPoolPart>() || gas.HasPart<ThrowingStatePart>() || gas.HasPart<ThrownRecoveryPart>()
+                        || gas.HasTag("Barren") || !WorldResourceActions.DisclosedGroundOccupant(gas,zone,from) || physics.Takeable)continue;
                     var refusal=Refusal(pool,Path());
                     if(refusal.code!=null)
                     {
@@ -117,14 +118,49 @@ namespace CavesOfOoo.Core
                     }
                     var sameGas=RouteWorkMenu.Identity(gas);int density=pool.Density,level=pool.Level;bool seeping=pool.Seeping;
                     string id=pool.GasId,type=pool.GasType,color=pool.ColorString;var creator=pool.Creator;
-                    bool Current()=>Context() && Path() && sameGas() && zone.GetEntityCell(gas)==from && WorldResourceActions.Ground(gas,zone)
+                    bool Current()=>Context() && Path() && sameGas() && WorldResourceActions.DisclosedGroundOccupant(gas,zone,from)
                         && gas.GetPart<GasPoolPart>()==pool && pool.Density==density && pool.Level==level && !pool.Stable && pool.Seeping==seeping
-                        && pool.GasId==id && pool.GasType==type && pool.ColorString==color && pool.Creator==creator && gas.GetPart<PhysicsPart>()==physics && !physics.Takeable;
-                    yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=from,Claims=new[]{gas},Key="PushGas|"+gas.ID,
-                        Label="push "+gas.GetDisplayName()+" toward "+to.X+","+to.Y+" ("+density+" density)",
-                        Hint="Moves this thin cloud one cell farther away. Gas stays dangerous and normal drift can bring it back.",Before=Current,After=Current,Apply=tx=>true,
-                        Publish=()=>{if(zone.MoveEntity(gas,to.X,to.Y)){ZoneRenderHooks.MarkCellDirty(from,"Bellows.From");ZoneRenderHooks.MarkCellDirty(to,"Bellows.To");
-                            Diag.Record("gas","DirectedCloudMoved",actor,gas,new{density,fromX=from.X,fromY=from.Y,x=to.X,y=to.Y});MessageLog.Add("You push the cloud aside. The gas is still there.");}}};
+                        && pool.GasId==id && pool.GasType==type && pool.ColorString==color && pool.Creator==creator
+                        && gas.GetPart<PhysicsPart>()==physics && !physics.Takeable
+                        && gas.HasTag("Gas") && !gas.HasTag("Creature") && !gas.HasTag("Barren");
+
+                    bool attempted = false;
+                    bool moved = false;
+                    bool AtDestination() => WorldResourceActions.Ground(gas, zone) && zone.GetEntityCell(gas) == to;
+                    bool Stage(InventoryTransaction tx)
+                    {
+                        // These one-cell gas owners have no relocation callbacks or projected pools.
+                        // Only publish the message after placement succeeds with the action.
+                        tx.ApplyAtCommit(() =>
+                        {
+                            if (!Current()) throw new InvalidOperationException("The cloud or its path changed.");
+                            attempted = true;
+                            if (!zone.MoveEntity(gas, to.X, to.Y) || !AtDestination())
+                                throw new InvalidOperationException("The cloud cannot move there.");
+                            moved = true;
+                        }, () =>
+                        {
+                            if (attempted && sameGas() && !gas.HasTag("Barren") && AtDestination())
+                                zone.AddEntity(gas, from.X, from.Y);
+                        });
+                        return true;
+                    }
+
+                    string direction = SoundingRodPart.Bearing(d.x, d.y);
+                    yield return new RouteWorkMenu.Entry
+                    {
+                        Actor = actor, Zone = zone, Cell = from, Claims = new[] { gas }, Key = "PushGas|" + gas.ID,
+                        Label = $"push {gas.GetDisplayName()} {direction}",
+                        Hint = $"Moves this cloud one square {direction} ({density} density). Gas can still harm you or drift back.",
+                        Before = Current, After = () => moved || Current(), Apply = Stage,
+                        Publish = () =>
+                        {
+                            ZoneRenderHooks.MarkCellDirty(from, "Bellows.From");
+                            ZoneRenderHooks.MarkCellDirty(to, "Bellows.To");
+                            Diag.Record("gas", "DirectedCloudMoved", actor, gas, new { density, fromX = from.X, fromY = from.Y, x = to.X, y = to.Y });
+                            MessageLog.Add("You push the cloud aside. The gas is still there.");
+                        }
+                    };
                 }
             }
         }

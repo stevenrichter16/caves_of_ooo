@@ -1,3 +1,10 @@
+**Show where moving a cloud opens ground for #11–14 and #36–40.**
+Hand bellows name the direction and one-square displacement in the
+preview. The selected cloud must actually move before the action can
+finish. A longer walk around the same plume remains available when
+ground allows. The quick route still has ordinary footing, contact
+and heat consequences after the gas moves.
+
 **Explain a blocked collection leg for #21–27 and #36–39.**
 At Morrowfast a traveler can have the correct catch in the verge box
 and still stand in Mira's delivery approach. Sella's booking menu

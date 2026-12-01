@@ -1,3 +1,12 @@
+**Bellows name the direction and settle the actual cloud move — December 1, 2026.**
+The pack and world action say which way a disclosed cloud moves by
+one square. The commit moves the exact cloud or refuses the action.
+The first six targeted cases reproduced missing bearings, hidden-cloud
+access or a successful command with no move. The initial broad run
+passed 176 checks. Review added exact reversal checks for two
+different later moves. Mac candidate verification is pending.
+[Bellows rules](MACHINE-SYSTEMS-DESIGN.md#hand-bellows-explain-the-limits-of-moving-gas)
+
 **Use the hammer already in hand at the anvil — December 1, 2026.**
 A sound warhammer or peat-packing mallet can dress the same recovered
 blank while wielded. The receipt keeps the exact tool and valid grip.

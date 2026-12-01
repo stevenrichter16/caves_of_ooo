@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -40,6 +41,81 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(tool,Choice(tool,"PushGas|")));Assert.AreSame(Zone.GetCell(12,10),Zone.GetEntityCell(gas));
             Assert.AreEqual(30,pool.Density);Assert.AreSame(Actor,pool.Creator);Assert.AreEqual(2,pool.Level);CollectionAssert.AreEqual(parts,gas.Parts);
             Assert.AreEqual(1,Zone.GetReadOnlyEntities().Count(e=>e.HasPart<GasPoolPart>()));
+        }
+        [TestCase(1, 0, "east")]
+        [TestCase(-1, 0, "west")]
+        [TestCase(0, 1, "south")]
+        [TestCase(0, -1, "north")]
+        public void BellowsNamesTheVisibleDirectionAndOneSquareMove(int dx, int dy, string direction)
+        {
+            var tool = Carry("HandBellows");
+            var gas = Cloud(x: 10 + dx, y: 10 + dy);
+            var packRow = Actions(tool).Single(row => row.Command.StartsWith("PushGas|"));
+            var worldRow = CellMenu(10 + dx, 10 + dy).Single(row => row.Command.StartsWith("PushGas|"));
+            Assert.That(packRow.Display, Is.EqualTo($"push {gas.GetDisplayName()} {direction}"));
+            Assert.That(worldRow.Display, Does.StartWith(packRow.Display));
+            Assert.That(packRow.Hint, Does.Contain($"one square {direction}").And.Contain("30 density").And.Contain("drift"));
+            Assert.That(worldRow.Hint, Is.EqualTo(packRow.Hint));
+        }
+
+        [Test]
+        public void BellowsDoesNotNameAnUndisclosedCloudOnVisibleGround()
+        {
+            var tool = Carry("HandBellows");
+            var gas = Cloud();
+            var choice = Choice(tool, "PushGas|");
+            gas.GetPart<RenderPart>().Visible = false;
+            Assert.False(Act(tool, choice));
+            Assert.False(Actions(tool).Any(row => row.Command.StartsWith("PushGas|")));
+            Assert.False(CellMenu(11, 10).Any(row => row.Command.StartsWith("PushGas|")));
+            Assert.That(Zone.GetEntityPosition(gas), Is.EqualTo((11, 10)));
+        }
+
+        [Test]
+        public void BellowsRefusesAnUnplaceableCloudWithoutCompletingTheAction()
+        {
+            var tool = Carry("HandBellows");
+            var gas = Cloud();
+            gas.Tags["Vegetation"] = "";
+            var bare = Place("SalvagedTimber", 12, 10);
+            bare.Tags["Barren"] = "";
+            Assert.False(Zone.GetCell(12, 10).BlocksMovement());
+            var row = Actions(tool).Single(choice => choice.Command.StartsWith("PushGas|"));
+            Assert.False(Act(tool, row.Command));
+            Assert.That(Zone.GetEntityPosition(gas), Is.EqualTo((11, 10)));
+            Assert.That(gas.GetPart<GasPoolPart>().Density, Is.EqualTo(30));
+            Assert.That(Zone.GetEntityPosition(bare), Is.EqualTo((12, 10)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BellowsRestoresOnlyItsOwnMoveWhenLaterSettlementFails(bool moveSameCloud)
+        {
+            var tool = Carry("HandBellows");
+            var gas = Cloud();
+            var other = Cloud(x: 9);
+            var choice = Choice(tool, "PushGas|" + gas.ID + "|");
+            bool sawStagedDestination = false;
+            var tx = new InventoryTransaction();
+            try
+            {
+                Assert.True(new PerformInventoryActionCommand(tool, choice).Execute(new InventoryContext(Actor, Zone), tx).Success);
+                var apply = typeof(InventoryTransaction).GetMethod("ApplyAtCommit",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Action failLater = () =>
+                {
+                    sawStagedDestination = Zone.GetEntityCell(gas) == Zone.GetCell(12, 10);
+                    Assert.True(moveSameCloud ? Zone.MoveEntity(gas, 13, 10) : Zone.MoveEntity(other, 8, 10));
+                    throw new InvalidOperationException("A later settlement refused.");
+                };
+                apply.Invoke(tx, new object[] { failLater, null });
+                Assert.Throws<InvalidOperationException>(() => tx.Commit());
+            }
+            finally { tx.Rollback(); }
+            Assert.True(sawStagedDestination);
+            Assert.That(Zone.GetEntityPosition(gas), Is.EqualTo((moveSameCloud ? 13 : 11, 10)));
+            Assert.That(gas.GetPart<GasPoolPart>().Density, Is.EqualTo(30));
+            Assert.That(Zone.GetEntityPosition(other), Is.EqualTo((moveSameCloud ? 9 : 8, 10)));
         }
         [TestCase("dense", "cloud-too-thick")]
         [TestCase("stable", "cloud-stable")]

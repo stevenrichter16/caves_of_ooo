@@ -710,6 +710,12 @@ The same tool moved a separate thin cloud one cell. The moved cloud
 and its creator survived Continue.
 [Bellows field evidence](Verification/MachineSystems/BellowsMarshGas20261127/README.md)
 
+The push preview uses the direction on the map and shows the density
+in its details. One action moves the selected visible cloud one
+square. The move settles with that action. If placement refuses,
+the traveler keeps their turn. Normal gas drift, liquid contact and
+nearby heat still apply to the passage.
+
 **A sounding rod reports terrain and can draw sound hunters.**
 The survey reach and the noise warning are visible separately.
 A matched natural cave trial showed a quiet wait leave a Pale Stalker
