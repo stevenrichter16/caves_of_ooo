@@ -4,8 +4,14 @@ visible frost vent or natural sheet ice. The one-action shave draws
 from the scraper's existing stock and makes noise. Examine shows the
 option from a visible deposit. The portable scraper keeps its reach
 and remains the way to take hard scale. All 287 focused Unity checks
-and independent source review passed. Mac replay is pending.
-[Rime and proofing](MACHINE-PROOFING.md#a-field-blade-at-a-cold-deposit)
+and independent source review passed. In the signed Mac build
+`97d1566f0` the player examined a natural vent from the dry shoulder,
+shaved one flake with the original equipped dagger, and added a coat to
+the existing flask. Applying one coat gave the original cloak +35 cold
+resistance. Fresh Continue retained the coat, blade, liquid and exact
+two remaining catches. The older save supplied no items for the trial.
+[Rime and proofing](MACHINE-PROOFING.md#a-field-blade-at-a-cold-deposit) ·
+[Independent gameplay review](Verification/MachineSystems/RimeBlade20261201/README.md)
 
 **Measured writing ink for Tine’s scribe — December 1, 2026.**
 The last-copy supply accepts three sealed or measured portions at

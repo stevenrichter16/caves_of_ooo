@@ -3307,6 +3307,12 @@ The user prioritizes reclamation of damaged finds and regional raw materials int
 
 ## Dependency matrix for the twelve machines
 
+For field preparation and the treatment-bath dependency, a sound blade
+can work an adjacent visible natural cold source. The existing scraper
+can reach farther and shares the same stock. Mac play took one flake
+into the existing portable coat process and kept the effect on Continue.
+[Cold-source playtest](Verification/MachineSystems/RimeBlade20261201/README.md)
+
 The existing Marrowstye ink desk now has a verified off-site consumer.
 Tine’s scribe accepts measured writing ink and genuine sealed vials on
 the same bill. One exact measured vial reached Tine, paid part of the

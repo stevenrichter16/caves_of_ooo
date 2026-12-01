@@ -194,6 +194,7 @@ The flake makes one temporary cold-proofing coat through the existing
 flask recipe. Bought or gathered lichen remains a stronger ingredient.
 Using the flake takes no coin and produces no tradable reagent. The
 ordinary clear shoulder remains a route around the vent.
+[Natural cave playtest](Verification/MachineSystems/RimeBlade20261201/README.md)
 
 **Rules that keep it honest.**
 

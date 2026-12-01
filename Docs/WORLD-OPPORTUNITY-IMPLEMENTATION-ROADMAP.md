@@ -759,8 +759,10 @@ An adjacent frost vent or natural ice sheet can give one rime flake to
 a sound flexible blade. The same deposit supports the dedicated scraper,
 whose pack menu reaches two cells. There is no second stock. The flake
 goes into the existing cold-proofing recipe. The adjacent dry route
-and ordinary lichen remain useful. Mac replay is pending.
-[Rime and proofing](MACHINE-PROOFING.md#a-field-blade-at-a-cold-deposit)
+and ordinary lichen remain useful. The signed Mac replay harvested one
+flake from a natural vent and used the existing flask and clothing
+actions. The same blade, remaining catches and coat survived Continue.
+[Rime playtest](Verification/MachineSystems/RimeBlade20261201/README.md)
 
 The proofing trough makes the lasting route easier to compare with
 that portable coat. It shows whether a garment can be treated now

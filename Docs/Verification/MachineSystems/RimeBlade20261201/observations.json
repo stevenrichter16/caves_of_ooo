@@ -1,0 +1,479 @@
+{
+  "build": {
+    "commit": "97d1566f053c6ea36cf80f21a29dbea73821512a",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 20.953293,
+    "output": "/Users/steven/coo-verification/builds/mac-rime-blade-20261201/CavesOfOoo.app"
+  },
+  "inputArchive": "/Users/steven/coo-verification/runs/FrostVentColdProof20261128/archives/ReadyAtEastVent",
+  "native": {
+    "red": {
+      "path": "/Users/steven/coo-verification/runs/RimeBlade20261201/red.xml",
+      "total": 5,
+      "passed": 1,
+      "failed": 4,
+      "skipped": 0
+    },
+    "receipt": {
+      "path": "/Users/steven/coo-verification/runs/RimeBlade20261201/receipt.xml",
+      "total": 287,
+      "passed": 287,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "adjacent-natural-vent": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/adjacent-natural-vent/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "1ec33de61d18ca9e58188cade93748beb4770f2ddf44d5603a61dd77360e282d",
+      "zone": "Overworld.12.3.3",
+      "tick": 9830,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9820,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": []
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 2,
+          "liquid": "cold-proofing"
+        }
+      ]
+    },
+    "rime-read": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/rime-read/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "390ad3d69eb201bdb12b491471b5ee16b78bb398d5df18819731e30e8d160c8f",
+      "zone": "Overworld.12.3.3",
+      "tick": 9830,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9820,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": []
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 2,
+          "liquid": "cold-proofing"
+        }
+      ]
+    },
+    "rime-shaved": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/rime-shaved/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "1264f67d740b0486a133b6cd7d14a0feb61aac47048a0d058c93d347b55dbd8f",
+      "zone": "Overworld.12.3.3",
+      "tick": 9840,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9830,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": [
+            3,
+            2,
+            9830
+          ]
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": []
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 2,
+          "liquid": "cold-proofing"
+        },
+        {
+          "id": "72085",
+          "bp": "RimeFlake",
+          "worn": false,
+          "StackCount": 1
+        }
+      ]
+    },
+    "rime-pressed": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/rime-pressed/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "d6fe0a6537d0dc5364c09c6b6b817a85f917c2ac8bf1b73386cfce8dd07cc9a1",
+      "zone": "Overworld.12.3.3",
+      "tick": 9850,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9830,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": [
+            3,
+            2,
+            9830
+          ]
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": []
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 3,
+          "liquid": "cold-proofing"
+        }
+      ]
+    },
+    "rime-coat-applied": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/rime-coat-applied/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "30f169b76570ebafba82120455977c45826effd10001b2a7df2958ef17f1ae71",
+      "zone": "Overworld.12.3.3",
+      "tick": 9860,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9830,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": [
+            3,
+            2,
+            9830
+          ]
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": [],
+          "TurnsLeft": 100,
+          "TurnsTotal": 100,
+          "Amount": 35
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 2,
+          "liquid": "cold-proofing"
+        }
+      ]
+    },
+    "rime-coat-continued": {
+      "archive": "/Users/steven/coo-verification/runs/RimeBlade20261201/rime-coat-continued/c6079358f8fc4e4d83fd8416612932e3/Quick.sav.gz",
+      "sha256": "30f169b76570ebafba82120455977c45826effd10001b2a7df2958ef17f1ae71",
+      "zone": "Overworld.12.3.3",
+      "tick": 9860,
+      "hp": "27/42",
+      "at": [
+        63,
+        14
+      ],
+      "noiseTick": 9830,
+      "sources": [
+        {
+          "id": "72050",
+          "bp": "FrostVent",
+          "at": [
+            60,
+            13
+          ],
+          "stock": [
+            3,
+            2,
+            9830
+          ]
+        },
+        {
+          "id": "72051",
+          "bp": "FrostVent",
+          "at": [
+            61,
+            13
+          ],
+          "stock": null
+        },
+        {
+          "id": "72052",
+          "bp": "FrostVent",
+          "at": [
+            62,
+            13
+          ],
+          "stock": null
+        }
+      ],
+      "items": [
+        {
+          "id": "2705",
+          "bp": "Cloak",
+          "worn": true,
+          "StackCount": 1,
+          "coatData": [],
+          "TurnsLeft": 100,
+          "TurnsTotal": 100,
+          "Amount": 35
+        },
+        {
+          "id": "2703",
+          "bp": "Dagger",
+          "worn": true,
+          "StackCount": 1
+        },
+        {
+          "id": "9873",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 1,
+          "liquid": "water"
+        },
+        {
+          "id": "10242",
+          "bp": "LiquidFlask",
+          "worn": false,
+          "Volume": 2,
+          "liquid": "cold-proofing"
+        }
+      ]
+    }
+  },
+  "preservation": "/Users/steven/coo-verification/runs/RimeBlade20261201/packaged-equipment-3xur7x23/preservation.json",
+  "baselinePreservation": "/Users/steven/coo-verification/runs/RimeBlade20261201/packaged-equipment-2wv539m8/preservation.json"
+}
