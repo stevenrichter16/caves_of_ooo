@@ -13,6 +13,8 @@ namespace CavesOfOoo.Core
     {
         public override string Name=>"BotanicalInkDesk";
         public const string PrepareCommand="PrepareBotanicalInk";
+        public const string PrepareMeasuredCommand = "PrepareBotanicalMeasuredInk";
+        private const string LegacyVial = "InkVial", MeasuredVial = "WritingInkVial";
         public const int Fee=3;
         const int PulpRequired = 2, ResinRequired = 1;
         const string AttendantUnavailable = "The desk needs its attendant beside it.";
@@ -37,10 +39,11 @@ namespace CavesOfOoo.Core
                 AddOffer(actor, zone, e.GetParameter<InventoryActionList>("Actions"));
                 return true;
             }
-            if(e.ID!="InventoryAction"||e.GetStringParameter("Command")!=PrepareCommand)return true;
+            string command = e.GetStringParameter("Command");
+            if (e.ID != "InventoryAction" || command != PrepareCommand && command != PrepareMeasuredCommand) return true;
             if(e.GetParameter<bool>("BotanicalInkAttempted"))return true;
             e.SetParameter("BotanicalInkAttempted",true);
-            if(!Prepare(actor,zone,e.GetParameter<InventoryTransaction>("InventoryTransaction")))return true;
+            if (!Prepare(actor, zone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
             e.Handled=true;return false;
         }
         void AddOffer(Entity actor, Zone zone, InventoryActionList rows)
@@ -48,13 +51,24 @@ namespace CavesOfOoo.Core
             if (rows == null || !AtDesk(actor, zone)) return;
             var pack = actor.GetPart<InventoryPart>();
             SelectPayment(actor, pack, out long pulp, out long resin);
-            var refusal = CheckPreparation(actor, zone, pack, SeedPart.Factory, pulp, resin);
+            var factory = SeedPart.Factory;
             string bill = $"Uses {PulpRequired} sootroot pulp ({pulp} available), {ResinRequired} pitchpod resin ({resin} available)"
-                + $" and {Fee} drams ({TradeSystem.GetDrams(actor)} carried). Makes 1 ink vial.";
-            if (refusal.code == null)
-                rows.AddActionWithHint("PrepareInk", "prepare ink", PrepareCommand, bill, 'i', 20);
-            else
-                rows.AddDisabled("PrepareInk", "prepare ink", refusal.code, refusal.reason + " " + bill, 'i', 20);
+                + $" and {Fee} drams ({TradeSystem.GetDrams(actor)} carried).";
+            Add(PrepareCommand, LegacyVial, "PrepareInk", "prepare ink", "Makes 1 ink vial.", 'i', 20);
+            if (factory?.Blueprints.ContainsKey(MeasuredVial) == true)
+                Add(PrepareMeasuredCommand, MeasuredVial, "PrepareMeasuredInk", "prepare 25 blots of writing ink",
+                    "Makes 25 blots in a reusable vial for grimoires. The original ink-vial option supplies rental ink.", '\0', 19);
+
+            void Add(string command, string blueprint, string name, string text, string result, char key, int priority)
+            {
+                var refusal = CheckPreparation(actor, zone, pack, factory, pulp, resin, blueprint);
+                string details = bill + " " + result;
+                if (refusal.code == null)
+                    rows.AddActionWithHint(name, text, command, details, key, priority,
+                        time: command == PrepareMeasuredCommand ? ActionTime.OneAction : ActionTime.Unspecified);
+                else
+                    rows.AddDisabled(name, text, refusal.code, refusal.reason + " " + details, key, priority);
+            }
         }
 
         bool AtDesk(Entity actor,Zone zone)
@@ -88,17 +102,18 @@ namespace CavesOfOoo.Core
 
         bool Context(Entity actor, Zone zone) => AtDesk(actor, zone) && AttendantReady(actor, zone);
 
-        (string code, string reason) CheckPreparation(Entity actor, Zone zone, InventoryPart pack, EntityFactory factory, long pulp, long resin)
+        (string code, string reason) CheckPreparation(Entity actor, Zone zone, InventoryPart pack, EntityFactory factory, long pulp, long resin, string blueprint)
         {
             if (!AttendantReady(actor, zone)) return ("attendant", AttendantUnavailable);
-            if (pack?.ParentEntity != actor || factory?.Blueprints.ContainsKey("InkVial") != true)
+            if (pack?.ParentEntity != actor || factory?.Blueprints.ContainsKey(blueprint) != true
+                || blueprint == MeasuredVial && LiquidRegistry.Get(MeasuredGrimoireInk.LiquidId) == null)
                 return ("unavailable", "The desk cannot prepare usable ink right now.");
             if (TradeSystem.GetDrams(actor) < Fee) return ("currency", "You cannot pay the fee.");
             if ((long)TradeSystem.GetDrams(Worker) + Fee > int.MaxValue)
                 return ("currency", "The attendant cannot accept the fee.");
             if (pulp < PulpRequired || resin < ResinRequired)
                 return ("ingredients", "You need more ingredients.");
-            if (pack.Objects.Any(item => item?.BlueprintName == "InkVial" && !InkActionRules.Carried(actor, pack, item)))
+            if (pack.Objects.Any(item => item?.BlueprintName == blueprint && !InkActionRules.Carried(actor, pack, item)))
                 return ("invalid-destination", "Your supplies cannot receive that vial.");
             return default;
         }
@@ -130,51 +145,79 @@ namespace CavesOfOoo.Core
             }
         }
 
-        bool Prepare(Entity actor,Zone zone,InventoryTransaction transaction)
+        bool Prepare(Entity actor, Zone zone, string command, InventoryTransaction transaction)
         {
             if(transaction==null||!AtDesk(actor,zone))return Reject(actor,"unavailable","Stand beside the ink desk to prepare ink.");
             var pack=actor.GetPart<InventoryPart>();var factory=SeedPart.Factory;var worker=Worker;var at=zone.GetEntityCell(actor);
+            bool measured = command == PrepareMeasuredCommand;
+            string blueprint = measured ? MeasuredVial : LegacyVial;
             var payment = SelectPayment(actor, pack, out long pulp, out long resin);
-            var refusal = CheckPreparation(actor, zone, pack, factory, pulp, resin);
+            var refusal = CheckPreparation(actor, zone, pack, factory, pulp, resin, blueprint);
             if (refusal.code != null) return Reject(actor, refusal.code, refusal.reason);
             foreach(var item in payment.Concat(new[]{actor,ParentEntity,worker}))
-                if(!transaction.TryClaim(item,actor,PrepareCommand))return Reject(actor,"in-progress","Those materials or that service are already in use.");
+                if(!transaction.TryClaim(item,actor,command))return Reject(actor,"in-progress","Those materials or that service are already in use.");
             var inputState=payment.Distinct().Select(item=>new{item,count=item.GetPart<StackerPart>()?.StackCount??1,
                 id=item.ID,blueprint=item.BlueprintName,stack=item.GetPart<StackerPart>(),physical=item.GetPart<PhysicsPart>()}).ToArray();
-            var output=factory.CreateEntity("InkVial");
+            var output=factory.CreateEntity(blueprint);
             if(!Context(actor,zone)||Worker!=worker||SeedPart.Factory!=factory||actor.GetPart<InventoryPart>()!=pack
                 ||!InkActionRules.CurrentActor(actor,zone,at)||inputState.Any(s=>!CanSpend(actor,pack,s.item)
                     ||s.item.ID!=s.id||s.item.BlueprintName!=s.blueprint||s.item.GetPart<StackerPart>()!=s.stack
                     ||s.item.GetPart<PhysicsPart>()!=s.physical||(s.item.GetPart<StackerPart>()?.StackCount??1)!=s.count))
                 return Reject(actor,"source-changed","The supplies or attendant changed before the ink could be prepared.");
-            if(!FreshInk(output)||pack.Objects.Any(e=>e==output||e?.ID==output.ID)
-                ||zone.GetReadOnlyEntities().Any(e=>e==output||e.ID==output.ID)||!transaction.TryClaim(output,actor,PrepareCommand))
+            if(!FreshInk(output, blueprint)||pack.Objects.Any(e=>e==output||e?.ID==output.ID)
+                ||zone.GetReadOnlyEntities().Any(e=>e==output||e.ID==output.ID)||!transaction.TryClaim(output,actor,command))
                 return Reject(actor,"invalid-output","The desk could not produce a usable vial.");
-            if(pack.Objects.Any(e=>e?.BlueprintName=="InkVial"&&!InkActionRules.Carried(actor,pack,e)))
+            if(pack.Objects.Any(e=>e?.BlueprintName==blueprint&&!InkActionRules.Carried(actor,pack,e)))
                 return Reject(actor,"invalid-destination","Your supplies cannot receive that vial.");
-            var receipt=InventoryTransferSnapshot.Capture(pack,output);transaction.Do(null,receipt.Restore);
+            var receipt=InventoryTransferSnapshot.Capture(pack,output);
+            transaction.Do(null, () =>
+            {
+                if (measured)
+                {
+                    var physical = output.GetPart<PhysicsPart>();
+                    var other = physical?.InInventory ?? physical?.Equipped;
+                    if (other != null && other != actor)
+                    {
+                        other.GetPart<InventoryPart>()?.RemoveObject(output);
+                        other.GetPart<ContainerPart>()?.RemoveItem(output);
+                    }
+                    output.SpatialZone?.RemoveEntity(output);
+                }
+                receipt.Restore();
+            });
             if(!receipt.Apply(()=>
             {
                 foreach(var item in payment)if(!pack.TryConsumeOne(item))return false;
-                return pack.AddCraftedUnit(output,out _)&&(pack.MaxWeight<0||pack.GetCarriedWeight()<=pack.MaxWeight);
-            })||!receipt.ClaimChanges(transaction,actor,PrepareCommand)||!Context(actor,zone)||Worker!=worker
+                return pack.AddCraftedUnit(output,out var recipient)&&(!measured||recipient==output)&&(pack.MaxWeight<0||pack.GetCarriedWeight()<=pack.MaxWeight);
+            })||!receipt.ClaimChanges(transaction,actor,command)||!Context(actor,zone)||Worker!=worker
                 ||actor.GetPart<InventoryPart>()!=pack||!InkActionRules.CurrentActor(actor,zone,at))
                 return Reject(actor,"transfer-refused","The supplies could not be exchanged; no ink was prepared.");
             transaction.DeferCurrencyTransfer(actor,worker,Fee);
+            if (measured)
+                transaction.BeforeCommit(() => Context(actor, zone) && Worker == worker && InkActionRules.CurrentActor(actor, zone, at)
+                    && InkActionRules.Carried(actor, pack, output) && FullMeasuredInk(output));
             transaction.AfterCommit(()=>
             {
-                MessageLog.Add("The attendant mixes sootroot pigment with pitchpod resin and stopples one vial of ink.");
+                MessageLog.Add(measured ? "The attendant stopples 25 blots of writing ink in a reusable vial."
+                    : "The attendant mixes sootroot pigment with pitchpod resin and stopples one vial of ink.");
                 Diag.Record("furniture","BotanicalInkPrepared",actor,ParentEntity,new{workerId=worker.ID,fee=Fee,outputId=output.ID});
             });
             return true;
         }
-        static bool FreshInk(Entity output)
+        static bool FullMeasuredInk(Entity output)
+            => output.BlueprintName == MeasuredVial && !output.HasPart<InkVialPart>() && !output.HasPart<StackerPart>()
+                && output.GetPart<LiquidVesselPart>() is { Capacity: MeasuredGrimoireInk.BatchVolume, Volume: MeasuredGrimoireInk.BatchVolume,
+                    LiquidId: MeasuredGrimoireInk.LiquidId } liquid && liquid.ParentEntity == output
+                && output.Parts.Count(part => part is LiquidVesselPart) == 1;
+
+        static bool FreshInk(Entity output, string blueprint)
         {
             var physical=output?.GetPart<PhysicsPart>();var stack=output?.GetPart<StackerPart>();var ink=output?.GetPart<InkVialPart>();
-            return output!=null&&output.BlueprintName=="InkVial"&&!string.IsNullOrEmpty(output.ID)&&output.HasTag("Item")
+            return output!=null&&output.BlueprintName==blueprint&&!string.IsNullOrEmpty(output.ID)&&output.HasTag("Item")
                 &&!output.HasTag("Creature")&&!output.HasTag("Terrain")&&output.SpatialZone==null
                 &&physical?.ParentEntity==output&&physical.Takeable&&!physical.Solid&&physical.InInventory==null&&physical.Equipped==null
-                &&ink?.ParentEntity==output&&ink.InkAmount==25&&(stack==null||stack.ParentEntity==output&&stack.StackCount==1&&stack.MaxStack>=1);
+                && (blueprint == MeasuredVial ? FullMeasuredInk(output)
+                    : ink?.ParentEntity==output&&ink.InkAmount==25&&(stack==null||stack.ParentEntity==output&&stack.StackCount==1&&stack.MaxStack>=1));
         }
         bool Reject(Entity actor,string reason,string message)
         {MessageLog.Add(message);Diag.Record("furniture","BotanicalInkRejected",actor,ParentEntity,new{reason});return false;}

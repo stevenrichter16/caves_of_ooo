@@ -96,6 +96,23 @@ Existing vials currently grant a numeric Ink balance. A future migration
 needs to preserve that value and distinguish usable ink from mixed or
 contaminated liquid when quoting a payment, printing a note or inking a book.
 
+The first measured recipe is a separate choice at the existing Marrowstye
+desk. The same two pulp, one resin and three drams buy 25 blots in a
+reusable vial. It holds the game's registered iron-gall ink and uses the
+same liquid Parts as a flask. A grimoire uses five blots per charge from
+one selected vessel. The book's missing charges, its existing refill limit
+and the supply of complete five-blot doses cap the action. For a 9/10 book,
+one action leaves 20 of the original 25 blots. If the bottle is emptied,
+the player keeps it. Ordinary flasks qualify after transfer. Mixed liquid,
+fewer than five blots and stacked vessels must be resolved before use.
+
+The old desk choice still produces the same 25-credit rental vial.
+Old saves, scribe copy payments and existing shop consignments retain
+that entitlement. The reusable vial is a distinct item until measured
+ink can also serve those payments and an explicit old-save migration can
+retire the parallel denominations. Notes and exchange remain subsequent
+work. No new free source of ink is supplied by the desk.
+
 ## Job and mission rewards
 
 November 26, 2026. Size rewards by what they let the player do after payment.

@@ -40,10 +40,13 @@ namespace CavesOfOoo.Core
                 return;
             }
             var pack = actor.GetPart<InventoryPart>();
+            bool measured = MeasuredGrimoireInk.AddActions(actor, charge, zone, pack, gain, actions);
             var vial = pack.Objects.FirstOrDefault(item => ReadyVial(actor, pack, item));
             if (vial == null)
             {
-                actions.AddDisabled("Reink", "re-ink (needs one ink vial)", "missing-ink", "Needs one carried ink vial.", 'i', 19);
+                if (!measured)
+                    actions.AddDisabled("Reink", "re-ink (needs ink)", "missing-ink",
+                        "Needs one carried ink vial or five blots of pure ink in a single flask.", 'i', 19);
                 return;
             }
             string change = $"{charge.Charges}/{charge.MaxCharges} to {charge.Charges + gain}/{charge.MaxCharges}";
@@ -60,6 +63,8 @@ namespace CavesOfOoo.Core
             int gain=PreviewGain(actor,charge);var at=zone?.GetEntityCell(actor);
             if(transaction==null||gain<=0||!InkActionRules.CurrentActor(actor,zone,at))
                 return Reject(actor,book,"unavailable","That book cannot be re-inked right now.");
+            if (MeasuredGrimoireInk.IsCommand(command))
+                return MeasuredGrimoireInk.TryAct(actor, charge, zone, at, pack, gain, command, transaction);
             bool quoted = command != GrimoireChargePart.ReinkCommand;
             var vial = pack.Objects.FirstOrDefault(e => ReadyVial(actor, pack, e)
                 && (!quoted || command == QuoteCommand(actor, charge, e)));
@@ -109,6 +114,111 @@ namespace CavesOfOoo.Core
         }
         static bool Reject(Entity actor,Entity book,string reason,string message)
         {MessageLog.Add(message);Diag.Record("event","GrimoireReinkRejected",actor,book,new{reason});return false;}
+    }
+
+    internal static class MeasuredGrimoireInk
+    {
+        internal const string LiquidId = "iron-gall-ink";
+        internal const int BatchVolume = 25;
+        private const int BlotsPerCharge = 5;
+        private const string Prefix = GrimoireChargePart.QuotedReinkPrefix + "measured|";
+
+        internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
+
+        private static bool OwnedVessel(Entity actor, InventoryPart pack, Entity owner, LiquidVesselPart liquid)
+            => liquid != null && liquid.ParentEntity == owner && owner.GetPart<LiquidVesselPart>() == liquid
+                && owner.Parts.Count(part => part is LiquidVesselPart) == 1
+                && owner.Parts.Count(part => part is PhysicsPart) == 1
+                && owner.Parts.Count(part => part is StackerPart) <= 1
+                && !owner.HasPart<WaterskinPart>() && !owner.HasPart<InkVialPart>()
+                && (owner.GetPart<StackerPart>()?.StackCount ?? 1) == 1
+                && InkActionRules.Carried(actor, pack, owner) && !LocalPorterReservationPart.Blocks(owner);
+
+        private static bool Read(Entity actor, InventoryPart pack, Entity owner, out LiquidVesselPart liquid)
+        {
+            liquid = owner?.GetPart<LiquidVesselPart>();
+            return liquid != null && liquid.LiquidId == LiquidId && liquid.Volume >= BlotsPerCharge
+                && liquid.Volume <= liquid.Capacity && LiquidRegistry.Get(LiquidId) != null
+                && OwnedVessel(actor, pack, owner, liquid);
+        }
+
+        private static string Quote(Entity actor, GrimoireChargePart charge, Zone zone, Entity owner, LiquidVesselPart liquid)
+            => Prefix + $"{Uri.EscapeDataString(actor.ID)}|{Uri.EscapeDataString(charge.ParentEntity.ID)}|"
+                + $"{Uri.EscapeDataString(zone.ZoneID)}|{charge.Charges}|{charge.MaxCharges}|{charge.ChargesPerVial}|"
+                + $"{liquid.Volume}|{liquid.Capacity}|{Uri.EscapeDataString(owner.ID)}";
+
+        internal static bool AddActions(Entity actor, GrimoireChargePart charge, Zone zone, InventoryPart pack,
+            int room, InventoryActionList actions)
+        {
+            bool offered = false;
+            foreach (var owner in pack.Objects)
+            {
+                if (!Read(actor, pack, owner, out var liquid)) continue;
+                int gain = Math.Min(room, liquid.Volume / BlotsPerCharge);
+                int cost = gain * BlotsPerCharge;
+                string source = InventoryPart.GetUnitDisplayName(owner);
+                string label = StorageLabels.Read(owner).Text;
+                if (!string.IsNullOrEmpty(label)) source += $" [{label}]";
+                string chargeChange = $"{charge.Charges}/{charge.MaxCharges} to {charge.Charges + gain}/{charge.MaxCharges}";
+                string payment = $"Spends {cost} blots from {source} ({liquid.Volume} to {liquid.Volume - cost}).";
+                actions.AddActionWithHint("Reink", $"re-ink ({chargeChange}; {cost} blots from {source}, {liquid.Volume} to {liquid.Volume - cost})",
+                    Quote(actor, charge, zone, owner, liquid), $"Ink charges: {chargeChange}. {payment}",
+                    '\0', 20, false, ActionTime.OneAction);
+                offered = true;
+            }
+            return offered;
+        }
+
+        internal static bool TryAct(Entity actor, GrimoireChargePart charge, Zone zone, Cell anchor, InventoryPart pack,
+            int room, string command, InventoryTransaction transaction)
+        {
+            var source = WorldResourceActions.ExactCarried(actor, command.Substring(command.LastIndexOf('|') + 1));
+            var book = charge.ParentEntity;
+            if (!Read(actor, pack, source, out var liquid) || source == book
+                || command != Quote(actor, charge, zone, source, liquid)
+                || !transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(book, actor, command)
+                || !transaction.TryClaim(source, actor, command))
+            {
+                MessageLog.Add("The quoted ink or book has changed. Reopen the item menu.");
+                return false;
+            }
+
+            int before = charge.Charges, max = charge.MaxCharges, limit = charge.ChargesPerVial;
+            int volume = liquid.Volume, capacity = liquid.Capacity;
+            int gain = Math.Min(room, volume / BlotsPerCharge), cost = gain * BlotsPerCharge;
+            int remaining = volume - cost;
+            string afterId = remaining == 0 ? "" : LiquidId;
+            var definition = LiquidRegistry.Get(LiquidId);
+            var physics = source.GetPart<PhysicsPart>();
+            transaction.Do(() =>
+            {
+                liquid.Volume = remaining;
+                liquid.LiquidId = afterId;
+                charge.Charges = before + gain;
+            }, () =>
+            {
+                charge.Charges = before;
+                if (liquid.ParentEntity == source && source.GetPart<LiquidVesselPart>() == liquid
+                    && (liquid.LiquidId == LiquidId || (remaining == 0 && liquid.Volume == 0 && liquid.LiquidId == "")))
+                {
+                    liquid.Volume = WaterQuantityUndo.Restore(liquid.Volume, -cost, liquid.Capacity);
+                    if (liquid.Volume > 0) liquid.LiquidId = LiquidId;
+                }
+            });
+            transaction.BeforeCommit(() => InkActionRules.CurrentActor(actor, zone, anchor)
+                && InkActionRules.Carried(actor, pack, book) && book.GetPart<GrimoireChargePart>() == charge
+                && book.Parts.Count(part => part is GrimoireChargePart) == 1
+                && charge.Charges == before + gain && charge.MaxCharges == max && charge.ChargesPerVial == limit
+                && OwnedVessel(actor, pack, source, liquid) && source.GetPart<PhysicsPart>() == physics
+                && liquid.Volume == remaining && liquid.LiquidId == afterId && liquid.Capacity == capacity
+                && LiquidRegistry.Get(LiquidId) == definition);
+            transaction.AfterCommit(() =>
+            {
+                MessageLog.Add($"You re-ink {book.GetDisplayName()} for {cost} blots. Charges {before + gain}/{max}. {remaining} blots left in the vessel.");
+                Diag.Record("event", "GrimoireReinked", actor, book, new { vialId = source.ID, amount = gain, blots = cost, remaining });
+            });
+            return true;
+        }
     }
 
     // Local physical-input rules shared by the two connected ink actions, not a recipe engine.

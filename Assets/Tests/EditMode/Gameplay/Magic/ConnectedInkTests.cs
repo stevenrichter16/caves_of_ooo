@@ -6,10 +6,202 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
+    public sealed class MeasuredGrimoireInkTests : FiftyWorldFixture
+    {
+        private const string Ink = "iron-gall-ink";
+        private const string Measured = "ReinkGrimoire|measured|";
+
+        [TestCase(9, 12, 10, 7)]
+        [TestCase(0, 12, 2, 2)]
+        [TestCase(0, 25, 5, 0)]
+        [TestCase(0, 30, 5, 5)]
+        public void ReinkingSpendsOnlyWholeDosesFromTheSelectedVessel(int before, int volume, int after, int remaining)
+        {
+            var book = Carry("ShatteredRimeGrimoire");
+            var charge = book.GetPart<GrimoireChargePart>();
+            charge.Charges = before;
+            var flask = Flask(volume, Ink, Math.Max(12, volume));
+            var other = Flask(11, Ink);
+            var row = Actions(book).Single(action => action.Command.StartsWith(Measured, StringComparison.Ordinal)
+                && action.Command.EndsWith("|" + Id(flask), StringComparison.Ordinal));
+            Assert.That(row.Display, Does.Contain((volume - remaining) + " blots"));
+            Assert.That(row.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(Act(book, row.Command));
+            Assert.That(charge.Charges, Is.EqualTo(after));
+            Assert.That(Units(flask), Is.EqualTo(remaining));
+            Assert.That(flask.GetPart<LiquidVesselPart>().LiquidId, Is.EqualTo(remaining > 0 ? Ink : ""));
+            Assert.That(Units(other), Is.EqualTo(11));
+            Assert.True(Pack.Objects.Contains(flask));
+            Assert.False(Act(book, row.Command));
+            var saved = PartRoundTripHelper.RoundTripEntityViaTokenGraph(flask).GetPart<LiquidVesselPart>();
+            Assert.That(saved.Volume, Is.EqualTo(remaining));
+            Assert.That(saved.LiquidId, Is.EqualTo(remaining > 0 ? Ink : ""));
+        }
+
+        [Test]
+        public void MixedAndShortVesselsRefuseAndTheExactMeasureSurvivesCancellation()
+        {
+            var book = Carry("ShatteredRimeGrimoire");
+            var charge = book.GetPart<GrimoireChargePart>();
+            charge.Charges = 9;
+            var wrong = Flask(12, "bog-mire");
+            var shortFlask = Flask(4, Ink);
+            Assert.False(Actions(book).Any(action => action.Command.StartsWith(Measured, StringComparison.Ordinal)));
+            var exact = Flask(8, Ink);
+            string command = Choice(book, Measured);
+            FailAfter();
+            Assert.False(Act(book, command));
+            Assert.That(charge.Charges, Is.EqualTo(9));
+            Assert.That(Units(exact), Is.EqualTo(8));
+            Assert.That(Units(shortFlask), Is.EqualTo(4));
+            Assert.That(Units(wrong), Is.EqualTo(12));
+        }
+
+        [TestCase("StormAnvilGrimoire")]
+        [TestCase("HangingBoltGrimoire")]
+        [TestCase("RenderedSteamGrimoire")]
+        [TestCase("ScaldingVeilGrimoire")]
+        [TestCase("FulminationGrimoire")]
+        [TestCase("ShatteredRimeGrimoire")]
+        [TestCase("StillHeartGrimoire")]
+        [TestCase("VerdigrisBloomGrimoire")]
+        [TestCase("HollowCoinGrimoire")]
+        [TestCase("SunderingWordGrimoire")]
+        [TestCase("BloodletterLedgerGrimoire")]
+        public void EachChargedGrimoireAcceptsOneMeasuredDose(string blueprint)
+        {
+            var book = Carry(blueprint);
+            var charge = book.GetPart<GrimoireChargePart>();
+            charge.Charges = 9;
+            var source = Flask(6, Ink);
+            Assert.True(Act(book, Choice(book, Measured)));
+            Assert.That(charge.Charges, Is.EqualTo(10));
+            Assert.That(Units(source), Is.EqualTo(1));
+            Assert.False(Actions(book).Any(action => action.Command.StartsWith(Measured, StringComparison.Ordinal)));
+        }
+
+        [TestCase("LiquidFlask")]
+        [TestCase("TonicFlask")]
+        [TestCase("ClayFlask")]
+        [TestCase("GreybladderCup")]
+        public void AnyOrdinaryVesselWithRoomForOneDoseCanPay(string blueprint)
+        {
+            var book = Carry("ShatteredRimeGrimoire");
+            book.GetPart<GrimoireChargePart>().Charges = 9;
+            var source = Carry(blueprint);
+            var liquid = source.GetPart<LiquidVesselPart>();
+            liquid.LiquidId = Ink;
+            liquid.Volume = Math.Min(liquid.Capacity, 5);
+            bool fits = liquid.Volume == 5;
+            var rows = Actions(book).Where(action => action.Command.StartsWith(Measured, StringComparison.Ordinal)).ToArray();
+            Assert.That(rows.Length, Is.EqualTo(fits ? 1 : 0));
+            if (fits)
+            {
+                Assert.True(Act(book, rows[0].Command));
+                Assert.That(liquid.Volume, Is.Zero);
+                Assert.That(liquid.LiquidId, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void MeasuredDeskBatchTransfersAndReinksThroughAnOrdinaryFlask()
+        {
+            var desk = DeskReady();
+            Assert.True(Act(desk, Choice(desk, "PrepareBotanicalMeasuredInk")));
+            var vial = Pack.Objects.Single(item => item.BlueprintName == "WritingInkVial");
+            Assert.That(Units(vial), Is.EqualTo(25));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(7));
+            Assert.That(Count("InkVial") + Count("SootrootPulp") + Count("PitchpodResin"), Is.Zero);
+            Assert.False(Act(vial, "UseInkVial"));
+            var flask = Flask(0);
+            Assert.True(Act(vial, Choice(vial, "TransferLiquid|")));
+            Assert.That(Units(flask), Is.EqualTo(12));
+            Assert.That(Units(vial), Is.EqualTo(13));
+            var book = Carry("ShatteredRimeGrimoire");
+            book.GetPart<GrimoireChargePart>().Charges = 9;
+            Assert.True(Act(book, Choice(book, Measured, a => a.Command.EndsWith("|" + Id(flask), StringComparison.Ordinal))));
+            Assert.That(book.GetPart<GrimoireChargePart>().Charges, Is.EqualTo(10));
+            Assert.That(Units(flask), Is.EqualTo(7));
+            Assert.That(Units(vial), Is.EqualTo(13));
+        }
+
+        [Test]
+        public void ActualWorldMenuPreparesMeasuredInkAndPaysOneTurn()
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            using var ui = new HotbarSaveFixture(true, false);
+            var desk = DeskReady();
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            manager.SetActiveZone(Zone);
+            Actor.GetStat("Speed").BaseValue = 100;
+            Clock.RestoreSavedState(17, true, Actor, new System.Collections.Generic.List<TurnManager.SavedTurnEntry>
+                { new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold } });
+            ui.BindOld(GameSessionState.Capture("measured-desk", "native-menu", manager, Clock, Actor));
+            var menu = ui.Root.AddComponent<WorldActionMenuUI>();
+            ui.Input.WorldActionMenuUI = menu;
+            var state = typeof(InputHandler).GetField("_worldActionMenuReturnState", hidden);
+            state.SetValue(ui.Input, Enum.Parse(state.FieldType, "Normal"));
+            var cell = Zone.GetEntityCell(desk);
+            typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", hidden).Invoke(ui.Input, new object[] { desk, cell, false });
+            var rows = (System.Collections.Generic.List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", hidden).GetValue(menu);
+            var action = rows.Single(row => row.Command == "PrepareBotanicalMeasuredInk");
+            typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", hidden).Invoke(ui.Input, new object[] { action, desk, cell, false });
+            Assert.That(Clock.TickCount, Is.EqualTo(27));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(7));
+            Assert.That(Units(Pack.Objects.Single(item => item.BlueprintName == "WritingInkVial")), Is.EqualTo(25));
+        }
+
+        [Test]
+        public void InterruptedDeskCannotLeaveARefundedBatchInSomeoneElsesContainer()
+        {
+            var desk = DeskReady();
+            var chest = Place("Chest", 10, 11).GetPart<ContainerPart>();
+            var move = new StoreNewVial { Pack = Pack, Chest = chest };
+            Actor.AddPart(move);
+            Assert.False(Act(desk, Choice(desk, "PrepareBotanicalMeasuredInk")));
+            Assert.True(move.Stored);
+            Assert.That(chest.Contents.Any(item => item.BlueprintName == "WritingInkVial"), Is.False);
+            Assert.That(Count("WritingInkVial"), Is.Zero);
+            Assert.That(Count("SootrootPulp"), Is.EqualTo(2));
+            Assert.That(Count("PitchpodResin"), Is.EqualTo(1));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(10));
+        }
+
+        private sealed class StoreNewVial : Part
+        {
+            internal InventoryPart Pack;
+            internal ContainerPart Chest;
+            internal bool Stored;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && !Stored)
+                {
+                    var vial = Pack.Objects.Single(item => item.BlueprintName == "WritingInkVial");
+                    Stored = Pack.RemoveObject(vial) && Chest.AddItem(vial);
+                }
+                return true;
+            }
+        }
+
+        private Entity DeskReady()
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone(MarrowstyeCompositionPlan.ZoneID);
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            var worker = Place("CurationJuniorIndexer", 12, 10);
+            var desk = Place("BotanicalInkDesk", 11, 10);
+            Assert.True(desk.GetPart<BotanicalInkDeskPart>().Configure(Zone, worker));
+            Carry("SootrootPulp"); Carry("SootrootPulp"); Carry("PitchpodResin");
+            TradeSystem.SetDrams(Actor, 10);
+            return desk;
+        }
+    }
+
     public abstract class ConnectedInkFixture
     {
         protected const string Reink="ReinkGrimoire", Prepare="PrepareBotanicalInk";

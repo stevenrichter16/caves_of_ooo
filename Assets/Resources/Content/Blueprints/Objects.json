@@ -46314,6 +46314,29 @@
       ]
     },
     {
+      "Name": "WritingInkVial",
+      "Inherits": "LiquidFlask",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "writing ink vial" },
+            { "Key": "ColorString", "Value": "&B" }
+          ]
+        },
+        {
+          "Name": "LiquidVessel",
+          "Params": [
+            { "Key": "Capacity", "Value": "25" },
+            { "Key": "Volume", "Value": "25" },
+            { "Key": "LiquidId", "Value": "iron-gall-ink" }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
       "Name": "TonicFlask",
       "Inherits": "LiquidFlask",
       "Parts": [
