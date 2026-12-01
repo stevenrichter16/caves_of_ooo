@@ -2,7 +2,11 @@
 The cold-pack action keeps the same thermal effect and material cost.
 The warning now uses the existing hostility capability on the target.
 The same check governs the action's record. Old Mac play at the hot
-ash exposed the false warning. Native and revised Mac checks are pending.
+ash exposed the false warning. The signed Mac `71e5e759c` omitted it and
+used one salt to cool the same ash. Its separate steady heat, remaining
+scale, and two carried water survived Continue. The two object REDs,
+two creature controls, 213 final checks and both reviews cover this
+increment. [Mac playtest](Verification/MachineSystems/AshColdPack20261201/README.md)
 
 **The still distinguishes hot ash from steam — December 1, 2026.**
 Natural heat already settles mire without fuel. The action result and

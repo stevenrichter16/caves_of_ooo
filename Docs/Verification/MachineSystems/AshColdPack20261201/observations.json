@@ -1,0 +1,201 @@
+{
+  "build": {
+    "commit": "71e5e759ca9628ba7b21ca76b37ada49d3dad6f1",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 18.236393
+  },
+  "checks": {
+    "red-fixed": {
+      "total": 4,
+      "passed": 2,
+      "failed": 2,
+      "skipped": 0
+    },
+    "green": {
+      "total": 213,
+      "passed": 213,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "ready": {
+      "tick": 2560,
+      "hp": "343/400",
+      "position": [
+        47,
+        4
+      ],
+      "ash": {
+        "id": "2385",
+        "at": [
+          48,
+          5
+        ],
+        "temperature": 26.143585205078125,
+        "steadyHeat": 1,
+        "scaleStock": 3
+      },
+      "salt": {
+        "2183": 8
+      },
+      "water": {
+        "id": "2233",
+        "liquid": "water",
+        "units": 2,
+        "inPack": true
+      },
+      "still": {
+        "id": "2148",
+        "at": [
+          46,
+          4
+        ]
+      },
+      "files": {
+        "Quick.json": "9adcbb9a0887aabf3bbae1c7ae3cd42c6a0d7dc33f801adb11fe797103e24643",
+        "Quick.json.bak": "28744ffc067a9a7c977cb07639fe9de1d49504551bc5704fa699f72eb6f5c551",
+        "Quick.sav.gz": "d308a72480552612e45631cb2df1fe4a65cbbde307152552b3a3e95fd77d57c8",
+        "Quick.sav.gz.bak": "82f5ce7247b950d853796d7611984ad529f190c064e6025b0eea5610e8c15f76"
+      }
+    },
+    "old": {
+      "tick": 2570,
+      "hp": "343/400",
+      "position": [
+        47,
+        4
+      ],
+      "ash": {
+        "id": "2385",
+        "at": [
+          48,
+          5
+        ],
+        "temperature": -71.87928771972656,
+        "steadyHeat": 1,
+        "scaleStock": 3
+      },
+      "salt": {
+        "2183": 7
+      },
+      "water": {
+        "id": "2233",
+        "liquid": "water",
+        "units": 2,
+        "inPack": true
+      },
+      "still": {
+        "id": "2148",
+        "at": [
+          46,
+          4
+        ]
+      },
+      "files": {
+        "Quick.json": "58236e75fc1fe7a961350925c616e2478b3baece19c2bd7732fe6a84a4ff496e",
+        "Quick.json.bak": "9adcbb9a0887aabf3bbae1c7ae3cd42c6a0d7dc33f801adb11fe797103e24643",
+        "Quick.sav.gz": "7eed63e0ea2e703acf66732327964857646d6af8d4d51276888a5874fce91a26",
+        "Quick.sav.gz.bak": "d308a72480552612e45631cb2df1fe4a65cbbde307152552b3a3e95fd77d57c8"
+      }
+    },
+    "revised": {
+      "tick": 2570,
+      "hp": "343/400",
+      "position": [
+        47,
+        4
+      ],
+      "ash": {
+        "id": "2385",
+        "at": [
+          48,
+          5
+        ],
+        "temperature": -71.87928771972656,
+        "steadyHeat": 1,
+        "scaleStock": 3
+      },
+      "salt": {
+        "2183": 7
+      },
+      "water": {
+        "id": "2233",
+        "liquid": "water",
+        "units": 2,
+        "inPack": true
+      },
+      "still": {
+        "id": "2148",
+        "at": [
+          46,
+          4
+        ]
+      },
+      "files": {
+        "Quick.json": "4816b5e8fb853b599fb1e7f1273f7d2d69b89fd7a963ef842124e38b7c41573c",
+        "Quick.json.bak": "9adcbb9a0887aabf3bbae1c7ae3cd42c6a0d7dc33f801adb11fe797103e24643",
+        "Quick.sav.gz": "d768f5dc1ad0ef8b12a5867a879d0b024232c0d4eaa2315de788eb8a6e6e8099",
+        "Quick.sav.gz.bak": "d308a72480552612e45631cb2df1fe4a65cbbde307152552b3a3e95fd77d57c8"
+      }
+    },
+    "continued": {
+      "tick": 2570,
+      "hp": "343/400",
+      "position": [
+        47,
+        4
+      ],
+      "ash": {
+        "id": "2385",
+        "at": [
+          48,
+          5
+        ],
+        "temperature": -71.87928771972656,
+        "steadyHeat": 1,
+        "scaleStock": 3
+      },
+      "salt": {
+        "2183": 7
+      },
+      "water": {
+        "id": "2233",
+        "liquid": "water",
+        "units": 2,
+        "inPack": true
+      },
+      "still": {
+        "id": "2148",
+        "at": [
+          46,
+          4
+        ]
+      },
+      "files": {
+        "Quick.json": "d78284b28b7d38bc0d164115dca6fbf38706c035dffde421ad9a61d26a04f432",
+        "Quick.json.bak": "4816b5e8fb853b599fb1e7f1273f7d2d69b89fd7a963ef842124e38b7c41573c",
+        "Quick.sav.gz": "79f06c03a10c609668d0ce0af0a3d3e30137f36dd774a8786af2a029569d881e",
+        "Quick.sav.gz.bak": "d768f5dc1ad0ef8b12a5867a879d0b024232c0d4eaa2315de788eb8a6e6e8099"
+      }
+    }
+  },
+  "closedSessions": {
+    "old": {
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    "revised": {
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    }
+  }
+}

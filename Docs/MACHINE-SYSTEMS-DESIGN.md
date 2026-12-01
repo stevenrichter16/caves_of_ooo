@@ -983,6 +983,7 @@ A glacier-salt cold pack can cool a hot object through the same thermal
 rule used for creatures. The hostility warning requires a target with
 a brain that can react. The terrain's separate steady heat still follows
 its own world-source rule.
+[Cold-pack comparison](Verification/MachineSystems/AshColdPack20261201/README.md)
 
 Ordinary watering shows the carried vessel's text label or named
 color mark beside its water amount. The same mark appears in the

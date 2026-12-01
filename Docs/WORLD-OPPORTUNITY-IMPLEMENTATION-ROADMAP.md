@@ -415,6 +415,7 @@ The ordinary scraper can take a finite scale separately from the heat.
 Glacier salt can also cool hot objects in ordinary play. Its hostility
 warning is tied to a target that can react. Cooling the ash surface and
 using its steady heat are separate consequences of the existing rules.
+[Matched field cooling](Verification/MachineSystems/AshColdPack20261201/README.md)
 
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible
