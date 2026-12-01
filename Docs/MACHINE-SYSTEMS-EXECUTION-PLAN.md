@@ -1,8 +1,10 @@
 **Camp move checks use the current destination — December 1, 2026.**
-Move previews the effect on an assigned guard. The same fitted object,
-name and cargo stay together. If an obstacle appears during the action,
-the kit stays at its original spot. Hearths keep their fuel and go out.
-The action audit tracks the current verification.
+Move previews the effect on an assigned guard. The same fitting, camp name
+and cargo stay together. If an obstacle appears during the action, the kit
+stays at its original spot. In the signed universal `cb16f5f94` Mac app,
+the traveler moved the filled Peat Works box one tile, crossed its cleared
+spot and took the original fire clay after Continue. All 346 focused checks
+passed across the eleven kinds. Next, check Pack Up capacity and previews.
 [Portable fixtures and action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Let go leaves the selected load and fitted sled in place — December 1, 2026.**
