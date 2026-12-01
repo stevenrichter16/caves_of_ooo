@@ -82,7 +82,7 @@ namespace CavesOfOoo.Tests
             var equippedBead = loaded.GetPart<InventoryPart>().GetAllEquipped().Single(item => item.ID == bead.ID);
             Assert.True(InventorySystem.UnequipItem(loaded, equippedBead));
             Assert.False(browser.ConfirmPurchase());
-            StringAssert.Contains("You must learn Hydromancy first.", browser.Notice);
+            Assert.AreEqual("Learn Hydromancy or equip gear that grants it.", browser.Notice);
             Assert.AreEqual(0, skills.GetRank(nameof(HydromancySkill)));
             Assert.AreEqual(1, skills.GetLearnedRank(nameof(Hydromancy_Quench)));
             var quench = skills.GetSkill(nameof(Hydromancy_Quench));
@@ -95,16 +95,91 @@ namespace CavesOfOoo.Tests
         [Test]
         public void BorrowedPowersDoNotSatisfyExplicitTrainingRequirements()
         {
+            Actor.GetStat("SP").BaseValue = 2;
             Assert.True(Skills.AddSkill(nameof(PersuasionSkill)));
-            var receipt = SkillModifiers.Apply(Actor, Bonus("Persuasion_Recruit:1"));
+            var bell = Carry("TonguelessBellTrinket");
+            Assert.True(InventorySystem.Equip(Actor, bell));
+            Assert.AreEqual(1, Skills.GetRank(nameof(Persuasion_Recruit)));
+            Assert.AreEqual(0, Skills.GetLearnedRank(nameof(Persuasion_Recruit)));
+            Assert.AreEqual(1, Skills.GetRank(nameof(Persuasion_Dismiss)));
             var browser = new SkillBrowserModel();
             browser.Open(Actor);
             Assert.True(browser.SelectClass(nameof(Persuasion_Dismiss)));
             StringAssert.Contains("- Recruit (gear only; learn first)", browser.Requirements);
+            Assert.False(browser.ReviewPurchase());
+            Assert.AreEqual("You must learn Recruit first.", browser.Notice);
             var result = BuySkillAction.Execute(Actor, nameof(Persuasion_Dismiss));
             Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq, result.Reason);
             Assert.AreEqual(nameof(Persuasion_Recruit), result.Detail);
-            SkillModifiers.Remove(Actor, receipt);
+            Assert.AreEqual(2, Actor.GetStatValue("SP"));
+        }
+
+        [TestCase("QuarryToothTrinket", nameof(CudgelSkill), 10)]
+        [TestCase("SlingersWishboneTrinket", nameof(ThrowingSkill), 4)]
+        [TestCase("SplitHaftTokenTrinket", nameof(AxeSkill), 8)]
+        [TestCase("GlassEmberTrinket", nameof(PyromancySkill), 15)]
+        [TestCase("RainwardBeadTrinket", nameof(HydromancySkill), 7)]
+        [TestCase("PalimpsestSealTrinket", nameof(SpellcraftSkill), 5)]
+        public void AuthoredDisciplineGearAndTrainingAgreeAcrossAllChildPurchases(string blueprint, string discipline, int childCount)
+        {
+            Actor.GetStat("SP").BaseValue = 5;
+            Assert.True(SkillRegistry.TryGetSkillByClass(discipline, out var tree), discipline);
+            Assert.AreEqual(childCount, tree.Powers.Count, "Every authored child must be checked.");
+            var trinket = Carry(blueprint);
+
+            Assert.True(InventorySystem.Equip(Actor, trinket));
+            Assert.AreEqual(1, Skills.GetRank(discipline));
+            Assert.AreEqual(0, Skills.GetLearnedRank(discipline));
+            AssertChildPurchaseRows(tree, hasDiscipline: true, fromGear: true);
+
+            Assert.True(InventorySystem.UnequipItem(Actor, trinket));
+            Assert.AreEqual(0, Skills.GetRank(discipline));
+            AssertChildPurchaseRows(tree, hasDiscipline: false, fromGear: false);
+
+            Assert.True(InventorySystem.Equip(Actor, trinket));
+            var learn = BuySkillAction.Execute(Actor, discipline);
+            Assert.True(learn.Succeeded, learn.Detail);
+            Assert.AreEqual(1, Skills.GetLearnedRank(discipline));
+            AssertChildPurchaseRows(tree, hasDiscipline: true, fromGear: false);
+            Assert.True(InventorySystem.UnequipItem(Actor, trinket));
+            Assert.AreEqual(1, Skills.GetRank(discipline));
+            AssertChildPurchaseRows(tree, hasDiscipline: true, fromGear: false);
+
+            if (discipline == nameof(AxeSkill))
+            {
+                Assert.True(BuySkillAction.Execute(Actor, nameof(Axe_Dismember)).Succeeded);
+                Assert.True(SkillPurchaseEligibility.Evaluate(Actor, nameof(Axe_Decapitate)).Succeeded);
+            }
+        }
+
+        private void AssertChildPurchaseRows(SkillData tree, bool hasDiscipline, bool fromGear)
+        {
+            var browser = new SkillBrowserModel();
+            browser.Open(Actor);
+            foreach (var power in tree.Powers)
+            {
+                Assert.True(browser.SelectClass(power.Class), power.Class);
+                var result = SkillPurchaseEligibility.Evaluate(Actor, power.Class);
+                string requirement = (hasDiscipline ? "+ " : "- ") + tree.Name + (fromGear ? " (from gear)" : "");
+                CollectionAssert.Contains(browser.Requirements.Split('\n'), requirement, power.Class);
+
+                // Discovery-only powers may have the discipline but cannot be purchased.
+                if (SkillRanks.Cost(power.Class, 1) < 0)
+                    Assert.AreEqual(BuySkillAction.FailureReason.NotPurchasable, result.Reason, power.Class);
+                else if (!string.IsNullOrWhiteSpace(power.Requires))
+                {
+                    Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq, result.Reason, power.Class);
+                    Assert.AreEqual(power.Requires.Split(',')[0].Trim(), result.Detail, power.Class);
+                }
+                else if (!hasDiscipline)
+                {
+                    Assert.AreEqual(BuySkillAction.FailureReason.MissingPrereq, result.Reason, power.Class);
+                    Assert.AreEqual(tree.Class, result.Detail, power.Class);
+                }
+                else Assert.True(result.Succeeded, power.Class);
+
+                Assert.AreEqual(result.Succeeded, browser.Selected.PurchaseEligible, power.Class);
+            }
         }
 
         [Test]

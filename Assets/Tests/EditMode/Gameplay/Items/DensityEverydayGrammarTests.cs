@@ -10,6 +10,7 @@ namespace CavesOfOoo.Tests
         [SetUp]public void Setup(){oldObserver=MessageLog.OnMessage;MessageLog.OnMessage=null;MessageLog.Clear();}
         [TearDown]public void Cleanup(){MessageLog.OnMessage=oldObserver;MessageLog.Clear();}
         [TestCase("you is confused!","You are confused!")]
+        [TestCase("You applies sumpsieve pad.","You apply sumpsieve pad.")]
         [TestCase("you has recovered.","You have recovered.")]
         [TestCase("you was stunned.","You were stunned.")]
         [TestCase("you does not resist.","You do not resist.")]
@@ -22,6 +23,7 @@ namespace CavesOfOoo.Tests
         public void PlayerLeadingClause_UsesSecondPerson(string before,string after)
         {string published=null;MessageLog.OnMessage=m=>published=m;MessageLog.Add(before);Assert.AreEqual(after,MessageLog.GetLast());Assert.AreEqual(after,published);}
         [TestCase("A marlback is confused!")][TestCase("You are already rested.")]
+        [TestCase("Ressa applies sumpsieve pad.")]
         [TestCase("The keeper says, 'you is a stranger'.")][TestCase("\"you is unwelcome\"")]
         [TestCase("young moss is growing.")][TestCase("younger roots have spread.")]
         [TestCase("you is quoted lore.\nA second line.")][TestCase("Your sword falls to the ground.")]

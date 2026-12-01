@@ -44,7 +44,10 @@ namespace CavesOfOoo.Skills
             if (HasAnyExclusion(skills, exclusion, out var excluded))
                 return Refuse(result, BuySkillAction.FailureReason.Exclusion, excluded);
             if (child != null && !HasDiscipline(skills, child.ParentSkillClass))
+            {
+                result.MissingParentDiscipline = true;
                 return Refuse(result, BuySkillAction.FailureReason.MissingPrereq, child.ParentSkillClass);
+            }
             if (result.SpBefore < result.Cost) return Refuse(result, BuySkillAction.FailureReason.InsufficientSP);
             result.Succeeded = true;
             return result;

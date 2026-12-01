@@ -243,8 +243,12 @@ namespace CavesOfOoo.Rendering
         string FailureForActor(string name,BuySkillAction.Result r)
         {
             return r.Reason==BuySkillAction.FailureReason.MissingPrereq
-                ? "You must learn "+AbilityDetailsBuilder.DisplayClassName(Actor,r.Detail)+" first." : Failure(name,r);
+                ? MissingPrerequisite(AbilityDetailsBuilder.DisplayClassName(Actor,r.Detail), r.MissingParentDiscipline)
+                : Failure(name,r);
         }
+        static string MissingPrerequisite(string label, bool parentDiscipline) => parentDiscipline
+            ? "Learn "+label+" or equip gear that grants it."
+            : "You must learn "+label+" first.";
         public void ExplainAssignmentUnavailable()
         { Notice=Selected.State==SkillsScreenRowState.Owned ? "This skill has no active ability to assign." : "Learn an active ability before assigning it."; }
         public static string Failure(string name, BuySkillAction.Result r)
@@ -259,7 +263,7 @@ namespace CavesOfOoo.Rendering
                 case BuySkillAction.FailureReason.MissingPrereq:
                     string label=SkillRegistry.TryGetSkillByClass(r.Detail,out var root) ? root.Name
                         : SkillRegistry.TryGetPowerByClass(r.Detail,out var p) ? p.Name : "the parent skill tree";
-                    return "You must learn "+label+" first.";
+                    return MissingPrerequisite(label, r.MissingParentDiscipline);
                 case BuySkillAction.FailureReason.Exclusion: return "Conflicts with an already learned skill. See requirements.";
                 default:return "Cannot learn this skill.";
             }

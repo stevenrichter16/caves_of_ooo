@@ -62,6 +62,7 @@ namespace CavesOfOoo.Skills
             /// prereq/exclusion-specific.
             /// </summary>
             public string Detail = "";
+            internal bool MissingParentDiscipline;
             public int CostPaid;
 
             /// <summary>The row's cost as RESOLVED, set on every path
