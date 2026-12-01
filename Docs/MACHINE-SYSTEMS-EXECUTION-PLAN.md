@@ -1,3 +1,14 @@
+**Old ink vials can become measured writing ink — December 1, 2026.**
+The signed universal `113b8f5ff` Mac app offered separate rental and
+bottling choices on an earned vial already in an earlier save. Bottling
+took one action and fresh Continue kept 25/25 in the reusable vial,
+50 rental ink and 63 drams. All 311 focused cases passed. The only
+initial broad-run failure reproduced on the pinned healing baseline.
+Its updated test keeps one dose per action. Ink notes and measured desk
+payments are subsequent work. Next check the carried lamp-oil quote and
+reuse the prior loose- and boxed-flask evidence for the shared torch.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Measured writing ink works in ordinary flasks — December 1, 2026.**
 The signed universal `23964be15` Mac app prepared 25 blots at the
 Marrowstye desk, transferred 12 to an ordinary flask and quoted one
@@ -5,8 +16,7 @@ charge for five blots. The same merchant book, bought in play, kept
 10/10 through fresh Continue. The two vessels kept 7/12 and 13/25.
 The private archive supplied one empty flask and staged one missing
 charge. All 221 focused cases and both independent reviews passed.
-The original rental and scribe vial remains usable. Converting a legacy
-vial and paying with notes remain open.
+The original rental and scribe vial remains usable.
 [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Grimoire ink shows the charge and exact vial — December 1, 2026.**
