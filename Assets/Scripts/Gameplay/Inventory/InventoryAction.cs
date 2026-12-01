@@ -82,6 +82,7 @@ namespace CavesOfOoo.Core
         public PackRecipeCategory RecipeCategory { get; private set; }
         public string RecipeResult { get; private set; }
         public string RecipeTitle { get; private set; }
+        public string RecipeVariant { get; private set; }
         public string RecipeEffects { get; private set; }
         public IReadOnlyList<string> RecipeHighlights { get; private set; }
         public string RecipeInstructions { get; private set; }
@@ -97,6 +98,12 @@ namespace CavesOfOoo.Core
         {
             RecipeTool = tool;
             RecipeAssistTool = assistTool;
+            return this;
+        }
+
+        internal InventoryAction WithRecipeVariant(string variant)
+        {
+            RecipeVariant = variant;
             return this;
         }
 

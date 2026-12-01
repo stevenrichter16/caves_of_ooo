@@ -224,13 +224,14 @@ namespace CavesOfOoo.Core
                         {
                             row.Display = $"screen and pack both ({fine + coarse} lb, 1 action)";
                             row.Hint = "Makes " + outputs + ". Both grades go into your pack. Keep the sieve.";
+                            row.WithRecipeVariant("Both to pack");
                         }
                         var leaveRow = actions?.AddActionWithHint(leave.ActionId,
                             $"{label} (carry {fine} lb, leave {coarse} lb, 1 action)", Command(leave),
                             $"One action. {fine} lb of {Label(plan.Factory, d.OutputBlueprints[0])} into your pack. "
                             + $"{coarse} lb of {Label(plan.Factory, d.OutputBlueprints[1])} at your feet. Keep the sieve.",
                             '\0',18,false,ActionTime.OneAction).AtCell(ground.X, ground.Y);
-                        AsRecipe(leaveRow, plan.Factory, d)?.WithRecipeTools(plan.WorkTool);
+                        AsRecipe(leaveRow, plan.Factory, d)?.WithRecipeTools(plan.WorkTool).WithRecipeVariant("Grit to ground");
                     }
                 }
                 return true;

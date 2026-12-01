@@ -642,6 +642,22 @@ namespace CavesOfOoo.Tests
                     || text.IndexOf("trim", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        static string[] WinnowReceiptsSince(int serial) => MessageLog.GetRecentEntries(20)
+            .Where(entry => entry.Serial >= serial && entry.Text.IndexOf("knotflax seed-head bundle", StringComparison.OrdinalIgnoreCase) >= 0)
+            .Select(entry => entry.Text).ToArray();
+
+        static void AssertWinnowReceipt(int serial, bool retainedChaff)
+        {
+            var receipts = WinnowReceiptsSince(serial);
+            Assert.That(receipts.Length, Is.EqualTo(1), "Winnowing should log the spent bundle and the products once.");
+            Assert.That(receipts[0], Does.Match(@"(?i)\b1 knotflax seed-head bundle\b"));
+            Assert.That(receipts[0], Does.Match(@"(?i)\b1 knotflax seed(?![\w-])"));
+            if (retainedChaff)
+                Assert.That(receipts[0], Does.Match(@"(?i)\b1 dry knotflax chaff\b"));
+            else
+                Assert.That(receipts[0], Does.Not.Contain("dry knotflax chaff").IgnoreCase);
+        }
+
         [Test]
         public void CarriedSieveCleansOneGatheredBundleWithNeitherFrameNorChaff()
         {
@@ -655,6 +671,7 @@ namespace CavesOfOoo.Tests
             var observer = new SeedWorkObserver();
             Actor.AddPart(observer);
 
+            int serial = MessageLog.NextSerialValue;
             Assert.True(Act(packet, row.Command));
             Assert.That(observer.Tool, Is.SameAs(sieve));
             Assert.That(observer.Provider, Is.SameAs(sieve));
@@ -663,7 +680,10 @@ namespace CavesOfOoo.Tests
             Assert.That(Count(Bundle), Is.Zero);
             Assert.That(Count("KnotflaxSeed"), Is.EqualTo(1));
             Assert.That(Count(Chaff), Is.Zero);
+            AssertWinnowReceipt(serial, retainedChaff: false);
+            serial = MessageLog.NextSerialValue;
             Assert.False(Act(packet, row.Command));
+            Assert.That(WinnowReceiptsSince(serial), Is.Empty);
         }
 
         [Test]
@@ -741,6 +761,7 @@ namespace CavesOfOoo.Tests
             var observer = new SeedWorkObserver();
             Actor.AddPart(observer);
 
+            int serial = MessageLog.NextSerialValue;
             Assert.True(Act(packet, row.Command));
             Assert.That(observer.Tool, Is.SameAs(sieve));
             Assert.That(observer.Provider, Is.SameAs(assisted ? bellows : sieve));
@@ -755,8 +776,11 @@ namespace CavesOfOoo.Tests
                 var chaff = Pack.Objects.Single(e => e.BlueprintName == Chaff);
                 Assert.That(chaff.GetPart<StackerPart>()?.StackCount ?? 1, Is.EqualTo(1));
             }
+            AssertWinnowReceipt(serial, assisted);
             int tick = Clock.TickCount;
+            serial = MessageLog.NextSerialValue;
             Assert.False(Act(packet, row.Command));
+            Assert.That(WinnowReceiptsSince(serial), Is.Empty);
             Assert.That(Clock.TickCount, Is.EqualTo(tick));
             Assert.That(Count("KnotflaxSeed"), Is.EqualTo(1));
             Assert.That(Count(Chaff), Is.EqualTo(assisted ? 1 : 0));
@@ -1143,6 +1167,7 @@ namespace CavesOfOoo.Tests
             Assert.That(fromPack.Command, Is.EqualTo(row.Command));
             Assert.That(fromPack.Hint, Is.EqualTo(row.Hint));
             Assert.That(WorldClock.CurrentTick, Is.EqualTo(tick));
+            int serial = MessageLog.NextSerialValue;
             Assert.True(ChooseRow(row, cell.X, cell.Y));
             Assert.That(Count(Bundle), Is.Zero);
             Assert.That(Count("KnotflaxSeed"), Is.EqualTo(1));
@@ -1154,6 +1179,7 @@ namespace CavesOfOoo.Tests
                 Assert.That(chaff.GetPart<ReagentPart>().PropertiesRaw, Is.EqualTo("combustible:1"));
             }
             Assert.That(frame.GetPart<RainCollectorPart>().Anchor.GetPart<RainCatchmentPart>().Spent, Is.Zero);
+            AssertWinnowReceipt(serial, retained);
         }
 
         [TestCase(false)]
@@ -1172,7 +1198,9 @@ namespace CavesOfOoo.Tests
             if (duringCallback) Actor.AddPart(probe);
             else Clock.AdvanceClock(1);
 
+            int serial = MessageLog.NextSerialValue;
             Assert.False(ChooseRow(dryRow, cell.X, cell.Y));
+            Assert.That(WinnowReceiptsSince(serial), Is.Empty);
             if (duringCallback) Actor.RemovePart(probe);
             Assert.That(Count(Bundle), Is.EqualTo(1));
             Assert.That(Count("KnotflaxSeed"), Is.Zero);

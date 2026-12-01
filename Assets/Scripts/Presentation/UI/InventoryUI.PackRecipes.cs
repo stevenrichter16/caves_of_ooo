@@ -125,6 +125,12 @@ namespace CavesOfOoo.Rendering
             int nameGlyph = 1, int highlightGlyph = 1)
         {
             int columns = width / nameGlyph;
+            if (row.RecipeAction?.RecipeVariant is { Length: > 0 } variant)
+            {
+                const string separator = " - ";
+                int available = columns - separator.Length - variant.Length;
+                return (available > 1 ? Truncate(row.Text, available) + separator + variant : Truncate(variant, columns), "");
+            }
             var highlights = row.RecipeAction?.RecipeHighlights;
             if (highlights == null || highlights.Count == 0)
                 return (Truncate(row.Text, columns), "");

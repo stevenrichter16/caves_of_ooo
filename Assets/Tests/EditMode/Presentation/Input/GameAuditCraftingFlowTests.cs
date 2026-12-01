@@ -576,6 +576,60 @@ namespace CavesOfOoo.Tests
             Assert.Fail("The unavailable recipe must still explain the station requirement.");
         }
 
+        [TestCase("DryClaySpoil", "FireClay", "fire clay", 2)]
+        [TestCase("RainClaySpoil", "FireClay", "fire clay", 2)]
+        [TestCase("SillBankGravel", "SilverSand", "silver sand", 1)]
+        public void ScreeningRecipesShowTheirDestinationsAndMakeTheChosenSplit(
+            string stockBlueprint, string fineBlueprint, string fineName, int fineCount)
+        {
+            const string packCommand = "MaterialProcess|screen_size_grades|";
+            const string groundCommand = "MaterialProcess|screen_size_grades_leave_grit|";
+            string recipeId = "screen_size_grades:" + stockBlueprint;
+            var feet = Zone.GetEntityCell(Player);
+            feet.IsVisible = feet.Explored = true;
+            var stock = Carry(stockBlueprint, 1);
+            var sieve = Give(Player, "HandSieve");
+            Player.AddPart(new RecipeKnowledgePart { KnownIds = new[] { recipeId } });
+            OpenRecipes();
+
+            var rows = (IList)Get("_craftRows");
+            var choices = Enumerable.Range(0, rows.Count)
+                .Select(i => (Index: i, Action: Field(rows[i], "RecipeAction") as InventoryAction))
+                .Where(choice => choice.Action?.RecipeId == recipeId).ToArray();
+            Assert.That(choices, Has.Length.EqualTo(2));
+            var pack = choices.Single(choice => choice.Action.Command.StartsWith(packCommand, StringComparison.Ordinal));
+            var ground = choices.Single(choice => choice.Action.Command.StartsWith(groundCommand, StringComparison.Ordinal));
+            Assert.That(pack.Action.RecipeTitle, Is.EqualTo(fineName + " + coarse grit").IgnoreCase);
+            Assert.That(ground.Action.RecipeTitle, Is.EqualTo(pack.Action.RecipeTitle));
+            Assert.False(pack.Action.IsDisabled);
+            Assert.False(ground.Action.IsDisabled);
+
+            Set("_craftCursorIndex", ground.Index);
+            Call("Render");
+            Canvas.ForceUpdateCanvases();
+            var labels = UI.GetComponentsInChildren<SkillScreenText>(false).Select(label => label.Content).ToArray();
+            Assert.That(labels.Any(label => label.IndexOf("Grit to ground", StringComparison.OrdinalIgnoreCase) >= 0),
+                Is.True, "The Recipes list must distinguish the ground destination before selection.");
+            Assert.That(labels.Any(label => label.IndexOf("Both to pack", StringComparison.OrdinalIgnoreCase) >= 0),
+                Is.True, "The other available row must identify the pack destination.");
+            Assert.That((string)Call("SelectedPackRecipeDetails"),
+                Does.Contain("into your pack").And.Contain("at your feet"));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.False(Inventory.Contains(stock));
+            Assert.True(Inventory.Contains(sieve));
+            Assert.That(Inventory.Objects.Single(item => item.BlueprintName == fineBlueprint)
+                .GetPart<StackerPart>().StackCount, Is.EqualTo(fineCount));
+            Assert.False(Inventory.Objects.Any(item => item.BlueprintName == "CoarseGrit"));
+            var grit = feet.Objects.Single(item => item.BlueprintName == "CoarseGrit");
+            Assert.That(grit.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+            Assert.That(Zone.GetEntityCell(grit), Is.SameAs(feet));
+            Assert.True(UI.IsOpen);
+            Assert.True(UI.ConsumePendingEverydayTurn());
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
         [Test]
         public void AChoirIronInfusionNamesTheItemAndPreviewsItsBonusDamage()
         {

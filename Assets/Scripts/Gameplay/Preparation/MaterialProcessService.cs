@@ -331,6 +331,12 @@ namespace CavesOfOoo.Core
             string message = quote.KeepGritInStock ? "You pack the finer material and leave the grit in the box."
                 : groundedGrit != null ? "You pack the finer fraction and leave the coarse grit loose at your feet."
                 : "You complete the quoted " + plan.Definition.Mode.ToLowerInvariant() + " work. The declared inputs are spent; the products are in your pack.";
+            if (SeedFramePart.IsKnotflaxWork(plan.Definition))
+            {
+                var sourceName = MaterialProcessActions.Label(plan.Factory, plan.Definition.SourceBlueprint);
+                var output = MaterialProcessActions.Outputs(plan.Factory, quote.Result);
+                message = $"You winnow {units} {sourceName} and get {output}.";
+            }
             PreparationActions.Complete(tx,actor,input,command,message);
             foreach(var owner in participants)
             {var captured=owner;tx.AfterCommit(()=>Emit(captured,"MaterialProcessCompleted",quote));}
