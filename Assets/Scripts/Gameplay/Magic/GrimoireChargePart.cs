@@ -21,10 +21,19 @@ namespace CavesOfOoo.Core
     /// ~10 charges with cheap re-inking. The prime→detonate loop should
     /// become a habit before it becomes a ration.</para>
     /// </summary>
-    public class GrimoireChargePart : Part
+    public class GrimoireChargePart : Part, IDescribeState
     {
         public override string Name => "GrimoireCharge";
         public const string ReinkCommand = "ReinkGrimoire";
+        internal const string QuotedReinkPrefix = ReinkCommand + "|";
+        public static bool IsReinkCommand(string command) => command == ReinkCommand
+            || command?.StartsWith(QuotedReinkPrefix, System.StringComparison.Ordinal) == true;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 30;
+        public string DescribeState(DescribeContext context) =>
+            MaxCharges > 0 && Charges >= 0 && Charges <= MaxCharges
+                ? $"Ink charges: {Charges}/{MaxCharges}" : null;
 
         /// <summary>Ink remaining. Public field so the reflection-based
         /// save path round-trips it without special handling.</summary>
@@ -63,16 +72,16 @@ namespace CavesOfOoo.Core
             var actor=e.GetParameter<Entity>("Actor");
             if(e.ID=="GetInventoryActions")
             {
-                int gain=GrimoireInkService.PreviewGain(actor,this);
-                if(gain>0)e.GetParameter<InventoryActionList>("Actions")?.AddAction("Reink",
-                    "re-ink (+"+gain+" charge"+(gain==1?"":"s")+"; 1 ink vial)",ReinkCommand,'i',19);
+                var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+                GrimoireInkService.AddAction(actor, this, zone, e.GetParameter<InventoryActionList>("Actions"));
                 return true;
             }
-            if(e.ID!="InventoryAction"||e.GetStringParameter("Command")!=ReinkCommand)return true;
+            var command = e.GetStringParameter("Command");
+            if(e.ID!="InventoryAction"||!IsReinkCommand(command))return true;
             if(e.GetParameter<bool>("GrimoireReinkAttempted"))return true;
             e.SetParameter("GrimoireReinkAttempted",true);
             if(!GrimoireInkService.TryReink(actor,this,e.GetParameter<Zone>("Zone"),
-                e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction")))return true;
+                e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"), command))return true;
             e.Handled=true;return false;
         }
     }

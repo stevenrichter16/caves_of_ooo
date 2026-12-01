@@ -61,13 +61,17 @@ namespace CavesOfOoo.Tests
                 var charge = item.GetPart<GrimoireChargePart>(); Entity ink = null;
                 if (feature == "reink") { Assert.NotNull(charge); charge.Charges = 2; ink = f.Give("InkVial", 1); }
                 player.GetStat("Hitpoints").BaseValue = 10;
-                string command = feature == "reink" ? GrimoireChargePart.ReinkCommand : "Eat";
-                var probe = new ActionProbe { Command = command, Condition = condition }; player.AddPart(probe);
                 Call(ui.Input, "OpenInventory"); Assert.True(inventory.ReopenItemActionPopupFor(item));
                 var popup = Get(inventory, "_itemActionPopup"); var actions = (IList)Get(popup, "Actions");
                 int index = -1;
-                for (int i = 0; i < actions.Count; i++) if ((string)Get(actions[i], "Command") == command) index = i;
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    string command = (string)Get(actions[i], "Command");
+                    if (feature == "reink" ? GrimoireChargePart.IsReinkCommand(command) : command == "Eat") index = i;
+                }
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), "The real carried item must expose its actual action.");
+                var probe = new ActionProbe { Command = (string)Get(actions[index], "Command"), Condition = condition };
+                player.AddPart(probe);
                 Set(popup, "CursorIndex", index);
                 if (condition == "stale") Assert.True(f.Pack.RemoveObject(feature == "reink" ? ink : item));
                 int tick = f.Clock.TickCount, energy = f.Clock.GetEnergy(player);
@@ -76,8 +80,9 @@ namespace CavesOfOoo.Tests
                 Call(ui.Input, "HandleInventoryInput");
                 // 0ff878e1f intentionally made all committed self-consumption paid.
                 bool success = condition == "valid", paid = success;
-                Assert.AreEqual(!paid, inventory.IsOpen);
-                Assert.AreEqual(paid ? "Normal" : "InventoryOpen", Get(ui.Input, "_inputState").ToString());
+                bool closesPack = paid && feature == "reink";
+                Assert.AreEqual(!closesPack, inventory.IsOpen);
+                Assert.AreEqual(closesPack ? "Normal" : "InventoryOpen", Get(ui.Input, "_inputState").ToString());
                 Assert.False(inventory.ConsumePendingEverydayTurn(), "The same dispatch frame consumes the signal once.");
                 if (feature == "reink")
                 {

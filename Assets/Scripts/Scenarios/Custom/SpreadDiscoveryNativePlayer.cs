@@ -482,7 +482,13 @@ namespace CavesOfOoo.Scenarios.Custom
             {Require(n<6,"bounded native inventory pane");yield return Tap(Key.Tab);}
             var rows=(IList)Field(_input.InventoryUI,"_rows");int row=-1;for(int i=0;i<rows.Count;i++)if(ReferenceEquals(((InventoryScreenData.ItemDisplay)Field(rows[i],"Item"))?.Item,item))row=i;
             Require(row>=0,"actual current inventory row");for(int n=0;(int)Field(_input.InventoryUI,"_cursorIndex")!=row;n++){Require(n<80,"bounded inventory cursor: pane="+Field(_input.InventoryUI,"_panel")+" current="+Field(_input.InventoryUI,"_cursorIndex")+" target="+row);yield return Tap((int)Field(_input.InventoryUI,"_cursorIndex")<row?Key.DownArrow:Key.UpArrow);}
-            yield return Tap(Key.Enter);var popup=Field(_input.InventoryUI,"_itemActionPopup");Require(popup!=null,"native item action popup");var actions=((IList)Field(popup,"Actions")).Cast<object>().ToArray();int index=Array.FindIndex(actions,a=>(string)Field(a,"Command")==command);Require(index>=0,"actual offered item action "+command);
+            yield return Tap(Key.Enter);var popup=Field(_input.InventoryUI,"_itemActionPopup");Require(popup!=null,"native item action popup");var actions=((IList)Field(popup,"Actions")).Cast<object>().ToArray();
+            int index = Array.FindIndex(actions, a =>
+            {
+                string offered = (string)Field(a, "Command");
+                return offered == command || command == GrimoireChargePart.ReinkCommand && GrimoireChargePart.IsReinkCommand(offered);
+            });
+            Require(index>=0,"actual offered item action "+command);
             for(int n=0;(int)Field(popup,"CursorIndex")!=index;n++){Require(n<50,"bounded item action cursor");yield return Tap((int)Field(popup,"CursorIndex")<index?Key.DownArrow:Key.UpArrow);}yield return Tap(Key.Enter);
         }
         IEnumerator CloseNormal()

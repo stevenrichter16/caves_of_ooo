@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
@@ -81,9 +82,103 @@ namespace CavesOfOoo.Tests
         {
             Charges.Charges=9;Supply("InkVial");var actions=new InventoryActionList();var e=GameEvent.New("GetInventoryActions");
             e.SetParameter("Actor",Actor);e.SetParameter("Actions",actions);e.SetParameter("Zone",Zone);Book.FireEvent(e);e.Release();
-            var action=actions.Actions.SingleOrDefault(a=>a.Command==Reink);Assert.NotNull(action);
+            var action=actions.Actions.SingleOrDefault(a=>a.Name=="Reink"&&!a.IsDisabled);Assert.NotNull(action);
             StringAssert.Contains("1",action.Display);StringAssert.Contains("ink",action.Display.ToLowerInvariant());Assert.AreEqual(9,Charges.Charges);
         }
+
+        [TestCase("StormAnvilGrimoire")]
+        [TestCase("HangingBoltGrimoire")]
+        [TestCase("RenderedSteamGrimoire")]
+        [TestCase("ScaldingVeilGrimoire")]
+        [TestCase("FulminationGrimoire")]
+        [TestCase("ShatteredRimeGrimoire")]
+        [TestCase("StillHeartGrimoire")]
+        [TestCase("VerdigrisBloomGrimoire")]
+        [TestCase("HollowCoinGrimoire")]
+        [TestCase("SunderingWordGrimoire")]
+        [TestCase("BloodletterLedgerGrimoire")]
+        public void AuthoredGrimoireReadsAndQuotesItsActualChargeAndOneWholeVial(string blueprint)
+        {
+            var authored = new EntityFactory();
+            authored.LoadBlueprints(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath,
+                "Resources/Content/Blueprints/Objects.json")));
+            var grimoire = authored.CreateEntity(blueprint);
+            Assert.NotNull(grimoire, blueprint);
+            Assert.True(Pack.AddObject(grimoire));
+            var charge = grimoire.GetPart<GrimoireChargePart>();
+            Assert.That(charge.MaxCharges, Is.EqualTo(10));
+            Assert.That(charge.ChargesPerVial, Is.EqualTo(5));
+            charge.Charges = 0;
+
+            var missing = ReinkRows(grimoire).Single();
+            Assert.True(missing.IsDisabled);
+            Assert.That(missing.DisabledReason, Does.Contain("ink vial").IgnoreCase);
+            Assert.That(charge.Charges, Is.Zero);
+
+            var vial = authored.CreateEntity("InkVial");
+            var stack = vial.GetPart<StackerPart>();
+            stack.StackCount = 3;
+            Assert.True(Pack.AddObject(vial));
+            int rentalInk = RentalSystem.GetInk(Actor);
+            foreach (var (before, after) in new[] { (0, 5), (9, 10) })
+            {
+                charge.Charges = before;
+                int count = stack.StackCount;
+                AssertReadout(before);
+                var offered = ReinkRows(grimoire).Single(row => !row.IsDisabled);
+                Assert.That(offered.Hint, Does.Match($@"(?i){before}/10\s*(?:to|->|→)\s*{after}/10")
+                    .And.Match(@"(?i)\b(?:1|one)\s+(?:(?:whole|entire)\s+)?ink vial\b"));
+                Assert.That(charge.Charges, Is.EqualTo(before));
+                Assert.That(stack.StackCount, Is.EqualTo(count));
+
+                Assert.True(Act(grimoire, offered.Command));
+                Assert.That(charge.Charges, Is.EqualTo(after));
+                Assert.That(Pack.Objects.Single(item => item.BlueprintName == "InkVial"), Is.SameAs(vial));
+                Assert.That(stack.StackCount, Is.EqualTo(count - 1));
+                Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(rentalInk));
+                Assert.That(Charges.Charges, Is.EqualTo(3), "The other carried book is untouched.");
+                AssertReadout(after);
+            }
+
+            Assert.False(ReinkRows(grimoire).Any(row => !row.IsDisabled));
+            Assert.That(stack.StackCount, Is.EqualTo(1));
+
+            void AssertReadout(int expected)
+            {
+                var document = ExamineDocumentBuilder.BuildInventory(grimoire, Actor);
+                Assert.NotNull(document);
+                Assert.That(document.ToPlainText(), Does.Contain($"Ink charges: {expected}/10"));
+            }
+        }
+
+        [Test]
+        public void AQuotedVialCannotBeReplacedByAnotherCarriedStack()
+        {
+            var quotedVial = Supply("InkVial", 2);
+            var quoted = ReinkRows(Book).Single(row => !row.IsDisabled);
+            Assert.True(Pack.RemoveObject(quotedVial));
+            Assert.True(Zone.AddEntity(quotedVial, 4, 4));
+            var otherVial = Supply("InkVial");
+            int rentalInk = RentalSystem.GetInk(Actor);
+
+            Assert.False(Act(Book, quoted.Command));
+            Assert.That(Charges.Charges, Is.EqualTo(3));
+            Assert.That(quotedVial.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(Zone.GetEntityCell(quotedVial), Is.SameAs(Zone.GetCell(4, 4)));
+            Assert.That(Pack.Objects.Single(item => item.BlueprintName == "InkVial"), Is.SameAs(otherVial));
+            Assert.That(otherVial.GetPart<StackerPart>().StackCount, Is.EqualTo(1));
+
+            var fresh = ReinkRows(Book).Single(row => !row.IsDisabled);
+            Assert.True(Act(Book, fresh.Command));
+            Assert.That(Charges.Charges, Is.EqualTo(8));
+            Assert.That(Units("InkVial"), Is.Zero);
+            Assert.That(quotedVial.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(rentalInk));
+        }
+
+        private InventoryAction[] ReinkRows(Entity grimoire) => InventorySystem.GetActions(Actor, grimoire)
+            .Where(action => action.Name == "Reink").ToArray();
+
         [Test] public void MissingVialOrFullBookRefusesWithoutChangingEitherWallet()
         {Assert.False(Act(Book,Reink));Supply("InkVial");Charges.Charges=10;Assert.False(Act(Book,Reink));Assert.AreEqual(1,Units("InkVial"));Assert.AreEqual(10,TradeSystem.GetDrams(Actor));}
         [TestCase(-1,10,5)][TestCase(11,10,5)][TestCase(0,0,5)][TestCase(1,10,0)][TestCase(1,10,-1)]
