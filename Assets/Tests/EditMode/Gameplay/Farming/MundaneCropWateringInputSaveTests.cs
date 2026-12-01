@@ -46,6 +46,8 @@ namespace CavesOfOoo.Tests
                 Menu = UI.Root.AddComponent<WorldActionMenuUI>(); UI.Input.WorldActionMenuUI = Menu;
             }
             public int Units => Vessel.GetPart<WaterskinPart>()?.Charges ?? Vessel.GetPart<LiquidVesselPart>().Volume;
+            public IEnumerable<InventoryAction> WateringRows => ((List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", Private).GetValue(Menu))
+                .Where(row => row.Command?.StartsWith(Prefix, StringComparison.Ordinal) == true);
             public InventoryAction Open()
             {
                 var state = typeof(InputHandler).GetField("_worldActionMenuReturnState", Private);
@@ -53,8 +55,7 @@ namespace CavesOfOoo.Tests
                 typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", Private)
                     .Invoke(UI.Input, new object[] { Crop, Zone.GetEntityCell(Crop), false });
                 Assert.True(Menu.IsOpen); Assert.AreSame(Crop, Menu.SelectedTarget);
-                var action = ((List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", Private).GetValue(Menu))
-                    .SingleOrDefault(a => a.Command == Command);
+                var action = WateringRows.SingleOrDefault(a => a.Command == Command);
                 Assert.NotNull(action, "The native crop menu must expose exact carried-water selection.");
                 return action;
             }
@@ -110,6 +111,31 @@ namespace CavesOfOoo.Tests
                 }
                 else { Assert.AreEqual(tick, f.Turns.TickCount); Assert.AreEqual(energy, f.Turns.GetEnergy(f.Player)); }
             }
+        }
+
+        [TestCase("flask")]
+        [TestCase("gourd")]
+        public void ActualWateringMenuNamesEqualFillVesselsAndSpendsOnlyTheChosenOne(string kind)
+        {
+            using var f = new Fixture(kind);
+            f.Vessel.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 3, Text = "Garden water" });
+            var spare = f.Content.Factory.CreateEntity(f.Vessel.BlueprintName);
+            spare.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.ColorMark, ColorIndex = 4 });
+            if (spare.GetPart<LiquidVesselPart>() is { } liquid) { liquid.LiquidId = "water"; liquid.Volume = 3; }
+            else spare.GetPart<WaterskinPart>().Charges = 3;
+            Assert.That(f.Player.GetPart<InventoryPart>().AddObject(spare), Is.True);
+            int tick = f.Turns.TickCount;
+
+            var selected = f.Open();
+            Assert.That(selected.Display, Does.Contain("[Garden water] (1 of 3)"));
+            Assert.That(f.WateringRows.Single(row => row.Command == Prefix + Uri.EscapeDataString(spare.ID)).Display,
+                Does.Contain("[Cyan mark] (1 of 3)"));
+            Assert.That(f.Turns.TickCount, Is.EqualTo(tick));
+            f.Select(selected);
+            Assert.That(f.Units, Is.EqualTo(2));
+            Assert.That(spare.GetPart<WaterskinPart>()?.Charges ?? spare.GetPart<LiquidVesselPart>().Volume, Is.EqualTo(3));
+            Assert.That(f.Crop.GetPart<CropPart>().MoistureTicks, Is.GreaterThan(0));
+            Assert.That(f.Turns.TickCount, Is.GreaterThan(tick));
         }
 
         [Test] public void CancellingTheRealMenuDoesNotWaterOrChargeTime()

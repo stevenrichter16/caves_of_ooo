@@ -401,6 +401,10 @@ Keeping an empty vessel for another kind of field work is an ordinary
 alternative to filling it with water.
 [Exact water and heat-proofing playtest](Verification/MachineSystems/CondenserVesselChoice20261201/README.md)
 
+At planted soil the watering row also carries a vessel’s label. A
+player can spend one carried measure in fair weather and keep a marked
+reserve. The ordinary shower remains a separate local opportunity.
+
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible
 amount and what stays in the pool. At Peat Works the moved mire

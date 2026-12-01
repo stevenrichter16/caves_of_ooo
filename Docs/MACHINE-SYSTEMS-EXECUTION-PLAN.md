@@ -1,3 +1,11 @@
+**Choose marked carried water at a dry crop — December 1, 2026.**
+Ordinary crop watering uses the same text labels and color marks as
+the condenser. Two equally filled marked flasks previously looked
+identical at the young Morrowfast emberwheat. Selecting a flask still
+spends one measure from that physical vessel. The result names it.
+The existing moisture and rain rules apply. Packaged verification
+of the new reader and wet crop is pending.
+
 **Choose the right flask at a steam vent — December 1, 2026.**
 The condenser’s pack and world choices now show each eligible
 vessel's text label or named color mark. Identical choices with the

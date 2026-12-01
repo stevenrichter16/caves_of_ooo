@@ -24,7 +24,8 @@ namespace CavesOfOoo.Core
             {
                 if (VesselInvalid(actor, vessel, out var skin, out var liquid) != null || FindVessel(actor, vessel.ID) != vessel) continue;
                 int available = skin != null ? skin.Charges : liquid.Volume;
-                actions.AddAction("WaterCrop", "water with " + vessel.GetDisplayName() + " (1 of " + available + ")",
+                string name = StorageLabels.WithMark(vessel, vessel.GetDisplayName());
+                actions.AddAction("WaterCrop", $"water with {name} (1 of {available})",
                     Prefix + Uri.EscapeDataString(vessel.ID), '\0', 19);
             }
         }
@@ -79,7 +80,7 @@ namespace CavesOfOoo.Core
                 transaction.AfterCommit(() => Diag.Record("crop", "HandWatered", actor, owner,
                     new { vesselId = vessel.ID, unitsSpent = 1, remaining = waterBefore - 1, moistureBefore, moistureAfter = MoisturePerUnit }));
                 transaction.AfterCommit(() => MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
-                    + vessel.GetDisplayName() + ". (" + (waterBefore - 1) + " water remain)"));
+                    + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + ". (" + (waterBefore - 1) + " water remain)"));
                 if (own) transaction.Commit();
                 return true;
             }
