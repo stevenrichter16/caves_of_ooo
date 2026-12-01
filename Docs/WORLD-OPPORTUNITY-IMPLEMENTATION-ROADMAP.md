@@ -1,3 +1,11 @@
+**Serve two buyers from the same bridge for #21–27 and #41–45.**
+Mira carries a perch from the marked west-bank camp box to Sella and
+can carry a separate bulb back west to Pell. Both trips used the same
+open lane in Mac play. The player stepped aside when the approach was
+blocked. Each buyer received their own goods, and Continue kept both
+payments. The sign, east-bank box and direct sales remain available.
+[Shared bridge playtest](Verification/MachineSystems/MorrowfastSharedBridge20261130/README.md)
+
 **Open a workshop loading verge for #21–27 and #41–45.**
 An ordinary loaded camp box can stand off the road at Cinderhold’s marked
 grass. Moving the box pauses its old agreement. The seller can set up a new

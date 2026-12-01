@@ -116,6 +116,7 @@ steps per leg. Booking keeps the exact stance and the regular fare. When
 Mira has delivered the fish, Pell’s separate offer can use her on the
 east side to carry a hearthbulb west. Each buyer keeps their own budget,
 goods and receipt.
+[Two loads through the same bridge lane](Verification/MachineSystems/MorrowfastSharedBridge20261130/README.md)
 
 ### Packing a one-measure bill
 

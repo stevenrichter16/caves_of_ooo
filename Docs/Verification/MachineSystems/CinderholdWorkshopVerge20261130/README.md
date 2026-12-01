@@ -17,7 +17,7 @@ Continue from that exact save. The route stayed within Cinderhold.
 | Checkpoint | Observed result |
 | --- | --- |
 | Placement at 9390 | The traveler set box 33206 down on the marked grass at (34,15). The placement advanced from 1 to 2. The original two-unit fire-moss stack stayed inside. |
-| New agreement at 10060 | Brinna identified the paused agreement at (66,12). The traveler stopped it and booked the new box at (34,15). The offer showed a minimum of two drams per unit and the first attempt at day 10 dawn. The one-off action preview also quoted about 53 steps and an eight-dram buyer-paid fare. |
+| New agreement at 10060 | Brinna identified the paused agreement at (66,12). The traveler stopped it and booked the new box at (34,15). The offer showed a minimum of two drams per unit and the first attempt at day 10 dawn. The one-off action preview also quoted about 53 steps and an eight-dram buyer-paid fare. Reading the same saved quote positions gives 27 steps to the box and 26 loaded steps to Brinna. |
 | Booked by 10820 | Brinna held 13 drams, five for the seller and eight for the workshop porter. The next attempt moved to day 11 dawn. |
 | Loaded at 11110 | Porter 33122 had the exact original stack. The box stayed put and empty. Fresh Continue kept the porter at (35,13) with the same load and escrow. Examine named Brinna as the destination. |
 | Received by 11620 | The porter reached Brinna and transferred the untouched two-unit stack to her. His purse rose from four to 12 drams. The escrow cleared and Brinna offered the seller five drams. |

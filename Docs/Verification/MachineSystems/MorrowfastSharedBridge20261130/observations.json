@@ -1,0 +1,1470 @@
+{
+  "build": {
+    "project": "/Users/steven/coo-verification/mac-82f5cc2df-20261127/Assets",
+    "commit": "3b287fd77b32c56a88326a688f4e70056d025763",
+    "result": "Succeeded",
+    "output": "/Users/steven/coo-verification/builds/mac-morrowfast-shared-bridge-20261130/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 365932429,
+    "seconds": 22.755111,
+    "messages": [
+      {
+        "type": "Log",
+        "content": "1 URP assets included in build\n- UniversalRP - Assets/Settings/UniversalRP.asset\n\t - Renderer2D - Assets/Settings/Renderer2D.asset - UnityEngine.Rendering.Universal.Renderer2DData\n\t - Village3DRenderer - Assets/Art3D/Village/Rendering/Village3DRenderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData\n"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Effects/Concrete/CoatedInPlasmaEffect.cs(44,23): warning CS0108: 'CoatedInPlasmaEffect.Owner' hides inherited member 'Effect.Owner'. Use the new keyword if hiding was intended."
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs(554,25): warning CS0162: Unreachable code detected"
+      },
+      {
+        "type": "Warning",
+        "content": "Assets/Scripts/Gameplay/Skills/ShortBlades_Backstab.cs(49,22): warning CS0414: The field 'ShortBlades_Backstab._isFlanked' is assigned but its value is never used"
+      },
+      {
+        "type": "Log",
+        "content": "Including Unity Splash Screen logo because 'Show Unity Logo' is enabled."
+      },
+      {
+        "type": "Warning",
+        "content": "Access token is empty. Native symbols will not be uploaded for this build. Please make sure you are signed in to the Unity Cloud."
+      }
+    ]
+  },
+  "fixture": {
+    "source": "/Users/steven/coo-verification/runs/SecondBowlCampBox20261130/fixture/50e670c30b6d48feb82756df64bd1cbc",
+    "tick": 8550,
+    "suppliedBulb": "71591",
+    "bulb": "71591",
+    "existingBulbs": [],
+    "northLaneBlocker": "71592",
+    "at": "(39, 10)"
+  },
+  "preservation": [
+    {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "3fcc7baabee077f3a2839ccb1a83b28bb7c2f06453bcfc7fe0065fe22782433b",
+        "Quick.json.bak": "fc949a389c51c19d10a139a292ccc577df0a595d4724a64e0a54bb3322647d28",
+        "Quick.sav.gz": "8d689df669c080687408ccc8ad6bd1571cbea16dc7348d3bf62e25ddad0e2a20",
+        "Quick.sav.gz.bak": "0eeef84ce34c6d7d63f95470e3d102624204c863dbf9381c8e6dc7fbe36c55bb"
+      },
+      "playerStopped": true
+    },
+    {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "345615829cba93fa49e053f544f5c5c6a78b643a68a4b3639428960b69fb42e6",
+        "Quick.json.bak": "cf34d5db3186d89e0d1950f422e06a563699a1888ac02c5dc32f46de4cafd30f",
+        "Quick.sav.gz": "df22ce8fb6c625ffb310726423c6482a7de2eb7fd7e9828c17de31dd5094ed27",
+        "Quick.sav.gz.bak": "df22ce8fb6c625ffb310726423c6482a7de2eb7fd7e9828c17de31dd5094ed27"
+      },
+      "playerStopped": true
+    },
+    {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "e393dff8377ceea98ca0690903583c88e25dd655f9131c190fdfee5bf8fc6d17",
+        "Quick.json.bak": "fcfe453f7dd6904f06b8b0299fd0dcef876fbfcd9afb726617ee5a5b74920003",
+        "Quick.sav.gz": "f899da74ebcef4c1031bef7dcd8b65be8edcdc1502e88ff8763f7c2f7ee3841f",
+        "Quick.sav.gz.bak": "45b0c143de88a58d044fb15bdbe58c68b5c2109e89e1bf85310aa5ff88517e25"
+      },
+      "playerStopped": true
+    }
+  ],
+  "sourceReview": "Passed. Reciprocal buyer check was tightened after the independent source review.",
+  "recordedPlayReview": "Passed.",
+  "tests": {
+    "before": {
+      "path": "/Users/steven/coo-verification/runs/MorrowfastSharedBridge20261130/red-placement.xml",
+      "sha256": "7934aa2c110781f502d1755c8a5bb19041eaba7b50e006b6bf76deb80db9da1e",
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "final": {
+      "path": "/Users/steven/coo-verification/runs/MorrowfastSharedBridge20261130/verified.xml",
+      "sha256": "b89658be36d9295c68c7071e72948024b8d56b68c9484851c31757558250ada3",
+      "total": 119,
+      "passed": 119,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "observations": [
+    {
+      "label": "matched-start",
+      "tick": 8550,
+      "at": "(39, 10)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 200,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Ready",
+      "Note": null,
+      "OrderID": null,
+      "Escrow": 0,
+      "Fare": 0,
+      "Price": 0,
+      "Payout": 0,
+      "BoxX": 0,
+      "BoxY": 0,
+      "LandingX": 0,
+      "LandingY": 0,
+      "boxAt": "(-1, -1)",
+      "boxPortable": true,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "7561d18428bddf822d38426e6cd836c4505049b92f1ead043842327e494f70f7"
+    },
+    {
+      "label": "west-placed",
+      "tick": 8780,
+      "at": "(21, 14)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 200,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Ready",
+      "Note": null,
+      "OrderID": null,
+      "Escrow": 0,
+      "Fare": 0,
+      "Price": 0,
+      "Payout": 0,
+      "BoxX": 0,
+      "BoxY": 0,
+      "LandingX": 0,
+      "LandingY": 0,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "93d5f18fab5d0c52f0b6fb989e35ffecd08f309b85bf7abb6fce6d1265ae07da"
+    },
+    {
+      "label": "stocked",
+      "tick": 8780,
+      "at": "(21, 14)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 200,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Ready",
+      "Note": null,
+      "OrderID": null,
+      "Escrow": 0,
+      "Fare": 0,
+      "Price": 0,
+      "Payout": 0,
+      "BoxX": 0,
+      "BoxY": 0,
+      "LandingX": 0,
+      "LandingY": 0,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "71590",
+          "actualOwner": "71590",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "bac3ac0e8a77b30dd3c9d9080d5671374a0c050f5898cc538fc9fb8bb3cb98a4"
+    },
+    {
+      "label": "fish-booked",
+      "tick": 9120,
+      "at": "(48, 20)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(17, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Collecting",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "71590",
+          "actualOwner": "71590",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "9ff11e27bb6bf7b335c43a8576fb842ff1f518a7ffabdf9b7aa00fce8c29ad33"
+    },
+    {
+      "label": "fish-blocked",
+      "tick": 9200,
+      "at": "(48, 18)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(21, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Collecting",
+      "Note": "The porter needs a clear loading spot and a walk back.",
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "71590",
+          "actualOwner": "71590",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "c84a1bee3b1449ee7c252c42f7f4f4c5e54fd0948d28255c953bc1fa10387546"
+    },
+    {
+      "label": "fish-blocked-continued",
+      "tick": 9200,
+      "at": "(48, 18)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(21, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Collecting",
+      "Note": "The porter needs a clear loading spot and a walk back.",
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "71590",
+          "actualOwner": "71590",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "c84a1bee3b1449ee7c252c42f7f4f4c5e54fd0948d28255c953bc1fa10387546"
+    },
+    {
+      "label": "clear-east",
+      "tick": 9230,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(22, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "3c0113d1b6c89410515e47ac7ee7ac4cf4acda4a6e72b3163e556ddafd2715a5"
+    },
+    {
+      "label": "fish-on-deck-west",
+      "tick": 9240,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(23, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "d9fb1cd48b753314ddfa87a289491a19f9ebb3d782c460ef35f04be97ab2c055"
+    },
+    {
+      "label": "fish-at-midspan",
+      "tick": 9250,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(24, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "45b0c143de88a58d044fb15bdbe58c68b5c2109e89e1bf85310aa5ff88517e25"
+    },
+    {
+      "label": "fish-on-deck-east",
+      "tick": 9260,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(25, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "f899da74ebcef4c1031bef7dcd8b65be8edcdc1502e88ff8763f7c2f7ee3841f"
+    },
+    {
+      "label": "fish-progress",
+      "tick": 9280,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(27, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "0eeef84ce34c6d7d63f95470e3d102624204c863dbf9381c8e6dc7fbe36c55bb"
+    },
+    {
+      "label": "fish-carry-continued",
+      "tick": 9280,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(27, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "0eeef84ce34c6d7d63f95470e3d102624204c863dbf9381c8e6dc7fbe36c55bb"
+    },
+    {
+      "label": "fish-settlement-approach",
+      "tick": 9540,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(48, 19)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "8d689df669c080687408ccc8ad6bd1571cbea16dc7348d3bf62e25ddad0e2a20"
+    },
+    {
+      "label": "settlement-resume",
+      "tick": 9540,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(48, 19)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 0,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Carrying",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 7,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [
+        {
+          "ID": "71588",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "8d689df669c080687408ccc8ad6bd1571cbea16dc7348d3bf62e25ddad0e2a20"
+    },
+    {
+      "label": "fish-receipt-window",
+      "tick": 9580,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(48, 16)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": null,
+      "pending": null,
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "2695",
+          "actualOwner": "2695",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "57e733fd1e6682f0cfde85b23797dd8b6a4e8230959394c5e739246b3c74265b"
+    },
+    {
+      "label": "bulb-booked",
+      "tick": 9590,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(48, 15)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": "71591",
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "b63133dcd05263cf25dd5a534b890d55e5e5bea4e426274d6b2a6e7a540b1f21"
+    },
+    {
+      "label": "bulb-carry-continued",
+      "tick": 9590,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(48, 15)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": "71591",
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "b63133dcd05263cf25dd5a534b890d55e5e5bea4e426274d6b2a6e7a540b1f21"
+    },
+    {
+      "label": "bulb-deck-a",
+      "tick": 9830,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(25, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": "71591",
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "7904aaf4f4f42e196cffadea9bf7a300fd7c5d032f0558cc6d55434b235b2c6a"
+    },
+    {
+      "label": "bulb-deck-b",
+      "tick": 9840,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(24, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": "71591",
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "4a9938f76e8505af7f665d11ac711faa1bcd1540b5d76fcc0bbbd864335bb0f4"
+    },
+    {
+      "label": "bulb-deck-c",
+      "tick": 9850,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(23, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 15,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 8,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": "71591",
+      "received": null,
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-owner:west-bank-courier",
+          "actualOwner": "morrowfast-owner:west-bank-courier",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "33433f206e7553947c1b3d1e2b769f6e1f33844c4efca43f84f60b3c9c6680c8"
+    },
+    {
+      "label": "bulb-receipt-check",
+      "tick": 9900,
+      "at": "(47, 16)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(21, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 23,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 1,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 0,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": null,
+      "received": "71591",
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-west-bank-produce",
+          "actualOwner": "morrowfast-west-bank-produce",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "f97f8b8435cd6f8dced97af88e80c9ff52daf4e2fef4f4420eed5d131a65feb5"
+    },
+    {
+      "label": "both-paid",
+      "tick": 9950,
+      "at": "(48, 20)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 24,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 0,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": null,
+      "received": "71591",
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-west-bank-produce",
+          "actualOwner": "morrowfast-west-bank-produce",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "df22ce8fb6c625ffb310726423c6482a7de2eb7fd7e9828c17de31dd5094ed27"
+    },
+    {
+      "label": "both-paid-continued",
+      "tick": 9950,
+      "at": "(48, 20)",
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 14)",
+      "player": "2695",
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "counter": "morrowfast-west-bank-produce",
+      "counterAt": "(22, 14)",
+      "workerPurse": 6,
+      "purse": 24,
+      "buyerPurse": 193,
+      "playerHP": 6,
+      "workerHP": 28,
+      "phase": "Delivered",
+      "Note": null,
+      "OrderID": "20032e11c66c47ef8c5c42a340317fa7",
+      "Escrow": 0,
+      "Fare": 6,
+      "Price": 1,
+      "Payout": 0,
+      "BoxX": 21,
+      "BoxY": 15,
+      "LandingX": 21,
+      "LandingY": 14,
+      "boxAt": "(21, 15)",
+      "boxPortable": false,
+      "Budget": 0,
+      "CourierAttempt": "b672ac554d244f37841d6be8ab92eb4c",
+      "pending": null,
+      "received": "71591",
+      "fish": [],
+      "bulbs": [
+        {
+          "ID": "71591",
+          "owner": "morrowfast-west-bank-produce",
+          "actualOwner": "morrowfast-west-bank-produce",
+          "count": 1
+        }
+      ],
+      "food": [
+        {
+          "ID": "71593",
+          "owner": "morrowfast-owner:southern-food-vendor",
+          "actualOwner": "morrowfast-owner:southern-food-vendor",
+          "count": 1
+        }
+      ],
+      "north": [
+        "71592"
+      ],
+      "quickSaveSha256": "df22ce8fb6c625ffb310726423c6482a7de2eb7fd7e9828c17de31dd5094ed27"
+    }
+  ],
+  "sameMidspan": {
+    "perchTick": 9250,
+    "bulbTick": 9840,
+    "position": "(24, 14)"
+  },
+  "screenshots": {
+    "01-west-bank-marker.png": "b511e049c18aa4f39d4ad0ddc3369423a979be56686f9ccf94fda6e8bf326acc",
+    "02-place-camp-box.png": "11da1f64841fdeaf1f746f07b835e10e18ffaaa3a2a8fa1120d61a2d50620189",
+    "03-sella-quote.png": "0770b94e8cf8869ac8b0ed09c215f32aa498b3e46d0ee1a4e1ddaae5738d82da",
+    "04-pell-quote.png": "2417802f05515694f55e2493ca6a352eb700a164c174367638309acf93c7f8af",
+    "05-paid-continue.png": "1ed8290009e9306ca8780c091e74d92424dbf94da9df5fd1614ca4030d4086cc"
+  },
+  "nativeEvidence": [
+    "/Users/steven/coo-verification/runs/MorrowfastSharedBridge20261130/packaged-equipment-5ye4moxa",
+    "/Users/steven/coo-verification/runs/MorrowfastSharedBridge20261130/packaged-equipment-dfqjmjw8",
+    "/Users/steven/coo-verification/runs/MorrowfastSharedBridge20261130/packaged-equipment-h7n34bfx"
+  ]
+}

@@ -1,3 +1,14 @@
+**Two loaded orders share Morrowfast’s west bridge — November 30, 2026.**
+A marked west-bank box let Mira carry one perch east to Sella. The
+quote used five steps to the box and 32 to Sella. An occupied approach
+paused collection and fresh Continue kept the reserved fish. After
+receipt, the player gave Mira one bulb on the east bank. She used the
+same open lane in reverse on a 31-step quote and delivered to Pell.
+Pell paid eight drams and Sella paid one. Fresh Continue kept both
+outcomes and the full payout. All 119 focused tests passed. Next make
+the booking terms easy to read and try another field-to-buyer loop.
+[Native shared crossing and both payouts](Verification/MachineSystems/MorrowfastSharedBridge20261130/README.md)
+
 **The Cinderhold workshop verge serves ordinary camp boxes — November 30, 2026.**
 In the signed Mac app, the trader carried the original loaded box to the
 gold mark west of the well square and set it down through Interact. Brinna
