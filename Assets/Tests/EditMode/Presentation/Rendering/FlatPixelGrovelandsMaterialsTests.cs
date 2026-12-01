@@ -305,7 +305,7 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.RemoveEntity(grass)); Assert.False(Ground(out _,out _)); Assert.False(View().LocalGround); Native(owner);
             grass=Add("Grass"); Assert.True(Ground(out _,out floor)); Assert.AreSame(grass,floor);
         }
-        [TestCase("coating")] [TestCase("cloud")] [TestCase("heat")] [TestCase("unknown-terrain")] [TestCase("cultivation")]
+        [TestCase("coating")] [TestCase("cloud")] [TestCase("heat")] [TestCase("unknown-terrain")]
         public void GreenGroundCannotEraseOtherCurrentTerrainOrIndependentState(string fault)
         {
             var grass=Add("Grass"); Native(grass); var actor=Add("Player");actor.GetPart<RenderPart>().RenderLayer=100; Assert.True(Ground(out _,out var floor));Assert.AreSame(grass,floor);
@@ -313,8 +313,22 @@ namespace CavesOfOoo.Tests
             if(fault=="cloud")zone.TileState.WriteCloud(X,Y,"veil-mist",3);
             if(fault=="heat")zone.TileState.AddHeat(X,Y,1);
             if(fault=="unknown-terrain")Add("StoneFloor");
-            if(fault=="cultivation")grass.AddPart(new CultivatedSoilPart());
             Assert.False(Ground(out _,out _));Assert.False(View().LocalGround);Assert.AreSame(actor,View().Owner);
+        }
+        [Test] public void CultivationReplacesGreenGroundWithAPreparedBedAndKeepsTheActor()
+        {
+            var grass = Add("Grass");
+            var actor = Add("Player");
+            actor.GetPart<RenderPart>().RenderLayer = 100;
+            Assert.True(Ground(out var before, out var floor));
+            Assert.AreSame(grass, floor);
+            grass.AddPart(new CultivatedSoilPart());
+
+            var prepared = View();
+            Assert.True(prepared.LocalGround);
+            Assert.AreEqual(FlatPixelGreyboxGround.DrySoil, prepared.GroundKind);
+            Assert.AreNotSame(before, prepared.GroundTile);
+            Assert.AreSame(actor, prepared.Owner);
         }
         [Test] public void HiddenForeignOrCustodiedGroundConflictCannotEraseDisclosedGrass()
         {
@@ -547,9 +561,13 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); NoFenWater(); Assert.False(View().LocalGround);
             grass.GetPart<RenderPart>().VisualVariant = ""; grass.AddPart(new CultivatedSoilPart());
             var crop = Add("DrawgourdCrop"); var part = crop.GetPart<CropPart>(); Assert.NotNull(part); int moisture = part.MoistureTicks, stage = part.GrowthStage;
-            var dry = View(); Assert.AreSame(crop,dry.Owner); Assert.NotNull(dry.ForegroundTile); FenWater(); var wet = NativeFenWater();
+            var dry = View(); Assert.AreSame(crop,dry.Owner); Assert.NotNull(dry.ForegroundTile);
+            Assert.True(dry.LocalGround);
+            Assert.AreEqual(moisture > 0 ? FlatPixelGreyboxGround.WetSoil : FlatPixelGreyboxGround.DrySoil, dry.GroundKind);
+            FenWater(); var wet = NativeFenWater();
             Assert.AreSame(crop,wet.Owner); Assert.AreSame(dry.ForegroundTile,wet.ForegroundTile); Assert.AreEqual(stage,part.GrowthStage); Assert.AreEqual(moisture,part.MoistureTicks);
-            Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); var again = View(); NoFenWater(); Assert.False(again.LocalGround);
+            Assert.True(zone.TileState.RemoveCoating(X,Y,"water")); var again = View(); Assert.True(again.LocalGround);
+            Assert.AreEqual(dry.GroundKind, again.GroundKind);
             Assert.AreSame(dry.GroundTile,again.GroundTile); Assert.AreSame(dry.ForegroundTile,again.ForegroundTile); Assert.AreEqual(dry.GroundColor,again.GroundColor);
         }
         [Test] public void FenWater_FiniteFrozenMixedDuplicateExpiredAndOwnedProjectionsKeepFallbackMarks()

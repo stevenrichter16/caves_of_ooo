@@ -101,6 +101,33 @@ namespace CavesOfOoo.Tests
             Assert.Null(zone.GetEntityCell(source));
         }
 
+        [TestCase("RepairTimberPile")]
+        [TestCase("SoddenWorksSalvage")]
+        public void UnnamedTimberSalvageShowsTheSameYieldWithAndWithoutTheTool(string blueprint)
+        {
+            var source = Place(blueprint);
+            var unavailable = WorldInteractionSystem.GatherActions(source, actor).Single(a => a.Name == "Harvest");
+            Assert.True(unavailable.IsDisabled);
+            Assert.AreEqual("dismantle for timber (4)", unavailable.Display);
+            Carry("Hatchet");
+            var ready = WorldInteractionSystem.GatherActions(source, actor).Single(a => a.Command == "Harvest");
+            Assert.False(ready.IsDisabled);
+            Assert.AreEqual(unavailable.Display, ready.Display);
+        }
+
+        [Test]
+        public void AuthoredTimberSourcesAndWoodCuttersMatchTheAuditCases()
+        {
+            var sources = Factory.Blueprints.Values.Where(b => b.Parts.Values.Any(fields =>
+                fields.TryGetValue("YieldBlueprint", out var yield) && yield == Product)).Select(b => b.Name);
+            CollectionAssert.AreEquivalent(new[] { Pallet, Rig, "RepairTimberPile", "SoddenWorksSalvage",
+                "Tree", "DeadTree", "HollowLog", "GleanersDryBranch" }, sources);
+            var cutters = Factory.Blueprints.Values.Where(b => b.Parts.TryGetValue("CuttingTool", out var tool)
+                && tool.TryGetValue("WoodStock", out var wood) && string.Equals(wood, "true", StringComparison.OrdinalIgnoreCase))
+                .Select(b => b.Name);
+            CollectionAssert.AreEquivalent(new[] { "Hatchet" }, cutters);
+        }
+
         [TestCase("Tree", 3)] [TestCase("DeadTree", 2)]
         public void ChoppingATreeClearsOnlyItsOwnObstacle(string blueprint, int yield)
         {
@@ -188,6 +215,53 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(container.Contents);
             Assert.AreSame(cell, zone.GetEntityCell(dagger));
             CollectionAssert.DoesNotContain(Inventory.Objects, dagger);
+        }
+
+        [TestCase("WellmeetGuestLocker")] [TestCase("CounterStoreChest")]
+        [TestCase("SoddenWorksLocker")] [TestCase("WoodenBarrel")]
+        [TestCase("Chest")] [TestCase("BaseChest")] [TestCase("StillleafFileCabinet")]
+        [TestCase("LockedChest")] [TestCase("Crate")] [TestCase("GantryExchangeCounter")]
+        [TestCase("QuillholdArchiveShelf")] [TestCase("CampBox")]
+        public void BreakingAnAuthoredContainerSpillsItsExactContents(string blueprint)
+        {
+            var owner = Place(blueprint);
+            var cell = zone.GetEntityCell(owner);
+            var container = owner.GetPart<ContainerPart>();
+            var cord = Factory.CreateEntity("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 3;
+            var contents = blueprint == "StillleafFileCabinet"
+                ? new[] { cord } : new[] { cord, Factory.CreateEntity("Dagger") };
+            foreach (var item in contents) Assert.True(container.AddItem(item));
+
+            Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(owner, 100, actor, zone));
+
+            Assert.Null(zone.GetEntityCell(owner));
+            Assert.IsEmpty(container.Contents);
+            Assert.AreEqual(3, cord.GetPart<StackerPart>().StackCount);
+            Assert.True(MovementSystem.TryMoveTo(actor, zone, 11, 10));
+            foreach (var item in contents)
+            {
+                Assert.AreSame(cell, zone.GetEntityCell(item));
+                Assert.Null(item.GetPart<PhysicsPart>().InInventory);
+                Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(item, autoEquip: false), actor, zone).Success);
+                Assert.Contains(item, Inventory.Objects);
+            }
+        }
+
+        [TestCase("PeatWorksStillCase")] [TestCase("CurationConservationCase")]
+        public void ProtectedFieldCasesRetainTheirExactContents(string blueprint)
+        {
+            var owner = Place(blueprint);
+            var container = owner.GetPart<ContainerPart>();
+            var cord = Factory.CreateEntity("KnotflaxCord");
+            cord.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(container.AddItem(cord));
+
+            Assert.False(WorldInteractionSystem.GatherActions(owner, actor).Any(a => a.Name is "Harvest" or "Break"));
+            Assert.AreEqual(DestroyVerdict.NotBreakable, DestructionSystem.Damage(owner, 100, actor, zone));
+            Assert.AreSame(owner, cord.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(3, cord.GetPart<StackerPart>().StackCount);
+            CollectionAssert.AreEqual(new[] { cord }, container.Contents);
         }
 
         [Test]
@@ -279,10 +353,12 @@ namespace CavesOfOoo.Tests
             string id = source.ID;
             var container = source.GetPart<ContainerPart>();
             var cord = container == null ? null : Factory.CreateEntity("KnotflaxCord");
+            var dagger = container == null ? null : Factory.CreateEntity("Dagger");
             if (cord != null)
             {
                 cord.GetPart<StackerPart>().StackCount = 3;
                 Assert.True(container.AddItem(cord));
+                Assert.True(container.AddItem(dagger));
             }
             Inventory.MaxWeight = 0;
             Assert.True(Harvest(source));
@@ -317,6 +393,9 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual((11, 10), restored.GetEntityPosition(spilled));
                 Assert.AreEqual(3, spilled.GetPart<StackerPart>().StackCount);
                 Assert.Null(spilled.GetPart<PhysicsPart>().InInventory);
+                var spilledDagger = restored.GetReadOnlyEntities().Single(e => e.ID == dagger.ID);
+                Assert.AreEqual((11, 10), restored.GetEntityPosition(spilledDagger));
+                Assert.Null(spilledDagger.GetPart<PhysicsPart>().InInventory);
             }
             var spent = PartRoundTripHelper.RoundTripEntity(source);
             Assert.True(restored.AddEntity(spent, 11, 10));

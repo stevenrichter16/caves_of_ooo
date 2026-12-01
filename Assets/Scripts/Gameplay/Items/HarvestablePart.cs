@@ -102,11 +102,15 @@ namespace CavesOfOoo.Core
                 if (!Harvested && canGather)
                 {
                     var actions = e.GetParameter<InventoryActionList>("Actions");
+                    string label = ActionText;
+                    if (NeedsHatchet && label == "harvest")
+                        label = YieldMin == YieldMax && YieldChance == 100 && YieldMin is > 0 and <= MaximumYieldCount
+                            ? $"dismantle for timber ({YieldMin})" : "dismantle for timber";
                     string blocker = TimberBlocker();
-                    if (blocker != null) actions?.AddDisabled("Harvest", ActionText, "timber-unavailable", blocker, 'h', 20);
+                    if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
                     else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
-                        actions.AddDisabled("Harvest", ActionText, "missing-hatchet", HatchetRequired, 'h', 20);
-                    else actions?.AddAction("Harvest", ActionText, "Harvest", 'h', 20);
+                        actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
+                    else actions?.AddAction("Harvest", label, "Harvest", 'h', 20);
                 }
                 return true;
             }

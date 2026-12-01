@@ -79,7 +79,7 @@ Use the same category coverage for these. Each row starts with one action in the
 | 25 | Re-ink a partly charged grimoire. | Every refillable grimoire and its compatible ink sources at empty, partial, and full charge. | Only the needed ink is spent and the reader shows the updated charge. |
 | 26 | Refill an unlit torch from an oil flask. | Every refillable light and accepted fuel source. | The fuel increases by the quoted amount, the light stays unlit, and the fuel source updates. |
 | 27 | Repair a damaged well lining with its accepted substitute. | Every repair recipe with an alternate material or grade. | The matching material is spent once and the same object shows its repaired state. |
-| 28 | Read a recipe book that teaches a single recipe. | Every recipe book and granted learning variant, including reading a known book a second time. | The promised recipes appear once and remain learned when the book leaves the pack. |
+| 28 | Read the starter recipe book. | Every authored recipe book and supported lesson form, including single-recipe fixtures and reading a known book a second time. | The promised recipes appear once and remain learned when the book leaves the pack. |
 | 29 | Make ink at a botanical ink desk. | Every desk and supported recipe, including short and exact stock. | The quote matches the inputs consumed and ink received. |
 | 30 | Gather the loosened clay from a rain-exposed seam. | Every environmental opportunity with a visible cue and a finite gather action. | The cue reflects the current deposit and changes when the available material is taken. |
 | 31 | Return a rented item to its desk. | Every accepted rental item and desk, including modified or damaged rentals where permitted. | The exact item changes hands and the refund matches the displayed terms. |
@@ -93,6 +93,23 @@ Use the same category coverage for these. Each row starts with one action in the
 | 39 | Direct heat at an ice-coated tile from a hearth nozzle. | Every heat delivery method that can act on a coating, across its supported materials. | The chosen tile reacts to the delivered heat and the source pays only the quoted fuel or charge. |
 | 40 | Distil brine and choose to keep the crust. | Every processing choice that trades one output for another or uses a different destination. | The chosen yields and destinations agree with the preview and drawing one output does not pay out the other choice. |
 
-## Reported issue
+## November 30 fixes
 
-- **Merchant item Examine.** Clicking a listed item in a shop can take the player to Buy item with no Examine choice. Provide an obvious Examine action on the listing and the item confirmation. Closing the reader should return to the same item or pending quote.
+- `b92fc41a7` and `a9fcb8afd` add an explicit Store action to the container popup and group its item picker by category.
+- `08200f194` adds merchant item Examine, paid pack healing, flask requirements for liquid brewing, campfire placement, and the wooden hoe.
+- `e8c99b71b` adds name-only item choices in expanded world menus, native art for hoe-tilled soil, recipe weights and requirements, collapsed recipe categories, in-place crafting, and counted drop and sale. The focused Unity run had 670 passes, zero failures, and three inconclusive renderer allocation probes. The universal Mac package built successfully. Interactive validation remains open.
+
+## First category audit
+
+- **1. Container contents.** `HollowLog` is the only authored container with timber salvage. The standard Break action is also relevant for `WellmeetGuestLocker`, `CounterStoreChest`, `SoddenWorksLocker`, `WoodenBarrel`, `Chest`, `BaseChest`, `StillleafFileCabinet`, `LockedChest`, `Crate`, `GantryExchangeCounter`, `QuillholdArchiveShelf`, and `CampBox`. The iron field case and botanical conservation case are protected fixtures and deliberately offer neither action.
+- **2. Timber sources.** Inherited blueprint data gives eight sources. `Tree` yields 3, `DeadTree` yields 2, `HollowLog` yields 1, `RepairTimberPile` and `SoddenWorksSalvage` each yield 4, `GleanersTimberPallet` and `AbandonedFieldWorkRig` each yield 2, and `GleanersDryBranch` yields 1 under its dry-ground and seasonal rules. The hatchet is the only authored wood-stock cutter. Hollow stumps give coins, the old stump serves a quest, and processing a sealbark slat is a pack recipe. The timber pile and collapsed drying frame previously offered generic “harvest” wording. Their shared fallback now identifies timber and a fixed yield in both the available and disabled row.
+- The Unity tests broke the 12 authored breakable containers and took the spilled items through ordinary pickup, including the single-slot cabinet. A round trip restored the log's spilled cord stack and dagger with their original identities. Both protected cases retained their contents. The timber tests covered all eight sources, including the generated dry branch. The Grovelands follow-up verified the prepared bed with an actor and a crop, and verified that floodwater takes over its ground layer until the water is gone. Interactive depth and site coverage remain open.
+- **3–5. Fire.** The first content scan found torches, wickrush candles, and flint strikers as portable ignition sources. The choices also depend on nearby fires and, for targets that accept it, carried fire moss. Campfires, field campfires, hearths, and cooking coals have distinct fire states. Fuel-bearing props and consumables include wooden barrels, oil seeps, and lantern oil. Follow the target's existing ignition and cooking rules to derive the eligible combinations, then exercise each. The current hearth picker already has a torch-and-flint input test.
+
+## Sprite identity and behavior
+
+Use `RenderPart.VisualID` and its authored variant to give an entity a stable base appearance. Route its in-world sprite and Examine portrait through the same base selection. Biome and terrain can select a regional atlas for that appearance. Migrate by family and use the existing blueprint fallback for older saves that lack a visual ID.
+
+Let Parts expose only the visual states they own. A crop Part can change a plant's growth frame, and fire can add its overlay. Tool access, salvage yield, storage contents, and other action rules should be readable through their own Parts and leave the base appearance alone. Use an appearance-specific check for malformed art, and respect the entity's placement and visibility when drawing it.
+
+For each migrated family, add and remove a nonvisual Part on a real authored entity and compare the base sprite and Examine portrait before and after. Then change a supported visual state and verify the intended frame or overlay. Include a legacy save, a regional variant, and a custom visual override. Start with trees and soil, where the player already found these gaps.
