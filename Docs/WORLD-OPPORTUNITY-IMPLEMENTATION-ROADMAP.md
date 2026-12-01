@@ -406,6 +406,11 @@ player can spend one carried measure in fair weather and keep a marked
 reserve. The ordinary shower remains a separate local opportunity.
 [Exact flask and saved crop growth](Verification/MachineSystems/CropVesselChoice20261201/README.md)
 
+**Second pass across #13–14 and #36.** Hot ash is another source of
+steady heat for a still. The result names the disclosed source that
+settled the mire, and the clay row explains when a fire is needed.
+The ordinary scraper can take a finite scale separately from the heat.
+
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible
 amount and what stays in the pool. At Peat Works the moved mire

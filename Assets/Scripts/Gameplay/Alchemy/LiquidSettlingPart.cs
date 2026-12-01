@@ -104,12 +104,19 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>The steady natural heat (a steam vent, an ash bed) within reach of the still, which pays a settling batch with no fuel but cannot bake clay; null when there is none.</summary>
-        Entity FindVent(Zone zone) => NaturalHeat.Find(zone, zone?.GetEntityCell(ParentEntity), FireReach);
+        Entity FindNaturalHeat(Zone zone) => NaturalHeat.Find(zone, zone?.GetEntityCell(ParentEntity), FireReach);
 
-        /// <summary>Why baking has no fire: a vent beside the still settles mire but is not a kiln, and the text says so rather than just "no fire".</summary>
-        static string NoFireToBake(bool hasVent) => hasVent
-            ? "The vent is not hot enough to bake clay. Baking needs a lit fire beside the still."
-            : "Baking clay needs a lit fire beside the still.";
+        static string NaturalHeatName(Zone zone, Entity source)
+            => WorldResourceActions.DisclosedGroundOccupant(source, zone, zone?.GetEntityCell(source))
+                ? source.GetDisplayName() : null;
+
+        static string NoFireToBake(Zone zone, Entity natural)
+        {
+            if (natural == null) return "Baking clay needs a lit fire beside the still.";
+            string name = NaturalHeatName(zone, natural);
+            return (string.IsNullOrEmpty(name) ? "Nearby steady heat" : "The " + name)
+                + " is not hot enough to bake clay. Baking needs a lit fire beside the still.";
+        }
 
         static bool VisibleHeat(Zone zone, Entity source)
             => source != null && zone.GetEntityCell(source)?.IsVisible == true && source.GetPart<RenderPart>() is { Visible: true };
@@ -117,10 +124,10 @@ namespace CavesOfOoo.Core
         static string VisibleFuelShortfall(Zone zone, Entity fullest)
             => VisibleHeat(zone, fullest) ? " The fullest nearby fire has " + Math.Floor(fullest.GetPart<FuelPart>().FuelMass) + "." : "";
 
-        (Entity Vent, Entity Fire, string Code, string Reason) SettlingHeat(Zone zone)
+        (Entity Natural, Entity Fire, string Code, string Reason) SettlingHeat(Zone zone)
         {
-            var vent = FindVent(zone);
-            if (vent != null) return (vent, null, null, null);
+            var natural = FindNaturalHeat(zone);
+            if (natural != null) return (natural, null, null, null);
             var fire = FindFire(zone, out var fullest);
             if (fire != null) return (null, fire, null, null);
             return fullest == null
@@ -128,11 +135,11 @@ namespace CavesOfOoo.Core
                 : (null, null, "fuel_short", "Settling burns " + FuelPerBatch + " fuel per flask." + VisibleFuelShortfall(zone, fullest));
         }
 
-        (Entity Fire, string Code, string Reason) BakingHeat(Zone zone, bool hasVent)
+        (Entity Fire, string Code, string Reason) BakingHeat(Zone zone, Entity natural)
         {
             var fire = FindFire(zone, out var fullest, ClayFuel);
             if (fire == null)
-                return fullest == null ? (null, "no_fire", NoFireToBake(hasVent))
+                return fullest == null ? (null, "no_fire", NoFireToBake(zone, natural))
                     : (null, "fuel_short", "Baking burns " + ClayFuel + " fuel." + VisibleFuelShortfall(zone, fullest));
             var fuel = fire.GetPart<FuelPart>();
             if (!WorldResourceActions.Finite(fuel.MaxFuel) || fuel.MaxFuel < fuel.FuelMass || fuel.FuelMass - ClayFuel >= fuel.FuelMass)
@@ -155,11 +162,23 @@ namespace CavesOfOoo.Core
                 ? " Ready now: " + fire.GetDisplayName() + " ("
                     + fire.GetPart<FuelPart>().FuelMass.ToString("0.##", CultureInfo.InvariantCulture) + " fuel)." : "");
 
-        static string SettlingQuote(Zone zone, Entity vent, Entity fire, int batches)
+        static string SettlingQuote(Zone zone, Entity natural, Entity fire, int batches)
         {
-            if (vent != null) return "The still can use steady heat from " + (VisibleHeat(zone, vent) ? vent.GetDisplayName() : "a nearby vent or ash bed") + " right now.";
+            if (natural != null)
+            {
+                string name = NaturalHeatName(zone, natural);
+                return string.IsNullOrEmpty(name) ? "The still can use nearby steady heat right now."
+                    : "The still can use steady heat from the " + name + " right now.";
+            }
             return batches == 1 ? FuelQuote(zone, fire, FuelPerBatch)
                 : "Uses " + (batches * (long)FuelPerBatch) + " fuel across nearby fires.";
+        }
+
+        static string SettlingPlace(Zone zone, Entity natural)
+        {
+            if (natural == null) return "over the fire";
+            string name = NaturalHeatName(zone, natural);
+            return string.IsNullOrEmpty(name) ? "using nearby steady heat" : "using heat from the " + name;
         }
 
         static string BakeQuote(Zone zone, Entity fire, int volume)
@@ -204,9 +223,9 @@ namespace CavesOfOoo.Core
             string state = heat.Reason;
             if (state == null)
             {
-                int batches = heat.Vent != null ? settleable.Length : Capacity(zone, settleable.Length);
+                int batches = heat.Natural != null ? settleable.Length : Capacity(zone, settleable.Length);
                 int yield = settleable.Take(batches).Sum(o => o.GetPart<LiquidVesselPart>().Volume / Ratio);
-                string heatText = SettlingQuote(zone, heat.Vent, heat.Fire, batches);
+                string heatText = SettlingQuote(zone, heat.Natural, heat.Fire, batches);
                 state = "You can settle your mire into " + yield + " clean water or oil from " + batches
                     + (batches == 1 ? " flask. " : " flasks. ") + heatText;
             }
@@ -215,7 +234,7 @@ namespace CavesOfOoo.Core
             if (bakingFlasks.Length == 0) return state;
             var bakeable = bakingFlasks.Where(v => BakeVolume(v, v.Volume)).ToArray();
             if (bakeable.Length == 0) return state + "\n" + InvalidBakeVolume;
-            var bake = BakingHeat(zone, heat.Vent != null);
+            var bake = BakingHeat(zone, heat.Natural);
             if (bake.Reason != null) return state + "\n" + bake.Reason;
             var storage = BakingStorage(actor, zone, ParentEntity.GetPart<FieldPickupPlanPart>());
             bool roomInBox = storage != null && BoxBakingRoom(storage) == null;
@@ -253,7 +272,7 @@ namespace CavesOfOoo.Core
             var flasks = CarriedMire(actor);
             if (flasks.Length == 0) return;   // the zone scan for a fire is only worth doing for a player who carries mire
             var heat = SettlingHeat(zone);
-            string quote = heat.Reason == null ? SettlingQuote(zone, heat.Vent, heat.Fire, 1) : null;
+            string quote = heat.Reason == null ? SettlingQuote(zone, heat.Natural, heat.Fire, 1) : null;
             for (int n = 0; n < flasks.Length; n++)
             {
                 var flask = flasks[n]; var vessel = flask.GetPart<LiquidVesselPart>(); string tag = flasks.Length > 1 ? " #" + (n + 1) : "";
@@ -267,13 +286,13 @@ namespace CavesOfOoo.Core
             var settleable = SettleableFlasks(flasks);
             if (settleable.Length >= 2 && heat.Reason == null)
             {
-                int batches = heat.Vent != null ? settleable.Length : Capacity(zone, settleable.Length);
+                int batches = heat.Natural != null ? settleable.Length : Capacity(zone, settleable.Length);
                 int yield = 0; for (int i = 0; i < batches; i++) yield += settleable[i].GetPart<LiquidVesselPart>().Volume / Ratio;
                 string scope = batches == settleable.Length ? "all " + batches + " flasks" : batches + " of " + settleable.Length + " flasks";
-                string batchQuote = SettlingQuote(zone, heat.Vent, heat.Fire, batches);
+                string batchQuote = SettlingQuote(zone, heat.Natural, heat.Fire, batches);
                 AddSettleChoices(actions, "SettleAll", scope, yield, batchQuote, AllCommand + Water, AllCommand + Oil, 10);
             }
-            AddBakeRows(actor, zone, actions, flasks, heat.Vent != null);
+            AddBakeRows(actor, zone, actions, flasks, heat.Natural);
         }
 
         static void AddSettleChoices(InventoryActionList actions, string name, string scope, int yield, string heat,
@@ -288,7 +307,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>One "bake" row per flask holding enough mire: boils the water off and bakes what is left into one fire clay. Needs the camp's hands (the content factory), a lit fire that can spare ten fuel, and room in the pack.</summary>
-        void AddBakeRows(Entity actor, Zone zone, InventoryActionList actions, Entity[] flasks, bool hasVent)
+        void AddBakeRows(Entity actor, Zone zone, InventoryActionList actions, Entity[] flasks, Entity natural)
         {
             if (AlchemyStillPart.Factory == null) return;
             (Entity Fire, string Code, string Reason)? heat = null;
@@ -304,7 +323,7 @@ namespace CavesOfOoo.Core
                     actions.AddDisabled("BakeClay", label, "invalid_volume", InvalidBakeVolume, '\0', 8);
                     continue;
                 }
-                heat ??= BakingHeat(zone, hasVent);
+                heat ??= BakingHeat(zone, natural);
                 var offer = heat.Value;
                 string command = BakeCommand + flask.ID + "|" + vessel.Volume.ToString(CultureInfo.InvariantCulture);
                 if (offer.Reason != null || room != null)
@@ -360,7 +379,7 @@ namespace CavesOfOoo.Core
             if (f.Length == 4 && (storage == null || BakingDestination(plan) != f[3]))
                 return Reject(actor, "changed_storage", "The linked pickup box changed. Check the still again.");
             string room = storage == null ? BakingRoom(pack) : BoxBakingRoom(storage);
-            var offer = BakingHeat(zone, FindVent(zone) != null);
+            var offer = BakingHeat(zone, FindNaturalHeat(zone));
             if (offer.Reason != null) return Reject(actor, offer.Code, offer.Reason);
             if (room != null) return Reject(actor, "no_room", room);
             var fire = offer.Fire;
@@ -474,7 +493,8 @@ namespace CavesOfOoo.Core
             if (volume < Ratio) return Reject(actor, "too_little", "Settling needs at least " + Ratio + " mire in one flask.");
             var offer = SettlingHeat(zone);
             if (offer.Reason != null) return Reject(actor, offer.Code, offer.Reason);
-            bool vent = offer.Vent != null; Entity fire = offer.Fire;
+            Entity natural = offer.Natural; Entity fire = offer.Fire;
+            string heatDescription = SettlingPlace(zone, natural);
             bool own = tx == null; tx ??= new InventoryTransaction();
             try
             {
@@ -485,10 +505,10 @@ namespace CavesOfOoo.Core
                 var owner = ParentEntity;
                 tx.AfterCommit(() =>
                 {
-                    MessageLog.Add("You settle " + volume + " mire " + (vent ? "on the vent's heat" : "over the fire")
+                    MessageLog.Add("You settle " + volume + " mire " + heatDescription
                         + ": " + yield + " " + target + " runs into the flask. "
                         + (volume - yield) + " measures of mire are discarded as dregs.");
-                    Diag.Record("liquid", "Settled", actor, owner, new { from = Feed, to = target, units = volume, yield, fuel = spend, heat = vent ? "vent" : "fire" });
+                    Diag.Record("liquid", "Settled", actor, owner, new { from = Feed, to = target, units = volume, yield, fuel = spend, heat = natural != null ? "vent" : "fire" });
                 });
                 if (own) tx.Commit();
                 return true;
@@ -511,14 +531,16 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(ParentEntity, actor, command)) return Reject(actor, "in_progress", "The still is already being worked.");
-                string target = f[1]; int batches = 0, produced = 0; long discarded = 0; var owner = ParentEntity; bool vent = FindVent(zone) != null;
+                string target = f[1]; int batches = 0, produced = 0; long discarded = 0; var owner = ParentEntity;
+                var natural = FindNaturalHeat(zone);
+                string heatDescription = SettlingPlace(zone, natural);
                 foreach (var flask in flasks)
                 {
-                    var fire = vent ? null : FindFire(zone, out _); if (!vent && fire == null) break;
+                    var fire = natural != null ? null : FindFire(zone, out _); if (natural == null && fire == null) break;
                     if (!transaction.TryClaim(flask, actor, command) || (fire != null && !transaction.TryClaim(fire, actor, command))) return Reject(actor, "in_progress", "The still is already being worked.");
                     var vessel = flask.GetPart<LiquidVesselPart>(); var fuel = fire?.GetPart<FuelPart>(); float fuelBefore = fuel != null ? fuel.FuelMass : 0f; int volume = vessel.Volume, yield = volume / Ratio; float spend = fuel != null ? FuelPerBatch : 0f;
                     transaction.Do(() => { vessel.LiquidId = target; vessel.Volume = yield; if (fuel != null) fuel.FuelMass = fuelBefore - FuelPerBatch; }, () => { vessel.LiquidId = Feed; vessel.Volume = volume; if (fuel != null) fuel.FuelMass = fuelBefore; });
-                    transaction.AfterCommit(() => Diag.Record("liquid", "Settled", actor, owner, new { from = Feed, to = target, units = volume, yield, fuel = spend, heat = vent ? "vent" : "fire" }));
+                    transaction.AfterCommit(() => Diag.Record("liquid", "Settled", actor, owner, new { from = Feed, to = target, units = volume, yield, fuel = spend, heat = natural != null ? "vent" : "fire" }));
                     batches++;
                     produced += yield;
                     discarded += volume - yield;
@@ -530,7 +552,7 @@ namespace CavesOfOoo.Core
                 }
                 int done = batches, total = flasks.Length, made = produced;
                 transaction.AfterCommit(() => MessageLog.Add("You settle " + done + (done == total ? " flasks" : " of " + total + " flasks")
-                    + " of mire " + (vent ? "on the vent's heat" : "over the fire") + ": " + made + " " + target
+                    + " of mire " + heatDescription + ": " + made + " " + target
                     + ". " + discarded + " measures of mire are discarded as dregs."));
                 if (own) transaction.Commit();
                 return true;

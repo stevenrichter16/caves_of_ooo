@@ -1,3 +1,13 @@
+**The still distinguishes hot ash from steam — December 1, 2026.**
+Natural heat already settles mire without fuel. The action result and
+clay refusal now name the same disclosed source as the preview.
+An unseen source uses general steady-heat wording. Clay still needs
+a lit fire. Six native cases reproduced the old vent wording and all
+348 targeted checks passed. At the authored Workshop site, old Mac
+play confirmed both mismatches after moving the original camp still
+to a bed of hot ash and combining two carried four-mire flasks.
+Candidate play is pending.
+
 **Choose marked carried water at a dry crop — December 1, 2026.**
 Ordinary crop watering uses the same text labels and color marks as
 the condenser. Two equally filled marked flasks previously looked

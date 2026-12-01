@@ -19,6 +19,11 @@ namespace CavesOfOoo.Tests
 
         Entity Still(int x = 11) => Place("AlchemyStill", x, 10);
         Entity Vent(int x = 9, string blueprint = "SteamVent") => Place(blueprint, x, 10);
+        void Disclose(Entity owner)
+        {
+            var cell = Zone.GetEntityCell(owner);
+            cell.IsVisible = cell.Explored = true;
+        }
         Entity Fire(int x = 9, float fuel = 25f) { var f = Place("SpreadCookingCoals", x, 10); f.GetPart<FuelPart>().FuelMass = fuel; f.GetPart<ThermalPart>().Temperature = 500; return f; }
         float Fuel(Entity f) => f.GetPart<FuelPart>().FuelMass;
         LiquidVesselPart Vessel(Entity f) => f.GetPart<LiquidVesselPart>();
@@ -38,7 +43,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AVentBesideTheStillSettlesMireWithNoFireAndSpendsNoFuel()
         {
-            var still = Still(); Vent(); var flask = Flask(12, "bog-mire");
+            var still = Still(); Disclose(Vent()); var flask = Flask(12, "bog-mire");
             Assert.True(Rows(still).Any(a => !a.IsDisabled), "a vent two cells away is heat enough for settling"); StringAssert.Contains("vent", Rows(still).First(a => !a.IsDisabled).Hint.ToLowerInvariant());
             Assert.True(Act(still, Row(still, "water")), string.Join("|", MessageLog.GetRecent(3)));
             Assert.AreEqual("water", Vessel(flask).LiquidId); Assert.AreEqual(3, Vessel(flask).Volume, "still four mire to one; nothing is created");
@@ -67,6 +72,60 @@ namespace CavesOfOoo.Tests
         [Test] public void AnAshBedCountsToo_TheRuleIsTheTerrainsDeclaredHeatNotAName()
         {
             var still = Still(); Vent(9, "AshBed"); var flask = Flask(12, "bog-mire"); Assert.True(Act(still, Row(still, "water"))); Assert.AreEqual("water", Vessel(flask).LiquidId);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AshHeatingAndClayRefusalAgreeWithTheDisclosedSource(bool ashVisible)
+        {
+            var still = Still();
+            var ash = Place("AshBed", 11, 9);
+            if (ashVisible) Disclose(ash);
+            Disclose(Vent(13));
+            var flask = Flask(12, "bog-mire");
+            string heat = ashVisible ? "bed of hot ash" : "nearby steady heat";
+            var rows = WorldRows(still);
+            var baking = rows.Single(row => row.Name == "BakeClay");
+            var settling = Rows(still).First(row => !row.IsDisabled);
+
+            Assert.That(baking.IsDisabled, Is.True);
+            Assert.That(baking.DisabledReason, Does.Contain(heat).IgnoreCase);
+            Assert.That(baking.DisabledReason, Does.Contain("lit fire"));
+            Assert.That(Read(still), Does.Contain(baking.DisabledReason));
+            Assert.That(settling.Hint, Does.Contain(heat).IgnoreCase);
+            Assert.That(settling.Hint, Does.Not.Contain("steam vent").IgnoreCase);
+            if (!ashVisible) Assert.That(settling.Hint, Does.Not.Contain("bed of hot ash").IgnoreCase);
+            Assert.That(Act(still, "BakeClay|" + flask.ID + "|12"), Is.False);
+            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain(baking.DisabledReason));
+            Assert.That(Vessel(flask).Volume, Is.EqualTo(12));
+            Assert.That(Clay(), Is.Zero);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        public void ASettlingReceiptNamesTheDisclosedNaturalHeatWithoutSpendingFireFuel(bool ashVisible, bool batch)
+        {
+            var still = Still();
+            var ash = Place("AshBed", 11, 9);
+            if (ashVisible) Disclose(ash);
+            Disclose(Vent(13));
+            var fire = Fire(10, 25f);
+            var flask = Flask(12, "bog-mire");
+            var second = batch ? Flask(8, "bog-mire") : null;
+            var command = batch ? AllRows(still).Single(row => row.Command == "SettleAll|water").Command : Row(still, "water");
+
+            Assert.That(Act(still, command), Is.True);
+            string receipt = string.Join(" ", MessageLog.GetRecent(3));
+            Assert.That(receipt, Does.Contain(ashVisible ? "bed of hot ash" : "nearby steady heat").IgnoreCase);
+            Assert.That(receipt, Does.Not.Contain("vent").IgnoreCase);
+            if (!ashVisible) Assert.That(receipt, Does.Not.Contain("bed of hot ash").IgnoreCase);
+            Assert.That(Vessel(flask).LiquidId, Is.EqualTo("water"));
+            Assert.That(Vessel(flask).Volume, Is.EqualTo(3));
+            if (batch) Assert.That(Vessel(second).Volume, Is.EqualTo(2));
+            Assert.That(Fuel(fire), Is.EqualTo(25f));
+            Assert.That(ash.HasPart<SourceStockPart>(), Is.False);
         }
 
         [Test] public void SettleAllUsesTheVentForEveryFlaskWithNoFuelCap()
@@ -145,7 +204,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheReaderSaysTheVentIsDoingTheWork_AndNamesNoFuel()
         {
-            var still = Still(); Vent(); Flask(12, "bog-mire"); string text = Read(still); StringAssert.Contains("settle your mire", text); StringAssert.Contains("vent", text.ToLowerInvariant()); StringAssert.DoesNotContain("fuel", text.ToLowerInvariant());
+            var still = Still(); Disclose(Vent()); Flask(12, "bog-mire"); string text = Read(still); StringAssert.Contains("settle your mire", text); StringAssert.Contains("vent", text.ToLowerInvariant()); StringAssert.DoesNotContain("fuel", text.ToLowerInvariant());
         }
 
         [Test]
@@ -333,6 +392,8 @@ namespace CavesOfOoo.Tests
             StandAt(27); var kit = Carry("CampStill"); var row = SetDownRows(kit).FirstOrDefault(r => Dir(r) == "east");
             Assert.NotNull(row, "two cells from the vent is open ground: " + string.Join(" / ", Actions(kit).Select(a => a.Display + (a.IsDisabled ? " [" + a.DisabledCode + "]" : ""))));
             Assert.True(Act(kit, row.Command), string.Join("|", MessageLog.GetRecent(3)));
+            var sourceCell = wild.GetEntityCell(Vent());
+            sourceCell.IsVisible = sourceCell.Explored = true;
             var flask = Flask(12, "bog-mire"); var settle = Actions(kit).First(a => a.Name == "SettleLiquid" && !a.IsDisabled && a.Command.Contains("|water|")); StringAssert.Contains("vent", settle.Hint.ToLowerInvariant());
             Assert.True(Act(kit, settle.Command), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual("water", flask.GetPart<LiquidVesselPart>().LiquidId); Assert.AreEqual(3, flask.GetPart<LiquidVesselPart>().Volume);
             // the refusal beside the vent, with a control that it is the vent, is TheCellBesideTheVentIsRefusedBecauseOfTheVent_AndTheSameCellIsOpenWithoutIt

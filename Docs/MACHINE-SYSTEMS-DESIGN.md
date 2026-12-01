@@ -972,6 +972,12 @@ well or spring. Actual Sodden catches and a Gleaners garden watering join
 that supply to ordinary crop growth, with both stages saved and reloaded.
 [Evidence](Verification/MachineSystems/CondenserWaterVessels20261126/README.md)
 
+The camp still can use a visible bed of hot ash or a steam vent for
+low-heat settling. Its preview and result name the heat source, and
+the clay refusal explains why the same heat cannot bake clay. An
+undisclosed source appears as nearby steady heat. Heat and the finite
+stock of scale are separate uses of the same terrain.
+
 Ordinary watering shows the carried vessel's text label or named
 color mark beside its water amount. The same mark appears in the
 result. A dry crop costs one unit from the exact flask the player selects.
