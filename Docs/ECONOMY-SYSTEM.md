@@ -161,6 +161,23 @@ wallet at 43. A separate Continue kept that return. Each of the five
 note and rental actions took one turn. Ordinary vial acquisition and
 re-inking a grimoire from the extracted dose were outside this replay.
 
+### Writing ink for Tine’s last copy
+
+The scribe’s existing supply approach needs three equal portions of
+ordinary writing ink. A portion can be a genuine sealed vial or 25 blots
+of pure iron-gall ink poured from a sound carried vessel. The player can
+combine the two forms and keep the reusable vessels. Marrowstye’s desk
+already makes a 25-blot portion from two sootroot pulp and one pitchpod
+resin. Sealed vials and returning with the Quillhold account remain
+available. The choice leaves the original reward and copy outcome intact.
+
+The scribe shows how many complete portions are ready. A measured option
+names the vessels and their expected remaining volume. It quotes a whole
+delivery. Short vessels can be combined through normal liquid transfer
+before delivery. The scribe accepts one complete portion per selected
+vessel. A changed or reserved item invalidates the bill before the ink is
+spent. The completion fact and the exact payment settle together.
+
 ## Job and mission rewards
 
 November 26, 2026. Size rewards by what they let the player do after payment.

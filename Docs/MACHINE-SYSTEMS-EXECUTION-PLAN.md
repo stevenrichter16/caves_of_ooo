@@ -1,3 +1,10 @@
+**Measured writing ink for Tine’s scribe — December 1, 2026.**
+The last-copy supply accepts three sealed or measured portions at
+25 blots each. The exact bill keeps reusable vessels and uses the
+existing reward and place condition. The independent source review
+and 276 focused Unity checks passed. Packaged play is pending.
+[Supply rules](ECONOMY-SYSTEM.md#writing-ink-for-tines-last-copy)
+
 **Quillhold five-blot note implementation — December 1, 2026.**
 An original shelf issues one note by moving five pure blots from the
 chosen vessel. The same paper can be dried by extraction and refilled.

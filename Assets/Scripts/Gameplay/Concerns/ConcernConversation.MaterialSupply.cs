@@ -17,7 +17,8 @@ namespace CavesOfOoo.Concerns
         private static bool UsesClayGrade(ConcernSupplyData supply) => supply?.Blueprint == "FireClay"
             && supply.MaterialGrade == RepairMaterialPart.LiningClay && string.IsNullOrEmpty(supply.MeasuredLiquid);
 
-        private static IEnumerable<MaterialPayment> MaterialBill(Entity listener, ConcernSupplyData supply, int required)
+        private static IEnumerable<MaterialPayment> MaterialBill(Entity listener, ConcernSupplyData supply, int required,
+            Predicate<Entity> accepts = null)
         {
             var inventory = listener?.GetPart<InventoryPart>();
             bool compatibleClay = UsesClayGrade(supply);
@@ -25,7 +26,8 @@ namespace CavesOfOoo.Concerns
             var factory = ConversationActions.Factory;
             foreach (var owner in inventory.Objects.Where(item => item != null).OrderBy(item => item.BlueprintName != supply.Blueprint))
             {
-                if (!inventory.CanConsumeOne(owner) || !WorldResourceActions.Carried(listener, owner, single: false)) continue;
+                if (!inventory.CanConsumeOne(owner) || !WorldResourceActions.Carried(listener, owner, single: false)
+                    || accepts?.Invoke(owner) == false) continue;
                 var alternate = !compatibleClay || owner.BlueprintName == supply.Blueprint
                     ? null : RepairMaterialPart.Read(factory, owner, supply.MaterialGrade);
                 if (alternate == null && owner.BlueprintName != supply.Blueprint) continue;

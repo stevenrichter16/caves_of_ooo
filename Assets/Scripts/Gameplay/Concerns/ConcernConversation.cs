@@ -215,7 +215,9 @@ namespace CavesOfOoo.Concerns
                 if (a.HasSupply && !IsDone(c, a))
                 {
                     int carried = CountSupply(listener, a.Supply);
-                    if (a.Supply.MixMeasuredWithItems)
+                    if (UsesMeasuredInk(a.Supply))
+                        text.Append(DescribeMeasuredInk(listener, a.Supply));
+                    else if (a.Supply.MixMeasuredWithItems)
                     {
                         int inOneFlask = SupplyFlasks(listener, a.Supply.MeasuredLiquid)
                             .Select(item => item.GetPart<LiquidVesselPart>().Volume).DefaultIfEmpty(0).Max();
@@ -245,7 +247,7 @@ namespace CavesOfOoo.Concerns
                         n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now.]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Patch" } } });
                 }
-                if (a.HasSupply && string.IsNullOrEmpty(a.Supply.MaterialGrade)
+                if (a.HasSupply && string.IsNullOrEmpty(a.Supply.MaterialGrade) && a.Supply.MeasuredUnitsPerItem == 0
                     && ConcernItems.CountCarried(listener, a.Supply.Blueprint) >= a.Supply.Count)
                     n.Choices.Add(new ChoiceData { Text = "[Hand over " + a.Supply.Count + " " + UnitName(listener, a.Supply.Blueprint) + ".]", Target = "",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = SupplyAction, Value = c.Id + "|" + a.Id } } });
@@ -409,6 +411,7 @@ namespace CavesOfOoo.Concerns
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
             if (!string.IsNullOrEmpty(a.Supply.MaterialGrade)) return "material_supply_requires_quote";
+            if (a.Supply.MeasuredUnitsPerItem != 0) return "measured_supply_requires_quote";
             if (!ConcernItems.TakeCarried(listener, a.Supply.Blueprint, a.Supply.Count)) return "short";
             NarrativeStatePart.Current?.SetFact(ConcernRegistry.DoneFact(c.Id, a.Id), 1);
             MessageLog.Add("You hand over " + a.Supply.Count + " " + SplitWords(a.Supply.Blueprint).ToLowerInvariant() + ".");
@@ -498,6 +501,11 @@ namespace CavesOfOoo.Concerns
         {
             if (!CanMeasureSupply(concern, approach, speaker, listener)) return;
             var supply = approach.Supply;
+            if (supply.MeasuredUnitsPerItem != 0)
+            {
+                if (UsesMeasuredInk(supply)) AddMeasuredInkChoices(node, concern, approach, speaker, listener);
+                return;
+            }
             var eligible = SupplyFlasks(listener, supply.MeasuredLiquid).OrderBy(item => item.ID, StringComparer.Ordinal);
             var liquid = LiquidRegistry.Get(approach.Supply.MeasuredLiquid);
             int number = 0;
@@ -526,6 +534,9 @@ namespace CavesOfOoo.Concerns
         public static string HandLiquidSupply(Entity speaker, Entity listener, string token)
         {
             var node = ConversationManager.CurrentNode;
+            if (token != null && node != null && MeasuredInkQuotes.TryGetValue(node, out var inkQuotes)
+                && inkQuotes.TryGetValue(token, out var ink))
+                return HandMeasuredInk(node, inkQuotes, token, ink, speaker, listener);
             if (token == null || node == null || !LiquidSupplyQuotes.TryGetValue(node, out var quotes)
                 || !quotes.TryGetValue(token, out var quote) || quote.Speaker != speaker || quote.Listener != listener
                 || ConversationManager.Speaker != speaker || ConversationManager.Listener != listener)

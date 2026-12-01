@@ -100,6 +100,8 @@ namespace CavesOfOoo.Concerns
         public string MeasuredLiquid;
         /// <summary>Allow one carried flask's measures to share this bill with carried items.</summary>
         public bool MixMeasuredWithItems;
+        /// <summary>For writing ink, the liquid volume equivalent to one sealed vial. Zero uses the standard flask rule.</summary>
+        public int MeasuredUnitsPerItem;
         /// <summary>Optional repair grade accepted alongside the ordinary supply blueprint.</summary>
         public string MaterialGrade;
     }

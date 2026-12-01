@@ -74,11 +74,14 @@
         {
           "Id": "ink",
           "Kind": "Supply",
-          "Label": "Bring her three vials of ink, so she can finish in her own hand, gap and all.",
-          "Objective": "Bring the scribe at Tine three vials of ink",
+          "Label": "Bring three portions of writing ink for her final copy. Each portion can be a sealed vial or 25 blots from a reusable vessel.",
+          "Objective": "Bring the scribe at Tine three portions of writing ink",
           "Supply": {
             "Blueprint": "InkVial",
-            "Count": 3
+            "Count": 3,
+            "MeasuredLiquid": "iron-gall-ink",
+            "MixMeasuredWithItems": true,
+            "MeasuredUnitsPerItem": 25
           },
           "Outcome": [
             {

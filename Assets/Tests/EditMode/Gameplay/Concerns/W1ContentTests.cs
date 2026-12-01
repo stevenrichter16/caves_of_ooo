@@ -607,6 +607,130 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("third hand", PlaceConsequences.LineFor(QuillZone), "Quillhold has heard");
         }
 
+        private const string TineScribe = "tine.scribe";
+
+        private Entity OpenTineScribe()
+        {
+            var zone = Place(TineZone, "Scribe");
+            var scribe = Who(zone, "Scribe");
+            Assert.True(zone.MoveEntity(player, 11, 10));
+            foreach (var entity in new[] { scribe, player })
+                zone.GetEntityCell(entity).IsVisible = zone.GetEntityCell(entity).Explored = true;
+            Assert.IsNull(ConcernConversation.Accept(scribe, player, TineScribe));
+            Assert.True(ConversationManager.StartConversation(scribe, player));
+            return scribe;
+        }
+
+        private Entity WritingInk(int volume, string liquid = "iron-gall-ink")
+        {
+            var vial = factory.CreateEntity("WritingInkVial");
+            var vessel = vial.GetPart<LiquidVesselPart>();
+            vessel.Volume = volume;
+            vessel.LiquidId = liquid;
+            Assert.True(player.GetPart<InventoryPart>().AddObject(vial));
+            return vial;
+        }
+
+        private ChoiceData[] OpenTineSupply(Entity scribe)
+        {
+            Assert.IsNull(ConcernConversation.Open(scribe, player, "status|" + TineScribe));
+            ConversationManager.RefreshVisibleChoices();
+            return ConversationManager.VisibleChoices.Where(row => row.GetAction(HandLiquidSupply) != null).ToArray();
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void TineScribeAcceptsThreeCompleteInkPortionsAndLeavesReusableVials(int sealedVials)
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var scribe = OpenTineScribe();
+            Give("InkVial", sealedVials);
+            var vials = Enumerable.Range(0, 3 - sealedVials).Select(_ => WritingInk(25)).ToArray();
+            var quote = OpenTineSupply(scribe).Single();
+            Assert.That(quote.Text, Does.Contain((25 * vials.Length) + " blots"));
+            var wallet = RentalSystem.GetInk(player);
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(quote)));
+            Assert.That(ConcernItems.CountCarried(player, "InkVial"), Is.Zero);
+            foreach (var vial in vials)
+            {
+                Assert.That(vial.GetPart<LiquidVesselPart>().Volume, Is.Zero);
+                Assert.That(vial.GetPart<LiquidVesselPart>().LiquidId, Is.Empty);
+                Assert.That(vial.GetPart<PhysicsPart>().InInventory, Is.SameAs(player));
+            }
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(wallet));
+            Assert.False(ConversationActions.TryExecuteAll(quote.Actions, scribe, player));
+            Tick();
+            Assert.That(Approach(TineScribe), Is.EqualTo(1));
+            Assert.That(Holds(TineZone, "Tine.ScribeCopyFinished"), Is.True);
+            Assert.IsNull(ConcernConversation.Report(scribe, player, TineScribe));
+            Assert.That(ConcernItems.CountCarried(player, "Codex05"), Is.EqualTo(1));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TineScribeRejectsShortOrWrongInkWithoutSpendingTheSealedVials(bool wrongLiquid)
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var scribe = OpenTineScribe();
+            Give("InkVial", 2);
+            WritingInk(wrongLiquid ? 25 : 24, wrongLiquid ? "oil" : "iron-gall-ink");
+            WritingInk(1);
+            Assert.That(OpenTineSupply(scribe), Is.Empty);
+            Assert.That(ConcernItems.CountCarried(player, "InkVial"), Is.EqualTo(2));
+            Assert.That(Approach(TineScribe), Is.Zero);
+        }
+
+        [Test]
+        public void TineScribeRejectsAQuotedBillIfOneOfItsVialsChanges()
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var scribe = OpenTineScribe();
+            Give("InkVial", 1);
+            var first = WritingInk(25);
+            var changed = WritingInk(25);
+            var quote = OpenTineSupply(scribe).Single();
+            var quotedNode = ConversationManager.CurrentNode;
+            changed.GetPart<LiquidVesselPart>().Volume = 24;
+            Assert.False(ConversationActions.TryExecuteAll(quote.Actions, scribe, player));
+            Assert.That(ConversationManager.CurrentNode, Is.Not.SameAs(quotedNode));
+            Assert.That(ConversationManager.CurrentNode.Choices.Any(row => row.GetAction(HandLiquidSupply) != null), Is.False);
+            Assert.That(first.GetPart<LiquidVesselPart>().Volume, Is.EqualTo(25));
+            Assert.That(changed.GetPart<LiquidVesselPart>().Volume, Is.EqualTo(24));
+            Assert.That(ConcernItems.CountCarried(player, "InkVial"), Is.EqualTo(1));
+            Assert.That(NarrativeStatePart.Current.GetFact(ConcernRegistry.DoneFact(TineScribe, "ink")), Is.Zero);
+        }
+
+        [TestCase("sound")]
+        [TestCase("altered")]
+        [TestCase("reserved")]
+        public void TineScribeOnlyTakesThreeGenuineAvailableSealedVials(string condition)
+        {
+            using var liquids = new CopyDeskLiquidScope();
+            var scribe = OpenTineScribe();
+            Give("InkVial", 3);
+            var vial = player.GetPart<InventoryPart>().Objects.First(item => item.BlueprintName == "InkVial");
+            if (condition == "altered") vial.GetPart<InkVialPart>().InkAmount = 24;
+            if (condition == "reserved") vial.AddPart(new LocalPorterReservationPart());
+            var options = OpenTineSupply(scribe);
+            Assert.False(ConversationManager.VisibleChoices.Any(row => row.GetAction(ConcernConversation.SupplyAction) != null));
+            Assert.That(ConcernConversation.HandSupply(scribe, player, TineScribe + "|ink"), Is.Not.Null);
+            Assert.That(ConcernItems.CountCarried(player, "InkVial"), Is.EqualTo(3));
+            if (condition != "sound")
+            {
+                Assert.That(options, Is.Empty);
+                Assert.That(Approach(TineScribe), Is.Zero);
+                return;
+            }
+            var quote = options.Single();
+            Assert.That(quote.Text, Is.EqualTo("[Give 3 sealed ink vials.]"));
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(quote)));
+            Assert.That(ConcernItems.CountCarried(player, "InkVial"), Is.Zero);
+            Assert.False(ConversationActions.TryExecuteAll(quote.Actions, scribe, player));
+            Tick();
+            Assert.That(Approach(TineScribe), Is.EqualTo(1));
+        }
+
         // ════════════════ Gantry ════════════════
 
         [Test] public void BackingTheRegistrarAndSigningTheExchangeLeaveDifferentGantrys()

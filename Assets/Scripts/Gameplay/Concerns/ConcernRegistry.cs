@@ -183,6 +183,8 @@ namespace CavesOfOoo.Concerns
             if (a.Supply?.MixMeasuredWithItems == true && (a.Kind != "Supply" || !a.HasSupply
                 || a.Supply.Count < 2 || string.IsNullOrWhiteSpace(a.Supply.MeasuredLiquid) || !string.IsNullOrEmpty(a.Supply.MaterialGrade)))
                 problems.Add(aw + ": mixed measured supply needs a liquid and at least two compatible units");
+            if (a.Supply is { MeasuredUnitsPerItem: not 0 } && !ConcernConversation.UsesMeasuredInk(a.Supply))
+                problems.Add(aw + ": measured ink needs a sealed-vial bill and its canonical writing-ink volume");
             if (!string.IsNullOrEmpty(a.Supply?.MaterialGrade)
                 && (a.Kind != "Supply" || a.Supply.Blueprint != "FireClay" || a.Supply.Count < 1
                     || a.Supply.MaterialGrade != RepairMaterialPart.LiningClay || !string.IsNullOrEmpty(a.Supply.MeasuredLiquid)))

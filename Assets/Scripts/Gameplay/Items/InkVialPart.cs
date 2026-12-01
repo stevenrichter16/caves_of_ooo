@@ -78,7 +78,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private bool LegacyPayload(Entity vial) => ParentEntity == vial && vial?.BlueprintName == "InkVial"
+        internal bool LegacyPayload(Entity vial) => ParentEntity == vial && vial?.BlueprintName == "InkVial"
             && InkAmount == MeasuredGrimoireInk.BatchVolume && vial.GetPart<InkVialPart>() == this
             && vial.Parts.Count(part => part is InkVialPart) == 1 && !vial.HasPart<LiquidVesselPart>()
             && !LocalPorterReservationPart.Blocks(vial);
