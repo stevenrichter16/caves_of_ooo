@@ -146,7 +146,20 @@ filled note can be extracted or refilled from its pack menu. The shelf
 accepts one charged note toward a quoted book price and holds the same
 paper after the loan. The reusable note stays available to the player
 while they keep it. All 217 focused checks passed, including sealed
-vials, measured transfers and exact rental custody. Mac replay pending.
+vials, measured transfers and exact rental custody.
+
+In the signed universal `29c918cdd` Mac build, an older private save
+received one sealed vial as a fixture. The player bottled it through
+the pack, walked to Quillhold’s shelf, and issued one note. The vial
+went from 25 to 20 blots. Extracting ink in the pack made the same note
+dry and put the vial back at 25. Fresh Continue kept both results.
+Refilling the same note restored the 5-blot note and 20-blot vial.
+Drying Breeze then cost the physical note and 19 wallet Ink. Continue
+kept the exact book in the pack, the note at the shelf and the 24-Ink
+payment on record. Returning the book refunded 12 Ink and left the
+wallet at 43. A separate Continue kept that return. Each of the five
+note and rental actions took one turn. Ordinary vial acquisition and
+re-inking a grimoire from the extracted dose were outside this replay.
 
 ## Job and mission rewards
 

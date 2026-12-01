@@ -3,7 +3,13 @@ An original shelf issues one note by moving five pure blots from the
 chosen vessel. The same paper can be dried by extraction and refilled.
 One charged note can pay part of an exact book loan. Wallet payment
 and the ordinary half-price return remain available. All 217 focused
-cases passed. The signed Mac replay is pending.
+cases passed. In the signed universal `29c918cdd` Mac build the
+player bottled writing ink, walked to the shelf, issued a note,
+extracted its five blots and refilled the same paper. The note and
+19 wallet Ink paid for Drying Breeze. Returning it refunded 12 Ink.
+Fresh Continue verified extraction, payment and return. The private
+save supplied one sealed vial. Preservation verified 866 normal save
+files and both preference files after the run.
 [Ink notes](ECONOMY-SYSTEM.md#ink-notes)
 
 **Brine distillation names the vessels that will actually be used — December 1, 2026.**
