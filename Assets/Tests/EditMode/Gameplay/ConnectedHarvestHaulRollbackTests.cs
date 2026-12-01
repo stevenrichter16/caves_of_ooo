@@ -24,7 +24,9 @@ namespace CavesOfOoo.Tests
                     var source = scope.Factory.CreateEntity("FallenBeam");
                     source.AddPart(new HarvestablePart { YieldBlueprint = "SalvagedTimber", YieldMin = 2, YieldMax = 2 });
                     Assert.True(zone.AddEntity(actor, 10, 10)); Assert.True(zone.AddEntity(source, 11, 10));
-                    actor.GetPart<InventoryPart>().MaxWeight = 0;
+                    var inventory = actor.GetPart<InventoryPart>();
+                    Assert.True(inventory.AddObject(scope.Factory.CreateEntity("Hatchet")));
+                    inventory.MaxWeight = inventory.GetCarriedWeight();
                     var speed = actor.GetStat("Speed"); speed.BaseValue = speedBase; speed.Penalty = unrelatedPenalty;
                     int original = speed.Value;
                     Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(actor, source, zone));
@@ -64,7 +66,9 @@ namespace CavesOfOoo.Tests
                     var pallet = scope.Factory.CreateEntity("FallenBeam");
                     pallet.AddPart(new HarvestablePart { YieldBlueprint = "SalvagedTimber", YieldMin = 2, YieldMax = 2 });
                     Assert.True(zone.AddEntity(actor, 10, 10)); Assert.True(zone.AddEntity(pallet, 11, 10));
-                    var inventory = actor.GetPart<InventoryPart>(); inventory.MaxWeight = 0;
+                    var inventory = actor.GetPart<InventoryPart>();
+                    Assert.True(inventory.AddObject(scope.Factory.CreateEntity("Hatchet")));
+                    inventory.MaxWeight = inventory.GetCarriedWeight();
                     int originalSpeed = actor.GetStatValue("Speed");
                     if (held) Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(actor, pallet, zone));
                     var grip = actor.GetPart<DragPart>(); var inverse = pallet.GetPart<DraggedPart>();

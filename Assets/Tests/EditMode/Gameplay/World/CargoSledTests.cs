@@ -55,6 +55,87 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Zone.GetCell(10,10),Zone.GetEntityCell(load));Assert.AreSame(Zone.GetEntityCell(load),Zone.GetEntityCell(sled));
             DragSystem.Release(Actor);Assert.AreEqual(100,Actor.GetStatValue("Speed"));
         }
+
+        [Test]
+        public void TheOldLetGoRowCannotReleaseADifferentFittedLoad()
+        {
+            var load = Load("GleanersTimberPallet");
+            var sled = Sled();
+            Fit(sled);
+            var oldLoad = Place("FallenBeam", 11, 11);
+            Assert.That(DragSystem.TryGrab(Actor, oldLoad, Zone), Is.EqualTo(DragVerdict.Ok));
+            var stale = Actions(oldLoad).Single(row => row.Command == HandlingPart.ReleaseCommand);
+            Assert.True(DragSystem.Release(Actor));
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            var attachedCell = Zone.GetEntityCell(load);
+            int speed = Actor.GetStatValue("Speed");
+
+            Assert.False(Act(oldLoad, stale.Command));
+            Assert.AreSame(load, DragSystem.GetDragged(Actor));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(speed));
+            Assert.AreSame(attachedCell, Zone.GetEntityCell(load));
+            Assert.AreSame(attachedCell, Zone.GetEntityCell(sled));
+
+            var current = Actions(load).Single(row => row.Command == HandlingPart.ReleaseCommand);
+            Assert.That(current.Hint, Does.Contain("fitted sled"));
+            Assert.That(current.Time, Is.EqualTo(ActionTime.Free));
+            Assert.True(Act(load, current.Command));
+            Assert.Null(DragSystem.GetDragged(Actor));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(100));
+            Assert.AreSame(attachedCell, Zone.GetEntityCell(load));
+            Assert.AreSame(attachedCell, Zone.GetEntityCell(sled));
+            Assert.AreSame(load, Link(sled, "CargoSled", "Load"));
+            Assert.AreSame(sled, Link(load, "SledLoad", "Sled"));
+        }
+
+        [TestCase("SoddenWorksLocker", 40)]
+        [TestCase("Crate", 72)]
+        public void LetGoLeavesOriginalStockWithTheFittedContainer(string blueprint, int shellWeight)
+        {
+            var load = Load(blueprint);
+            load.AddPart(new HandlingPart { Weight = shellWeight, Carryable = false });
+            load.AddPart(new ContainerLoadPart());
+            var contents = load.GetPart<ContainerPart>();
+            var stock = Factory.CreateEntity("SalvagedTimber");
+            stock.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(contents.AddItem(stock));
+            var sled = Sled();
+            Fit(sled);
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            Assert.True(MovementSystem.TryMoveTo(Actor, Zone, 9, 10));
+            var cell = Zone.GetCell(10, 10);
+            int tick = Clock.TickCount;
+
+            Assert.True(Act(load, Choice(load, HandlingPart.ReleaseCommand)));
+
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            Assert.Null(DragSystem.GetDragged(Actor));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(100));
+            Assert.AreSame(cell, Zone.GetEntityCell(load));
+            Assert.AreSame(cell, Zone.GetEntityCell(sled));
+            Assert.AreSame(stock, contents.Contents.Single());
+            Assert.AreSame(load, stock.GetPart<PhysicsPart>().InInventory);
+            Assert.That(stock.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void InterruptedLetGoKeepsTheGripAndItsSpeedPenalty()
+        {
+            var load = Load();
+            var sled = Sled();
+            Fit(sled);
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            int speed = Actor.GetStatValue("Speed");
+            FailAfter();
+
+            Assert.False(Act(load, Choice(load, HandlingPart.ReleaseCommand)));
+
+            Assert.AreSame(load, DragSystem.GetDragged(Actor));
+            Assert.AreSame(Actor, DragSystem.GetDragger(load));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(speed));
+            Assert.AreSame(Zone.GetEntityCell(load), Zone.GetEntityCell(sled));
+        }
+
         [Test] public void SledDoesNotMakeTooHeavyMillstoneHaulable()
         {
             var load=Load("MillStone");var sled=Sled();
@@ -167,12 +248,32 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(sled,command));Assert.True(Pack.Objects.Contains(sled));Assert.IsNull(Zone.GetEntityCell(sled));
             Assert.True(sled.GetPart<PhysicsPart>().Takeable);Assert.IsNull(load.GetPart("SledLoad"));
         }
-        [Test] public void FittedSaveGraphRetainsSameSledAndLoadReferences()
+        [TestCase("FallenBeam")]
+        [TestCase("HaulBarrel")]
+        [TestCase("SaltCuredBody")]
+        [TestCase("GleanersTimberPallet")]
+        [TestCase("StoneCoffer")]
+        [TestCase("AbandonedFieldWorkRig")]
+        [TestCase("ConnectedHeavyFrame")]
+        [TestCase("SmithAnvil")]
+        [TestCase("MillStone")]
+        public void FittedSaveGraphRetainsSameSledAndLoadReferencesAfterLetGo(string blueprint)
         {
-            var load=Load();var sled=Sled();Fit(sled);
-            var fresh=PartRoundTripHelper.RoundTripEntityViaTokenGraph(load);
-            var savedSled=Link(fresh,"SledLoad","Sled");Assert.AreEqual(sled.ID,savedSled.ID);
-            Assert.AreSame(fresh,Link(savedSled,"CargoSled","Load"));
+            Actor.GetStat("Strength").BaseValue = 20;
+            var load = Load(blueprint);
+            var sled = Sled();
+            Fit(sled);
+            Assert.That(DragSystem.TryGrab(Actor, load, Zone), Is.EqualTo(DragVerdict.Ok));
+            var cell = Zone.GetEntityCell(load);
+            Assert.True(Act(load, Choice(load, HandlingPart.ReleaseCommand)));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(100));
+            Assert.AreSame(cell, Zone.GetEntityCell(load));
+            Assert.AreSame(cell, Zone.GetEntityCell(sled));
+
+            var fresh = PartRoundTripHelper.RoundTripEntityViaTokenGraph(load);
+            var savedSled = Link(fresh, "SledLoad", "Sled");
+            Assert.That(savedSled.ID, Is.EqualTo(sled.ID));
+            Assert.AreSame(fresh, Link(savedSled, "CargoSled", "Load"));
         }
         [Test] public void BrokenSledLosesAidWithoutDeletingMassOrLeavingSpeedResidue()
         {
@@ -181,7 +282,10 @@ namespace CavesOfOoo.Tests
             sled.ApplyEffect(new BrokenEffect());Clock.Tick();
             Assert.AreEqual(66,HandlingService.GetWeight(load));Assert.AreEqual(26,DragSystem.PenaltyFor(load));
             Assert.AreEqual(67,Actor.GetStatValue("Speed"));Assert.AreEqual(67,Clock.GetEnergy(Actor));
-            DragSystem.Release(Actor);Assert.AreEqual(93,Actor.GetStatValue("Speed"));
+            Assert.True(Act(load, Choice(load, HandlingPart.ReleaseCommand)));
+            Assert.That(Actor.GetStatValue("Speed"), Is.EqualTo(93));
+            Assert.AreSame(Zone.GetEntityCell(load), Zone.GetEntityCell(sled));
+            Assert.AreSame(sled, Link(load, "SledLoad", "Sled"));
         }
         [Test] public void IndependentLoadMovementLeavesSledBehindAndRefreshesBeforeEnergy()
         {

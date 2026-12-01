@@ -1,3 +1,5 @@
+using CavesOfOoo.Core.Inventory;
+
 namespace CavesOfOoo.Core
 {
     /// <summary>
@@ -9,7 +11,7 @@ namespace CavesOfOoo.Core
     /// (InputHandler.ExecuteWorldActionSelection special-cases the command
     /// because throwing needs a target cell that only comes after aiming).
     /// </summary>
-    public sealed class HandlingPart : Part
+    public sealed class HandlingPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "Handling";
 
@@ -67,7 +69,9 @@ namespace CavesOfOoo.Core
             {
                 // Priority 21 — just above Haul's 20, so the verb that ends
                 // the current state sits where the eye already is.
-                actions.AddAction("LetGo", "let go", ReleaseCommand, 'g', 21);
+                var release = actions.AddAction("LetGo", "let go", ReleaseCommand, 'g', 21, time: ActionTime.Free);
+                if (CargoSledSupport.Paired(ParentEntity, ParentEntity.GetPart<SledLoadPart>()?.Sled))
+                    release.Hint = "Leaves this load and its fitted sled in place.";
                 return;
             }
 
@@ -82,6 +86,8 @@ namespace CavesOfOoo.Core
         public const string HaulCommand = "HaulObject";
         public const string ReleaseCommand = "ReleaseHaul";
 
+        public bool OwnsInventoryReceipt(string command) => command == ReleaseCommand;
+
         private bool HandleHaulCommand(GameEvent e)
         {
             string command = e.GetStringParameter("Command");
@@ -92,8 +98,21 @@ namespace CavesOfOoo.Core
 
             if (command == ReleaseCommand)
             {
-                DragSystem.Release(actor);
-                return true;
+                var load = ParentEntity;
+                var grip = actor.GetPart<DragPart>();
+                if (load == null || grip?.Dragged != load) return true;
+
+                var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+                if (transaction == null)
+                    DragSystem.Release(actor);
+                else
+                {
+                    bool SameGrip() => ParentEntity == load && actor.GetPart<DragPart>() == grip && grip.Dragged == load;
+                    transaction.BeforeCommit(SameGrip);
+                    transaction.AfterCommit(() => { if (SameGrip()) DragSystem.Release(actor); });
+                }
+                e.Handled = true;
+                return false;
             }
 
             var zone = e.GetParameter<Zone>("Zone");
