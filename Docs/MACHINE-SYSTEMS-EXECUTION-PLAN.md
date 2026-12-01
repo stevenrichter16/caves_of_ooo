@@ -1,11 +1,20 @@
+**Paid locksmiths open the exact quoted container — December 1, 2026.**
+The travelling lockworker at Abandoned Counter quoted six drams for
+the visible store chest. The paid action and both wallets settled with
+its unlock. Fresh Continue kept the open chest and original stock. The
+player took the healing tonic through the normal storage menu. Both
+unmodified routes lost the worker to wildlife before he could help. The
+successful replay moved the player closer in a private input save.
+All 505 focused cases passed. Next, verify step-aside refusals and
+ordinary movement. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Wellmeet’s guest locker explains how to claim it — December 1, 2026.**
 The C menu tells a traveler without guest-right to ask the host. In the
 signed universal `0dcd2719b` Mac app, Sennel named the traveler a guest.
 One action claimed the original locker. The normal Storage menu kept
 two dried meat through fresh Continue and returned them to the pack.
 All 475 focused cases passed, including expired, broken, withdrawn and
-interrupted claims. Next, check the exact six-dram locksmith offer and
-its visible targets. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+interrupted claims. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Rental counters return the selected loan and quoted Ink — December 1, 2026.**
 The Tally Quartermaster took the original loaner dagger and paid 11 Ink
