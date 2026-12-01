@@ -189,6 +189,59 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, PoolUnits());
         }
 
+        [TestCase("oil dries", false)]
+        [TestCase("oil dries", true)]
+        [TestCase("oil arrives", false)]
+        [TestCase("cold arrives", true)]
+        public void NozzleRechecksWhetherTheQuotedTargetCanIgnite(string change, bool duringPayment)
+        {
+            var hearth = Hearth();
+            var fuel = hearth.GetPart<FuelPart>();
+            var tool = Carry("HearthNozzle");
+            bool initiallyOiled = change != "oil arrives";
+            if (initiallyOiled) Zone.TileState.WriteCoating(11, 10, "oil", 12);
+
+            InventoryAction ChoiceForTarget() => CellMenu(11, 10).Single(action =>
+                action.Via == tool && action.Command.StartsWith("DirectHearthHeat|"));
+
+            var offered = ChoiceForTarget();
+            Assert.AreEqual(initiallyOiled ? ToolGroups.Ignite : "", offered.Group);
+            string changedGround = null;
+            void ChangeGround()
+            {
+                if (change == "oil dries") Assert.True(Zone.TileState.RemoveCoating(11, 10, "oil"));
+                if (change == "oil arrives") Zone.TileState.WriteCoating(11, 10, "oil", 12);
+                if (change == "cold arrives") Zone.TileState.AddCold(11, 10, 1);
+                changedGround = Zone.TileState.ToSaveString();
+            }
+
+            Probe observer = null;
+            if (duringPayment)
+            {
+                observer = new Probe { Run = e =>
+                {
+                    if (e.ID != "AfterInventoryAction") return;
+                    Assert.AreEqual(10f, fuel.FuelMass);
+                    ChangeGround();
+                } };
+                Actor.AddPart(observer);
+            }
+            else ChangeGround();
+
+            Assert.False(Act(tool, offered.Command));
+            Assert.NotNull(changedGround);
+            Assert.AreEqual(changedGround, Zone.TileState.ToSaveString());
+            Assert.AreEqual(15f, fuel.FuelMass);
+            if (observer != null) Actor.RemovePart(observer);
+
+            var fresh = ChoiceForTarget();
+            Assert.AreNotEqual(offered.Command, fresh.Command);
+            Assert.AreEqual(initiallyOiled ? "" : ToolGroups.Ignite, fresh.Group);
+            Assert.True(Act(tool, fresh.Command));
+            Assert.AreEqual(10f, fuel.FuelMass);
+            if (change == "oil arrives") Assert.False(Zone.TileState.HasCoating(11, 10, "oil"));
+        }
+
         [Test]
         public void ActiveColdCanAbsorbThePaidHeatWithoutThawingIce()
         {

@@ -20,7 +20,7 @@ namespace CavesOfOoo.Core
         sealed class Quote
         {
             internal Entity Actor;internal Zone Zone;internal Entity[] Claims;
-            internal string Command,Key,Label,Hint;internal Cell Target;
+            internal string Command,Key,Label,Hint,Group;internal Cell Target;
             internal Func<bool> Before,After;internal Func<InventoryTransaction,bool> Pay;
             internal Action Publish;
         }
@@ -57,10 +57,10 @@ namespace CavesOfOoo.Core
             bool Context(int charge)=>Usable(actor,zone) && ownerIdentity() && Kind==kind && Charge==charge
                 && actor.ID==actorId && actor.GetPart<InventoryPart>()==pack && actor.GetPart<PhysicsPart>()==actorPhysics
                 && zone.GetEntityCell(actor)==origin && owner.GetPart<PhysicsPart>()==physical && physical.Weight==weight;
-            Quote Make(string prefix,string label,string hint,Cell target,Entity[] claims,Func<bool> before,Func<bool> after,Func<InventoryTransaction,bool> pay,Action publish,int finalCharge)
+            Quote Make(string prefix,string label,string hint,Cell target,Entity[] claims,Func<bool> before,Func<bool> after,Func<InventoryTransaction,bool> pay,Action publish,int finalCharge,string group="")
             {
                 string token=Guid.NewGuid().ToString("N");
-                return new Quote{Actor=actor,Zone=zone,Target=target,Claims=claims,Label=label,Hint=hint,
+                return new Quote{Actor=actor,Zone=zone,Target=target,Claims=claims,Label=label,Hint=hint,Group=group,
                     Key=prefix+target.X+"|"+target.Y,Command=prefix+target.X+"|"+target.Y+"|"+token,
                     Before=()=>Context(initialCharge) && before(),After=()=>Context(finalCharge) && after(),Pay=pay,Publish=publish};
             }
@@ -83,8 +83,10 @@ namespace CavesOfOoo.Core
                     {
                         var target=zone.GetCell(origin.X+dx,origin.Y+dy);if(target==origin || !Visible(target))continue;
                         bool icy = zone.TileState.HasCoating(target.X, target.Y, "ice");
+                        bool ignitable = FireStarting.Ignitable(actor, zone, target.X, target.Y);
                         bool TargetCurrent() => Visible(target) && zone.GetCell(target.X, target.Y) == target
-                            && zone.TileState.HasCoating(target.X, target.Y, "ice") == icy;
+                            && zone.TileState.HasCoating(target.X, target.Y, "ice") == icy
+                            && FireStarting.Ignitable(actor, zone, target.X, target.Y) == ignitable;
                         string aim = icy ? "heat ice at " : "direct hearth heat to ";
                         string hint = icy
                             ? "Uses 5 fuel. Heat can thaw the ice into temporary meltwater on the ground. Cold or other coatings can absorb the heat."
@@ -96,7 +98,8 @@ namespace CavesOfOoo.Core
                                 tx.Do(null,()=>{if(source.GetPart<FuelPart>()==fuel && fuel.ParentEntity==source && fuel.MaxFuel==max
                                     && WorldResourceActions.Finite(fuel.FuelMass) && fuel.FuelMass>=0 && fuel.FuelMass<=max-HeatFuel)fuel.FuelMass+=HeatFuel;});return true;
                             },()=>{ZoneTileStateSystem.ApplyFireToTile(zone,target.X,target.Y,actor,"HearthNozzle");ZoneTileStateSystem.ResolveAfterAbility(zone,actor);
-                                source.GetPart<HearthGlowPart>()?.SyncLight();MessageLog.Add("You direct heat from the hearth. Five fuel spent.");},initialCharge);
+                                source.GetPart<HearthGlowPart>()?.SyncLight();MessageLog.Add("You direct heat from the hearth. Five fuel spent.");},initialCharge,
+                            ignitable ? ToolGroups.Ignite : "");
                     }
                 }
             }
@@ -238,11 +241,8 @@ namespace CavesOfOoo.Core
                         && p.Claims.SequenceEqual(quote.Claims) && p.Label==quote.Label && p.Hint==quote.Hint && p.Before())??quote;
                     menu.Quotes[offered.Command]=offered;
                 }
-                var row = rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
-                    .AtCell(offered.Target.X,offered.Target.Y);
-                if (offered.Command.StartsWith(Heat, StringComparison.Ordinal)
-                    && FireStarting.Ignitable(actor, zone, offered.Target.X, offered.Target.Y))
-                    row.InGroup(ToolGroups.Ignite);
+                rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
+                    .AtCell(offered.Target.X,offered.Target.Y).InGroup(offered.Group);
             }
         }
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>Rows(actor,zone,rows,false);

@@ -1,3 +1,10 @@
+**Hearth heat rechecks whether the selected ground can ignite — December 1, 2026.**
+The nozzle's ground and pack menus quote the same heat action. If the
+quoted ice or ignition condition changes before payment commits, the
+old choice leaves fuel intact. All 159 targeted checks passed. The
+signed Mac oil-slick replay is pending.
+[Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Prepared loadouts explain missing gear in their own slots — December 1, 2026.**
 Each prepared card checks the exact items it needs, even while another
 set is selected. The refusal is visible before activation. The first Mac
