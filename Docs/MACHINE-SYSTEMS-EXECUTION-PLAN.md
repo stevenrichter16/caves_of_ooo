@@ -1,3 +1,12 @@
+**Residents hold a gap long enough to let you through — December 1, 2026.**
+In the signed universal `44e459862` Mac app, Darret stepped away from
+his Tally station. Fresh Continue kept the opening. The traveler used
+it in one ordinary step. Darret returned once the tile was clear. The
+same action checks for a safe landing and explains when there is none.
+608 focused cases passed, with one opt-in generator skipped. Next,
+verify that releasing a loaded sled leaves its cargo and fitting intact.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Paid locksmiths open the exact quoted container — December 1, 2026.**
 The travelling lockworker at Abandoned Counter quoted six drams for
 the visible store chest. The paid action and both wallets settled with
