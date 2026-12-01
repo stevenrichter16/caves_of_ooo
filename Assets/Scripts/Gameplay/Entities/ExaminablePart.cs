@@ -63,6 +63,10 @@ namespace CavesOfOoo.Core
             if (owner?.BlueprintName == "FishingWeir" && owner.GetPart<ExaminablePart>() == this
                 && Text == "A line of oak stakes driven across the shallows with a gap woven in for the fish to be driven toward. The perch run along it, or round it when it fails.")
                 return "A line of wooden stakes driven across the shallows, with timber woven between them. The perch run along it, or round it when it fails.";
+            if (Text == "A sprung frame laid flat on the ground, loaded. The next thing to step here sets it off."
+                && owner?.BlueprintName == SpringTrapKitPart.DeviceBlueprint && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<SpringTrapPart>()?.ParentEntity == owner)
+                return "A wooden frame holds a spring and a trip plate.";
             if (owner?.GetPart<ExaminablePart>() == this && owner.GetPart<DeliveryStoragePart>() is { } storage
                 && storage.ParentEntity == owner)
             {

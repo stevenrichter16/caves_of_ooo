@@ -146,6 +146,94 @@ namespace CavesOfOoo.Tests
             Carry("FrostLichen"); Assert.True(Act(kit, LoadRows(kit).Single().Command)); l.Clear(); StateReader.Collect(kit, true, Zone, null, Actor, l); StringAssert.Contains("Loaded with frost lichen", string.Join(" ", l));
         }
 
+        [TestCase("FireMoss", "fire moss")]
+        [TestCase("FrostLichen", "frost lichen")]
+        [TestCase("SparkRoot", "spark root")]
+        public void PackAndLaidReadersNameTheExactCartridgeThroughSave(string cartridge, string label)
+        {
+            var kit = LoadedKit(cartridge);
+            Assert.Zero(Got(cartridge));
+            AssertTrapState(kit, null, $"Loaded with {label}.");
+
+            Place("Grass", 11, 10);
+            var cell = Zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            var lay = CellMenu(cell.X, cell.Y).Single(row => row.Name == "LaySpringTrap");
+            Assert.That(lay.Via, Is.SameAs(kit));
+            Assert.That(lay.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(ChooseRow(lay, cell.X, cell.Y));
+            Assert.False(Pack.Objects.Contains(kit));
+            var laid = cell.Objects.Single(owner => owner.HasPart<SpringTrapPart>());
+
+            string expected = $"Armed with {label}.";
+            AssertTrapState(laid, cell, expected);
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(laid);
+            Assert.True(Zone.RemoveEntity(laid));
+            Assert.True(Zone.AddEntity(restored, cell.X, cell.Y));
+            AssertTrapState(restored, cell, expected);
+            Assert.That(Actions(restored).Count(row => row.Name == "RecoverSpringTrap" && !row.IsDisabled), Is.EqualTo(1));
+
+            cell.IsVisible = false;
+            var hiddenStatus = new List<string>();
+            StateReader.CollectMenuStatus(restored, Zone, cell, Actor, hiddenStatus);
+            Assert.That(hiddenStatus, Is.Empty);
+        }
+
+        [TestCase("cold", false, "Unarmed.")]
+        [TestCase("unsupported", true, "Load unavailable.")]
+        public void UnusableLaidTrapNamesItsStateAndOffersNoRecovery(string kind, bool armed, string expected)
+        {
+            var trap = Place("SpringTrapLaid");
+            var trigger = trap.GetPart<SpringTrapPart>();
+            trigger.Kind = kind;
+            trigger.Armed = armed;
+            var cell = Zone.GetEntityCell(trap);
+            cell.Explored = cell.IsVisible = true;
+
+            AssertTrapState(trap, cell, expected);
+            Assert.That(Actions(trap).Any(row => row.Name == "RecoverSpringTrap" && !row.IsDisabled), Is.False);
+            var guide = new List<string>();
+            UseGuides.Collect(trap, Zone, cell, Actor, guide);
+            Assert.That(guide.Any(line => line.StartsWith(UseGuides.HowLabel, System.StringComparison.Ordinal)
+                && line.IndexOf("recover", System.StringComparison.OrdinalIgnoreCase) >= 0), Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedTrapFlavorKeepsCustomTextAndLeavesStateToTheReader(bool custom)
+        {
+            const string legacy = "A sprung frame laid flat on the ground, loaded. The next thing to step here sets it off.";
+            string stored = custom ? "A notch records its owner's mark." : legacy;
+            var trap = Factory.CreateEntity("SpringTrapLaid");
+            trap.GetPart<SpringTrapPart>().Kind = "cold";
+            trap.GetPart<SpringTrapPart>().Armed = false;
+            trap.GetPart<ExaminablePart>().Text = stored;
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(trap);
+            Assert.True(Zone.AddEntity(restored, 11, 10));
+            var cell = Zone.GetEntityCell(restored);
+            cell.Explored = cell.IsVisible = true;
+            var examine = restored.GetPart<ExaminablePart>();
+            string line = examine.BuildWorldExamineLine(Zone, cell, Actor);
+            StringAssert.Contains("Unarmed.", line);
+            StringAssert.Contains(custom ? stored : "A wooden frame holds a spring and a trip plate.", line);
+            StringAssert.DoesNotContain(legacy, line);
+            Assert.AreEqual(stored, examine.Text);
+        }
+
+        void AssertTrapState(Entity trap, Cell cell, string expected)
+        {
+            var lines = new List<string>();
+            StateReader.Collect(trap, false, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.EqualTo(new[] { expected }), "quick reader");
+            lines.Clear();
+            StateReader.Collect(trap, true, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.EqualTo(new[] { expected }), "full reader");
+            if (cell == null) return;
+            lines.Clear();
+            StateReader.CollectMenuStatus(trap, Zone, cell, Actor, lines);
+            Assert.That(lines, Is.EqualTo(new[] { expected }), "visible C menu");
+        }
+
         [Test] public void TheTrapIsStockedAtTheTinker()
         {
             Assert.True(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Data/Loot/LootTables.json")).Contains("\"SpringTrap\"")); Assert.NotNull(Factory.CreateEntity("SpringTrap").GetPart<SpringTrapKitPart>());

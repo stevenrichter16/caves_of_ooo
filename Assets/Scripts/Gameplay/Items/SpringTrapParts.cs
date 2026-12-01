@@ -182,14 +182,31 @@ namespace CavesOfOoo.Core
     /// A laid spring trap (<see cref="SpringTrapKitPart"/>): sprung by the next thing to step onto its cell (anyone: it does not know its layer), it writes its load into that cell through the tile-state routines and
     /// resolves the reactions at once, then is spent. It is armed only after the laying action commits.
     /// </summary>
-    public sealed class SpringTrapPart : TriggerOnStepPart, IInventoryActionReceiptOwner, IDescribeUse
+    public sealed class SpringTrapPart : TriggerOnStepPart, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus, IDescribeUse
     {
+        public ReaderScope Scope => ReaderScope.Both;
         public int Order => 30;
         public bool OwnsInventoryReceipt(string command) => SpringTrapRecovery.IsCommand(command);
+        public string DescribeState(DescribeContext context)
+        {
+            if (!Armed) return "Unarmed.";
+            string load = SpringTrapKitPart.WordFor(Kind);
+            return load.Length == 0 ? "Load unavailable." : "Armed with " + load + ".";
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell))
+                lines.Add(DescribeState(context));
+        }
+
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Keep off the trap's cell. Stand beside it, press C and choose recover the loaded spring trap to move the frame with its load still in it.");
-            guide.Limits.Add("Recovery takes one action and needs room in your pack. A trap that has already sprung is spent.");
+            if (!Armed || SpringTrapKitPart.CartridgeFor(Kind).Length == 0) return;
+            guide.How.Add("A step onto this tile can spring the trap.");
+            if (!SpringTrapRecovery.Supported(ParentEntity)) return;
+            guide.How.Add("Stand beside it, press C and choose recover the loaded spring trap.");
+            guide.Limits.Add("Recovery takes one action and keeps the load in the frame. You need room in your pack.");
         }
         /// <summary>"heat", "cold" or "charge". Saved.</summary>
         public string Kind = "";
