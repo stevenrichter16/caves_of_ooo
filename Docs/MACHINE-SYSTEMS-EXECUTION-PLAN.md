@@ -1,3 +1,10 @@
+**Brine distillation names the vessels that will actually be used — December 1, 2026.**
+The process picker leads with the exact receiving cup or flask, followed
+by the brine vessel. It includes names and color marks from item labels.
+The option states where its water and optional crust land. All 139
+focused cases passed. The labeled-cup Mac replay is pending.
+[Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Hearth heat rechecks whether the selected ground can ignite — December 1, 2026.**
 The nozzle's ground and pack menus quote the same heat action. If the
 quoted ice or ignition condition changes before payment commits, the

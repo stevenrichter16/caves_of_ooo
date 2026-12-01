@@ -81,6 +81,41 @@ namespace CavesOfOoo.Tests
             Assert.That(Crust(Zone).Length, Is.EqualTo(1));
         }
 
+        [TestCase("GreybladderCup", "greybladder cup")]
+        [TestCase("TonicFlask", "tonic flask")]
+        [TestCase("ClayFlask", "clay flask")]
+        public void BrineChoicesNameTheExactLabeledVesselsThatExchangeWaterAndCrust(string blueprint, string vesselName)
+        {
+            ShowDryWorkCell();
+            var chosen = Carry(blueprint);
+            V(receiver).Capacity = V(chosen).Capacity;
+            source.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 1, Text = "Brine stock" });
+            chosen.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 2, Text = "Keep at camp" });
+            receiver.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.ColorMark, ColorIndex = 4 });
+
+            var cell = Zone.GetEntityCell(still);
+            var pairs = WorldMenuLayout.Children(cell, Actor, "distil brine", still, false)
+                .Where(row => row.WorldMenuOptions != null).ToArray();
+            Assert.AreEqual(2, pairs.Length);
+            var pair = pairs.Single(row => row.WorldMenuOptions.All(option =>
+                option.Action.Command.Split('|')[2] == Id(chosen)));
+            Assert.That(pair.Display, Does.Contain("Brine stock").And.Contain(vesselName).And.Contain("Keep at camp"));
+            Assert.That(pair.Display.IndexOf("Keep at camp", StringComparison.Ordinal), Is.LessThan(48));
+            Assert.That(pairs.Single(row => row != pair).Display, Does.Contain("Cyan"));
+            foreach (var option in pair.WorldMenuOptions)
+                Assert.That(option.Action.Hint, Does.Contain("Brine stock").And.Contain(vesselName).And.Contain("Keep at camp"));
+
+            var keep = pair.WorldMenuOptions.Single(option => option.Action.Name == KeepCrust).Action;
+            Assert.That(keep.Display, Does.Contain(vesselName).And.Contain("Keep at camp"));
+            Assert.True(ChooseRow(keep, cell.X, cell.Y));
+            Assert.AreEqual(4, V(source).Volume);
+            Assert.AreEqual(1, V(chosen).Volume);
+            Assert.AreEqual("water", V(chosen).LiquidId);
+            Assert.AreEqual(0, V(receiver).Volume);
+            Assert.AreEqual(1, Crust(Zone).Length);
+            Assert.AreEqual(20, fire.GetPart<FuelPart>().FuelMass);
+        }
+
         [Test]
         public void AReceiverWithRoomForOneKeepsItsOnlyValidOutputDirect()
         {
@@ -97,9 +132,9 @@ namespace CavesOfOoo.Tests
                 Does.Contain("holds 2 water"));
         }
 
-        [TestCase("brine", "4 brine in one flask", "hot fire within 2 cells")]
-        [TestCase("receiver", "separate empty single flask", "hot fire within 2 cells")]
-        [TestCase("fire", "hot fire within 2 cells", "separate empty single flask")]
+        [TestCase("brine", "4 brine in one vessel", "hot fire within 2 cells")]
+        [TestCase("receiver", "separate empty vessel", "hot fire within 2 cells")]
+        [TestCase("fire", "hot fire within 2 cells", "separate empty vessel")]
         public void TheMenuAndLiveReaderNameTheActualBatchBlocker(string blocker, string required, string unrelated)
         {
             ShowDryWorkCell();

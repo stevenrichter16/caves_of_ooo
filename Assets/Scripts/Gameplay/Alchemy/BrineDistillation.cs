@@ -176,6 +176,14 @@ namespace CavesOfOoo.Core
         internal static bool CanReceive(Entity actor, Entity item, bool keepCrust) =>
             Vessel(actor, item) && EmptyReceiver(item.GetPart<LiquidVesselPart>(), keepCrust ? CrustWater : Water);
 
+        static string VesselName(Entity item, int number)
+        {
+            var label = StorageLabels.Read(item);
+            string mark = label.Mode == StorageLabelMode.ColorMark ? StorageLabels.ColorNames[label.ColorIndex] + " mark" : label.Text;
+            string name = InventoryPart.GetUnitDisplayName(item) + " " + number;
+            return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
+        }
+
         static Plan Make(Entity actor, LiquidSettlingPart still, Zone zone, Entity source, Entity receiver, Entity fire, bool keepCrust)
         {
             if (!Context(actor, still, zone) || source == receiver || BrineMeasures(actor, source) < Feed
@@ -200,32 +208,33 @@ namespace CavesOfOoo.Core
                 {
                     var water = Make(actor, still, zone, source, receiver, fire, false);
                     var crust = Make(actor, still, zone, source, receiver, fire, true);
-                    var plan = water ?? crust;
-                    if (plan == null) continue;
+                    if (water == null && crust == null) continue;
                     int sourceNumber = Array.IndexOf(sources, source) + 1;
                     int receiverNumber = Array.IndexOf(receivers, receiver) + 1;
-                    string from = "brine flask " + sourceNumber + " (" + plan.Input.Volume + "/" + plan.Input.Capacity + ")";
-                    string to = "empty flask " + receiverNumber + " (0/" + plan.Output.Capacity + ")";
+                    string sourceName = VesselName(source, sourceNumber);
+                    string receiverName = VesselName(receiver, receiverNumber);
+                    var input = source.GetPart<LiquidVesselPart>();
+                    var output = receiver.GetPart<LiquidVesselPart>();
+                    string from = $"{sourceName} ({input.Volume}/{input.Capacity})";
+                    string to = $"{receiverName} (0/{output.Capacity})";
                     InventoryAction waterRow = null, crustRow = null;
                     if (water != null)
                     {
                         anyWater = true;
-                        waterRow = actions.AddActionWithHint(WaterAction, "distil " + from + " into " + to + " (2 water; 5 fuel)", water.Command,
-                            "Uses 4 brine from " + from + " and 5 fuel. Receives 2 water in " + to + ". Discards the concentrate. Recovers no salt.",
+                        waterRow = actions.AddActionWithHint(WaterAction, "distil brine from " + from + " into " + to + " (2 water, 5 fuel)", water.Command,
+                            "Get 2 water in " + to + ". Uses 4 brine from " + from + " and 5 fuel. Recovers no salt.",
                             '\0', 7, false, ActionTime.OneAction);
                     }
                     if (crust != null)
                     {
                         anyCrust = true;
-                        crustRow = actions.AddActionWithHint(CrustAction, "keep crust, get 1 water (brine " + sourceNumber + " to flask " + receiverNumber + "; 5 fuel)", crust.Command,
-                            "Uses 4 brine from " + from + " and 5 fuel in one action. Receives 1 water in " + to
-                            + " and leaves one pound of brine crust at your feet. Keeping the crust costs one water.",
+                        crustRow = actions.AddActionWithHint(CrustAction, "keep crust, get 1 water from " + from + " into " + to + " (5 fuel)", crust.Command,
+                            "Get 1 water in " + to + " and 1 lb brine crust at your feet. Uses 4 brine from " + from + " and 5 fuel.",
                             '\0', 7, false, ActionTime.OneAction);
                     }
                     if (waterRow != null && crustRow != null)
                     {
-                        string pair = $"distil brine {sourceNumber} ({plan.Input.Volume}/{plan.Input.Capacity})"
-                            + $" into flask {receiverNumber} (0/{plan.Output.Capacity})";
+                        string pair = "distil into " + receiverName + " from " + sourceName;
                         actions.PairWorldChoices(pair, ("2 water", waterRow), ("1 water + crust", crustRow));
                     }
                 }
@@ -236,9 +245,9 @@ namespace CavesOfOoo.Core
             {
                 string reason, code = "needs-distillation-inputs";
                 if (sources.Length == 0)
-                    reason = $"Carry at least {Feed} brine in one flask.";
+                    reason = $"Carry at least {Feed} brine in one vessel.";
                 else if (!receivers.Any(e => EmptyReceiver(e.GetPart<LiquidVesselPart>(), waterYield)))
-                    reason = $"Carry a separate empty single flask that holds {waterYield} water.";
+                    reason = $"Carry a separate empty vessel that holds {waterYield} water. Split off one if stacked.";
                 else if (fire == null)
                     reason = $"Needs a hot fire within {LiquidSettlingPart.FireReach} cells of the still that can spare {Fuel} fuel.";
                 else if (keepCrust && QualifiedCrust(AlchemyStillPart.Factory) == null)
