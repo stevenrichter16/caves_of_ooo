@@ -5,6 +5,13 @@ The clue belongs to the source and remains useful when that day's supply is
 spent. A flask of proofing should offer garment coats immediately after
 Examine, worn gear first, with ordinary pouring still available below.
 
+The selected coat details show its exact change before the player spends
+one unit. With 250 turns left, a top-up adds 50 to reach the 300-turn cap.
+It keeps the saved strength and restores the effect if a worn coat was
+dispelled. A different element shows the old coat and how many turns will
+be replaced. The same flask and garment stay selected through F1. Changing
+the liquid, prior coat, or custody invalidates that selection.
+
 **November21 menu-access qualification:** [bounded receipt](Verification/MachineSystems/ProofingMenuAccess20261121/README.md)
 removes coat12/trough12/unpick6 caps. Native107/107 plus revised unpick1/1; actual
 late coat/plate selection, finite payments, worn35cold resistance/paused old coat,

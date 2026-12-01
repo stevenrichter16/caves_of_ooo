@@ -32,13 +32,40 @@ namespace CavesOfOoo.Core
         static bool Held(Entity actor, Entity item)
         {
             var physics = item?.GetPart<PhysicsPart>();
-            return item != null && !string.IsNullOrEmpty(item.ID) && item.GetPart<ArmorPart>() != null && !item.HasTag("Creature") && item.SpatialZone == null
-                && Holdings(actor).Count(o => o == item || o.ID == item.ID) == 1 && physics?.ParentEntity == item && physics.Takeable && GarmentStacks.WholeOrSplittable(actor, item);
+            if (item == null || string.IsNullOrEmpty(item.ID) || item.GetPart<ArmorPart>() == null || item.HasTag("Creature")
+                || item.SpatialZone != null || physics?.ParentEntity != item || !physics.Takeable
+                || Holdings(actor).Count(o => o == item || o.ID == item.ID) != 1 || !GarmentStacks.WholeOrSplittable(actor, item))
+                return false;
+            if (Worn(actor, item))
+                return physics.Equipped == actor && physics.InInventory == null && actor.GetPart<InventoryPart>().FindEquippedBodyPart(item) != null;
+            return WorldResourceActions.Carried(actor, item, single: false);
         }
 
         static bool Worn(Entity actor, Entity item) => actor.GetPart<InventoryPart>()?.EquippedItems?.ContainsValue(item) == true;
 
         static EnhancementSteeped CoatOf(Entity garment) => garment.Parts.OfType<EnhancementSteeped>().FirstOrDefault();
+
+        static bool SameCoat(EnhancementSteeped coat, ProofingElement element)
+            => coat != null && ProofingRegistry.Canonical(coat.Kind) == element.Id;
+
+        static int ExtendedTurns(int turns)
+            => turns >= ProofingRules.CoatMaxTurns - ProofingRules.CoatTurns
+                ? ProofingRules.CoatMaxTurns : turns + ProofingRules.CoatTurns;
+
+        static string Selection(Entity actor, Entity flask, Entity garment, ProofingElement element, EnhancementSteeped coat)
+        {
+            bool worn = Worn(actor, garment);
+            bool active = worn && EnhancementSteeped.FindEffect(actor, garment.ID) != null;
+            return $"{Prefix}{Uri.EscapeDataString(flask.ID)}|{Uri.EscapeDataString(element.Id)}|"
+                + $"{Uri.EscapeDataString(coat?.Kind ?? "")}|{coat?.Amount}|{coat?.TurnsLeft}|{worn}|{active}|"
+                + $"{GarmentStacks.Count(garment)}|{Uri.EscapeDataString(garment.ID)}";
+        }
+
+        static Entity SelectedGarment(Entity actor, string command)
+        {
+            var id = WorldResourceActions.Decode(command.Substring(command.LastIndexOf('|') + 1));
+            return Holdings(actor).FirstOrDefault(item => item.ID == id);
+        }
 
         /// <summary>The element a flask holds proofing for, with a unit to spend; null for any other flask.</summary>
         static ProofingElement Element(Entity actor, Entity flask, out LiquidVesselPart vessel)
@@ -54,8 +81,48 @@ namespace CavesOfOoo.Core
         {
             why = null; var coat = CoatOf(garment);
             if (coat == null && ItemEnhancing.CountEnhancements(garment) >= ItemEnhancing.MAX_ENHANCEMENTS_PER_ITEM) { why = "This piece already holds two treatments."; return "slot-cap"; }
-            if (coat != null && ProofingRegistry.Canonical(coat.Kind) == element.Id && coat.TurnsLeft >= ProofingRules.CoatMaxTurns) { why = "It already holds as much " + element.Label + " coat as it can (" + ProofingRules.CoatMaxTurns + " turns)."; return "max-coat"; }
+            if (SameCoat(coat, element) && coat.TurnsLeft >= ProofingRules.CoatMaxTurns) { why = "It already holds as much " + element.Label + " coat as it can (" + ProofingRules.CoatMaxTurns + " turns)."; return "max-coat"; }
             return null;
+        }
+
+        static string DescribeCoat(Entity actor, Entity garment, ProofingElement element, EnhancementSteeped coat, string seen)
+        {
+            string text = $"Spends one unit of {element.Label}-proofing. ";
+            bool alreadyCounted = false;
+            int amount = ProofingRules.CoatAmount;
+            if (SameCoat(coat, element))
+            {
+                int after = ExtendedTurns(coat.TurnsLeft);
+                amount = coat.Amount;
+                bool worn = Worn(actor, garment);
+                alreadyCounted = worn && EnhancementSteeped.FindEffect(actor, garment.ID) != null;
+                text += $"Adds {after - coat.TurnsLeft} worn turns ({coat.TurnsLeft} to {after}). ";
+                text += worn && !alreadyCounted
+                    ? $"Restores +{amount} {element.Label} resistance while worn."
+                    : $"The coat stays at +{amount} {element.Label} resistance while worn.";
+            }
+            else
+            {
+                if (coat != null) text += $"Replaces {coat.TurnsLeft} worn turns of {coat.Label} coat. ";
+                text += $"+{amount} {element.Label} resistance for {ProofingRules.CoatTurns} worn turns. Blunts {element.Status}.";
+            }
+            return text + " Pauses when taken off." + seen
+                + ProofingPressActions.ResistanceNote(actor, garment, element, amount, alreadyCounted);
+        }
+
+        internal static string DescribeSelection(Entity actor, Entity flask, Zone zone, string command)
+        {
+            if (!IsCommand(command) || !WorldResourceActions.ActorCurrent(actor, zone)) return null;
+            var element = Element(actor, flask, out _);
+            if (element == null) return null;
+            var garment = SelectedGarment(actor, command);
+            if (garment == flask || !Held(actor, garment)) return null;
+            var existing = CoatOf(garment);
+            if (command != Selection(actor, flask, garment, element, existing)) return null;
+            string coat = Refusal(garment, element, out var reason) == null
+                ? DescribeCoat(actor, garment, element, existing, ProofingPressActions.SeenNote(zone, actor, element))
+                : reason;
+            return $"Coat {garment.GetDisplayName()}\n\n{coat}";
         }
 
         internal static void AddActions(Entity actor, Entity flask, Zone zone, InventoryActionList actions)
@@ -66,16 +133,17 @@ namespace CavesOfOoo.Core
             // What you wear first (the pieces you are about to rely on), then by name; every held garment remains reachable in the scrolling menu.
             garments.Sort((a, b) => Worn(actor, a) != Worn(actor, b) ? (Worn(actor, a) ? -1 : 1) : string.CompareOrdinal(a.GetDisplayName(), b.GetDisplayName()) is int c && c != 0 ? c : string.CompareOrdinal(a.ID, b.ID));
             if (garments.Count == 0) { actions.AddDisabled("CoatGarment", "coat a garment", "no-garment", "Nothing you carry fits: armor or clothing.", '\0', FirstUsePriority); return; }
-            string hint = "Spends one unit of " + element.Label + "-proofing. +" + ProofingRules.CoatAmount + " " + element.Label + " resistance for " + ProofingRules.CoatTurns + " worn turns, paused when taken off, and it blunts " + element.Status + ". Another coat of the same adds turns." + ProofingPressActions.SeenNote(zone, actor, element);
+            string seen = ProofingPressActions.SeenNote(zone, actor, element);
             for (int i = 0; i < garments.Count; i++)
             {
                 var garment = garments[i]; var coat = CoatOf(garment); string refusal = Refusal(garment, element, out string why);
-                string note = coat == null ? "" : ProofingRegistry.Canonical(coat.Kind) == element.Id ? " (adds " + Math.Min(ProofingRules.CoatTurns, ProofingRules.CoatMaxTurns - coat.TurnsLeft) + " turns to " + coat.TurnsLeft + ")" : " (replaces " + coat.TurnsLeft + " turns of " + coat.Label + " coat)";
+                string note = coat == null ? "" : SameCoat(coat, element)
+                    ? $" (adds {Math.Max(0, ExtendedTurns(coat.TurnsLeft) - coat.TurnsLeft)} turns to {coat.TurnsLeft})"
+                    : $" (replaces {coat.TurnsLeft} turns of {coat.Label} coat)";
                 string label = "coat " + garment.GetDisplayName() + GarmentStacks.Suffix(garment) + (Worn(actor, garment) ? " (worn)" : "") + note;
-                bool counted = coat != null && ProofingRegistry.Canonical(coat.Kind) == element.Id;   // a top-up of a coat you already count changes only the turns
-                string rowHint = hint + ProofingPressActions.ResistanceNote(actor, garment, element, ProofingRules.CoatAmount, counted);
                 int priority = FirstUsePriority + (garments.Count - 1 - i);
-                if (refusal == null) actions.AddActionWithHint("CoatGarment", label, Prefix + Uri.EscapeDataString(garment.ID), rowHint, '\0', priority, false, ActionTime.OneAction);
+                if (refusal == null) actions.AddActionWithHint("CoatGarment", label, Selection(actor, flask, garment, element, coat),
+                    DescribeCoat(actor, garment, element, coat, seen), '\0', priority, false, ActionTime.OneAction);
                 else actions.AddDisabled("CoatGarment", label, refusal, why, '\0', priority);
             }
         }
@@ -83,19 +151,19 @@ namespace CavesOfOoo.Core
         internal static bool TryAct(Entity actor, Entity flask, Zone zone, string command, InventoryTransaction tx)
         {
             if (!IsCommand(command)) return false;
-            var fields = command.Split('|'); if (fields.Length != 2) return Reject(actor, flask, "malformed-selection");
             var element = Element(actor, flask, out var vessel); var pack = actor?.GetPart<InventoryPart>();
             if (element == null || pack == null || !WorldResourceActions.ActorCurrent(actor, zone)) return Reject(actor, flask, "unavailable");
-            string garmentId = WorldResourceActions.Decode(fields[1]); var garment = Holdings(actor).FirstOrDefault(o => o.ID == garmentId);
+            var garment = SelectedGarment(actor, command);
             if (garment == null || garment == flask || !Held(actor, garment)) return Reject(actor, flask, "garment-unavailable");
             string refusal = Refusal(garment, element, out string why); if (refusal != null) { MessageLog.Add(why); return Reject(actor, flask, refusal); }
+            if (command != Selection(actor, flask, garment, element, CoatOf(garment))) return Reject(actor, flask, "selection-changed");
             bool own = tx == null; tx ??= new InventoryTransaction();
             try
             {
                 if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(flask, actor, command) || !tx.TryClaim(garment, actor, command)) return Reject(actor, flask, "in-progress");
                 bool worn = Worn(actor, garment); int volumeBefore = vessel.Volume; string liquidBefore = vessel.LiquidId; string garmentName = garment.GetDisplayName();
                 var prior = CoatOf(garment); bool hadPrior = prior != null; string priorKind = prior?.Kind; int priorLeft = prior?.TurnsLeft ?? 0, priorTotal = prior?.TurnsTotal ?? 0, priorAmount = prior?.Amount ?? 0;
-                bool extend = hadPrior && ProofingRegistry.Canonical(priorKind) == element.Id; int newLeft = 0;
+                bool extend = SameCoat(prior, element); int newLeft = 0;
                 bool hadLive = worn && EnhancementSteeped.FindEffect(actor, garment.ID) != null;
                 // A stack of identical garments gives up one unit, which is treated and put back as its own single item (never stacked with the plain ones).
                 var stack = garment.GetPart<StackerPart>(); bool split = !worn && !hadPrior && stack != null && stack.StackCount > 1; int stackBefore = stack?.StackCount ?? 1; Entity target = garment; bool added = false;
@@ -123,7 +191,7 @@ namespace CavesOfOoo.Core
                     vessel.Volume = volumeBefore - 1; vessel.LiquidId = vessel.Volume == 0 ? "" : liquidBefore;
                     if (extend)
                     {
-                        newLeft = Math.Min(ProofingRules.CoatMaxTurns, priorLeft + ProofingRules.CoatTurns);
+                        newLeft = ExtendedTurns(priorLeft);
                         prior.TurnsLeft = newLeft; prior.TurnsTotal = Math.Max(prior.TurnsTotal, newLeft);
                         var live = worn ? EnhancementSteeped.FindEffect(actor, garment.ID) : null; if (live != null) live.Duration = newLeft; else if (worn) prior.OnEquipped(actor, garment);   // a worn coat whose effect was dispelled gets it back
                         return;

@@ -131,6 +131,12 @@ namespace CavesOfOoo.Rendering
                             + (FieldBindingActions.DescribeSelection(PlayerEntity, item, CurrentZone, action.Command)
                                 ?? "This binding choice has changed. Reopen the item menu.");
                     }
+                    if (ProofingCoatActions.IsCommand(action.Command))
+                    {
+                        subject = item;
+                        return ProofingCoatActions.DescribeSelection(PlayerEntity, item, CurrentZone, action.Command)
+                            ?? "This coat choice has changed. Reopen the item menu.";
+                    }
                     if (action.Command == "disassemble")
                     {
                         subject = item;

@@ -311,11 +311,16 @@ namespace CavesOfOoo.Rendering
             string controls = NativeGamepadInput.IsConnected
                 ? (candidateDetails ? "D-pad: browse  A: select  LT+RT: candidate details" : "D-pad: browse   A: select")
                 : (candidateDetails ? "Arrows: browse  Enter: select  F1: candidate details" : "Arrows: browse   Enter: select");
-            if (_itemActionPopup is { InBodyPartPicker: false } popup && cursor >= 0 && cursor < popup.Actions.Count
-                && FieldBindingActions.IsCommand(popup.Actions[cursor].Command))
-                controls = NativeGamepadInput.IsConnected
-                    ? "D-pad: browse  A: select  LT+RT: binding details"
-                    : "Arrows: browse  Enter: select  F1: binding details";
+            if (_itemActionPopup is { InBodyPartPicker: false } popup && cursor >= 0 && cursor < popup.Actions.Count)
+            {
+                var command = popup.Actions[cursor].Command;
+                string detail = FieldBindingActions.IsCommand(command) ? "binding details"
+                    : ProofingCoatActions.IsCommand(command) ? "coat details" : null;
+                if (detail != null)
+                    controls = NativeGamepadInput.IsConnected
+                        ? "D-pad: browse  A: select  LT+RT: " + detail
+                        : "Arrows: browse  Enter: select  F1: " + detail;
+            }
             LLabel(new Rect(x + 210, y + 502, width - 234, 24), controls, LMuted, 18);
         }
 

@@ -18,7 +18,7 @@ namespace CavesOfOoo.Tests
         LiquidVesselPart Vessel(Entity flask) => flask.GetPart<LiquidVesselPart>();
         EnhancementSteeped Coat(Entity garment) => garment.Parts.OfType<EnhancementSteeped>().FirstOrDefault();
         int Stat(string name) => Actor.GetStatValue(name, 0);
-        string Row(Entity flask, Entity garment) => CoatRows(flask).Single(r => !r.IsDisabled && r.Command.EndsWith(Uri.EscapeDataString(garment.ID), StringComparison.Ordinal)).Command;
+        string Row(Entity flask, Entity garment) => CoatRows(flask).Single(r => !r.IsDisabled && r.Command.EndsWith("|" + Uri.EscapeDataString(garment.ID), StringComparison.Ordinal)).Command;
 
         [Test] public void AFlaskOfProofingOffersARowForEveryGarmentYouHold_AnyArmorWornOrNot()
         {
@@ -98,22 +98,94 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheTopUpRowSaysHowManyTurnsItReallyAddsWhenTheCapIsNear()
         {
-            var flask = Flask(3, "cold-proofing"); var garment = Carry("LeatherArmor"); Assert.True(Act(flask, Row(flask, garment))); Coat(garment).TurnsLeft = 250; Coat(garment).TurnsTotal = 300;
-            StringAssert.Contains("adds 50 turns to 250", CoatRows(flask).Single().Display); Coat(garment).TurnsLeft = 100; StringAssert.Contains("adds 100 turns to 100", CoatRows(flask).Single().Display);
+            var flask = Flask(3, "cold-proofing"); var garment = Carry("LeatherArmor");
+            Assert.True(Act(flask, Row(flask, garment)));
+            var coat = Coat(garment);
+            coat.TurnsLeft = 250; coat.TurnsTotal = 300;
+            var capped = CoatRows(flask).Single();
+            StringAssert.Contains("adds 50 turns to 250", capped.Display);
+            Assert.That(capped.Hint, Does.Contain("Adds 50 worn turns (250 to 300).").IgnoreCase);
+            Assert.That(capped.Hint, Does.Not.Contain("for 100 worn turns").IgnoreCase);
+            Assert.That(Vessel(flask).Volume, Is.EqualTo(2));
+            Assert.True(Act(flask, capped.Command));
+            Assert.That(Coat(garment), Is.SameAs(coat));
+            Assert.That(coat.TurnsLeft, Is.EqualTo(300));
+            Assert.That(coat.Amount, Is.EqualTo(35));
+            Assert.That(Vessel(flask).Volume, Is.EqualTo(1));
+            coat.TurnsLeft = 100;
+            var ordinary = CoatRows(flask).Single();
+            StringAssert.Contains("adds 100 turns to 100", ordinary.Display);
+            Assert.That(ordinary.Hint, Does.Contain("Adds 100 worn turns (100 to 200).").IgnoreCase);
         }
 
         [Test] public void ATopUpOfAWornCoatWhoseEffectWasStrippedPutsTheEffectBack()
         {
             var flask = Flask(3, "cold-proofing"); var garment = Carry("LeatherArmor"); Assert.True(InventorySystem.Equip(Actor, garment)); Assert.True(Act(flask, Row(flask, garment))); Assert.AreEqual(35, Stat("ColdResistance"));
+            var active = CoatRows(flask).Single();
+            Assert.That(active.Hint, Does.Contain("Adds 100 worn turns (100 to 200).").IgnoreCase);
+            Assert.That(active.Hint, Does.Contain("+35 cold resistance").IgnoreCase);
+            Assert.That(active.Hint, Does.Not.Contain("restore").IgnoreCase);
             Actor.GetPart<StatusEffectsPart>().RemoveEffect(Actor.GetEffect<SteepedAcidEffect>()); Assert.AreEqual(0, Stat("ColdResistance"), "fixture: dispelled while the garment stays worn");
-            Assert.True(Act(flask, Row(flask, garment))); Assert.AreEqual(35, Stat("ColdResistance"), "the top-up does not pay for a coat that gives nothing"); Assert.AreEqual(200, Actor.GetEffect<SteepedAcidEffect>().Duration);
+            var dispelled = CoatRows(flask).Single();
+            Assert.That(dispelled.Hint, Does.Contain("Adds 100 worn turns (100 to 200).").IgnoreCase);
+            Assert.That(dispelled.Hint, Does.Contain("restores +35 cold resistance").IgnoreCase);
+            Assert.True(Act(flask, dispelled.Command));
+            Assert.AreEqual(35, Stat("ColdResistance"));
+            var live = Actor.GetPart<StatusEffectsPart>().GetAllEffects().OfType<SteepedAcidEffect>().Single();
+            Assert.That(live.GarmentId, Is.EqualTo(garment.ID));
+            Assert.That(live.Duration, Is.EqualTo(200));
+            Assert.That(Vessel(flask).Volume, Is.EqualTo(1));
         }
 
         [Test] public void AnotherElementReplacesTheCoatAndSaysSo()
         {
             var cold = Flask(2, "cold-proofing"); var heat = Flask(2, "heat-proofing"); var garment = Carry("LeatherArmor"); Assert.True(InventorySystem.Equip(Actor, garment)); Assert.True(Act(cold, Row(cold, garment)));
-            StringAssert.Contains("replaces", CoatRows(heat).Single().Display); Assert.True(Act(heat, Row(heat, garment)));
+            var prior = Actor.GetEffect<SteepedAcidEffect>();
+            prior.Duration = Coat(garment).TurnsLeft = 73;
+            var replacement = CoatRows(heat).Single();
+            Assert.That(replacement.Display, Does.Contain("replaces 73 turns of cold coat").IgnoreCase);
+            Assert.That(replacement.Hint, Does.Contain("+35 heat resistance for 100 worn turns").IgnoreCase);
+            Assert.True(Act(heat, replacement.Command));
             Assert.AreEqual(0, Stat("ColdResistance")); Assert.AreEqual(35, Stat("HeatResistance")); Assert.AreEqual("heat", Coat(garment).Kind); Assert.AreEqual(100, Coat(garment).TurnsLeft);
+            var current = Actor.GetPart<StatusEffectsPart>().GetAllEffects().OfType<SteepedAcidEffect>().Single();
+            Assert.That(current, Is.Not.SameAs(prior));
+            Assert.That(current.GarmentId, Is.EqualTo(garment.ID));
+            Assert.That(current.Kind, Is.EqualTo("heat"));
+            Assert.That(Vessel(heat).Volume, Is.EqualTo(1));
+            Assert.That(Vessel(cold).Volume, Is.EqualTo(1));
+        }
+
+        [Test] public void EveryAuthoredProofingLiquidOffersTheSameArmorRosterAndOneReplacementCoat()
+        {
+            var garments = Factory.Blueprints.Values.Where(blueprint => blueprint.Name != "ArmorItem"
+                && !blueprint.Tags.ContainsKey("Creature") && blueprint.Parts.ContainsKey("Armor")
+                && blueprint.Parts.TryGetValue("Physics", out var physics)
+                && physics.TryGetValue("Takeable", out var takeable) && bool.TryParse(takeable, out bool takeableValue)
+                && takeableValue).Select(blueprint => Carry(blueprint.Name)).ToArray();
+            Assert.That(garments.Length, Is.GreaterThanOrEqualTo(21));
+            var worn = garments.Single(garment => garment.BlueprintName == "LeatherArmor");
+            Assert.True(InventorySystem.Equip(Actor, worn));
+            Assert.That(ProofingRegistry.All.Count, Is.EqualTo(4));
+
+            foreach (var element in ProofingRegistry.All)
+            {
+                var flask = Flask(2, element.Liquid);
+                var rows = CoatRows(flask);
+                Assert.That(rows.Length, Is.EqualTo(garments.Length), element.Liquid);
+                foreach (var garment in garments)
+                    Assert.That(rows.Count(row => !row.IsDisabled && row.Command.EndsWith("|" + Uri.EscapeDataString(garment.ID), StringComparison.Ordinal)),
+                        Is.EqualTo(1), element.Liquid + " on " + garment.BlueprintName);
+
+                Assert.True(Act(flask, Row(flask, worn)), element.Liquid);
+                Assert.That(Vessel(flask).Volume, Is.EqualTo(1), element.Liquid);
+                Assert.That(Coat(worn).Kind, Is.EqualTo(element.Id));
+                var effect = Actor.GetPart<StatusEffectsPart>().GetAllEffects().OfType<SteepedAcidEffect>().Single();
+                Assert.That(effect.Kind, Is.EqualTo(element.Id));
+                Assert.That(effect.GarmentId, Is.EqualTo(worn.ID));
+                Assert.That(effect.Duration, Is.EqualTo(100));
+                Assert.That(Stat(element.Stat), Is.EqualTo(35));
+                Assert.That(ProofingRegistry.All.Where(other => other.Id != element.Id).All(other => Stat(other.Stat) == 0), Is.True);
+            }
         }
 
         [Test] public void AGarmentWithTwoOtherTreatmentsRefusesACoat_ButOneWithACoatCanBeCoatedAgain()
@@ -127,6 +199,32 @@ namespace CavesOfOoo.Tests
         {
             var flask = Flask(2, "cold-proofing"); var garment = Carry("LeatherArmor"); Assert.True(InventorySystem.Equip(Actor, garment)); string command = Row(flask, garment); FailAfter();
             Assert.False(Act(flask, command)); Assert.AreEqual(2, Vessel(flask).Volume); Assert.Null(Coat(garment)); Assert.AreEqual(0, Stat("ColdResistance"));
+        }
+
+        [TestCase("liquid changed")]
+        [TestCase("garment got a coat")]
+        [TestCase("custody changed")]
+        public void AStaleCoatChoiceDoesNotSubstituteItsTerms(string change)
+        {
+            var cold = Flask(2, "cold-proofing");
+            var garment = Carry("LeatherArmor");
+            string quoted = Row(cold, garment);
+            if (change == "liquid changed")
+                Vessel(cold).LiquidId = "shock-proofing";
+            if (change == "garment got a coat")
+            {
+                var tea = Flask(2, "heat-proofing");
+                Assert.True(Act(tea, Row(tea, garment)));
+            }
+            if (change == "custody changed")
+            {
+                garment.GetPart<PhysicsPart>().InInventory = Factory.CreateEntity("Player");
+                Assert.That(CoatRows(cold).Any(row => !row.IsDisabled), Is.False);
+            }
+
+            Assert.False(Act(cold, quoted));
+            Assert.That(Vessel(cold).Volume, Is.EqualTo(2));
+            Assert.That(Coat(garment)?.Kind, Is.EqualTo(change == "garment got a coat" ? "heat" : null));
         }
 
         [Test] public void AnInterruptedReplacementPutsTheOldCoatBack()
@@ -162,7 +260,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Your cold resistance: 0 → 35 once worn", CoatRows(flask).First(r => r.Display.Contains("leather")).Hint, "unworn: what it would be once you put it on");
             Assert.True(InventorySystem.Equip(Actor, cloak)); StringAssert.Contains("Your cold resistance: 50 → 85", CoatRows(flask).First(r => r.Display.Contains("(worn)")).Hint);
             Assert.True(InventorySystem.Equip(Actor, body)); Assert.True(Act(flask, Row(flask, body))); string hint = CoatRows(flask).First(r => r.Display.Contains("coldward")).Hint; StringAssert.Contains("Your cold resistance: 85 → 100 (immune to freezing)", hint);
-            StringAssert.Contains("adds turns", CoatRows(flask).First(r => r.Display.Contains("leather")).Hint); StringAssert.DoesNotContain("→", CoatRows(flask).First(r => r.Display.Contains("leather")).Hint, "a top-up of a coat you already count changes only the turns");
+            StringAssert.DoesNotContain("→", CoatRows(flask).First(r => r.Display.Contains("leather")).Hint, "a top-up of a coat you already count changes only the turns");
         }
 
         [Test] public void EveryGarmentYouHoldIsOffered_WornFirst_WithoutAForcedStashingDeadEnd()
