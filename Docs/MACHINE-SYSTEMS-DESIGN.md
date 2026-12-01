@@ -3303,8 +3303,11 @@ distinct dependency. [Steward delivery and water](Verification/MachineSystems/Gl
 Field installation and unattended work are separate dependencies. The player
 can craft a camp guard frame, set it down, and assign it to a standing camp
 box or a braced pump intake. The assignment forecasts which observed ground
-contacts the exact frame can cover. The Stump box and Causeway intake use the
-same readers with their own physical approaches. An original Stump snake
+contacts the exact frame can cover. Moving an assigned fixture warns that the
+old assignment will clear. The fixture keeps its identity, cargo and camp name
+at a valid new spot, and a late obstacle leaves it where it was. The Stump box
+and Causeway intake use the same readers with their own physical approaches.
+An original Stump snake
 can investigate an exact stocked box. An original Causeway maw-toad can
 snap from its home bank when a real draw disturbs the associated mire. Each
 native contact can leave ordinary recoverable remains when intercepted.

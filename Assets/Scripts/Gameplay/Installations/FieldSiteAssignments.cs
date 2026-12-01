@@ -211,12 +211,19 @@ namespace CavesOfOoo.Core
 
         // Used by release, the fixture transaction, and terminal destruction.
         // Only player-authored pairs participate; older encounter fixtures retain their own rules.
+        internal static bool HasAssignmentToDetach(Entity fixture) => AssignmentSite(fixture, out _) != null;
+
+        private static FieldSitePart AssignmentSite(Entity fixture, out FieldSiteDefensePart response)
+        {
+            var site = fixture?.GetPart<FieldSitePart>() ?? fixture?.GetPart<FieldSiteDefensePart>()?.Site?.GetPart<FieldSitePart>();
+            response = PlayerAssignment(site);
+            return response != null && (fixture == site.ParentEntity || fixture == response.ParentEntity) ? site : null;
+        }
+
         internal static bool TryDetach(Entity fixture, Entity actor = null, string command = null, InventoryTransaction tx = null)
         {
-            if (fixture == null) return true;
-            var site = fixture.GetPart<FieldSitePart>() ?? fixture.GetPart<FieldSiteDefensePart>()?.Site?.GetPart<FieldSitePart>();
-            var response = PlayerAssignment(site);
-            if (response == null || fixture != site.ParentEntity && fixture != response.ParentEntity) return true;
+            var site = AssignmentSite(fixture, out var response);
+            if (site == null) return true;
             var target = site.ParentEntity;
             var guard = response.ParentEntity;
             if (tx != null && (!tx.TryClaim(target, actor, command) || !tx.TryClaim(guard, actor, command))) return false;

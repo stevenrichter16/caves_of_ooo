@@ -204,6 +204,7 @@ namespace CavesOfOoo.Core
             string hint = "Choose a new spot. Green squares fit. Red squares are blocked.";
             if (fixture.HasPart<HearthGlowPart>()) hint += " A burning fire goes out. The hearth keeps its fuel.";
             if (fixture.HasPart<FishTrapPart>()) hint += " The trap keeps its catch.";
+            if (FieldSiteAssignments.HasAssignmentToDetach(fixture)) hint += " Moving it clears its guard assignment.";
             actions.AddActionWithHint("MoveFixture", "move", PickMovePrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, hint, 'm', 2);
         }
 
@@ -326,13 +327,15 @@ namespace CavesOfOoo.Core
             var receipt = InventoryTransferSnapshot.Capture(pack);
             tx.Do(null, receipt.Restore);
             if (!receipt.Apply(() => pack.RemoveObject(kit)) || !receipt.ClaimChanges(tx, actor, command)) return Reject(actor, kit, command, "changed-during-payment");
-            if (loadingVerge && (!WorldResourceActions.ActorCurrent(actor, zone) || zone.GetEntityCell(actor) != origin
+            if (!WorldResourceActions.ActorCurrent(actor, zone) || zone.GetEntityCell(actor) != origin
                 || actor.GetPart<InventoryPart>() != pack || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || kit.GetPart<PackableFixturePart>() != part || kit.GetPart<InstallablePart>() != installable || installable?.IsLoose == false
-                || kit.GetPart<ContainerPart>() != loadingBox
-                || !PermittedLoadingVerge()
-                || !PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit).Ok))
-                return Reject(actor, kit, command, "placement-changed");
+                || kit.GetPart<PhysicsPart>() != physics || kit.SpatialZone != null || physics.InInventory != null || physics.Equipped != null
+                || loadingVerge && (kit.GetPart<ContainerPart>() != loadingBox || !PermittedLoadingVerge()))
+                return Reject(actor, kit, command, "stale-selection");
+            var currentPlacement = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit, requireVisibleIntake: true);
+            if (!currentPlacement.Ok) return Reject(actor, kit, command, currentPlacement.First);
+            if (currentPlacement.PumpIntakeSource != intakeSource) return Reject(actor, kit, command, "stale-selection");
 
             bool wasTakeable = physics.Takeable, wasSolid = physics.Solid, hadOwned = kit.HasTag(OwnedTag); string ownedValue = kit.GetTag(OwnedTag);
             tx.Do(null, () =>
@@ -392,8 +395,8 @@ namespace CavesOfOoo.Core
             }
             tx.AfterCommit(() =>
             {
-                if (kit.SpatialZone != zone) return;
-                ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(kit), "FixtureSetDown");
+                if (kit.SpatialZone != zone || zone.GetEntityCell(kit) != target) return;
+                ZoneRenderHooks.MarkCellDirty(target, "FixtureSetDown");
                 Diag.Record("furniture", "SetDown", actor, kit, new { kind = part.Kind, zone = zone.ZoneID, x, y, contents = Contents(kit) });
                 InstallEvents.Notify(InstallEvents.Installed, actor, kit, zone, x, y, PlayerOrigin);
                 MessageLog.Add("You set " + kit.GetDisplayName() + " down.");
@@ -575,6 +578,15 @@ namespace CavesOfOoo.Core
             if (!SetDown(actor, fixture, part, zone, SetDownCommand(zone, origin, x, y, fixture), tx, MoveReach)) return false;
             // A moved kit is still part of its camp: the name that taking it up cleared comes back with it.
             tx.Do(() => part.CampName = name, () => part.CampName = "");
+
+            var destination = zone.GetCell(x, y);
+            var definition = PackableFixtureRegistry.Get(part.Kind);
+            // Check the placement we still own after action observers. A separate relocation owns its new cell.
+            tx.BeforeCommit(() => zone.GetEntityCell(fixture) != destination
+                || WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+                && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, fixture)
+                    .Evaluate(x, y, definition.Spec, fixture, requireVisibleIntake: true).Ok);
             return true;
         }
 

@@ -1,3 +1,10 @@
+**Camp move checks use the current destination — December 1, 2026.**
+Move previews the effect on an assigned guard. The same fitted object,
+name and cargo stay together. If an obstacle appears during the action,
+the kit stays at its original spot. Hearths keep their fuel and go out.
+The action audit tracks the current verification.
+[Portable fixtures and action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Let go leaves the selected load and fitted sled in place — December 1, 2026.**
 In the signed universal `da5bb15ca` Mac app, the traveler hauled the
 stocked Peat Works locker one tile. The C menu explained that the sled

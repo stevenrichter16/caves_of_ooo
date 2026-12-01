@@ -156,7 +156,7 @@ namespace CavesOfOoo.Core
                 if (!intake)
                 {
                     // 2–4. Open, empty ground with clear neighbours.
-                    if (!GroundIsOpen(zone, cell)) result.Reasons.Add(Ground);
+                    if (!GroundIsOpen(zone, cell, fixture)) result.Reasons.Add(Ground);
                     if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
                     if (!NeighboursOpen(zone, x, y, spec.Solid, fixture, spec.GroundClass == ShoreGround, null)) result.Reasons.Add(OpenNeighbours);
                 }

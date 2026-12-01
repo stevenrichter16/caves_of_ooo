@@ -193,6 +193,21 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void MoveWarnsOnBothSidesOfAnActualGuardAssignment()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            string MoveHint(Entity fixture) => WorldInteractionSystem.GatherActions(fixture, Actor)
+                .Single(row => row.Name == "MoveFixture").Hint;
+            Assert.That(MoveHint(box), Does.Not.Contain("guard assignment"));
+            Assert.That(MoveHint(guard), Does.Not.Contain("guard assignment"));
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+
+            Assert.That(MoveHint(box), Does.Contain("guard assignment"));
+            Assert.That(MoveHint(guard), Does.Contain("guard assignment"));
+            AssertAssigned(box, guard);
+        }
+
+        [Test]
         public void TakingUpTheAssignedGuardClearsBothLinksAndTheSameFrameCanBeReassigned()
         {
             var guard = SetDownEast(GuardBlueprint, 13);

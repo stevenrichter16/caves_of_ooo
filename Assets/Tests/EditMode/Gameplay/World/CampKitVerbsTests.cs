@@ -95,7 +95,8 @@ namespace CavesOfOoo.Tests
         [Test] public void TheKitVerbsSayWhatTheyDoInSmallText()
         {
             var hearth = Standing("CampHearth", "east"); var box = Standing("CampBox", "north"); var rows = World(box);
-            StringAssert.Contains("every kit of yours", rows.Single(a => a.Name == "PackUpCamp").Hint); StringAssert.Contains("goes out", rows.Single(a => a.Name == "MoveFixture").Hint);
+            StringAssert.Contains("every kit of yours", rows.Single(a => a.Name == "PackUpCamp").Hint);
+            StringAssert.Contains("goes out", World(hearth).Single(a => a.Name == "MoveFixture").Hint);
             var still = Carry("CampStill"); Carry("CampBench"); StringAssert.Contains("every kit you carry", Actions(still).Single(a => a.Name == "MakeCamp").Hint);
             Assert.IsEmpty(Actions(still).First(a => a.Name == "SetDownFixture").Hint, "a plain set-down needs no explanation");
         }
@@ -136,10 +137,69 @@ namespace CavesOfOoo.Tests
         bool Fits(Entity fixture, int x, int y) => HeldFixtureActions.CanMoveTo(Actor, fixture, wild, x, y, out _);
         string Why(Entity fixture, int x, int y) { HeldFixtureActions.CanMoveTo(Actor, fixture, wild, x, y, out string code); return code; }
 
+        private static readonly string[] MovableBlueprints =
+        {
+            "BaseChest", "CampBox", "CampHearth", "CampBench", "CampTrough", "CampFishTrap",
+            "CampSettlingTray", "CampAwning", "CampGuard", "CampPumpIntake", "CampStill"
+        };
+
+        [Test]
+        public void EveryCarriedFixtureHasAMoveTest()
+        {
+            var registered = PackableFixtureRegistry.All.Where(definition => definition.Class == PackableFixtureDefinition.Carried)
+                .Select(definition => definition.Blueprint).ToArray();
+            CollectionAssert.AreEquivalent(registered, MovableBlueprints);
+        }
+
+        [TestCaseSource(nameof(MovableBlueprints))]
+        public void MoveKeepsTheExactKitAndItsStoredState(string blueprint)
+        {
+            if (blueprint == "CampFishTrap")
+            {
+                for (int x = AX + 2; x <= AX + 4; x++)
+                    for (int y = AY - 1; y <= AY + 2; y++)
+                        Place("SprayPool", x, y);
+            }
+            if (blueprint == "CampPumpIntake")
+            {
+                for (int x = AX; x <= AX + 2; x++)
+                    for (int y = AY - 1; y <= AY + 2; y++)
+                        Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
+                Place("MirePool", AX + 2, AY);
+                Place("MirePool", AX + 2, AY + 1);
+            }
+
+            var fixture = Standing(blueprint, "east");
+            var kit = fixture.GetPart<PackableFixturePart>();
+            kit.CampName = "Pond camp";
+            var container = fixture.GetPart<ContainerPart>();
+            var stock = container == null ? null : Factory.CreateEntity("SalvagedTimber");
+            if (stock != null) Assert.True(container.AddItem(stock));
+            var fish = fixture.GetPart<FishTrapPart>();
+            if (fish != null) fish.Held = 2;
+            var id = fixture.ID;
+
+            Assert.True(Fits(fixture, AX + 1, AY + 1), Why(fixture, AX + 1, AY + 1));
+            Assert.True(Act(fixture, MoveTo(fixture, 0, 1)), string.Join(" | ", MessageLog.GetRecent(4)));
+
+            Assert.That(Zone.GetEntityPosition(fixture), Is.EqualTo((AX + 1, AY + 1)));
+            Assert.AreSame(fixture, Zone.GetReadOnlyEntities().Single(owner => owner.ID == id));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(fixture));
+            CollectionAssert.DoesNotContain(Pack.Objects, fixture);
+            Assert.AreSame(kit, fixture.GetPart<PackableFixturePart>());
+            Assert.That(kit.CampName, Is.EqualTo("Pond camp"));
+            if (stock != null)
+            {
+                Assert.AreSame(stock, fixture.GetPart<ContainerPart>().Contents.Single());
+                Assert.AreSame(fixture, stock.GetPart<PhysicsPart>().InInventory);
+            }
+            if (fish != null) Assert.That(fixture.GetPart<FishTrapPart>().Held, Is.EqualTo(2));
+        }
+
         [Test] public void AStandingKitOffersOneMoveRowThatOpensThePicker_NotARowPerDirection()
         {
             var hearth = Standing("CampHearth", "east"); var rows = World(hearth).Where(a => a.Name == "MoveFixture").ToArray();
-            Assert.AreEqual(1, rows.Length); Assert.AreEqual("move", rows[0].Display); StringAssert.StartsWith(HeldFixtureActions.PickMovePrefix, rows[0].Command); StringAssert.Contains("green", rows[0].Hint); StringAssert.Contains("red", rows[0].Hint);
+            Assert.AreEqual(1, rows.Length); Assert.AreEqual("move", rows[0].Display); StringAssert.StartsWith(HeldFixtureActions.PickMovePrefix, rows[0].Command); StringAssert.Contains("Green", rows[0].Hint); StringAssert.Contains("Red", rows[0].Hint);
             Assert.False(HeldFixtureActions.IsCommand(rows[0].Command), "the row is for the picker; only the chosen cell becomes a command the kit runs");
         }
 
@@ -183,6 +243,80 @@ namespace CavesOfOoo.Tests
         {
             var box = Standing("CampBox", "east"); var at = Zone.GetEntityCell(box); Assert.True(Fits(box, at.X, at.Y - 1), "the box's own old cell does not count against it");
             Assert.True(Act(box, MoveTo(box, 0, -1))); Assert.AreEqual(at.Y - 1, Zone.GetEntityCell(box).Y); Assert.True(box.GetPart<PhysicsPart>().Solid);
+        }
+
+        [TestCase(InstallEvents.BeforeInstall)]
+        [TestCase("AfterInventoryAction")]
+        public void ANewDestinationBlockerLeavesTheFilledBoxOnItsOriginalTile(string eventName)
+        {
+            var box = Standing("CampBox", "east");
+            var origin = Zone.GetEntityCell(box);
+            var destination = Zone.GetCell(origin.X, origin.Y - 1);
+            var contents = box.GetPart<ContainerPart>();
+            var timber = Factory.CreateEntity("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(contents.AddItem(timber));
+            Assert.True(Fits(box, destination.X, destination.Y));
+            var wall = Factory.CreateEntity("StoneWall");
+            var observer = eventName == InstallEvents.BeforeInstall ? box : Actor;
+            observer.AddPart(new BlockPlacement { EventName = eventName, Change = () => Assert.True(Zone.AddEntity(wall, destination.X, destination.Y)) });
+            int tick = Clock.TickCount;
+
+            bool moved = Act(box, MoveTo(box, 0, -1));
+
+            Assert.AreSame(destination, Zone.GetEntityCell(wall));
+            Assert.False(moved);
+            Assert.AreSame(origin, Zone.GetEntityCell(box));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(box));
+            Assert.That(contents.Contents.Single(), Is.SameAs(timber));
+            Assert.That(timber.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
+            Assert.AreSame(box, timber.GetPart<PhysicsPart>().InInventory);
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+        }
+
+        private sealed class BlockPlacement : Part
+        {
+            public string EventName;
+            public Action Change;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == EventName) Change();
+                return true;
+            }
+        }
+
+        [Test]
+        public void AnIndependentActorMoveInterruptsPlacementWithoutRewindingTheActor()
+        {
+            var box = Standing("CampBox", "east");
+            var original = Zone.GetEntityCell(box);
+            Actor.AddPart(new BlockPlacement { EventName = "AfterInventoryAction", Change = () =>
+                Assert.True(Zone.MoveEntity(Actor, AX - 1, AY)) });
+
+            Assert.False(Act(box, MoveTo(box, 0, 1)));
+
+            Assert.That(Zone.GetEntityPosition(Actor), Is.EqualTo((AX - 1, AY)));
+            Assert.AreSame(original, Zone.GetEntityCell(box));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(box));
+            CollectionAssert.DoesNotContain(Pack.Objects, box);
+        }
+
+        [Test]
+        public void ARelocatedKitRetainsItsNewCellWithoutAnnouncingTheObsoletePlacement()
+        {
+            var box = Standing("CampBox", "east");
+            var stock = Factory.CreateEntity("SalvagedTimber");
+            Assert.True(box.GetPart<ContainerPart>().AddItem(stock));
+            Actor.AddPart(new BlockPlacement { EventName = "AfterInventoryAction", Change = () =>
+                Assert.True(Zone.MoveEntity(box, AX + 4, AY)) });
+            MessageLog.Clear();
+
+            Assert.True(Act(box, MoveTo(box, 0, 1)));
+
+            Assert.That(Zone.GetEntityPosition(box), Is.EqualTo((AX + 4, AY)));
+            Assert.AreSame(stock, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreSame(box, stock.GetPart<PhysicsPart>().InInventory);
+            Assert.That(MessageLog.GetRecent(8), Has.None.Contains("You set"));
         }
 
         [Test] public void NoMoveToAnOccupiedCellTheActorsCellOrBeyondReach_AndNoRowForAKitYouHaveHandedOver_Counters()
@@ -352,7 +486,8 @@ namespace CavesOfOoo.Tests
         [Test] public void AStillSaysWhatYourMireWouldSettleToOrWhatItIsMissing()
         {
             var still = Standing("CampStill", "west"); Assert.False(Lines(still).Any(l => l.Contains("mire")), "nothing carried, nothing said");
-            Flask(12, "bog-mire"); StringAssert.Contains("needs a lit fire within 2 cells", Lines(still).Single(l => l.Contains("mire")));
+            Flask(12, "bog-mire");
+            StringAssert.Contains("Settling needs a lit fire beside the still.", string.Join("\n", Lines(still)));
             var hearth = Carry("CampHearth"); var rows = SetDownRows(hearth); Assert.True(Act(hearth, rows.First(r => r.Display.Contains("(by your still)")).Command)); var fire = Held().Single(e => e.GetPart<PackableFixturePart>().Kind == "camp-hearth"); Light(fire);
             StringAssert.Contains("3 clean water or oil from 1 flask", Lines(still).Single(l => l.Contains("mire")));
         }
