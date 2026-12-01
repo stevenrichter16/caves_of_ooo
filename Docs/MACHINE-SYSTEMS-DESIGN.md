@@ -897,11 +897,16 @@ nozzle. A later supplied camp trial used the same action on visible ice.
 Its shared preview names the ice and expires if the patch changes before
 the five-fuel payment. Spell heat reached the same meltwater state in a
 separate branch. The ordinary purchase-to-use chain remains open.
+An oil film prepared with carried lamp oil can be ignited through the
+same ground menu. The nozzle's five-fuel quote expires if oil or cold
+changes whether that spark would ignite the tile. The same ignition
+rule still supports the flint striker and applies the ground reaction.
 [Economy design](ECONOMY-SYSTEM.md#job-and-mission-rewards) ·
 [Cinderhold playtest](Verification/MachineSystems/RegionalIronRewards20261126/README.md) ·
 [Morrowfast playtest](Verification/MachineSystems/MorrowfastCarriedOre20261126/README.md) ·
 [Earned nozzle](Verification/MachineSystems/EarnedHearthNozzle20261126/README.md) ·
-[Ice cue and heat comparison](Verification/MachineSystems/HearthNozzleIceCue20261127/README.md)
+[Ice cue and heat comparison](Verification/MachineSystems/HearthNozzleIceCue20261127/README.md) ·
+[Directed hearth heat audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Silver sand from the Sumphold recovery has a lasting use at Sill.**
 The player brought the exact reward to the existing MainWell project.
