@@ -7,6 +7,11 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "PreparationRecipe";
         public string RecipeIds = "";
+        internal static void RestoreFlaskRecipes(Entity item)
+        {
+            if (item.BlueprintName == "FireClay" && !item.HasPart<PreparationRecipePart>())
+                item.AddPart(new PreparationRecipePart { RecipeIds = "make_tonic_flask,make_clay_flask" });
+        }
         public override bool HandleEvent(GameEvent e)
         {
             if(!ParentEntity.HasPart<MaterialProcessInputPart>() && !MaterialProcessActions.Handle(ParentEntity,e,MaterialProcessRegistry.ForPreparation(ParentEntity)))return false;
@@ -44,6 +49,8 @@ namespace CavesOfOoo.Core
                     "This recipe needs " + recipe.Units + " units in the selected stack.", '\0', 18);
             else if (recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone))
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "still-required", "Stand beside a working alchemy still.", '\0', 18);
+            else if (recipe.Forge && !ForgePart.IsNearForge(actor, zone))
+                row = actions.AddDisabled(recipe.Id, recipe.Text, "forge-required", "Stand beside a working forge to fire the clay.", '\0', 18);
             else if (PreparationRecipeService.UsesSoundTimber(recipe.Id) && !PreparationRecipeService.SoundTimberReady(ParentEntity))
                 row = actions.AddDisabled(recipe.Id, recipe.Text, "damaged-material", "Use sound, unburned salvaged timber.", '\0', 18);
             else if (recipe.Category == PackRecipeCategory.Storage
@@ -53,7 +60,7 @@ namespace CavesOfOoo.Core
             else
                 row = actions.AddAction(recipe.Id, recipe.Text, "PrepareRecipe|" + recipe.Id, '\0', 18);
             string instructions = "Uses " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(ParentEntity) + "."
-                + (recipe.Still && !row.IsDisabled ? " Work beside an alchemy still." : "");
+                + (recipe.Still ? " Work beside an alchemy still." : recipe.Forge ? " Fire it at a working forge." : "");
             var preview = PackRecipeEffects.FromBlueprint(SeedPart.Factory, recipe.Output);
             row.AsRecipe(recipe.Category, MaterialProcessActions.Label(SeedPart.Factory, recipe.Output),
                 effects: preview.Details, instructions: instructions, highlights: preview.Highlights, purpose: preview.Purpose);
@@ -66,14 +73,15 @@ namespace CavesOfOoo.Core
         internal const string CampBoxRecipe = "make_camp_box";
         internal const string FieldSatchelRecipe = "make_field_satchel";
         internal const string WoodenChestRecipe = "make_wooden_chest";
+        internal const string WoodenHoeRecipe = "make_wooden_hoe";
         private const string CampBoxBlueprint = "CampBox";
 
         internal sealed class Recipe
         {
-            internal readonly string Id, Input, Output, Text; internal readonly int Units; internal readonly bool Still;
+            internal readonly string Id, Input, Output, Text; internal readonly int Units; internal readonly bool Still, Forge;
             internal readonly PackRecipeCategory Category;
-            internal Recipe(string id, string input, string output, int units, bool still, string text, PackRecipeCategory category)
-            { Id = id; Input = input; Output = output; Units = units; Still = still; Text = text; Category = category; }
+            internal Recipe(string id, string input, string output, int units, bool still, string text, PackRecipeCategory category, bool forge = false)
+            { Id = id; Input = input; Output = output; Units = units; Still = still; Text = text; Category = category; Forge = forge; }
         }
         internal static readonly Recipe[] Recipes = {
             new Recipe("shape_haft", "SalvagedTimber", "FieldHaftComponent", 1, false, "shape haft: 1 timber, STR cap 1", PackRecipeCategory.WeaponParts),
@@ -82,6 +90,9 @@ namespace CavesOfOoo.Core
             new Recipe(CampBoxRecipe, "SalvagedTimber", CampBoxBlueprint, 4, false, "make camp box · 4 timber", PackRecipeCategory.Storage),
             new Recipe(FieldSatchelRecipe, "KnotflaxCord", "FieldSatchel", 2, false, "weave field satchel · 2 knotflax cord", PackRecipeCategory.Storage),
             new Recipe(WoodenChestRecipe, "SalvagedTimber", "BaseChest", 6, false, "make wooden chest · 6 timber", PackRecipeCategory.Storage),
+            new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
+            new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false, "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
+            new Recipe("make_clay_flask", "FireClay", "ClayFlask", 2, false, "fire a clay flask · 2 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
             new Recipe("braid_binding", "KnotflaxCord", "PlainCordBindingComponent", 1, false, "braid binding: 1 cord, no bonus", PackRecipeCategory.WeaponParts),
             new Recipe("shape_head", "Tepuibone", "TepuiboneHeadComponent", 1, false, "cudgel head: 1 tepuibone, 1d3/-1PV", PackRecipeCategory.WeaponParts),
             new Recipe("bandage", "KnotflaxCord", "KnotflaxBandage", 1, false, "bandage: 1 cord, stops bleeding only", PackRecipeCategory.MedicalSupplies),
@@ -94,16 +105,19 @@ namespace CavesOfOoo.Core
             string command = "PrepareRecipe|" + id; var input = part.ParentEntity; var factory = SeedPart.Factory; string authored = part.RecipeIds;
             bool soundTimber = UsesSoundTimber(id);
             if (recipe == null || !part.Allows(recipe) || recipe.Still && !AlchemyStillPart.IsNearStill(actor, zone)
+                || recipe.Forge && !ForgePart.IsNearForge(actor, zone)
                 || soundTimber && !SoundTimberReady(input)
                 || recipe.Category == PackRecipeCategory.Storage && !StorageFits(actor, input, recipe))
                 return PreparationActions.Reject(actor, input, command, "recipe_or_station");
             return PreparationActions.Transform(actor, input, zone, factory, tx, command, recipe.Units, new[] { recipe.Output },
                 () => SeedPart.Factory == factory && part.RecipeIds == authored && part.Allows(recipe) && (!recipe.Still || AlchemyStillPart.IsNearStill(actor, zone))
-                    && (!soundTimber || SoundTimberReady(input)),
+                    && (!recipe.Forge || ForgePart.IsNearForge(actor, zone)) && (!soundTimber || SoundTimberReady(input)),
                 (product, _) => recipe.Id switch
                 {
                     "bandage" => product.GetPart<CureTonicPart>()?.CureEffect == "BleedingEffect",
                     "concentrate_mendleaf" or "detox_grove_red" => product.GetPart<ReagentPart>()?.PropertiesRaw == "vital:2",
+                    "make_tonic_flask" or "make_clay_flask" => BrewingService.EmptyVessel(product),
+                    WoodenHoeRecipe => product.HasPart<HoePart>(),
                     GuardRecipe => product.GetPart<FieldSiteDefensePart>() is { Authored: true, Strength: FieldSiteCoverage.RequiredStrength, Site: null }
                         && product.GetPart<PackableFixturePart>()?.Kind == CampKinds.Guard && !product.HasPart<StackerPart>(),
                     PumpIntakeRecipe => product.GetPart<CampPumpIntakePart>()?.ParentEntity == product
@@ -126,7 +140,7 @@ namespace CavesOfOoo.Core
                 "You prepare " + recipe.Units + " " + InventoryPart.GetUnitDisplayName(input) + ".");
         }
 
-        internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe;
+        internal static bool UsesSoundTimber(string id) => id is GuardRecipe or PumpIntakeRecipe or CampBoxRecipe or WoodenChestRecipe or WoodenHoeRecipe;
 
         private static bool EmptyCarriedStorage(Entity product) => CarriedStorage.IsEligible(product)
             && product.GetPart<ContainerPart>() is { MaxItems: > 0, Contents: { Count: 0 } };

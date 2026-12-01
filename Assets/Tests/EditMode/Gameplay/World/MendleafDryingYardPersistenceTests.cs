@@ -68,6 +68,7 @@ namespace CavesOfOoo.Tests
                     Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(herb, "Harvest"), player, zone).Success);
                     Assert.AreEqual(earned, Packed(player, "MendleafSprig"));
                     var sprig = player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "MendleafSprig");
+                    BrewingServiceTests.GiveEmptyBrewFlasks(player, 1);
                     Assert.True(InventorySystem.ExecuteCommand(new BrewReagentsCommand(new[] { sprig }, scope.Factory), player, zone).Success);
                     Assert.AreEqual(earned - 1, Packed(player, "MendleafSprig"));
                     var brew = player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "BrewedTonic");

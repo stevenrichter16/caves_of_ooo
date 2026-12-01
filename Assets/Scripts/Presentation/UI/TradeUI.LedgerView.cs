@@ -16,6 +16,8 @@ namespace CavesOfOoo.Rendering
         private static readonly Rect TradeModeButton = new Rect(1082, 24, 174, 36);
         private static readonly Rect TradeConfirmButton = new Rect(674, 475, 252, 42);
         private static readonly Rect TradeCancelButton = new Rect(354, 475, 252, 42);
+        private static readonly Rect TradeExamineButton = new Rect(1055, 662, 186, 34);
+        private static readonly Rect TradeConfirmExamineButton = new Rect(750, 269, 180, 35);
         private static Rect TradeList(int side) => new Rect(24 + side * 625, 173, 607, TradeRowHeight * VisibleRows);
         private readonly List<Image> _tradeImages = new List<Image>();
         private readonly List<Text> _tradeLabels = new List<Text>();
@@ -241,7 +243,7 @@ namespace CavesOfOoo.Rendering
             TradeFrame(new Rect(24, 648, 1232, 85), LBorder, LPanel);
             if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 1178, 29), row.Name, LInk, 21, FontStyle.Bold);
+                TradeText(new Rect(38, 653, 1000, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
                 int units = BarterDeal.Units(row.Item);
                 string quantity = _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
@@ -249,7 +251,8 @@ namespace CavesOfOoo.Rendering
                 string tender = _tender == TenderKind.Drams ? " drams" : " value";
                 string quote = _deal == null ? row.Price + tender
                     : UnitQuote(row.Item, buying) + tender + " per item";
-                TradeText(new Rect(38, 683, 1178, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}   ·   [F1] Item details", LMuted, 17);
+                TradeText(new Rect(38, 683, 1000, 23), $"{quantity}   ·   {row.Weight} lb total   ·   {quote}", LMuted, 17);
+                TradeButton(TradeExamineButton, "Examine   [F1]", false);
             }
             if (_deal != null)
             {
@@ -282,6 +285,7 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
+                TradeButton(TradeConfirmExamineButton, "Examine   [F1]", false);
                 TradeText(new Rect(350, 325, 580, 58), _confirmRow.Name, LInk, 23, FontStyle.Bold, wrap: true);
                 string price = (_confirmCount > 1 ? "Whole stack · " + _confirmCount + " items · " : "") + _confirmRow.Price + " drams";
                 TradeText(new Rect(350, 388, 580, 31), price, LGold, 23, FontStyle.Bold);

@@ -16,6 +16,12 @@ namespace CavesOfOoo.Tests
     }
     public abstract class CraftReceiptFixture : CraftAvailabilityFixture
     {
+        protected Entity Crafter(bool withFlasks = true)
+        {
+            var actor = base.Crafter();
+            if (withFlasks) BrewingServiceTests.GiveEmptyBrewFlasks(actor);
+            return actor;
+        }
         private readonly List<string> _probeBlueprints = new List<string>();
         [TearDown] public void ClearOutputProbe()
         { CraftOutputProbePart.Created = null; foreach (var bp in _probeBlueprints) Factory.Blueprints[bp].Parts.Remove("CraftOutputProbe"); _probeBlueprints.Clear(); }

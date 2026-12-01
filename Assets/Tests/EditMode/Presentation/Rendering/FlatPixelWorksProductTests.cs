@@ -265,15 +265,15 @@ namespace CavesOfOoo.Tests
                 var pack = f.Viewer.GetPart<InventoryPart>(); var reagent = factory.CreateEntity(input); Assert.True(pack.AddObject(reagent));
                 var selection = new List<Entity> { reagent };
                 if (second != null) { var other = factory.CreateEntity(second); Assert.True(pack.AddObject(other)); selection.Add(other); }
+                if (form != "Food") BrewingServiceTests.GiveEmptyBrewFlasks(f.Viewer, 1);
                 Assert.True(BrewingService.TryBrew(f.Viewer, factory, selection, out var output, out var result, out var reason), reason);
                 Assert.AreEqual(BrewOutcomeKind.Brew, result.Kind); Assert.AreEqual(form, result.Form);
                 Assert.True(selection.All(e => !pack.Objects.Contains(e))); Assert.AreEqual("BrewedTonic", output.BlueprintName);
                 if (status == null)
                 {
                     Assert.IsNull(output.GetPart<BrewItemPart>());
+                    Assert.AreEqual(form == "Food", output.GetPart<TonicPart>().PreparedFood);
                     Assert.AreEqual(healing, output.GetPart<TonicPart>().Healing);
-                    // Existing service loses healing-only Food's form. Do not
-                    // recover it from prose or change gameplay in this art slice.
                 }
                 else { Assert.AreEqual(form, output.GetPart<BrewItemPart>().Form); Assert.True(output.GetPart<BrewItemPart>().GetEffects().Any(e => e.Property == status)); }
                 var doc = ExamineDocumentBuilder.BuildInventory(output, f.Viewer); Portrait(portrait.GetPortrait(doc, f.Presentation), 5);

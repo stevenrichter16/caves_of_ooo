@@ -64,7 +64,7 @@ namespace CavesOfOoo.Rendering
             var fieldTool = item.GetPart<FieldWorkToolPart>();
             string fieldKind = fieldTool?.ParentEntity == item ? fieldTool.Kind : null;
 
-            if (Owns<ScraperPart>() || Owns<ScreeningToolPart>() || Owns<SettlingTrayPart>() || Owns<CuttingToolPart>())
+            if (Owns<ScraperPart>() || Owns<ScreeningToolPart>() || Owns<SettlingTrayPart>() || Owns<CuttingToolPart>() || Owns<HoePart>())
                 return ToolSection.Gathering;
             if (Owns<LiquidVesselPart>() || Owns<WaterskinPart>() || Owns<DirectLiquidPumpPart>() || fieldKind == "water")
                 return ToolSection.Liquids;

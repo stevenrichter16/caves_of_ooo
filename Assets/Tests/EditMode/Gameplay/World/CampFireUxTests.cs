@@ -29,6 +29,53 @@ namespace CavesOfOoo.Tests
         Cell OilCell(int x = 11, int y = 10) { Place("Grass", x, y); Zone.TileState.WriteCoating(x, y, Oil, 5); return Zone.GetCell(x, y); }
         InventoryAction[] CellRows(Cell cell) { var rows = new System.Collections.Generic.List<InventoryAction>(); WorldInteractionSystem.AppendIgnitionActions(rows, cell, Actor); return rows.ToArray(); }
 
+        [Test]
+        public void EmptyGroundMenuBuildsOneUnlitCampfireAtNoMaterialCost()
+        {
+            var ground = Place("Grass", 11, 10);
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            int before = Pack.Objects.Count;
+            var row = WorldMenuLayout.Target(ground, cell, Actor).Single(action => action.Command == "BuildCampfire");
+            var host = new GameObject("campfire input");
+            try
+            {
+                var input = host.AddComponent<InputHandler>();
+                input.PlayerEntity = Actor;
+                input.CurrentZone = Zone;
+                input.EntityFactory = Factory;
+                input.TurnManager = Clock;
+                var select = typeof(InputHandler).GetMethod("ExecuteWorldActionSelection",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                select.Invoke(input, new object[] { row, ground, cell, false });
+                var fire = cell.Objects.Single(item => item.BlueprintName == "FieldCampfire");
+                Assert.That(fire.GetPart<FuelPart>().FuelMass, Is.Zero);
+                Assert.False(fire.GetPart<ThermalPart>().IsAflame);
+                Assert.False(fire.GetPart<LightSourcePart>().Enabled);
+                Assert.AreEqual(before, Pack.Objects.Count);
+                Assert.False(WorldMenuLayout.Target(fire, cell, Actor).Any(action => action.Command == row.Command));
+                select.Invoke(input, new object[] { row, ground, cell, false });
+                Assert.AreEqual(1, cell.Objects.Count(item => item.BlueprintName == "FieldCampfire"));
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
+        [TestCase("make_tonic_flask", "TonicFlask", 1, 4)]
+        [TestCase("make_clay_flask", "ClayFlask", 2, 12)]
+        public void FireClayMakesAnEmptyLiquidVesselAtAForge(string recipe, string output, int cost, int capacity)
+        {
+            var clay = Carry("FireClay");
+            clay.GetPart<StackerPart>().StackCount = cost;
+            Assert.False(Act(clay, "PrepareRecipe|" + recipe));
+            Assert.True(Pack.Contains(clay));
+            Place("TinkersForge");
+            Assert.True(Act(clay, "PrepareRecipe|" + recipe));
+            var flask = Pack.Objects.Single(item => item.BlueprintName == output);
+            Assert.False(Pack.Contains(clay));
+            Assert.AreEqual(capacity, flask.GetPart<LiquidVesselPart>().Capacity);
+            Assert.AreEqual("empty", flask.GetPart<LiquidVesselPart>().ToolMenuState());
+        }
+
         // ── glow: a lit fire looks and lights lit ──
 
         [Test] public void RelightingLightsTheHearthAtOnceWithoutWaitingForATurn()

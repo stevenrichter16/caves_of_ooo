@@ -32,6 +32,9 @@ namespace CavesOfOoo.Core
 
         /// <summary>If true, UI says "drink" instead of "apply".</summary>
         public bool Drink = false;
+        public bool PreparedFood;
+        internal bool IsPreparedFood => PreparedFood
+            || string.Equals(ParentEntity?.GetPart<BrewItemPart>()?.Form, "Food", StringComparison.OrdinalIgnoreCase);
 
         public override bool HandleEvent(GameEvent e)
         {
@@ -42,7 +45,9 @@ namespace CavesOfOoo.Core
                 if (actions != null && (actor == null
                     || actor.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) == true))
                 {
-                    if (Drink)
+                    if (IsPreparedFood)
+                        actions.AddAction("Eat", "eat", ApplyCommand, 'e', 20);
+                    else if (Drink)
                         actions.AddAction("Drink", "drink", ApplyCommand, 'd', 20);
                     else
                         actions.AddAction("Apply", "apply", ApplyCommand, 'a', 20);
@@ -79,6 +84,7 @@ namespace CavesOfOoo.Core
 
         public bool HasThrowablePayload()
         {
+            if (IsPreparedFood) return false;
             // BrewItemPart included since M1.3+: a status-effect brew is a
             // shatterable payload exactly like a StatusTonic. Without this,
             // a volatile "Throwable"-form brew landed like an inert rock —
@@ -138,12 +144,12 @@ namespace CavesOfOoo.Core
 
             // W2.3 — any drink pushes dehydration back one stack (the
             // wells cure it outright; a tonic is a mouthful).
-            if (Drink)
+            if (Drink && !IsPreparedFood)
                 ParchedEffect.ReduceOneStack(target);
 
             if (showUseMessage)
             {
-                string verb = Drink ? "drinks" : "applies";
+                string verb = IsPreparedFood ? "eats" : Drink ? "drinks" : "applies";
                 string displayMsg = !string.IsNullOrEmpty(Message) ? Message
                     : $"{target.GetDisplayName()} {verb} {ParentEntity.GetDisplayName()}.";
                 MessageLog.Add(displayMsg);

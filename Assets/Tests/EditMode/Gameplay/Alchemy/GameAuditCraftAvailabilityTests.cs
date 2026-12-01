@@ -24,6 +24,7 @@ namespace CavesOfOoo.Tests
         public void BrewPaysOneActualPositiveUnit(int count)
         {
             var actor = Crafter(); var reagent = CarryUnit(actor, "GlimmerBrine", count); var inv = actor.GetPart<InventoryPart>();
+            if (count > 0) BrewingServiceTests.GiveEmptyBrewFlasks(actor, 1);
             bool ok = BrewingService.TryBrew(actor, Factory, new[] { reagent }, out var made, out var result, out var why);
             Assert.AreEqual(count > 0, ok, why);
             if (count <= 0) { Assert.IsNull(made); Assert.IsNull(result); Assert.IsNotEmpty(why); Assert.IsNull(actor.GetPart<BrewKnowledgePart>()); CollectionAssert.AreEqual(new[] { reagent }, inv.Objects); Assert.AreEqual(count, Quantity(reagent)); }

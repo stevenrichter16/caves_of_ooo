@@ -99,6 +99,7 @@ namespace CavesOfOoo.Tests
         [Test] public void ActualStillSingleThenBatchHaveDistinctShownKeysAndPayments()
         {
             var still=Item("AlchemyStill");Assert.IsTrue(Zone.AddEntity(still,11,10));var reagent=Give(Player,"GlimmerBrine");reagent.GetPart<StackerPart>().StackCount=3;CraftingMarkPart.Toggle(reagent);
+            BrewingServiceTests.GiveEmptyBrewFlasks(Player, 3);
             var actions=WorldInteractionSystem.GatherActions(still,Player);var single=actions.Single(x=>x.Command=="BrewMix");var batch=actions.Single(x=>x.Command=="BrewMixBatch");var ui=World(still,actions);int y=(int)typeof(WorldActionMenuUI).GetProperty("ContentY",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
             char sk=RowKey(ui,ui.Tilemap,actions.IndexOf(single),y),bk=RowKey(ui,ui.Tilemap,actions.IndexOf(batch),y);Assert.AreEqual('b',sk);Assert.AreNotEqual(sk,bk);Assert.AreNotEqual('\0',bk);
             Press(Letter(sk),ui.HandleInput);Assert.AreSame(single,ui.SelectedAction);Execute(Player,still,Zone,ui.SelectedAction);Assert.AreEqual(2,reagent.GetPart<StackerPart>().StackCount);Assert.AreEqual(1,Units(Inventory));

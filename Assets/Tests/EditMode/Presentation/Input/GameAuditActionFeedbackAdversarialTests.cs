@@ -56,7 +56,7 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(false)] [TestCase(true)] public void MissingCraftFactoryRefusesVisiblyAndRestoredFactoryRetries(bool brew)
         {
-            Entity reagent=null;if(brew){reagent=Carry("GlimmerBrine",1);BrewMode();Pick(reagent);AlchemyStillPart.Factory=null;}else{Pick(Steel);Pick(Oak);Pick(Leather);ForgePart.Factory=null;}
+            Entity reagent=null;if(brew){BrewingServiceTests.GiveEmptyBrewFlasks(Player, 1);reagent=Carry("GlimmerBrine",1);BrewMode();Pick(reagent);AlchemyStillPart.Factory=null;}else{Pick(Steel);Pick(Oak);Pick(Leather);ForgePart.Factory=null;}
             Call("ExecuteCraft",false);Assert.IsNotEmpty(Status);if(brew)Assert.IsTrue(Inventory.Contains(reagent));else Assert.AreEqual(2,Steel.GetPart<StackerPart>().StackCount);ForgePart.Factory=AlchemyStillPart.Factory=Factory;Call("ExecuteCraft",false);AssertCraftSuccessView(brew?"Brewed 1 item.":"Forged 1 weapon.");if(brew)Assert.IsFalse(Inventory.Contains(reagent));else Assert.AreEqual(1,Steel.GetPart<StackerPart>().StackCount);
         }
         [Test] public void MissingTinkerFactoryDoesNotSpendBitsAndRestoredFactoryRetries()
@@ -106,6 +106,7 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(false)] [TestCase(true)] public void PartialBrewSuccessDoesNotBecomeAFalseAllOrNothingFailure(bool removeRemaining)
         {
+            BrewingServiceTests.GiveEmptyBrewFlasks(Player, 2);
             Assert.IsTrue(Zone.AddEntity(Item("AlchemyStill"),9,10));var reagent=Carry("GlimmerBrine",2);BrewMode();Pick(reagent);Assert.AreEqual(2,Get("_craftBatchMax"));var previous=MessageLog.OnMessage;bool armed=true,dropped=false;int callbacks=0;
             MessageLog.OnMessage=message=>{previous?.Invoke(message);if(!armed||!message.StartsWith("You brew ",StringComparison.Ordinal))return;armed=false;callbacks++;if(removeRemaining)dropped=InventorySystem.Drop(Player,reagent,Zone);};
             try{Call("ExecuteCraft",true);}finally{MessageLog.OnMessage=previous;}

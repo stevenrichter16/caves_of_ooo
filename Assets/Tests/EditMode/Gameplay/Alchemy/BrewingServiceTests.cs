@@ -185,11 +185,22 @@ namespace CavesOfOoo.Tests
             return factory;
         }
 
-        private static Entity CreateCrafter()
+        internal static Entity GiveEmptyBrewFlasks(Entity actor, int count = 20)
+        {
+            var flask = new Entity { BlueprintName = "TestBrewFlask", ID = System.Guid.NewGuid().ToString() };
+            flask.AddPart(new PhysicsPart { Takeable = true });
+            flask.AddPart(new LiquidVesselPart());
+            if (count > 1) flask.AddPart(new StackerPart { StackCount = count, MaxStack = count });
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(flask));
+            return flask;
+        }
+
+        private static Entity CreateCrafter(bool withFlasks = true)
         {
             var crafter = new Entity { ID = "crafter", BlueprintName = "Player" };
             crafter.AddPart(new RenderPart { DisplayName = "crafter" });
             crafter.AddPart(new InventoryPart());
+            if (withFlasks) GiveEmptyBrewFlasks(crafter);
             return crafter;
         }
 
@@ -202,6 +213,48 @@ namespace CavesOfOoo.Tests
         }
 
         // ════════════════ Happy path ════════════════
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ACoatingBrewNeedsAnEmptyFlaskAndSpendsJustOne(bool filledFlask)
+        {
+            var factory = CreateFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var moss = GiveItem(crafter, factory, "FireMoss");
+            var oil = GiveItem(crafter, factory, "LampOil");
+            var pack = crafter.GetPart<InventoryPart>();
+            if (filledFlask)
+            {
+                var filled = GiveEmptyBrewFlasks(crafter, 1).GetPart<LiquidVesselPart>();
+                filled.Volume = 1;
+                filled.LiquidId = "water";
+            }
+            Assert.False(BrewingService.TryBrew(crafter, factory, new[] { moss, oil }, out _, out _, out var reason));
+            StringAssert.Contains("empty flask", reason);
+            Assert.True(pack.Contains(moss) && pack.Contains(oil));
+            var empties = GiveEmptyBrewFlasks(crafter, 2);
+            Assert.True(BrewingService.TryBrew(crafter, factory, new[] { moss, oil }, out var output, out _, out reason), reason);
+            Assert.True(pack.Contains(output));
+            Assert.AreEqual(1, empties.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void VesselLimitedBatchKeepsItsUnspentReagent()
+        {
+            var factory = CreateFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var moss = GiveItem(crafter, factory, "FireMoss");
+            var oil = GiveItem(crafter, factory, "LampOil");
+            moss.AddPart(new StackerPart { StackCount = 3 });
+            oil.AddPart(new StackerPart { StackCount = 3 });
+            GiveEmptyBrewFlasks(crafter, 2);
+            Assert.True(BrewingService.TryBrewBatch(crafter, factory, new[] { moss, oil }, 3,
+                out _, out _, out int count, out var reason));
+            Assert.AreEqual(2, count);
+            StringAssert.Contains("empty flasks", reason);
+            Assert.AreEqual(1, moss.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, oil.GetPart<StackerPart>().StackCount);
+        }
 
         [Test]
         public void Brew_FireMossPlusLampOil_CreatesBurningCoating_ConsumesReagents()

@@ -87,6 +87,7 @@ namespace CavesOfOoo.Tests
             var preview = BrewResolver.Resolve(sprig.GetPart<ReagentPart>().GetProperties());
             Assert.AreEqual(BrewOutcomeKind.Brew, preview.Kind); Assert.AreEqual("Tonic", preview.Form);
             Assert.AreEqual("brew_mending", preview.Effects.Single().RuleId);
+            Give("TonicFlask", 1);
             Assert.True(Brew(sprig).Success, "A single flask can be brewed in the field.");
             Assert.Zero(Units("SeamleafSprig")); Assert.AreEqual(1, Units("BrewedTonic"));
             var tonic = Actor.GetPart<InventoryPart>().Objects.Single();
@@ -114,6 +115,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Units("SeamleafSprig")); Assert.Zero(Units("BrewedTonic"));
             Assert.AreSame(sprig, Actor.GetPart<InventoryPart>().Objects.Single());
             Assert.True(Zone.AddEntity(Factory.CreateEntity("AlchemyStill"), 6, 5));
+            Give("TonicFlask");
+            Assert.True(Actor.GetPart<InventoryPart>().AddObject(Factory.CreateEntity("TonicFlask")));
             Assert.True(Brew(sprig, 2).Success);
             Assert.Zero(Units("SeamleafSprig")); Assert.AreEqual(2, Units("BrewedTonic"));
         }

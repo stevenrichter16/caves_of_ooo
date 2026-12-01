@@ -39,6 +39,7 @@ namespace CavesOfOoo.Tests
             string[] bps = healing ? (strong ? (equivalent ? new[] { "CandyHeartRoot", "MendleafSprig" } : new[] { "CandyHeartRoot" })
                 : new[] { "MendleafSprig", "EmberFruit" }) : (strong ? new[] { "GlimmerBrine", "SparkRoot" } : new[] { "GlimmerBrine" });
             var ingredients = bps.Select(bp => Give(actor, bp)).ToArray();
+            Give(actor, "TonicFlask");
             Assert.IsTrue(BrewingService.TryBrew(actor, Factory, ingredients, out var made, out var result, out var reason), reason);
             Assert.AreEqual(BrewOutcomeKind.Brew, result.Kind); Assert.NotNull(made);
             foreach (var ingredient in ingredients) Assert.IsFalse(actor.GetPart<InventoryPart>().Contains(ingredient), "actual reagent paid");

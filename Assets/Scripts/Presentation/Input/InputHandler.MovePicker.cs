@@ -13,6 +13,110 @@ namespace CavesOfOoo.Rendering
     {
         Entity _moveFixture, _moveActor; Zone _moveZone;
         bool IsMoveTargeting => _moveFixture != null && _worldCursorState.Active && _worldCursorState.Mode == WorldCursorMode.PlaceTarget;
+        Entity _hoe, _hoeActor;
+        Zone _hoeZone;
+        Cell _hoeOrigin;
+        bool IsHoeTargeting => _hoe != null && _worldCursorState.Active && _worldCursorState.Mode == WorldCursorMode.PlaceTarget;
+
+        void BeginHoeTargeting(Entity hoe)
+        {
+            if (!FieldworkActions.CanUseHoe(PlayerEntity, hoe, CurrentZone))
+            {
+                MessageLog.Add("You need a sound hoe in your pack.");
+                return;
+            }
+
+            _hoe = hoe;
+            _hoeActor = PlayerEntity;
+            _hoeZone = CurrentZone;
+            _hoeOrigin = _hoeZone.GetEntityCell(_hoeActor);
+            _worldCursorState.Activate(WorldCursorMode.PlaceTarget, _hoeZone, _hoeOrigin.X, _hoeOrigin.Y,
+                _hoeOrigin.X, _hoeOrigin.Y, FieldworkActions.TillReach, true);
+            _lastLookMousePosition = Input.mousePosition;
+            _inputState = InputState.AwaitingDirection;
+            RefreshHoeValidity();
+            SyncHotbarState();
+            MessageLog.Add("Aim at nearby soil with the mouse or direction keys. Enter tills one tile. Escape finishes.");
+        }
+
+        bool HoeContextCurrent() => IsHoeTargeting && PlayerEntity == _hoeActor && CurrentZone == _hoeZone
+            && _hoeZone.GetEntityCell(_hoeActor) == _hoeOrigin && FieldworkActions.CanUseHoe(_hoeActor, _hoe, _hoeZone);
+
+        void RefreshHoeValidity()
+        {
+            var cell = _hoeZone.GetCell(_worldCursorState.X, _worldCursorState.Y);
+            _worldCursorState.SetPlaceValid(FieldworkActions.TillableSoil(_hoeActor, _hoeZone, cell) != null);
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+        }
+
+        void ExitHoeTargeting()
+        {
+            _hoe = _hoeActor = null;
+            _hoeZone = null;
+            _hoeOrigin = null;
+            _worldCursorState.Deactivate();
+            ZoneRenderer?.ClearWorldCursor();
+            if (_inputState == InputState.AwaitingDirection) _inputState = InputState.Normal;
+            SyncHotbarState();
+        }
+
+        void HandleHoeTargeting()
+        {
+            if (!HoeContextCurrent() || InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                ExitHoeTargeting();
+                return;
+            }
+            if (GetHoeDirection(out int dx, out int dy))
+            {
+                MoveThrowCursor(dx, dy);
+                RefreshHoeValidity();
+                _lastLookMousePosition = Input.mousePosition;
+                return;
+            }
+            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                ConfirmHoeTarget();
+                return;
+            }
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (TryUpdateThrowCursorFromMouse(false)) ConfirmHoeTarget();
+                return;
+            }
+            if (TryUpdateThrowCursorFromMouse(true)) RefreshHoeValidity();
+        }
+
+        bool GetHoeDirection(out int dx, out int dy)
+        {
+            // A newly pressed arrow can combine with an arrow already held on the other axis.
+            dx = (InputHelper.GetKeyboardKey(KeyCode.RightArrow) ? 1 : 0) - (InputHelper.GetKeyboardKey(KeyCode.LeftArrow) ? 1 : 0);
+            dy = (InputHelper.GetKeyboardKey(KeyCode.DownArrow) ? 1 : 0) - (InputHelper.GetKeyboardKey(KeyCode.UpArrow) ? 1 : 0);
+            if (dx != 0 && dy != 0 && (InputHelper.GetKeyboardKeyDown(KeyCode.LeftArrow)
+                || InputHelper.GetKeyboardKeyDown(KeyCode.RightArrow) || InputHelper.GetKeyboardKeyDown(KeyCode.UpArrow)
+                || InputHelper.GetKeyboardKeyDown(KeyCode.DownArrow)))
+                return true;
+            return GetDirectionKeyDown(out dx, out dy);
+        }
+
+        void ConfirmHoeTarget()
+        {
+            if (!HoeContextCurrent()) { ExitHoeTargeting(); return; }
+            var cell = _hoeZone.GetCell(_worldCursorState.X, _worldCursorState.Y);
+            if (!FieldworkActions.Till(_hoeActor, _hoe, _hoeZone, cell))
+            {
+                MessageLog.Add(CultivatedSoilPart.IsCultivated(_hoeZone, cell)
+                    ? "This soil is already tilled." : "Choose clear, untilled soil beside you.");
+                RefreshHoeValidity();
+                return;
+            }
+
+            if (EndTurnAndProcessChecked() && _inputState == InputState.AwaitingDirection
+                && HoeContextCurrent() && TurnManager.WaitingForInput && TurnManager.CurrentActor == _hoeActor)
+                RefreshHoeValidity();
+            else
+                ExitHoeTargeting();
+        }
 
         /// <summary>Starts the picker on the kit. False (with a message) when the kit cannot be moved from here, so the caller can fall back to where it was.</summary>
         bool BeginMoveTargeting(Entity fixture)

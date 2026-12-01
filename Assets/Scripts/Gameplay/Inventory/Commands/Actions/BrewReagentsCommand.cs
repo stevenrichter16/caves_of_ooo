@@ -189,9 +189,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (madeCount < _requestedCount)
             {
-                MessageLog.Add(
-                    "(Requested " + _requestedCount + ", made " + madeCount
-                    + " - ran out of reagents.)");
+                MessageLog.Add("(Requested " + _requestedCount + ", made " + madeCount + ". " + reason + ")");
             }
 
             return InventoryCommandResult.Ok();

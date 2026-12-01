@@ -170,12 +170,14 @@ namespace CavesOfOoo.Tests
             var source = Carry(ingredient);
             var ingredients = secondIngredient == null ? new[] { source } : new[] { source, Carry(secondIngredient) };
             Assert.That(BrewingService.PreviewBrew(ingredients).Form, Is.EqualTo(form));
+            if (form != "Food") Carry("TonicFlask");
             var brew = new BrewReagentsCommand(ingredients, Factory);
             Assert.That(InventorySystem.ExecuteCommand(brew, Actor, Zone).Success, Is.True);
             Assert.That(brew.BrewCount, Is.EqualTo(1));
             var dose = Pack.Objects.Single(item => item.BlueprintName == BrewingService.BrewBlueprintName);
             Assert.That(dose.GetPart<TonicPart>().Healing, Is.EqualTo(dice + "d4"));
             Assert.That(dose.HasPart<BrewItemPart>(), Is.False);
+            Assert.That(dose.GetPart<TonicPart>().PreparedFood, Is.EqualTo(form == "Food"));
             int before = hp.Value, donorHealth = Actor.GetStatValue("Hitpoints");
 
             Assert.That(Act(patient, Selected(patient, "TreatPatient|", dose)), Is.True);

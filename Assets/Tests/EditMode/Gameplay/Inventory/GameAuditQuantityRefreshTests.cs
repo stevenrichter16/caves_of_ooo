@@ -80,6 +80,7 @@ namespace CavesOfOoo.Tests
             if (kind == "temper")
             {
                 var brine = Give("GlimmerBrine");
+                BrewingServiceTests.GiveEmptyBrewFlasks(_actor, 1);
                 Assert.IsTrue(BrewingService.TryBrew(_actor, _factory, new[] { brine }, out source, out _, out var why), why);
                 source.GetPart<StackerPart>().StackCount = count; Configure(source, carryPenalty); Inv.RefreshHandlingCarryPenalty();
             }
@@ -118,6 +119,7 @@ namespace CavesOfOoo.Tests
         {
             Entity[] inputs = forge ? new[] { Give("SteelBladeComponent", reverse ? 2 : 1, 4), Give("OakHaftComponent", reverse ? 1 : 2, 4), Give("LeatherBindingComponent", 2, 4) }
                 : new[] { Give("GlimmerBrine", reverse ? 2 : 1, 4), Give("SparkRoot", reverse ? 1 : 2, 4) };
+            if (!forge) BrewingServiceTests.GiveEmptyBrewFlasks(_actor, 1);
             int before = inputs.Sum(i => i.GetPart<StackerPart>().StackCount); Penalty(7 + before * 4);
             int[] counts = inputs.Select(i => i.GetPart<StackerPart>().StackCount).ToArray();
             if (missingOutput)

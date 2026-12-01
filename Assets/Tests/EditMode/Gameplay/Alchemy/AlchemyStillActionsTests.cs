@@ -114,6 +114,7 @@ namespace CavesOfOoo.Tests.Gameplay.Alchemy
             };
             brewer.AddPart(new RenderPart { DisplayName = "brewer" });
             brewer.AddPart(new InventoryPart());
+            BrewingServiceTests.GiveEmptyBrewFlasks(brewer);
             return brewer;
         }
 

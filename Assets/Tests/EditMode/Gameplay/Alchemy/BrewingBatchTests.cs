@@ -98,6 +98,7 @@ namespace CavesOfOoo.Tests
             var crafter = new Entity { ID = "crafter", BlueprintName = "Player" };
             crafter.AddPart(new RenderPart { DisplayName = "crafter" });
             crafter.AddPart(new InventoryPart());
+            BrewingServiceTests.GiveEmptyBrewFlasks(crafter);
             return crafter;
         }
 

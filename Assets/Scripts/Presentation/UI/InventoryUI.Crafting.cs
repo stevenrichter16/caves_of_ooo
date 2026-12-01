@@ -124,7 +124,7 @@ namespace CavesOfOoo.Rendering
 
                 _brewPreview = BrewingService.PreviewBrew(_pickedReagents);
                 _craftBatchMax = _pickedReagents.Count > 0
-                    ? BrewingService.GetMaxBatchCount(_pickedReagents)
+                    ? BrewingService.GetMaxBatchCount(PlayerEntity, _pickedReagents, _brewPreview)
                     : 0;
             }
 

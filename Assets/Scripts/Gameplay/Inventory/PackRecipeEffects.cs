@@ -79,6 +79,7 @@ namespace CavesOfOoo.Core
 
         private static string Purpose(Blueprint blueprint, string product)
         {
+            if (blueprint.Parts.ContainsKey("Hoe")) return "Till soil near you so you can plant seeds.";
             if (product == "SerratedEdgeComponent") return "Fit it to a weapon for a chance to cause bleeding on damaging hits.";
             if (blueprint.Parts.TryGetValue("WeaponComponent", out var component))
             {
@@ -93,6 +94,8 @@ namespace CavesOfOoo.Core
                 "CampBox" => "Carry up to 12 stacks of supplies or set it down at camp.",
                 "FieldSatchel" => "Carry up to six stacks of supplies in your pack.",
                 "BaseChest" => "Set it down to store up to 24 stacks of supplies at your base.",
+                "TonicFlask" => "Carry up to four units of liquid or use it to bottle one dose of a brew.",
+                "ClayFlask" => "Carry up to twelve units of liquid or use it to bottle one dose of a brew.",
                 "CampGuard" => "Set it near camp equipment to protect the site.",
                 "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",
                 "KnotflaxBandage" => "Apply it to a bleeding wound.",

@@ -184,6 +184,8 @@ namespace CavesOfOoo.Rendering
             // the latter normalizes shared crafting marks as part of Rebuild.
             string result = forge ? InventoryDecisionDetails.Forge(_forgePreview)
                 : InventoryDecisionDetails.Brew(_brewPreview);
+            if (!forge && _brewPreview.IsValid && BrewingService.NeedsVessel(_brewPreview.Form))
+                result += _craftBatchMax == 0 ? "\n\n" + BrewingService.MissingVessel : "\n\nUses one empty flask per dose.";
             LSecondaryText(new Rect(748, 194, 488, 316), result, LInk, 18);
             string station = _atStation
                 ? (forge ? "At a forge." : "At a still.")
@@ -196,7 +198,7 @@ namespace CavesOfOoo.Rendering
                 LSecondaryText(new Rect(748, 592, 488, 40),
                     "Selected quench tempers one forged weapon.", LGold, 18);
             LLabel(new Rect(748, 634, 488, 18), "F1: full result and selected inputs", LMuted, 16);
-            bool ready = forge ? _forgePreview.IsComplete : _brewPreview.IsValid;
+            bool ready = forge ? _forgePreview.IsComplete : _brewPreview.IsValid && _craftBatchMax > 0;
             bool batch = _atStation && _craftBatchMax > 1;
             LSecondaryButton(new Rect(748, 658, batch ? 238 : 488, 32),
                 forge ? "FORGE ONE" : "BREW ONE", LedgerHitKind.CraftCommit, 0, false, ready);

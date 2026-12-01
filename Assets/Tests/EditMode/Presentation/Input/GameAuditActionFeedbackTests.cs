@@ -66,12 +66,16 @@ namespace CavesOfOoo.Tests
             Assert.LessOrEqual(bounds.xMax,content.rect.width+.1f);Assert.LessOrEqual(bounds.yMax,content.rect.height+.1f);
             Assert.IsFalse(CoveredByLaterPanel(label),"An active label beneath the modal scrim is not readable command feedback.");
         }
+        private static Color LedgerColor(string name) => (Color)typeof(InventoryUI).Assembly
+            .GetType("CavesOfOoo.Rendering.LedgerPalette", throwOnError: true)
+            .GetField(name, BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+
         protected SkillScreenText AssertStatusView(string text)
         {
             Call("Render");Canvas.ForceUpdateCanvases();Assert.Zero(UI.Tilemap.GetUsedTilesCount());
             var matches=LedgerLabels().Where(t=>t.Content==text).ToArray();Assert.AreEqual(1,matches.Length,"Show the exact failure once in the retained view.");
             var label=matches[0];AssertRetainedLabelFits(label);
-            Color failureColor=(Color)typeof(InventoryUI).GetField("LRed",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+            Color failureColor=LedgerColor("LRed");
             Assert.AreEqual(failureColor,label.color);return label;
         }
         protected SkillScreenText AssertCraftSuccessView(string text)
@@ -81,7 +85,7 @@ namespace CavesOfOoo.Tests
             var matches=LedgerLabels().Where(t=>t.Content==text).ToArray();
             Assert.AreEqual(1,matches.Length,"Show the completion exactly once in the retained view.");
             var label=matches[0];AssertRetainedLabelFits(label);
-            Color positive=(Color)typeof(InventoryUI).GetField("LGreen",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+            Color positive=LedgerColor("LGreen");
             Assert.AreEqual(positive,label.color,"A completed craft must not use refusal red.");
             AssertActionLegendRemainsReadable(label);
             if(UI.Tilemap!=null)Assert.Zero(UI.Tilemap.GetUsedTilesCount());
@@ -144,6 +148,7 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(false)] [TestCase(true)] public void BrewPreviewGateShowsFailureWithoutConsumingInvalidReagents(bool valid)
         {
+            if (valid) BrewingServiceTests.GiveEmptyBrewFlasks(Player, 1);
             var reagent=Carry(valid?"GlimmerBrine":"FireMoss",1);BrewMode();Pick(reagent);Call("ExecuteCraft",false);
             if(valid){AssertCraftSuccessView("Brewed 1 item.");Assert.IsFalse(Inventory.Contains(reagent));}else{Assert.IsNotEmpty(Status);Assert.IsTrue(Inventory.Contains(reagent));Assert.AreEqual(1,reagent.GetPart<StackerPart>().StackCount);}
         }
@@ -152,7 +157,7 @@ namespace CavesOfOoo.Tests
         public void ActualSingleCraftKeepsReadableCompletionWithoutRepeatingOnRedraw(bool brew)
         {
             Tiles();Entity reagent=null;
-            if(brew){reagent=Carry("GlimmerBrine",2);BrewMode();Pick(reagent);}
+            if(brew){BrewingServiceTests.GiveEmptyBrewFlasks(Player, 1);reagent=Carry("GlimmerBrine",2);BrewMode();Pick(reagent);}
             else{Pick(Steel);Pick(Oak);Pick(Leather);}
             int tick=TurnManager.Active?.TickCount??0;
             Call("ExecuteCraft",false);
@@ -176,6 +181,7 @@ namespace CavesOfOoo.Tests
         public void MergedBrewBatchReportsNewUnitsInsteadOfTheWholeResidentStack()
         {
             Tiles();Assert.True(Zone.AddEntity(Item("AlchemyStill"),9,10));
+            BrewingServiceTests.GiveEmptyBrewFlasks(Player, 2);
             var resident=Brew(Player,false,false);Assert.AreSame(resident,Brew(Player,false,false));
             Assert.AreEqual(2,resident.GetPart<StackerPart>().StackCount);
             var reagent=Carry("GlimmerBrine",2);BrewMode();Pick(reagent);Assert.AreEqual(2,Get("_craftBatchMax"));

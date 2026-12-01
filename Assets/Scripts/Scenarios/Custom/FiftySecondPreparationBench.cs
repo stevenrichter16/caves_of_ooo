@@ -77,9 +77,11 @@ namespace CavesOfOoo.Scenarios.Custom
                 bool treated = InventorySystem.PerformAction(actor, bandage, "ApplyTonic", zone); Require(treated, "bandage application"); turns.EndTurn(actor, zone); Require(turns.ProcessUntilPlayerTurn() == actor, "bandage payment");
                 Check("24_bandage_spends_one_and_cures_only_bleeding", !actor.HasEffect<BleedingEffect>() && Count("KnotflaxBandage") == 0 && actor.GetStatValue("Hitpoints") == hpBefore, new { beforeHP = hpBefore, afterHP = actor.GetStatValue("Hitpoints"), count = Count("KnotflaxBandage") });
                 Require(Act(Carry("MendleafSprig", 2), "PrepareRecipe|concentrate_mendleaf"), "mendleaf preparation");
+                Carry("TonicFlask");
                 bool brewed = BrewingService.TryBrew(actor, ctx.Factory, new[] { Packed("ConcentratedMendleaf") }, out var healing, out _, out reason); Require(brewed, reason); turns.EndTurn(actor, zone); Require(turns.ProcessUntilPlayerTurn() == actor, "brew owner action");
                 Check("25_concentrated_mendleaf_makes_one_two_die_brew", Count("MendleafSprig") == 0 && healing.GetPart<TonicPart>().Healing == "2d4", new { healing = healing.GetPart<TonicPart>().Healing, source = Count("MendleafSprig") });
                 Require(Act(Carry("GroveRed"), "PrepareRecipe|detox_grove_red"), "grove preparation"); var pulp = Packed("CleansedGrovePulp"); string properties = pulp.GetPart<ReagentPart>().PropertiesRaw;
+                Carry("TonicFlask");
                 Require(BrewingService.TryBrew(actor, ctx.Factory, new[] { pulp }, out var safe, out _, out reason), reason); turns.EndTurn(actor, zone); Require(turns.ProcessUntilPlayerTurn() == actor, "pulp brew action");
                 Check("26_detox_sacrifices_toxic_and_makes_two_die_healing", properties == "vital:2" && safe.GetPart<TonicPart>().Healing == "2d4" && Count("GroveRed") == 0, new { properties, healing = safe.GetPart<TonicPart>().Healing });
                 Entity Bed(int x, int y) { var bed = Place("Grass", x, y); bed.SetTag("Plantable"); bed.AddPart(new CultivatedSoilPart()); return bed; }

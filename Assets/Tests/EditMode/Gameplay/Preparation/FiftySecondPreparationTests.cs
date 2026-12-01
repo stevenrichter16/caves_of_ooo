@@ -6,6 +6,7 @@ using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -90,6 +91,67 @@ namespace CavesOfOoo.Tests
 
     public sealed class FiftySecondPreparationTests : FiftySecondPreparationFixture
     {
+        [Test]
+        public void WoodenHoeTillsFromCellMenuAndKeepsItsCursorOnEachBed()
+        {
+            var east = Place("Grass", 11, 10);
+            var northeast = Place("Grass", 11, 9);
+            var stone = Place("StoneFloor", 10, 9);
+            var timber = Stock("SalvagedTimber", 2);
+            var first = Zone.GetEntityCell(east);
+            Assert.False(CellMenu(first.X, first.Y).Any(row => row.Command == "TillSoil"));
+            Assert.True(Prepare(timber, "make_wooden_hoe"));
+            Assert.Zero(PackCount("SalvagedTimber"));
+            var hoe = Packed("WoodenHoe");
+            Assert.True(Actions(hoe).Any(action => action.Command == "AimHoe"));
+            Assert.False(CellMenu(10, 9).Any(row => row.Command == "TillSoil"));
+
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var host = new UnityEngine.GameObject("hoe input");
+            try
+            {
+                var input = host.AddComponent<InputHandler>();
+                input.PlayerEntity = Actor;
+                input.CurrentZone = Zone;
+                input.TurnManager = Clock;
+                Clock.RestoreSavedState(0, true, Actor, new List<TurnManager.SavedTurnEntry>
+                    { new TurnManager.SavedTurnEntry { Entity = Actor, Energy = 1000 } });
+                object Invoke(string method, params object[] args) => typeof(InputHandler).GetMethod(method, hidden).Invoke(input, args);
+                var row = CellMenu(first.X, first.Y).Single(action => action.Command == "TillSoil");
+                Invoke("ExecuteWorldActionSelection", row, east, first, false);
+                Assert.True(CultivatedSoilPart.IsCultivated(Zone, first));
+                Assert.False(CellMenu(first.X, first.Y).Any(action => action.Command == "TillSoil"));
+
+                Invoke("BeginHoeTargeting", hoe);
+                var cursor = (WorldCursorState)typeof(InputHandler).GetField("_worldCursorState", hidden).GetValue(input);
+                Invoke("MoveThrowCursor", 1, -1);
+                Invoke("ConfirmHoeTarget");
+                Assert.True(CultivatedSoilPart.IsCultivated(Zone, Zone.GetEntityCell(northeast)));
+                Assert.True(cursor.Active);
+                Assert.AreEqual((11, 9), (cursor.X, cursor.Y));
+                Assert.False(cursor.PlaceValid, "A tilled tile cannot be tilled a second time.");
+                int tick = Clock.TickCount;
+                Invoke("ConfirmHoeTarget");
+                Assert.AreEqual(tick, Clock.TickCount, "An invalid till must not spend a turn.");
+                Invoke("MoveThrowCursor", -1, 0);
+                Invoke("ConfirmHoeTarget");
+                Assert.False(stone.HasPart<CultivatedSoilPart>());
+                Assert.True(cursor.Active);
+                Assert.AreEqual((10, 9), (cursor.X, cursor.Y));
+                Assert.AreEqual(tick, Clock.TickCount);
+                Invoke("ExitHoeTargeting");
+                Assert.False(cursor.Active);
+                Assert.True(Pack.Contains(hoe));
+                var seed = Seed();
+                Assert.True(Act(seed, Choice(seed, "PlantSeedAt|", action => action.Command.EndsWith("|11|10"))));
+                Assert.True(first.HasObjectWithPart<CropPart>());
+                var savedZone = RoundTrip().ZoneManager.ActiveZone;
+                Assert.True(CultivatedSoilPart.IsCultivated(savedZone, savedZone.GetCell(11, 9)));
+                Assert.True(savedZone.GetCell(11, 10).HasObjectWithPart<CropPart>());
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
         [TestCase("absent", "forge-required")]
         [TestCase("faulted", "forge-needs-repair")]
         [TestCase("unseen fault", "forge-required")]
@@ -345,6 +407,7 @@ namespace CavesOfOoo.Tests
         [Test] public void TwoMendleafBecomeOneRealTwoDieHealingBrew()
         {
             Still(); Assert.True(Prepare(Stock("MendleafSprig", 3), "concentrate_mendleaf")); Assert.AreEqual(1, PackCount("MendleafSprig"));
+            Stock("TonicFlask");
             Assert.True(BrewingService.TryBrew(Actor, Factory, new[] { Packed("ConcentratedMendleaf") }, out var brew, out _, out var reason), reason);
             Assert.AreEqual("2d4", brew.GetPart<TonicPart>().Healing); Assert.AreEqual(0, PackCount("ConcentratedMendleaf"));
         }
@@ -352,6 +415,8 @@ namespace CavesOfOoo.Tests
         {
             Still(); var raw = Stock("GroveRed", 2); Assert.True(Prepare(raw, "detox_grove_red")); Assert.AreEqual(1, PackCount("GroveRed"));
             var pulp = Packed("CleansedGrovePulp"); StringAssert.DoesNotContain("toxic", pulp.GetPart<ReagentPart>().PropertiesRaw);
+            Stock("TonicFlask");
+            Stock("TonicFlask");
             Assert.True(BrewingService.TryBrew(Actor, Factory, new[] { pulp }, out var brew, out _, out var reason), reason); Assert.AreEqual("2d4", brew.GetPart<TonicPart>().Healing);
             Assert.True(BrewingService.TryBrew(Actor, Factory, new[] { raw }, out var toxic, out _, out reason), reason); Assert.True(string.IsNullOrEmpty(toxic.GetPart<TonicPart>()?.Healing));
         }

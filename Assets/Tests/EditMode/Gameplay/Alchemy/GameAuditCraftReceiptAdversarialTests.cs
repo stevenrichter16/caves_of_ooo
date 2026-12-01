@@ -105,7 +105,7 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(false)] [TestCase(true)] public void OutputAdoptedByAnotherInventoryIsNotDuplicatedOrReclaimed(bool brew)
         {
-            var actor = Crafter(); var other = Crafter(); BuildSetup(actor); var source = brew ? CarryUnit(actor, "GlimmerBrine", 2) : null;
+            var actor = Crafter(); var other = Crafter(withFlasks: false); BuildSetup(actor); var source = brew ? CarryUnit(actor, "GlimmerBrine", 2) : null;
             Probe(brew ? "BrewedTonic" : "Dagger", created => Assert.IsTrue(other.GetPart<InventoryPart>().AddObject(created)));
             Assert.IsFalse(Craft(actor, brew, source)); Assert.AreEqual(1, other.GetPart<InventoryPart>().Objects.Count); Assert.AreSame(other, other.GetPart<InventoryPart>().Objects[0].GetPart<PhysicsPart>().InInventory); Assert.AreEqual(2, actor.GetPart<BitLockerPart>().GetBitCount('B')); if (brew) Assert.AreEqual(2, Quantity(source));
         }

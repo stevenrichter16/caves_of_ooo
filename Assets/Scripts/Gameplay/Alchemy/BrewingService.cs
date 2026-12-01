@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using CavesOfOoo.Data;
 using CavesOfOoo.Core.Inventory;
@@ -33,6 +34,34 @@ namespace CavesOfOoo.Core
 
         /// <summary>Effect name (from brew rules) that maps to instant TonicPart healing dice instead of a status effect.</summary>
         public const string HealingEffectName = "Healing";
+        public const string MissingVessel = "Carry an empty flask to bottle this brew.";
+
+        internal static bool NeedsVessel(string form) => !string.Equals(form, "Food", StringComparison.OrdinalIgnoreCase);
+
+        internal static bool EmptyVessel(Entity item) => item?.GetPart<LiquidVesselPart>() is { Capacity: > 0, Volume: 0 } vessel
+            && vessel.ParentEntity == item && string.IsNullOrEmpty(vessel.LiquidId) && !item.HasEffect<BrokenEffect>();
+
+        private static IEnumerable<Entity> AvailableVessels(InventoryPart pack)
+        {
+            if (pack == null) yield break;
+            foreach (var item in pack.Objects)
+                if (EmptyVessel(item) && !item.HasPart<ReagentPart>() && pack.CanConsumeOne(item))
+                    yield return item;
+        }
+
+        internal static int VesselCount(Entity actor)
+        {
+            long count = 0;
+            foreach (var vessel in AvailableVessels(actor?.GetPart<InventoryPart>()))
+                count += vessel.GetPart<StackerPart>()?.StackCount ?? 1;
+            return (int)Math.Min(count, int.MaxValue);
+        }
+
+        internal static int GetMaxBatchCount(Entity actor, IReadOnlyList<Entity> reagents, BrewPreview preview)
+        {
+            int count = GetMaxBatchCount(reagents);
+            return preview.IsValid && NeedsVessel(preview.Form) ? Math.Min(count, VesselCount(actor)) : count;
+        }
 
         /// <summary>Creates one outcome. A produced item is the actual carried recipient,
         /// which can be an existing stack. Local payment/list changes roll back on
@@ -122,6 +151,17 @@ namespace CavesOfOoo.Core
                 return RejectDiag(crafter, reason);
             }
 
+            Entity vessel = null;
+            if (brewResult.IsBrew && NeedsVessel(brewResult.Form))
+            {
+                // Use small vials first and keep larger vessels available for hauling liquids.
+                vessel = AvailableVessels(inventory).OrderBy(item => item.GetPart<LiquidVesselPart>().Capacity).FirstOrDefault();
+                if (vessel == null)
+                {
+                    reason = MissingVessel;
+                    return RejectDiag(crafter, reason);
+                }
+            }
             var transaction = new InventoryTransaction();
             try
             {
@@ -149,6 +189,7 @@ namespace CavesOfOoo.Core
                 }
                 // What a free reagent (one tagged NoTrade, such as a settling tray's catch) is brewed into stays unsellable: a tonic made from it is worth nothing in drams.
                 if (prepared != null) foreach (var input in reagentItems) if (input != null && input.HasTag("NoTrade")) { prepared.SetTag("NoTrade"); break; }
+                if (vessel?.HasTag("NoTrade") == true) prepared?.SetTag("NoTrade");
                 if (brewResult.Kind != BrewOutcomeKind.Mishap && prepared == null)
                 {
                     reason = "Failed to create '" + (brewResult.Kind == BrewOutcomeKind.Brew ? BrewBlueprintName : SludgeBlueprintName) + "'.";
@@ -174,6 +215,12 @@ namespace CavesOfOoo.Core
                         return RejectDiag(crafter, reason);
                     }
                 }
+                if (vessel != null && (!EmptyVessel(vessel) || !inventory.CanConsumeOne(vessel)
+                    || !transaction.TryClaim(vessel, crafter, "Brew")))
+                {
+                    reason = MissingVessel;
+                    return RejectDiag(crafter, reason);
+                }
 
                 string unitName = InventoryPart.GetUnitDisplayName(prepared);
                 var receipt = InventoryTransferSnapshot.Capture(inventory, prepared);
@@ -183,6 +230,7 @@ namespace CavesOfOoo.Core
                 {
                     foreach (var item in reagentItems)
                         if (!inventory.TryConsumeOne(item)) return false;
+                    if (vessel != null && !inventory.TryConsumeOne(vessel)) return false;
                     return prepared == null || inventory.AddCraftedUnitWithinCapacity(prepared, out recipient);
                 });
                 if (!applied || !receipt.ClaimChanges(transaction, crafter, "Brew"))
@@ -305,7 +353,8 @@ namespace CavesOfOoo.Core
                         return false;
                     }
 
-                    reason = "Ran out of reagents after " + madeCount + ": " + iterationReason;
+                    reason = (iterationReason == MissingVessel ? "Ran out of empty flasks after " : "Ran out of reagents after ")
+                        + madeCount + ": " + iterationReason;
                     break;
                 }
 
@@ -357,6 +406,9 @@ namespace CavesOfOoo.Core
 
                 tonic.Healing = healingPotency + "d4";
             }
+
+            if (!NeedsVessel(result.Form) && brew.GetPart<TonicPart>() is { } delivery)
+                delivery.PreparedFood = true;
 
             if (statusEntries.Length > 0)
             {

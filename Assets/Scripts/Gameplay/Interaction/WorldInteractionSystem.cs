@@ -252,6 +252,26 @@ namespace CavesOfOoo.Core
         /// pile menu leads with.
         /// </summary>
         public const string ViewPileCommand = "ViewPile";
+        internal const string BuildCampfireCommand = "BuildCampfire";
+
+        internal static bool CanBuildCampfire(Entity actor, Zone zone, Cell cell)
+        {
+            if (actor?.HasTag("Player") != true || !CarriedStorage.ActorCurrent(actor, zone) || cell?.ParentZone != zone
+                || zone.GetCell(cell.X, cell.Y) != cell || !cell.IsVisible || !cell.Explored
+                || cell.BlocksMovement()) return false;
+            var here = zone.GetEntityCell(actor);
+            if (here == cell || Math.Abs(here.X - cell.X) > 1 || Math.Abs(here.Y - cell.Y) > 1) return false;
+            foreach (var owner in cell.Occupants)
+                if (!IsTerrain(owner) || owner.HasTag("Creature") || owner.HasPart<CampfirePart>()
+                    || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
+                    || owner.HasPart<StairsUpPart>() || owner.HasPart<StairsDownPart>()
+                    || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<CropPart>()
+                    || owner.HasPart<CultivatedSoilPart>()) return false;
+            return true;
+        }
+
+        internal static InventoryAction CampfireBuildingRow() => new InventoryAction("Build campfire", "build campfire",
+            BuildCampfireCommand, '\0', 28) { Hint = "Build an unlit campfire for free. Add fuel and light it to cook." };
 
         /// <summary>
         /// Build the "what's here" picker for a clicked cell: one row per
@@ -506,6 +526,11 @@ namespace CavesOfOoo.Core
             bool compactWorldChoices = false)
         {
             var actions = GatherActions(target, actor, compactWorldChoices);
+            if (CanBuildCampfire(actor, cell?.ParentZone, cell)) actions.Add(CampfireBuildingRow());
+            if (FieldworkActions.TillableSoil(actor, cell?.ParentZone, cell) != null
+                && FieldworkActions.FindHoe(actor, cell.ParentZone) != null)
+                actions.Add(new InventoryAction("TillSoil", "Till soil", FieldworkActions.TillCommand, '\0', 26)
+                { Hint = "Prepare this soil for seeds with the hoe in your pack." });
             PortableKindling.AddWorldChoices(actions, actor, target, cell, showSingle: !groupIgnition);
             AppendUnderfootActions(actions, cell, actor, target);
             LocalShipmentReceiverPart.AppendWitnessActions(actions, cell, actor, target);

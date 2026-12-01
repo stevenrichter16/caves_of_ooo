@@ -187,6 +187,37 @@ namespace CavesOfOoo.Tests
             finally { keyboardScope.TearDown(); }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TradeExamineButtonOpensItemWithoutChangingShopOrPendingPurchase(bool confirming)
+        {
+            var trade = input.TradeUI;
+            trade.gameObject.SetActive(true);
+            var trader = factory.CreateEntity("Player");
+            var item = factory.CreateEntity("Dagger");
+            item.GetPart<RenderPart>().DisplayName = "merchant examination target";
+            Assert.True(trader.GetPart<InventoryPart>().AddObject(item));
+            trade.Open(trader);
+            StateAs("TradeOpen");
+            if (confirming) typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            Assert.True(Array.Exists(trade.GetComponentsInChildren<UnityEngine.UI.Text>(false), label => label.text.StartsWith("Examine")));
+            string boundsName = confirming ? "TradeConfirmExamineButton" : "TradeExamineButton";
+            const BindingFlags privateStatic = BindingFlags.Static | BindingFlags.NonPublic;
+            var bounds = (Rect)typeof(TradeUI).GetField(boundsName, privateStatic).GetValue(null);
+            Assert.True((bool)typeof(TradeUI).GetMethod("RequestExamineAt", Private).Invoke(trade, new object[] { bounds.center }));
+
+            int before = TradeSystem.GetDrams(actor);
+            Call("HandleTradeInput");
+            Assert.AreEqual("AnnouncementOpen", State);
+            StringAssert.Contains("merchant examination target", Read());
+            Close();
+            Assert.AreEqual("TradeOpen", State);
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain("merchant examination target"));
+            Assert.AreEqual(confirming, typeof(TradeUI).GetField("_confirmActive", Private).GetValue(trade));
+            Assert.AreEqual(before, TradeSystem.GetDrams(actor));
+            Assert.True(trader.GetPart<InventoryPart>().Contains(item));
+        }
+
         [Test] public void TradeConfirmationKeepsWholeStackPricePaintedForShortAndLongNames()
         {
             input.TradeUI.gameObject.SetActive(true);

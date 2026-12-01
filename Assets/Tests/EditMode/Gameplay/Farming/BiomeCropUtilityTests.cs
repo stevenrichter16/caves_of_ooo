@@ -70,6 +70,7 @@ namespace CavesOfOoo.Tests
                     Actor.GetStat("Hitpoints").BaseValue=10;Assert.True(Use(item,"ApplyTonic"));Assert.That(Actor.GetStatValue("Hitpoints"),Is.InRange(12,18));break;
                 case "Reagent":
                     var expected=BrewResolver.Resolve(item.GetPart<ReagentPart>().GetProperties());Assert.AreEqual(BrewOutcomeKind.Brew,expected.Kind);Assert.IsNotEmpty(expected.Effects);
+                    BrewingServiceTests.GiveEmptyBrewFlasks(Actor, 1);
                     Assert.True(InventorySystem.ExecuteCommand(new BrewReagentsCommand(new[]{item},Factory),Actor,Zone).Success);
                     var brew=inventory.Objects.Single(e=>e.BlueprintName=="BrewedTonic");Assert.True(Use(brew,"ApplyTonic"));
                     foreach(var effect in expected.Effects){var actual=TonicEffectFactory.Create(effect.Effect,0,"",effect.Potency,Actor);Assert.NotNull(actual);Assert.True(Actor.GetPart<StatusEffectsPart>().GetAllEffects().Any(e=>e.GetType()==actual.GetType()),stem+": "+effect.Effect);}break;

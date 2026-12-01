@@ -24677,6 +24677,17 @@
       ]
     },
     {
+      "Name": "FieldCampfire",
+      "Inherits": "Campfire",
+      "Parts": [
+        { "Name": "Render", "Params": [ { "Key": "ColorString", "Value": "&y" }, { "Key": "RenderLayer", "Value": "4" } ] },
+        { "Name": "Campfire", "Params": [ { "Key": "FiniteCooking", "Value": "true" }, { "Key": "AllowRest", "Value": "false" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "Temperature", "Value": "25" }, { "Key": "AmbientTemperature", "Value": "25" } ] },
+        { "Name": "Fuel", "Params": [ { "Key": "FuelMass", "Value": "0" }, { "Key": "MaxFuel", "Value": "30" }, { "Key": "ExhaustProduct", "Value": "" } ] },
+        { "Name": "LightSource", "Params": [ { "Key": "Enabled", "Value": "false" } ] }
+      ]
+    },
+    {
       "Name": "WoodenBarrel",
       "Inherits": "PhysicalObject",
       "Parts": [
@@ -28656,6 +28667,7 @@
       "Name": "FireClay",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "PreparationRecipe", "Params": [ { "Key": "RecipeIds", "Value": "make_tonic_flask,make_clay_flask" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -46302,6 +46314,25 @@
       ]
     },
     {
+      "Name": "TonicFlask",
+      "Inherits": "LiquidFlask",
+      "Parts": [
+        { "Name": "Render", "Params": [ { "Key": "DisplayName", "Value": "tonic flask" } ] },
+        { "Name": "LiquidVessel", "Params": [ { "Key": "Capacity", "Value": "4" } ] },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "3" } ] },
+        { "Name": "Examinable", "Params": [ { "Key": "Text", "Value": "A small fired-clay flask with a fitted clay plug. It holds four units of liquid or one sealed dose of a brew." } ] }
+      ]
+    },
+    {
+      "Name": "ClayFlask",
+      "Inherits": "LiquidFlask",
+      "Parts": [
+        { "Name": "Render", "Params": [ { "Key": "DisplayName", "Value": "clay flask" } ] },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "5" } ] },
+        { "Name": "Examinable", "Params": [ { "Key": "Text", "Value": "A broad fired-clay flask. It holds twelve units of liquid or one sealed dose of a brew." } ] }
+      ]
+    },
+    {
       "Name": "PouredLiquidPool",
       "Inherits": "Terrain",
       "Parts": [
@@ -49347,6 +49378,27 @@
       ]
     },
     {
+      "Name": "WoodenHoe",
+      "Inherits": "Item",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "wooden hoe" },
+          { "Key": "RenderString", "Value": "/" },
+          { "Key": "ColorString", "Value": "&y" },
+          { "Key": "RenderLayer", "Value": "5" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Weight", "Value": "2" },
+          { "Key": "Category", "Value": "Tools" }
+        ] },
+        { "Name": "Stacker", "Params": [
+          { "Key": "StackCount", "Value": "1" },
+          { "Key": "MaxStack", "Value": "20" }
+        ] },
+        { "Name": "Hoe" }
+      ]
+    },
+    {
       "Name": "SalvagedTimber",
       "Inherits": "Item",
       "Parts": [
@@ -49420,7 +49472,7 @@
           "Params": [
             {
               "Key": "RecipeIds",
-              "Value": "shape_haft"
+              "Value": "shape_haft,make_wooden_hoe"
             }
           ]
         }

@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
             foreach (var recipe in PreparationRecipeService.Recipes)
             {
                 string requirements = $"Uses {recipe.Units} × {Label(recipe.Input)}."
-                    + (recipe.Still ? " Work beside a working alchemy still." : "");
+                    + (recipe.Still ? " Work beside a working alchemy still." : recipe.Forge ? " Fire it at a working forge." : "");
                 AddProduct(rows, factory, recipe.Id, recipe.Category, recipe.Output, requirements);
             }
 
@@ -79,6 +79,7 @@ namespace CavesOfOoo.Core
             {
                 string label = rule.ID.StartsWith("brew_", StringComparison.Ordinal) ? rule.ID.Substring(5) : rule.ID;
                 string requirements = "Combine reagents with " + rule.RequireAll + ".";
+                if (BrewingService.NeedsVessel(rule.Form)) requirements += " Carry one empty flask per dose.";
                 if (!string.IsNullOrWhiteSpace(rule.ForbidAny)) requirements += " Avoid " + rule.ForbidAny + ".";
                 AddReference(rows, "brew:" + rule.ID, PackRecipeCategory.AlchemySupplies,
                     label.Replace('_', ' ') + " brew", rule.Description, requirements, "Use the Brew tab to mix reagents.");

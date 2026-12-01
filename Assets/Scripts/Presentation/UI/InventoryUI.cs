@@ -108,6 +108,7 @@ namespace CavesOfOoo.Rendering
         // Grimoire picker popup (abilities panel)
         private GrimoirePickerState _grimoirePicker;
         private PendingThrowRequest _pendingThrowRequest;
+        private Entity _pendingHoe;
 
         // Action outcomes belong to the current menu/selection, not the message log.
         private string _actionStatus = string.Empty;
@@ -172,6 +173,7 @@ namespace CavesOfOoo.Rendering
         public bool IsOpen => _isOpen;
 
         private bool _pendingEverydayTurn;
+        private Entity _pendingHealingSelection;
         private KeyCode _closingActivationKey = KeyCode.None;
 
         /// <summary>Transfers a successful everyday action's turn to the input
@@ -182,6 +184,27 @@ namespace CavesOfOoo.Rendering
             _pendingEverydayTurn = false;
             ResetLoadoutView();
             return pending;
+        }
+
+        internal Entity ConsumePendingHealingSelection()
+        {
+            var item = _pendingHealingSelection;
+            _pendingHealingSelection = null;
+            return item;
+        }
+
+        private void QueueHealingTurn(Entity item, KeyCode activationKey)
+        {
+            _pendingEverydayTurn = true;
+            _pendingHealingSelection = item;
+            _closingActivationKey = activationKey;
+            _itemActionPopup = null;
+        }
+
+        internal void RefreshAfterHealing(Entity item)
+        {
+            RebuildSelecting(item);
+            Render();
         }
 
         /// <summary>Transfers the successful closing action's alphabetic shortcut
@@ -304,6 +327,7 @@ namespace CavesOfOoo.Rendering
         {
             if (PlayerEntity == null) return;
             _pendingEverydayTurn = false;
+            _pendingHealingSelection = null;
             _closingActivationKey = KeyCode.None;
             _inventoryQuery = ""; _inventorySearchActive = false; _searchReturnItem = null;
             _inventoryCategory = ""; _inventorySort = "Category"; _categoryReturnItem = null;
@@ -339,6 +363,7 @@ namespace CavesOfOoo.Rendering
             _modTargetPopup = null;
             _grimoirePicker = null;
             _pendingThrowRequest = null;
+            _pendingHoe = null;
             _storageLabelEdit = null;
             _expandedStorage.Clear();
             Rebuild();
@@ -368,6 +393,13 @@ namespace CavesOfOoo.Rendering
             var request = _pendingThrowRequest;
             _pendingThrowRequest = null;
             return request;
+        }
+
+        internal Entity ConsumePendingHoe()
+        {
+            var tool = _pendingHoe;
+            _pendingHoe = null;
+            return tool;
         }
 
         public bool ReopenItemActionPopupFor(Entity item)
@@ -1603,6 +1635,10 @@ namespace CavesOfOoo.Rendering
                     _itemActionPopup = null;
                     Render();
                     return;
+                case HoePart.AimCommand:
+                    _pendingHoe = item;
+                    Close();
+                    return;
                 case "throw":
                 case "Throw":
                     _pendingThrowRequest = new PendingThrowRequest { Item = item };
@@ -1631,6 +1667,11 @@ namespace CavesOfOoo.Rendering
             // The chain is evaluated only for a committed command, exactly as before.
             if (completed && (action.TimeDeclared ? action.Time == ActionTime.OneAction : LegacyPackActionSpendsTurn(action, item, consumption, completed)))
             {
+                if (IsSelfHealing(action.Command, item))
+                {
+                    QueueHealingTurn(item, activationKey);
+                    return;
+                }
                 _pendingEverydayTurn = true;
                 _closingActivationKey = activationKey;
                 Close();
@@ -1642,6 +1683,13 @@ namespace CavesOfOoo.Rendering
             ClampCursor();
             Render();
         }
+
+        private static bool IsSelfHealing(string command, Entity item)
+            => command == TonicPart.ApplyCommand && item.GetPart<TonicPart>() is { } tonic
+                && (!string.IsNullOrWhiteSpace(tonic.Healing) || item.HasPart<CureTonicPart>())
+                || command == SoddenDressingPart.ApplyCommand && item.HasPart<SoddenDressingPart>()
+                || command == "Eat" && (item.HasPart<FieldMealPart>()
+                    || !string.IsNullOrWhiteSpace(item.GetPart<FoodPart>()?.Healing));
 
         /// <summary>The pre-S3 pack-menu charge decision, unchanged: the commands that spend one turn when they commit.</summary>
         private static bool LegacyPackActionSpendsTurn(ItemAction action, Entity item, SelfConsumptionTurnProof consumption, bool completed)

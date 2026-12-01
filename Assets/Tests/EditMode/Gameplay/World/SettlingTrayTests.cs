@@ -531,6 +531,7 @@ namespace CavesOfOoo.Tests
         [Test] public void ATonicBrewedFromAFreeReagentIsAsUnsellableAsTheReagent_ButOrdinaryBrewsStillSell_Counter()
         {
             BrewRuleRegistry.ResetForTests(); BrewRuleRegistry.EnsureInitialized();
+            BrewingServiceTests.GiveEmptyBrewFlasks(Actor, 2);
             var free = Carry("RimeFlake"); Assert.True(BrewingService.TryBrew(Actor, Factory, new List<Entity> { free }, out var tonic, out var result, out var reason), reason);
             Assert.NotNull(tonic); Assert.AreEqual(BrewOutcomeKind.Brew, result.Kind); Assert.True(tonic.HasTag("NoTrade"), "a tonic made of what the place gave for nothing cannot be sold"); Assert.False(TradeSystem.CanBeTraded(tonic, Actor, Actor, "Sell"));
             var plain = Carry("FrostLichen"); Assert.True(BrewingService.TryBrew(Actor, Factory, new List<Entity> { plain }, out var ordinary, out _, out reason), reason); Assert.False(ordinary.HasTag("NoTrade"), "counter: an ordinary reagent makes an ordinary tonic"); Assert.True(TradeSystem.CanBeTraded(ordinary, Actor, Actor, "Sell"));

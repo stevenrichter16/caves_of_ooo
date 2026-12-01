@@ -46,7 +46,7 @@ namespace CavesOfOoo.Tests
                 int tick=Clock.TickCount,energy=Clock.GetEnergy(Actor),quantity=item.GetPart<StackerPart>()?.StackCount??1;
                 Confirm(pad,keys,ui.Input,keyboard);
                 Assert.AreEqual(quantity-1, Pack.Objects.Contains(item)?item.GetPart<StackerPart>()?.StackCount??1:0,"an actual self-use consumed one unit");
-                Assert.False(inventory.IsOpen,"successful self-use closes inventory to let the world respond");
+                Assert.True(inventory.IsOpen,"self-healing keeps the pack open after other actors respond");
                 Assert.Greater(observer.Turns,0,"native confirmation lets another registered actor act");Assert.Greater(Clock.TickCount,tick);Assert.AreEqual(energy-TurnManager.ActionThreshold+(Clock.TickCount-tick)*Actor.GetStatValue("Speed",TurnManager.DefaultSpeed),Clock.GetEnergy(Actor));
                 int afterTick=Clock.TickCount;Confirm(pad,keys,ui.Input,keyboard);Assert.AreEqual(afterTick,Clock.TickCount,"held A cannot consume or pay twice");
             }} finally{inputs.TearDown();}

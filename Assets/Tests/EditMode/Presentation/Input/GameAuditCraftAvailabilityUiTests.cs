@@ -21,6 +21,7 @@ namespace CavesOfOoo.Tests
         [TestCase(-1)] [TestCase(0)] public void RemovingOnlyStalePickRecoversTheExactRemainingMix(int count)
         {
             Tiles();
+            BrewingServiceTests.GiveEmptyBrewFlasks(Player, 1);
             var stale = Carry("SparkRoot", count); var good = Carry("GlimmerBrine", 2); CraftingMarkPart.Toggle(stale); CraftingMarkPart.Toggle(good); BrewMode();
             CollectionAssert.AreEquivalent(new[] { stale, good }, (IEnumerable)Get("_pickedReagents")); Assert.IsFalse(((BrewPreview)Get("_brewPreview")).IsValid); Assert.AreEqual(0, Get("_craftBatchMax"));
             var before = Inventory.Objects.ToArray(); Call("ExecuteCraft", false); CollectionAssert.AreEqual(before, Inventory.Objects); Assert.AreEqual(2, good.GetPart<StackerPart>().StackCount); Assert.IsNotEmpty(Status);

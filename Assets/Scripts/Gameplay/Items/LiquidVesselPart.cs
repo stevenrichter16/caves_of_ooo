@@ -52,6 +52,7 @@ namespace CavesOfOoo.Core
             string contents = ToolMenuState();
             guide.Limits.Add(contents == "empty" ? $"Empty. Holds {Capacity} units of one liquid." : $"Contents {contents}.");
             guide.Notes.Add("Fill from the pack or from the source's menu. An empty flask takes one kind of liquid. A partly filled flask takes more of that same liquid.");
+            guide.Notes.Add("An empty flask can bottle one dose of a liquid brew.");
             guide.Notes.Add("Poured oil burns and makes the ground slick. Water conducts electricity and damps fire.");
             guide.Notes.Add(AcidRinseActions.UseText);
             guide.Notes.Add("Oil from the flask can refuel an unlit torch or feed hearth coals. You can use a lamp-oil measure for the torch too. Adding fuel leaves a cold hearth cold.");

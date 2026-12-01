@@ -139,6 +139,11 @@ namespace CavesOfOoo.Rendering
                 var result = tonic.Execute();
                 if (result.Success)
                 {
+                    if (IsSelfHealing(TonicPart.ApplyCommand, row.Item.Item))
+                    {
+                        QueueHealingTurn(row.Item.Item, KeyCode.None);
+                        return;
+                    }
                     _pendingEverydayTurn = true;
                     _closingActivationKey = KeyCode.None;
                     Close();

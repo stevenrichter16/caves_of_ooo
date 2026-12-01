@@ -51,7 +51,11 @@ namespace CavesOfOoo.Tests
         public void MissingStackerStillPaysOneActualItem(string action)
         {
             var actor = Crafter(); var item = CarryUnit(actor, action == "brew" ? "GlimmerBrine" : "Dagger"); item.RemovePart(item.GetPart<StackerPart>());
-            if (action == "brew") Assert.IsTrue(BrewingService.TryBrew(actor, Factory, new[] { item }, out _, out _, out var why), why);
+            if (action == "brew")
+            {
+                BrewingServiceTests.GiveEmptyBrewFlasks(actor, 1);
+                Assert.IsTrue(BrewingService.TryBrew(actor, Factory, new[] { item }, out _, out _, out var why), why);
+            }
             else if (action == "disassemble") Assert.IsTrue(TinkeringService.TryDisassemble(actor, item, out _, out var why), why);
             else { Fund(actor, "mod_sharp_melee"); Assert.IsTrue(TinkeringService.TryApplyModification(actor, "mod_sharp_melee", item, out var why), why); }
             Assert.AreEqual(action == "modify", actor.GetPart<InventoryPart>().Objects.Contains(item)); Assert.IsNull(item.GetPart<StackerPart>());

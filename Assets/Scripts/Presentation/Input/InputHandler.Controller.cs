@@ -439,7 +439,7 @@ namespace CavesOfOoo.Rendering
 
         private void RefreshControllerDirectionCue()
         {
-            if (IsVaultTargeting || IsMoveTargeting)
+            if (IsVaultTargeting || IsMoveTargeting || IsHoeTargeting)
             {
                 _controllerDirectionCue.Deactivate();
                 _controllerOwnsCue = false;
@@ -464,7 +464,8 @@ namespace CavesOfOoo.Rendering
             if (_controllerOwnsCue)
             {
                 _controllerDirectionCue.Deactivate();
-                if (_inputState != InputState.LookMode && _inputState != InputState.ThrowTargeting && !IsVaultTargeting && !IsMoveTargeting) ZoneRenderer?.ClearWorldCursor();
+                if (_inputState != InputState.LookMode && _inputState != InputState.ThrowTargeting
+                    && !IsVaultTargeting && !IsMoveTargeting && !IsHoeTargeting) ZoneRenderer?.ClearWorldCursor();
                 _controllerOwnsCue = false;
             }
         }

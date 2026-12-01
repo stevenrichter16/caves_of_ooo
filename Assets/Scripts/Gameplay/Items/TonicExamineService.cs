@@ -137,6 +137,8 @@ namespace CavesOfOoo.Core
 
         private static string DescribeDelivery(TonicPart tonic, BrewItemPart brew)
         {
+            if (tonic?.IsPreparedFood == true)
+                return "Eat to use. No flask or still needed.";
             if (brew != null)
             {
                 switch (brew.Form)

@@ -1051,6 +1051,7 @@ namespace CavesOfOoo.Core
             OriginalEnemyIdentity.EntityBody(entity);
             CookablePart.RestoreLakePerchRecipe(entity, reader.Factory);
             HarvestablePart.RestoreChopSalvage(entity, reader.Factory);
+            PreparationRecipePart.RestoreFlaskRecipes(entity);
         }
 
         public static void SaveOverworldZoneManager(OverworldZoneManager manager, SaveWriter writer)

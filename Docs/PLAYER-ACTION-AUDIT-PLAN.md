@@ -1,0 +1,69 @@
+# Player action audit
+
+Look for small breaks in ordinary player actions across Caves of Ooo. Start at the moment a player expects to be able to do something. Check whether they can find it, see what it costs, do it, and make the next input. Keep each check to one action and its immediate result.
+
+| Finding | What to look for | Recent example |
+| --- | --- | --- |
+| Missing action | The game supports the result, but ordinary play gives the player no practical way to cause it. | Seeds can grow in a tilled bed, but a player at camp needs a way to till soil. |
+| Skipped or inconsistent rule | A way of doing something skips the action time, tool, material, capacity, or ownership check used elsewhere. | A liquid brew could appear without an empty flask. |
+| Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
+| Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
+
+## First pass
+
+- **Liquids.** Can a half-full flask be topped up at a compatible source? Does a basin explain why filling is unavailable?
+- **Equipment.** Does trying on a two-handed weapon show both items it will displace before confirming?
+- **Combat.** If a throw is out of reach, can the player adjust aim without picking the item again?
+- **Trading.** Can the player sell three out of ten? Is the remaining stack still selected?
+- **Crafting.** If a recipe needs two timber, does the menu explain whether two separate compatible pieces count?
+- **Repair.** Can the player see which item or tool is missing from a repair before taking any action?
+- **Exploration.** Can the player use a carried light from the menu where they need it? Does it spend the expected turn?
+- **Gathering.** When a harvest or deposit runs out, does the next attempt clearly explain why?
+- **Camp and farming.** Can the player light a fire with a carried tool or till the next tile without having to reopen the pack?
+- **Doors.** Does an adjacent locked door offer to use the matching key already in the pack?
+- **Loot.** Can the player take a single wanted item from a pile and keep browsing the pile?
+- **Trade details.** After examining a merchant's item, does closing the reader return to that item?
+- **Equipment slots.** When putting on a second ring, does the menu offer the empty slot first?
+- **Targeting.** If the player cancels an aimed action, is the object still in the pack and has the turn stayed put?
+- **Containers.** Can the player see whether a selected item is too heavy or too large before trying to store it?
+- **Map.** After opening and closing a route note, does the map keep the same location selected?
+- **Dialogue.** Can the player back out of a question without losing the conversation or repeating the greeting?
+- **Tools.** If one copy of a carried tool is broken and another works, does the target offer the working copy?
+- **Food.** Once a meal is cooked, does the menu show where it went and return to the fire's usable choices?
+- **Gathering.** When a fruit tree is empty, does Examine make that obvious without a second harvest attempt?
+- **Hazards.** Before stepping into a visible liquid, can the player tell whether it is water, oil, or something unknown?
+
+## Twenty checks with complete category coverage
+
+Each example is a starting case. For each check, list every eligible item or world-object blueprint from the registered Parts, inherited blueprint data, and the action's compatibility rules. Include existing saved and generated variants where they can reach the action with different state. Give every eligible authored blueprint its own result, including ones that look identical. For generated items, cover each distinct payload form and rule that changes the result. A category is complete when every member has a result or an explicit reason the action deliberately excludes it.
+
+| # | Starting case | Apply the same check to | Immediate result to check |
+| --- | --- | --- | --- |
+| 1 | Hatchet a filled hollow log. | Every destructible, salvageable container. Include every eligible carried salvage tool and a loaded hard case with one stack and one unique item. | Contents transfer to the ground intact and are available to take. |
+| 2 | Fell a living tree with a hatchet. | Every harvestable living or dead tree, branch, stump, and woody prop. Try regional variants and any compatible carried cutter. | The action and material yield match the object. Adding salvage behavior preserves its sprite. |
+| 3 | Open Ignite with a torch and a flint striker. | Every compatible ignition source and ignitable target family. Give every eligible source one grouped and one sole-source test where supported. | One menu choice lists usable tools, with the right tool and cost on selection. |
+| 4 | Read a fueled, unlit campfire. | Every readable fire owner with fuel and flame state, including campfires, hearths, torches, and burning props that track fuel. | Fuel and remaining flame time are distinct. A cold fire has zero flame time. |
+| 5 | Open C on a burning overturned cart. | Every usable cooking heat source, including ordinary fires, hearths, and qualifying burning objects. Try each cookable item at a compatible source. | The available action names its food and reports any heat or fuel limit. |
+| 6 | Open Pour with water and oil in the pack. | Every vessel that can pour and every supported liquid, including the same liquid in different vessels. | Each choice identifies the liquid and source. Grouping keeps the right vessel and dose. |
+| 7 | Fill at the spawn pool or basin. | Every pool, well, basin, caught-water source, and dispenser that offers or deliberately refuses filling. Cover every vessel type on a compatible source. | Fill is easy to find where supported. A refusal identifies the real constraint. |
+| 8 | Pour one unit from a partly full flask. | Every reusable measured vessel and accepted liquid. Include individual and grouped copies with matching or different volumes. | One unit leaves the selected vessel and its visible quantity updates. |
+| 9 | Brew with every flask occupied. | Every drinkable or throwable recipe and any other liquid brew form. Try every eligible shell, each near-miss vessel state, and food as a separate case. | A liquid dose needs one compatible empty shell. Missing shells spend nothing. Solid food needs no flask. |
+| 10 | Use the last healing tonic in the pack. | Every self-healing or curative item usable from the pack, including tonic, bandage, dressing, food, and brew variants. Include carried storage wherever use is supported. | One use pays one turn. A remaining dose stays selected, or the last dose disappears and selection moves sensibly. |
+| 11 | Read the Hydromancy skill tree with the Rainward Bead worn. | Every item or effect that grants a skill and every direct prerequisite that accepts that skill, including unequip and an already learned copy. | A grant satisfies the prerequisite for as long as the grant is active. |
+| 12 | Inspect a spring trap loaded with frost lichen. | Every accepted load for every loadable trap. The spring trap currently offers fire moss, frost lichen, and spark root. Also check loaded state on laid versions. | The reader identifies the actual payload and whether it is ready or spent. |
+| 13 | Open C on an emptied settling tray. | Every settling tray and comparable collecting fitting, with each supported output, empty state, and partial catch. | The reader or C menu shows what remains to gather and when another catch can become available. |
+| 14 | Scrape a source whose catch is exhausted. | Every source accepted by every scraper variant. Include source stock already used by another tool sharing it. | The visible refusal explains that the shared catch is spent. The attempt spends no turn or stock when it cannot work. |
+| 15 | Preview the braced pump intake's outlet. | Every hand pump, installed intake, and transfer fitting with a destination choice. Try every supported outlet type and compatible liquid. | The preview identifies the actual destination and any obstruction or capacity limit. |
+| 16 | Try to carry a full camp box above the carry limit. | Every pickup-capable storage vessel, including chests, boxes, and satchels. Include contents heavy enough to tip the limit. | Combined weight controls pickup. The refusal leaves vessel and contents where they are. |
+| 17 | Apply a knotflax bandage with bleeding and poison active. | Every targeted remedy and the full list of conditions it can remove. Pair each with an unrelated active condition. | Each treatment removes the conditions it claims to treat and leaves unrelated conditions visible. |
+| 18 | Check a pickup box after Mira reserves a load. | Every shipment-capable container or fitting and eligible cargo type. Include partial reservations and unrelated stock. | Reserved goods are distinguishable from stock the player can still take. |
+| 19 | Tell Orven about a living overdue porter you actually saw. | Every enabled overdue-shipment receiver or search party and every eligible porter or shipment observation state. | A genuine sighting creates the appropriate dialogue choice and points the search at the observed spot. |
+| 20 | Browse routes for a fitting with a saved route. | Every pickup contract and fitting that can book a porter. Try a registered route, a remembered route where supported, and standard routing. | Each available route source has an understandable name and can be selected unambiguously. |
+
+Try a handful of checks across different systems using normal controls. Repeat with a second compatible item or entry point when the behavior should be shared. Check Continue for actions that change lasting state. The examples are prompts for play, with results to be recorded when observed.
+
+Record what the player tried, what the game showed, and what it spent or changed. Prioritize actions that block everyday play or cause an unexpected cost. Keep changes at the shared action that owns the rule.
+
+## Reported issue
+
+- **Merchant item Examine.** Clicking a listed item in a shop can take the player to Buy item with no Examine choice. Provide an obvious Examine action on the listing and the item confirmation. Closing the reader should return to the same item or pending quote.

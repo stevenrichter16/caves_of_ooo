@@ -131,6 +131,7 @@ namespace CavesOfOoo.Tests
             };
             crafter.AddPart(new RenderPart { DisplayName = "crafter" });
             crafter.AddPart(new InventoryPart());
+            BrewingServiceTests.GiveEmptyBrewFlasks(crafter);
             return crafter;
         }
 

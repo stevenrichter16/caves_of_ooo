@@ -95,6 +95,7 @@ namespace CavesOfOoo.Tests.Gameplay.Items
             var brewer = CreateBrewer();
             var moss = Give(brewer, "FireMoss");
             var oil = Give(brewer, "LampOil");
+            BrewingServiceTests.GiveEmptyBrewFlasks(brewer, 2);
             var brine = Give(brewer, "GlimmerBrine");
 
             Assert.IsTrue(BrewingService.TryBrew(

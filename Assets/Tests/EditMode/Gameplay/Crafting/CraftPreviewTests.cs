@@ -177,6 +177,7 @@ namespace CavesOfOoo.Tests
             var preview = BrewingService.PreviewBrew(reagents);
             Assert.IsTrue(preview.IsValid, "two real reagents make a brew");
 
+            BrewingServiceTests.GiveEmptyBrewFlasks(crafter, 1);
             bool ok = BrewingService.TryBrew(
                 crafter, _factory, reagents, out Entity brew,
                 out BrewResult _, out string reason);

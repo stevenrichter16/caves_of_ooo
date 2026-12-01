@@ -101,7 +101,7 @@ namespace CavesOfOoo.Tests
             return factory;
         }
 
-        private static Entity CreateCrafter(int hp = 20)
+        private static Entity CreateCrafter(int hp = 20, int flasks = 20)
         {
             var crafter = new Entity { ID = "crafter", BlueprintName = "Player" };
             crafter.Statistics["Hitpoints"] = new Stat
@@ -110,6 +110,7 @@ namespace CavesOfOoo.Tests
             };
             crafter.AddPart(new RenderPart { DisplayName = "crafter" });
             crafter.AddPart(new InventoryPart());
+            if (flasks > 0) BrewingServiceTests.GiveEmptyBrewFlasks(crafter, flasks);
             return crafter;
         }
 
@@ -184,7 +185,7 @@ namespace CavesOfOoo.Tests
         public void LastExecutionReceiptCountsActualOutcomeUnitsInsteadOfRequestedBatch(BrewOutcomeKind outcome)
         {
             var factory = CreateFactory();
-            var crafter = CreateCrafter();
+            var crafter = CreateCrafter(flasks: outcome == BrewOutcomeKind.Brew ? 2 : 0);
             var reagents = new List<Entity>();
             reagents.Add(GiveStacked(crafter, factory, outcome == BrewOutcomeKind.Mishap ? "BlastPowder" : "FireMoss", 2));
             if (outcome == BrewOutcomeKind.Brew) reagents.Add(GiveStacked(crafter, factory, "LampOil", 2));
@@ -214,7 +215,7 @@ namespace CavesOfOoo.Tests
         public void ReusedCommandClearsItsLastExecutionReceiptWhenNoStockRemains()
         {
             var factory = CreateFactory();
-            var crafter = CreateCrafter();
+            var crafter = CreateCrafter(flasks: 1);
             var moss = GiveStacked(crafter, factory, "FireMoss", 1);
             var oil = GiveStacked(crafter, factory, "LampOil", 1);
             var zone = MakeZone(crafter, factory);

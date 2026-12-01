@@ -14,7 +14,7 @@ namespace CavesOfOoo.Tests
   Dictionary<string,BrewRule> oldRules;BrewRule[] oldOrder;bool oldInitialized;
   static FieldInfo Field(string name)=>typeof(BrewRuleRegistry).GetField(name,BindingFlags.NonPublic|BindingFlags.Static);
   [SetUp] public void Rules()
-  {oldRules=new Dictionary<string,BrewRule>((Dictionary<string,BrewRule>)Field("RulesById").GetValue(null));oldOrder=((List<BrewRule>)Field("RulesInOrder").GetValue(null)).ToArray();oldInitialized=(bool)Field("_initialized").GetValue(null);BrewRuleRegistry.InitializeFromJson(Resources.Load<TextAsset>("Content/Data/Alchemy/BrewRules").text);}
+  {oldRules=new Dictionary<string,BrewRule>((Dictionary<string,BrewRule>)Field("RulesById").GetValue(null));oldOrder=((List<BrewRule>)Field("RulesInOrder").GetValue(null)).ToArray();oldInitialized=(bool)Field("_initialized").GetValue(null);BrewRuleRegistry.InitializeFromJson(Resources.Load<TextAsset>("Content/Data/Alchemy/BrewRules").text); BrewingServiceTests.GiveEmptyBrewFlasks(Actor);}
   [TearDown]public void RestoreRules()
   {var d=(Dictionary<string,BrewRule>)Field("RulesById").GetValue(null);d.Clear();foreach(var p in oldRules)d[p.Key]=p.Value;var list=(List<BrewRule>)Field("RulesInOrder").GetValue(null);list.Clear();list.AddRange(oldOrder);Field("_initialized").SetValue(null,oldInitialized);}
   Entity Reagent(string properties,int count=1)

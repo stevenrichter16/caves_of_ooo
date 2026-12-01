@@ -55,6 +55,7 @@ namespace CavesOfOoo.Tests
         }
         Entity Brew(Entity reagent)
         {
+            BrewingServiceTests.GiveEmptyBrewFlasks(player, 1);
             Assert.False(AlchemyStillPart.IsNearStill(player, zone));
             Assert.True(InventorySystem.ExecuteCommand(new BrewReagentsCommand(new[] { reagent }, Factory), player, zone).Success);
             return Inventory.Objects.Single(e => e.HasPart<BrewItemPart>());
@@ -143,6 +144,7 @@ namespace CavesOfOoo.Tests
             Assert.False(InventorySystem.ExecuteCommand(command, player, zone).Success);
             Assert.AreEqual(before, Units(player, product)); Assert.AreEqual(0, Units(player, "BrewedTonic"));
             Place("AlchemyStill", 10, 11);
+            BrewingServiceTests.GiveEmptyBrewFlasks(player, 2);
             Assert.True(InventorySystem.ExecuteCommand(command, player, zone).Success);
             int made = Units(player, "BrewedTonic");
             Assert.That(made, Is.InRange(1, 2));

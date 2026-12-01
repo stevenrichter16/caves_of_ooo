@@ -2993,6 +2993,14 @@ namespace CavesOfOoo.Rendering
             Entity target = WorldInteractionSystem.ResolveTarget(cell, PlayerEntity);
             if (target == null)
             {
+                if (WorldInteractionSystem.CanBuildCampfire(PlayerEntity, CurrentZone, cell))
+                {
+                    WorldActionMenuUI.Open(PlayerEntity, null, cell,
+                        new List<InventoryAction> { WorldInteractionSystem.CampfireBuildingRow() }, CurrentZone, title: "Empty ground");
+                    _inputState = InputState.WorldActionMenuOpen;
+                    EnterCenteredPopupOverlayView();
+                    return;
+                }
                 MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
                 return;
             }
@@ -3200,6 +3208,37 @@ namespace CavesOfOoo.Rendering
         private void ExecuteWorldActionSelection(
             InventoryAction action, Entity target, Cell cell, bool isPileCell)
         {
+            if (action?.Command == FieldworkActions.TillCommand && !action.IsDisabled)
+            {
+                _worldMenuParents.Clear();
+                ExitCenteredPopupOverlayViewToGameplay();
+                _inputState = _worldActionMenuReturnState;
+                var hoe = FieldworkActions.FindHoe(PlayerEntity, CurrentZone);
+                if (FieldworkActions.Till(PlayerEntity, hoe, CurrentZone, cell))
+                {
+                    EndTurnAndProcess();
+                    RequestZoneRedraw("World.TillSoil");
+                }
+                else MessageLog.Add("You need a sound hoe and clear, untilled soil beside you.");
+                return;
+            }
+            if (action?.Command == WorldInteractionSystem.BuildCampfireCommand && !action.IsDisabled)
+            {
+                _worldMenuParents.Clear();
+                ExitCenteredPopupOverlayViewToGameplay();
+                _inputState = _worldActionMenuReturnState;
+                if (WorldInteractionSystem.CanBuildCampfire(PlayerEntity, CurrentZone, cell)
+                    && EntityFactory?.CreateEntity("FieldCampfire") is { } fire
+                    && WorldInteractionSystem.CanBuildCampfire(PlayerEntity, CurrentZone, cell)
+                    && CurrentZone.AddEntity(fire, cell.X, cell.Y))
+                {
+                    MessageLog.Add("You build an unlit campfire.");
+                    EndTurnAndProcess();
+                    RequestZoneRedraw("World.BuildCampfire");
+                }
+                else MessageLog.Add("Build the campfire on empty ground beside you.");
+                return;
+            }
             if (action == null || target == null)
             {
                 _worldMenuParents.Clear();
@@ -4130,6 +4169,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private void HandleAwaitingDirection()
         {
+            if (_hoe != null) { HandleHoeTargeting(); return; }
             if(IsMoveTargeting){HandleMoveTargeting();return;}
             if(_pendingAbility?.Command=="CommandVault"){HandleVaultTargeting();return;}
             // Cancel on Escape
@@ -4298,8 +4338,31 @@ namespace CavesOfOoo.Rendering
             if (InventoryUI.ConsumePendingEverydayTurn())
             {
                 _worldActionKeyToRelease = InventoryUI.ConsumeClosingActivationKey();
+                if (InventoryUI.ConsumePendingHealingSelection() is { } item && InventoryUI.IsOpen)
+                {
+                    var actor = PlayerEntity;
+                    var zone = CurrentZone;
+                    if (EndTurnAndProcessChecked() && PlayerEntity == actor && CurrentZone == zone
+                        && actor.GetStatValue("Hitpoints", 1) > 0 && !CombatSystem.IsDeathHandled(actor)
+                        && _inputState == InputState.InventoryOpen && InventoryUI.IsOpen
+                        && TurnManager.WaitingForInput && TurnManager.CurrentActor == actor)
+                        InventoryUI.RefreshAfterHealing(item);
+                    else
+                    {
+                        InventoryUI.Close();
+                        CloseInventory();
+                    }
+                    return;
+                }
                 CloseInventory();
                 EndTurnAndProcess();
+                return;
+            }
+
+            if (InventoryUI.ConsumePendingHoe() is { } hoe)
+            {
+                CloseInventory();
+                BeginHoeTargeting(hoe);
                 return;
             }
 
@@ -4388,7 +4451,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetDirectionKeyDown(out int dx, out int dy)
         {
-            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting;
+            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting;
             if (cursor && NativeGamepadInput.TryDirection(true, out dx, out dy)) return true;
             if (!cursor && NativeGamepadInput.GetKeyDown(KeyCode.Return)
                 && NativeGamepadInput.TrySelectedDirection(out dx, out dy)) return true;
@@ -4642,6 +4705,8 @@ namespace CavesOfOoo.Rendering
 
             if (!TradeUI.IsOpen)
                 CloseTrade();
+            else if (TradeUI.ConsumeExamineRequest())
+                OpenTradeDetailsReader();
         }
 
         private void CloseTrade()

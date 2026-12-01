@@ -430,6 +430,7 @@ namespace CavesOfOoo.Tests
                 var sprig = player.GetPart<InventoryPart>().Objects.First(e => e.BlueprintName == "MendleafSprig");
                 Assert.Greater(SpatialQuery.Distance(f.Zone, player, f.Owner("AlchemyStill")), 1);
                 Assert.True(BrewRuleRegistry.TryGetRule("brew_mending", out _));
+                BrewingServiceTests.GiveEmptyBrewFlasks(player, 1);
                 Assert.True(InventorySystem.ExecuteCommand(new BrewReagentsCommand(new[] { sprig }, f.Factory), player, f.Zone).Success);
                 Assert.AreEqual(count - 1, Packed(player, "MendleafSprig"));
                 var output = player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "BrewedTonic");

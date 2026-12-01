@@ -136,6 +136,7 @@ namespace CavesOfOoo.Tests
             crafter.Tags["Creature"] = "";
             crafter.AddPart(new RenderPart { DisplayName = "crafter" });
             crafter.AddPart(new InventoryPart());
+            BrewingServiceTests.GiveEmptyBrewFlasks(crafter);
             return crafter;
         }
 

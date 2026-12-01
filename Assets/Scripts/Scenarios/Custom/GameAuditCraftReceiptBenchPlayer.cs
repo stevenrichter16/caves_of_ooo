@@ -105,6 +105,8 @@ namespace CavesOfOoo.Scenarios.Custom
             var actor = _ctx.Factory.CreateEntity("Player"); var inv = actor.GetPart<InventoryPart>(); inv.MaxWeight = -1;
             var reagent = _ctx.Factory.CreateEntity("GlimmerBrine"); reagent.GetPart<StackerPart>().StackCount = 2;
             _bench.Check("service_reagent_staged", inv.AddObject(reagent));
+            _bench.Check("service_flasks_staged", inv.AddObject(_ctx.Factory.CreateEntity("TonicFlask"))
+                && inv.AddObject(_ctx.Factory.CreateEntity("TonicFlask")));
             _bench.Check("service_brew_append_returns_resident", BrewingService.TryBrew(actor, _ctx.Factory, new[] { reagent }, out var first, out _, out _) && inv.Objects.Contains(first) && Quantity(first) == 1);
             _bench.Check("service_brew_merge_returns_same_resident", BrewingService.TryBrew(actor, _ctx.Factory, new[] { reagent }, out var second, out _, out _) && ReferenceEquals(first, second) && Quantity(second) == 2 && inv.Objects.Contains(second));
             var dagger = _ctx.Factory.CreateEntity("Dagger"); _bench.Check("service_dagger_staged", inv.AddObject(dagger));

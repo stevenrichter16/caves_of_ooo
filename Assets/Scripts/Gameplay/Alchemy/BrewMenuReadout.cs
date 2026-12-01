@@ -15,7 +15,10 @@ namespace CavesOfOoo.Core
             var picks = CraftingMarkPart.CollectMarked(actor).Reagents;
             if (picks.Count == 0) return Format(picks, default, 0);
             var preview = BrewingService.PreviewBrew(picks);
-            return Format(picks, preview, preview.IsValid ? BrewingService.GetMaxBatchCount(picks) : 0);
+            var lines = Format(picks, preview, preview.IsValid ? BrewingService.GetMaxBatchCount(actor, picks, preview) : 0);
+            if (preview.IsValid && BrewingService.NeedsVessel(preview.Form))
+                lines.Add(BrewingService.VesselCount(actor) == 0 ? BrewingService.MissingVessel : "Uses one empty flask per dose.");
+            return lines;
         }
 
         /// <summary>The lines for a mix, a preview of it and its full-batch size. Pure, so the wording is testable without a world.</summary>

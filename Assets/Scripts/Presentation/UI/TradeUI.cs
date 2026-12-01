@@ -15,14 +15,24 @@ namespace CavesOfOoo.Rendering
         public Zone CurrentZone;
 
         private bool _isOpen;
+        private bool _examineRequested;
         public bool IsOpen => _isOpen;
 
         public string SelectedDecisionDetails()
         {
-            var row = SelectedRow();
-            if (!_isOpen || _confirmActive || row.Item == null) return null;
-            int? count = _deal == null ? null : MarkedCount(row.Item, _panel == 0);
-            return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, _panel == 0, count);
+            if (!_isOpen || _confirmActive && _confirmDeal) return null;
+            var row = _confirmActive ? _confirmRow : SelectedRow();
+            if (row.Item == null) return null;
+            bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
+            int? count = _deal == null ? null : MarkedCount(row.Item, buying);
+            return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count);
+        }
+
+        internal bool ConsumeExamineRequest()
+        {
+            bool requested = _examineRequested;
+            _examineRequested = false;
+            return requested;
         }
 
         public void HideForDecisionReader()
@@ -89,6 +99,7 @@ namespace CavesOfOoo.Rendering
             _stockView = MerchantStockService.BeginView(trader);
             _trader = trader;
             _isOpen = true;
+            _examineRequested = false;
             _panel = 0;
             _statusMessage = null;
             _confirmActive = _confirmDeal = false;
@@ -109,6 +120,7 @@ namespace CavesOfOoo.Rendering
             _deal = null;
             _stockView?.Dispose(); _stockView = null;
             _isOpen = false;
+            _examineRequested = false;
             SetTradeViewVisible(false);
             _confirmRow = default;
             ClearWorldTiles();
@@ -434,6 +446,7 @@ namespace CavesOfOoo.Rendering
             if (!TryTradePoint(position, out var point)) return;
 
             bool click = mouse != null ? mouse.leftButton.wasPressedThisFrame : Input.GetMouseButtonDown(0);
+            if (click && RequestExamineAt(point)) return;
             if (_confirmActive)
             {
                 if (click && TradeConfirmButton.Contains(point)) ConfirmTrade();
@@ -470,6 +483,16 @@ namespace CavesOfOoo.Rendering
                 else if (_deal != null) DealKey(KeyCode.Return);
                 else ShowConfirmation();
             }
+        }
+
+        private bool RequestExamineAt(Vector2 point)
+        {
+            if (!_isOpen) return false;
+            bool shown = _confirmActive
+                ? !_confirmDeal && _confirmRow.Item != null && TradeConfirmExamineButton.Contains(point)
+                : SelectedRow().Item != null && TradeExamineButton.Contains(point);
+            if (shown) _examineRequested = true;
+            return shown;
         }
 
         private Vector2 _lastPointer;

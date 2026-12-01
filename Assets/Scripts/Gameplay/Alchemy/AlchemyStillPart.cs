@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
             }
             guide.How.Add("Stand beside the still and press C toward it.");
             guide.Choices.Add("Pick reagents from your pack and choose brew the mix.");
-            guide.Limits.Add("Brewing uses the selected reagents.");
+            guide.Limits.Add("Use one empty flask per dose of liquid brew.");
             guide.Notes.Add("The menu previews the brew. Choose brew a full batch to repeat the mix with the reagents you have.");
             guide.WhyNot = "you are not beside it";
         }
@@ -57,7 +57,10 @@ namespace CavesOfOoo.Core
             if (rows == null || actor == null || ParentEntity?.GetPart<PhysicsPart>()?.InInventory != null || PackableFixturePart.IsInertKit(ParentEntity)) return;
             var picks = CraftingMarkPart.CollectMarked(actor).Reagents;
             if (picks.Count == 0) { rows.AddDisabled("Brew", "brew the mix", "no-picks", "Pick the reagents to brew from your pack first."); return; }
-            int batch = BrewingService.GetMaxBatchCount(picks);
+            var preview = BrewingService.PreviewBrew(picks);
+            if (preview.IsValid && BrewingService.NeedsVessel(preview.Form) && BrewingService.VesselCount(actor) == 0)
+            { rows.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVessel, 'b', 20); return; }
+            int batch = BrewingService.GetMaxBatchCount(actor, picks, preview);
             rows.AddAction("Brew", "brew the mix", "BrewMix");
             rows.AddAction("BrewBatch", batch > 1 ? "brew a full batch (up to " + batch + ")" : "brew a full batch", "BrewMixBatch");
         }
@@ -78,12 +81,19 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions != null)
                 {
-                    var picks = CraftingMarkPart.CollectMarked(e.GetParameter<Entity>("Actor")).Reagents;
-                    int batch = picks.Count > 0 ? BrewingService.GetMaxBatchCount(picks) : 0;
-                    actions.AddActionWithHint("Brew", "brew the mix", "BrewMix",
-                        picks.Count == 0 ? "Brews one of the mix and uses up the picked reagents. Pick reagents below first." : "Brews one of the mix shown above and uses up the picked reagents.", 'b', 20);
-                    actions.AddActionWithHint("BrewBatch", batch > 1 ? "brew a full batch (up to " + batch + ")" : "brew a full batch", "BrewMixBatch",
-                        batch > 1 ? "Brews as many as the picked reagents allow, up to " + batch + ", in one go." : "Brews as many as the picked reagents allow, in one go.", 'B', 19);
+                    var actor = e.GetParameter<Entity>("Actor");
+                    var picks = CraftingMarkPart.CollectMarked(actor).Reagents;
+                    var preview = BrewingService.PreviewBrew(picks);
+                    int batch = BrewingService.GetMaxBatchCount(actor, picks, preview);
+                    if (preview.IsValid && BrewingService.NeedsVessel(preview.Form) && batch == 0)
+                        actions.AddDisabled("Brew", "brew the mix", "empty-flask-required", BrewingService.MissingVessel, 'b', 20);
+                    else
+                    {
+                        actions.AddActionWithHint("Brew", "brew the mix", "BrewMix",
+                            picks.Count == 0 ? "Pick reagents below first." : "Make one dose with the selected reagents.", 'b', 20);
+                        actions.AddActionWithHint("BrewBatch", batch > 1 ? "brew a full batch (up to " + batch + ")" : "brew a full batch", "BrewMixBatch",
+                            batch > 1 ? "Brews up to " + batch + " using the picked reagents and any empty flasks needed." : "Repeat this mix with the supplies you have.", 'B', 19);
+                    }
 
                     // Actor-aware picker rows (live-playtest finding): build
                     // the mix right in this menu - one toggle per carried
@@ -130,7 +140,7 @@ namespace CavesOfOoo.Core
             int count = 1;
             if (batch)
             {
-                count = BrewingService.GetMaxBatchCount(marked.Reagents);
+                count = BrewingService.GetMaxBatchCount(actor, marked.Reagents, BrewingService.PreviewBrew(marked.Reagents));
                 if (count < 1)
                     count = 1;
             }
