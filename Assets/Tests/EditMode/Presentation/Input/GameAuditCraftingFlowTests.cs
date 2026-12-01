@@ -10,6 +10,99 @@ using NUnit.Framework;
 using UnityEngine;
 namespace CavesOfOoo.Tests
 {
+    public sealed class RecipeBookLessonAuditTests : FiftyWorldFixture
+    {
+        [Test]
+        public void ExplicitLessonsNameAndSaveOnlyNewRecipesFromTheLiveCatalogue()
+        {
+            var known = new RecipeKnowledgePart { KnownIds = new[] { "bandage" } };
+            Actor.AddPart(known);
+            var book = LessonBook(" bandage, retired-recipe, shape_haft, shape_haft ");
+            var row = Reading(book);
+            Assert.That(row.Display, Does.Contain("1 new recipe"));
+            Assert.That(row.Hint, Does.Contain("rough field haft").And.Not.Contain("retired-recipe"));
+            Assert.That(row.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(Act(book, row.Command));
+            Assert.That(known.KnownIds, Is.EqualTo(new[] { "bandage", "shape_haft" }));
+            Assert.That(MessageLog.ConsumeAnnouncement(), Does.Contain("rough field haft").And.Not.Contain("retired-recipe"));
+            Assert.That(Reading(book).DisabledCode, Is.EqualTo("no-new-recipes"));
+            Assert.False(Act(book, row.Command));
+            Assert.True(Pack.RemoveObject(book));
+            var restored = PartRoundTripHelper.RoundTripEntityWithBodies(Actor).GetPart<RecipeKnowledgePart>();
+            Assert.That(restored.KnownIds, Is.EqualTo(known.KnownIds));
+            Assert.False(restored.KnowsAll);
+        }
+
+        [TestCase(" ,   ", "no-lessons")]
+        [TestCase("retired-recipe,SHAPE_HAFT", "no-available-lessons")]
+        public void BlankAndUnavailableLessonsSpendNoAction(string ids, string code)
+        {
+            var book = LessonBook(ids);
+            var row = Reading(book);
+            Assert.That(row.DisabledCode, Is.EqualTo(code));
+            Assert.False(Act(book, RecipeBookPart.ReadCommand));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        [Test]
+        public void LessonPreviewCannotBeUsedAfterTheBookChanges()
+        {
+            var book = LessonBook("shape_haft");
+            string oldCommand = Reading(book).Command;
+            book.GetPart<RecipeBookPart>().RecipeIds = "bandage";
+            Assert.False(Act(book, oldCommand));
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+            Assert.True(Act(book, Reading(book).Command));
+            Assert.That(Actor.GetPart<RecipeKnowledgePart>().KnownIds, Is.EqualTo(new[] { "bandage" }));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InterruptedReadingPreservesIndependentDropAndInjury(bool all)
+        {
+            var book = LessonBook("shape_haft");
+            book.GetPart<RecipeBookPart>().TeachAll = all;
+            var probe = new DropDuringRead { Book = book, Zone = Zone };
+            Actor.AddPart(probe);
+            int before = Actor.GetStatValue("Hitpoints");
+            Assert.False(Act(book, Reading(book).Command));
+            Assert.True(probe.Dropped);
+            Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(before - 3));
+            Assert.False(Pack.Objects.Contains(book));
+            Assert.That(Zone.GetEntityCell(book), Is.EqualTo(Zone.GetCell(10, 11)));
+            Assert.That(book.GetPart<PhysicsPart>().InInventory, Is.Null);
+            Assert.False(Actor.HasPart<RecipeKnowledgePart>());
+        }
+
+        private Entity LessonBook(string ids)
+        {
+            MessageLog.Clear();
+            var book = Carry(RecipeBookPart.StarterBlueprint);
+            var lessons = book.GetPart<RecipeBookPart>();
+            lessons.TeachAll = false;
+            lessons.RecipeIds = ids;
+            return book;
+        }
+
+        private InventoryAction Reading(Entity book) => Actions(book).Single(row => row.Name == RecipeBookPart.ReadCommand);
+
+        private sealed class DropDuringRead : Part
+        {
+            public Entity Book;
+            public Zone Zone;
+            public bool Dropped;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction") return true;
+                ParentEntity.GetStat("Hitpoints").BaseValue -= 3;
+                Dropped = ParentEntity.GetPart<InventoryPart>().RemoveObject(Book) && Zone.AddEntity(Book, 10, 11);
+                return true;
+            }
+        }
+    }
+
     public abstract class CraftingFlowFixture : StackIdentityFixture
     {
         protected InventoryUI UI; protected Entity Player, Steel, Iron, Oak, Leather, Station; protected Zone Zone;
@@ -471,7 +564,13 @@ namespace CavesOfOoo.Tests
             var text = book.GetPart<RecipeBookPart>();
             text.TeachAll = false;
             text.RecipeIds = "shape_haft";
-            Assert.True(InventorySystem.PerformAction(Player, book, RecipeBookPart.ReadCommand, Zone));
+            var oldFactory = HarvestablePart.Factory;
+            try
+            {
+                HarvestablePart.Factory = Factory;
+                Assert.True(InventorySystem.PerformAction(Player, book, RecipeBookPart.ReadCommand, Zone));
+            }
+            finally { HarvestablePart.Factory = oldFactory; }
             OpenRecipes();
             FindRecipe(timber, Haft);
             Assert.AreEqual(2, ((IList)Get("_craftRows")).Count, "One category and one learned recipe.");

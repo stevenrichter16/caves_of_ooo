@@ -335,6 +335,12 @@ clay baking and brine distillation. These rows point to the existing
 menus with their requirements. Reading teaches the catalogue. The
 ordinary Tinkering schematic requirement still governs the action.
 
+Books that teach specific lessons resolve their saved recipe IDs in the
+same catalogue used by Crafting. The read action names newly available
+lessons, and reading records only those recipes on the character. Blank,
+obsolete and already-known lessons stay free to inspect. Learning
+survives losing the physical book.
+
 **A camp still can plan a pickup before the fire is lit.**
 Stand on the loading square beside an installed camp still and the box
 it will use. The still can record the same exact storage and loading
