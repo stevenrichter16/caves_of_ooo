@@ -41,6 +41,24 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("oil", Vessel(flask).LiquidId); Assert.AreEqual(3, Vessel(flask).Volume); Assert.AreEqual(20f, Fuel(fire), 0.001f);
         }
 
+        [Test]
+        public void MixedCampProcessingNamesClayBakingAndDistinguishesMireInputs()
+        {
+            var still = Place("CampStill", 11, 10);
+            still.GetPart<PackableFixturePart>().SetTick = 0;
+            still.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+            still.GetPart<PhysicsPart>().Takeable = false;
+            Fire();
+            var full = Flask(12, "bog-mire");
+            var small = Flask(8, "bog-mire");
+            var cell = Zone.GetEntityCell(still);
+            var bake = WorldMenuLayout.Children(cell, Actor, WorldMenuLayout.Process, still, false)
+                .Where(row => row.Name == "BakeClay" && !row.IsDisabled).ToArray();
+            Assert.AreEqual(2, bake.Length);
+            StringAssert.Contains("bake 8 of the 12 mire to 1 fire clay", bake.Single(row => row.Command.Split('|')[1] == full.ID).Display);
+            StringAssert.Contains("bake 8 mire to 1 fire clay", bake.Single(row => row.Command.Split('|')[1] == small.ID).Display);
+        }
+
         [Test] public void TheRemainderBelowFourIsSpentAndNeverBecomesAnythingBigger()
         {
             var still = Still(); Fire(); var flask = Flask(11, "bog-mire"); Assert.True(Act(still, Row(still, "water", 11))); Assert.AreEqual(2, Vessel(flask).Volume, "11 mire is two batches of four; the 3 left over are the dregs");

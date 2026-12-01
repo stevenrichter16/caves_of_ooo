@@ -200,6 +200,8 @@ namespace CavesOfOoo.Tests
             var processing = WorldMenuLayout.Children(stillCell, player, WorldMenuLayout.Process, still, false);
             var bakeRow = processing.Single(row => row.Name == "BakeClay");
             Assert.That(bakeRow.WorldMenuOptions.Select(option => option.Label), Is.EqualTo(new[] { "Pack", "Linked camp box" }));
+            StringAssert.Contains("bake 8 of the 12 mire to 1 fire clay", bakeRow.Display);
+            StringAssert.Contains("bake 8 of the 12 mire to 1 fire clay", bakeRow.WorldMenuOptions[0].Action.Display);
             var bake = bakeRow.WorldMenuOptions[1].Action;
             Assert.NotNull(bake, "A nearby linked box can receive a new measure even when the pack is full.");
             Assert.That(bake.IsDisabled, Is.False);

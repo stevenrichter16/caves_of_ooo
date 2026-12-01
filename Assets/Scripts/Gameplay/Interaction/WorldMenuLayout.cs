@@ -123,9 +123,9 @@ namespace CavesOfOoo.Core
                 rows = heading is LacquerGear or SetBowerSign
                     ? BenchGroupMembers(offered, heading)
                     : offered.Where(row => Section(row, management) == heading).ToList();
-                if (heading == Process) CombineBakeDestinations(rows);
             }
-            NameItemChoices(rows);
+            if (heading == Process) CombineBakeDestinations(rows);
+            else NameItemChoices(rows);
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
             return rows;
         }
