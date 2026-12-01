@@ -2,7 +2,11 @@
 The process picker leads with the exact receiving cup or flask, followed
 by the brine vessel. It includes names and color marks from item labels.
 The option states where its water and optional crust land. All 139
-focused cases passed. The labeled-cup Mac replay is pending.
+focused cases passed. The signed universal `f1796b63f` Mac app filled
+the selected marked greybladder cup and left the other flask empty.
+Fresh Continue preserved both and the loose crust. The original crust
+then went into the pack through ordinary pickup. Next, restore the bake
+action's name in the same mixed processing menu.
 [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Hearth heat rechecks whether the selected ground can ignite — December 1, 2026.**

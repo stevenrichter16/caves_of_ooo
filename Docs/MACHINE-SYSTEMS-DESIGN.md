@@ -1105,6 +1105,12 @@ public-still trial preserved the one-water-and-crust or two-water
 choice, and the recovered crust coated the original buckler.
 [Public-still playtest](Verification/MachineSystems/BrineBatchReadiness20261127/README.md)
 
+The receiving cup or flask takes priority in the batch picker. Its label
+and the brine source's label identify the exact owners in the quote
+and reader. The marked-cup comparison kept the other vessel empty,
+then retained its selected water and exact loose crust through Continue.
+[Distillation vessel audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 The open-pool flask action checks both physical owners through commit.
 Rollback retracts matching received measures first and refunds only
 that amount to the original source. A repeat ordinary route reused
