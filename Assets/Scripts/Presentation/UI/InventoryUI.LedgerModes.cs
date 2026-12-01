@@ -111,6 +111,7 @@ namespace CavesOfOoo.Rendering
             LLabel(new Rect(42, 204, 520, 20), recipes ? recipeHeading : forge ? "CARRIED COMPONENTS" : "CARRIED REAGENTS", LGold);
             LLabel(recipes ? new Rect(578, 204, 114, 20) : new Rect(638, 204, 54, 20),
                 recipes ? "STATUS" : "QTY", LMuted, 18);
+            if (recipes) LLabel(new Rect(486, 204, 82, 20), "WEIGHT", LMuted, 16);
 
             _craftScrollOffset = LSecondaryFirstIndex(_craftScrollOffset, _craftCursorIndex,
                 _craftRows.Count, LedgerCraftVisibleRows);
@@ -124,13 +125,14 @@ namespace CavesOfOoo.Rendering
                 if (selected) LBox(bounds, LSelected);
                 if (row.IsHeader)
                 {
-                    LSecondaryText(new Rect(44, bounds.y + 6, 644, 20), row.Text, LGold, 18);
+                    LSecondaryText(new Rect(44, bounds.y + 6, 644, 20), recipes ? PackRecipeSectionLabel(row) : row.Text, LGold, 18);
+                    if (recipes) LHit(bounds, LedgerHitKind.CraftRow, index);
                     continue;
                 }
                 if (recipes)
                 {
                     bool readyNow = row.RecipeAction != null && !row.RecipeAction.IsDisabled;
-                    const int nameGlyph = 9, highlightGlyph = 8, textWidth = 526;
+                    const int nameGlyph = 9, highlightGlyph = 8, textWidth = 430;
                     var (name, highlights) = PackRecipeListLabels(row, textWidth, nameGlyph, highlightGlyph);
                     LLabel(new Rect(44, bounds.y + 6, textWidth, 20), name,
                         selected || readyNow ? LInk : LMuted, nameGlyph * 2);
@@ -143,6 +145,8 @@ namespace CavesOfOoo.Rendering
                     if (row.IsSelectable)
                         LSecondaryText(new Rect(578, bounds.y + 6, 114, 20),
                             readyNow ? "Available" : "Unavailable", readyNow ? LGreen : LMuted, 18);
+                    if (row.RecipeWeight is int weight)
+                        LSecondaryText(new Rect(486, bounds.y + 7, 82, 20), weight + " lb", LMuted, 16);
                 }
                 else
                 {
@@ -171,8 +175,8 @@ namespace CavesOfOoo.Rendering
                     LSecondaryText(new Rect(748, 194, 488, 64), PackRecipeDetailsBody(), LMuted, 18);
                     return;
                 }
-                LSecondaryText(new Rect(748, 188, 488, 58), SelectedPackRecipe.Text, LInk, 24);
-                LSecondaryText(new Rect(748, 249, 488, 371), PackRecipeDetailsBody(), LInk, 18);
+                LSecondaryText(new Rect(748, 188, 488, 48), SelectedPackRecipe.Text, LInk, 24);
+                DrawPackRecipeRequirements();
                 LSecondaryButton(new Rect(748, 658, 488, 32), PackRecipeCommitLabel.ToUpperInvariant(),
                     LedgerHitKind.CraftCommit, 0, false, PackRecipeReady);
                 return;
@@ -205,6 +209,43 @@ namespace CavesOfOoo.Rendering
             if (batch)
                 LSecondaryButton(new Rect(998, 658, 238, 32), "MAKE BATCH " + _craftBatchMax,
                     LedgerHitKind.CraftCommit, 1, false, ready);
+        }
+
+        private void DrawPackRecipeRequirements()
+        {
+            const int left = 748, right = 1236, bottom = 645;
+            var requirements = SelectedPackRecipeRequirements();
+            float y = 243;
+            if (requirements.Tools.Count > 0)
+            {
+                LLabel(new Rect(left, y, right - left, 20), "TOOLS & STATIONS", LGold, 18);
+                y += 23;
+                foreach (string tool in requirements.Tools)
+                {
+                    LSecondaryText(new Rect(left, y, right - left, 18), tool, LInk, 17);
+                    y += 21;
+                }
+                y += 8;
+            }
+            if (requirements.Ingredients.Count > 0)
+            {
+                LLabel(new Rect(left, y, 340, 20), "INGREDIENTS", LGold, 18);
+                LLabel(new Rect(right - 88, y + 1, 88, 18), "HAVE / NEED", LMuted, 16);
+                y += 24;
+                foreach (var item in requirements.Ingredients)
+                {
+                    if (y + 20 > bottom) break;
+                    Color color = item.Have == 0 ? LRed : item.Have < item.Need ? LGold : LGreen;
+                    LSecondaryText(new Rect(left, y, 364, 20), item.Name, color, 18);
+                    string amount = $"{item.Have} / {item.Need}";
+                    float width = amount.Length * 9;
+                    LLabel(new Rect(right - width, y, width, 20), amount, color, 18);
+                    y += 22;
+                }
+                y += 10;
+            }
+            if (y + 18 <= bottom)
+                LSecondaryText(new Rect(left, y, right - left, bottom - y), PackRecipeDescription(showInput: false), LInk, 18);
         }
 
         private void RenderLedgerAbilities()

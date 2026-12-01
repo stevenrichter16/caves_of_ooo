@@ -385,6 +385,7 @@ namespace CavesOfOoo.Rendering
             if (!CurrentToolSelection(tool) || !CurrentCarriedTool(tool)) { RejectToolsSelection(); return; }
             var quoted = QuotedToolRecipe(tool.Entry);
             _panel = PANEL_CRAFTING;
+            if (quoted != null) _openRecipeSections.Add(quoted.RecipeCategory);
             SwitchCraftingMode(CraftingMode.Recipes);
             if (quoted == null) return;
 

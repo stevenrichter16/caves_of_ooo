@@ -4338,7 +4338,9 @@ namespace CavesOfOoo.Rendering
             if (InventoryUI.ConsumePendingEverydayTurn())
             {
                 _worldActionKeyToRelease = InventoryUI.ConsumeClosingActivationKey();
-                if (InventoryUI.ConsumePendingHealingSelection() is { } item && InventoryUI.IsOpen)
+                var item = InventoryUI.ConsumePendingHealingSelection();
+                bool recipe = InventoryUI.ConsumePendingPackRecipeTurn();
+                if ((item != null || recipe) && InventoryUI.IsOpen)
                 {
                     var actor = PlayerEntity;
                     var zone = CurrentZone;
@@ -4346,7 +4348,10 @@ namespace CavesOfOoo.Rendering
                         && actor.GetStatValue("Hitpoints", 1) > 0 && !CombatSystem.IsDeathHandled(actor)
                         && _inputState == InputState.InventoryOpen && InventoryUI.IsOpen
                         && TurnManager.WaitingForInput && TurnManager.CurrentActor == actor)
-                        InventoryUI.RefreshAfterHealing(item);
+                    {
+                        if (recipe) InventoryUI.RefreshAfterPackRecipe();
+                        else InventoryUI.RefreshAfterHealing(item);
+                    }
                     else
                     {
                         InventoryUI.Close();

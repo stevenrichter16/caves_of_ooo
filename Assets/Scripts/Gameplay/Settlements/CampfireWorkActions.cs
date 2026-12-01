@@ -63,8 +63,10 @@ namespace CavesOfOoo.Core
                 {
                     float before = gear.GetEffect<WetEffect>().Moisture;
                     float after = before - DryingReduction(before);
-                    actions.AddAction("DryGear", $"dry {gear.GetDisplayName()} ({Math.Round(before * 100)}% to {Math.Round(after * 100)}%)",
+                    var row = actions.AddAction("DryGear", $"dry {gear.GetDisplayName()} ({Math.Round(before * 100)}% to {Math.Round(after * 100)}%)",
                         DryPrefix + Uri.EscapeDataString(gear.ID), '\0', 17, time: ActionTime.OneAction);
+                    row.WorldMenuInput = gear;
+                    row.WorldMenuItemAside = $"{Math.Round(before * 100)}% → {Math.Round(after * 100)}% wet";
                 }
             if (!Fuel(fire, out var fuel)) return;
             int feedN = FeedCount(fuel, TimberCarried(actor));

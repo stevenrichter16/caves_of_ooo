@@ -50,6 +50,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Drop count must be positive.");
             }
 
+            if (LocalPorterReservationPart.Blocks(_item))
+                return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That box is reserved for a delivery.");
             if (!context.Inventory.Contains(_item))
             {
                 return InventoryValidationResult.Invalid(
@@ -89,24 +91,15 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Actor has no valid position to drop items.");
             }
 
-            int originalCount = stacker.StackCount;
-            var split = stacker.SplitStack(_count);
-            if (split == null)
+            var source = InventoryTransferSnapshot.Capture(context.Inventory);
+            transaction.Do(apply: null, undo: source.Restore);
+            Entity split = null;
+            if (!source.Apply(() => (split = stacker.SplitStack(_count)) != null))
             {
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     "Could not split stack for partial drop.");
             }
-
-            transaction.Do(
-                apply: null,
-                undo: () =>
-                {
-                    var splitStacker = split.GetPart<StackerPart>();
-                    stacker.StackCount = originalCount;
-                    if (splitStacker != null) splitStacker.StackCount = 0;
-                    context.Inventory.RefreshHandlingCarryPenalty();
-                });
 
             context.Inventory.RefreshHandlingCarryPenalty();
             if (!zone.AddEntity(split, cell.X, cell.Y))

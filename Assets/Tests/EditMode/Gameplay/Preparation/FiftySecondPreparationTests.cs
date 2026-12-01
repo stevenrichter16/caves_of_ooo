@@ -127,6 +127,10 @@ namespace CavesOfOoo.Tests
                 Invoke("MoveThrowCursor", 1, -1);
                 Invoke("ConfirmHoeTarget");
                 Assert.True(CultivatedSoilPart.IsCultivated(Zone, Zone.GetEntityCell(northeast)));
+                using var art = new FlatPixelGreyboxCatalog();
+                var atlas = UnityEngine.Resources.Load<UnityEngine.Texture2D>(FlatPixelOpeningGroundCatalog.ResourcePath);
+                Assert.NotNull(atlas);
+                AssertTilledBedArt(Zone);
                 Assert.True(cursor.Active);
                 Assert.AreEqual((11, 9), (cursor.X, cursor.Y));
                 Assert.False(cursor.PlaceValid, "A tilled tile cannot be tilled a second time.");
@@ -148,6 +152,16 @@ namespace CavesOfOoo.Tests
                 var savedZone = RoundTrip().ZoneManager.ActiveZone;
                 Assert.True(CultivatedSoilPart.IsCultivated(savedZone, savedZone.GetCell(11, 9)));
                 Assert.True(savedZone.GetCell(11, 10).HasObjectWithPart<CropPart>());
+                AssertTilledBedArt(savedZone);
+
+                void AssertTilledBedArt(Zone zone)
+                {
+                    Assert.True(art.TryResolvePresentation(zone, 11, 9, out var bed));
+                    Assert.AreEqual(FlatPixelGreyboxGround.DrySoil, bed.GroundKind);
+                    Assert.AreSame(atlas, bed.GroundTile.sprite.texture);
+                    Assert.AreEqual(new UnityEngine.Rect(19 * 16, 0, 16, 24), bed.GroundTile.sprite.rect);
+                    Assert.IsNull(bed.ForegroundTile, "The tilled soil already represents the ground owner.");
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(host); }
         }

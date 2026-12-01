@@ -494,7 +494,15 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(normal.ForegroundTile); Assert.That((int)normal.GroundTile.sprite.rect.x / 16, Is.InRange(low, high));
             e.GetPart<RenderPart>().VisualVariant = "custom-floor"; Assert.False(View().LocalGround);
             e.GetPart<RenderPart>().VisualVariant = ""; Assert.AreSame(normal.GroundTile, View().GroundTile);
-            e.AddPart(new CultivatedSoilPart()); Assert.False(View().LocalGround);
+            e.AddPart(new CultivatedSoilPart());
+            if (blueprint == "Grass")
+            {
+                var bed = View();
+                NativeTile(bed.GroundTile, FlatPixelOpeningGroundCatalog.ResourcePath);
+                Assert.AreEqual(FlatPixelGreyboxGround.DrySoil, bed.GroundKind);
+                Assert.IsNull(bed.ForegroundTile);
+            }
+            else Assert.False(View().LocalGround);
         }
         [TestCase("Reeds")] [TestCase("DeadTree")] [TestCase("Duckboard")]
         public void SubmittedExactDryOverlayRetainsOnlyItsActualOrdinaryGrass(string blueprint)

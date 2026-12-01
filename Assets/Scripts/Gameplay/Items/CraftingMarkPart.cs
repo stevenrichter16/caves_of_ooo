@@ -133,8 +133,10 @@ namespace CavesOfOoo.Core
                 if ((item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0)
                     display += " (empty; remove pick)";
                 // The pick rows are one kind of work; the heading lets a summary of what the thing offers say "pick things from your pack (4)" (the menu itself lists them as ever).
-                actions.AddAction("CraftToggle", display,
+                var row = actions.AddAction("CraftToggle", display,
                     ToggleCommandPrefix + item.ID, '\0', priority--).InGroup(PickHeading);
+                row.WorldMenuInput = item;
+                row.WorldMenuItemAside = IsMarked(item) ? "Picked" : "Add";
             }
         }
 

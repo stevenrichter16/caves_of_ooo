@@ -99,7 +99,9 @@ namespace CavesOfOoo.Tests
             var firstCommand = "DouseWorld|" + Id(first);
             var secondCommand = "DouseWorld|" + Id(second);
             CollectionAssert.AreEquivalent(new[] { firstCommand, secondCommand }, children.Where(row => row.Via == skin).Select(row => row.Command));
-            Assert.AreEqual(2, children.Where(row => row.Via == skin).Select(row => row.Display).Distinct().Count());
+            var choices = children.Where(row => row.Via == skin).ToArray();
+            Assert.True(choices.All(row => row.Display == skin.GetPart<RenderPart>().DisplayName));
+            Assert.AreEqual(2, choices.Select(row => row.WorldMenuAside).Distinct().Count());
             Assert.True(ChooseRow(children.Single(row => row.Command == firstCommand), 11, 10));
             Assert.False(first.HasEffect<BurningEffect>());
             Assert.True(second.HasEffect<BurningEffect>());

@@ -127,6 +127,8 @@ namespace CavesOfOoo.Core
                 var row = refusal == null
                     ? actions.AddActionWithHint("SetPiece", label, command, hint, key, priority, false, ActionTime.OneAction)
                     : actions.AddDisabled("SetPiece", label, refusal, why, key, priority);
+                row.WorldMenuInput = item;
+                row.WorldMenuItemAside = lacquer ? $"Tier {tier} · {tier} resin" : "1 glow-quartz";
                 row.InGroup(lacquer ? WorldMenuLayout.LacquerGear : WorldMenuLayout.SetBowerSign);
                 // Keep the exact garment and tier distinct when F1 re-gathers disabled rows.
                 if (row.IsDisabled) row.Command += "|" + command;

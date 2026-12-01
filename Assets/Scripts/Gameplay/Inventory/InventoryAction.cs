@@ -67,6 +67,7 @@ namespace CavesOfOoo.Core
         public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
         public string WorldMenuAside { get; internal set; }
         internal Entity WorldMenuInput;
+        internal string WorldMenuItemAside;
         internal Entity VisibleWorldTarget;
 
         internal InventoryAction WithWorldMenuOptions(string display, IReadOnlyList<(string Label, InventoryAction Action)> options)

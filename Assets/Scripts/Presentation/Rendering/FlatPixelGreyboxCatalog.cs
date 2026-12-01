@@ -1355,6 +1355,22 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = obsidianBackdropTile; groundColor = obsidianBackdropColor;
             }
+            Entity cultivatedFloor = null;
+            bool cultivatedGround = false;
+            if (!fallback.Remembered && ground != FlatPixelGreyboxGround.Water
+                && cell.HasObjectWithPart<CultivatedSoilPart>())
+            {
+                if (_groundArt == null && _loadOptionalResources)
+                    _groundArt = new FlatPixelOpeningGroundCatalog(_glyphFallback);
+                if (_groundArt != null
+                    && _groundArt.TryResolveCultivatedBed(zone, cell, out var tilledTile, out cultivatedFloor, out bool wet))
+                {
+                    cultivatedGround = true;
+                    groundTile = tilledTile;
+                    groundColor = Color.white;
+                    ground = wet ? FlatPixelGreyboxGround.WetSoil : FlatPixelGreyboxGround.DrySoil;
+                }
+            }
             var foreground = fallback.ForegroundTile;
             var foregroundColor = fallback.ForegroundColor;
             Tile art = null;
@@ -1570,6 +1586,12 @@ namespace CavesOfOoo.Rendering
                 foreground = fallback.ForegroundTile;
                 foregroundColor = fallback.ForegroundColor;
             }
+            else if (cultivatedGround && owner == cultivatedFloor)
+            {
+                foreground = null;
+                kind = FlatPixelGreyboxKind.Ground;
+                native = false;
+            }
             else if (native) { foreground = art; foregroundColor = wellNative ? wellTint : boundaryNative ? boundaryTint : clothNative ? FlatPixelSharedCampClothCatalog.StateTint(owner) : Color.white; }
             else if (local && (kind == FlatPixelGreyboxKind.Ground || kind == FlatPixelGreyboxKind.Road)
                 || mapGround && owner == mapFloor && FlatPixelWorldMapCatalog.IsPlainTerrain(mapFloor)
@@ -1720,7 +1742,7 @@ namespace CavesOfOoo.Rendering
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             return true;

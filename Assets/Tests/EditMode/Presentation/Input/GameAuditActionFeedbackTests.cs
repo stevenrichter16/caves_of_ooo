@@ -102,6 +102,22 @@ namespace CavesOfOoo.Tests
     }
     public class GameAuditActionFeedbackTests : ActionFeedbackFixture
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DropAmountKeepsTheRemainderSelectedAndRefusesAChangedStack(bool stale)
+        {
+            var timber = Carry("SalvagedTimber", 10);
+            var stack = timber.GetPart<StackerPart>();
+            Assert.True((bool)Call("OpenDropAmount", timber));
+            Call("AdjustDropAmount", 2);
+            if (stale) stack.StackCount = 9;
+            Call("ExecuteLedgerCommand", 0);
+            Assert.True(UI.IsOpen);
+            Assert.True(Inventory.Contains(timber));
+            Assert.AreEqual(stale ? 9 : 7, stack.StackCount);
+            Assert.AreEqual(stale ? 0 : 3, Zone.GetEntityCell(Player).Objects
+                .Where(item => item.BlueprintName == "SalvagedTimber").Sum(item => item.GetPart<StackerPart>().StackCount));
+        }
         [TestCase(false)] [TestCase(true)] public void ActualSackRefusalPreservesPopupWhileSuccessClosesIt(bool full)
         {
             var sack=Sack(full?6:5);var dagger=Carry("Dagger",1);var popup=OpenAction(dagger,"put_container",out int action);var before=Inventory.Objects.ToArray();

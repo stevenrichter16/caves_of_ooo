@@ -328,6 +328,9 @@ namespace CavesOfOoo.Rendering
             if (PlayerEntity == null) return;
             _pendingEverydayTurn = false;
             _pendingHealingSelection = null;
+            _pendingPackRecipeTurn = false;
+            _openRecipeSections.Clear();
+            _dropAmountItem = null;
             _closingActivationKey = KeyCode.None;
             _inventoryQuery = ""; _inventorySearchActive = false; _searchReturnItem = null;
             _inventoryCategory = ""; _inventorySort = "Category"; _categoryReturnItem = null;
@@ -378,6 +381,7 @@ namespace CavesOfOoo.Rendering
             _loadoutKeeper = null;
             ClearActionStatus();
             _isOpen = false;
+            _dropAmountItem = null;
             _ledgerCommandsOpen = false; _ledgerDetailsRequested = false; _ledgerStatusRequested = false;
             SetLedgerVisible(false);
             PerformanceDiagnostics.EndInventorySession();
@@ -875,6 +879,7 @@ namespace CavesOfOoo.Rendering
                     // Drop (quick shortcut)
                     if (row.StorageOwner == null && InputHelper.GetKeyDown(KeyCode.D))
                     {
+                        if (OpenDropAmount(row.Item.Item)) return;
                         TryDropViaCommand(row.Item.Item);
                         Rebuild();
                         ClampCursor();
@@ -1529,7 +1534,10 @@ namespace CavesOfOoo.Rendering
                     if (!completed) LogCommandFailure("Separate one", splitResult);
                     break;
                 case "unequip": completed = TryUnequipViaCommand(item); break;
-                case "drop": completed = TryDropViaCommand(item); break;
+                case "drop":
+                    if (OpenDropAmount(item)) return;
+                    completed = TryDropViaCommand(item);
+                    break;
                 case "disassemble": completed = TryDisassembleViaCommand(item); break;
                 case "toggle_craftmark": completed = TryToggleCraftMarkViaCommand(item); break;
                 case "put_container": completed = TryPutInContainerViaCommand(item, action.Container, action.CargoDeposit); break;
@@ -1665,7 +1673,7 @@ namespace CavesOfOoo.Rendering
         {
             // Declared time (spec S3): the row's own word replaces the legacy chain below, which stays for undeclared rows.
             // The chain is evaluated only for a committed command, exactly as before.
-            if (completed && (action.TimeDeclared ? action.Time == ActionTime.OneAction : LegacyPackActionSpendsTurn(action, item, consumption, completed)))
+            if (completed && PackActionSpendsTurn(action, item, consumption))
             {
                 if (IsSelfHealing(action.Command, item))
                 {
@@ -1683,6 +1691,9 @@ namespace CavesOfOoo.Rendering
             ClampCursor();
             Render();
         }
+
+        private static bool PackActionSpendsTurn(ItemAction action, Entity item, SelfConsumptionTurnProof consumption)
+            => action.TimeDeclared ? action.Time == ActionTime.OneAction : LegacyPackActionSpendsTurn(action, item, consumption, true);
 
         private static bool IsSelfHealing(string command, Entity item)
             => command == TonicPart.ApplyCommand && item.GetPart<TonicPart>() is { } tonic

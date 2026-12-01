@@ -97,9 +97,11 @@ namespace CavesOfOoo.Core
                 float offered = tier * FuelPerTier, gain = Gain(fuel, tier); if (gain <= 0) continue;
                 string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(fire.ParentEntity.ID) + "|" + E(item.ID)
                     + "|" + Count(item) + "|" + E(item.GetPart<ReagentPart>().PropertiesRaw) + "|" + E(Key(fire, fuel));
-                actions.AddActionWithHint("FeedReagentFuel", "feed coals (1 " + InventoryPart.GetUnitDisplayName(item) + ", +" + N(gain) + " fuel)", command,
+                var row = actions.AddActionWithHint("FeedReagentFuel", "feed coals (1 " + InventoryPart.GetUnitDisplayName(item) + ", +" + N(gain) + " fuel)", command,
                     "Spends exactly one dry, stable reagent. Adds fuel without lighting it. " + N(offered - gain) + " fuel is discarded beyond capacity; timber and other uses remain separate.",
                     '\0', 18, false, ActionTime.OneAction).AtEntity(zone, fire.ParentEntity);
+                row.WorldMenuInput = item;
+                row.WorldMenuItemAside = "+" + N(gain) + " fuel";
             }
         }
         internal static bool TryAct(Entity actor, CampfirePart fire, Zone zone, string command, InventoryTransaction tx)

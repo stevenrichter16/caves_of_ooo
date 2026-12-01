@@ -35,6 +35,8 @@ Look for small breaks in ordinary player actions across Caves of Ooo. Start at t
 
 ## Twenty checks with complete category coverage
 
+These are the next fix queue after the November 30 player reports. Run the checks in small batches across systems, record each eligible member, and fix confirmed gaps at the action or Part that owns the rule.
+
 Each example is a starting case. For each check, list every eligible item or world-object blueprint from the registered Parts, inherited blueprint data, and the action's compatibility rules. Include existing saved and generated variants where they can reach the action with different state. Give every eligible authored blueprint its own result, including ones that look identical. For generated items, cover each distinct payload form and rule that changes the result. A category is complete when every member has a result or an explicit reason the action deliberately excludes it.
 
 | # | Starting case | Apply the same check to | Immediate result to check |
@@ -63,6 +65,33 @@ Each example is a starting case. For each check, list every eligible item or wor
 Try a handful of checks across different systems using normal controls. Repeat with a second compatible item or entry point when the behavior should be shared. Check Continue for actions that change lasting state. The examples are prompts for play, with results to be recorded when observed.
 
 Record what the player tried, what the game showed, and what it spent or changed. Prioritize actions that block everyday play or cause an unexpected cost. Keep changes at the shared action that owns the rule.
+
+## Twenty further checks for the next pass
+
+Use the same category coverage for these. Each row starts with one action in the current game and describes the immediate result to verify.
+
+| # | Starting case | Apply the same check to | Immediate result to check |
+| --- | --- | --- | --- |
+| 21 | Choose to leave coarse grit behind while sieving a clay clod. | Every screening recipe that can put one fraction in the pack and the other on the ground. | The two fractions go where the preview says and the screen stays with the player. |
+| 22 | Pick the option to keep chaff when winnowing knotflax. | Every supported winnowing method, including the public seed frame, hand sieve, and assisted work where offered. | The receipt names the actual seed and chaff outputs and charges one quoted input. |
+| 23 | Replace a weapon's binding in the field. | Every compatible assembled weapon, binding, and cutting tool. | The selected binding changes, the blade and haft remain, and the usable cutter is kept. |
+| 24 | Apply a proofing coat to clothing that already has a treatment. | Every proofing liquid and compatible clothing or armor Part. | The preview and outcome agree on the new effect and any occupied treatment slot. |
+| 25 | Re-ink a partly charged grimoire. | Every refillable grimoire and its compatible ink sources at empty, partial, and full charge. | Only the needed ink is spent and the reader shows the updated charge. |
+| 26 | Refill an unlit torch from an oil flask. | Every refillable light and accepted fuel source. | The fuel increases by the quoted amount, the light stays unlit, and the fuel source updates. |
+| 27 | Repair a damaged well lining with its accepted substitute. | Every repair recipe with an alternate material or grade. | The matching material is spent once and the same object shows its repaired state. |
+| 28 | Read a recipe book that teaches a single recipe. | Every recipe book and granted learning variant, including reading a known book a second time. | The promised recipes appear once and remain learned when the book leaves the pack. |
+| 29 | Make ink at a botanical ink desk. | Every desk and supported recipe, including short and exact stock. | The quote matches the inputs consumed and ink received. |
+| 30 | Gather the loosened clay from a rain-exposed seam. | Every environmental opportunity with a visible cue and a finite gather action. | The cue reflects the current deposit and changes when the available material is taken. |
+| 31 | Return a rented item to its desk. | Every accepted rental item and desk, including modified or damaged rentals where permitted. | The exact item changes hands and the refund matches the displayed terms. |
+| 32 | Claim a guest locker. | Every locker supporting guest-right, with eligible and ineligible visitors. | One claim grants access to that locker and reports why a refused claim failed. |
+| 33 | Ask a locksmith to open a specific chest. | Every supported lock and paid locksmith service. | Only the chosen lock changes and the displayed fee is charged once. |
+| 34 | Ask a resident to step aside. | Every resident offering the action, with a clear adjacent space and with surrounding tiles blocked. | The resident finds a valid nearby spot or gives a clear refusal without spending anything. |
+| 35 | Release a loaded cargo sled. | Every load supported by a sled, including loads with contents and harnessed states. | The same load and sled stay on the ground, with their contents and ownership intact. |
+| 36 | Move a filled camp box one tile. | Every movable installed fitting and supported stored-content state. | The same fitting arrives on the chosen tile with its existing contents and configuration. |
+| 37 | Pack up a camp with several nearby kits. | Every packable fixture, including nearby handed-over and reserved copies as controls. | The action takes only eligible owned kits and previews the consequences of pickup. |
+| 38 | Switch to a saved loadout with one item no longer in the pack. | Every gear slot and saved loadout operation, including two-handed gear. | The missing item is identified and change to the remaining equipment follows what the preview promised. |
+| 39 | Direct heat at an ice-coated tile from a hearth nozzle. | Every heat delivery method that can act on a coating, across its supported materials. | The chosen tile reacts to the delivered heat and the source pays only the quoted fuel or charge. |
+| 40 | Distil brine and choose to keep the crust. | Every processing choice that trades one output for another or uses a different destination. | The chosen yields and destinations agree with the preview and drawing one output does not pay out the other choice. |
 
 ## Reported issue
 

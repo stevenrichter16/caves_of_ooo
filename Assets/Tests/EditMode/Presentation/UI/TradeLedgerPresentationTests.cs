@@ -145,6 +145,31 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DirectSaleQuotesAndTransfersOnlyTheSelectedAmount(bool changedQuantity)
+        {
+            var timber = Carry("SalvagedTimber");
+            var stack = timber.GetPart<StackerPart>();
+            stack.StackCount = 10;
+            trade.Open(merchant);
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            typeof(TradeUI).GetMethod("SetSaleAmount", Private).Invoke(trade, new object[] { 3 });
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            int price = TradeSystem.GetSellPrice(timber, TradeSystem.GetTradePerformance(Actor), merchant, 3);
+            StringAssert.Contains("Sell 3 / 10 · " + price + " drams", TradeLedgerTestReader.VisibleText(trade));
+            StringAssert.Contains("Sell 3 of 10", trade.SelectedDecisionDetails());
+            if (changedQuantity) stack.StackCount = 9;
+
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            Assert.AreEqual(changedQuantity ? 9 : 7, stack.StackCount);
+            Assert.True(Pack.Contains(timber));
+            Assert.AreEqual(137 + (changedQuantity ? 0 : price), TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(changedQuantity ? 0 : 3, merchant.GetPart<InventoryPart>().Objects
+                .Where(item => item.BlueprintName == "SalvagedTimber").Sum(item => item.GetPart<StackerPart>().StackCount));
+        }
+
         [Test]
         public void WholeStackConfirmationShowsTheFullNameAndCanonicalPriceInSeparateLabels()
         {

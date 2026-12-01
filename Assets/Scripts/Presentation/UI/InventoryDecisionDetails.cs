@@ -132,7 +132,7 @@ namespace CavesOfOoo.Rendering
                 }
             return header + (remaining <= 0 ? "\nThe entire stack can merge without a new entry." : "\nContainer is full; this stack needs a new entry.");
         }
-        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null)
+        public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null)
         {
             if (actor == null || trader == null || !Owned(buying ? trader : actor, item)) return null;
             double perf = TradeSystem.GetTradePerformance(actor);
@@ -149,11 +149,14 @@ namespace CavesOfOoo.Rendering
                     + Weight(item) + "\nPer item: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
                     + "\nReview the balance of the whole offer before confirming.";
             }
-            int price = buying ? TradeSystem.GetBuyPrice(item, perf, trader) : TradeSystem.GetSellPrice(item, perf, trader);
+            int available = Math.Max(1, BarterDeal.Units(item));
+            int selected = Math.Clamp(selectedCount ?? available, 1, available);
+            int price = buying ? TradeSystem.GetBuyPrice(item, perf, trader, selected) : TradeSystem.GetSellPrice(item, perf, trader, selected);
             long after = (long)TradeSystem.GetDrams(actor) + (buying ? -price : price);
             var pack = actor.GetPart<InventoryPart>();
-            long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item);
-            return BaseItem(item) + "\n\n" + (buying ? "Buy " : "Sell ") + "the entire stack: " + Units(item) + ".\n"
+            long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
+            string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
+            return BaseItem(item) + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
                 + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + TradeSystem.GetDrams(actor) + ". Drams after: " + after + ".\n"
                 + "Pack weight after: " + weight + "."
                 + (after < 0 ? "\nYou cannot afford this purchase." : "")

@@ -136,7 +136,11 @@ namespace CavesOfOoo.Rendering
                 case LedgerHitKind.TinkerRow: Render(); return;
                 case LedgerHitKind.AbilitySlot: OpenGrimoirePicker(hit.Index); return;
                 case LedgerHitKind.CraftRow:
-                    if (_craftingMode == CraftingMode.Recipes) Render(); else ToggleCraftPickUnderCursor();
+                    if (_craftingMode == CraftingMode.Recipes)
+                    {
+                        if (!ToggleSelectedRecipeSection()) Render();
+                    }
+                    else ToggleCraftPickUnderCursor();
                     return;
                 case LedgerHitKind.TinkerMode:
                     _tinkeringMode = (TinkeringMode)hit.Index; _tinkerCursorIndex = _tinkerScrollOffset = 0; Rebuild(); Render(); return;
@@ -177,7 +181,7 @@ namespace CavesOfOoo.Rendering
         {
             if (StorageLabelEditorOpen) _storageLabelEdit = null;
             else if (_loadoutNameEditing) _loadoutNameEditing = false;
-            else if (_ledgerCommandsOpen) _ledgerCommandsOpen = false;
+            else if (_ledgerCommandsOpen) CancelLedgerCommands();
             else if (_displaceConfirm != null) _displaceConfirm = null;
             else if (_itemActionPopup != null && _itemActionPopup.InBodyPartPicker) _itemActionPopup.InBodyPartPicker = false;
             else if (_equipPopup != null) _equipPopup = null;

@@ -118,6 +118,28 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
+        internal static bool TryAdjustQuantity(int maximum, ref int quantity, ref int typed)
+        {
+            int step = GetKeyDown(KeyCode.LeftArrow) ? -1 : GetKeyDown(KeyCode.RightArrow) ? 1 : 0;
+            if (step != 0 || GetKeyboardKeyDown(KeyCode.A))
+            {
+                quantity = step == 0 ? maximum : (int)System.Math.Clamp((long)quantity + step, 1, maximum);
+                typed = -1;
+                return true;
+            }
+            for (int digit = 0; digit <= 9; digit++)
+            {
+                if (!GetKeyboardKeyDown(KeyCode.Alpha0 + digit) && !GetKeyboardKeyDown(KeyCode.Keypad0 + digit)) continue;
+                typed = (int)System.Math.Min(maximum, (long)System.Math.Max(0, typed) * 10 + digit);
+                quantity = System.Math.Max(1, typed);
+                return true;
+            }
+            if (!GetKeyboardKeyDown(KeyCode.Backspace) || typed < 0) return false;
+            typed /= 10;
+            quantity = System.Math.Max(1, typed);
+            return true;
+        }
+
         /// <summary>
         /// Returns true if the key was released this frame — checks both systems.
         /// </summary>

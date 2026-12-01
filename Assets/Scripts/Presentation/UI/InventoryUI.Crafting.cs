@@ -55,6 +55,8 @@ namespace CavesOfOoo.Rendering
             public int Count;
             public Entity Item;
             public InventoryAction RecipeAction;
+            public PackRecipeCategory RecipeSection;
+            public int? RecipeWeight;
         }
 
         private readonly List<CraftRow> _craftRows = new List<CraftRow>();
@@ -276,7 +278,10 @@ namespace CavesOfOoo.Rendering
             if (row < 0) return;
             if (_craftingMode == CraftingMode.Recipes && row != _craftCursorIndex) ClearActionStatus();
             _craftCursorIndex = row;
-            if (_craftingMode == CraftingMode.Recipes) Render();
+            if (_craftingMode == CraftingMode.Recipes)
+            {
+                if (!ToggleSelectedRecipeSection()) Render();
+            }
             else ToggleCraftPickUnderCursor();
         }
 
@@ -361,7 +366,7 @@ namespace CavesOfOoo.Rendering
 
         private void ToggleCraftPickUnderCursor()
         {
-            if (_craftingMode == CraftingMode.Recipes) return;
+            if (_craftingMode == CraftingMode.Recipes) { ToggleSelectedRecipeSection(); return; }
             if (_craftCursorIndex < 0 || _craftCursorIndex >= _craftRows.Count) return;
             CraftRow row = _craftRows[_craftCursorIndex];
             if (!row.IsSelectable || row.Item == null) return;

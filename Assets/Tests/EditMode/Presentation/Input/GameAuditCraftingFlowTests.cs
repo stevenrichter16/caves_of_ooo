@@ -131,6 +131,49 @@ namespace CavesOfOoo.Tests
         const string Bandage = "PrepareRecipe|bandage";
         const string Satchel = "PrepareRecipe|make_field_satchel";
 
+        [TestCase(0, "0 / 2", "LRed")]
+        [TestCase(1, "1 / 2", "LGold")]
+        [TestCase(2, "2 / 2", "LGreen")]
+        public void RecipeShowsStationAboveIngredientsAndColorsTheAvailableAmount(int quantity, string amount, string paletteField)
+        {
+            Player.AddPart(new RecipeKnowledgePart { KnowsAll = true });
+            if (quantity > 0) Carry("FireClay", quantity);
+            OpenRecipes();
+            var rows = (IList)Get("_craftRows");
+            int index = Enumerable.Range(0, rows.Count).Single(i =>
+                (Field(rows[i], "RecipeAction") as InventoryAction)?.RecipeId == "make_clay_flask");
+            Set("_craftCursorIndex", index);
+            Call("Render");
+            Canvas.ForceUpdateCanvases();
+            var labels = UI.GetComponentsInChildren<SkillScreenText>(false);
+            var tool = labels.Single(label => label.Content == "Working forge nearby");
+            var ingredients = labels.Single(label => label.Content == "INGREDIENTS");
+            var count = labels.Single(label => label.Content == amount);
+            Assert.Greater(tool.rectTransform.anchoredPosition.y, ingredients.rectTransform.anchoredPosition.y);
+            Assert.Greater(count.rectTransform.anchoredPosition.x, ingredients.rectTransform.anchoredPosition.x);
+            var palette = typeof(InventoryUI).Assembly.GetType("CavesOfOoo.Rendering.LedgerPalette", true);
+            Assert.AreEqual(palette.GetField(paletteField, BindingFlags.Static | BindingFlags.NonPublic).GetValue(null), count.color);
+            Assert.AreEqual(1, Field(rows[index], "RecipeWeight"));
+        }
+
+        [Test]
+        public void EnterOpensTheSelectedRecipeCategoryAndLeavesOtherCategoriesCollapsed()
+        {
+            Carry("SalvagedTimber");
+            Carry("KnotflaxCord");
+            SwitchToRecipes();
+            var rows = (IList)Get("_craftRows");
+            Assert.Greater(rows.Count, 1);
+            Assert.True(rows.Cast<object>().All(row => (bool)Field(row, "IsHeader")));
+            Call("ExecutePackRecipe", KeyCode.Return);
+            var visible = rows.Cast<object>().Select(row => Field(row, "RecipeAction") as InventoryAction).Where(action => action != null).ToArray();
+            Assert.NotZero(visible.Length);
+            Assert.AreEqual(1, visible.Select(action => action.RecipeCategory).Distinct().Count());
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.True(rows.Cast<object>().All(row => (bool)Field(row, "IsHeader")));
+        }
+
         [Test]
         public void StarterBookIsAReadableInventoryItem()
         {
@@ -374,7 +417,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(sourceRemoved ? 2 : 1, timber.GetPart<StackerPart>().StackCount);
             Assert.AreEqual(2, alternate.GetPart<StackerPart>().StackCount);
             if (sourceRemoved) Assert.AreEqual(3, replacement.GetPart<StackerPart>().StackCount);
-            Assert.AreEqual(sourceRemoved, UI.IsOpen);
+            Assert.True(UI.IsOpen, "Recipes stays open after either a craft or a refusal.");
             Assert.AreEqual(!sourceRemoved, UI.ConsumePendingEverydayTurn());
             Assert.False(UI.ConsumePendingEverydayTurn(), "The action receipt is single-use.");
         }
@@ -447,6 +490,14 @@ namespace CavesOfOoo.Tests
         }
 
         void OpenRecipes()
+        {
+            SwitchToRecipes();
+            var sections = (HashSet<PackRecipeCategory>)Get("_openRecipeSections");
+            sections.UnionWith((PackRecipeCategory[])Enum.GetValues(typeof(PackRecipeCategory)));
+            Call("Rebuild");
+        }
+
+        void SwitchToRecipes()
         {
             var mode = typeof(InventoryUI).GetNestedType("CraftingMode", BindingFlags.NonPublic);
             Assert.NotNull(mode);

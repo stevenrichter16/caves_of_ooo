@@ -105,9 +105,11 @@ namespace CavesOfOoo.Rendering
             public bool IsSetup { get; }
             public Entity Workpiece { get; }
             public string Command { get; }
+            public PackRecipeCategory RecipeCategory { get; }
 
             public Operation(InventoryAction action, Entity workpiece = null)
             {
+                RecipeCategory = action.RecipeCategory;
                 string title = action.RecipeTitle ?? action.Display;
                 Title = workpiece == null ? title : title + " from " + InventoryPart.GetUnitDisplayName(workpiece);
                 IsReady = !action.IsDisabled;

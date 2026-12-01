@@ -137,6 +137,36 @@ namespace CavesOfOoo.Rendering
             return tile != null;
         }
 
+        /// <summary>Use the same prepared-bed art for visible cultivated grass
+        /// in any biome.</summary>
+        internal bool TryResolveCultivatedBed(Zone zone, Cell cell, out Tile tile, out Entity terrain, out bool wet)
+        {
+            tile = null;
+            terrain = null;
+            wet = false;
+            if (_disposed || _tiles == null || !CurrentCell(zone, cell) || !cell.Explored || !cell.IsVisible)
+                return false;
+            var owner = CultivatedSoilPart.ExactBed(zone, cell)?.ParentEntity;
+            if (owner?.BlueprintName != "Grass" || !CurrentTerrain(zone, cell, owner, out _)) return false;
+
+            var coatings = zone.TileState.Get(cell.X, cell.Y)?.Coatings;
+            if (coatings != null)
+                foreach (var coating in coatings)
+                    if (coating == null || coating.Turns > 0) return false;
+
+            bool hasCrop = false;
+            foreach (var entity in cell.Objects)
+            {
+                if (!CurrentCrop(zone, cell, entity, out var crop)) continue;
+                if (hasCrop || crop.MoistureTicks < 0 || !CurrentPlacement(zone, cell, entity)) return false;
+                hasCrop = true;
+                wet = crop.MoistureTicks > 0;
+            }
+            tile = _tiles[wet ? 20 : 19];
+            terrain = owner;
+            return true;
+        }
+
         private bool DisclosedDry(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);

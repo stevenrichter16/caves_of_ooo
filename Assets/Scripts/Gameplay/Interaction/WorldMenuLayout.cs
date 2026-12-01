@@ -101,7 +101,11 @@ namespace CavesOfOoo.Core
         public static List<InventoryAction> Children(Cell cell, Entity actor, string heading, Entity target, bool pile)
         {
             if (!IsMenuGroup(heading) && heading != ToolGroups.Pour)
-                return WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
+            {
+                var choices = WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
+                NameItemChoices(choices);
+                return choices;
+            }
 
             List<InventoryAction> rows;
             if (heading == ToolGroups.Pour)
@@ -109,7 +113,7 @@ namespace CavesOfOoo.Core
                 var offered = WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
                 rows = new List<InventoryAction>();
                 foreach (var vessel in offered.Where(row => row.Via != null).GroupBy(row => row.Via))
-                    AddVessel(rows, vessel.Key, vessel.ToList());
+                    AddVessel(rows, vessel.Key, vessel.ToList(), grouped: true);
             }
             else
             {
@@ -121,8 +125,38 @@ namespace CavesOfOoo.Core
                     : offered.Where(row => Section(row, management) == heading).ToList();
                 if (heading == Process) CombineBakeDestinations(rows);
             }
+            NameItemChoices(rows);
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
             return rows;
+        }
+
+        private static void NameItemChoices(List<InventoryAction> rows)
+        {
+            var items = new List<(InventoryAction row, Entity item)>();
+            foreach (var row in rows)
+            {
+                var item = row.WorldMenuInput ?? row.IgnitionSource ?? row.Via;
+                if (item == null || row.Shared) continue;
+                if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
+                row.Display = InventoryPart.GetUnitDisplayName(item);
+                row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
+                items.Add((row, item));
+            }
+
+            // Similar vessels, loaded traps and other same-named choices can
+            // still show their state next to the item name.
+            foreach (var group in items.GroupBy(choice => choice.row.Display).Where(group => group.Skip(1).Any()))
+            {
+                foreach (var (row, item) in group)
+                    row.WorldMenuAside ??= item.Parts.OfType<IToolMenuState>()
+                        .Select(state => state.ToolMenuState()).FirstOrDefault(state => !string.IsNullOrEmpty(state));
+                foreach (var ties in group.GroupBy(choice => choice.row.WorldMenuAside).Where(ties => ties.Skip(1).Any()))
+                {
+                    int index = 0;
+                    foreach (var (row, _) in ties)
+                        row.WorldMenuAside = $"{row.WorldMenuAside} #{++index}".TrimStart();
+                }
+            }
         }
 
         internal static string Title(string heading) => heading == ToolGroups.Pour
@@ -222,7 +256,7 @@ namespace CavesOfOoo.Core
                 rows.Insert(first, Group(ToolGroups.Pour, "Choose which liquid to pour and how much."));
         }
 
-        private static void AddVessel(List<InventoryAction> rows, Entity vessel, List<InventoryAction> commands)
+        private static void AddVessel(List<InventoryAction> rows, Entity vessel, List<InventoryAction> commands, bool grouped = false)
         {
             if (vessel.GetPart<LiquidVesselPart>() is not { } liquid)
             {
@@ -239,7 +273,7 @@ namespace CavesOfOoo.Core
             string name = LiquidRegistry.Get(liquid.LiquidId)?.DisplayName ?? liquid.LiquidId;
             all.Hint = PourHint(all.Hint, liquid.Volume, name, 0);
             one.Hint = PourHint(one.Hint, 1, name, liquid.Volume - 1);
-            all.WorldMenuAside = $"{liquid.Volume}/{liquid.Capacity}";
+            all.WorldMenuAside = grouped ? $"{name} · {liquid.Volume}/{liquid.Capacity}" : $"{liquid.Volume}/{liquid.Capacity}";
             if (liquid.Volume > 1)
                 all.WorldMenuOptions = new[] { ($"All {liquid.Volume} measures", all), ("1 measure", one) };
             all.Display = liquid.Volume > 1

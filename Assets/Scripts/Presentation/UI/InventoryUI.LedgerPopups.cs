@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using UnityEngine;
 using static CavesOfOoo.Rendering.LedgerPalette;
 
@@ -15,6 +17,72 @@ namespace CavesOfOoo.Rendering
         int _ledgerCommandIndex;
         bool _ledgerDetailsRequested;
         bool _ledgerStatusRequested;
+        Entity _dropAmountItem, _dropAmountActor;
+        Zone _dropAmountZone;
+        int _dropAmountLimit, _dropAmount, _dropAmountTyped;
+
+        private bool OpenDropAmount(Entity item)
+        {
+            if (PlayerEntity?.GetPart<InventoryPart>()?.CanConsumeOne(item) != true
+                || item.GetPart<StackerPart>() is not { StackCount: > 1 } stack || !stack.CanSplit()) return false;
+            _dropAmountItem = item;
+            _dropAmountActor = PlayerEntity;
+            _dropAmountZone = CurrentZone;
+            _dropAmountLimit = stack.StackCount;
+            _dropAmount = 1;
+            _dropAmountTyped = -1;
+            ShowDropAmount();
+            return true;
+        }
+
+        private void ShowDropAmount()
+        {
+            _ledgerCommandTitle = "Drop " + InventoryPart.GetUnitDisplayName(_dropAmountItem);
+            _ledgerCommands.Clear();
+            _ledgerCommandIndex = 0;
+            AddLedgerCommand($"Drop {_dropAmount} of {_dropAmountLimit}", ConfirmDropAmount);
+            AddLedgerCommand("Fewer", () => AdjustDropAmount(-1));
+            AddLedgerCommand("More", () => AdjustDropAmount(1));
+            AddLedgerCommand("All", () => AdjustDropAmount(_dropAmountLimit));
+            AddLedgerCommand("Cancel", CancelLedgerCommands);
+            _ledgerCommandsOpen = true;
+            Render();
+        }
+
+        private void AdjustDropAmount(int delta)
+        {
+            _dropAmount = (int)Math.Clamp((long)_dropAmount + delta, 1, _dropAmountLimit);
+            _dropAmountTyped = -1;
+            ShowDropAmount();
+        }
+
+        private void ConfirmDropAmount()
+        {
+            var item = _dropAmountItem;
+            CancelLedgerCommands();
+            if (item == null || PlayerEntity != _dropAmountActor || CurrentZone != _dropAmountZone
+                || PlayerEntity.GetPart<InventoryPart>()?.CanConsumeOne(item) != true
+                || item.GetPart<StackerPart>() is not { } stack || stack.StackCount != _dropAmountLimit)
+            {
+                SetActionFailure("The stack changed. Select the amount again.");
+                return;
+            }
+            IInventoryCommand command = _dropAmount == _dropAmountLimit
+                ? new DropCommand(item) : new DropPartialCommand(item, _dropAmount);
+            var result = InventorySystem.ExecuteCommand(command, PlayerEntity, CurrentZone);
+            if (result.Success)
+            {
+                _itemActionPopup = null;
+                RebuildSelecting(item);
+            }
+            else LogCommandFailure("Drop", result);
+        }
+
+        private void CancelLedgerCommands()
+        {
+            _dropAmountItem = null;
+            _ledgerCommandsOpen = false;
+        }
         /// <summary>Transfers a pointer request to InputHandler's existing free reader path once.</summary>
         public bool ConsumeDetailsRequest()
         { bool requested = _ledgerDetailsRequested; _ledgerDetailsRequested = false; return requested && _isOpen && !_inventorySearchActive && !StorageLabelEditorOpen; }
@@ -98,7 +166,9 @@ namespace CavesOfOoo.Rendering
         bool HandleLedgerCommandsInput()
         {
             if (!_ledgerCommandsOpen) return false;
-            if (InputHelper.GetKeyDown(KeyCode.Escape)) { _ledgerCommandsOpen = false; Render(); }
+            if (InputHelper.GetKeyDown(KeyCode.Escape)) { CancelLedgerCommands(); Render(); }
+            else if (_dropAmountItem != null && InputHelper.TryAdjustQuantity(_dropAmountLimit, ref _dropAmount, ref _dropAmountTyped))
+                ShowDropAmount();
             else if (InputHelper.GetKeyDown(KeyCode.UpArrow)) { MoveLedgerSelection(-1); Render(); }
             else if (InputHelper.GetKeyDown(KeyCode.DownArrow)) { MoveLedgerSelection(1); Render(); }
             else if (InputHelper.GetKeyDown(KeyCode.Return)) ExecuteLedgerCommand(_ledgerCommandIndex);
@@ -133,6 +203,7 @@ namespace CavesOfOoo.Rendering
             if (_ledgerCommandsOpen)
             {
                 title = _ledgerCommandTitle; count = _ledgerCommands.Count; cursor = _ledgerCommandIndex;
+                if (_dropAmountItem != null) owner = "Type an amount or use left and right. A selects all.";
                 label = i => _ledgerCommands[i].Label;
                 item = i => _ledgerCommands[i].Item;
             }

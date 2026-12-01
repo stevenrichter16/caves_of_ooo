@@ -109,6 +109,9 @@ namespace CavesOfOoo.Core
             }
         }
 
+        internal static bool AcceptsForRecipe(Entity actor, Entity item, string mineral) =>
+            Modification(mineral) is { } modification && Compatible(actor, item, modification, "Enhancement" + mineral);
+
         static bool Compatible(Entity actor, Entity item, MineralInfusionTinkerModification modification, string enhancement) =>
             PreparationActions.Carried(actor, item) && (item.GetPart<StackerPart>()?.StackCount ?? 1) == 1
             && item.GetPart(enhancement) == null && modification.CanApply(item, out _);

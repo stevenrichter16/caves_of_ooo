@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using UnityEngine;
 
@@ -7,6 +8,16 @@ namespace CavesOfOoo.Rendering
 {
     public partial class InventoryUI
     {
+        private bool _pendingPackRecipeTurn;
+        private readonly HashSet<PackRecipeCategory> _openRecipeSections = new HashSet<PackRecipeCategory>();
+
+        internal bool ConsumePendingPackRecipeTurn()
+        {
+            bool pending = _pendingPackRecipeTurn;
+            _pendingPackRecipeTurn = false;
+            return pending;
+        }
+
         private void BuildPackRecipeRows()
         {
             var recipes = new List<CraftRow>();
@@ -59,12 +70,35 @@ namespace CavesOfOoo.Rendering
             foreach (var row in recipes)
             {
                 var category = row.RecipeAction.RecipeCategory;
+                bool expanded = _openRecipeSections.Contains(category);
                 if (category != previous)
-                    _craftRows.Add(new CraftRow { Text = PackRecipeHeading(category), IsHeader = true });
-                _craftRows.Add(row);
+                    _craftRows.Add(new CraftRow
+                    {
+                        Text = PackRecipeHeading(category), IsHeader = true, IsSelectable = true, RecipeSection = category
+                    });
+                if (expanded)
+                {
+                    var visible = row;
+                    visible.RecipeWeight = PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
+                    _craftRows.Add(visible);
+                }
                 previous = category;
             }
         }
+
+        private bool ToggleSelectedRecipeSection()
+        {
+            var category = SelectedPackRecipe.RecipeSection;
+            if (category == PackRecipeCategory.None) return false;
+            if (!_openRecipeSections.Add(category)) _openRecipeSections.Remove(category);
+            ClearActionStatus();
+            BuildCraftingRows();
+            Render();
+            return true;
+        }
+
+        private string PackRecipeSectionLabel(CraftRow row)
+            => (_openRecipeSections.Contains(row.RecipeSection) ? "[-] " : "[+] ") + row.Text;
 
         private static string PackRecipeHeading(PackRecipeCategory category) => category switch
         {
@@ -115,19 +149,35 @@ namespace CavesOfOoo.Rendering
 
         private string PackRecipeEmptyText => PlayerEntity?.HasPart<RecipeKnowledgePart>() == true
             ? "Read a recipe book to learn recipes." : "Carry materials to see their recipes.";
+        private string PackRecipeSelectionText => _craftRows.Count == 0 ? PackRecipeEmptyText
+            : "Open a category and select a recipe.";
 
         private string PackRecipeCommitLabel => SelectedPackRecipe.RecipeAction?.RecipeCategory == PackRecipeCategory.Food
             ? "Cook stack" : "Make";
 
-        private string SelectedPackRecipeDetails()
-            => SelectedPackRecipe.RecipeAction == null ? PackRecipeDetailsBody()
-                : SelectedPackRecipe.Text + "\n\n" + PackRecipeDetailsBody();
+        private PackRecipeRequirements SelectedPackRecipeRequirements()
+        {
+            var row = SelectedPackRecipe;
+            return PackRecipeRequirements.Read(EntityFactory, PlayerEntity, row.RecipeAction, row.Item);
+        }
 
-        private string PackRecipeDetailsBody()
+        private string SelectedPackRecipeDetails()
+        {
+            if (SelectedPackRecipe.RecipeAction == null) return PackRecipeDetailsBody();
+            var requirements = SelectedPackRecipeRequirements();
+            string tools = requirements.Tools.Count == 0 ? "" : "Tools and stations\n" + string.Join("\n", requirements.Tools) + "\n\n";
+            string ingredients = requirements.Ingredients.Count == 0 ? "" : "Ingredients (have / need)\n"
+                + string.Join("\n", requirements.Ingredients.Select(item => $"{item.Name}   {item.Have} / {item.Need}")) + "\n\n";
+            return SelectedPackRecipe.Text + "\n\n" + tools + ingredients + PackRecipeDetailsBody();
+        }
+
+        private string PackRecipeDetailsBody() => PackRecipeDescription(showInput: true);
+
+        private string PackRecipeDescription(bool showInput)
         {
             var row = SelectedPackRecipe;
             var action = row.RecipeAction;
-            if (action == null) return PackRecipeEmptyText;
+            if (action == null) return PackRecipeSelectionText;
 
             string purpose = string.IsNullOrEmpty(action.RecipePurpose) ? "" : action.RecipePurpose + "\n\n";
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
@@ -136,7 +186,7 @@ namespace CavesOfOoo.Rendering
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
             string instruction = action.RecipeInstructions ?? action.Display;
             if (!string.IsNullOrEmpty(instruction)) instruction = CapitalizeRecipeText(instruction) + "\n\n";
-            string input = row.Item == null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
+            string input = !showInput || row.Item == null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
             return (purpose + effects + result + instruction + input + note).TrimEnd();
         }
 
@@ -144,6 +194,7 @@ namespace CavesOfOoo.Rendering
 
         private void ExecutePackRecipe(KeyCode activationKey)
         {
+            if (ToggleSelectedRecipeSection()) return;
             var row = SelectedPackRecipe;
             if (row.RecipeAction == null) return;
             ClearActionStatus();
@@ -158,7 +209,34 @@ namespace CavesOfOoo.Rendering
                 Render();
                 return;
             }
-            FinishItemAction(action, row.Item, consumption, true, activationKey);
+            if (PackActionSpendsTurn(action, row.Item, consumption))
+            {
+                _pendingEverydayTurn = _pendingPackRecipeTurn = true;
+                _closingActivationKey = activationKey;
+                return;
+            }
+            RefreshAfterPackRecipe();
+        }
+
+        internal void RefreshAfterPackRecipe()
+        {
+            var previous = SelectedPackRecipe;
+            int oldIndex = _craftCursorIndex;
+            Rebuild();
+            string recipeId = previous.RecipeAction?.RecipeId;
+            if (recipeId != null)
+            {
+                int matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId
+                    && row.Item == previous.Item && row.RecipeAction.Display == previous.RecipeAction.Display);
+                if (matching < 0)
+                    matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId
+                        && (row.Item == previous.Item || !row.RecipeAction.IsDisabled));
+                if (matching < 0)
+                    matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId);
+                if (matching >= 0) _craftCursorIndex = matching;
+                else if (_craftRows.Count > 0) _craftCursorIndex = Mathf.Clamp(oldIndex, 0, _craftRows.Count - 1);
+            }
+            Render();
         }
     }
 }

@@ -25,7 +25,8 @@ namespace CavesOfOoo.Rendering
             if (row.Item == null) return null;
             bool buying = (_confirmActive ? _confirmPanel : _panel) == 0;
             int? count = _deal == null ? null : MarkedCount(row.Item, buying);
-            return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count);
+            return InventoryDecisionDetails.Trade(PlayerEntity, _trader, row.Item, buying, count,
+                selectedCount: _confirmActive && !buying ? _confirmCount : null);
         }
 
         internal bool ConsumeExamineRequest()
@@ -77,7 +78,10 @@ namespace CavesOfOoo.Rendering
         private int _confirmPanel;   // which panel the pending trade is on
         private TradeRow _confirmRow; // exact item and displayed quote
         private int _confirmCount;
+        private int _confirmStockCount, _saleTyped;
         private int _confirmChoice;  // 0 = Yes, 1 = No
+        private bool CanChooseSaleAmount => _confirmActive && !_confirmDeal && _confirmPanel == 1
+            && _confirmStockCount > 1 && _confirmRow.Item?.GetPart<StackerPart>()?.CanSplit() == true;
 
         private struct TradeRow
         {
@@ -332,12 +336,20 @@ namespace CavesOfOoo.Rendering
         {
             _confirmRow = SelectedRow();
             if (_confirmRow.Item == null) return;
-            _confirmCount = BarterDeal.Units(_confirmRow.Item);
+            _confirmStockCount = _confirmCount = BarterDeal.Units(_confirmRow.Item);
             _confirmActive = true;
             _confirmDeal = false;
             _confirmPanel = _panel;
             _confirmChoice = 0;
+            _saleTyped = -1;
+            if (CanChooseSaleAmount) SetSaleAmount(1);
             Render();
+        }
+
+        private void SetSaleAmount(int amount)
+        {
+            _confirmCount = Mathf.Clamp(amount, 1, _confirmStockCount);
+            _confirmRow.Price = TradeSystem.GetSellPrice(_confirmRow.Item, TradeSystem.GetTradePerformance(PlayerEntity), _trader, _confirmCount);
         }
 
         private void HandleConfirmInput()
@@ -348,6 +360,12 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             if (InputHelper.GetKeyDown(KeyCode.Y)) { ConfirmTrade(); return; }
+            if (CanChooseSaleAmount && InputHelper.TryAdjustQuantity(_confirmStockCount, ref _confirmCount, ref _saleTyped))
+            {
+                SetSaleAmount(_confirmCount);
+                Render();
+                return;
+            }
             if (InputHelper.GetKeyDown(KeyCode.Return))
             {
                 if (_confirmChoice == 0) ConfirmTrade();
@@ -383,15 +401,24 @@ namespace CavesOfOoo.Rendering
             bool buying = _confirmPanel == 0;
             double performance = TradeSystem.GetTradePerformance(PlayerEntity);
             int price = buying ? TradeSystem.GetBuyPrice(row.Item, performance, _trader)
-                : TradeSystem.GetSellPrice(row.Item, performance, _trader);
-            if (price != row.Price || BarterDeal.Units(row.Item) != _confirmCount)
+                : TradeSystem.GetSellPrice(row.Item, performance, _trader, _confirmCount);
+            if (price != row.Price || BarterDeal.Units(row.Item) != _confirmStockCount)
             {
                 _statusMessage = "The quantity or price changed. Review the current quote before trading.";
                 Rebuild();
                 Render();
                 return;
             }
-            ExecuteTradeItem(row.Item, buying);
+            if (!buying && _confirmCount < _confirmStockCount)
+            {
+                var deal = new BarterDeal(PlayerEntity, _trader);
+                if (!deal.SetGive(row.Item, _confirmCount)) _statusMessage = "That stack cannot be sold.";
+                else _statusMessage = Barter.TryDeal(deal, out string reason) ? null : reason;
+                MerchantStockService.ForgetOffer(deal);
+                Rebuild();
+                Render();
+            }
+            else ExecuteTradeItem(row.Item, buying);
         }
 
         private void CancelConfirmation()
@@ -451,6 +478,13 @@ namespace CavesOfOoo.Rendering
             {
                 if (click && TradeConfirmButton.Contains(point)) ConfirmTrade();
                 else if (click && TradeCancelButton.Contains(point)) CancelConfirmation();
+                else if (click && CanChooseSaleAmount)
+                {
+                    int amount = TradeSaleLess.Contains(point) ? _confirmCount - 1
+                        : TradeSaleMore.Contains(point) ? _confirmCount + 1
+                        : TradeSaleAll.Contains(point) ? _confirmStockCount : _confirmCount;
+                    if (amount != _confirmCount) { _saleTyped = -1; SetSaleAmount(amount); Render(); }
+                }
                 return;
             }
 

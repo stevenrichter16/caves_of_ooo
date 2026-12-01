@@ -128,6 +128,32 @@ namespace CavesOfOoo.Tests
 
         const string Heading = "do a thing here";
 
+        [Test]
+        public void PlantPickerShowsOnlySeedNamesAndUsesTheChosenSeed()
+        {
+            using var s = new Scene();
+            s.Grass.AddPart(new CultivatedSoilPart());
+            var pack = s.Player.GetPart<InventoryPart>();
+            var knotflax = s.Content.Factory.CreateEntity("KnotflaxSeed");
+            var pitchpod = s.Content.Factory.CreateEntity("PitchpodSeed");
+            Assert.True(pack.AddObject(knotflax));
+            Assert.True(pack.AddObject(pitchpod));
+            var previousFactory = SeedPart.Factory;
+            SeedPart.Factory = s.Content.Factory;
+            try
+            {
+                s.Open();
+                s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Plant));
+                Assert.AreEqual("Plant a seed here", Title(s));
+                CollectionAssert.AreEquivalent(new[] { "knotflax seed", "pitchpod seed", "<< back" }, s.Actions.Select(row => row.Display));
+                s.Choose(s.Actions.Single(row => row.Display == "pitchpod seed"));
+                Assert.True(pack.Contains(knotflax));
+                Assert.False(pack.Contains(pitchpod));
+                Assert.True(s.Cell.Objects.Any(owner => owner.BlueprintName == "PitchpodCrop"));
+            }
+            finally { SeedPart.Factory = previousFactory; }
+        }
+
         [Test] public void IgnitePickerAndBackAreFreeAndSelectingFlintLightsTheHearth()
         {
             using (var s = new Scene())
@@ -191,7 +217,9 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual("Pour onto this tile", Title(s));
                 var choices = s.Actions.Where(action => action.Group == ToolGroups.Pour).ToArray();
                 CollectionAssert.AreEquivalent(new[] { water, brine }, choices.Select(action => action.Via));
-                Assert.AreEqual("5/12", choices.Single(action => action.Via == brine).WorldMenuAside);
+                Assert.True(choices.All(action => action.Display == "liquid flask"));
+                StringAssert.Contains("brine", choices.Single(action => action.Via == brine).WorldMenuAside.ToLowerInvariant());
+                StringAssert.Contains("5/12", choices.Single(action => action.Via == brine).WorldMenuAside);
                 s.Choose(s.Actions.Last());
                 Assert.AreSame(s.Grass, s.Menu.SelectedTarget);
                 Assert.IsNull(s.Menu.ToolGroupHeading);
