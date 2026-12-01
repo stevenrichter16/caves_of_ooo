@@ -130,14 +130,20 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(1)] [TestCase(2)]
-        public void ReentrantPayload_CannotSpendTheSameUnitTwice(int count)
+        public void HealingPayloadCannotTakeAnotherDoseDuringTheSameAction(int count)
         {
             var item = Item("HealingTonic", count); Inventory.AddObject(item);
             var probe = new ReenterPart { Actor = _actor }; item.AddPart(probe);
             Assert.IsTrue(InventorySystem.PerformAction(_actor, item, "ApplyTonic"));
-            Assert.AreEqual(count == 2, probe.NestedSucceeded);
-            Assert.IsFalse(Inventory.Objects.Contains(item));
+            Assert.IsFalse(probe.NestedSucceeded);
             Assert.Greater(_actor.GetStatValue("Hitpoints"), 10);
+            Assert.AreEqual(count == 2, Inventory.Objects.Contains(item));
+            if (count == 2)
+            {
+                Assert.AreEqual(1, item.GetPart<StackerPart>().StackCount);
+                Assert.IsTrue(InventorySystem.PerformAction(_actor, item, "ApplyTonic"));
+                Assert.IsFalse(Inventory.Objects.Contains(item));
+            }
         }
 
         [Test]

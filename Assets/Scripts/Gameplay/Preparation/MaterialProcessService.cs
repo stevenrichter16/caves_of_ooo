@@ -137,7 +137,7 @@ namespace CavesOfOoo.Core
                 Remains = false;
             }
         }
-        static void Detach(Entity item)
+        internal static void Detach(Entity item)
         {
             item?.SpatialZone?.RemoveEntity(item);var physics=item?.GetPart<PhysicsPart>();if(physics==null)return;
             var carrier=physics.InInventory;

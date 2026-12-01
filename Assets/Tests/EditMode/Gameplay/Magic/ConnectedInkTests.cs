@@ -15,6 +15,106 @@ namespace CavesOfOoo.Tests
     {
         private const string Ink = "iron-gall-ink";
         private const string Measured = "ReinkGrimoire|measured|";
+        private const string Bottle = "BottleWritingInk|";
+
+        [TestCase(1)]
+        [TestCase(3)]
+        public void OldVialCanBottleOneExactUnitWithItsLabelAndNoWalletCredit(int count)
+        {
+            var legacy = Carry("InkVial");
+            legacy.GetPart<StackerPart>().StackCount = count;
+            legacy.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 3, Text = "for the road" });
+            int ink = RentalSystem.GetInk(Actor), drams = TradeSystem.GetDrams(Actor);
+            var row = Actions(legacy).Single(action => action.Command.StartsWith(Bottle, StringComparison.Ordinal));
+            Assert.That(row.Display, Does.Contain("25 blots"));
+            Assert.That(row.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(Act(legacy, row.Command));
+            Assert.That(Count("InkVial"), Is.EqualTo(count - 1));
+            Assert.False(Act(legacy, row.Command));
+            var vial = Pack.Objects.Single(item => item.BlueprintName == "WritingInkVial");
+            Assert.That(Units(vial), Is.EqualTo(25));
+            Assert.That(vial.GetPart<LiquidVesselPart>().LiquidId, Is.EqualTo(Ink));
+            Assert.That(vial.GetPart<StorageLabelPart>()?.Text, Is.EqualTo("for the road"));
+            Assert.That(vial.GetPart<StorageLabelPart>()?.ColorIndex, Is.EqualTo(3));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(ink));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(drams));
+            Assert.False(Act(vial, "UseInkVial"));
+            if (count > 1)
+            {
+                Assert.True(Act(legacy, "UseInkVial"));
+                Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(ink + 25));
+            }
+        }
+
+        [Test]
+        public void ChangedDenominationCannotUseAnEarlierBottlingQuote()
+        {
+            var legacy = Carry("InkVial");
+            string command = Choice(legacy, Bottle);
+            legacy.GetPart<InkVialPart>().InkAmount = 10;
+            Assert.False(Act(legacy, command));
+            Assert.False(Actions(legacy).Any(action => action.Command.StartsWith(Bottle, StringComparison.Ordinal)));
+            Assert.That(Count("InkVial"), Is.EqualTo(1));
+            Assert.That(Count("WritingInkVial"), Is.Zero);
+        }
+
+        [Test]
+        public void AReservedShipmentVialCannotUseAnEarlierBottlingQuote()
+        {
+            var legacy = Carry("InkVial");
+            string command = Choice(legacy, Bottle);
+            legacy.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
+            Assert.False(Act(legacy, command));
+            Assert.False(Actions(legacy).Any(action => action.Command.StartsWith(Bottle, StringComparison.Ordinal)));
+            Assert.That(Count("InkVial"), Is.EqualTo(1));
+            Assert.That(Count("WritingInkVial"), Is.Zero);
+        }
+
+        [Test]
+        public void OldVialSwapRefundsOnlyAfterRevokingTheMovedOutput()
+        {
+            var legacy = Carry("InkVial");
+            legacy.GetPart<StackerPart>().StackCount = 3;
+            var chest = Place("Chest", 10, 11).GetPart<ContainerPart>();
+            var move = new StoreNewVial { Pack = Pack, Chest = chest };
+            Actor.AddPart(move);
+            Assert.False(Act(legacy, Choice(legacy, Bottle)));
+            Assert.True(move.Stored);
+            Assert.That(chest.Contents, Is.Empty);
+            Assert.That(Count("WritingInkVial"), Is.Zero);
+            Assert.That(Count("InkVial"), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void OldWalletActionCannotSpendTheReservedRemainderDuringBottling()
+        {
+            var legacy = Carry("InkVial");
+            legacy.GetPart<StackerPart>().StackCount = 3;
+            var probe = new NestedWalletUse { Vial = legacy };
+            Actor.AddPart(probe);
+            int before = RentalSystem.GetInk(Actor);
+            Assert.That(Act(legacy, Choice(legacy, Bottle)), Is.True);
+            Assert.That(probe.Attempted, Is.True);
+            Assert.That(Count("InkVial"), Is.EqualTo(2));
+            Assert.That(Count("WritingInkVial"), Is.EqualTo(1));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(before));
+        }
+
+        private sealed class NestedWalletUse : Part
+        {
+            internal Entity Vial;
+            internal bool Attempted;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction" || Attempted) return true;
+                Attempted = true;
+                var use = GameEvent.New("InventoryAction");
+                use.SetParameter("Actor", ParentEntity);
+                use.SetParameter("Command", "UseInkVial");
+                return Vial.FireEventAndRelease(use);
+            }
+        }
 
         [TestCase(9, 12, 10, 7)]
         [TestCase(0, 12, 2, 2)]

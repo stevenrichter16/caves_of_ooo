@@ -108,10 +108,12 @@ fewer than five blots and stacked vessels must be resolved before use.
 
 The old desk choice still produces the same 25-credit rental vial.
 Old saves, scribe copy payments and existing shop consignments retain
-that entitlement. The reusable vial is a distinct item until measured
-ink can also serve those payments and an explicit old-save migration can
-retire the parallel denominations. Notes and exchange remain subsequent
-work. No new free source of ink is supplied by the desk.
+that entitlement. A carried legacy vial gives the player a choice between
+crediting the rental balance and opening one vial into 25 blots of pure
+iron-gall ink. Opening it takes one turn, preserves the label and leaves
+any remaining sealed vials in the stack. The new reusable bottle can
+transfer and re-ink. A converted vial is spent, and the action leaves the
+rental balance alone. Notes and measured payments remain subsequent work.
 
 ## Job and mission rewards
 
