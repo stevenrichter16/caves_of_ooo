@@ -46,6 +46,13 @@ to complete a sale the old quote refused. Sella’s native cases confirm
 the same route rule applies to her permitted box.
 [Mac playtest](Verification/MachineSystems/CinderholdBoxApproach20261201/README.md)
 
+**Air out carried gear under a portable roof for #14 and #31–40.**
+A player who carries and sets down the waxed camp awning can use it as a
+sheltered workplace during a shower. The same moisture rule also serves
+Gantry's fixed cloth. An ordinary warm fire dries more per action.
+Ground conditions, weight and the shower window give each approach a use.
+[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower)
+
 **Make a recovery request readable before handover for #21, #24 and #39.**
 Wellmeet's real trade request pays for the original finite filter-sand
 parcel. The delivery row names that cargo and both rewards, or tells

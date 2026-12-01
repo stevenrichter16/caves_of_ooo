@@ -1,3 +1,11 @@
+**An awning is a place to dry wet gear in a shower — December 1, 2026.**
+The standing waxed cloth offers the existing sheltered drying action.
+It removes up to 15 moisture points from one exact carried item per
+action. It checks the same dry footing, visible reach and weather window
+as covered work, and rechecks the exact installation through commitment.
+The usual hearth and fixed drying station remain available.
+[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower)
+
 **Regional handovers show actual goods and pay — December 1, 2026.**
 An accepted regional request displays its exact consignment or supply
 count, base rewards and expected trade stock. A missing input shows a

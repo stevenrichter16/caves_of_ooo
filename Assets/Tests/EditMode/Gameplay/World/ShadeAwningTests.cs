@@ -16,6 +16,7 @@ namespace CavesOfOoo.Tests
     public sealed class ShadeAwningTests : FiftyWorldFixture
     {
         const string BeatingZoneId = "Overworld.16.16.0";   // deep Beating on the authored map
+        const string Drying = "DryUnderAwning|";
         const int HeightTick = 350;                          // Height band = 300-599
         OverworldZoneManager manager; string wildId; Zone wild; const int AX = 30, AY = 12;
 
@@ -23,7 +24,9 @@ namespace CavesOfOoo.Tests
         {
             PackableFixtureRegistry.ResetForTests(); Diag.ResetAll(); MessageLog.Clear(); BeatingGlareSystem.ResetForTests(); Pack.MaxWeight = 400;
             manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
-            wildId = Enumerable.Range(0, WorldMap.Width * WorldMap.Height).Select(i => WorldMap.ToZoneID(i % WorldMap.Width, i / WorldMap.Width, 0))
+            wildId = Enumerable.Range(0, WorldMap.Width * WorldMap.Height)
+                .Where(i => RegionalWeather.Supports(manager.WorldMap.GetBiome(i % WorldMap.Width, i / WorldMap.Width)))
+                .Select(i => WorldMap.ToZoneID(i % WorldMap.Width, i / WorldMap.Width, 0))
                 .First(id => HeldPlaceZones.Classify(manager, id) == HeldPlaceZoneClass.WildSurface);
             wild = new Zone(wildId);
             for (int x = 0; x < Zone.Width; x++) for (int y = 0; y < Zone.Height; y++) Assert.True(wild.AddEntity(Factory.CreateEntity("Grass"), x, y));
@@ -53,6 +56,97 @@ namespace CavesOfOoo.Tests
         static int Stacks(Entity e) => e.GetPart<StatusEffectsPart>()?.GetEffect<ParchedEffect>()?.Stacks ?? 0;
         bool Covers(Zone zone, int x, int y) => ShadePart.Covers(zone, zone.GetCell(x, y));
         InventoryAction[] SetDownRows(Entity kit) => Actions(kit).Where(a => a.Name == "SetDownFixture" && !a.IsDisabled).ToArray();
+
+        void WaitForWeather(bool raining)
+        {
+            int tick = Enumerable.Range(0, RegionalWeather.CycleWindows).Select(n => n * RegionalWeather.WindowTicks)
+                .First(t => RegionalWeather.Current(wild, t, RegionalWeather.PolicyVersion).Raining == raining);
+            Clock.AdvanceClock(tick);
+        }
+
+        Entity InstallAwning()
+        {
+            var kit = Carry("CampAwning");
+            var row = SetDownRows(kit).First(r => r.Display.StartsWith("set down east"));
+            Assert.True(Act(kit, row.Command));
+            var cell = wild.GetEntityCell(kit);
+            cell.IsVisible = cell.Explored = true;
+            return kit;
+        }
+
+        InventoryAction[] DryingRows(Entity awning) => WorldInteractionSystem.GatherCellActions(awning, wild.GetEntityCell(awning), Actor)
+            .Where(row => row.Command.StartsWith(Drying, StringComparison.Ordinal)).ToArray();
+
+        WetEffect WetTorch(out Entity torch)
+        {
+            torch = Carry("Torch");
+            var wet = new WetEffect(.72f);
+            Assert.True(torch.ApplyEffect(wet));
+            wet.Moisture = .72f;
+            return wet;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AStandingAwningAirsTheSameTorchInAShower(bool handedOver)
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            if (handedOver)
+            {
+                var handover = WorldInteractionSystem.GatherActions(awning, Actor).Single(a => a.Name == "HandOverFixture");
+                Assert.True(Act(awning, handover.Command));
+                Assert.False(HeldFixtureActions.IsPlayerHeld(awning));
+            }
+            var wet = WetTorch(out var torch);
+            float fuel = torch.GetPart<FuelPart>().FuelMass;
+            var first = DryingRows(awning).Single();
+            Assert.That(first.Display, Does.Contain("72% to 57%"));
+            Assert.AreEqual(ActionTime.OneAction, first.Time);
+            Assert.True(Act(awning, first.Command));
+            Assert.AreEqual(.57f, wet.Moisture, .0001f);
+            Assert.False(Act(awning, first.Command));
+            foreach (var expected in new[] { .42f, .27f })
+            {
+                Assert.True(Act(awning, DryingRows(awning).Single().Command));
+                Assert.AreEqual(expected, wet.Moisture, .0001f);
+            }
+            Assert.AreSame(Actor, torch.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(fuel, torch.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase("placement")]
+        [TestCase("wet footing")]
+        public void ChangedDryingConditionsRollBackTheExactMoisture(string change)
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            var wet = WetTorch(out _);
+            var row = DryingRows(awning).Single();
+            Actor.AddPart(new FiftyWorldEventProbe
+            {
+                Callback = e =>
+                {
+                    if (e.ID != "AfterInventoryAction") return;
+                    if (change == "placement") awning.GetPart<PackableFixturePart>().PlacementSerial++;
+                    else wild.TileState.WriteCoating(AX, AY, "water", ZoneTileState.Permanent);
+                }
+            });
+            Assert.False(Act(awning, row.Command));
+            Assert.AreEqual(.72f, wet.Moisture, .0001f);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FairWeatherOrALooseAwningDoesNotOfferShelteredDrying(bool loose)
+        {
+            WaitForWeather(loose);
+            WetTorch(out _);
+            var awning = loose ? Place("CampAwning", AX + 1, AY) : InstallAwning();
+            var cell = wild.GetEntityCell(awning);
+            cell.IsVisible = cell.Explored = true;
+            Assert.IsEmpty(DryingRows(awning));
+        }
 
         // ── the capability ──
 

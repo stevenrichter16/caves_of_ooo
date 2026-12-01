@@ -606,6 +606,14 @@ Taking the kit up lets the merchant resume the usual routine. The ordinary
 tool now has an observed use with another actor in the world.
 [Wayfarer shade and trade](Verification/MachineSystems/WayfarerMiddayShade20261128/README.md)
 
+**A standing awning can air out gear in a shower.**
+The waxed cloth offers the same 15-point airing action as the fixed
+guest-cloth. Stand directly beside it on dry footing with one wet,
+unfrozen item in your pack. The cloth provides a place to work without
+a fire. A warm hearth still removes up to 25 points per action. The
+awning's ordinary cover and placement rules determine where it can
+serve. A handed-over cloth stays available while it stands.
+
 **A reopened trade route can supply regional processing.**
 The entered Gantry manifest admits one paid Wellmeet pale-salt for each
 due consignment at the existing exchange. It gives the player a route

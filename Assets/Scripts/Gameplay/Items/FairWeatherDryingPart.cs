@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
     {
         const string Prefix = "DryInFairAir|";
         internal const string ShelteredPrefix = "DryUnderGuestCloth|";
+        internal const string AwningPrefix = "DryUnderAwning|";
         const float MaximumReduction = .25f;
         const float ShelteredReduction = .15f;
 
@@ -62,7 +63,7 @@ namespace CavesOfOoo.Core
             => ChoicesAt(ParentEntity, actor, zone, () => SurfaceReady(zone));
 
         internal static IEnumerable<RouteWorkMenu.Entry> ChoicesAt(Entity surface, Entity actor, Zone zone,
-            Func<bool> surfaceReady, bool underCover = false)
+            Func<bool> surfaceReady, bool underCover = false, string coverName = null, string coveredPrefix = null)
         {
             var clock = TurnManager.Active;
             if (clock == null || !RouteWorkMenu.ActorReady(actor, zone)
@@ -88,8 +89,8 @@ namespace CavesOfOoo.Core
             if (pack == null || !Available()) yield break;
 
             float maximum = underCover ? ShelteredReduction : MaximumReduction;
-            string prefix = underCover ? ShelteredPrefix : Prefix;
-            string place = underCover ? "under the guest-cloth" : "on the drying shelf";
+            string prefix = underCover ? coveredPrefix ?? ShelteredPrefix : Prefix;
+            string place = underCover ? "under " + (coverName ?? "the guest-cloth") : "on the drying shelf";
             foreach (var item in pack.Objects)
             {
                 if (!WorldResourceActions.Carried(actor, item)

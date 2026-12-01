@@ -83,6 +83,7 @@
       "Class": "Carried",
       "Blueprint": "CampAwning",
       "Solid": false,
+      "ShelteredDrying": true,
       "GroundClass": "OpenGround",
       "Rounds": 1,
       "Protects": [],

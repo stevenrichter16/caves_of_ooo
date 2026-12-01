@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
     [Serializable] internal sealed class PackableFixtureRow
     {
         public string Kind, Class, Blueprint, GroundClass, Voice;
-        public bool Solid;
+        public bool Solid, ShelteredDrying;
         public int Rounds;
         public string[] Protects, Manifest;
     }
@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
         public string Class { get; }
         public string Blueprint { get; }
         public bool Solid { get; }
+        public bool ShelteredDrying { get; }
         public string GroundClass { get; }
         public int Rounds { get; }
         /// <summary>Dormant until protection tags exist (design 7.3); stored so a later slice needs no data migration.</summary>
@@ -41,6 +42,7 @@ namespace CavesOfOoo.Core
         internal PackableFixtureDefinition(PackableFixtureRow row)
         {
             Kind = row.Kind; Class = row.Class; Blueprint = row.Blueprint; Solid = row.Solid; GroundClass = string.IsNullOrEmpty(row.GroundClass) ? PlacementCheck.OpenGround : row.GroundClass;
+            ShelteredDrying = row.ShelteredDrying;
             Rounds = row.Rounds > 0 ? row.Rounds : 1; Voice = row.Voice ?? "";
             Protects = (row.Protects ?? new string[0]).ToList().AsReadOnly(); Manifest = (row.Manifest ?? new string[0]).ToList().AsReadOnly();
         }
@@ -136,9 +138,14 @@ namespace CavesOfOoo.Core
 
         private bool SupportsGuardAssignment => Kind is CampKinds.Box or CampKinds.PumpIntake;
         private bool SupportsPickupPlan => Kind is CampKinds.PumpIntake or CampKinds.Still;
+        private bool SupportsShelteredDrying => PackableFixtureRegistry.Get(Kind) is { ShelteredDrying: true } def
+            && ParentEntity?.BlueprintName == def.Blueprint;
+        private bool IsDryingCommand(string command) => SupportsShelteredDrying
+            && command?.StartsWith(FairWeatherDryingPart.AwningPrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
             || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command)
-            || Kind == CampKinds.Box && PeatWorksClayOrderPart.IsSupplyCommand(command);
+            || Kind == CampKinds.Box && PeatWorksClayOrderPart.IsSupplyCommand(command)
+            || IsDryingCommand(command);
 
         /// <summary>
         /// A carried-class kit that is not set down is inert: carried, dropped, or taken up it is no station and offers no work rows. Only the set-down state (and a handed-over
@@ -205,6 +212,11 @@ namespace CavesOfOoo.Core
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
             bool pumpIntake = Kind == CampKinds.PumpIntake;
+            if (SupportsShelteredDrying)
+            {
+                guide.How.Add("During a shower, stand on dry ground directly beside the set-down awning. Choose Air out for a damp item in your pack.");
+                guide.Limits.Add("One action removes up to 15 points of moisture. Frozen gear must thaw first.");
+            }
             if (installed && (pumpIntake || !HeldFixtureActions.IsPlayerHeld(ParentEntity))) return;
             if (!installed)
             {
@@ -265,23 +277,45 @@ namespace CavesOfOoo.Core
             // These installed tools preview their work. The actual menu still offers camp actions.
             if ((Kind == CampKinds.PumpIntake || Kind == CampKinds.FishTrap || Kind == CampKinds.Trough)
                 && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed) return;
-            AddActions(actor, rows);
+            AddActions(actor, zone, rows, retain: false);
             if (Kind == CampKinds.Guard) ParentEntity?.GetPart<FieldSiteDefensePart>()?.AddSparAction(actor, zone, rows);
         }
 
-        void AddActions(Entity actor, InventoryActionList rows)
+        void AddActions(Entity actor, Zone zone, InventoryActionList rows, bool retain)
         {
             HeldFixtureActions.AddActions(actor, ParentEntity, rows);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (Kind == CampKinds.Box) PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
+            if (SupportsShelteredDrying)
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, DryingChoices(actor, zone), retain);
+        }
+
+        private IEnumerable<RouteWorkMenu.Entry> DryingChoices(Entity actor, Zone zone)
+        {
+            var owner = ParentEntity;
+            var installation = owner.GetPart<InstallablePart>();
+            var shade = owner.GetPart<ShadePart>();
+            var render = owner.GetPart<RenderPart>();
+            int installedAt = SetTick, placement = PlacementSerial;
+            bool Ready() => owner.GetPart<PackableFixturePart>() == this && SupportsShelteredDrying
+                && installation is { State: InstallablePart.Installed, Mode: InstallablePart.Portable }
+                && installation.ParentEntity == owner && owner.GetPart<InstallablePart>() == installation
+                && shade?.ParentEntity == owner && owner.GetPart<ShadePart>() == shade && shade.Radius >= 1 && shade.Shading
+                && render is { Visible: true } && render.ParentEntity == owner && owner.GetPart<RenderPart>() == render
+                && installedAt >= 0 && SetTick == installedAt && PlacementSerial == placement
+                && WorldResourceActions.Ground(owner, zone) && owner.GetPart<PhysicsPart>()?.Takeable == false
+                && FairWeatherDryingPart.DryFooting(zone.GetEntityCell(owner), zone);
+            return FairWeatherDryingPart.ChoicesAt(owner, actor, zone, Ready, underCover: true,
+                coverName: "the awning", coveredPrefix: FairWeatherDryingPart.AwningPrefix);
         }
 
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
             {
-                AddActions(e.GetParameter<Entity>("Actor"), e.GetParameter<InventoryActionList>("Actions"));
+                var actor = e.GetParameter<Entity>("Actor");
+                AddActions(actor, PreparationActions.ZoneFor(e, actor), e.GetParameter<InventoryActionList>("Actions"), retain: true);
                 return true;
             }
             if (e.ID == "InventoryAction")
@@ -289,6 +323,11 @@ namespace CavesOfOoo.Core
                 string command = e.GetStringParameter("Command");
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone");
                 var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+                if (IsDryingCommand(command))
+                {
+                    e.Handled = RouteWorkMenu.Act(ParentEntity, e);
+                    return !e.Handled;
+                }
                 if (OwnsInventoryReceipt(command))
                 {
                     e.Handled = FieldPickupPlanPart.IsCommand(command)
