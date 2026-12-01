@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             actions.AddActionWithHint("Schedule merchant pickup",
                 $"schedule daily pickup from {site} (At least {DramAmount(minimum)} per unit)", ScheduleKey(quote, minimum, next),
-                $"First check {DawnLabel(next)}. Route rechecked. Now {LotText(quote)} at {x},{y}. {WalkingTerms(quote)} "
+                $"Recheck {DawnLabel(next)}. Now {LotText(quote)} at {x},{y}. {WalkingTerms(quote)} "
                     + $"Buyer pays the fare. Collect from {PickupBuyerName} after delivery. {DailyReturnSteps} steps max loaded.",
                 '\0', 54, time: ActionTime.Free);
             return true;

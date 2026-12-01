@@ -89,15 +89,26 @@ namespace CavesOfOoo.Tests
                 .And.Contain(namedCamp ? "Field camp at 40,10" : "camp box at 17,10").And.Not.Contain("~"));
         }
 
-        [Test]
-        public void DailyQuoteSeparatesTodayPlanningFromTheDawnAgreement()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DailyQuoteSeparatesTodayPlanningFromTheDawnAgreement(bool namedCamp)
         {
+            if (namedCamp)
+            {
+                box.GetPart<PackableFixturePart>().CampName = "Home";
+                buyer.Properties["LocalPersonalName"] = "Brinna Lowbank";
+                moss.GetPart<StackerPart>().StackCount = 2;
+                Assert.IsTrue(zone.MoveEntity(box, 40, 10));
+                Tick(WorldClock.DayLengthTicks * 8);
+            }
             var quote = Row(buyer, Schedule);
             int width = Math.Max(48, quote.Display.Length + 7) - 4;
             string shown = string.Join(" ", WorldActionMenuUI.WrapHint(quote.Hint, width, 3));
-            Assert.That(shown, Does.Contain("day 2, Dawn").And.Contain("Route rechecked")
-                .And.Contain("3 fire-moss").And.Contain("4 steps to pickup, 5 loaded")
-                .And.Contain("Buyer pays the fare").And.Contain($"Collect from {buyer.GetDisplayName()} after delivery")
+            Assert.That(shown, Does.Contain(namedCamp ? "Recheck day 10, Dawn" : "Recheck day 2, Dawn")
+                .And.Contain(namedCamp ? "2 fire-moss" : "3 fire-moss")
+                .And.Contain(namedCamp ? "27 steps to pickup, 28 loaded" : "4 steps to pickup, 5 loaded")
+                .And.Contain("Buyer pays the fare")
+                .And.Contain(namedCamp ? "Collect from Brinna Lowbank after delivery" : $"Collect from {buyer.GetDisplayName()} after delivery")
                 .And.Contain("64 steps max loaded")
                 .And.Not.Contain("~"));
             Assert.That(quote.Display, Does.Contain("per unit"));
