@@ -18,10 +18,21 @@ namespace CavesOfOoo.Tests
   [SetUp]public void Setup(){factory=new EntityFactory();factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath,"Resources/Content/Blueprints/Objects.json")));
    factory.LoadBlueprints("{\"Objects\":[{\"Name\":\"PouredLiquidPool\",\"Parts\":[{\"Name\":\"Render\",\"Params\":[{\"Key\":\"DisplayName\",\"Value\":\"poured liquid\"}]},{\"Name\":\"Physics\",\"Params\":[]},{\"Name\":\"LiquidPool\",\"Params\":[]}],\"Tags\":[{\"Key\":\"Terrain\",\"Value\":\"\"}]}]}");
    oldFactory=MaterialReactionResolver.Factory;MaterialReactionResolver.Factory=factory;saved=new Dictionary<string,LiquidDefinition>((Dictionary<string,LiquidDefinition>)Registry.GetValue(null));initialized=(bool)Init.GetValue(null);
-   LiquidRegistry.InitializeFromJsonSources(Directory.GetFiles(Path.Combine(Application.dataPath,"Resources/Content/Data/LiquidDefinitions"),"*.json").Select(File.ReadAllText));actor=factory.CreateEntity("Player");zone=new Zone("liquid-vessel-adversarial");Assert.True(zone.AddEntity(actor,10,10));}
+   LiquidRegistry.InitializeFromJsonSources(Directory.GetFiles(Path.Combine(Application.dataPath,"Resources/Content/Data/LiquidDefinitions"),"*.json").Select(File.ReadAllText));actor=factory.CreateEntity("Player");zone=new Zone("liquid-vessel-adversarial");Assert.True(zone.AddEntity(actor,10,10));
+   var sourceCell = zone.GetCell(11, 10);
+   sourceCell.Explored = sourceCell.IsVisible = true;
+  }
   [TearDown]public void Cleanup(){FactoryProbe.Callback=null;MaterialReactionResolver.Factory=oldFactory;var d=(Dictionary<string,LiquidDefinition>)Registry.GetValue(null);d.Clear();foreach(var p in saved)d[p.Key]=p.Value;Init.SetValue(null,initialized);}
   Entity Flask(string id="",int volume=0,int capacity=12){var e=new Entity{ID=Guid.NewGuid().ToString("N")};e.SetTag("Item");e.AddPart(new PhysicsPart{Takeable=true});e.AddPart(new LiquidVesselPart{LiquidId=id,Volume=volume,Capacity=capacity});Assert.True(actor.GetPart<InventoryPart>().AddObject(e));return e;}
-  Entity Pool(string id,int volume,int x=11,int y=10){var e=new Entity{ID=Guid.NewGuid().ToString("N")};e.AddPart(new PhysicsPart());e.AddPart(new LiquidPoolPart{LiquidId=id,Volume=volume});Assert.True(zone.AddEntity(e,x,y));return e;}
+  Entity Pool(string id, int volume, int x = 11, int y = 10)
+  {
+   var pool = new Entity { ID = Guid.NewGuid().ToString("N") };
+   pool.AddPart(new PhysicsPart());
+   pool.AddPart(new RenderPart());
+   pool.AddPart(new LiquidPoolPart { LiquidId = id, Volume = volume });
+   Assert.True(zone.AddEntity(pool, x, y));
+   return pool;
+  }
   string Fill(Entity flask,Entity pool)=>InventorySystem.GetActions(actor,flask).Single(a=>a.Name=="FillLiquid"&&a.Command.Split('|')[1]==Uri.EscapeDataString(pool.ID)).Command;
   string Pour(Entity flask,int x,int y)=>InventorySystem.GetActions(actor,flask).Single(a=>a.Name=="PourLiquid"&&a.Command.EndsWith("|"+x+"|"+y)).Command;
   bool Act(Entity item,string command)=>InventorySystem.PerformAction(actor,item,command,zone);

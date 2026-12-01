@@ -25,9 +25,17 @@ namespace CavesOfOoo.Tests
 
         // ── liquid vessels ──
 
+        Entity VisibleWaterPool(int volume)
+        {
+            var pool = Pool(volume, "water", 11, 10);
+            var cell = Zone.GetEntityCell(pool);
+            cell.Explored = cell.IsVisible = true;
+            return pool;
+        }
+
         [Test] public void APoolsOwnMenuOffersToFillTheFlask_RunByTheFlask_AndNoOtherCellDoes()
         {
-            var pool = Pool(5, "water", 11, 10); Place("Grass", 12, 10); Assert.IsEmpty(Rows(11, 10, "FillLiquid"), "no vessel carried"); var flask = Flask(0, "water", 12);
+            var pool = VisibleWaterPool(5); Place("Grass", 12, 10); Assert.IsEmpty(Rows(11, 10, "FillLiquid"), "no vessel carried"); var flask = Flask(0, "water", 12);
             var rows = Rows(11, 10, "FillLiquid"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(flask, rows[0].Via);
             Assert.AreEqual(Choice(flask, "FillLiquidVessel|"), rows[0].Command, "the very command the pack row runs"); Assert.AreEqual(ActionTime.OneAction, rows[0].Time); Assert.IsEmpty(Rows(12, 10, "FillLiquid"), "a cell with no pool");
             Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(5, Units(flask)); Assert.AreEqual(0, PoolUnits(11, 10));
@@ -50,7 +58,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TwoFlasksThatHoldDifferentlyEachOfferToFillFromThePool_AndSayWhichIsWhich()
         {
-            Pool(9, "water", 11, 10); var empty = Flask(0, "water", 12); var part = Flask(5, "water", 12); var other = Flask(5, "water", 12);
+            VisibleWaterPool(9); var empty = Flask(0, "water", 12); var part = Flask(5, "water", 12); var other = Flask(5, "water", 12);
             StringAssert.Contains("(2)", Groups(11, 10, ToolGroups.Fill).Single().Display);
             var rows = Listed(11, 10, ToolGroups.Fill); Assert.AreEqual(2, rows.Count, string.Join(" / ", rows.Select(r => r.Display)));
             Assert.AreEqual(1, rows.Count(r => r.Via == empty && r.Display.Contains("(empty)"))); Assert.AreEqual(1, rows.Count(r => (r.Via == part || r.Via == other) && r.Display.Contains("(5/12 water)")), "two flasks that hold the same are one choice");
@@ -238,7 +246,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ThreeVesselsAtAPoolAreOneFillRowThatOpensTheirList()
         {
-            Pool(20, "water", 11, 10); Flask(0, "water", 12); Flask(5, "water", 12); Flask(3, "water", 12);
+            VisibleWaterPool(20); Flask(0, "water", 12); Flask(5, "water", 12); Flask(3, "water", 12);
             var group = Groups(11, 10, ToolGroups.Fill); Assert.AreEqual(1, group.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); StringAssert.Contains("(3)", group[0].Display); Assert.AreEqual(3, Listed(11, 10, ToolGroups.Fill).Count(a => a.Name == "FillLiquid"));
         }
 

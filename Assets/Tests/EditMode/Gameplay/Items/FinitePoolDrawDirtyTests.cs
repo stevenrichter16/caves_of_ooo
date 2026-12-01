@@ -35,6 +35,8 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.AddEntity(actor,10,10));
             source=Owner("SpreadDrawPoint"); pool=new LiquidPoolPart{LiquidId="water",Volume=3};source.AddPart(pool);
             Assert.True(zone.AddEntity(source,11,10));
+            var sourceCell = zone.GetEntityCell(source);
+            sourceCell.Explored = sourceCell.IsVisible = true;
             ZoneRenderHooks.CellDirtyCallback=(x,y,r)=>dirty.Add((x,y,r)); ZoneRenderHooks.FullDirtyCallback=r=>Assert.Fail("Finite source requested full redraw: "+r);
             dirty.Clear();
         }
@@ -146,7 +148,11 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(3, flask.Volume);
                 switch (change)
                 {
-                    case "moved-source": Assert.True(zone.MoveEntity(source, 11, 11)); break;
+                    case "moved-source":
+                        var destination = zone.GetCell(11, 11);
+                        destination.Explored = destination.IsVisible = true;
+                        Assert.True(zone.MoveEntity(source, destination.X, destination.Y));
+                        break;
                     case "new-pool-part": Assert.True(source.RemovePart(pool)); source.AddPart(replacementPool); break;
                     case "new-flask-part": Assert.True(vessel.RemovePart(flask)); vessel.AddPart(replacementFlask); break;
                     case "dropped-flask": Assert.True(pack.RemoveObject(vessel)); Assert.True(zone.AddEntity(vessel, 10, 11)); break;

@@ -34,7 +34,12 @@ namespace CavesOfOoo.Tests
         }
         Entity Pool(string blueprint)
         {
-            var pool=factory.CreateEntity(blueprint); Assert.True(zone.AddEntity(pool,11,10)); pool.GetPart<TileStateSourcePart>().Seed(zone,11,10); return pool;
+            var pool = factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(pool, 11, 10));
+            var cell = zone.GetEntityCell(pool);
+            cell.Explored = cell.IsVisible = true;
+            pool.GetPart<TileStateSourcePart>().Seed(zone, 11, 10);
+            return pool;
         }
         string Command(Entity pool) => "FillLiquidVessel|" + Uri.EscapeDataString(pool.ID) + "|" + Uri.EscapeDataString(pool.GetPart<LiquidPoolPart>().LiquidId);
         [TestCase("BrinePool","brine")][TestCase("MirePool","bog-mire")]

@@ -52,13 +52,17 @@ namespace CavesOfOoo.Core
                     }
                     var pool = source.GetPart<LiquidPoolPart>();
                     if (!canDrawPool || ValidSource(zone, actor, source, pool, part) != null) continue;
+                    var contacts = VisiblePoolContacts(actor, source, zone).ToArray();
+                    if (contacts.Length == 0) continue;
                     string name = LiquidRegistry.Get(pool.LiquidId).DisplayName ?? pool.LiquidId;
-                    var at = zone.GetEntityPosition(source);
+                    var at = contacts[0];
                     int amount = Math.Min(part.Capacity - part.Volume, pool.Volume);
-                    actions.AddActionWithHint("FillLiquid", "fill with " + name + " (" + at.x + "," + at.y + ")",
+                    var row = actions.AddActionWithHint("FillLiquid", "fill with " + name + " (" + at.X + "," + at.Y + ")",
                         FillPrefix + Encode(source.ID) + "|" + Encode(pool.LiquidId),
                         $"Draw {amount} {name}. {pool.Volume - amount} left in the source.", '\0', 19)
-                        .AtEntity(zone, source).InGroup(ToolGroups.Fill);
+                        .InGroup(ToolGroups.Fill);
+                    row.VisibleWorldTarget = source;
+                    foreach (var contact in contacts) row.AtCell(contact.X, contact.Y);
                 }
             }
             if (part.Volume == 0) return;
@@ -122,11 +126,13 @@ namespace CavesOfOoo.Core
             if (!PoolRecipient(actor, vessel, zone, part)) return Reject(actor, vessel, command, "invalid-participant");
             string invalid = ValidSource(zone, actor, source, pool, part);
             if (invalid != null) return Reject(actor, vessel, command, invalid);
+            if (!VisiblePoolContacts(actor, source, zone).Any()) return Reject(actor, vessel, command, "source-not-visible");
             if (pool.LiquidId != expectedLiquid) return Reject(actor, vessel, command, "source-liquid-changed");
             if (part.Volume == part.Capacity) return Reject(actor, vessel, command, "full");
             var pack = actor.GetPart<InventoryPart>();
             if (!StagePoolDraw(actor, vessel, part, source, pool, zone, command, transaction,
-                    () => actor.GetPart<InventoryPart>() == pack && PoolRecipient(actor, vessel, zone, part), announceCarriedFill: true))
+                    () => actor.GetPart<InventoryPart>() == pack && PoolRecipient(actor, vessel, zone, part)
+                        && VisiblePoolContacts(actor, source, zone).Any(), announceCarriedFill: true))
                 return Reject(actor, vessel, command, "source-in-use");
             if (own) transaction.Commit();
             return true;
@@ -508,6 +514,14 @@ namespace CavesOfOoo.Core
                 && zone.GetCell(stance.X, stance.Y) == stance && zone.GetEntityCell(source) is { } sourceCell
                 && Math.Max(Math.Abs(stance.X - sourceCell.X), Math.Abs(stance.Y - sourceCell.Y)) == 1;
         }
+
+        private static IEnumerable<Cell> VisiblePoolContacts(Entity actor, Entity source, Zone zone)
+        {
+            foreach (var cell in zone.GetOccupiedCells(source))
+                if (SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) <= 1
+                    && WorldResourceActions.DisclosedGroundOccupant(source, zone, cell)) yield return cell;
+        }
+
         static string ValidDestination(Zone zone, Entity actor, string liquidId, int x, int y, out Entity pool)
         {
             pool = null; var cell = zone.GetCell(x, y);

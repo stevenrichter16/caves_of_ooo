@@ -11,6 +11,8 @@ namespace CavesOfOoo.Tests
         Entity Hearth(float temperature = 450f, bool owned = true)
         {
             var h = Place("CampHearth");
+            var cell = Zone.GetEntityCell(h);
+            cell.IsVisible = cell.Explored = true;
             if (owned) { h.AddPart(new InstallationMarkerPart { InstallationId = "player:" + h.ID, Origin = HeldFixtureActions.PlayerOrigin, RetainZone = true });
                 var i = h.GetPart<InstallablePart>() ?? new InstallablePart(); if (h.GetPart<InstallablePart>() == null) h.AddPart(i); i.State = InstallablePart.Installed; i.Mode = InstallablePart.Portable; }
             h.GetPart<ThermalPart>().Temperature = temperature;

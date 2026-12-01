@@ -57,6 +57,8 @@ namespace CavesOfOoo.Tests
         public void NaturalFrozenWaterCannotBeDrawnUntilItsActualColdStateIsCleared(string state, bool flask)
         {
             var source = Place("WaterPuddle"); var vessel = flask ? Flask(0) : Skin(); int original = source.GetPart<LiquidPoolPart>().Volume;
+            var cell = Zone.GetEntityCell(source);
+            cell.IsVisible = cell.Explored = true;
             if (state == "cold") source.GetPart<ThermalPart>().Temperature = -10;
             else if (state == "frozen") source.ApplyEffect(new FrozenEffect(1)); else Zone.TileState.WriteCoating(11, 10, "ice", 5);
             string command = flask ? "FillLiquidVessel|" + Id(source) + "|water" : "FillWaterskin";
@@ -65,6 +67,8 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)] public void WarmFiniteWaterStillFillsWithoutCreatingVolume(bool flask)
         {
             var source = Place("WaterPuddle"); var vessel = flask ? Flask(0) : Skin(); int original = source.GetPart<LiquidPoolPart>().Volume;
+            var cell = Zone.GetEntityCell(source);
+            cell.IsVisible = cell.Explored = true;
             Assert.True(Act(vessel, flask ? "FillLiquidVessel|" + Id(source) + "|water" : "FillWaterskin")); Assert.AreEqual(original, Units(vessel) + source.GetPart<LiquidPoolPart>().Volume);
         }
     }

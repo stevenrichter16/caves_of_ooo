@@ -95,7 +95,13 @@ namespace CavesOfOoo.Tests
                     Assert.True(Actor.ApplyEffect(new ParchedEffect(),null,Zone));Assert.True(Use(item,"DrinkWaterskin"));Assert.AreEqual(skin.Capacity-1,skin.Charges);break;
                 case "LiquidVessel":
                     var vessel=item.GetPart<LiquidVesselPart>();Assert.False(InventorySystem.GetActions(Actor,item).Any(a=>a.Command.StartsWith("FillLiquidVessel|")));
-                    var pool=new Entity{ID="crop-use-water",BlueprintName="test-water"};pool.AddPart(new PhysicsPart{Takeable=false});pool.AddPart(new LiquidPoolPart{LiquidId="water",Volume=6});Assert.True(Zone.AddEntity(pool,6,5));
+                    var pool = new Entity { ID = "crop-use-water", BlueprintName = "test-water" };
+                    pool.AddPart(new PhysicsPart { Takeable = false });
+                    pool.AddPart(new RenderPart());
+                    pool.AddPart(new LiquidPoolPart { LiquidId = "water", Volume = 6 });
+                    Assert.True(Zone.AddEntity(pool, 6, 5));
+                    var poolCell = Zone.GetEntityCell(pool);
+                    poolCell.Explored = poolCell.IsVisible = true;
                     var fill=InventorySystem.GetActions(Actor,item).Single(a=>a.Command.StartsWith("FillLiquidVessel|"));Assert.True(Use(item,fill.Command));Assert.AreEqual(6,vessel.Volume);Assert.Zero(pool.GetPart<LiquidPoolPart>().Volume);
                     var pour=InventorySystem.GetActions(Actor,item).Single(a=>a.Command.StartsWith("PourLiquidVessel|")&&a.Command.EndsWith("|5|6"));Assert.True(Use(item,pour.Command),"pour action: "+MessageLog.GetLast());Assert.Zero(vessel.Volume);Assert.True(Zone.GetReadOnlyEntities().Any(e=>e.BlueprintName=="PouredLiquidPool"&&e.GetPart<LiquidPoolPart>().Volume==6),"Poured pool must hold six: "+string.Join(",",Zone.GetReadOnlyEntities().Where(e=>e.HasPart<LiquidPoolPart>()).Select(e=>e.BlueprintName+":"+e.GetPart<LiquidPoolPart>().Volume)));break;
                 case "Light":
@@ -103,6 +109,8 @@ namespace CavesOfOoo.Tests
                     Assert.True(InventorySystem.UnequipItem(Actor,item));map.Compute(Zone);Assert.AreEqual(unheld,map.GetBrightness(5,5),0.0001f);break;
                 case "Torch":
                     Assert.True(InventorySystem.Equip(Actor,item));Assert.False(Use(item,"LightTorch"));Assert.True(Zone.AddEntity(Factory.CreateEntity("Campfire"),6,5));
+                    var fireCell = Zone.GetCell(6, 5);
+                    fireCell.Explored = fireCell.IsVisible = true;
                     Assert.True(Use(item,"LightTorch"));Assert.True(item.GetPart<LightSourcePart>().Enabled);float fuel=item.GetPart<FuelPart>().FuelMass;
                     var turn=GameEvent.New("EndTurn");turn.SetParameter("Zone",Zone);Actor.FireEventAndRelease(turn);Assert.Less(item.GetPart<FuelPart>().FuelMass,fuel);
                     Assert.True(Use(item,"ExtinguishTorch"));Assert.False(item.GetPart<LightSourcePart>().Enabled);break;

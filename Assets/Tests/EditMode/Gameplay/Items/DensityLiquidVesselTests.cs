@@ -24,7 +24,7 @@ namespace CavesOfOoo.Tests
   [TearDown]public void Cleanup(){MaterialReactionResolver.Factory=oldFactory;var d=(Dictionary<string,LiquidDefinition>)Registry.GetValue(null);d.Clear();foreach(var p in saved)d[p.Key]=p.Value;Init.SetValue(null,initialized);}
   Entity Flask(string id="",int volume=0,int capacity=12){var e=factory.CreateEntity("PhysicalObject");e.SetTag("Item");e.GetPart<PhysicsPart>().Takeable=true;
    var type=typeof(Part).Assembly.GetType("CavesOfOoo.Core.LiquidVesselPart");Assert.NotNull(type,"general liquid carry/pour Part is missing");var p=(Part)Activator.CreateInstance(type);Set(p,"LiquidId",id);Set(p,"Volume",volume);Set(p,"Capacity",capacity);e.AddPart(p);Assert.True(actor.GetPart<InventoryPart>().AddObject(e));return e;}
-  Entity Pool(string id,int volume,int x=11,int y=10){var e=new Entity{ID=Guid.NewGuid().ToString("N"),BlueprintName="fixture-pool"};e.AddPart(new PhysicsPart());e.AddPart(new RenderPart());e.AddPart(new LiquidPoolPart{LiquidId=id,Volume=volume});Assert.True(zone.AddEntity(e,x,y));return e;}
+  Entity Pool(string id,int volume,int x=11,int y=10){var e=new Entity{ID=Guid.NewGuid().ToString("N"),BlueprintName="fixture-pool"};e.AddPart(new PhysicsPart());e.AddPart(new RenderPart());e.AddPart(new LiquidPoolPart{LiquidId=id,Volume=volume});Assert.True(zone.AddEntity(e,x,y));var cell=zone.GetCell(x,y);cell.Explored=true;cell.IsVisible=true;return e;}
   static void Set(Part p,string n,object v)=>p.GetType().GetField(n).SetValue(p,v);
   static T Get<T>(Entity e,string n)=>(T)e.GetPart("LiquidVessel").GetType().GetField(n).GetValue(e.GetPart("LiquidVessel"));
   string Fill(Entity flask,Entity pool)=>InventorySystem.GetActions(actor,flask).Single(a=>a.Name=="FillLiquid"&&a.Command.Split('|')[1]==Uri.EscapeDataString(pool.ID)).Command;
@@ -86,6 +86,89 @@ namespace CavesOfOoo.Tests
    Assert.That(PoolMenuStatus(Pool("bog-mire", 0, 10, 11)), Is.Empty);
    Pool("acid", 5);
    Assert.That(PoolMenuStatus(nearby), Is.Empty);
+  }
+
+  [TestCase(false)]
+  [TestCase(true)]
+  public void PackFillDoesNotListAnUnseenPool(bool explored)
+  {
+   var flask = Flask();
+   var pool = Pool("water", 7);
+   var cell = zone.GetEntityCell(pool);
+   cell.Explored = explored;
+   cell.IsVisible = false;
+
+   Assert.That(InventorySystem.GetActions(actor, flask).Any(a => a.Name == "FillLiquid"), Is.False);
+  }
+
+  [TestCase(false)]
+  [TestCase(true)]
+  public void PackFillRevalidatesVisibilityOfTheSelectedPool(bool movePool)
+  {
+   var flask = Flask();
+   var pool = Pool("water", 7);
+   string command = Fill(flask, pool);
+   if (movePool) Assert.True(zone.MoveEntity(pool, 10, 11));
+   var cell = zone.GetEntityCell(pool);
+   cell.Explored = true;
+   cell.IsVisible = false;
+
+   Assert.That(Act(flask, command), Is.False);
+   Assert.That(Get<int>(flask, "Volume"), Is.Zero);
+   Assert.That(Get<string>(flask, "LiquidId"), Is.Empty);
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(7));
+
+   cell.IsVisible = true;
+   Assert.That(Act(flask, Fill(flask, pool)), Is.True);
+   Assert.That(Get<int>(flask, "Volume"), Is.EqualTo(7));
+   Assert.That(Get<string>(flask, "LiquidId"), Is.EqualTo("water"));
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.Zero);
+  }
+
+  [Test]
+  public void PackFillRollsBackIfTheSelectedPoolIsHiddenBeforeCommit()
+  {
+   var flask = Flask();
+   var pool = Pool("water", 7);
+   var transaction = new InventoryTransaction();
+   try
+   {
+    Assert.That(LiquidVesselService.TryAct(actor, flask, zone, Fill(flask, pool), transaction), Is.True);
+    Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.Zero);
+    zone.GetEntityCell(pool).IsVisible = false;
+
+    Assert.Throws<InvalidOperationException>(() => transaction.Commit());
+   }
+   finally
+   {
+    transaction.Rollback();
+   }
+   Assert.That(Get<int>(flask, "Volume"), Is.Zero);
+   Assert.That(Get<string>(flask, "LiquidId"), Is.Empty);
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(7));
+  }
+
+  [Test]
+  public void FillFromAWidePoolRequiresAVisibleReachableEdge()
+  {
+   var flask = Flask();
+   var pool = Pool("oil", 7, 12, 10);
+   Assert.True(zone.RemoveEntity(pool));
+   pool.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;-1,0" });
+   Assert.True(zone.AddEntity(pool, 12, 10));
+   var edge = zone.GetCell(11, 10);
+   edge.Explored = true;
+   Assert.False(InventorySystem.GetActions(actor, flask).Any(a => a.Name == "FillLiquid"));
+
+   edge.IsVisible = true;
+   zone.GetCell(12, 10).IsVisible = false;
+   var packRow = InventorySystem.GetActions(actor, flask).Single(a => a.Name == "FillLiquid");
+   StringAssert.Contains("(11,10)", packRow.Display);
+   var worldRow = WorldInteractionSystem.GatherCellActions(pool, edge, actor).Single(a => a.Name == "FillLiquid");
+   Assert.AreEqual(packRow.Command, worldRow.Command);
+   Assert.True(Act(flask, worldRow.Command));
+   Assert.That(Get<int>(flask, "Volume"), Is.EqualTo(7));
+   Assert.That(pool.GetPart<LiquidPoolPart>().Volume, Is.Zero);
   }
 
   [TestCase("water")][TestCase("oil")][TestCase("acid")]

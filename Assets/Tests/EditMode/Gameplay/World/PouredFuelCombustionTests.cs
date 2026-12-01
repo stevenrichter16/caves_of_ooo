@@ -56,8 +56,10 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void ActualPourBurnAndStaleRecoveryCannotReuseTheSameOil()
         {
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
             var flask = Flask(1, "oil"); Assert.True(Act(flask, PourRow(flask)));
-            var pool = Zone.GetCell(11, 10).Objects.Single(e => e.BlueprintName == "PouredLiquidPool");
+            var pool = cell.Objects.Single(e => e.BlueprintName == "PouredLiquidPool");
             string recovery = FillRow(flask, pool); Ignite();
             Assert.False(Act(flask, recovery)); Assert.Zero(Units(flask));
             Assert.False(Actions(flask).Any(a => a.Name == "FillLiquid"));
@@ -65,6 +67,8 @@ namespace CavesOfOoo.Tests
         [Test] public void CollectionBeforeIgnitionRemainsAnAlternative()
         {
             var flask = Flask(0); var pool = Poured(3);
+            var cell = Zone.GetEntityCell(pool);
+            cell.IsVisible = cell.Explored = true;
             Assert.True(Act(flask, FillRow(flask, pool)));
             Assert.AreEqual(3, Units(flask)); Assert.Null(Zone.GetEntityCell(pool));
             Ignite(); Assert.AreEqual(3, Units(flask));
