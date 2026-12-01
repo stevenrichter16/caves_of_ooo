@@ -1,3 +1,16 @@
+**A booked box explains what the porter will take — December 1, 2026.**
+Brinna quoted two fire-moss, with 27 steps to pickup and 26 loaded.
+The daily agreement booked at dawn. C and F1 showed the exact reserved
+lot, held payment and why Open was unavailable. The original moss went
+to the porter, then to Brinna. The same box reopened with only the spare
+timber. The buyer paid the eight-dram fare and the seller collected five
+after receipt. Both fresh Continues preserved the corresponding state.
+The private archive supplied one unrelated timber. Signed universal
+Mac runtime `80ef4f1f5`, all 240 focused tests passed. This live record
+qualifies the pending quote and payment reader sequence. Next distinguish
+standard, saved and remembered route choices in the loading menu.
+[Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Settling trays, pump outlets and loaded camps — December 1, 2026.**
 A full tray showed its four ready catches. With room for two, ordinary
 Gather took two and left two through Continue. The setup used a private
