@@ -1,3 +1,13 @@
+**The Gleaners' porter remembers a route after two matching deliveries — December 1, 2026.**
+The signed `f426367ed` Mac app distinguished Standard from a player walk named
+“remembered walk.” The first standard trip took eight steps. The next two
+followed the same five-step walk and earned a Remembered choice. The player
+waited for a blocked lane to clear, booked the remembered route for four
+drams and used fresh Continue. The porter delivered the same box to the
+shelf and was paid. All 135 focused cases passed. Next distinguish the
+screening destinations in Recipes and record what winnowing produced.
+[Action audit and exact coverage](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **A booked box explains what the porter will take — December 1, 2026.**
 Brinna quoted two fire-moss, with 27 steps to pickup and 26 loaded.
 The daily agreement booked at dawn. C and F1 showed the exact reserved
@@ -7,8 +17,7 @@ timber. The buyer paid the eight-dram fare and the seller collected five
 after receipt. Both fresh Continues preserved the corresponding state.
 The private archive supplied one unrelated timber. Signed universal
 Mac runtime `80ef4f1f5`, all 240 focused tests passed. This live record
-qualifies the pending quote and payment reader sequence. Next distinguish
-standard, saved and remembered route choices in the loading menu.
+qualifies the pending quote and payment reader sequence.
 [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Settling trays, pump outlets and loaded camps — December 1, 2026.**
