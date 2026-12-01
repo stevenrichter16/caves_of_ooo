@@ -6,9 +6,14 @@ equally filled vessels into one row. Three or more choices now open
 under Condense water, with marked flasks first. The exact selected
 vessel and the common stock still settle together. Baseline play
 reproduced the missing choice at an existing natural vent. The first
-candidate restored every row and exposed a crowded menu. Packaged
-verification of the consolidated result is pending.
-[Condenser rules](MACHINE-SYSTEMS-DESIGN.md#steam-caught-in-either-water-only-vessel-can-serve-an-ordinary-crop)
+candidate restored every row and exposed a crowded menu. The final
+signed Mac `2aae2eff9` grouped 12 destinations. F1 kept the exact
+Garden water selection. The paid catch and a tray's scale shared one
+four-catch supply. One pack action pressed the scale into heat-proofing.
+Fresh Continue preserved both outputs and the remaining two catches.
+All 500 focused checks passed, with independent source and play review.
+[Condenser rules](MACHINE-SYSTEMS-DESIGN.md#steam-caught-in-either-water-only-vessel-can-serve-an-ordinary-crop) ·
+[Mac playtest](Verification/MachineSystems/CondenserVesselChoice20261201/README.md)
 
 **Bellows name the direction and settle the actual cloud move — December 1, 2026.**
 The pack and world action say which way a disclosed cloud moves by

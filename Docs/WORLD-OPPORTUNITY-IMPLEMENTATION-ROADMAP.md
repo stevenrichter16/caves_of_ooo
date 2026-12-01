@@ -399,6 +399,7 @@ same one-measure change. When the choices still look alike, they are
 numbered. Three or more choices open together under Condense water.
 Keeping an empty vessel for another kind of field work is an ordinary
 alternative to filling it with water.
+[Exact water and heat-proofing playtest](Verification/MachineSystems/CondenserVesselChoice20261201/README.md)
 
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible

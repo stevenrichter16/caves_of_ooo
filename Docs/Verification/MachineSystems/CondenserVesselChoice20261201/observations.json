@@ -1,0 +1,465 @@
+{
+  "fixture": {
+    "tick": 3610,
+    "player": "2126",
+    "actorPosition": [
+      15,
+      13
+    ],
+    "condenser": "2733",
+    "garden": "2734",
+    "spare": "2735",
+    "steam": [
+      {
+        "ID": "2105",
+        "x": 14,
+        "y": 16
+      },
+      {
+        "ID": "2106",
+        "x": 15,
+        "y": 16
+      },
+      {
+        "ID": "2383",
+        "x": 48,
+        "y": 7
+      },
+      {
+        "ID": "2384",
+        "x": 50,
+        "y": 7
+      }
+    ]
+  },
+  "build": {
+    "commit": "2aae2eff968ca8058ec638fced2026b6ef5b636d",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 22.531352
+  },
+  "checks": {
+    "red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "compact-red": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "final": {
+      "total": 500,
+      "passed": 500,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "vent-ready": {
+      "turn": 3630,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [],
+      "heatProofing": [],
+      "files": {
+        "Quick.json": "b1bea70af305cdd87009c4e2d17575f707b65c9f8d37f200ce037e2d933c4a68",
+        "Quick.json.bak": "474348ecbd9705777e88aee8d6f8e02a410f942feb34b14b79704df7fe6b437e",
+        "Quick.sav.gz": "8bed33310dc25b0196d0db847ab26278de72387b7000fd20bf17135a3eb96adb",
+        "Quick.sav.gz.bak": "41f0515a0f1c85c8ea655bf83e79d51bccb88f99545357ee57be59d3ff6b4987"
+      }
+    },
+    "garden-filled": {
+      "turn": 3640,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": true,
+          "available": 3,
+          "capacity": 4,
+          "last": 3630
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [],
+      "heatProofing": [],
+      "files": {
+        "Quick.json": "13df1642d67022a01ff4d5113b507e2e65b4248c31a02d030554fd69a14585d7",
+        "Quick.json.bak": "b1bea70af305cdd87009c4e2d17575f707b65c9f8d37f200ce037e2d933c4a68",
+        "Quick.sav.gz": "4bd8dbec5af838b1e44adf928659577b7b59a4bbedaf5f51d385c4619548d58c",
+        "Quick.sav.gz.bak": "8bed33310dc25b0196d0db847ab26278de72387b7000fd20bf17135a3eb96adb"
+      }
+    },
+    "garden-continued": {
+      "turn": 3640,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": true,
+          "available": 3,
+          "capacity": 4,
+          "last": 3630
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [],
+      "heatProofing": [],
+      "files": {
+        "Quick.json": "54fd5f8f08c75310634ae96fd3239c6f5fb3f3e57aed4c65c3b5220c5a6c8cfa",
+        "Quick.json.bak": "13df1642d67022a01ff4d5113b507e2e65b4248c31a02d030554fd69a14585d7",
+        "Quick.sav.gz": "223261c790e4dda29ec4fbe7798a16e1e9d4bf6bcb3cfa45e586f049c954c3d4",
+        "Quick.sav.gz.bak": "4bd8dbec5af838b1e44adf928659577b7b59a4bbedaf5f51d385c4619548d58c"
+      }
+    },
+    "tray-scale": {
+      "turn": 3650,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": true,
+          "available": 2,
+          "capacity": 4,
+          "last": 3630
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [
+        {
+          "id": "2737",
+          "count": 1
+        }
+      ],
+      "heatProofing": [],
+      "files": {
+        "Quick.json": "a3b92e5e5d92dc44b273558bf9b1615fc13b2ce1359c05a7ce659f09d25cb2c5",
+        "Quick.json.bak": "54fd5f8f08c75310634ae96fd3239c6f5fb3f3e57aed4c65c3b5220c5a6c8cfa",
+        "Quick.sav.gz": "75b886b1544f6da3171be55a17a42434d489fc1505caa213c1f1057eab4178ec",
+        "Quick.sav.gz.bak": "223261c790e4dda29ec4fbe7798a16e1e9d4bf6bcb3cfa45e586f049c954c3d4"
+      }
+    },
+    "scale-as-heat-proofing": {
+      "turn": 3660,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": true,
+          "available": 2,
+          "capacity": 4,
+          "last": 3630
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [],
+      "heatProofing": [
+        {
+          "id": "2235",
+          "volume": 1
+        }
+      ],
+      "files": {
+        "Quick.json": "186da88a1db80f2d88f5493bbfcdfc6a562150be752c8dfddfe30cd240304e2c",
+        "Quick.json.bak": "a3b92e5e5d92dc44b273558bf9b1615fc13b2ce1359c05a7ce659f09d25cb2c5",
+        "Quick.sav.gz": "0f1dc8e51b4bf3fa808ce1b0a7970570b1312b25099965fe4313d08082021ed2",
+        "Quick.sav.gz.bak": "75b886b1544f6da3171be55a17a42434d489fc1505caa213c1f1057eab4178ec"
+      }
+    },
+    "proofing-continued": {
+      "turn": 3660,
+      "hp": "343/400",
+      "position": [
+        15,
+        15
+      ],
+      "vessels": {
+        "garden": {
+          "id": "2734",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "2735",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "vents": [
+        {
+          "id": "2105",
+          "at": [
+            14,
+            16
+          ],
+          "hasStock": true,
+          "available": 2,
+          "capacity": 4,
+          "last": 3630
+        },
+        {
+          "id": "2106",
+          "at": [
+            15,
+            16
+          ],
+          "hasStock": false,
+          "available": null,
+          "capacity": null,
+          "last": null
+        }
+      ],
+      "scales": [],
+      "heatProofing": [
+        {
+          "id": "2235",
+          "volume": 1
+        }
+      ],
+      "files": {
+        "Quick.json": "25bae9640336a8252ad7a074b2b039387571e2f5547d6557f002cdf678e692f4",
+        "Quick.json.bak": "186da88a1db80f2d88f5493bbfcdfc6a562150be752c8dfddfe30cd240304e2c",
+        "Quick.sav.gz": "d99f2bf67e4ee116befde3586979abc0b453c93f8c717ebcf805b55efb860f63",
+        "Quick.sav.gz.bak": "0f1dc8e51b4bf3fa808ce1b0a7970570b1312b25099965fe4313d08082021ed2"
+      }
+    }
+  },
+  "closedSessions": [
+    {
+      "replay": "old",
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    {
+      "replay": "first-revision",
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    {
+      "replay": "final",
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    }
+  ]
+}
