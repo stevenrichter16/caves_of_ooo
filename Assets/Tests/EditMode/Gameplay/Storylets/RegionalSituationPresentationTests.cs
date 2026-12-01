@@ -65,7 +65,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(QuestCueState.Available,QuestCueStateQuery.Evaluate(giver,zone,player));
             Assert.IsTrue(request.TryAct(player,zone,"accept"));
             actions=WorldInteractionSystem.GatherActions(giver,player);
-            Assert.IsTrue(actions.Any(a=>a.Command=="RegionalRequest:deliver"));
+            Assert.IsTrue(actions.Single(a => a.Name == "RegionalRequestDeliver").IsDisabled);
             Assert.IsTrue(actions.Any(a=>a.Command=="RegionalRequest:release"));
         }
         [Test] public void JournalContainsPersistentRequestAndExistingDirectionsWithoutOverwritingEither()

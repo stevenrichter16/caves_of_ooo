@@ -92,7 +92,7 @@ namespace CavesOfOoo.Core
                 var actions=e.GetParameter<InventoryActionList>("Actions");
                 if(CanAct(actor,zone,"read"))actions?.AddAction("RegionalRequestRead","read the regional request","RegionalRequest:read",'q',9);
                 if(CanAct(actor,zone,"accept"))actions?.AddAction("RegionalRequestAccept","accept this request","RegionalRequest:accept",'a',9);
-                if(CanAct(actor,zone,"deliver"))actions?.AddAction("RegionalRequestDeliver","deliver the requested goods","RegionalRequest:deliver",'g',9);
+                if(actions!=null&&CanAct(actor,zone,"deliver"))AddDeliveryAction(actor,zone,actions);
                 if(CanAct(actor,zone,"release"))actions?.AddAction("RegionalRequestRelease","release this request","RegionalRequest:release",'u',8);
                 return true;
             }
@@ -157,6 +157,45 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        private void AddDeliveryAction(Entity actor, Zone zone, InventoryActionList actions)
+        {
+            var factory = WorldLocationContext.For(zone)?.Factory;
+            string item = RegionalSituationNotes.ItemName(factory, definition.ItemBlueprint);
+            string goods = $"{definition.ItemCount} {item}";
+            bool recovery = definition.Kind == RegionalSituationKind.Recovery;
+            string label = "deliver " + (recovery ? definition.RecoveryCargoName : goods);
+            string reward = $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)}.";
+            string bonus = definition.Id == "sumphold-oil" ? " 3 extra drams if the marked bank stays intact." : "";
+            int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
+            bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
+                : carried >= definition.ItemCount;
+            if (ready)
+            {
+                actions.AddActionWithHint("RegionalRequestDeliver", label, "RegionalRequest:deliver",
+                    $"{reward} Adds {goods} to trade stock.{bonus}", 'g', 9);
+                return;
+            }
+
+            string missing = recovery ? $"Bring the original parcel from ({definition.SourceX},{definition.SourceY})."
+                : $"You have {carried} of {goods}.";
+            actions.AddDisabled("RegionalRequestDeliver", label, "regional-delivery-not-ready", $"{missing} {reward}{bonus}", 'g', 9);
+        }
+
+        private int CountSupply(Entity actor, InventoryPart inventory, List<(Entity item, int count)> payments = null)
+        {
+            if (inventory == null) return 0;
+            int remaining = definition.ItemCount;
+            foreach (var item in inventory.Objects)
+            {
+                if (item?.BlueprintName != definition.ItemBlueprint || !RegionalSituations.OwnedPayment(actor, inventory, item)) continue;
+                int count = Math.Min(remaining, item.GetPart<StackerPart>()?.StackCount ?? 1);
+                payments?.Add((item, count));
+                remaining -= count;
+                if (remaining == 0) break;
+            }
+            return definition.ItemCount - remaining;
+        }
+
         private bool Deliver(Entity actor,Zone zone,OverworldZoneManager manager,InventoryTransaction tx)
         {
             var inventory=actor.GetPart<InventoryPart>();var stock=ParentEntity.GetPart<InventoryPart>();
@@ -167,14 +206,7 @@ namespace CavesOfOoo.Core
             Entity cargo=null;int preservation=0;
             if(definition.Kind==RegionalSituationKind.Supply)
             {
-                int remaining=definition.ItemCount;
-                foreach(var item in inventory.Objects)
-                {
-                    if(item.BlueprintName!=definition.ItemBlueprint||!RegionalSituations.OwnedPayment(actor,inventory,item))continue;
-                    int count=Math.Min(remaining,item.GetPart<StackerPart>()?.StackCount??1);
-                    payments.Add((item,count));remaining-=count;if(remaining==0)break;
-                }
-                if(remaining!=0)return Reject(actor,"deliver","missing-supply");
+                if(CountSupply(actor,inventory,payments)!=definition.ItemCount)return Reject(actor,"deliver","missing-supply");
             }
             else
             {

@@ -46,6 +46,13 @@ to complete a sale the old quote refused. Sella’s native cases confirm
 the same route rule applies to her permitted box.
 [Mac playtest](Verification/MachineSystems/CinderholdBoxApproach20261201/README.md)
 
+**Make a recovery request readable before handover for #21, #24 and #39.**
+Wellmeet's real trade request pays for the original finite filter-sand
+parcel. The delivery row names that cargo and both rewards, or tells
+the traveler where to find the parcel. Other regional requests share
+the accepted-supply count and trade-stock preview. Trade uses the
+original stock and payment records. [Regional requests](MORROWFAST-STYLE-AND-REGIONAL-SITUATIONS.md)
+
 **Make a finite botanical find useful at Marrowstye’s desk.**
 The gallery case supplies the existing ink bill. The desk previews two
 pulp, one resin, three drams and one vial, then names missing ingredients

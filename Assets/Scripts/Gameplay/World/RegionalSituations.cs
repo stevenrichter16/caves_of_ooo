@@ -17,16 +17,17 @@ namespace CavesOfOoo.Core
         public readonly int ItemCount, RewardDrams;
         public readonly RegionalSituationKind Kind;
         public readonly BiomeType SourceBiome;
-        internal readonly string RecipientBlueprint, ResidentId;
+        internal readonly string RecipientBlueprint, ResidentId, RecoveryCargoName;
         internal readonly int SourceX,SourceY,RecipientX,RecipientY;
         internal readonly string RecipientName,RecipientProfile,RecipientFaction;
         internal RegionalSituationDefinition(string id, string title, string recipient, string source,
             string item, int count, int drams, string reward, RegionalSituationKind kind,
-            BiomeType biome, string recipientBlueprint, string resident = null)
+            BiomeType biome, string recipientBlueprint, string resident = null, string recoveryCargoName = null)
         {
             Id=id; Title=title; RecipientZoneId=recipient; SourceZoneId=source;
             ItemBlueprint=item; ItemCount=count; RewardDrams=drams; RewardBlueprint=reward;
             Kind=kind; SourceBiome=biome; RecipientBlueprint=recipientBlueprint; ResidentId=resident;
+            RecoveryCargoName=recoveryCargoName;
             var from=WorldMap.FromZoneID(source);SourceX=from.x;SourceY=from.y;
             var to=WorldMap.FromZoneID(recipient);RecipientX=to.x;RecipientY=to.y;
             var place=WorldMapAuthoring.PlaceAt(to.x,to.y);
@@ -49,9 +50,9 @@ namespace CavesOfOoo.Core
             new RegionalSituationDefinition("gantry-grain", "Grain for Gantry's exchange", "Overworld.7.8.0", "Overworld.7.7.0",
                 "Emberwheat",2,6,"HealingTonic",RegionalSituationKind.Supply,BiomeType.Spread,"Merchant"),
             new RegionalSituationDefinition("sumphold-oil", "The stranded lamp-oil consignment", "Overworld.15.6.0", "Overworld.16.6.0",
-                "WardOil",2,12,"SilverSand",RegionalSituationKind.Recovery,BiomeType.Sodden,"Merchant"),
+                "WardOil",2,12,"SilverSand",RegionalSituationKind.Recovery,BiomeType.Sodden,"Merchant", recoveryCargoName: "sealed lamp-oil consignment"),
             new RegionalSituationDefinition("wellmeet-filters", "The lost filter-sand consignment", "Overworld.8.16.0", "Overworld.8.17.0",
-                "SilverSand",2,12,"FireClay",RegionalSituationKind.Recovery,BiomeType.Beating,"Merchant")
+                "SilverSand",2,12,"FireClay",RegionalSituationKind.Recovery,BiomeType.Beating,"Merchant", recoveryCargoName: "sealed filter-sand consignment")
         };
         public static IReadOnlyList<RegionalSituationDefinition> Definitions { get; } = Array.AsReadOnly(definitions);
         public static RegionalSituationDefinition Find(string id)
@@ -199,7 +200,7 @@ namespace CavesOfOoo.Core
                 // include this portable owner wherever it is later dropped.
                 owner.Tags[CargoTag]="";
                 owner.AddPart(new RegionalCargoPart());
-                owner.GetPart<RenderPart>().DisplayName=d.Id=="sumphold-oil"?"sealed lamp-oil consignment":"sealed filter-sand consignment";
+                owner.GetPart<RenderPart>().DisplayName=d.RecoveryCargoName;
                 owner.GetPart<ExaminablePart>().Text=d.Id=="sumphold-oil"
                     ?"A sealed consignment for Sumphold's merchant. Its oil belongs in trade, not in the peat. Burning this wet ground releases marsh gas; leaving the marked bank intact earns a small preservation payment."
                     :"Filter sand for Wellmeet's merchant. Height sun parches a bare head; headgear or actual shelter breaks the exposure. Carry the sealed consignment back intact.";

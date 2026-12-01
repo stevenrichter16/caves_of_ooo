@@ -107,7 +107,8 @@ namespace CavesOfOoo.Tests
             string[] note = RegionalSituationNotes.Read(player).ToArray();
             int cached = manager.CachedZoneCount, money = TradeSystem.GetDrams(player);
             rows = Commands(b.recipient);
-            CollectionAssert.Contains(rows, "RegionalRequest:read"); CollectionAssert.Contains(rows, "RegionalRequest:deliver");
+            CollectionAssert.Contains(rows, "RegionalRequest:read"); CollectionAssert.DoesNotContain(rows, "RegionalRequest:deliver");
+            Assert.True(WorldInteractionSystem.GatherActions(b.recipient, player).Single(a => a.Name == "RegionalRequestDeliver").IsDisabled);
             CollectionAssert.Contains(rows, "RegionalRequest:release"); CollectionAssert.DoesNotContain(rows, "RegionalRequest:accept");
             Assert.IsFalse(Act(b, "accept"), "Already active work is not a second undertaking.");
             MessageLog.Clear();

@@ -46,7 +46,7 @@ Two shared template families, five authored bindings (not a random quest in ever
 | cinderhold-iron | Existing Weaponsmith, Cinderhold 6.6 | Grovelands 5.6 | The same supply template in a separate instance; neither completion pays or closes the other. |
 | gantry-grain | Existing Merchant, Gantry 7.8 | Spread 7.7 | Two Emberwheat from finite ripe rows or an outside source become real food stock. Six drams and a healing tonic. |
 | sumphold-oil | Existing Merchant, Sumphold 15.6 | Sodden 16.6 | Carry an identified sealed lamp-oil consignment from dry ground beside native peat/mire. Deliver two WardOil into actual stock; twelve drams and silver sand. Bound untouched habitat earns a modest bonus; heat releases native marsh gas. |
-| wellmeet-filters | Existing Merchant, Wellmeet 8.16 | Beating 8.17 | Carry an identified filter-sand consignment; existing Height/headgear/shade rules govern exposure. Deliver two SilverSand into stock; twelve drams and fire clay. |
+| wellmeet-filters | Existing Merchant, Wellmeet 8.16 | Beating 8.17 | Carry an identified filter-sand consignment. Existing Height, headgear and shelter rules govern exposure. Delivery adds two silver sand to trade stock and pays twelve drams and one fire clay. |
 
 Native C actions read/record the request, deliver or release it. Requests have instance keys containing world seed plus binding ID, separate from global storylets. Readable Q/Tab notes persist independently of recipient/cargo destruction. Completion is latched in both recipient state and player state before reward observers. Notes do not overwrite destination directions.
 
@@ -55,6 +55,13 @@ Source placement runs only on fresh generation, vetoes runtime POIs/changed biom
 The wetland outcome is local: damage to bound habitat is latched, missing habitat cannot count as preserved, and real BurnOffGas determines gas behavior. This does not claim autonomous ecology, repopulation or an Urqu state cycle. Desert visual shadows are not promised as shade; actual native interior cells and head equipment are the existing protection.
 
 Delivery uses the existing inventory transaction mechanism with exact ownership, positive quantities, stack payload preservation, recipient-capacity rollback, independent completion latches, bounded rewards and dropped reward overflow. Save/load correctness is required; legacy migrations are not.
+
+An accepted request's Interact row previews the required cargo and base
+reward. Supply rows count only eligible units in the carried inventory.
+Recovery rows name the original sealed consignment and show where to
+look when it is absent. Both display the missing input without attempting
+a handover. Completed receipts still report what was actually paid and
+stocked. Sumphold's three extra drams depend on the marked bank at receipt.
 
 ## Review and honesty bounds
 

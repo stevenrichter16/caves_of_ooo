@@ -1,3 +1,11 @@
+**Regional handovers show actual goods and pay — December 1, 2026.**
+An accepted regional request displays its exact consignment or supply
+count, base rewards and expected trade stock. A missing input shows a
+disabled row with the reason. The same inventory rule governs the
+preview and the transaction. The Wellmeet trial uses the existing
+merchant and sealed Beating parcel.
+[Regional requests](MORROWFAST-STYLE-AND-REGIONAL-SITUATIONS.md)
+
 **A boxed pickup checks both sides of the trip — December 1, 2026.**
 Every authorized camp box now uses the same alternative loading search
 previously limited to Morrowfast's west verge. If the first approach

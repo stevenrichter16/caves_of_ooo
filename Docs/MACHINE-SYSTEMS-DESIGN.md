@@ -1,3 +1,11 @@
+**Look at the goods before handing over a regional request.**
+After accepting a request, the recipient's menu names the actual goods
+and base payment. It shows how many usable units the traveler has for a
+supply request. A recovery job requires the original sealed parcel.
+An eligible handover shows the stock it will add to the shop. Sumphold
+still pays the wetland bonus only if the marked bank is preserved.
+[Regional requests](MORROWFAST-STYLE-AND-REGIONAL-SITUATIONS.md)
+
 **Pickup quotes show both legs and when the seller gets paid.**
 Merchant offers display existing cargo, walking estimates and fare from
 the same quote used by the booking. The daily example is current and the

@@ -67,6 +67,75 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void WellmeetDeliveryPreviewRequiresTheOriginalParcelAndNamesItsPayment()
+        {
+            var b = Bind("wellmeet-filters");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Carry("SilverSand", 2);
+            Carry("Sack", 1);
+            int money = TradeSystem.GetDrams(player);
+            string note = RegionalSituationNotes.Read(player).Single();
+
+            var blocked = DeliveryRow(b.recipient);
+            Assert.That(blocked.Display, Does.Contain("sealed filter-sand consignment"));
+            Assert.True(blocked.IsDisabled);
+            Assert.That(blocked.DisabledReason, Does.Contain("8,17").And.Contain("12 drams"));
+
+            var source = manager.GetZone(RegionalSituations.Find("wellmeet-filters").SourceZoneId);
+            var cargo = Source(source, "wellmeet-filters");
+            var at = source.GetEntityPosition(cargo);
+            MovePlayer(source, at.x, at.y);
+            Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
+            StandBy(b.zone, b.recipient);
+
+            var ready = DeliveryRow(b.recipient);
+            Assert.False(ready.IsDisabled);
+            Assert.AreEqual("RegionalRequest:deliver", ready.Command);
+            Assert.That(ready.Hint, Does.Contain("12 drams").And.Contain(Display("FireClay"))
+                .And.Contain($"2 {Display("SilverSand")}").And.Contain("trade stock"));
+            Assert.AreEqual(note, RegionalSituationNotes.Read(player).Single());
+            Assert.AreEqual(money, TradeSystem.GetDrams(player));
+            Assert.True(player.GetPart<InventoryPart>().RemoveObject(cargo));
+            Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(b.recipient, ready.Command), player, b.zone).Success);
+            Assert.AreEqual(2, Units(player, "SilverSand"));
+            Assert.AreEqual(money, TradeSystem.GetDrams(player));
+            Assert.True(b.request.Accepted);
+        }
+
+        [Test]
+        public void SupplyDeliveryPreviewCountsOnlyTheCarriedUnitsItCanUse()
+        {
+            var b = Bind("gantry-grain");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Carry("Emberwheat", 1);
+
+            var blocked = DeliveryRow(b.recipient);
+            Assert.True(blocked.IsDisabled);
+            Assert.That(blocked.DisabledReason, Does.Contain("1 of 2").And.Contain(Display("Emberwheat")));
+            Carry("Emberwheat", 1);
+            var ready = DeliveryRow(b.recipient);
+            Assert.False(ready.IsDisabled);
+            Assert.That(ready.Display, Does.Contain($"2 {Display("Emberwheat")}"));
+            Assert.True(b.request.TryAct(player, b.zone, "deliver"));
+            Assert.AreEqual(0, Units(player, "Emberwheat"));
+        }
+
+        [Test]
+        public void SumpholdDeliveryPreviewKeepsTheBankBonusConditional()
+        {
+            var b = Bind("sumphold-oil");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+
+            var blocked = DeliveryRow(b.recipient);
+            Assert.That(blocked.DisabledReason, Does.Contain("12 drams").And.Contain("3 extra drams")
+                .And.Contain("if the marked bank"));
+            Assert.That(blocked.Display, Does.Contain("sealed lamp-oil consignment"));
+        }
+
         // Extraction is optional. Once the one-shot local source is gone the
         // request stays playable with outside goods, but must not promise a vein.
         [Test] public void RemovedSupplySourceGetsTruthfulNoteAndBroughtGoodsStillComplete()
@@ -132,6 +201,8 @@ namespace CavesOfOoo.Tests
             }
         }
         private string Display(string blueprint)=>factory.CreateEntity(blueprint).GetPart<RenderPart>().DisplayName.ToLowerInvariant();
+        private InventoryAction DeliveryRow(Entity recipient) => WorldInteractionSystem.GatherActions(recipient, player)
+            .Single(action => action.Name == "RegionalRequestDeliver");
         private (Zone zone, Entity recipient, RegionalRequestPart request) Bind(string id)
         {
             var d = RegionalSituations.Find(id); Assert.NotNull(d, id);
