@@ -3,8 +3,14 @@ The standing waxed cloth offers the existing sheltered drying action.
 It removes up to 15 moisture points from one exact carried item per
 action. It checks the same dry footing, visible reach and weather window
 as covered work, and rechecks the exact installation through commitment.
-The usual hearth and fixed drying station remain available.
-[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower)
+The old Mac offered no drying under the same standing awning. The
+signed Mac `13ef98fdc` aired the same previously bought and wetted
+torch from 72% to 27% in three actions, retaining its 42 fuel. Fresh
+Continue kept that moisture and the awning. The traveler then carried
+the torch back to Cinderhold and lit it from an existing public fire.
+Another Continue kept the flame. All 497 focused checks passed.
+[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower) ·
+[Mac playtest](Verification/MachineSystems/AwningDrying20261201/README.md)
 
 **Regional handovers show actual goods and pay — December 1, 2026.**
 An accepted regional request displays its exact consignment or supply

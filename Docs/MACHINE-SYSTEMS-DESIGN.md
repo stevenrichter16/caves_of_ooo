@@ -613,6 +613,7 @@ unfrozen item in your pack. The cloth provides a place to work without
 a fire. A warm hearth still removes up to 25 points per action. The
 awning's ordinary cover and placement rules determine where it can
 serve. A handed-over cloth stays available while it stands.
+[Awning and public fire trial](Verification/MachineSystems/AwningDrying20261201/README.md)
 
 **A reopened trade route can supply regional processing.**
 The entered Gantry manifest admits one paid Wellmeet pale-salt for each

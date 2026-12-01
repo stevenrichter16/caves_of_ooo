@@ -1,0 +1,610 @@
+{
+  "baselineMacSource": "d315aaf0d09ac86ef15e402d4908dc6ab8bdde65",
+  "candidateMacSource": "13ef98fdce5eced145b0d16fb191950caea125bf",
+  "controlledFixture": {
+    "worldSeed": 65,
+    "startingTick": 7380,
+    "priorTorchArchive": "/Users/steven/coo-verification/runs/SillHearthField20261127/archives/TorchWetAcquired/c6079358f8fc4e4d83fd8416612932e3",
+    "onlyAddedItem": "One ordinary camp awning (28406)",
+    "clockOrActorsModified": false
+  },
+  "tests": {
+    "red": {
+      "result": "Failed(Child)",
+      "passed": 11,
+      "failed": 4,
+      "durationSeconds": 1.6986509,
+      "resultSha256": "826094fb548675dd224f83a82eca728d53b8a9c9c913822df8afce4c86b1705f",
+      "caseFailures": [
+        "AStandingAwningAirsTheSameTorchInAShower(False)",
+        "AStandingAwningAirsTheSameTorchInAShower(True)",
+        "ChangedDryingConditionsRollBackTheExactMoisture(\"placement\")",
+        "ChangedDryingConditionsRollBackTheExactMoisture(\"wet footing\")"
+      ]
+    },
+    "final": {
+      "result": "Passed",
+      "passed": 497,
+      "failed": 0,
+      "durationSeconds": 67.8724196,
+      "resultSha256": "657bb2c7886e5315dd8332468a10004493d6cfa6a3fd40c6f09223d2fb341a2e"
+    }
+  },
+  "build": {
+    "output": "/Users/steven/coo-verification/builds/mac-awning-drying-20261201/CavesOfOoo.app",
+    "errors": 0,
+    "warnings": 4,
+    "bytes": 366065677,
+    "seconds": 22.260845999999997
+  },
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "observed": [
+    {
+      "checkpoint": "prepared-start",
+      "zone": "Overworld.6.6.0",
+      "tick": 7380,
+      "at": [
+        37,
+        11
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": null,
+      "kitAt": null,
+      "placement": 0,
+      "fromPack": true,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.72,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "723f0e9856f5d94a0b98af1ef0041192641b542fb6a365516b3ccc19945b8b92"
+    },
+    {
+      "checkpoint": "arrived-in-shower",
+      "zone": "Overworld.6.7.0",
+      "tick": 7410,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": null,
+      "kitAt": null,
+      "placement": 0,
+      "fromPack": true,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.72,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "2ae820e2089ea74de03b8137b4bb6f375804bec5eba24966a874a14cccdd1538"
+    },
+    {
+      "checkpoint": "matched-standing",
+      "zone": "Overworld.6.7.0",
+      "tick": 7430,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.72,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "4678d9e0e1af40a5b46a5d22af3dd781d9b831bf9fd6bb734f05920ea3dd9969"
+    },
+    {
+      "checkpoint": "first-airing",
+      "zone": "Overworld.6.7.0",
+      "tick": 7440,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.570000052,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "40a55c30c3fc7e3e9523a5362c915405ee9b065d942b4e7378d32ce88ca2fd1f"
+    },
+    {
+      "checkpoint": "second-airing",
+      "zone": "Overworld.6.7.0",
+      "tick": 7450,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.420000046,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "a73bb5e6ac54da3fdbc2e9f6ba67080df5c064d0af1f26e8a2394b50781c81a8"
+    },
+    {
+      "checkpoint": "third-airing",
+      "zone": "Overworld.6.7.0",
+      "tick": 7460,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "7efe6a8f0ac44682385c357504bf3f575a2a282aff56f1efd8f6caa502c1eef5"
+    },
+    {
+      "checkpoint": "airing-continue",
+      "zone": "Overworld.6.7.0",
+      "tick": 7460,
+      "at": [
+        40,
+        12
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": null,
+      "fireAt": null,
+      "fireFuel": null,
+      "fireLit": null,
+      "Valid": true,
+      "Raining": true,
+      "UntilTick": 7800,
+      "saveSha256": "7efe6a8f0ac44682385c357504bf3f575a2a282aff56f1efd8f6caa502c1eef5"
+    },
+    {
+      "checkpoint": "cinderhold-return",
+      "zone": "Overworld.6.6.0",
+      "tick": 7500,
+      "at": [
+        39,
+        11
+      ],
+      "hp": 24,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "95ad4d952aa18f63fa60defae2fa51fe10430eeb1cb670fa3e3bca3f7cf7e133"
+    },
+    {
+      "checkpoint": "torch-still-carried",
+      "zone": "Overworld.6.6.0",
+      "tick": 7540,
+      "at": [
+        36,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": null,
+      "torchInPack": true,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "f6f4aa6d65686a41a65825ad35429fa9beba84e9a4b87b34935438c255f928b9"
+    },
+    {
+      "checkpoint": "out-of-reach-refusal",
+      "zone": "Overworld.6.6.0",
+      "tick": 7540,
+      "at": [
+        36,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": [
+        36,
+        11
+      ],
+      "torchInPack": false,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "fad88952f2815946eed303f02d56e42a2fd5d96b81abdf1ce1d354b20d4215be"
+    },
+    {
+      "checkpoint": "refusal-continue",
+      "zone": "Overworld.6.6.0",
+      "tick": 7540,
+      "at": [
+        36,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": [
+        36,
+        11
+      ],
+      "torchInPack": false,
+      "moisture": 0.270000041,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "fbcdb06bc3585b71d7a90c8ca5d0d8cbabd9cd1bc009a7cc92903c6bc5b0343b"
+    },
+    {
+      "checkpoint": "fire-in-reach",
+      "zone": "Overworld.6.6.0",
+      "tick": 7550,
+      "at": [
+        35,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": [
+        36,
+        11
+      ],
+      "torchInPack": false,
+      "moisture": 0.26000005,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": false,
+      "lit": false,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "849287614e7bb246ad327d3b2096546e0c15d4097439cb1b6e0a8f0d97659719"
+    },
+    {
+      "checkpoint": "lit-from-fire",
+      "zone": "Overworld.6.6.0",
+      "tick": 7550,
+      "at": [
+        35,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": [
+        36,
+        11
+      ],
+      "torchInPack": false,
+      "moisture": 0.26000005,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": true,
+      "lit": true,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "9b803ff831e719cb7c7188a1f4d86ab0741bf94f2b2b099115c4031dba0c4811"
+    },
+    {
+      "checkpoint": "flame-continue",
+      "zone": "Overworld.6.6.0",
+      "tick": 7550,
+      "at": [
+        35,
+        11
+      ],
+      "hp": 10,
+      "kit": "28406",
+      "kitZone": "Overworld.6.7.0",
+      "kitAt": [
+        39,
+        12
+      ],
+      "placement": 1,
+      "fromPack": false,
+      "torch": "5af19e50c1904d1bae18f0978a67e61a",
+      "torchAt": [
+        36,
+        11
+      ],
+      "torchInPack": false,
+      "moisture": 0.26000005,
+      "torchInHand": false,
+      "fuel": 42.0000076,
+      "flame": true,
+      "lit": true,
+      "strikes": null,
+      "fire": "25611",
+      "fireAt": [
+        34,
+        11
+      ],
+      "fireFuel": 200.0,
+      "fireLit": true,
+      "Valid": true,
+      "Raining": false,
+      "UntilTick": 7800,
+      "saveSha256": "5e86ebd14e45c7ab7e7a10739a7c4bb5e1b1464ca7fd2745396403cdd2f468b9"
+    }
+  ],
+  "independentReview": {
+    "source": "Verified the shared action, placement checks and moisture rollback",
+    "recordedGameplay": "Verified private fixture, exact torch, actions, native readback and preservation"
+  },
+  "preservation": [
+    {
+      "run": "packaged-equipment-5tf20mhp",
+      "receiptSha256": "ab7a45c812837854bc927378ccd5e5408b684a7dcca31c394704c888fae51c95",
+      "normalSaveFiles": 866,
+      "bothPreferenceFilesExact": true,
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "playerStopped": true
+    },
+    {
+      "run": "packaged-equipment-r96gtvym",
+      "receiptSha256": "565197941a83d737b2b93d253511f6f7f73fefc9c8a430b9e77b98adfe97e985",
+      "normalSaveFiles": 866,
+      "bothPreferenceFilesExact": true,
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "playerStopped": true
+    },
+    {
+      "run": "packaged-equipment-tf7m5z4l",
+      "receiptSha256": "6b38c6c55b805c9bb7a9981d7a92df222d551a8e897f4a8ab507bcf708e6c913",
+      "normalSaveFiles": 866,
+      "bothPreferenceFilesExact": true,
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "playerStopped": true
+    }
+  ],
+  "screenshotsSha256": {
+    "01-old-awning.png": "59a20cca095fd0a2560a0ab781ce502768cde8c04d88e78f72587a5d96477f11",
+    "02-airing-preview.png": "1e4ba34facf39696f632920e5ca619579213c965ab35616b0c32df1438171dd4",
+    "03-continued-awning.png": "fda34fed4741a22948f3909d2204811abd45ae7338f28a93e306ec4021c62a84",
+    "04-torch-relit.png": "4b5c508ddaa5acb290ae86fc23323296615eaae3b4433ca2e26144204a9d9cba",
+    "05-flame-after-continue.png": "68e5ba995c127667c72698d72ffcf6b473601dcde923d8a3360e51a411c51bd2"
+  },
+  "wholeGameRegression": "open"
+}

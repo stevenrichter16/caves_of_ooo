@@ -51,7 +51,10 @@ A player who carries and sets down the waxed camp awning can use it as a
 sheltered workplace during a shower. The same moisture rule also serves
 Gantry's fixed cloth. An ordinary warm fire dries more per action.
 Ground conditions, weight and the shower window give each approach a use.
-[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower)
+Three actual airing actions made the same wet torch dry enough to light
+from a public fire after the traveler returned to town.
+[Awning and shelter](MACHINE-SYSTEMS-DESIGN.md#a-standing-awning-can-air-out-gear-in-a-shower) ·
+[Mac playtest](Verification/MachineSystems/AwningDrying20261201/README.md)
 
 **Make a recovery request readable before handover for #21, #24 and #39.**
 Wellmeet's real trade request pays for the original finite filter-sand
