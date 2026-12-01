@@ -3,8 +3,11 @@ Ordinary crop watering uses the same text labels and color marks as
 the condenser. Two equally filled marked flasks previously looked
 identical at the young Morrowfast emberwheat. Selecting a flask still
 spends one measure from that physical vessel. The result names it.
-The existing moisture and rain rules apply. Packaged verification
-of the new reader and wet crop is pending.
+All 238 focused checks passed. The signed Mac `30521a0c4` opened the
+exact marked choices. One action spent the Garden water flask and
+kept the Cyan reserve. Fresh Continue kept wet soil and one growth
+unit. One wait gave a second growth unit without spending the spare.
+[Mac playtest](Verification/MachineSystems/CropVesselChoice20261201/README.md)
 
 **Choose the right flask at a steam vent — December 1, 2026.**
 The condenser’s pack and world choices now show each eligible

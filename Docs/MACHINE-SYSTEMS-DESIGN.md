@@ -976,6 +976,7 @@ Ordinary watering shows the carried vessel's text label or named
 color mark beside its water amount. The same mark appears in the
 result. A dry crop costs one unit from the exact flask the player selects.
 Rain still waters eligible exposed crops through the local soil.
+[Morrowfast playtest](Verification/MachineSystems/CropVesselChoice20261201/README.md)
 
 At a spent vent, the condenser now explains the shared supply and its
 daily recovery. The Sodden menu and a fresh Continue showed that state

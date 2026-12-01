@@ -404,6 +404,7 @@ alternative to filling it with water.
 At planted soil the watering row also carries a vessel’s label. A
 player can spend one carried measure in fair weather and keep a marked
 reserve. The ordinary shower remains a separate local opportunity.
+[Exact flask and saved crop growth](Verification/MachineSystems/CropVesselChoice20261201/README.md)
 
 **Second pass across #11–14 and #36.** The pump menu points to
 ordinary flask recovery at the outlet. Fill previews the eligible

@@ -1,0 +1,272 @@
+{
+  "fixture": {
+    "tick": 610,
+    "player": "2699",
+    "actorPosition": [
+      61,
+      10
+    ],
+    "crops": [
+      {
+        "ID": "7205",
+        "x": 62,
+        "y": 11
+      }
+    ],
+    "garden": "7206",
+    "spare": "7207"
+  },
+  "build": {
+    "commit": "30521a0c4d0cb7045f3d0d359cf3d5a95da9b2f8",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 21.439401
+  },
+  "checks": {
+    "red": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0
+    },
+    "green": {
+      "total": 238,
+      "passed": 238,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checkpoints": {
+    "dry-bed-approach": {
+      "turn": 620,
+      "hp": "40/40",
+      "position": [
+        62,
+        10
+      ],
+      "vessels": {
+        "garden": {
+          "id": "7206",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "7207",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "crop": {
+        "id": "7205",
+        "at": [
+          62,
+          11
+        ],
+        "moisture": 0,
+        "growth": 0,
+        "stage": 0,
+        "wetGround": false
+      },
+      "bed": {
+        "id": "5780",
+        "at": [
+          62,
+          11
+        ],
+        "lastRainWindow": -1
+      },
+      "files": {
+        "Quick.json": "c19a328419ea20d04731743c994cf0b429bf404efb114d6f2e43b82aea724aab",
+        "Quick.json.bak": "6a8bcb6d0dc7a67f8478eb2b18838734a2e8254c15a3f86a26a023c98dc06ab7",
+        "Quick.sav.gz": "059565176d45e4b5a3aa9372fa5ed93654ed93de947150f2f8bc8124fbce8672",
+        "Quick.sav.gz.bak": "be4b73e8c95815822fd84f36384c1b51425ef711602556275000dfceadf5b291"
+      }
+    },
+    "crop-fed": {
+      "turn": 630,
+      "hp": "40/40",
+      "position": [
+        62,
+        10
+      ],
+      "vessels": {
+        "garden": {
+          "id": "7206",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "7207",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "crop": {
+        "id": "7205",
+        "at": [
+          62,
+          11
+        ],
+        "moisture": 39,
+        "growth": 1,
+        "stage": 0,
+        "wetGround": true
+      },
+      "bed": {
+        "id": "5780",
+        "at": [
+          62,
+          11
+        ],
+        "lastRainWindow": -1
+      },
+      "files": {
+        "Quick.json": "ca0dc9ef926f9ca8f790b64cf411c90684fca07bd849e254e0e8144e5c13c3e9",
+        "Quick.json.bak": "c19a328419ea20d04731743c994cf0b429bf404efb114d6f2e43b82aea724aab",
+        "Quick.sav.gz": "166cdcda146542bc2b9c4dcf6a827b40b1e06d22f80e97e5555252372c7650fe",
+        "Quick.sav.gz.bak": "059565176d45e4b5a3aa9372fa5ed93654ed93de947150f2f8bc8124fbce8672"
+      }
+    },
+    "crop-continued": {
+      "turn": 630,
+      "hp": "40/40",
+      "position": [
+        62,
+        10
+      ],
+      "vessels": {
+        "garden": {
+          "id": "7206",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "7207",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "crop": {
+        "id": "7205",
+        "at": [
+          62,
+          11
+        ],
+        "moisture": 39,
+        "growth": 1,
+        "stage": 0,
+        "wetGround": true
+      },
+      "bed": {
+        "id": "5780",
+        "at": [
+          62,
+          11
+        ],
+        "lastRainWindow": -1
+      },
+      "files": {
+        "Quick.json": "405a08a43b7f6eae8e11d05c9283cc498f0dcf045a4beb338339dc6746f3103e",
+        "Quick.json.bak": "ca0dc9ef926f9ca8f790b64cf411c90684fca07bd849e254e0e8144e5c13c3e9",
+        "Quick.sav.gz": "166cdcda146542bc2b9c4dcf6a827b40b1e06d22f80e97e5555252372c7650fe",
+        "Quick.sav.gz.bak": "166cdcda146542bc2b9c4dcf6a827b40b1e06d22f80e97e5555252372c7650fe"
+      }
+    },
+    "next-growth": {
+      "turn": 640,
+      "hp": "40/40",
+      "position": [
+        62,
+        10
+      ],
+      "vessels": {
+        "garden": {
+          "id": "7206",
+          "volume": 0,
+          "capacity": 12,
+          "liquid": "",
+          "inPack": true,
+          "mark": 3,
+          "hasGardenLabel": true
+        },
+        "spare": {
+          "id": "7207",
+          "volume": 1,
+          "capacity": 12,
+          "liquid": "water",
+          "inPack": true,
+          "mark": 4,
+          "hasGardenLabel": false
+        }
+      },
+      "crop": {
+        "id": "7205",
+        "at": [
+          62,
+          11
+        ],
+        "moisture": 38,
+        "growth": 2,
+        "stage": 0,
+        "wetGround": true
+      },
+      "bed": {
+        "id": "5780",
+        "at": [
+          62,
+          11
+        ],
+        "lastRainWindow": -1
+      },
+      "files": {
+        "Quick.json": "93a4a7db8f824727954514789cb01ff60afa42a6db06acec0eac8579169d0885",
+        "Quick.json.bak": "405a08a43b7f6eae8e11d05c9283cc498f0dcf045a4beb338339dc6746f3103e",
+        "Quick.sav.gz": "92cac889ac1f84e6fa2f5c8959eed0e74cf5dbe08c57fbbae4830d2deb773f27",
+        "Quick.sav.gz.bak": "166cdcda146542bc2b9c4dcf6a827b40b1e06d22f80e97e5555252372c7650fe"
+      }
+    }
+  },
+  "closedSessions": [
+    {
+      "replay": "old",
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    },
+    {
+      "replay": "final",
+      "normalSaveFiles": 866,
+      "preferencesByteExact": 2,
+      "fixtureExact": true,
+      "retainedApplicationsExact": true,
+      "playerStopped": true
+    }
+  ]
+}
