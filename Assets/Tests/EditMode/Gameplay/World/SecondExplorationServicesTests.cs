@@ -390,21 +390,239 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void LocksmithOpensOneNearbyOrdinaryChestButNotUniqueLock(bool unique)
         {
-            var worker = Provider("LocksmithServicePart", "Weaponsmith"); var chest = Place("Chest", 12, 10); var other = Place("Chest", 12, 11);
+            var worker = Provider("LocksmithServicePart", "Weaponsmith"); var chest = VisibleLocksmithTarget("Chest", 12); var other = Place("Chest", 12, 11);
             chest.AddPart(new LockPart { KeyId = "fixture", IsLocked = true }); other.AddPart(new LockPart { KeyId = "other", IsLocked = true });
             if (unique) chest.SetTag("Unique"); int purse = TradeSystem.GetDrams(Actor);
-            Assert.AreEqual(!unique, Act(worker, "LocksmithOpen|" + Id(chest)));
+            var quote = LocksmithOffers(worker).SingleOrDefault();
+            Assert.AreEqual(!unique, quote != null && Act(worker, quote.Command));
             Assert.AreEqual(unique, chest.GetPart<LockPart>().IsLocked); Assert.True(other.GetPart<LockPart>().IsLocked);
             Assert.AreEqual(purse - (unique ? 0 : 6), TradeSystem.GetDrams(Actor));
         }
         [TestCase(2, true)] [TestCase(3, false)]
         public void LocksmithHonorsItsAdvertisedTwoCellServiceRange(int distance, bool expected)
         {
-            var worker = Provider("LocksmithServicePart", "Weaponsmith"); var chest = Place("Chest", 11 + distance, 10);
+            var worker = Provider("LocksmithServicePart", "Weaponsmith"); var chest = VisibleLocksmithTarget("Chest", 11 + distance);
             chest.AddPart(new LockPart { KeyId = "range-fixture", IsLocked = true }); int purse = TradeSystem.GetDrams(Actor);
-            Assert.AreEqual(expected, Act(worker, "LocksmithOpen|" + Id(chest)));
+            var quote = LocksmithOffers(worker).SingleOrDefault();
+            Assert.AreEqual(expected, quote != null && Act(worker, quote.Command));
             Assert.AreEqual(!expected, chest.GetPart<LockPart>().IsLocked);
             Assert.AreEqual(purse - (expected ? 6 : 0), TradeSystem.GetDrams(Actor));
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void LocksmithNeverOffersAChestThePlayerCannotSee(bool visible, bool rendered)
+        {
+            var worker = Provider("LocksmithServicePart", "Weaponsmith");
+            var chest = Place("CounterStoreChest", 13, 10);
+            var cell = Zone.GetEntityCell(chest);
+            cell.Explored = true;
+            cell.IsVisible = visible;
+            chest.GetPart<RenderPart>().Visible = rendered;
+            Assert.False(LocksmithOffers(worker).Any());
+            Assert.False(Act(worker, "LocksmithOpen|" + Id(chest)));
+            Assert.True(chest.GetPart<LockPart>().IsLocked);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(100));
+        }
+
+        [TestCase("chest")]
+        [TestCase("lock")]
+        [TestCase("key")]
+        public void LocksmithRefusesAChangedTargetOnAnExistingQuote(string change)
+        {
+            var worker = Provider("LocksmithServicePart", "Weaponsmith");
+            var chest = VisibleLocksmithTarget("CounterStoreChest");
+            var quote = LocksmithOffers(worker).Single();
+            var locked = chest.GetPart<LockPart>();
+            if (change == "chest")
+            {
+                Assert.True(Zone.RemoveEntity(chest));
+                var id = chest.ID;
+                chest = VisibleLocksmithTarget("CounterStoreChest");
+                chest.ID = id;
+            }
+            else if (change == "lock")
+            {
+                chest.RemovePart(locked);
+                chest.AddPart(new LockPart { KeyId = locked.KeyId, IsLocked = true });
+            }
+            else locked.KeyId = "different-lock";
+
+            Assert.False(Act(worker, quote.Command));
+            Assert.True(chest.GetPart<LockPart>().IsLocked);
+            Assert.True(chest.GetPart<ContainerPart>().IsLocked);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(100));
+        }
+
+        [TestCase("CounterStoreChest", "Villager")]
+        [TestCase("LockedChest", "Weaponsmith")]
+        [TestCase("StrongBox", "Weaponsmith")]
+        [TestCase("Reliquary", "Weaponsmith")]
+        public void LocksmithOpensAnAuthoredKeyedContainerForTheQuotedFee(string blueprint, string provider)
+        {
+            var worker = Provider("LocksmithServicePart", provider);
+            var chest = VisibleLocksmithTarget(blueprint);
+            var container = chest.GetPart<ContainerPart>();
+            var stock = Factory.CreateEntity("HealingTonic");
+            container.Contents.Add(stock);
+            bool solid = chest.GetPart<PhysicsPart>().Solid;
+            var locked = chest.GetPart<LockPart>();
+            string key = locked.KeyId;
+            TradeSystem.SetDrams(Actor, 6);
+            int payee = TradeSystem.GetDrams(worker);
+
+            var quote = LocksmithOffers(worker).Single();
+            Assert.That(quote.Display, Does.Contain("6dr"));
+            Assert.True(Act(worker, quote.Command));
+            Assert.False(locked.IsLocked);
+            Assert.That(locked.KeyId, Is.EqualTo(key));
+            Assert.False(container.IsLocked);
+            Assert.That(chest.GetPart<PhysicsPart>().Solid, Is.EqualTo(solid));
+            Assert.AreSame(stock, container.Contents.Single());
+            Assert.That(TradeSystem.GetDrams(Actor), Is.Zero);
+            Assert.That(TradeSystem.GetDrams(worker), Is.EqualTo(payee + 6));
+            Assert.False(Act(worker, quote.Command));
+        }
+
+        [TestCase("none")]
+        [TestCase("moved")]
+        [TestCase("funds")]
+        public void LocksmithKeepsStockClosedThroughCallbacksAndSettlesBeforeObservers(string interruption)
+        {
+            bool interrupt = interruption != "none";
+            var worker = Provider("LocksmithServicePart", "Weaponsmith");
+            var chest = VisibleLocksmithTarget("CounterStoreChest");
+            var container = chest.GetPart<ContainerPart>();
+            var stock = Factory.CreateEntity("HealingTonic");
+            Assert.True(container.AddItem(stock));
+            var bystander = Place("Player", 12, 10);
+            int payee = TradeSystem.GetDrams(worker);
+            int hp = Actor.GetStatValue("Hitpoints");
+            var probe = new InspectLocksmithSettlement { Chest = chest, Stock = stock, Zone = Zone, Interruption = interruption };
+            var service = worker.GetPart<LocksmithServicePart>();
+            worker.RemovePart(service);
+            worker.AddPart(probe);
+            worker.AddPart(service);
+            Actor.AddPart(probe.WatchBeforeCommit());
+
+            Assert.That(Act(worker, LocksmithOffers(worker).Single().Command), Is.EqualTo(!interrupt));
+            Assert.True(probe.InventoryCallbackRan);
+            Assert.True(probe.LockedBeforeCommit);
+            Assert.False(probe.TookStockBeforeCommit);
+            Assert.That(probe.PayerBeforeCommit, Is.EqualTo(100));
+            Assert.AreSame(stock, container.Contents.Single());
+            Assert.False(Pack.Objects.Contains(stock));
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(interruption == "funds" ? 5 : interrupt ? 100 : 94));
+            Assert.That(TradeSystem.GetDrams(worker), Is.EqualTo(interrupt ? payee : payee + 6));
+            Assert.That(container.IsLocked, Is.EqualTo(interrupt));
+            Assert.That(probe.CommitObserverRan, Is.EqualTo(!interrupt));
+            Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(interruption == "moved" ? hp - 1 : hp));
+            if (!interrupt)
+            {
+                Assert.False(probe.LockedAtCommit);
+                Assert.That(probe.PayerAtCommit, Is.EqualTo(94));
+                Assert.That(probe.PayeeAtCommit, Is.EqualTo(payee + 6));
+                Assert.True(InventorySystem.TakeFromContainer(bystander, chest, stock));
+                Assert.True(bystander.GetPart<InventoryPart>().Objects.Contains(stock));
+            }
+        }
+
+        [TestCase("door")]
+        [TestCase("QuestItem")]
+        [TestCase("Owned")]
+        public void LocksmithOmitsProtectedVisibleLocks(string protection)
+        {
+            var worker = Provider("LocksmithServicePart", "Weaponsmith");
+            var chest = VisibleLocksmithTarget("CounterStoreChest");
+            if (protection == "door") chest.AddPart(new DoorPart());
+            else chest.SetTag(protection);
+            Assert.That(LocksmithOffers(worker), Is.Empty);
+            Assert.True(chest.GetPart<LockPart>().IsLocked);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(100));
+        }
+
+        [Test]
+        public void LocksmithOffersAGroundedPriceWithoutOpeningWhenFundsRunShort()
+        {
+            var worker = Provider("LocksmithServicePart", "Weaponsmith");
+            var chest = VisibleLocksmithTarget("CounterStoreChest");
+            var quote = LocksmithOffers(worker).Single();
+            TradeSystem.SetDrams(Actor, 5);
+            Assert.False(Act(worker, quote.Command));
+            var refusal = Actions(worker).Single(row => row.DisabledCode == "locksmith-funds");
+            Assert.That(refusal.Display, Does.Contain("6dr"));
+            Assert.That(refusal.DisabledReason, Does.Contain("6 drams"));
+            Assert.True(chest.GetPart<LockPart>().IsLocked);
+            Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(5));
+        }
+
+        private Entity VisibleLocksmithTarget(string blueprint, int x = 13)
+        {
+            var chest = Place(blueprint, x, 10);
+            var cell = Zone.GetEntityCell(chest);
+            cell.IsVisible = cell.Explored = true;
+            return chest;
+        }
+
+        private InventoryAction[] LocksmithOffers(Entity worker)
+        {
+            var cell = Zone.GetEntityCell(worker);
+            cell.IsVisible = cell.Explored = true;
+            return Actions(worker).Where(row => row.Command.StartsWith("LocksmithOpen|", StringComparison.Ordinal)).ToArray();
+        }
+
+        private sealed class InspectLocksmithSettlement : Part
+        {
+            public Entity Chest, Stock;
+            public Zone Zone;
+            public string Interruption;
+            public bool InventoryCallbackRan, LockedBeforeCommit, TookStockBeforeCommit;
+            public bool CommitObserverRan, LockedAtCommit;
+            public int PayerBeforeCommit, PayerAtCommit, PayeeAtCommit;
+
+            public Part WatchBeforeCommit() => new WatchInventoryAction { Settlement = this };
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "InventoryAction" || e.GetParameter<InventoryTransaction>("InventoryTransaction") is not { } tx)
+                    return true;
+                var actor = e.GetParameter<Entity>("Actor");
+                Action inspect = () =>
+                {
+                    CommitObserverRan = true;
+                    LockedAtCommit = Chest.GetPart<ContainerPart>().IsLocked;
+                    PayerAtCommit = TradeSystem.GetDrams(actor);
+                    PayeeAtCommit = TradeSystem.GetDrams(ParentEntity);
+                };
+                typeof(InventoryTransaction).GetMethod("AfterCommit", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(tx, new object[] { inspect });
+                return true;
+            }
+
+            private sealed class WatchInventoryAction : Part
+            {
+                public InspectLocksmithSettlement Settlement;
+
+                public override bool HandleEvent(GameEvent e)
+                {
+                    if (e.ID != "AfterInventoryAction" || e.GetStringParameter("Command")?.StartsWith("LocksmithOpen|", StringComparison.Ordinal) != true)
+                        return true;
+                    var witness = Settlement;
+                    witness.InventoryCallbackRan = true;
+                    witness.LockedBeforeCommit = witness.Chest.GetPart<ContainerPart>().IsLocked;
+                    witness.PayerBeforeCommit = TradeSystem.GetDrams(ParentEntity);
+                    // Bring the ordinary Take caller within reach of the chest for this probe.
+                    var bystander = witness.Zone.GetCell(12, 10).Objects.Single(e => e.BlueprintName == "Player");
+                    witness.TookStockBeforeCommit = InventorySystem.TakeFromContainer(bystander, witness.Chest, witness.Stock);
+                    if (witness.Interruption == "moved")
+                    {
+                        witness.Zone.MoveEntity(witness.Chest, 16, 10);
+                        ParentEntity.GetStat("Hitpoints").Penalty++;
+                    }
+                    if (witness.Interruption == "funds") TradeSystem.SetDrams(ParentEntity, 5);
+                    return true;
+                }
+            }
         }
         [TestCase(false)] [TestCase(true)]
         public void CourteousNpcMovesOneRealStepUnlessAllDestinationsAreBlocked(bool enclosed)

@@ -27,7 +27,15 @@ namespace CavesOfOoo.Scenarios.Custom
                 Run(ctx,"selected_rental_return",f=>{var s=f.Npc<RentalDeskPart>("Quartermaster");var a=f.Loan(s,"Dagger");var b=f.Loan(s,"LeatherArmor");return f.Act(s,"ReturnRental|"+a.ID)&&s.GetPart<InventoryPart>().Objects.Contains(a)&&!a.HasPart<RentalPart>()&&f.Pack.Objects.Contains(b)&&b.HasPart<RentalPart>()&&RentalSystem.GetInk(f.Actor)==106;});
                 Run(ctx,"worn_rental_buyout",f=>{var s=f.Npc<RentalDeskPart>("Quartermaster");var a=f.Loan(s,"Dagger");Require(InventorySystem.Equip(f.Actor,a),"worn rental");var slot=f.Pack.FindEquippedBodyPart(a);int price=TradeSystem.GetBuyPrice(a,TradeSystem.GetTradePerformance(f.Actor),s);return f.Act(s,"BuyRental|"+a.ID)&&!a.HasPart<RentalPart>()&&f.Pack.FindEquippedBodyPart(a)==slot&&RentalSystem.GetInk(f.Actor)==100&&TradeSystem.GetDrams(f.Actor)==100-price;});
                 Run(ctx,"guest_claim_outlasts_oath",f=>{var c=f.Place("WellmeetGuestLocker");f.Actor.ApplyEffect(new UnderTheClothEffect{ExpiryTick=100});bool done=f.Act(c,"ClaimGuestLocker");f.Actor.RemoveEffect(typeof(UnderTheClothEffect));return done&&!c.GetPart<ContainerPart>().IsLocked&&c.GetPart<GuestLockerPart>().ClaimedBy==f.Actor&&!f.Act(c,"ClaimGuestLocker");});
-                Run(ctx,"two_cell_locksmith",f=>{var s=f.Npc<LocksmithServicePart>();var c=f.Place("CounterStoreChest",13,10);return f.Act(s,"LocksmithOpen|"+c.ID)&&!c.GetPart<ContainerPart>().IsLocked&&!c.GetPart<LockPart>().IsLocked&&TradeSystem.GetDrams(f.Actor)==94;});
+                Run(ctx,"two_cell_locksmith",f=>
+                {
+                    var worker=f.Npc<LocksmithServicePart>();var chest=f.Place("CounterStoreChest",13,10);
+                    foreach(var entity in new[]{worker,chest})
+                    {var cell=f.Zone.GetEntityCell(entity);cell.IsVisible=cell.Explored=true;}
+                    var offer=InventorySystem.GetActions(f.Actor,worker).SingleOrDefault(row=>row.Command.StartsWith("LocksmithOpen|",StringComparison.Ordinal));
+                    return offer!=null&&f.Act(worker,offer.Command)&&!chest.GetPart<ContainerPart>().IsLocked
+                        &&!chest.GetPart<LockPart>().IsLocked&&TradeSystem.GetDrams(f.Actor)==94;
+                });
                 Run(ctx,"courtesy_is_real_movement",f=>{var s=f.Npc<CivilianCourtesyPart>();var old=f.Zone.GetEntityPosition(s);return f.Act(s,"StepAside")&&f.Zone.GetEntityPosition(s)!=old&&f.Zone.GetEntityPosition(f.Actor)==(10,10);});
                 Run(ctx,"finite_medicine_benefits_patient",f=>{var s=f.Npc<CivilianAidPart>();s.GetStat("Hitpoints").BaseValue=1;var t=f.Carry("HealingTonic");int own=f.Actor.GetStatValue("Hitpoints");return f.Act(s,"TreatPatient|"+t.ID)&&s.GetStatValue("Hitpoints")>1&&!f.Pack.Objects.Contains(t)&&f.Actor.GetStatValue("Hitpoints")==own;});
                 Run(ctx,"gift_occupies_actual_npc_hand",f=>{var s=f.Npc<CivilianEquipmentGiftPart>();var a=f.Carry("Dagger");return f.Act(s,"DonateEquipment|"+a.ID)&&!f.Pack.Objects.Contains(a)&&s.GetPart<InventoryPart>().FindEquippedBodyPart(a)!=null&&a.GetPart<PhysicsPart>().Equipped==s;});

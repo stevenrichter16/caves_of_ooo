@@ -20,6 +20,7 @@ namespace CavesOfOoo.Core.Inventory
         private readonly Dictionary<(Entity Actor, string Property), long> _currencyDeltas = new();
         private List<Action> _committedObservers;
         private List<Func<bool>> _commitConditions;
+        private List<(Action Apply, Action Undo)> _settlementWrites;
         private List<CurrencyChange> _sealedCurrencyChanges;
         private HashSet<(Entity Item, string Command)> _itemActionRollbacks;
         public bool ActionCommitted { get; private set; }
@@ -38,6 +39,15 @@ namespace CavesOfOoo.Core.Inventory
         {
             if (_completed || ActionCommitted) throw new InvalidOperationException("Transaction validation is already sealed.");
             if (condition != null) (_commitConditions ??= new List<Func<bool>>()).Add(condition);
+        }
+
+        /// <summary>Stage reversible field writes that must settle with payment.
+        /// They must not fire events or run other commands. Observers see the
+        /// final fields and balances together.</summary>
+        internal void ApplyAtCommit(Action apply, Action undo)
+        {
+            if (_completed || ActionCommitted) throw new InvalidOperationException("Transaction settlement is already sealed.");
+            (_settlementWrites ??= new List<(Action, Action)>()).Add((apply, undo));
         }
 
         /// <summary>Publish an informational receipt only after the complete
@@ -195,11 +205,21 @@ namespace CavesOfOoo.Core.Inventory
                     }
                     if (after != before) changes.Add(new CurrencyChange(actor, property, before, (int)after));
                 }
-                // SetIntProperty notifies synchronously. Write the validated batch
-                // first; preserve its normal notification shape below after commit.
+            }
+            if (_settlementWrites != null)
+            {
+                foreach (var write in _settlementWrites)
+                {
+                    _undoActions.Add(write.Undo);
+                    write.Apply();
+                }
+                _settlementWrites = null;
+            }
+            // SetIntProperty notifies synchronously. Settle the validated balance
+            // batch silently, then publish the normal notifications after commit.
+            if (changes != null)
                 foreach (var change in changes)
                     change.Actor.IntProperties[change.Property] = change.After;
-            }
             _currencyDeltas.Clear();
             _commitConditions = null;
             return changes;
@@ -276,6 +296,7 @@ namespace CavesOfOoo.Core.Inventory
             _committedObservers = null;
             ReleaseClaims();
             _commitConditions = null;
+            _settlementWrites = null;
             _completed = true;
             IsCommitted = false;
             IsRolledBack = true;

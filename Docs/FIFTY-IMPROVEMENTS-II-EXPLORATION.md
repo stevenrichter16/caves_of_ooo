@@ -63,6 +63,12 @@ oath no longer applies. The claimed chest uses ordinary Open and Store.
 
 **Outcome/design:** an explicitly configured living craftsperson can open one exact ordinary locked container within two cells of them for 6 drams. This gives the player a paid alternative when the correct key is unavailable. Exclude doors, quest/unique locks and any special Curation/Stillleaf authority; never teleport containers or open every lock in a zone.
 
+The C menu quotes the fee and direction for each visible keyed container.
+An unaffordable offer explains the price. The selected owner, lock, key
+type, provider and their positions must still match when work settles.
+The two lock flags and both wallets settle together before other gameplay
+can take anything from the chest. Its contents, key and collision stay intact.
+
 **Source/files:** `LockPart`, `ContainerPart.IsLocked`, local provider pattern in `SoddenPreparationPart`; new `LocksmithServicePart`. **Acceptance/counters:** selected ordinary chest unlocks, other locks unchanged; wrong provider, remote/unique lock, already-open owner and insufficient funds are free refusals. Rollback restores lock and money.
 
 ## 37 — Ask a willing blocker to step aside

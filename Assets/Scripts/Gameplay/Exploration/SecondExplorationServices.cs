@@ -256,24 +256,92 @@ namespace CavesOfOoo.Core
             return true;
         }
     }
-    public sealed class LocksmithServicePart : SecondExplorationServicePart
+    public sealed class LocksmithServicePart : Part, IInventoryActionReceiptOwner
     {
+        const string Open = "LocksmithOpen";
+        const int Fee = 6;
         public override string Name => "LocksmithService";
-        protected override string[] Verbs => new[] { "LocksmithOpen" };
-        bool Lock(Entity chest, Zone zone) => WorldResourceActions.Ground(chest, zone) && SecondExplorationActions.Live(chest)
-            && chest.GetPart<DestructiblePart>()?.Gone != true
-            && SpatialQuery.Distance(zone, ParentEntity, chest) <= 2 && !chest.HasTag("Creature") && !SecondExplorationActions.Special(chest)
+
+        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(Open + "|", StringComparison.Ordinal) == true;
+
+        bool Available(Entity actor, Zone zone, Entity provider, Cell cell) => ParentEntity == provider && provider != null
+            && provider.Parts.Count(part => part is LocksmithServicePart) == 1
+            && WorldResourceActions.DisclosedGroundOccupant(provider, zone, cell)
+            && zone.GetEntityCell(provider) == cell && SecondExplorationActions.Willing(actor, provider, zone);
+
+        static bool Eligible(Entity chest, Zone zone, Entity provider, Cell cell) =>
+            WorldResourceActions.DisclosedGroundOccupant(chest, zone, cell) && zone.GetEntityCell(chest) == cell
+            && SecondExplorationActions.Live(chest) && chest.GetPart<DestructiblePart>() is not { Gone: true }
+            && SpatialQuery.Distance(zone, provider, chest) <= 2 && !chest.HasTag("Creature") && !SecondExplorationActions.Special(chest)
             && !chest.HasPart<DoorPart>() && chest.BlueprintName != "CurationCounterfoilCabinet" && !chest.BlueprintName.StartsWith("Curation", StringComparison.Ordinal)
-            && !chest.BlueprintName.StartsWith("Stillleaf", StringComparison.Ordinal) && chest.GetPart<ContainerPart>()?.IsLocked == true
-            && chest.GetPart<LockPart>()?.IsLocked == true;
-        protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
-        { foreach (var chest in zone.GetReadOnlyEntities().Where(e => Lock(e, zone))) Offer(a, "(6dr) unlock " + chest.GetDisplayName(), SecondExplorationActions.Choice("LocksmithOpen", chest)); }
-        protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
+            && !chest.BlueprintName.StartsWith("Stillleaf", StringComparison.Ordinal)
+            && chest.GetPart<ContainerPart>() is { } container && container.ParentEntity == chest
+            && chest.GetPart<LockPart>() is { IsLocked: true } locked && locked.ParentEntity == chest;
+
+        public override bool HandleEvent(GameEvent e)
         {
-            var chest = SecondExplorationActions.GroundSelected(zone, command); if (!Lock(chest, zone) || !tx.TryClaim(chest, actor, command)
-                || !SecondExplorationActions.Pay(tx, actor, ParentEntity, 6)) return false;
-            var locked = chest.GetPart<LockPart>(); var c = chest.GetPart<ContainerPart>(); bool old = c.Locked;
-            tx.Do(() => { locked.IsLocked = false; c.Locked = false; }, () => { locked.IsLocked = true; c.Locked = old; }); return true;
+            var actor = e.GetParameter<Entity>("Actor");
+            var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
+            var provider = ParentEntity;
+            if (e.ID == "GetInventoryActions" && e.GetParameter<InventoryActionList>("Actions") is { } rows)
+            {
+                var cell = zone?.GetEntityCell(provider);
+                if (Available(actor, zone, provider, cell))
+                    RouteWorkMenu.Rows(provider, actor, zone, rows, Choices(actor, zone, provider, cell, rows), true, priority: 24);
+                return true;
+            }
+
+            string command = e.GetStringParameter("Command");
+            if (e.ID != "InventoryAction" || !OwnsInventoryReceipt(command)
+                || actor?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true || !RouteWorkMenu.Act(provider, e)) return true;
+            SecondExplorationActions.Report(e.GetParameter<InventoryTransaction>("InventoryTransaction"), actor, provider, command);
+            e.Handled = true;
+            return false;
+        }
+
+        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone, Entity provider, Cell cell, InventoryActionList rows)
+        {
+            string providerId = provider.ID;
+            var origin = zone.GetEntityCell(actor);
+            foreach (var chest in zone.GetReadOnlyEntities())
+            {
+                var target = zone.GetEntityCell(chest);
+                if (!Eligible(chest, zone, provider, target)) continue;
+                var locked = chest.GetPart<LockPart>();
+                var container = chest.GetPart<ContainerPart>();
+                string targetId = chest.ID, blueprint = chest.BlueprintName, keyId = locked.KeyId, name = chest.GetDisplayName();
+                bool containerLocked = container.Locked;
+                int distance = SpatialQuery.Distance(zone, provider, chest);
+                string bearing = SoundingRodPart.Bearing(target.X - cell.X, target.Y - cell.Y);
+                string where = distance == 0 ? "here" : $"{distance} {bearing}";
+                string label = $"({Fee}dr) unlock {name} · {where}";
+                if (TradeSystem.GetDrams(actor) < Fee)
+                {
+                    rows.AddDisabled(Open, label, "locksmith-funds", $"You need {Fee} drams for this service.", priority: 24).AtCell(cell.X, cell.Y);
+                    continue;
+                }
+
+                bool ExactOffer() => Available(actor, zone, provider, cell) && provider.ID == providerId && zone.GetEntityCell(actor) == origin
+                    && Eligible(chest, zone, provider, target) && chest.ID == targetId && chest.BlueprintName == blueprint
+                    && chest.GetPart<LockPart>() == locked && locked.KeyId == keyId
+                    && chest.GetPart<ContainerPart>() == container && container.Locked == containerLocked;
+
+                yield return new RouteWorkMenu.Entry
+                {
+                    Actor = actor, Zone = zone, Cell = cell, Claims = new[] { chest }, Key = SecondExplorationActions.Choice(Open, chest),
+                    Label = label,
+                    Hint = $"Pays the locksmith {Fee} drams to unlock the selected container. Its contents stay inside.",
+                    Before = ExactOffer, After = ExactOffer,
+                    Apply = tx =>
+                    {
+                        if (!SecondExplorationActions.Pay(tx, actor, provider, Fee)) return false;
+                        tx.ApplyAtCommit(() => { locked.IsLocked = false; container.Locked = false; },
+                            () => { locked.IsLocked = true; container.Locked = containerLocked; });
+                        tx.AfterCommit(() => MessageLog.Add($"The locksmith unlocks {name} for {Fee} drams."));
+                        return true;
+                    }
+                };
+            }
         }
     }
     public sealed class CivilianCourtesyPart : SecondExplorationServicePart

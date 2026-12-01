@@ -48,7 +48,8 @@ namespace CavesOfOoo.Core
                 || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(owner,actor,command))return false;
             foreach(var claim in q.Claims.Distinct())if(claim!=actor && claim!=owner && !tx.TryClaim(claim,actor,command))return false;
             if(!q.Before() || !q.Apply(tx) || !q.After())return false;
-            tx.BeforeCommit(q.After);tx.AfterCommit(()=>{if(q.After())q.Publish?.Invoke();else Diag.Record("event","RouteWorkCommittedContextChanged",actor,owner,new{command});});
+            tx.BeforeCommit(q.After);
+            if(q.Publish!=null)tx.AfterCommit(()=>{if(q.After())q.Publish();else Diag.Record("event","RouteWorkCommittedContextChanged",actor,owner,new{command});});
             return true;
         }
     }
