@@ -125,21 +125,12 @@ namespace CavesOfOoo.Core
 
         internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
 
-        private static bool OwnedVessel(Entity actor, InventoryPart pack, Entity owner, LiquidVesselPart liquid)
-            => liquid != null && liquid.ParentEntity == owner && owner.GetPart<LiquidVesselPart>() == liquid
-                && owner.Parts.Count(part => part is LiquidVesselPart) == 1
-                && owner.Parts.Count(part => part is PhysicsPart) == 1
-                && owner.Parts.Count(part => part is StackerPart) <= 1
-                && !owner.HasPart<WaterskinPart>() && !owner.HasPart<InkVialPart>()
-                && (owner.GetPart<StackerPart>()?.StackCount ?? 1) == 1
-                && InkActionRules.Carried(actor, pack, owner) && !LocalPorterReservationPart.Blocks(owner);
-
         private static bool Read(Entity actor, InventoryPart pack, Entity owner, out LiquidVesselPart liquid)
         {
             liquid = owner?.GetPart<LiquidVesselPart>();
             return liquid != null && liquid.LiquidId == LiquidId && liquid.Volume >= BlotsPerCharge
                 && liquid.Volume <= liquid.Capacity && LiquidRegistry.Get(LiquidId) != null
-                && OwnedVessel(actor, pack, owner, liquid);
+                && InkActionRules.CarriedVessel(actor, pack, owner, liquid);
         }
 
         private static string Quote(Entity actor, GrimoireChargePart charge, Zone zone, Entity owner, LiquidVesselPart liquid)
@@ -209,7 +200,7 @@ namespace CavesOfOoo.Core
                 && InkActionRules.Carried(actor, pack, book) && book.GetPart<GrimoireChargePart>() == charge
                 && book.Parts.Count(part => part is GrimoireChargePart) == 1
                 && charge.Charges == before + gain && charge.MaxCharges == max && charge.ChargesPerVial == limit
-                && OwnedVessel(actor, pack, source, liquid) && source.GetPart<PhysicsPart>() == physics
+                && InkActionRules.CarriedVessel(actor, pack, source, liquid) && source.GetPart<PhysicsPart>() == physics
                 && liquid.Volume == remaining && liquid.LiquidId == afterId && liquid.Capacity == capacity
                 && LiquidRegistry.Get(LiquidId) == definition);
             transaction.AfterCommit(() =>
@@ -224,6 +215,15 @@ namespace CavesOfOoo.Core
     // Local physical-input rules shared by the two connected ink actions, not a recipe engine.
     internal static class InkActionRules
     {
+        internal static bool CarriedVessel(Entity actor, InventoryPart pack, Entity owner, LiquidVesselPart liquid)
+            => liquid != null && liquid.ParentEntity == owner && owner.GetPart<LiquidVesselPart>() == liquid
+                && owner.Parts.Count(part => part is LiquidVesselPart) == 1
+                && owner.Parts.Count(part => part is PhysicsPart) == 1
+                && owner.Parts.Count(part => part is StackerPart) <= 1
+                && !owner.HasPart<WaterskinPart>() && !owner.HasPart<InkVialPart>()
+                && (owner.GetPart<StackerPart>()?.StackCount ?? 1) == 1
+                && Carried(actor, pack, owner) && !LocalPorterReservationPart.Blocks(owner);
+
         internal static bool Carried(Entity actor,InventoryPart pack,Entity item)
         {
             var physics=item?.GetPart<PhysicsPart>();var stack=item?.GetPart<StackerPart>();

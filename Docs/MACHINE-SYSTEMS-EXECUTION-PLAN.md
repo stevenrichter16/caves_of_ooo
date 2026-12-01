@@ -1,3 +1,11 @@
+**Quillhold five-blot note implementation — December 1, 2026.**
+An original shelf issues one note by moving five pure blots from the
+chosen vessel. The same paper can be dried by extraction and refilled.
+One charged note can pay part of an exact book loan. Wallet payment
+and the ordinary half-price return remain available. All 217 focused
+cases passed. The signed Mac replay is pending.
+[Ink notes](ECONOMY-SYSTEM.md#ink-notes)
+
 **Brine distillation names the vessels that will actually be used — December 1, 2026.**
 The process picker leads with the exact receiving cup or flask, followed
 by the brine vessel. It includes names and color marks from item labels.

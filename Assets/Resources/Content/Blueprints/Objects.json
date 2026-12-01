@@ -46314,6 +46314,36 @@
       ]
     },
     {
+      "Name": "InkNote",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "five-blot ink note" },
+            { "Key": "RenderString", "Value": "?" },
+            { "Key": "ColorString", "Value": "&B" }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            { "Key": "Weight", "Value": "1" },
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Category", "Value": "Documents" }
+          ]
+        },
+        { "Name": "InkNote", "Params": [] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            { "Key": "Text", "Value": "A specially prepared sheet with a dark band along one edge. It holds a single charge of writing ink." }
+          ]
+        }
+      ],
+      "Tags": [ { "Key": "Item", "Value": "" } ]
+    },
+    {
       "Name": "WritingInkVial",
       "Inherits": "LiquidFlask",
       "Parts": [

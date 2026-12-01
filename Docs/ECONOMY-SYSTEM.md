@@ -140,6 +140,14 @@ Use a dose of the recovered liquid on a grimoire and return a note-paid
 loan through the existing shelf. The original sealed-vial and copy-room
 paths retain their existing values.
 
+The first implementation uses one blank note per existing Quillhold
+shelf. Its saved issue flag defaults to available on older shelves. A
+filled note can be extracted or refilled from its pack menu. The shelf
+accepts one charged note toward a quoted book price and holds the same
+paper after the loan. The reusable note stays available to the player
+while they keep it. All 217 focused checks passed, including sealed
+vials, measured transfers and exact rental custody. Mac replay pending.
+
 ## Job and mission rewards
 
 November 26, 2026. Size rewards by what they let the player do after payment.

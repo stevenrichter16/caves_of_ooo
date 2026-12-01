@@ -67,6 +67,8 @@ namespace CavesOfOoo.Core.Inventory
 
         internal void DeferInkCredit(Entity actor, int amount) => AddCurrencyDelta(actor, amount, RentalSystem.INK_PROP);
 
+        internal void DeferInkDebit(Entity actor, int amount) => AddCurrencyDelta(actor, -(long)amount, RentalSystem.INK_PROP);
+
         /// <summary>Queue both sides of a purchase/sale. Commit publishes all resulting
         /// purses before notifying observers, so no listener sees half a payment.</summary>
         internal void DeferCurrencyTransfer(Entity payer, Entity receiver, int amount)

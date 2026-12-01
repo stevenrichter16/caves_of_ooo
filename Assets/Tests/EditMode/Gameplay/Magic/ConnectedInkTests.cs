@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -11,6 +12,256 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
+    public sealed class InkNoteTests : FiftyWorldFixture
+    {
+        private const string Ink = "iron-gall-ink";
+        private const string Issue = "IssueInkNote|";
+        private const string Extract = "ExtractInkNote|";
+        private const string Fill = "FillInkNote|";
+        private const string Borrow = "BorrowVolumeWithNote|";
+
+        [Test]
+        public void ShelfIssuesOneFiveBlotNoteAndTheSamePaperCanBeExtractedAndRefilled()
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var ink = Flask(10, Ink);
+            int balance = RentalSystem.GetInk(Actor);
+            var issue = Actions(shelf).SingleOrDefault(row => row.Command.StartsWith(Issue));
+            Assert.NotNull(issue, "The shelf should offer its finite note when the player carries pure writing ink.");
+            StringAssert.Contains("5 blots", issue.Hint);
+            Assert.AreEqual(ActionTime.OneAction, issue.Time);
+            Assert.True(Act(shelf, issue.Command));
+            Assert.AreEqual(5, Units(ink));
+            var note = Pack.Objects.Single(item => item.BlueprintName == "InkNote");
+            Assert.False(Act(shelf, issue.Command));
+            Assert.False(Actions(shelf).Any(row => row.Command.StartsWith(Issue)));
+
+            var target = Flask(0, "");
+            var extract = Choice(note, Extract, row => row.Command.EndsWith("|" + Id(target)));
+            Assert.True(Act(note, extract));
+            Assert.AreEqual(5, Units(target));
+            Assert.AreEqual(Ink, target.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.That(Pack.Objects.Single(item => item.BlueprintName == "InkNote"), Is.SameAs(note));
+            Assert.False(Act(note, extract));
+            Assert.True(Act(note, Choice(note, Fill, row => row.Command.EndsWith("|" + Id(target)))));
+            Assert.AreEqual(0, Units(target));
+            Assert.AreEqual(5, Units(ink));
+            Assert.AreEqual(balance, RentalSystem.GetInk(Actor));
+        }
+
+        [TestCase("other liquid")]
+        [TestCase("only four spaces")]
+        [TestCase("stacked")]
+        [TestCase("frozen")]
+        public void ExtractionRefusesAnIncompatibleRecipient(string fault)
+        {
+            var note = Carry("InkNote");
+            note.GetPart<InkNotePart>().Blots = 5;
+            var target = Flask(0, "");
+            var liquid = target.GetPart<LiquidVesselPart>();
+            if (fault == "other liquid") { liquid.Volume = 1; liquid.LiquidId = "brine"; }
+            if (fault == "only four spaces") liquid.Capacity = 4;
+            if (fault == "stacked") target.AddPart(new StackerPart { StackCount = 2, MaxStack = 8 });
+            if (fault == "frozen")
+            {
+                target.AddPart(new StatusEffectsPart());
+                target.AddPart(new MaterialPart { MaterialTagsRaw = "Metal" });
+                Assert.True(target.ApplyEffect(new FrozenEffect(1)));
+            }
+            Assert.False(Actions(note).Any(row => row.Command.StartsWith(Extract)));
+            Assert.AreEqual(5, note.GetPart<InkNotePart>().Blots);
+        }
+
+        [Test]
+        public void AChangedInkSourceDuringIssueLeavesTheChangeAndTheStockIntact()
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var source = Flask(10, Ink);
+            var liquid = source.GetPart<LiquidVesselPart>();
+            var changed = new AfterAction { Run = () => { Assert.AreEqual(10, liquid.Volume); liquid.Volume--; } };
+            Actor.AddPart(changed);
+            Assert.False(Act(shelf, Choice(shelf, Issue)));
+            Assert.AreEqual(9, liquid.Volume);
+            Assert.IsFalse(shelf.GetPart<LoanShelfPart>().InkNoteIssued);
+            Assert.IsFalse(Pack.Objects.Any(item => item.BlueprintName == "InkNote"));
+            Actor.RemovePart(changed);
+            Assert.True(Act(shelf, Choice(shelf, Issue)));
+            Assert.AreEqual(4, liquid.Volume);
+        }
+
+        [Test]
+        public void ChangedReceiverRefusesAnOldQuoteAndLateChangesLeaveBothSidesUnspent()
+        {
+            var note = Carry("InkNote");
+            note.GetPart<InkNotePart>().Blots = 5;
+            var target = Flask(0, "");
+            var liquid = target.GetPart<LiquidVesselPart>();
+            string quote = Choice(note, Extract);
+            liquid.Capacity = 11;
+            Assert.False(Act(note, quote));
+
+            var probe = new AfterAction { Run = () =>
+            {
+                Assert.AreEqual(5, note.GetPart<InkNotePart>().Blots);
+                Assert.AreEqual(0, liquid.Volume);
+                liquid.Capacity = 10;
+            } };
+            Actor.AddPart(probe);
+            Assert.False(Act(note, Choice(note, Extract)));
+            Assert.AreEqual(10, liquid.Capacity);
+            Assert.AreEqual(5, note.GetPart<InkNotePart>().Blots);
+            Assert.AreEqual(0, liquid.Volume);
+            Actor.RemovePart(probe);
+            Assert.True(Act(note, Choice(note, Extract)));
+            Assert.AreEqual(0, note.GetPart<InkNotePart>().Blots);
+            Assert.AreEqual(5, liquid.Volume);
+        }
+
+        [Test]
+        public void IssuedPaperAndShelfStockSurviveACompleteSaveGraphRoundTrip()
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var source = Flask(10, Ink);
+            Assert.True(Act(shelf, Choice(shelf, Issue)));
+            var note = Pack.Objects.Single(item => item.BlueprintName == "InkNote");
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { [Zone.ZoneID] = Zone },
+                Zone.ZoneID, new Dictionary<string, List<ZoneConnection>>());
+            Clock.RestoreSavedState(Clock.TickCount, true, Actor, new List<TurnManager.SavedTurnEntry>
+                { new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold } });
+            var loaded = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("ink-note", "test", manager, Clock, Actor));
+            var objects = loaded.Player.GetPart<InventoryPart>().Objects;
+            Assert.AreEqual(5, objects.Single(item => item.ID == note.ID).GetPart<InkNotePart>().Blots);
+            Assert.AreEqual(5, Units(objects.Single(item => item.ID == source.ID)));
+            Assert.IsTrue(loaded.ZoneManager.ActiveZone.GetReadOnlyEntities().Single(item => item.ID == shelf.ID)
+                .GetPart<LoanShelfPart>().InkNoteIssued);
+        }
+
+        [Test]
+        public void AnInkChargeMovedToOtherPaperDuringExtractionInvalidatesTheSelection()
+        {
+            var first = Carry("InkNote");
+            var second = Carry("InkNote");
+            var charged = first.GetPart<InkNotePart>();
+            charged.Blots = 5;
+            var target = Flask(0, "");
+            var probe = new AfterAction { Run = () =>
+            {
+                first.RemovePart(charged);
+                second.RemovePart(second.GetPart<InkNotePart>());
+                second.AddPart(charged);
+            } };
+            Actor.AddPart(probe);
+            Assert.False(Act(first, Choice(first, Extract)));
+            Assert.AreSame(charged, second.GetPart<InkNotePart>());
+            Assert.AreEqual(5, charged.Blots);
+            Assert.AreEqual(0, Units(target));
+        }
+
+        [Test]
+        public void ASelectedNoteAndWalletRemainderPayForTheExactBookAndItsNormalRefund()
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var stock = shelf.GetPart<InventoryPart>();
+            var book = Factory.CreateEntity("QuillholdLoanDryingBreeze");
+            Assert.True(stock.AddObject(book));
+            var note = Carry("InkNote");
+            var spare = Carry("InkNote");
+            note.GetPart<InkNotePart>().Blots = spare.GetPart<InkNotePart>().Blots = 5;
+            RentalSystem.SetInk(Actor, 50);
+            int price = RentalSystem.GetRentalCost(book, Actor, shelf);
+            var row = Actions(shelf).SingleOrDefault(action => action.Command.StartsWith(Borrow) && action.Command.EndsWith("|" + Id(note)));
+            Assert.NotNull(row, "A complete note should offer an exact alternative at the loan shelf.");
+            StringAssert.Contains((price - 5) + " Ink", row.Display);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.True(Act(shelf, row.Command));
+            CollectionAssert.Contains(stock.Objects, note);
+            CollectionAssert.Contains(Pack.Objects, book);
+            CollectionAssert.Contains(Pack.Objects, spare);
+            CollectionAssert.DoesNotContain(Pack.Objects, note);
+            Assert.AreEqual(5, note.GetPart<InkNotePart>().Blots);
+            Assert.AreEqual(price, book.GetPart<RentalPart>().InkPaid);
+            Assert.AreEqual(55 - price, RentalSystem.GetInk(Actor));
+            Assert.False(Act(shelf, row.Command));
+
+            Assert.True(Act(shelf, Choice(shelf, "ReturnRental|")));
+            CollectionAssert.Contains(stock.Objects, book);
+            CollectionAssert.Contains(stock.Objects, note);
+            Assert.AreEqual(55 - price + (int)Math.Floor(price * RentalSystem.REFUND_FRACTION), RentalSystem.GetInk(Actor));
+        }
+
+        [TestCase("note dries")]
+        [TestCase("pack full")]
+        [TestCase("note moved during payment")]
+        [TestCase("pack replaced during payment")]
+        [TestCase("book ceases to be rentable during payment")]
+        public void UnavailableNoteLoanRestoresOnlyThePendingTransfers(string failure)
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var stock = shelf.GetPart<InventoryPart>();
+            var book = Factory.CreateEntity("QuillholdLoanDryingBreeze");
+            Assert.True(stock.AddObject(book));
+            var note = Carry("InkNote");
+            var charge = note.GetPart<InkNotePart>();
+            charge.Blots = 5;
+            RentalSystem.SetInk(Actor, 50);
+            string quote = Choice(shelf, Borrow);
+            if (failure == "note dries") charge.Blots = 0;
+            if (failure == "pack full") Pack.MaxWeight = 0;
+            if (failure == "note moved during payment") Actor.AddPart(new AfterAction { Run = () =>
+            {
+                Assert.True(stock.RemoveObject(note));
+                Assert.True(Zone.AddEntity(note, 10, 11));
+            } });
+            if (failure == "pack replaced during payment") Actor.AddPart(new AfterAction { Run = () =>
+            {
+                Actor.RemovePart(Pack);
+                Actor.AddPart(new InventoryPart());
+            } });
+            if (failure == "book ceases to be rentable during payment") Actor.AddPart(new AfterAction { Run = () =>
+                book.Tags.Remove("Rentable") });
+            Assert.False(Act(shelf, quote));
+            Assert.AreEqual(50, RentalSystem.GetInk(Actor));
+            CollectionAssert.Contains(stock.Objects, book);
+            CollectionAssert.DoesNotContain(stock.Objects, note);
+            Assert.IsFalse(book.HasPart<RentalPart>());
+            bool noteOnGround = failure == "note moved during payment" || failure == "pack replaced during payment";
+            Assert.That(Pack.Objects.Contains(note), Is.EqualTo(!noteOnGround));
+            Assert.That(Zone.GetEntityCell(note) != null, Is.EqualTo(noteOnGround));
+            if (failure == "book ceases to be rentable during payment") Assert.IsFalse(book.HasTag("Rentable"));
+        }
+
+        private sealed class AfterAction : Part
+        {
+            public Action Run;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") Run();
+                return true;
+            }
+        }
+
+        [TestCase("insufficient")]
+        [TestCase("mixed")]
+        [TestCase("reserved")]
+        [TestCase("stacked")]
+        public void ShelfRequiresAnExactAccessibleMeasureOfPureInk(string fault)
+        {
+            var shelf = Place("QuillholdLoanShelf");
+            var vessel = Flask(10, Ink);
+            var liquid = vessel.GetPart<LiquidVesselPart>();
+            if (fault == "insufficient") liquid.Volume = 4;
+            if (fault == "mixed") liquid.LiquidId = "water";
+            if (fault == "reserved") vessel.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
+            if (fault == "stacked") vessel.AddPart(new StackerPart { StackCount = 2, MaxStack = 8 });
+
+            Assert.False(Actions(shelf).Any(row => row.Command.StartsWith(Issue)));
+            var control = Flask(5, Ink);
+            Assert.True(Act(shelf, Choice(shelf, Issue, row => row.Command.EndsWith("|" + Id(control)))));
+            Assert.AreEqual(0, Units(control));
+        }
+    }
+
     public sealed class MeasuredGrimoireInkTests : FiftyWorldFixture
     {
         private const string Ink = "iron-gall-ink";
