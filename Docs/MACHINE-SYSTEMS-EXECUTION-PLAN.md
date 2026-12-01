@@ -5,8 +5,14 @@ diagnostic applies when the goods and box qualify. A valid offer
 takes precedence. The same suite reproduced an older stock mismatch.
 Two empty tonic flasks now appear on Sella's authored opening and
 normal low-stock refill, matching her existing manual stock. All 147
-focused Unity checks passed. Mac play verification is pending.
-[Trade routes](TRADE-ROUTES.md#a-clear-walk-for-boxed-fish)
+focused Unity checks passed. In the signed universal Mac build
+`f2132f85c`, stepping aside reopened the paid perch pickup. Mira
+kept the exact fish through Continue. Sella roasted it and paid one
+dram once. In a separate depleted-shelf copy, returning from the
+world map brought two flasks. One purchase for nine drams survived
+Continue. Both changes passed independent review.
+[Trade routes](TRADE-ROUTES.md#a-clear-walk-for-boxed-fish) ·
+[Mac playtest](Verification/MachineSystems/SecondBowlPickupReader20261201/README.md)
 
 **Walking estimates for Ressa’s clay pickup — December 1, 2026.**
 Ressa’s standard and saved pickup offers show estimated walking turns

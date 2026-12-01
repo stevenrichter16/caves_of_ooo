@@ -158,6 +158,7 @@ Sella offers two empty tonic flasks in a fresh shop and on a normal
 low-stock refill. The authored shop table and the manual opening
 stock agree. Old saves keep the shelf they already have until normal
 restocking occurs.
+[Blocked and reopened pickup, shop refill and purchase](Verification/MachineSystems/SecondBowlPickupReader20261201/README.md)
 
 ### Packing a one-measure bill
 
