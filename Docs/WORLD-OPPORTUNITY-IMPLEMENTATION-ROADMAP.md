@@ -1,3 +1,11 @@
+**Take a loose spike or bring a sieve for #2, #14 and #19.**
+In a newly generated Cinderhold, the released workshop crate holds one
+loose iron spike and a separate clay-spoil packet. Take the spike by
+hand and the packet stays available. The carried sieve recovers two
+fire clay and one coarse grit from the ordinary packet. The smith
+still sells spikes and the original forge still takes reclaimed stock.
+[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock)
+
 **Show where moving a cloud opens ground for #11–14 and #36–40.**
 Hand bellows name the direction and one-square displacement in the
 preview. The selected cloud must actually move before the action can

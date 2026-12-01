@@ -1,3 +1,11 @@
+**A released workshop crate offers two usable finds — December 1, 2026.**
+The existing Cinderhold workshop crate starts with a loose iron spike
+and one three-pound dry clay packet when the town is newly generated.
+Take either independently through ordinary storage. A sieve sorts the
+packet into two fire clay and one coarse grit. Previously visited towns
+keep their saved crate contents.
+[Workshop choice](MACHINE-GENERAL-SIFTING-CONTENT.md#cinderholds-released-workshop-stock)
+
 **An awning is a place to dry wet gear in a shower — December 1, 2026.**
 The standing waxed cloth offers the existing sheltered drying action.
 It removes up to 15 moisture points from one exact carried item per

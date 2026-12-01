@@ -91,6 +91,30 @@ Primary source paths:
 
 ## First useful content bundle to qualify
 
+### Cinderhold's released workshop stock
+
+What would make a traveler leave the clay behind even with a useful
+iron spike in reach? The existing empty workshop crate can show two
+separate finds. A traveler can lift a loose spike without carrying a
+sieve. The other three pounds are dry clay spoil with a known mix of
+clay and grit. Carry a sieve or come back later to sort that packet.
+Lifting the spike neither spends nor changes the clay. The existing
+smith still sells spikes and the old discarded tool still offers
+cold recovery.
+
+An alternative packet that mixed the whole spike into the clay made a
+straightforward pickup depend on a mesh. A quick pick that silently
+used up the clay also left no physical reason it could not be collected
+later. Use the workshop's existing crate, ordinary container transfers
+and the established clay-spoil manifest. There is one opening allocation
+on new generation and no restock. Saved workshops keep their contents.
+
+Expect a traveler who needs a point and has no sieve to take the spike
+alone. An equipped traveler with a craft in mind has a reason to carry
+and screen the other three pounds. If either player has trouble seeing
+what stays behind, the choice needs clearer wording. The same clean clay
+and spike can make a hearth nozzle. The grit has an ordinary footing use.
+
 **Clay-working spoil is the leading candidate**, because appropriate fine clay
 already has concrete repair consumers. Its ordinary bank remains useful without
 a sieve. Proposed extra dry loose spoil contains declared fine FireClay and

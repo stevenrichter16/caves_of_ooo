@@ -8,6 +8,52 @@ namespace CavesOfOoo.Tests
 {
     public sealed class MachineMaterialProcessContentTests
     {
+        const string ReleasedCrate = "released salvage crate";
+
+        [TestCase(64)] [TestCase(65)] [TestCase(1729)]
+        public void FreshWorkshopLetsTheTravelerTakeTheSpikeWithoutSpendingTheClay(int seed)
+        {
+            using var scope = new DensityLootTestScope();
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, seed, true);
+            var zone = manager.GetZone(CinderholdCompositionPlan.ZoneID);
+            var crate = zone.GetReadOnlyEntities().SingleOrDefault(item => item.GetPart<RenderPart>()?.DisplayName == ReleasedCrate);
+            Assert.NotNull(crate);
+            var cell = zone.GetEntityCell(crate);
+            var plan = CinderholdCompositionPlan.Create(zone.ZoneID, seed);
+            var work = plan.Rooms.Single(room => room.Role == "ForgeWorkshop");
+            Assert.That(cell.X, Is.InRange(work.X + 1, work.X + work.Width - 2));
+            Assert.That(cell.Y, Is.InRange(work.Y + 1, work.Y + work.Height - 2));
+            Assert.That(cell.IsInterior, Is.True);
+            Assert.That(plan.IsApproach(cell.X, cell.Y), Is.False);
+            Assert.That(cell.Objects.Select(item => item.BlueprintName), Is.EquivalentTo(new[] { "StoneFloor", "Crate" }));
+            var container = crate.GetPart<ContainerPart>();
+            Assert.That(container.IsLocked, Is.False);
+            Assert.That(container.Contents.Select(item => item.BlueprintName), Is.EquivalentTo(new[] { "IronSpikeComponent", "DryClaySpoil" }));
+            var spike = container.Contents.Single(item => item.BlueprintName == "IronSpikeComponent");
+            var packet = container.Contents.Single(item => item.BlueprintName == "DryClaySpoil");
+            Assert.That(packet.GetPart<PhysicsPart>().Weight, Is.EqualTo(3));
+            Assert.That(packet.GetPart<SiftableStockPart>().Contents, Is.EqualTo("FireClay:2:0;CoarseGrit:1:2"));
+            StringAssert.Contains("sieve", crate.GetPart<ExaminablePart>().Text);
+            var smith = zone.GetReadOnlyEntities().Single(item => item.BlueprintName == "Weaponsmith");
+            Assert.That(smith.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "IronSpikeComponent"), Is.True);
+            Assert.That(container.RemoveItem(spike), Is.True);
+            Assert.That(container.Contents.Single(), Is.SameAs(packet));
+            Assert.That(container.RemoveItem(packet), Is.True);
+            Assert.That(manager.GetZone(zone.ZoneID).GetEntityCell(crate), Is.SameAs(cell));
+            Assert.That(container.Contents, Is.Empty);
+        }
+
+        [Test]
+        public void MissingWorkshopClayDoesNotPreventExistingTownWork()
+        {
+            using var scope = new DensityLootTestScope();
+            scope.Factory.Blueprints.Remove("DryClaySpoil");
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, 65, true);
+            var zone = manager.GetZone(CinderholdCompositionPlan.ZoneID);
+            Assert.That(zone.GetReadOnlyEntities().Select(item => item.BlueprintName), Does.Contain("TinkersForge").And.Contain("ReleasedExtractionTool"));
+            Assert.That(zone.GetReadOnlyEntities().Any(item => item.GetPart<RenderPart>()?.DisplayName == ReleasedCrate), Is.False);
+        }
+
         [TestCase(64)] [TestCase(704860946)] [TestCase(1729)]
         public void FreshDiscardIsIndependentOfAcceptedServicesAndKeepsRoutes(int seed)
         {

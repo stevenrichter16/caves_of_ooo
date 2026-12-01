@@ -1,3 +1,4 @@
+using System.Linq;
 using CavesOfOoo.Data;
 namespace CavesOfOoo.Core
 {
@@ -17,6 +18,37 @@ namespace CavesOfOoo.Core
             return item!=null && PreparationActions.Fresh(item,Blueprint) && source.Matches(item)
                 && item.GetPart<PhysicsPart>().Weight==5 && item.GetPart<CommercePart>()?.Value==46
                 && item.GetPart<MaterialProcessInputPart>()?.ProcessIds=="dismantle,reclaim"?item:null;
+        }
+
+        internal static void StockWorkshopCrate(Zone zone, CinderholdCompositionPlan plan, EntityFactory factory)
+        {
+            var workshop = plan.Rooms.Single(room => room.Role == "ForgeWorkshop");
+            var cell = zone.GetCell(workshop.X + workshop.Width - 3, workshop.Y + workshop.Height - 3);
+            if (cell is not { IsInterior: true } || cell.Objects.Count != 2) return;
+            var crate = cell.Objects.FirstOrDefault(item => item.BlueprintName == "Crate");
+            if (crate?.GetPart<ContainerPart>() is not { IsLocked: false } container || container.Contents.Count != 0
+                || crate.GetPart<RenderPart>() is not { Visible: true } render
+                || crate.GetPart<ExaminablePart>() is not { } examine
+                || !cell.Objects.Any(item => item.BlueprintName == "StoneFloor")) return;
+
+            const string spikeBlueprint = "IronSpikeComponent", clayBlueprint = "DryClaySpoil";
+            var spikeTemplate = MaterialProcessTemplate.Capture(factory, spikeBlueprint, true);
+            var clayTemplate = MaterialProcessTemplate.CaptureFixedHarvest(factory, clayBlueprint);
+            if (spikeTemplate == null || clayTemplate == null) return;
+            var spike = CinderholdCompositionBuilder.Create(factory, spikeBlueprint);
+            var clay = CinderholdCompositionBuilder.Create(factory, clayBlueprint);
+            if (!PreparationActions.Fresh(spike, spikeBlueprint) || !spikeTemplate.Matches(spike)
+                || !PreparationActions.Fresh(clay, clayBlueprint) || !clayTemplate.Matches(clay)
+                || clay.GetPart<SiftableStockPart>()?.Contents != "FireClay:2:0;CoarseGrit:1:2"
+                || container.Contents.Count != 0 || !container.AddExactItem(spike)) return;
+            if (!container.AddExactItem(clay))
+            {
+                container.RemoveItem(spike);
+                return;
+            }
+
+            render.DisplayName = "released salvage crate";
+            examine.Text = "Set out for reuse. Take what you need. A sieve separates usable clay from the grit in dry clay spoil.";
         }
     }
 }
