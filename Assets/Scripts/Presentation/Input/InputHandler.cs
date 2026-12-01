@@ -4965,7 +4965,10 @@ namespace CavesOfOoo.Rendering
             if (!IsCurrentExamineOwner(described, context.Cell))
             { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             var part = described.GetPart<ExaminablePart>();
-            string text = "Selected action (reading only):\n" + (fresh.Display ?? fresh.Name ?? "") + "\n\n"
+            string action = fresh.Display ?? fresh.Name ?? "";
+            if (DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) && !string.IsNullOrWhiteSpace(fresh.Hint))
+                action += "\n" + fresh.Hint;
+            string text = "Selected action (reading only):\n" + action + "\n\n"
                 + (FieldWorkRigRules.IsRig(described) ? InventoryDecisionDetails.FieldRigRefit(PlayerEntity, described, CurrentZone, fresh.Command) : "")
                 + (part != null && ReferenceEquals(part.ParentEntity, described)
                     ? part.BuildWorldExamineLine(CurrentZone, context.Cell, PlayerEntity) : described.GetDisplayName());

@@ -362,6 +362,9 @@ namespace CavesOfOoo.Tests
             Assert.That(stock.Available, Is.EqualTo(2));
             Assert.True(Act(scraper, Rows(scraper).Single().Command));
             Assert.That(stock.Available, Is.EqualTo(1));
+            var quotedSkim = SkimRows(13, 10).Single();
+            var quotedPack = Rows(scraper).Single();
+            Assert.False(quotedSkim.IsDisabled || quotedPack.IsDisabled);
 
             Clock.AdvanceClock(SettlingTrayPart.CatchTicks + 1);
             var gather = WorldInteractionSystem.GatherActions(tray, Actor).Single(row => row.Name == "GatherTray");
@@ -371,8 +374,9 @@ namespace CavesOfOoo.Tests
             Assert.That(Stock(source), Is.SameAs(stock));
             Assert.That(stock.Available, Is.Zero);
             Assert.That(pool.Volume, Is.EqualTo(volume));
-            Assert.True(SkimRows(13, 10).Single().IsDisabled);
-            Assert.True(Rows(scraper).Single().IsDisabled);
+            AssertSharedCatchRefusal(source, "BrineCrust", stock,
+                (quotedSkim, SkimRows(13, 10).Single(), source),
+                (quotedPack, Rows(scraper).Single(), scraper));
         }
 
         [Test]
@@ -543,6 +547,77 @@ namespace CavesOfOoo.Tests
             Clock.AdvanceClock(WorldClock.DayLengthTicks + 1); var back = ScrapeRows(Menu(source, 11, 10)).Single(); Assert.False(back.IsDisabled); Assert.True(Choose(back, source)); Assert.AreEqual(capacity + 1, Got("VentScale"));
         }
 
+        [TestCase("SteamVent", "VentScale", null, false)]
+        [TestCase("AshBed", "VentScale", null, false)]
+        [TestCase("FrostVent", "RimeFlake", null, false)]
+        [TestCase("IceSheet", "RimeFlake", null, false)]
+        [TestCase("BrinePool", "BrineCrust", "Dagger", false)]
+        [TestCase("AcidPool", "AcidCrust", "ShortSword", true)]
+        [TestCase("MirePool", "AcidCrust", "Dagger", true)]
+        public void SpentSourceUsesTheSameRefusalForFreshAndStaleToolChoices(string blueprint, string reagent,
+            string bladeBlueprint, bool equipped)
+        {
+            var source = Source(blueprint, 11, 10);
+            var stock = SourceStockPart.For(Zone, source, WorldClock.CurrentTick);
+            stock.Available = 1;
+            var scraper = Carry("Scraper");
+            var blade = bladeBlueprint == null ? null : Carry(bladeBlueprint);
+            if (equipped) Assert.True(InventorySystem.Equip(Actor, blade));
+            InventoryAction FromPack() => Rows(scraper).Single();
+            InventoryAction FromCell() => ScrapeRows(Menu(source, 11, 10)).Single();
+            InventoryAction Skim() => SkimRows().Single();
+            var packQuote = FromPack();
+            var cellQuote = FromCell();
+            var skimQuote = blade == null ? null : Skim();
+            Assert.False(packQuote.IsDisabled || cellQuote.IsDisabled || skimQuote?.IsDisabled == true);
+
+            Assert.True(Choose(skimQuote ?? cellQuote, source));
+            Assert.Zero(stock.Available);
+            Assert.AreEqual(1, Got(reagent));
+            var choices = new List<(InventoryAction quoted, InventoryAction fresh, Entity target)> {
+                (packQuote, FromPack(), scraper), (cellQuote, FromCell(), source)
+            };
+            if (skimQuote != null) choices.Add((skimQuote, Skim(), source));
+
+            AssertSharedCatchRefusal(source, reagent, stock, choices.ToArray());
+            Clock.AdvanceClock(SourceStockPart.RegenTicks);
+            Assert.False(FromPack().IsDisabled || FromCell().IsDisabled);
+            if (blade != null) Assert.False(Skim().IsDisabled);
+        }
+
+        void AssertSharedCatchRefusal(Entity source, string reagent, SourceStockPart stock,
+            params (InventoryAction quoted, InventoryAction fresh, Entity target)[] choices)
+        {
+            string expected = "The shared catch at the " + source.GetDisplayName() + " is spent for now. It gives a little more each day.";
+            var beforeStock = (stock.Available, stock.LastTick, stock.Capacity);
+            int amount = Got(reagent), tick = Clock.TickCount;
+            int? volume = source.GetPart<LiquidPoolPart>()?.Volume;
+            var pack = Pack.Objects.ToArray();
+            var refusals = new List<string[]>();
+            Actor.IntProperties.Remove(Noise.Property);
+            foreach (var (quoted, _, target) in choices)
+            {
+                MessageLog.Clear();
+                Assert.False(Choose(quoted, target));
+                refusals.Add(MessageLog.GetRecent(4).ToArray());
+            }
+
+            Assert.AreSame(stock, Stock(source));
+            Assert.AreEqual(beforeStock, (stock.Available, stock.LastTick, stock.Capacity));
+            Assert.AreEqual(amount, Got(reagent));
+            Assert.AreEqual(volume, source.GetPart<LiquidPoolPart>()?.Volume);
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.False(Heard());
+            CollectionAssert.AreEqual(pack, Pack.Objects);
+            foreach (var (_, fresh, _) in choices)
+            {
+                Assert.True(fresh.IsDisabled);
+                Assert.AreEqual("spent", fresh.DisabledCode);
+                Assert.AreEqual(expected, fresh.DisabledReason);
+            }
+            foreach (var messages in refusals) CollectionAssert.Contains(messages, expected);
+        }
+
         [Test] public void ARowGoneStaleIsRefusedAndChangesNothing_TheSourceWalkedFromOrRemoved()
         {
             var source = Source("SteamVent", 11, 10); var scraper = Carry("Scraper"); var stock = SourceStockPart.For(Zone, source, WorldClock.CurrentTick); int before = stock.Available;
@@ -611,14 +686,16 @@ namespace CavesOfOoo.Tests
         [Test] public void TheInputHandlerBuildsTheCMenuThroughTheOneCompositionThatCarriesTheRow()
         {
             string text = System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.dataPath, "Scripts/Presentation/Input/InputHandler.cs"));
-            StringAssert.Contains("WorldInteractionSystem.GatherCellActions(", text);
+            StringAssert.Contains("WorldMenuLayout.Target(", text);
             StringAssert.DoesNotContain("AppendIgnitionActions(", text, "the handler must not hand-compose the rows, or a new row is dropped from the live menu"); StringAssert.DoesNotContain("AppendUnderfootActions(", text, "the details reader once rebuilt the menu by hand and lost the tool rows");
         }
 
         [Test] public void TheReaderSaysWhatItDoesAndThatItIsLoud()
         {
             var scraper = Carry("Scraper"); var l = new List<string>(); UseGuides.Collect(scraper, null, null, Actor, l); string text = string.Join(" ", l);
-            StringAssert.Contains("the same supply a settling tray there draws on", text); StringAssert.Contains("rings through the stone", text); StringAssert.Contains("(C)", text, "the reader says the source's own interact menu is the way in");
+            StringAssert.Contains("A settling tray draws on the same supply", text);
+            StringAssert.Contains("makes noise that eyeless hunters can hear", text);
+            StringAssert.Contains("source's C menu", text);
             var state = new List<string>(); StateReader.Collect(scraper, true, Zone, null, Actor, state); Assert.IsEmpty(state, "the scraper has no state of its own: its how-to is in the use block");
         }
 

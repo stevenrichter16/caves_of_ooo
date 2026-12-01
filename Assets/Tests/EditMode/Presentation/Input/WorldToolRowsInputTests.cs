@@ -416,6 +416,59 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick, s.Turns.TickCount);
         }
 
+        [Test]
+        public void PumpDetailsShowTheSelectedOutletQuoteAndReturnToThatChoiceForFree()
+        {
+            using var s = new Scene(loadLiquids: true);
+            var pump = s.Content.Factory.CreateEntity("HandPump");
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(pump));
+            var source = PutPool(s.Cell.X, s.Cell.Y, 40);
+            var west = PutPool(3, 4, 20);
+            var north = s.Zone.GetCell(4, 3);
+            north.IsVisible = north.Explored = true;
+            Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity("Grass"), north.X, north.Y));
+
+            var announcement = s.Ui.Root.AddComponent<AnnouncementUI>();
+            s.Ui.Input.AnnouncementUI = announcement;
+            s.Open(source);
+            var selected = s.Actions.Single(row => row.Command.StartsWith($"PumpLiquid|{source.ID}|3|4|", StringComparison.Ordinal));
+            Assert.That(s.Actions.Any(row => row.Command.StartsWith($"PumpLiquid|{source.ID}|4|3|", StringComparison.Ordinal)), Is.True);
+            Assert.That(selected.Via, Is.SameAs(pump));
+            s.Menu.RestoreHighlight(selected);
+
+            int tick = s.Turns.TickCount;
+            int energy = s.Turns.GetEnergy(s.Player);
+            typeof(InputHandler).GetMethod("OpenWorldActionDetailsReader", Private).Invoke(s.Ui.Input, null);
+            Assert.True(announcement.IsOpen);
+            string firstPage = string.Join(" ", announcement.VisibleLines);
+            announcement.Close();
+            typeof(InputHandler).GetMethod("HandleAnnouncementInput", Private).Invoke(s.Ui.Input, null);
+
+            Assert.True(s.Menu.IsOpen);
+            Assert.That(s.Menu.SelectedTarget, Is.SameAs(source));
+            Assert.That(s.Menu.HighlightedAction.Command, Is.EqualTo(selected.Command));
+            Assert.That(s.Menu.HighlightedAction.Via, Is.SameAs(pump));
+            Assert.That(s.Turns.TickCount, Is.EqualTo(tick));
+            Assert.That(s.Turns.GetEnergy(s.Player), Is.EqualTo(energy));
+            Assert.That(source.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(40));
+            Assert.That(west.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(20));
+            StringAssert.Contains(selected.Hint, firstPage);
+            StringAssert.Contains("Outlet (3, 4). Adds 20 acid to the pool (20 to 40).", firstPage);
+            StringAssert.DoesNotContain("Outlet (4, 3).", firstPage);
+
+            Entity PutPool(int x, int y, int volume)
+            {
+                var cell = s.Zone.GetCell(x, y);
+                cell.IsVisible = cell.Explored = true;
+                if (!cell.Objects.Any(owner => owner.HasTag("Terrain")))
+                    Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity("Grass"), x, y));
+                var pool = s.Content.Factory.CreateEntity("AcidPool");
+                pool.GetPart<LiquidPoolPart>().Volume = volume;
+                Assert.True(s.Zone.AddEntity(pool, x, y));
+                return pool;
+            }
+        }
+
         private static Entity BurningCart(Scene scene)
         {
             var cart = scene.Content.Factory.CreateEntity("OverturnedCart");

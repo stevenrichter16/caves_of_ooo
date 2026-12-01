@@ -10,10 +10,12 @@ namespace CavesOfOoo.Core
     {
         public override string Name=>"DirectLiquidPump";
         public const int StrokeVolume=20;
+        const string StrokePrefix = "PumpLiquid|";
         const string RecoverAtOutlet = "One action. Fill a compatible flask at the outlet while it is liquid.";
         public int Order=>40;
+        internal static bool IsStrokeCommand(string command) => command?.StartsWith(StrokePrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command)=>ParentEntity?.GetPart<DirectLiquidPumpPart>()==this
-            && command?.StartsWith("PumpLiquid|",StringComparison.Ordinal)==true;
+            && IsStrokeCommand(command);
         public override bool HandleEvent(GameEvent e)
         {
             var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
@@ -78,13 +80,14 @@ namespace CavesOfOoo.Core
                     || e.HasPart<ContainedLiquidSourcePart>()).ToArray();
                 if(sources.Length!=1)continue;
                 var source=sources[0];
-                if(intake!=null && source!=intakeSource)continue;
+                if(!WorldResourceActions.DisclosedGroundOccupant(source,zone,from) || intake!=null && source!=intakeSource)continue;
                 StockReceipt stock=intake!=null ? MireReceipt.Capture(source,zone,from)
                     : source.HasPart<ContainedLiquidSourcePart>()
                         ? TrayReceipt.Capture(source,actor,zone) : PoolReceipt.Capture(source,zone);
                 if(stock==null || stock.Volume<=0)continue;
                 bool tray=stock is TrayReceipt;
                 bool SourceCurrent(int expected)=>stock.Current(expected) && zone.GetEntityCell(source)==from
+                    && WorldResourceActions.DisclosedGroundOccupant(source,zone,from)
                     && Clear(from,source,tray?source:actor,needsTerrain:!tray);
                 if(!SourceCurrent(stock.Volume))continue;
                 int amount=Math.Min(StrokeVolume,stock.Volume);
@@ -93,7 +96,9 @@ namespace CavesOfOoo.Core
                     var to=zone.GetCell(origin.X+direction.x,origin.Y+direction.y);
                     if(to==from || !RouteWorkMenu.Visible(to))continue;
                     var pools=to.Occupants.Where(e=>e.HasPart<LiquidPoolPart>()).ToArray();if(pools.Length>1)continue;
-                    var destination=pools.SingleOrDefault();var recipient=destination==null?null:PoolReceipt.Capture(destination,zone);
+                    var destination=pools.SingleOrDefault();
+                    if(destination!=null && !WorldResourceActions.DisclosedGroundOccupant(destination,zone,to))continue;
+                    var recipient=destination==null?null:PoolReceipt.Capture(destination,zone);
                     if(destination!=null && (recipient==null || recipient.Liquid!=stock.Liquid || (long)recipient.Volume+amount>int.MaxValue))continue;
                     bool BareOutlet()=>!tray && intake==null || recipient!=null
                         || zone.TileState.Get(to.X,to.Y)?.Coatings.Any(coating=>coating.Turns>0)!=true;
@@ -105,7 +110,8 @@ namespace CavesOfOoo.Core
                     bool Before()=>Context() && SourceCurrent(stock.Volume)
                         && (intake==null || PlacementCheck.FindPumpIntakeSource(zone,origin)==source)
                         && Clear(to,destination,actor) && BareOutlet()
-                        && (recipient==null?!to.Occupants.Any(e=>e.HasPart<LiquidPoolPart>()):recipient.Current(initial))
+                        && (recipient==null ? !to.Occupants.Any(e=>e.HasPart<LiquidPoolPart>())
+                            : WorldResourceActions.DisclosedGroundOccupant(destination,zone,to) && recipient.Current(initial))
                         && LiquidSourceSafety.IsUnmixedCell(zone,to.X,to.Y,stock.Liquid);
                     bool After()=>Context() && SourceCurrent(stock.Volume-amount)
                         && output!=null && (recipient??createdReceipt)?.Current(initial+amount)==true && zone.GetEntityCell(output)==to
@@ -116,8 +122,13 @@ namespace CavesOfOoo.Core
                         : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain.");
                     if (guardHint != null) hint = guardHint + " " + hint;
                     if (accessHint != null) hint = accessHint + " " + hint;
+                    string liquid = LiquidRegistry.Get(stock.Liquid)?.DisplayName ?? stock.Liquid;
+                    string result = recipient == null
+                        ? $"Makes a new pool with {amount} {liquid}."
+                        : $"Adds {amount} {liquid} to the pool ({initial} to {initial + amount}).";
+                    hint = $"Outlet ({to.X}, {to.Y}). {result} {hint}";
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=from,
-                        Key="PumpLiquid|"+source.ID+"|"+to.X+"|"+to.Y,
+                        Key=StrokePrefix+source.ID+"|"+to.X+"|"+to.Y,
                         Label=intake==null
                             ? "pump "+amount+" "+stock.Liquid+(tray?" from tray at ":" from ")+from.X+","+from.Y+" to "+to.X+","+to.Y
                             : $"pump {amount} {(amount == 1 ? "unit" : "units")} of mire to the {direction.name}",
@@ -306,7 +317,7 @@ namespace CavesOfOoo.Core
         public int Order => 40;
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CampPumpIntakePart>()==this
-            && command?.StartsWith("PumpLiquid|",StringComparison.Ordinal)==true;
+            && DirectLiquidPumpPart.IsStrokeCommand(command);
 
         internal bool CanOperate(Entity actor, Zone zone)
         {

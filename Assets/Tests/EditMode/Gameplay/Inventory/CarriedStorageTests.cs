@@ -243,28 +243,90 @@ namespace CavesOfOoo.Tests
             Assert.That(stock.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
         }
 
-        [Test]
-        public void PackingAWholeCampWithStorageUsesTheTotalLoadRegardlessOfFixtureOrder()
+        [TestCase("CampBox", false)]
+        [TestCase("BaseChest", true)]
+        public void PackingAWholeCampWithStorageUsesTheTotalLoadRegardlessOfFixtureOrder(string blueprint, bool hardLimit)
         {
-            var box = Place("CampBox", 11, 10);
-            var bench = Place("CampBench", 12, 10);
+            var box = Place(blueprint, hardLimit ? 12 : 11, 10);
+            var bench = Place("CampBench", hardLimit ? 11 : 12, 10);
+            var target = hardLimit ? bench : box;
+            var cargo = Factory.CreateEntity("SalvagedTimber");
+            cargo.GetPart<StackerPart>().StackCount = 4;
+            int emptyBoxWeight = InventoryPart.GetItemWeight(box);
+            var storage = box.GetPart<ContainerPart>();
+            Assert.True(storage.AddItem(cargo));
             Stand(box);
             Stand(bench);
-            int limit = Pack.GetMaxCarryWeight();
-            int campWeight = InventoryPart.GetItemWeight(box) + InventoryPart.GetItemWeight(bench);
-            Pack.MaxWeight = -1;
-            var ballast = Loose("test-pack-ballast", limit - Pack.GetCarriedWeight() - campWeight + 1);
-            Assert.True(Pack.AddObject(ballast));
-            string command = "PackUp|" + Uri.EscapeDataString(Zone.ZoneID) + "|" + box.ID;
+            var boxCell = Zone.GetEntityCell(box);
+            var benchCell = Zone.GetEntityCell(bench);
+            boxCell.Explored = boxCell.IsVisible = true;
+            benchCell.Explored = benchCell.IsVisible = true;
+            var targetCell = Zone.GetEntityCell(target);
+            InventoryAction PackUpRow() => WorldInteractionSystem.GatherCellActions(target, targetCell, Actor)
+                .Single(action => action.Name == "PackUpCamp");
 
-            Assert.False(Act(box, command));
-            Assert.That(Zone.GetEntityCell(box), Is.Not.Null);
-            Assert.That(Zone.GetEntityCell(bench), Is.Not.Null);
+            int strengthLimit = Pack.GetMaxCarryWeight();
+            int limit = hardLimit ? strengthLimit - 5 : strengthLimit;
+            Pack.MaxWeight = hardLimit ? limit : -1;
+            int boxWeight = InventoryPart.GetItemWeight(box);
+            int benchWeight = InventoryPart.GetItemWeight(bench);
+            var ballast = Loose("test-pack-ballast", limit - Pack.GetCarriedWeight() - boxWeight - benchWeight);
+            Assert.True(Pack.AddObject(ballast));
+            var exactFit = PackUpRow();
+            Assert.False(exactFit.IsDisabled, "the whole camp fits exactly");
+
+            ballast.GetPart<PhysicsPart>().Weight++;
+            int room = limit - Pack.GetCarriedWeight();
+            Assert.That(boxWeight, Is.LessThanOrEqualTo(room), "the loaded storage fits by itself");
+            Assert.That(benchWeight, Is.LessThanOrEqualTo(room), "the bench fits by itself");
+            Assert.That(emptyBoxWeight + benchWeight, Is.LessThanOrEqualTo(room), "the contents tip the combined load over");
+            Assert.That(boxWeight + benchWeight, Is.EqualTo(room + 1));
+
+            int before = Clock.TickCount;
+            Assert.False(Act(target, exactFit.Command), "the previously enabled command must recheck the load");
+            Assert.That(Clock.TickCount, Is.EqualTo(before));
+            Assert.That(Zone.GetEntityCell(box), Is.SameAs(boxCell));
+            Assert.That(Zone.GetEntityCell(bench), Is.SameAs(benchCell));
+            Assert.That(storage.Contents.Single(), Is.SameAs(cargo));
+            Assert.That(cargo.GetPart<StackerPart>().StackCount, Is.EqualTo(4));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            var overweight = PackUpRow();
+            Assert.That(overweight.IsDisabled, Is.True);
+            Assert.That(overweight.DisabledCode, Is.EqualTo("overweight-load"));
+
             ballast.GetPart<PhysicsPart>().Weight--;
-            Assert.True(Act(box, command));
+            var retry = PackUpRow();
+            Assert.False(retry.IsDisabled);
+            Assert.True(Act(target, retry.Command));
             Assert.That(Pack.GetCarriedWeight(), Is.EqualTo(limit));
             Assert.That(Pack.Objects, Does.Contain(bench));
             Assert.True(CarriedStorage.IsCarried(Actor, box));
+            Assert.That(storage.Contents.Single(), Is.SameAs(cargo));
+            Assert.That(cargo.GetPart<StackerPart>().StackCount, Is.EqualTo(4));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+        }
+
+        [Test]
+        public void ATrayThatCannotFitInThePackExplainsItsTakeUpLimit()
+        {
+            var tray = Place("CampSettlingTray", 11, 10);
+            Stand(tray);
+            var trayCell = Zone.GetEntityCell(tray);
+            trayCell.Explored = trayCell.IsVisible = true;
+            InventoryAction TakeUpRow() => WorldInteractionSystem.GatherCellActions(tray, trayCell, Actor)
+                .Single(row => row.Name == "TakeUpFixture");
+            Pack.MaxWeight = Pack.GetCarriedWeight() + InventoryPart.GetItemWeight(tray) - 1;
+
+            var takeUp = TakeUpRow();
+            Assert.That(takeUp.DisabledCode, Is.EqualTo("overweight-load"));
+            Assert.That(takeUp.DisabledReason, Does.Contain("carry limit"));
+            Assert.That(Zone.GetEntityCell(tray), Is.SameAs(trayCell));
+
+            Pack.MaxWeight++;
+            takeUp = TakeUpRow();
+            Assert.That(takeUp.IsDisabled, Is.False);
+            Assert.That(Act(tray, takeUp.Command), Is.True);
+            Assert.That(Pack.Objects, Does.Contain(tray));
         }
 
         [Test]

@@ -44,6 +44,8 @@ namespace CavesOfOoo.Tests
             var row = CellMenu(11, 10).Single(a => a.Via == tool && a.Command.StartsWith("PumpLiquid|")
                 && a.Display.Contains("to 9,10"));
             Assert.That(row.Display, Does.Contain("12 oil"));
+            StringAssert.StartsWith("Outlet (9, 10). Makes a new pool with 12 oil.", row.Hint);
+            StringAssert.Contains("The tray stays. Oil remains hazardous.", row.Hint);
             Assert.AreEqual(row.Command, Stroke(tool));
             Assert.True(ChooseRow(row, 11, 10));
 
@@ -138,7 +140,19 @@ namespace CavesOfOoo.Tests
         [Test] public void ShortFinalStrokeMovesOnlyTheRemainingStock()
         {var tool=Tool();Stock(7);Assert.True(Act(tool,Stroke(tool)));Assert.AreEqual(7,PoolUnits(9,10));Assert.AreEqual(0,PoolUnits(11,10));}
         [Test] public void ExistingOutletKeepsItsIdentityAndOriginalStock()
-        {var tool=Tool();Stock();var outlet=Stock(5,"acid",9,10);Assert.True(Act(tool,Stroke(tool)));Assert.AreSame(outlet,Outlet());Assert.AreEqual(25,PoolUnits(9,10));}
+        {
+            var tool = Tool();
+            var source = Stock();
+            var outlet = Stock(5, "acid", 9, 10);
+            var stroke = Stroke(tool);
+            var row = Actions(tool).Single(action => action.Command == stroke);
+            StringAssert.StartsWith("Outlet (9, 10). Adds 20 acid to the pool (5 to 25).", row.Hint);
+            Assert.AreEqual(5, PoolUnits(9, 10));
+            Assert.AreEqual(60, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.True(Act(tool, stroke));
+            Assert.AreSame(outlet, Outlet());
+            Assert.AreEqual(25, PoolUnits(9, 10));
+        }
         [TestCase("hidden")][TestCase("occupied")][TestCase("different")][TestCase("blocked")]
         public void UnsafeOutletHasNoDisplayedWestStroke(string mode)
         {
@@ -152,6 +166,33 @@ namespace CavesOfOoo.Tests
         [TestCase("source")][TestCase("outlet")]
         public void EvenAnEmptySecondPoolOwnerRefusesAmbiguousProjection(string endpoint)
         {var tool=Tool();Stock();if(endpoint=="outlet")Stock(5,"acid",9,10);Stock(0,"acid",endpoint=="source"?11:9,10);Assert.False(Actions(tool).Any(a=>a.Command.StartsWith("PumpLiquid|")));}
+
+        [TestCase("source", false)] [TestCase("source", true)]
+        [TestCase("outlet", false)] [TestCase("outlet", true)]
+        public void HiddenPoolOnVisibleGroundDoesNotQuoteOrTakeAStroke(string endpoint, bool alreadyQuoted)
+        {
+            var tool = Tool();
+            var source = Stock();
+            var outlet = Stock(5, "acid", 9, 10);
+            var hidden = endpoint == "source" ? source : outlet;
+            var cell = Zone.GetEntityCell(hidden);
+            Assert.True(cell.IsVisible && cell.Explored);
+            string prefix = $"PumpLiquid|{source.ID}|9|10|";
+            string stroke = alreadyQuoted ? Stroke(tool) : null;
+            hidden.GetPart<RenderPart>().Visible = false;
+
+            // Use the old command before drawing the menu again. A refresh
+            // would drop its cached quote and could mask a stale-action bug.
+            if (alreadyQuoted) Assert.False(Act(tool, stroke));
+            else
+            {
+                Assert.False(Actions(tool).Any(row => row.Command.StartsWith(prefix, StringComparison.Ordinal)));
+                Assert.False(CellMenu(11, 10).Any(row => row.Command.StartsWith(prefix, StringComparison.Ordinal)));
+            }
+            Assert.AreEqual(60, source.GetPart<LiquidPoolPart>().Volume);
+            Assert.AreEqual(5, outlet.GetPart<LiquidPoolPart>().Volume);
+        }
+
         [TestCase("unknown")][TestCase("owned")][TestCase("film")][TestCase("renewing")]
         public void UnsupportedSourceDoesNotBecomeGenericFreeDrainage(string mode)
         {
@@ -250,6 +291,10 @@ namespace CavesOfOoo.Tests
 
             var first = FindCausewayStroke(source);
             Assert.That(first.Time, Is.EqualTo(ActionTime.OneAction));
+            StringAssert.StartsWith("Outlet (12, 18). Makes a new pool with 20 bog mire.", first.Hint);
+            StringAssert.Contains("The mire bed stays wet. Outlet hazards remain.", first.Hint);
+            Assert.That(stock.Volume, Is.EqualTo(60));
+            Assert.Zero(PoolUnits(12, 18));
             Assert.True(ChooseRow(first, 13, 18));
             Assert.That(Zone.GetCell(13, 19).Objects.Any(e => e.BlueprintName == "MawToad"), Is.True);
             Assert.False(CellMenu(13, 18).Any(row => row.Command.StartsWith("PumpLiquid|" + source.ID + "|13|19|", StringComparison.Ordinal)));
@@ -263,6 +308,7 @@ namespace CavesOfOoo.Tests
             for (int draw = 2; draw <= 3; draw++)
             {
                 var row = FindCausewayStroke(source);
+                StringAssert.StartsWith($"Outlet (12, 18). Adds 20 bog mire to the pool ({20 * (draw - 1)} to {20 * draw}).", row.Hint);
                 Assert.True(ChooseRow(row, 13, 18));
                 Assert.That(stock.Volume, Is.EqualTo(60 - 20 * draw));
                 Assert.That(outlet.GetPart<LiquidPoolPart>().Volume, Is.EqualTo(20 * draw));
@@ -394,7 +440,8 @@ namespace CavesOfOoo.Tests
             {
                 var row = CellMenu(52, 3).Single(a => a.Via == tool && a.Command.StartsWith("PumpLiquid|" + source.ID + "|53|2|"));
                 Assert.AreEqual(ActionTime.OneAction, row.Time);
-                StringAssert.StartsWith("One action.", row.Hint);
+                StringAssert.StartsWith("Outlet (53, 2). Makes a new pool with 12 bog mire.", row.Hint);
+                StringAssert.Contains("One action.", row.Hint);
                 StringAssert.Contains("Outlet hazards remain.", row.Hint);
                 StringAssert.Contains("Fill a compatible flask at the outlet while it is liquid.", row.Hint);
                 command = row.Command;

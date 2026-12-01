@@ -165,7 +165,8 @@ namespace CavesOfOoo.Core
             return "scrape " + SettlingTrayPart.ReagentName(kind) + " from the " + near.GetDisplayName();
         }
 
-        static string SpentReason(Entity near) => "The " + near.GetDisplayName() + " is spent for now. It gives a little more each day.";
+        static string SpentReason(Entity near)
+            => "The shared catch at the " + near.GetDisplayName() + " is spent for now. It gives a little more each day.";
 
         void AddRow(Entity actor, Zone zone, InventoryActionList actions)
         {
@@ -234,7 +235,7 @@ namespace CavesOfOoo.Core
                 if (!tx.TryClaim(actor, actor, Command) || !tx.TryClaim(holder, actor, Command)
                     || (skim ? !blade.Begin(tx, Command) || !tx.TryClaim(near, actor, Command) : !tx.TryClaim(tool, actor, Command)))
                     return Block(tool, actor, "in-progress", "That is already being worked.");
-                if (priorStock?.AvailableAt(now) <= 0) return Block(tool, actor, "spent", "The " + near.GetDisplayName() + " is spent for now.");
+                if (priorStock?.AvailableAt(now) <= 0) return Block(tool, actor, "spent", SpentReason(near));
                 var reagent = HarvestablePart.Factory?.CreateEntity(kind.Collects);
                 if (reagent == null) return Block(tool, actor, "no-reagent", "The place gives you nothing you can take.");
                 bool OriginalCrust(Entity item) => item?.BlueprintName == kind.Collects && item.HasTag("NoTrade")
@@ -243,7 +244,7 @@ namespace CavesOfOoo.Core
                     return Block(tool, actor, "no-reagent", "The source gives you nothing you can take.");
                 if (!ContextCurrent() || holder.GetPart<SourceStockPart>() != priorStock)
                     return Block(tool, actor, "changed-source", "The source changed before you could scrape it.");
-                if (priorStock?.AvailableAt(now) <= 0) return Block(tool, actor, "spent", "The " + near.GetDisplayName() + " is spent for now.");
+                if (priorStock?.AvailableAt(now) <= 0) return Block(tool, actor, "spent", SpentReason(near));
                 var stock = SourceStockPart.For(zone, holder, now);
                 int available = stock.Available, last = stock.LastTick;
                 stock.Reconcile(now);

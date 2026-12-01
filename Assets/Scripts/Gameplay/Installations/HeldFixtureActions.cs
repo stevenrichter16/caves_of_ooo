@@ -101,9 +101,11 @@ namespace CavesOfOoo.Core
             bool reserved = IsReservedCampBox(fixture);
             if (reserved)
                 actions.AddDisabled("TakeUpFixture", "take up", PickupReserved, Reason(PickupReserved), '\0', 22);
-            else if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
+            else if (!CanLift(actor, fixture))
                 actions.AddDisabled("TakeUpFixture", "take up", "overweight-load",
-                    "The storage and its contents would put you over your carry limit.", '\0', 22);
+                    CarriedStorage.UsesCarriedContents(fixture)
+                        ? "The storage and its contents would put you over your carry limit."
+                        : "This fitting would put you over your carry limit.", '\0', 22);
             else
                 actions.AddAction("TakeUpFixture", "take up", TakeUpPrefix + tail, '\0', 22, false, ActionTime.OneAction);
             // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
@@ -117,6 +119,9 @@ namespace CavesOfOoo.Core
                 string label = "pack up camp (" + camp.Count + " things)";
                 if (camp.Any(IsReservedCampBox))
                     actions.AddDisabled("PackUpCamp", label, PickupReserved, Reason(PickupReserved), '\0', 21);
+                else if (camp.Any(CarriedStorage.UsesCarriedContents) && !CanLiftStorageCamp(actor.GetPart<InventoryPart>(), camp))
+                    actions.AddDisabled("PackUpCamp", label, "overweight-load",
+                        "The fittings and their contents would put you over your carry limit. Take up what you can separately.", '\0', 21);
                 else
                     actions.AddActionWithHint("PackUpCamp", label, PackUpPrefix + tail, "Takes up every kit of yours within " + PackUpReach + " cells in one action. All or nothing; a burning fire goes out.", '\0', 21, false, ActionTime.OneAction);
             }
@@ -186,6 +191,9 @@ namespace CavesOfOoo.Core
             if (CarriedStorage.UsesCarriedContents(fixture)) return CarriedStorage.CanAcceptNewLoad(pack, fixture);
             return pack.MaxWeight < 0 || (long)pack.GetCarriedWeight() + InventoryPart.GetItemWeight(fixture) <= pack.MaxWeight;
         }
+
+        static bool CanLiftStorageCamp(InventoryPart pack, List<Entity> camp)
+            => CarriedStorage.FitsCombinedLoad(pack, camp.Sum(fixture => (long)InventoryPart.GetItemWeight(fixture)));
 
         /// <summary>The single "move" row: opens the cell picker (green where it fits, red where it does not). A kit too heavy to lift says so instead.</summary>
         static void AddMoveRows(Entity actor, Entity fixture, Zone zone, PackableFixturePart part, Cell cell, InventoryActionList actions)
@@ -544,7 +552,7 @@ namespace CavesOfOoo.Core
             if (camp.Any(IsReservedCampBox)) return Reject(actor, trigger, command, PickupReserved);
             var pack = actor.GetPart<InventoryPart>();
             bool carriesStorage = camp.Any(CarriedStorage.UsesCarriedContents);
-            if (carriesStorage && !CarriedStorage.FitsCombinedLoad(pack, camp.Sum(fixture => (long)InventoryPart.GetItemWeight(fixture))))
+            if (carriesStorage && !CanLiftStorageCamp(pack, camp))
                 return Reject(actor, trigger, command, "overweight-load");
             foreach (var fixture in camp)
                 if (!TakeUp(actor, fixture, fixture.GetPart<PackableFixturePart>(), zone, TakeUpPrefix + Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID, tx, PackUpReach)) return false;
