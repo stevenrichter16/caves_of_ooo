@@ -1,3 +1,11 @@
+**Grimoire ink shows the charge and exact vial — December 1, 2026.**
+In the signed `95715b8b3` Mac app, the original Shattered Rime book
+quoted 9/10 to 10/10 for one vial and kept 10/10 through fresh
+Continue. The private cellar branch staged one missing charge and
+one vial. No regular saves changed. All 154 focused cases passed.
+Measured ink and standard liquid transfer are the next part of
+this check. [Action audit and scope](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Field binding and proofing show the actual change before payment — December 1, 2026.**
 The signed universal `41b80b518` Mac app quoted the exact weapon binding
 and cutter. The player kept the head, haft and dagger through a one-action
@@ -5,8 +13,7 @@ refit and fresh Continue. The original earned cold-proofing flask supplied
 two coats to one worn cloak. The second added time at the same +35
 strength and saved 199 turns after the ordinary wear turn. Both F1 readers
 returned to the same selection. The two focused runs passed all 99 and
-202 cases. Next verify the grimoire's current charge and exact source
-preview. [Action audit and native receipts](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+202 cases. [Action audit and native receipts](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Screening destinations and winnowing receipts — December 1, 2026.**
 The signed `46d34f87a` Mac app showed “Both to pack” and “Grit to
