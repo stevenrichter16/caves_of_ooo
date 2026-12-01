@@ -444,6 +444,9 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Fill)
                 return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which vessel to fill from this tile." };
+            if (heading == ToolGroups.Condense)
+                return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose which vessel gets one water. Uses one shared vent catch." };
             if (heading == ToolGroups.Extinguish)
                 return new InventoryAction("ToolGroup", "put out fire >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to use to put out the fire." };

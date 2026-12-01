@@ -4966,7 +4966,8 @@ namespace CavesOfOoo.Rendering
             { MessageLog.Add("That selection is no longer available to inspect."); RestoreWorldActionReader(context); return; }
             var part = described.GetPart<ExaminablePart>();
             string action = fresh.Display ?? fresh.Name ?? "";
-            if (DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) && !string.IsNullOrWhiteSpace(fresh.Hint))
+            if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense)
+                && !string.IsNullOrWhiteSpace(fresh.Hint))
                 action += "\n" + fresh.Hint;
             string text = "Selected action (reading only):\n" + action + "\n\n"
                 + (FieldWorkRigRules.IsRig(described) ? InventoryDecisionDetails.FieldRigRefit(PlayerEntity, described, CurrentZone, fresh.Command) : "")

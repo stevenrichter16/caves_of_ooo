@@ -110,9 +110,14 @@ namespace CavesOfOoo.Core
 
         internal static string WithMark(Entity item, string name)
         {
-            var label = Read(item);
-            string mark = label.Mode == StorageLabelMode.ColorMark ? ColorNames[label.ColorIndex] + " mark" : label.Text;
+            string mark = MarkText(item);
             return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
+        }
+
+        internal static string MarkText(Entity item)
+        {
+            var label = Read(item);
+            return label.Mode == StorageLabelMode.ColorMark ? ColorNames[label.ColorIndex] + " mark" : label.Text;
         }
 
         internal static bool TryRead(Entity item, out StorageLabelValue value)

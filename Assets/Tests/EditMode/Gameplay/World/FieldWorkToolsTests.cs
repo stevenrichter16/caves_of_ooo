@@ -428,6 +428,46 @@ namespace CavesOfOoo.Tests
             Assert.That(stock.Available, Is.EqualTo(before - 1));
         }
 
+        [Test]
+        public void CrowdedCondenserChoicesUseOneGroupAndShowTheMarkedFlaskFirst()
+        {
+            var vent = Place("SteamVent");
+            var stock = SourceStockPart.For(Zone, vent, Clock.TickCount);
+            int before = stock.Available;
+            int now = Clock.TickCount;
+            var condenser = Carry("SteamCondenser");
+            var ordinary = Flask(1);
+            var other = Flask(1);
+            var garden = Flask(1);
+            garden.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 3, Text = "Garden water" });
+            var cell = Zone.GetCell(11, 10);
+
+            const string heading = "condense water";
+            var menu = CellMenu(11, 10);
+            var group = menu.SingleOrDefault(row => row.Command == WorldInteractionSystem.ToolGroupPrefix + heading);
+            Assert.That(group, Is.Not.Null);
+            Assert.That(menu.Any(row => row.Via == condenser), Is.False);
+            var children = WorldMenuLayout.Children(cell, Actor, heading, vent, false)
+                .Where(row => row.Via == condenser).ToArray();
+            Assert.That(children, Has.Length.EqualTo(3));
+            Assert.That(children[0].Display, Is.EqualTo("liquid flask [Garden water]"));
+            Assert.That(children.Skip(1).All(row => row.Display == "liquid flask"), Is.True);
+            Assert.That(children[0].WorldMenuAside, Is.EqualTo("1/12 → 2/12"));
+            Assert.That(children.Select(row => row.WorldMenuAside).Distinct().Count(), Is.EqualTo(3));
+            for (int number = 1; number <= 2; number++)
+            {
+                var matching = children.Single(row => row.WorldMenuAside.StartsWith($"#{number} ·"));
+                Assert.That(matching.Hint, Does.Contain($"liquid flask {number}"));
+            }
+            Assert.That(Clock.TickCount, Is.EqualTo(now));
+            Assert.That(stock.Available, Is.EqualTo(before));
+            Assert.That(ChooseRow(children[0], 11, 10), Is.True);
+            Assert.That(Units(garden), Is.EqualTo(2));
+            Assert.That(Units(ordinary), Is.EqualTo(1));
+            Assert.That(Units(other), Is.EqualTo(1));
+            Assert.That(stock.Available, Is.EqualTo(before - 1));
+        }
+
         [TestCase("Waterskin", 0)]
         [TestCase("DrawgourdShell", 2)]
         public void VentMenuFillsTheChosenWaterOnlyVesselFromTheExistingSharedCatch(string blueprint, int initial)

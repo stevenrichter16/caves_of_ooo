@@ -211,7 +211,7 @@ namespace CavesOfOoo.Core
     public static class ToolGroups
     {
         public const string Lay = "lay a device here", SetDown = "set down a kit here", Pour = "pour", Spread = "spread a material here",
-            Fill = "fill a vessel", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite", Extinguish = "put out fire";
+            Fill = "fill a vessel", Condense = "condense water", Plant = "plant a seed here", Cook = "cook food here", Ignite = "ignite", Extinguish = "put out fire";
     }
 
     /// <summary>

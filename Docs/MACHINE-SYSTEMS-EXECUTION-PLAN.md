@@ -2,9 +2,12 @@
 The condenser’s pack and world choices now show each eligible
 vessel's text label or named color mark. Identical choices with the
 same amount receive numbers. Previously the vent menu collapsed two
-equally filled vessels into one row. The exact selected vessel and
-the common stock still settle together. Baseline play reproduced the
-missing choice at an existing natural vent. Candidate play is pending.
+equally filled vessels into one row. Three or more choices now open
+under Condense water, with marked flasks first. The exact selected
+vessel and the common stock still settle together. Baseline play
+reproduced the missing choice at an existing natural vent. The first
+candidate restored every row and exposed a crowded menu. Packaged
+verification of the consolidated result is pending.
 [Condenser rules](MACHINE-SYSTEMS-DESIGN.md#steam-caught-in-either-water-only-vessel-can-serve-an-ordinary-crop)
 
 **Bellows name the direction and settle the actual cloud move — December 1, 2026.**

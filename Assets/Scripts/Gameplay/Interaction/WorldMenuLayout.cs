@@ -103,6 +103,8 @@ namespace CavesOfOoo.Core
             if (!IsMenuGroup(heading) && heading != ToolGroups.Pour)
             {
                 var choices = WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
+                if (heading == ToolGroups.Condense)
+                    choices = choices.OrderBy(row => string.IsNullOrEmpty(StorageLabels.MarkText(row.WorldMenuInput))).ToList();
                 NameItemChoices(choices);
                 return choices;
             }
@@ -138,7 +140,8 @@ namespace CavesOfOoo.Core
                 var item = row.WorldMenuInput ?? row.IgnitionSource ?? row.Via;
                 if (item == null || row.Shared) continue;
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
-                row.Display = InventoryPart.GetUnitDisplayName(item);
+                string name = InventoryPart.GetUnitDisplayName(item);
+                row.Display = row.Group == ToolGroups.Condense ? StorageLabels.WithMark(item, name) : name;
                 if (row.Group != ToolGroups.Ignite)
                     row.WorldMenuAside = row.WorldMenuItemAside ?? row.WorldMenuAside;
                 items.Add((row, item));

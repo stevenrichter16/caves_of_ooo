@@ -981,7 +981,9 @@ At an available vent, the condenser names the exact vessel and shows
 its before and after quantities. A custom text label or named color
 mark appears in its choice. When two eligible choices would otherwise
 look identical, each gets a number so both remain selectable in the
-vent menu. Condensing spends the same catch a scraper or tray could use.
+vent menu. Three or more choices open under Condense water, listing
+marked vessels first and showing the change in fill beside each name.
+Condensing spends the same catch a scraper or tray could use.
 
 **A hand sieve can clean gathered knotflax heads away from a frame — November 26 UTC, 2026.**
 The existing exact bundle can yield one plantable seed through a carried

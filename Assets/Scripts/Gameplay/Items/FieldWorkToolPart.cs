@@ -21,6 +21,8 @@ namespace CavesOfOoo.Core
         {
             internal Entity Actor;internal Zone Zone;internal Entity[] Claims;
             internal string Command,Key,Label,Hint,Group;internal Cell Target;
+            internal Entity ChoiceItem;
+            internal string ChoiceAside;
             internal Func<bool> Before,After;internal Func<InventoryTransaction,bool> Pay;
             internal Action Publish;
         }
@@ -57,10 +59,11 @@ namespace CavesOfOoo.Core
             bool Context(int charge)=>Usable(actor,zone) && ownerIdentity() && Kind==kind && Charge==charge
                 && actor.ID==actorId && actor.GetPart<InventoryPart>()==pack && actor.GetPart<PhysicsPart>()==actorPhysics
                 && zone.GetEntityCell(actor)==origin && owner.GetPart<PhysicsPart>()==physical && physical.Weight==weight;
-            Quote Make(string prefix,string label,string hint,Cell target,Entity[] claims,Func<bool> before,Func<bool> after,Func<InventoryTransaction,bool> pay,Action publish,int finalCharge,string group="")
+            Quote Make(string prefix,string label,string hint,Cell target,Entity[] claims,Func<bool> before,Func<bool> after,Func<InventoryTransaction,bool> pay,Action publish,int finalCharge,string group="",
+                Entity choiceItem = null, string choiceAside = null)
             {
                 string token=Guid.NewGuid().ToString("N");
-                return new Quote{Actor=actor,Zone=zone,Target=target,Claims=claims,Label=label,Hint=hint,Group=group,
+                return new Quote{Actor=actor,Zone=zone,Target=target,Claims=claims,Label=label,Hint=hint,Group=group,ChoiceItem=choiceItem,ChoiceAside=choiceAside,
                     Key=prefix+target.X+"|"+target.Y,Command=prefix+target.X+"|"+target.Y+"|"+token,
                     Before=()=>Context(initialCharge) && before(),After=()=>Context(finalCharge) && after(),Pay=pay,Publish=publish};
             }
@@ -168,7 +171,7 @@ namespace CavesOfOoo.Core
                         && zone.GetEntityCell(holder)==holderCell && ProofingSources.StockHolder(zone,vent,element)==holder
                         && holder.GetPart<SourceStockPart>()==stock && (stock==null || stock.Capacity==capacity && stock.Available==raw && stock.LastTick==last)
                         && (TurnManager.Active?.TickCount??0)==now;
-                    foreach (var (vessel, initial, max, name) in receivers)
+                    foreach (var (vessel, initial, max, name, number) in receivers)
                     {
                         var skin = vessel.GetPart<WaterskinPart>();
                         var liquid = vessel.GetPart<LiquidVesselPart>();
@@ -181,7 +184,9 @@ namespace CavesOfOoo.Core
                             && paidStock.LastTick==paidLast && Steam(actor,vent,zone) && zone.GetEntityCell(vent)==ventCell
                             && ProofingSources.StockHolder(zone,vent,element)==holder && (TurnManager.Active?.TickCount??0)==now;
                         string fill = $"{initial}/{max} to {initial + 1}/{max}";
-                        string hint = "One action spends one shared vent catch. The same supply serves scrapers and trays and restores one per game day.";
+                        string aside = $"{initial}/{max} → {initial + 1}/{max}";
+                        if (number > 0) aside = $"#{number} · {aside}";
+                        string hint = $"Adds one water to {name} ({fill}). Uses one shared vent catch. Scrapers and trays share the same stock.";
                         if (liquid != null) hint += " Split a flask stack first.";
                         yield return Make(Water,"condense 1 water into "+name+" ("+fill+")",hint,ventCell,new[]{vent,holder,vessel},
                             ()=>SourceBefore() && Receiver(initial),()=>SourceAfter() && Receiver(initial+1),tx=>
@@ -205,13 +210,13 @@ namespace CavesOfOoo.Core
                             {
                                 SettlingTrayPart.InvalidateVisibleTrays(zone);
                                 MessageLog.Add("You catch one water in the "+name+". The vent's catch supply is reduced.");
-                            },initialCharge);
+                            },initialCharge,ToolGroups.Condense,vessel,aside);
                     }
                 }
             }
         }
 
-        static IEnumerable<(Entity Vessel, int Initial, int Capacity, string Name)> WaterReceivers(Entity actor, InventoryPart pack)
+        static IEnumerable<(Entity Vessel, int Initial, int Capacity, string Name, int Number)> WaterReceivers(Entity actor, InventoryPart pack)
         {
             var candidates = new List<(Entity Vessel, int Initial, int Capacity, string Name)>();
             foreach (var vessel in pack.Objects)
@@ -231,7 +236,7 @@ namespace CavesOfOoo.Core
                     string name = repeated
                         ? StorageLabels.WithMark(candidate.Vessel, InventoryPart.GetUnitDisplayName(candidate.Vessel) + " " + ++number)
                         : candidate.Name;
-                    yield return (candidate.Vessel, candidate.Initial, candidate.Capacity, name);
+                    yield return (candidate.Vessel, candidate.Initial, candidate.Capacity, name, number);
                 }
             }
         }
@@ -266,8 +271,10 @@ namespace CavesOfOoo.Core
                         && p.Claims.SequenceEqual(quote.Claims) && p.Label==quote.Label && p.Hint==quote.Hint && p.Before())??quote;
                     menu.Quotes[offered.Command]=offered;
                 }
-                rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
+                var row = rows.AddActionWithHint("FieldWorkTool",offered.Label,offered.Command,offered.Hint,'\0',19,false,ActionTime.OneAction)
                     .AtCell(offered.Target.X,offered.Target.Y).InGroup(offered.Group);
+                row.WorldMenuInput = offered.ChoiceItem;
+                row.WorldMenuItemAside = offered.ChoiceAside;
             }
         }
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>Rows(actor,zone,rows,false);
