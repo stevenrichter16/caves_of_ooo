@@ -41,7 +41,10 @@ One authorized box can be approached from any reachable side that leaves
 a valid loaded walk. The search keeps the same local distance, safety and
 capacity rules. Both legs govern the one-off booking. The longer daily
 service keeps its own quote, and carrying the goods yourself remains an
-option. [Trade routes](TRADE-ROUTES.md#what-already-works)
+option. The Cinderhold trial used the original verge and finite fire-moss
+to complete a sale the old quote refused. Sella’s native cases confirm
+the same route rule applies to her permitted box.
+[Mac playtest](Verification/MachineSystems/CinderholdBoxApproach20261201/README.md)
 
 **Make a finite botanical find useful at Marrowstye’s desk.**
 The gallery case supplies the existing ink bill. The desk previews two

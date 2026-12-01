@@ -1,0 +1,759 @@
+{
+  "fixture": {
+    "WorldSeed": 65,
+    "tick": 9390,
+    "zone": "Overworld.6.6.0",
+    "source": "/Users/steven/coo-verification/runs/TradeLoadingVerge20261130/installed/c6079358f8fc4e4d83fd8416612932e3",
+    "box": "33206",
+    "boxAt": [
+      34,
+      15
+    ],
+    "cargo": "ae63158ff043418093ad02f012f9d223",
+    "count": 2,
+    "buyer": "33101",
+    "buyerFrom": [
+      55,
+      7
+    ],
+    "buyerAt": [
+      8,
+      21
+    ],
+    "worker": "33122",
+    "workerAt": [
+      56,
+      8
+    ],
+    "playerFrom": [
+      34,
+      14
+    ],
+    "playerAt": [
+      8,
+      20
+    ],
+    "playerPurse": 7,
+    "buyerPurse": 294,
+    "workerPurse": 4,
+    "firstLanding": [
+      35,
+      14
+    ],
+    "initialOut": 27,
+    "initialBack": 33,
+    "betterLanding": [
+      35,
+      15
+    ],
+    "newOut": 28,
+    "newBack": 32,
+    "corridor": [
+      [
+        56,
+        9
+      ],
+      [
+        56,
+        10
+      ],
+      [
+        56,
+        11
+      ],
+      [
+        56,
+        12
+      ],
+      [
+        56,
+        13
+      ],
+      [
+        56,
+        14
+      ],
+      [
+        56,
+        15
+      ],
+      [
+        55,
+        15
+      ],
+      [
+        54,
+        15
+      ],
+      [
+        53,
+        15
+      ],
+      [
+        52,
+        15
+      ],
+      [
+        51,
+        15
+      ],
+      [
+        50,
+        15
+      ],
+      [
+        49,
+        15
+      ],
+      [
+        48,
+        15
+      ],
+      [
+        47,
+        15
+      ],
+      [
+        46,
+        15
+      ],
+      [
+        45,
+        15
+      ],
+      [
+        44,
+        15
+      ],
+      [
+        43,
+        15
+      ],
+      [
+        42,
+        15
+      ],
+      [
+        41,
+        15
+      ],
+      [
+        40,
+        15
+      ],
+      [
+        39,
+        15
+      ],
+      [
+        38,
+        15
+      ],
+      [
+        37,
+        15
+      ],
+      [
+        36,
+        15
+      ],
+      [
+        35,
+        15
+      ]
+    ],
+    "towardBuyer": [
+      [
+        35,
+        16
+      ],
+      [
+        34,
+        16
+      ],
+      [
+        33,
+        16
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        31,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        29,
+        16
+      ],
+      [
+        28,
+        16
+      ],
+      [
+        27,
+        16
+      ],
+      [
+        26,
+        16
+      ],
+      [
+        25,
+        16
+      ],
+      [
+        24,
+        16
+      ],
+      [
+        23,
+        16
+      ],
+      [
+        22,
+        16
+      ],
+      [
+        21,
+        16
+      ],
+      [
+        20,
+        16
+      ],
+      [
+        19,
+        16
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        17,
+        16
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        16,
+        18
+      ],
+      [
+        16,
+        19
+      ],
+      [
+        16,
+        20
+      ],
+      [
+        16,
+        21
+      ],
+      [
+        15,
+        21
+      ],
+      [
+        14,
+        21
+      ],
+      [
+        13,
+        21
+      ],
+      [
+        12,
+        21
+      ],
+      [
+        11,
+        21
+      ],
+      [
+        10,
+        21
+      ],
+      [
+        9,
+        21
+      ]
+    ]
+  },
+  "startingArchives": {
+    "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/fixture": "5eded50e41ab9b5ca4634eb74cb1d3c51cd984523623b1f9a446379952e73e7d",
+    "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/old-refused": "6ef522a038688c29dc24487eef3612d0f4c50371ad816cd04c5a77361749e61f"
+  },
+  "startingEarnedArchiveSha256": "b495c3f0ca7bfab57bb3669857bfccaa8f972022fe8ede24b86f5c30305089bd",
+  "nativeCheckpoints": [
+    {
+      "label": "booked",
+      "phase": "Collecting",
+      "tick": 9400,
+      "worker": "(56, 9)",
+      "buyer": "(9, 21)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 14,
+      "Payout": 0,
+      "sellerPurse": 7,
+      "porterPurse": 4,
+      "buyerPurse": 280
+    },
+    {
+      "label": "loaded",
+      "phase": "Carrying",
+      "tick": 9680,
+      "worker": "(35, 15)",
+      "buyer": "(37, 10)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 14,
+      "Payout": 0,
+      "sellerPurse": 7,
+      "porterPurse": 4,
+      "buyerPurse": 280
+    },
+    {
+      "label": "loaded-continued",
+      "phase": "Carrying",
+      "tick": 9680,
+      "worker": "(35, 15)",
+      "buyer": "(37, 10)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 14,
+      "Payout": 0,
+      "sellerPurse": 7,
+      "porterPurse": 4,
+      "buyerPurse": 280
+    },
+    {
+      "label": "received",
+      "phase": "Delivered",
+      "tick": 10040,
+      "worker": "(54, 8)",
+      "buyer": "(55, 7)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 0,
+      "Payout": 5,
+      "sellerPurse": 7,
+      "porterPurse": 13,
+      "buyerPurse": 280
+    },
+    {
+      "label": "paid",
+      "phase": "Delivered",
+      "tick": 10630,
+      "worker": "(54, 8)",
+      "buyer": "(55, 7)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 0,
+      "Payout": 0,
+      "sellerPurse": 12,
+      "porterPurse": 13,
+      "buyerPurse": 280
+    },
+    {
+      "label": "paid-continued",
+      "phase": "Delivered",
+      "tick": 10630,
+      "worker": "(54, 8)",
+      "buyer": "(55, 7)",
+      "box": "33206",
+      "cargo": "ae63158ff043418093ad02f012f9d223",
+      "units": 2,
+      "Price": 5,
+      "Fare": 9,
+      "Escrow": 0,
+      "Payout": 0,
+      "sellerPurse": 12,
+      "porterPurse": 13,
+      "buyerPurse": 280
+    }
+  ],
+  "walkAndPositionProbes": [
+    {
+      "label": "booked",
+      "tick": 9400,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        9,
+        21
+      ],
+      "steps": null,
+      "focus": null,
+      "worker": [
+        56,
+        9
+      ],
+      "phase": "Collecting",
+      "Note": null,
+      "Escrow": 14,
+      "Payout": 0,
+      "cargo": "ae63158ff043418093ad02f012f9d223"
+    },
+    {
+      "label": "fixture",
+      "tick": 9390,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        8,
+        21
+      ],
+      "steps": null,
+      "focus": null,
+      "worker": [
+        56,
+        8
+      ],
+      "phase": "Delivered",
+      "Note": null,
+      "Escrow": 0,
+      "Payout": 0,
+      "cargo": null
+    },
+    {
+      "label": "loaded",
+      "tick": 9680,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        37,
+        10
+      ],
+      "steps": null,
+      "focus": null,
+      "worker": [
+        35,
+        15
+      ],
+      "phase": "Carrying",
+      "Note": null,
+      "Escrow": 14,
+      "Payout": 0,
+      "cargo": "ae63158ff043418093ad02f012f9d223"
+    },
+    {
+      "label": "loaded-continued",
+      "tick": 9680,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        37,
+        10
+      ],
+      "steps": null,
+      "focus": null,
+      "worker": [
+        35,
+        15
+      ],
+      "phase": "Carrying",
+      "Note": null,
+      "Escrow": 14,
+      "Payout": 0,
+      "cargo": "ae63158ff043418093ad02f012f9d223"
+    },
+    {
+      "label": "old-refused",
+      "tick": 9390,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        8,
+        21
+      ],
+      "steps": null,
+      "focus": null,
+      "worker": [
+        56,
+        8
+      ],
+      "phase": "Delivered",
+      "Note": null,
+      "Escrow": 0,
+      "Payout": 0,
+      "cargo": null
+    },
+    {
+      "label": "received",
+      "tick": 10040,
+      "player": [
+        8,
+        20
+      ],
+      "buyer": [
+        55,
+        7
+      ],
+      "steps": [
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Right",
+        "Up"
+      ],
+      "focus": "Up",
+      "worker": [
+        54,
+        8
+      ],
+      "phase": "Delivered",
+      "Note": null,
+      "Escrow": 0,
+      "Payout": 5,
+      "cargo": "ae63158ff043418093ad02f012f9d223"
+    }
+  ],
+  "tests": {
+    "baseline": {
+      "file": "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/red-corrected.xml",
+      "sha256": "988cf10358139a8d6e6602d6fba714197dad1f8e296a41127e45fa5b3a4f6a34",
+      "summary": {
+        "id": "2",
+        "testcasecount": "5",
+        "result": "Failed(Child)",
+        "total": "5",
+        "passed": "2",
+        "failed": "3",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-01 19:53:09Z",
+        "end-time": "2026-12-01 19:53:11Z",
+        "duration": "1.9603689"
+      },
+      "failedCases": [
+        "BoxQuoteFindsAnotherLoadingStanceForTheLoadedWalk(False)",
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(False)",
+        "SellaUsesOneOrderForBoxedPerchAndHonorsMirasOtherDuty(True)"
+      ]
+    },
+    "final": {
+      "file": "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/final.xml",
+      "sha256": "6dd36c750d682eaf1b8d9b17450843a1f27bb26fd8a90f7435edc2e0d497dacd",
+      "summary": {
+        "id": "2",
+        "testcasecount": "180",
+        "result": "Passed",
+        "total": "180",
+        "passed": "180",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-01 19:49:57Z",
+        "end-time": "2026-12-01 19:50:35Z",
+        "duration": "37.5643192"
+      },
+      "failedCases": []
+    }
+  },
+  "app": {
+    "commit": "2834e32011714ae7b436e68b8da97fed8b6abff7",
+    "path": "/Users/steven/coo-verification/builds/mac-cinderhold-box-approach-20261201/CavesOfOoo.app",
+    "report": "/Users/steven/coo-verification/builds/mac-cinderhold-box-approach-20261201/build-report.json",
+    "seconds": 22.209089,
+    "errors": 0,
+    "warnings": 4,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ]
+  },
+  "independentReview": {
+    "source": "No blocking issue in quote, shared fallback, exact precommit or public handoff scope.",
+    "recordedGameplay": "Independent gzip decoding confirmed original units, exact same item through custody, all purse and saved Continue outcomes, and scope of the matched controlled comparison."
+  },
+  "preservation": {
+    "baseline": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "1b6441fbd9bd4910ab6fde58ac3efdff3038486a2cf47bf1e2e56b8460abbb07",
+        "Quick.json.bak": "189fd867b4b25840779be1dc0a9215828e0ba4bfcc091c05b4399e33074cbb45",
+        "Quick.sav.gz": "6ef522a038688c29dc24487eef3612d0f4c50371ad816cd04c5a77361749e61f",
+        "Quick.sav.gz.bak": "5eded50e41ab9b5ca4634eb74cb1d3c51cd984523623b1f9a446379952e73e7d"
+      },
+      "playerStopped": true
+    },
+    "candidate": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "5dca2613fb02e5f12dcfc236850eb6f9d3785a47880fcd23bd890609364ba786",
+        "Quick.json.bak": "b3867ed3eb181d4c0e6dd42784792c9fe1897f1e21e255ac39c1f168ca8cbe80",
+        "Quick.sav.gz": "61ebe8b3cabc289f7827e36df67bc2cb2eabe35f7b13fb96f0d2037825c657bc",
+        "Quick.sav.gz.bak": "61ebe8b3cabc289f7827e36df67bc2cb2eabe35f7b13fb96f0d2037825c657bc"
+      },
+      "playerStopped": true
+    }
+  },
+  "evidenceDirectories": {
+    "baseline": "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/packaged-equipment-g3kdbjyf",
+    "candidate": "/Users/steven/coo-verification/runs/CinderholdBoxApproach20261201/packaged-equipment-75_pd8wz"
+  },
+  "screenshots": {
+    "01-old-counter.png": "b7e90448a0edea6470548dc1a19dda53da91aeb2793bb9c23015cd53393d9573",
+    "02-new-offer.png": "c0fb73658bf22a875dc68a024ac2110fbf88bc37e433909c83898d46873faf9b",
+    "03-payout-ready.png": "d47bff915c3fb2fb7b5e978199d51c671e90a5c5510e76da8a2ff549afca709d",
+    "04-paid-continued.png": "1b9981cc29041f79488521700a23543444e773e78b3a99329db8137d05ae9d37"
+  }
+}

@@ -3,9 +3,15 @@ Every authorized camp box now uses the same alternative loading search
 previously limited to Morrowfast's west verge. If the first approach
 cannot reach the buyer, the porter tries another side at the existing
 limit. One-off and daily quotes use their own return limits. Bookings
-check both legs before reserving stock and money. The Cinderhold trial
-uses the original marked verge, finite fire-moss and Brinna's actual
-stock and budget. [Trade routes](TRADE-ROUTES.md#what-already-works)
+check both legs before reserving stock and money. The old Mac refused
+the loaded return from the first square. The signed Mac `2834e3201`
+quoted 28 steps to the original marked verge and 32 loaded. The porter
+took the exact two fire-moss, kept them through Continue, then delivered
+to Brinna in her workshop. The actual buyer moved during the trip. The
+porter received nine drams and the traveler collected five. The exact
+stock and payment survived a fresh Continue. All 180 focused tests and
+both independent reviews passed.
+[Mac playtest](Verification/MachineSystems/CinderholdBoxApproach20261201/README.md)
 
 **Cold packs warn about hostility where a target can react — December 1, 2026.**
 The cold-pack action keeps the same thermal effect and material cost.
