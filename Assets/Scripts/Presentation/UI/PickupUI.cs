@@ -30,6 +30,7 @@ namespace CavesOfOoo.Rendering
         private const int LedgerWidth = 760;
         private const int LedgerInset = 24;
         private const int LedgerRowsTop = 68;
+        private const int LedgerStorageTabsHeight = 36;
         private const int LedgerRowHeight = 27;
         private const int LedgerCounterHeight = 24;
         private const int LedgerStatusHeight = 48;
@@ -41,6 +42,7 @@ namespace CavesOfOoo.Rendering
         private int _scrollOffset;
         private bool _pickedUpAny;
         private string _statusMessage;
+        private bool _storedSuccessfully;
         private LedgerModalView _ledgerView;
         private Vector2 _lastLedgerPointer;
 
@@ -52,6 +54,13 @@ namespace CavesOfOoo.Rendering
         /// path in InputHandler uses this seam.
         /// </summary>
         private Entity _sourceContainer;
+        private ContainerPart _openedStorage;
+        private Cell _openedStorageCell;
+        private bool _depositing;
+
+        private int RowsTop => LedgerRowsTop + (_openedStorage != null ? LedgerStorageTabsHeight : 0);
+        private Rect ContentsTab => new Rect(LedgerInset, LedgerRowsTop, 165, 29);
+        private Rect DepositTab => new Rect(ContentsTab.xMax + 8, LedgerRowsTop, 190, 29);
 
         // Popup anchor in centered popup-grid coordinates.
         // All drawing uses popup-local grid coords (0,0 = top-left, Y down)
@@ -82,10 +91,12 @@ namespace CavesOfOoo.Rendering
         public bool PickedUpAny => _pickedUpAny;
         public string SelectedDecisionDetails()
         {
-            string details = _isOpen && _cursorIndex >= 0 && _cursorIndex < _items.Count
-                ? InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, _items[_cursorIndex], _sourceContainer) : null;
+            if (!_isOpen || _cursorIndex < 0 || _cursorIndex >= _items.Count) return null;
+            var item = _items[_cursorIndex];
+            string details = _depositing ? InventoryDecisionDetails.Container(PlayerEntity, CurrentZone, _sourceContainer, item)
+                : InventoryDecisionDetails.Loot(PlayerEntity, CurrentZone, item, _sourceContainer);
             return string.IsNullOrEmpty(details) ? null : details
-                + (string.IsNullOrEmpty(_statusMessage) ? "" : "\n\nLast take result: " + _statusMessage);
+                + (string.IsNullOrEmpty(_statusMessage) ? "" : "\n\n" + (_depositing ? "" : "Last take result: ") + _statusMessage);
         }
         public void HideForDecisionReader()
         {
@@ -117,15 +128,21 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void Open(List<Entity> items, Entity sourceContainer)
         {
-            if (items == null || items.Count == 0) return;
+            var container = sourceContainer?.GetPart<ContainerPart>();
+            var storage = container?.OffersStorageView == true ? container : null;
+            if (items == null || (items.Count == 0 && storage == null)) return;
             _isOpen = true;
             _items = new List<Entity>(items);
             _sourceContainer = sourceContainer;
+            _openedStorage = storage;
+            _openedStorageCell = storage != null ? CurrentZone?.GetEntityCell(sourceContainer) : null;
+            _depositing = false;
             _cursorIndex = 0;
             _scrollOffset = 0;
             _pickedUpAny = false;
             ClosingActivationKey = KeyCode.None;
             _statusMessage = null;
+            _storedSuccessfully = false;
             if (UseLedgerView) _lastLedgerPointer = ReadLedgerPointer(out _);
             Render();
         }
@@ -136,6 +153,9 @@ namespace CavesOfOoo.Rendering
             _isOpen = false;
             _items.Clear();
             _sourceContainer = null;
+            _openedStorage = null;
+            _openedStorageCell = null;
+            _depositing = false;
         }
 
         private void OnDisable()
@@ -158,8 +178,14 @@ namespace CavesOfOoo.Rendering
             // Take all (Tab)
             if (InputHelper.GetKeyDown(KeyCode.Tab))
             {
-                TakeAll();
+                if (!_depositing) TakeAll();
                 return;
+            }
+
+            if (_openedStorage != null)
+            {
+                if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) { ShowStorageSide(depositing: false); return; }
+                if (InputHelper.GetKeyDown(KeyCode.RightArrow)) { ShowStorageSide(depositing: true); return; }
             }
 
             int pointerRow;
@@ -167,13 +193,25 @@ namespace CavesOfOoo.Rendering
             if (UseLedgerView)
             {
                 Vector2 pointer = ReadLedgerPointer(out clicked);
+                if (clicked && _openedStorage != null && _ledgerView != null && _ledgerView.TryPoint(pointer, out var point))
+                {
+                    if (ContentsTab.Contains(point)) { ShowStorageSide(depositing: false); return; }
+                    if (DepositTab.Contains(point)) { ShowStorageSide(depositing: true); return; }
+                }
                 pointerRow = clicked || pointer != _lastLedgerPointer ? GetLedgerRow(pointer) : -1;
                 _lastLedgerPointer = pointer;
             }
             else
             {
-                pointerRow = GetRowAtMouse();
                 clicked = Input.GetMouseButtonDown(0);
+                if (clicked && _openedStorage != null && CenteredPopupLayout.ScreenToGrid(PopupCamera, Tilemap,
+                    Input.mousePosition, out int x, out int y) && y == _worldTopY - 1 && x >= _worldOriginX + POPUP_W - 17
+                    && x < _worldOriginX + POPUP_W - 2)
+                {
+                    ShowStorageSide(depositing: !_depositing);
+                    return;
+                }
+                pointerRow = GetRowAtMouse();
             }
 
             if (pointerRow >= 0 && pointerRow != _cursorIndex)
@@ -239,6 +277,11 @@ namespace CavesOfOoo.Rendering
             if (index < 0 || index >= _items.Count) return;
 
             var item = _items[index];
+            if (_depositing)
+            {
+                StoreItem(item);
+                return;
+            }
             string error;
             if (TryPickupViaCommand(item, out error))
             {
@@ -253,8 +296,7 @@ namespace CavesOfOoo.Rendering
                 }
 
                 // Clamp cursor
-                if (_cursorIndex >= _items.Count)
-                    _cursorIndex = _items.Count - 1;
+                _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1));
                 ScrollIntoView();
             }
             else
@@ -267,6 +309,7 @@ namespace CavesOfOoo.Rendering
 
         private void TakeAll()
         {
+            if (_items.Count == 0 && _openedStorage != null) return;
             int taken = 0; var refusals = new List<string>();
             for (int i = _items.Count - 1; i >= 0; i--)
             {
@@ -275,8 +318,72 @@ namespace CavesOfOoo.Rendering
                 else if (!string.IsNullOrEmpty(reason) && !refusals.Contains(reason)) refusals.Add(reason);
             }
             if (_items.Count == 0) { Close(); return; }
-            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, _items.Count - 1); ScrollIntoView();
+            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1)); ScrollIntoView();
             _statusMessage = "Took " + taken + "; " + _items.Count + " remain. " + string.Join(" ", refusals);
+            Render();
+        }
+
+        private bool StorageInReach() => _openedStorageCell != null
+            && _sourceContainer?.GetPart<ContainerPart>() == _openedStorage
+            && CurrentZone?.GetEntityCell(_sourceContainer) == _openedStorageCell
+            && CarriedStorage.ActorCurrent(PlayerEntity, CurrentZone)
+            && WorldResourceActions.Ground(_sourceContainer, CurrentZone)
+            && DestructionSystem.IsWithinStrikeReach(PlayerEntity, _sourceContainer, CurrentZone);
+
+        private bool StorageAccessible() => StorageInReach() && _openedStorage.OffersStorageView
+            && !_openedStorage.IsLocked && _openedStorage.AllowsCleanAccess;
+
+        private string StorageRefusal() => !StorageInReach() ? "Stand beside the container to reach it."
+            : _openedStorage.NeedsRepair ? ContainerPart.RepairAccessMessage
+            : _openedStorage.IsLocked ? "This container is locked."
+            : "This container is closed to transfers.";
+
+        private void ShowStorageSide(bool depositing)
+        {
+            _depositing = depositing;
+            _storedSuccessfully = false;
+            _statusMessage = null;
+            _cursorIndex = _scrollOffset = 0;
+            if (!StorageAccessible()) _statusMessage = StorageRefusal();
+            RefreshStorageItems();
+            Render();
+        }
+
+        private void RefreshStorageItems()
+        {
+            _items.Clear();
+            if (StorageAccessible())
+            {
+                if (_depositing && PlayerEntity.GetPart<InventoryPart>() is { } pack)
+                {
+                    var context = new InventoryContext(PlayerEntity, CurrentZone);
+                    foreach (var item in pack.Objects)
+                    {
+                        if (WorldResourceActions.Carried(PlayerEntity, item, single: false)
+                            && new PutInContainerCommand(_sourceContainer, item).Validate(context).IsValid)
+                            _items.Add(item);
+                    }
+                }
+                else if (!_depositing) _items.AddRange(_openedStorage.Contents);
+            }
+            _cursorIndex = Mathf.Clamp(_cursorIndex, 0, Mathf.Max(0, _items.Count - 1));
+            ScrollIntoView();
+        }
+
+        private void StoreItem(Entity item)
+        {
+            _storedSuccessfully = false;
+            if (!StorageAccessible()) _statusMessage = StorageRefusal();
+            else if (!WorldResourceActions.Carried(PlayerEntity, item, single: false))
+                _statusMessage = "That item is no longer available in your pack.";
+            else
+            {
+                string name = item.GetDisplayName();
+                var result = InventorySystem.ExecuteCommand(new PutInContainerCommand(_sourceContainer, item), PlayerEntity, CurrentZone);
+                _storedSuccessfully = result.Success;
+                _statusMessage = result.Success ? $"Stored {name}." : result.ErrorMessage;
+            }
+            RefreshStorageItems();
             Render();
         }
 
@@ -372,18 +479,20 @@ namespace CavesOfOoo.Rendering
             DrawPopupBorder(0, 0, POPUP_W, borderH, visibleCount);
 
             // Title
-            string title = "Pick up (" + totalRows + " item" + (totalRows != 1 ? "s" : "") + ")";
+            string title = _openedStorage == null
+                ? "Pick up (" + totalRows + " item" + (totalRows != 1 ? "s" : "") + ")"
+                : _depositing ? "Store from pack" : TruncateStorageTitle(_sourceContainer.GetDisplayName(), 25);
             DrawText(2, 1, title, QudColorParser.BrightYellow);
 
             // Tab hint on right side of title
-            string hint = "[Tab]take all";
+            string hint = _openedStorage == null ? "[Tab]take all" : _depositing ? "[Left]contents" : "[Right]store";
             DrawText(POPUP_W - 2 - hint.Length, 1, hint, QudColorParser.DarkGray);
 
             // Content rows
             int contentY = 3;
             if (totalRows == 0)
             {
-                DrawText(2, contentY, "(no items)", QudColorParser.DarkGray);
+                DrawText(2, contentY, EmptyText, QudColorParser.DarkGray);
             }
             else
             {
@@ -429,7 +538,7 @@ namespace CavesOfOoo.Rendering
             }
 
             // Action bar below popup border
-            string actions = " [Enter]take [Tab]all [F1]info [Esc/g]close";
+            string actions = _depositing ? " [Enter]store [F1]info [Esc/g]close" : " [Enter]take [Tab]all [F1]info [Esc/g]close";
             DrawText(0, borderH, actions, QudColorParser.Gray);
 
             // Status message (e.g. "too heavy" feedback)
@@ -438,7 +547,7 @@ namespace CavesOfOoo.Rendering
                 string msg = _statusMessage;
                 if (msg.Length > POPUP_W - 2)
                     msg = msg.Substring(0, POPUP_W - 2);
-                DrawText(1, borderH + 1, msg, QudColorParser.BrightRed);
+                DrawText(1, borderH + 1, msg, _storedSuccessfully ? QudColorParser.BrightGreen : QudColorParser.BrightRed);
             }
 
             // Record the full FG footprint we just painted so the NEXT
@@ -455,14 +564,23 @@ namespace CavesOfOoo.Rendering
         {
             int count = _items.Count;
             int visible = Mathf.Min(count, POPUP_MAX_VISIBLE);
-            int rowsEnd = LedgerRowsTop + visible * LedgerRowHeight;
+            int rowsEnd = RowsTop + Mathf.Max(visible, 1) * LedgerRowHeight;
             int counterHeight = count > visible ? LedgerCounterHeight : 0;
             _ledgerView ??= LedgerModalView.Create(transform, "PickupLedger");
             _ledgerView.Begin(PopupCamera, LedgerWidth, rowsEnd + counterHeight + LedgerStatusHeight + LedgerFooterHeight);
             bool controller = NativeGamepadInput.IsConnected;
-            _ledgerView.Card("Pick up (" + count + " item" + (count == 1 ? "" : "s") + ")", controller
-                ? "[A] Take   [Y] Take all   [LT+RT] Info   [B] Close"
-                : "[Enter] Take   [Tab] Take all   [F1] Info   [Esc/G] Close");
+            string title = _openedStorage != null ? _sourceContainer.GetDisplayName() : "Pick up (" + count + " item" + (count == 1 ? "" : "s") + ")";
+            string footer = _depositing
+                ? controller ? "[A] Store selected   [LT+RT] Info   [B] Close" : "[Enter] Store selected   [F1] Info   [Esc] Close"
+                : controller ? "[A] Take   [Y] Take all   [LT+RT] Info   [B] Close" : "[Enter] Take   [Tab] Take all   [F1] Info   [Esc/G] Close";
+            _ledgerView.Card(title, footer);
+            if (_openedStorage != null)
+            {
+                RenderStorageTab(ContentsTab, "←  Contents", !_depositing);
+                RenderStorageTab(DepositTab, "→  Store from pack", _depositing);
+            }
+            if (count == 0)
+                _ledgerView.Label(LedgerRowBounds(0), EmptyText, LMuted, 18);
 
             for (int i = 0; i < visible; i++)
             {
@@ -480,17 +598,29 @@ namespace CavesOfOoo.Rendering
                     $"{_scrollOffset + 1}–{_scrollOffset + visible} of {count}", LMuted, 16, TextAnchor.MiddleRight);
             if (!string.IsNullOrEmpty(_statusMessage))
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight, LedgerWidth - 2 * LedgerInset, LedgerStatusHeight),
-                    _statusMessage, LRed, 18, wrap: true);
+                    _statusMessage, _storedSuccessfully ? LGreen : LRed, 18, wrap: true);
             _ledgerView.End();
         }
 
-        private static Rect LedgerRowBounds(int row)
-            => new Rect(LedgerInset, LedgerRowsTop + row * LedgerRowHeight, LedgerWidth - 2 * LedgerInset, LedgerRowHeight);
+        private void RenderStorageTab(Rect bounds, string title, bool active)
+        {
+            _ledgerView.Frame(bounds, active ? LGold : LBorder, LPanel);
+            _ledgerView.Label(bounds, title, active ? LGold : LInk, 17, TextAnchor.MiddleCenter);
+        }
+
+        private Rect LedgerRowBounds(int row)
+            => new Rect(LedgerInset, RowsTop + row * LedgerRowHeight, LedgerWidth - 2 * LedgerInset, LedgerRowHeight);
+
+        private string EmptyText => _openedStorage != null && !StorageAccessible() ? "Contents unavailable."
+            : _depositing ? "No items to store." : "This container is empty.";
+
+        private static string TruncateStorageTitle(string title, int width)
+            => title.Length > width ? title.Substring(0, width - 1) + "~" : title;
 
         private int GetLedgerRow(Vector2 screen)
         {
             if (_ledgerView == null || !_ledgerView.TryPoint(screen, out var point)) return -1;
-            int row = Mathf.FloorToInt((point.y - LedgerRowsTop) / LedgerRowHeight);
+            int row = Mathf.FloorToInt((point.y - RowsTop) / LedgerRowHeight);
             int index = _scrollOffset + row;
             return row >= 0 && row < POPUP_MAX_VISIBLE && index < _items.Count && LedgerRowBounds(row).Contains(point) ? index : -1;
         }

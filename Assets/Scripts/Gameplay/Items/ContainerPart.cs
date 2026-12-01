@@ -48,6 +48,9 @@ namespace CavesOfOoo.Core
         public bool AllowsCleanAccess => !NeedsRepair && !LocalPorterReservationPart.Blocks(ParentEntity)
             && (ParentEntity?.GetPart<ContainedLiquidSourcePart>()?.AllowsCleanAccess ?? true);
 
+        internal bool OffersStorageView => ParentEntity != null && !ParentEntity.HasTag("Corpse")
+            && !ParentEntity.HasPart<ContainedLiquidSourcePart>();
+
         /// <summary>Max items allowed. -1 = unlimited.</summary>
         public int MaxItems = -1;
         public bool OwnsInventoryReceipt(string command)=>ParentEntity?.GetPart<ContainerPart>()==this
@@ -145,7 +148,12 @@ namespace CavesOfOoo.Core
                             actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
                     }
                     else if (AllowsCleanAccess)
-                        actions.AddAction("Open", "open", "OpenContainer", 'o', 30);
+                    {
+                        if (OffersStorageView)
+                            actions.AddActionWithHint("Open", "open", "OpenContainer", "View the contents or store items from your pack.", 'o', 30);
+                        else
+                            actions.AddAction("Open", "open", "OpenContainer", 'o', 30);
+                    }
                 }
                 return true;
             }

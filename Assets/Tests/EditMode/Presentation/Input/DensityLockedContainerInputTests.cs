@@ -2,11 +2,78 @@ using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace CavesOfOoo.Tests
 {
     public sealed class DensityLockedContainerInputTests : ShortcutFixture
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OpenStorageLetsThePlayerDepositFromTheirPack(bool alreadyStocked)
+        {
+            var chest = Item("Chest");
+            var container = chest.GetPart<ContainerPart>();
+            if (alreadyStocked) Assert.True(container.AddItem(Item("Dagger")));
+            Assert.True(Zone.AddEntity(chest, 11, 10));
+            var item = Give(Player, "SalvagedTimber");
+            var input = OpenChest(chest, ledger: true);
+
+            Assert.True(input.PickupUI.IsOpen, "An empty chest must open so the player can fill it.");
+            Assert.True(input.PickupUI.GetComponentsInChildren<Text>()
+                .Any(label => label.text.Contains("Store from pack")), "The store tab must be visible on both empty and stocked chests.");
+            Press(Key.RightArrow, input.PickupUI.HandleInput);
+            Press(Key.Enter, input.PickupUI.HandleInput);
+            Assert.That(container.Contents, Does.Contain(item));
+            Assert.False(Inventory.Contains(item));
+            Assert.True(input.PickupUI.IsOpen);
+
+            Press(Key.LeftArrow, input.PickupUI.HandleInput);
+            if (alreadyStocked) Press(Key.DownArrow, input.PickupUI.HandleInput);
+            Press(Key.Enter, input.PickupUI.HandleInput);
+            Assert.True(Inventory.Contains(item));
+            Assert.False(container.Contents.Contains(item));
+        }
+
+        [TestCase("locked")]
+        [TestCase("moved")]
+        [TestCase("full")]
+        public void StaleOrFullStorageRefusesWithoutRemovingTheItem(string fault)
+        {
+            var chest = Item("Chest");
+            Assert.True(Zone.AddEntity(chest, 11, 10));
+            var container = chest.GetPart<ContainerPart>();
+            var item = Give(Player, "SalvagedTimber");
+            var input = OpenChest(chest);
+            Assert.True(input.PickupUI.IsOpen);
+            Press(Key.RightArrow, input.PickupUI.HandleInput);
+
+            if (fault == "locked") container.Locked = true;
+            else if (fault == "moved") Assert.True(Zone.MoveEntity(chest, 11, 11));
+            else container.MaxItems = 0;
+            Press(Key.Enter, input.PickupUI.HandleInput);
+            Assert.That(container.Contents, Is.Empty);
+            Assert.True(Inventory.Contains(item));
+            Assert.True(input.PickupUI.IsOpen);
+        }
+
+        private InputHandler OpenChest(Entity chest, bool ledger = false)
+        {
+            var input = Component<InputHandler>();
+            input.PlayerEntity = Player;
+            input.CurrentZone = Zone;
+            input.PickupUI = Component<PickupUI>();
+            input.PickupUI.Tilemap = Tiles();
+            input.PickupUI.PopupCamera = OutsideCamera();
+            Set(input.PickupUI, "UseLedgerView", ledger);
+            State(input, "_worldActionMenuReturnState", "Normal");
+            State(input, "_inputState", "WorldActionMenuOpen");
+            var action = WorldInteractionSystem.GatherActions(chest, Player).Single(a => a.Command == "OpenContainer");
+            Call(input, "ExecuteWorldActionSelection", action, chest, Zone.GetEntityCell(chest), false);
+            return input;
+        }
+
         [TestCase(false, false)]
         [TestCase(true, false)]
         [TestCase(false, true)]

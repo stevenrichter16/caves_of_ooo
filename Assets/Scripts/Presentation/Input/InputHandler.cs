@@ -3651,15 +3651,15 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // If OpenContainer succeeded on a container with contents, open
-            // the loot popup so the player can browse + take individual items.
+            // Open storage even when empty so the player can put things in.
             // ContainerPart has already logged the open message and fired
             // its "OpenContainer" sub-event.
             if (action.Command == "OpenContainer")
             {
                 var containerPart = target.GetPart<ContainerPart>();
                 if (containerPart != null && !containerPart.IsLocked && containerPart.AllowsCleanAccess
-                    && containerPart.RepairAccessFailure(PlayerEntity, CurrentZone) == null && containerPart.Contents.Count > 0)
+                    && containerPart.RepairAccessFailure(PlayerEntity, CurrentZone) == null
+                    && (containerPart.Contents.Count > 0 || containerPart.OffersStorageView))
                 {
                     OpenContainerLoot(target, containerPart);
                     return;
@@ -3670,14 +3670,12 @@ namespace CavesOfOoo.Rendering
         }
 
         /// <summary>
-        /// Open the PickupUI in container-loot mode with <paramref name="container"/>'s
-        /// contents. Uses TakeFromContainerCommand on each take (not PickupCommand,
-        /// which is for zone-ground items).
+        /// Open the container's contents and pack storage views.
         /// </summary>
         private void OpenContainerLoot(Entity container, ContainerPart containerPart)
         {
             if (PickupUI == null || container == null || containerPart == null) return;
-            if (containerPart.Contents.Count == 0) return;
+            if (containerPart.Contents.Count == 0 && !containerPart.OffersStorageView) return;
 
             EnterCenteredPopupOverlayView();
             PickupUI.PlayerEntity = PlayerEntity;
