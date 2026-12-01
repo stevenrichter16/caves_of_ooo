@@ -172,7 +172,7 @@ namespace CavesOfOoo.Tests
             TradeSystem.SetDrams(actor, 1000);
             int price = buying ? TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), trader)
                 : TradeSystem.GetSellPrice(item, TradeSystem.GetTradePerformance(actor), trader);
-            string text = Detail("Trade", actor, trader, item, buying, null);
+            string text = Detail("Trade", actor, trader, item, buying, null, null);
             StringAssert.Contains("3 units", text); StringAssert.Contains("Total weight: 6", text);
             StringAssert.Contains("Drams after: " + (1000 + (buying ? -price : price)), text);
             Assert.AreEqual(1000, TradeSystem.GetDrams(actor)); Assert.AreEqual(3, item.GetPart<StackerPart>().StackCount);
