@@ -24,14 +24,17 @@ namespace CavesOfOoo.Core
         public const string CellPrefix = Command + "|";
         const string PackPrefix = "ScrapePack|";
         const string SkimPrefix = "SkimSource|";
+        const string ShavePrefix = "ShaveRime|";
+        enum SourceWork { Scrape, Skim, Shave }
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<ScraperPart>() == this
             && (command == Command || command?.StartsWith(CellPrefix, StringComparison.Ordinal) == true
                 || command?.StartsWith(PackPrefix, StringComparison.Ordinal) == true);
 
-        internal static bool IsSkimCommand(string command) => command?.StartsWith(SkimPrefix, StringComparison.Ordinal) == true;
+        internal static bool IsBladeCommand(string command) => command?.StartsWith(SkimPrefix, StringComparison.Ordinal) == true
+            || command?.StartsWith(ShavePrefix, StringComparison.Ordinal) == true;
 
-        internal static void AddSkimRows(Entity tool, GameEvent e)
+        internal static void AddBladeRows(Entity tool, GameEvent e)
         {
             var actor = e.GetParameter<Entity>("Actor");
             var zone = e.GetParameter<Zone>("Zone");
@@ -41,29 +44,62 @@ namespace CavesOfOoo.Core
                 || !MaterialCuttingWorkReceipt.Usable(actor, tool, zone)) return;
             foreach (var source in cell.Objects)
             {
-                if (!BesidePool(actor, zone, source) || PoolElement(source) is not { } kind) continue;
+                var rime = RimeElement(source);
+                bool shave = rime != null;
+                if (shave ? !BesideRime(actor, zone, source) : !BesidePool(actor, zone, source)) continue;
+                var kind = rime ?? PoolElement(source);
+                if (kind == null) continue;
                 var holder = ProofingSources.StockHolder(zone, source, kind);
                 var stock = holder.GetPart<SourceStockPart>();
-                var label = "skim " + SettlingTrayPart.ReagentName(kind) + " from the " + source.GetDisplayName();
-                var command = $"{SkimPrefix}{Uri.EscapeDataString(source.ID)}|{zone.ZoneID}|{cell.X}|{cell.Y}";
+                string name = shave ? "ShaveRime" : "SkimSource";
+                string label = (shave ? "shave " : "skim ") + SettlingTrayPart.ReagentName(kind) + " from the " + source.GetDisplayName();
+                string command = Quote(shave ? ShavePrefix : SkimPrefix, zone, source);
                 if (stock == null || stock.AvailableAt(WorldClock.CurrentTick) > 0)
-                    actions.AddActionWithHint("SkimSource", label, command,
-                        "One action for one crust from the shared deposit. Leaves the liquid and makes noise.", '\0', 20, false, ActionTime.OneAction);
+                    actions.AddActionWithHint(name, label, command,
+                        shave ? "One action for one rime flake from the same deposit a scraper uses. Keeps your blade and makes noise."
+                            : "One action for one crust from the shared deposit. Leaves the liquid and makes noise.",
+                        '\0', 20, false, ActionTime.OneAction);
                 else
-                    actions.AddDisabled("SkimSource", label, "spent", SpentReason(source), '\0', 20);
+                    actions.AddDisabled(name, label, "spent", SpentReason(source), '\0', 20);
             }
         }
 
-        internal static bool Skim(Entity tool, GameEvent e)
+        internal static bool WorkWithBlade(Entity tool, GameEvent e)
         {
             var actor = e.GetParameter<Entity>("Actor");
             var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
             var selected = e.GetStringParameter("Command").Split('|');
-            if (selected.Length != 5 || zone?.ZoneID != selected[2] || !int.TryParse(selected[3], out int x)
+            if (selected.Length != 5 || zone == null || WorldResourceActions.Decode(selected[2]) != zone.ZoneID || !int.TryParse(selected[3], out int x)
                 || !int.TryParse(selected[4], out int y) || zone.GetCell(x, y) is not { } cell)
                 return false;
-            return Scrape(tool, actor, zone, e.GetParameter<InventoryTransaction>("InventoryTransaction"), selected[1], 1, cell, skim: true);
+            var work = selected[0] == "ShaveRime" ? SourceWork.Shave : SourceWork.Skim;
+            return Scrape(tool, actor, zone, e.GetParameter<InventoryTransaction>("InventoryTransaction"), selected[1], 1, cell, work);
         }
+
+        internal static ProofingElement RimeElement(Entity source)
+        {
+            if (source == null || !source.HasTag("Terrain") || source.HasPart<FuelPart>()
+                || source.GetPart<PhysicsPart>() is not { Takeable: false } physics || physics.ParentEntity != source
+                || source.GetPart<TileStateSourcePart>() is not { Cold: > 0, Heat: <= 0 } cold || cold.ParentEntity != source
+                || source.Parts.Count(part => part is TileStateSourcePart) != 1
+                || source.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != source)
+                return null;
+            return ProofingSources.ElementOf(source) is { SourceTile: "cold" } kind ? kind : null;
+        }
+
+        static ProofingElement SourceElement(Entity source, SourceWork work) => work switch
+        {
+            SourceWork.Skim => PoolElement(source),
+            SourceWork.Shave => RimeElement(source),
+            _ => ProofingSources.ElementOf(source)
+        };
+
+        static string WorkVerb(SourceWork work) => work switch
+        {
+            SourceWork.Skim => "skim",
+            SourceWork.Shave => "shave",
+            _ => "scrape"
+        };
 
         static ProofingElement PoolElement(Entity source)
         {
@@ -77,6 +113,9 @@ namespace CavesOfOoo.Core
         static bool BesidePool(Entity actor, Zone zone, Entity source)
             => WorldResourceActions.Ground(source, zone) && RouteWorkMenu.Visible(zone.GetEntityCell(source))
                 && SpatialQuery.Distance(zone, actor, source) == 1;
+
+        static bool BesideRime(Entity actor, Zone zone, Entity source) => SpatialQuery.Distance(zone, actor, source) == 1
+            && CanReachSource(zone, zone.GetEntityCell(actor), source, 1);
 
         const string Hint = "Takes one grain at once from the place's own supply, the one a settling tray at the same place draws on. It rings through the stone: eyeless hunters will hear it.";
 
@@ -197,10 +236,11 @@ namespace CavesOfOoo.Core
 
         /// <summary>Draw one grain from the quoted source, or use the nearest reachable source for the legacy unquoted command.</summary>
         static bool Scrape(Entity tool, Entity actor, Zone zone, InventoryTransaction tx, string sourceId, int reach,
-            Cell selectedCell = null, bool skim = false)
+            Cell selectedCell = null, SourceWork work = SourceWork.Scrape)
         {
             var pack = actor?.GetPart<InventoryPart>();
-            if (!CanAct(actor, zone) || pack == null || !skim && !WorldResourceActions.Carried(actor, tool))
+            bool usesBlade = work != SourceWork.Scrape;
+            if (!CanAct(actor, zone) || pack == null || !usesBlade && !WorldResourceActions.Carried(actor, tool))
                 return Block(tool, actor, "invalid-context", "You cannot scrape anything now.");
             var origin = zone.GetEntityCell(actor);
             int now = WorldClock.CurrentTick; Entity near; ProofingElement kind;
@@ -211,29 +251,34 @@ namespace CavesOfOoo.Core
             else
             {
                 near = WorldResourceActions.ExactGround(zone, sourceId);
-                kind = skim ? PoolElement(near) : ProofingSources.ElementOf(near);
+                kind = SourceElement(near, work);
             }
             if (near == null || kind == null) return Block(tool, actor, "no-source",
                 sourceId == null ? "There is nothing here to scrape." : "There is nothing there to scrape.");
             bool ReachCurrent() => (selectedCell == null || zone.GetEntityCell(near) == selectedCell)
-                && (skim ? BesidePool(actor, zone, near) : CanReachSource(zone, origin, near, reach));
+                && (work switch
+                {
+                    SourceWork.Skim => BesidePool(actor, zone, near),
+                    SourceWork.Shave => BesideRime(actor, zone, near),
+                    _ => CanReachSource(zone, origin, near, reach)
+                });
             if (!ReachCurrent()) return Block(tool, actor, "out-of-reach", "That source is no longer within reach.");
 
-            var blade = skim ? MaterialCuttingWorkReceipt.ForTool(actor, near, tool, zone) : null;
-            if (skim && blade == null) return Block(tool, actor, "invalid-tool", "You need a sound blade to skim the pool.");
+            var blade = usesBlade ? MaterialCuttingWorkReceipt.ForTool(actor, near, tool, zone) : null;
+            if (usesBlade && blade == null) return Block(tool, actor, "invalid-tool", "You need a sound blade to " + WorkVerb(work) + ".");
             var holder = ProofingSources.StockHolder(zone, near, kind);
             var sourceCell = zone.GetEntityCell(near);
             var priorStock = holder.GetPart<SourceStockPart>();
             bool ContextCurrent() => CanAct(actor, zone) && actor.GetPart<InventoryPart>() == pack
                 && zone.GetEntityCell(actor) == origin && zone.GetEntityCell(near) == sourceCell && ReachCurrent()
                 && (sourceId == null || WorldResourceActions.ExactGround(zone, sourceId) == near)
-                && (skim ? blade.Current() && PoolElement(near) == kind : WorldResourceActions.Carried(actor, tool) && ProofingSources.ElementOf(near) == kind)
+                && (usesBlade ? blade.Current() : WorldResourceActions.Carried(actor, tool)) && SourceElement(near, work) == kind
                 && ProofingSources.StockHolder(zone, near, kind) == holder;
             bool own = tx == null; tx ??= new InventoryTransaction();
             try
             {
                 if (!tx.TryClaim(actor, actor, Command) || !tx.TryClaim(holder, actor, Command)
-                    || (skim ? !blade.Begin(tx, Command) || !tx.TryClaim(near, actor, Command) : !tx.TryClaim(tool, actor, Command)))
+                    || (usesBlade ? !blade.Begin(tx, Command) || !tx.TryClaim(near, actor, Command) : !tx.TryClaim(tool, actor, Command)))
                     return Block(tool, actor, "in-progress", "That is already being worked.");
                 if (priorStock?.AvailableAt(now) <= 0) return Block(tool, actor, "spent", SpentReason(near));
                 var reagent = HarvestablePart.Factory?.CreateEntity(kind.Collects);
@@ -270,7 +315,7 @@ namespace CavesOfOoo.Core
                 {
                     SettlingTrayPart.InvalidateVisibleTrays(zone);
                     Noise.Mark(actor);   // the strike is heard, whatever follows
-                    MessageLog.Add("You " + (skim ? "skim " : "scrape ") + label + " from the " + source + ". It rings.");
+                    MessageLog.Add("You " + WorkVerb(work) + " " + label + " from the " + source + ". It rings.");
                     Diag.Record("furniture", "SourceScraped", actor, near, new { element, left = stock.Available });
                 });
                 if (own) tx.Commit();

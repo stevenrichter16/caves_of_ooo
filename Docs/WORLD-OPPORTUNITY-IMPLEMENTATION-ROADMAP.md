@@ -754,6 +754,14 @@ One diagonal step to dry limestone avoided the freeze. The vent's
 Examine gives the clue without requiring a particular tool or garment.
 [Cold-proofing and avoidance](Verification/MachineSystems/FrostVentColdProof20261128/README.md)
 
+**Use a carried or worn blade at a visible cave deposit for #2, #11 and #36.**
+An adjacent frost vent or natural ice sheet can give one rime flake to
+a sound flexible blade. The same deposit supports the dedicated scraper,
+whose pack menu reaches two cells. There is no second stock. The flake
+goes into the existing cold-proofing recipe. The adjacent dry route
+and ordinary lichen remain useful. Mac replay is pending.
+[Rime and proofing](MACHINE-PROOFING.md#a-field-blade-at-a-cold-deposit)
+
 The proofing trough makes the lasting route easier to compare with
 that portable coat. It shows whether a garment can be treated now
 and keeps the observed local threats visible. A controlled workshop

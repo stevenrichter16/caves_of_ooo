@@ -44,12 +44,17 @@ namespace CavesOfOoo.Core
         {
             string still = DescribeStillHeat(context);
             var owner = ParentEntity;
-            if (Cold <= 0 || !RadiatesEnergy || owner == null || context?.Owner != owner
-                || context.Zone?.GetEntityCell(owner) == null)
-                return still;
+            var cell = context?.Owner == owner && owner != null ? context.Zone?.GetEntityCell(owner) : null;
+            if (Cold <= 0 || cell == null) return still;
 
-            const string cold = "Water that freezes beneath you can freeze you in place. "
-                + "Cold-proofed clothing can shorten the freeze.";
+            string cold = RadiatesEnergy ? "Water that freezes beneath you can freeze you in place. "
+                + "Cold-proofed clothing can shorten the freeze." : null;
+            if (RouteWorkMenu.Visible(cell) && ScraperPart.RimeElement(owner) != null)
+            {
+                const string cue = "From one step away, a sound blade can shave a rime flake for cold-proofing.";
+                cold = cold == null ? cue : cold + " " + cue;
+            }
+            if (cold == null) return still;
             return still == null ? cold : cold + "\n" + still;
         }
 

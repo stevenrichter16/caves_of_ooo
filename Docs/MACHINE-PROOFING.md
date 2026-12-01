@@ -180,6 +180,21 @@ this kit from a Tinker remains open.
 
 The element table (`Proofing.json`) carries the `Collects`, `SourceTile` and `SourceLiquids` per element, so a new element is still one row, one liquid, one stat and one reagent.
 
+### A field blade at a cold deposit
+
+A traveler who finds visible frost can use a sound flexible blade to
+shave one rime flake from an adjacent cold terrain source. The action
+names the deposit, spends one action and makes the same sound as the
+scraper. It shares the existing source's stock, so carrying both tools
+gives no extra catches. The dedicated scraper still works two cells away
+from the pack and can work hard scale at a hot vent. Existing pool
+skimming is a separate choice. Temporary spell ice gives no rime.
+
+The flake makes one temporary cold-proofing coat through the existing
+flask recipe. Bought or gathered lichen remains a stronger ingredient.
+Using the flake takes no coin and produces no tradable reagent. The
+ordinary clear shoulder remains a route around the vent.
+
 **Rules that keep it honest.**
 
 - **Finite and shared.** A source's stock (`SourceStockPart`) is full at first, 3 to 5 by a stable hash of its zone, blueprint and cell, and one catch back per day, never above capacity. **A source is a whole blob, not a cell:** hazards grow one entity a cell, so the stock is kept on the lowest (y, x) cell of the eight-way connected stretch of cells that are sources of the same element (`ProofingSources.StockHolder`, as a pond's stock is kept on its anchor). Trays at different edges of one pool, or one tray moved along its shore, draw on the same supply, and drawing a cell dry does not move it; a different element beside it, or a pool across the map, is a different source. So more trays buy no more reagent. A spent source gives a tray nothing until the next day. What a reader promises is exactly what a gather gives, even for a source nobody has drawn on (its capacity is computed, not assumed). Reading a tray changes nothing, makes no stock and creates no entity (names come from the blueprint); time is reconciled when the tray is gathered from, taken up or moved.

@@ -1,3 +1,12 @@
+**A field blade shaves rime from natural cold — December 1, 2026.**
+A sound dagger or short sword can take one flake from an adjacent
+visible frost vent or natural sheet ice. The one-action shave draws
+from the scraper's existing stock and makes noise. Examine shows the
+option from a visible deposit. The portable scraper keeps its reach
+and remains the way to take hard scale. All 287 focused Unity checks
+and independent source review passed. Mac replay is pending.
+[Rime and proofing](MACHINE-PROOFING.md#a-field-blade-at-a-cold-deposit)
+
 **Measured writing ink for Tine’s scribe — December 1, 2026.**
 The last-copy supply accepts three sealed or measured portions at
 25 blots each. The exact bill keeps reusable vessels and uses the

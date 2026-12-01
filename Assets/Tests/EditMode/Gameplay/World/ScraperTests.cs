@@ -309,6 +309,105 @@ namespace CavesOfOoo.Tests
             return CellMenu(x, y).Where(row => row.Name == "SkimSource").ToArray();
         }
 
+        InventoryAction[] ShaveRows(int x = 11, int y = 10) => CellMenu(x, y)
+            .Where(row => row.Name == "ShaveRime").ToArray();
+
+        [TestCase("FrostVent", "Dagger", false)]
+        [TestCase("IceSheet", "ShortSword", true)]
+        public void AFieldBladeTakesOneRimeFromTheSameFiniteStockAsAScraper(string blueprint, string tool, bool equipped)
+        {
+            var source = Source(blueprint, 11, 10);
+            var blade = Carry(tool);
+            if (equipped) Assert.True(InventorySystem.Equip(Actor, blade));
+            var scraper = Carry("Scraper");
+            var row = ShaveRows().Single();
+            Assert.That(row.Via, Is.SameAs(blade));
+            Assert.That(row.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.That(row.Hint, Does.Contain("makes noise"));
+            Assert.That(Stock(source), Is.Null);
+            Assert.That(ChooseRow(row, 11, 10), Is.True);
+            var stock = Stock(source);
+            Assert.That(stock.Available, Is.EqualTo(stock.Capacity - 1));
+            Assert.That(Act(scraper, Rows(scraper).Single().Command), Is.True);
+            Assert.That(Stock(source), Is.SameAs(stock));
+            Assert.That(stock.Available, Is.EqualTo(stock.Capacity - 2));
+            Assert.That(Got("RimeFlake"), Is.EqualTo(2));
+            Assert.That(Pack.Objects.Single(item => item.BlueprintName == "RimeFlake").HasTag("NoTrade"), Is.True);
+            Assert.That(InventorySystem.IsEquipped(Actor, blade), Is.EqualTo(equipped));
+            Assert.That(Heard(), Is.True);
+        }
+
+        [Test]
+        public void RimeShavingRefusesHotTerrainTransientColdAndAColdSourceTwoStepsAway()
+        {
+            Carry("Dagger");
+            var hot = Source("SteamVent", 11, 10);
+            var far = Source("FrostVent", 10, 12);
+            Reveal(Zone.GetCell(9, 10));
+            Zone.TileState.AddCold(9, 10, 3);
+            Assert.That(ShaveRows(11, 10), Is.Empty);
+            Assert.That(ShaveRows(9, 10), Is.Empty);
+            Assert.That(ShaveRows(10, 12), Is.Empty);
+            Assert.That(Stock(far), Is.Null);
+            Assert.That(Stock(hot), Is.Null);
+            Assert.That(Got("RimeFlake"), Is.Zero);
+        }
+
+        [TestCase("FrostVent", true)]
+        [TestCase("IceSheet", false)]
+        public void VisibleNaturalColdReaderExplainsRimeWithoutInventingRadiatingCold(string blueprint, bool radiates)
+        {
+            var source = Source(blueprint, 11, 10);
+            var cell = Zone.GetEntityCell(source);
+            var part = source.GetPart<TileStateSourcePart>();
+            var context = new DescribeContext { Owner = source, Zone = Zone, Cell = cell, Viewer = Actor };
+            var line = part.DescribeState(context);
+            Assert.That(line, Does.Contain("sound blade can shave a rime flake"));
+            Assert.That(line.Contains("freezes beneath you"), Is.EqualTo(radiates));
+            cell.IsVisible = false;
+            Assert.That(part.DescribeState(context) ?? "", Does.Not.Contain("shave"));
+            Assert.That(Stock(source), Is.Null);
+        }
+
+        [Test]
+        public void BrokenBladeOrInterruptedRimeShavingLeavesTheOriginalStockAndStack()
+        {
+            var source = Source("FrostVent", 11, 10);
+            var stock = SourceStockPart.For(Zone, source, WorldClock.CurrentTick);
+            var before = (stock.Available, stock.LastTick);
+            var blade = Carry("Dagger");
+            var flake = Carry("RimeFlake");
+            var quoted = ShaveRows().Single();
+            Assert.True(blade.ApplyEffect(new BrokenEffect()));
+            Assert.False(ChooseRow(quoted, 11, 10));
+            Assert.That(ShaveRows(), Is.Empty);
+            Carry("ShortSword");
+            var alternate = ShaveRows().Single();
+            FailAfter();
+            Assert.False(ChooseRow(alternate, 11, 10));
+            Assert.That(Stock(source), Is.SameAs(stock));
+            Assert.That((stock.Available, stock.LastTick), Is.EqualTo(before));
+            Assert.That(Pack.Objects.Single(item => item.BlueprintName == "RimeFlake"), Is.SameAs(flake));
+            Assert.That(Got("RimeFlake"), Is.EqualTo(1));
+            Assert.That(Heard(), Is.False);
+        }
+
+        [Test]
+        public void LastFlakeTakenWithAScraperInvalidatesTheBladeQuote()
+        {
+            var source = Source("FrostVent", 11, 10);
+            var stock = SourceStockPart.For(Zone, source, WorldClock.CurrentTick);
+            stock.Available = 1;
+            Carry("Dagger");
+            var quoted = ShaveRows().Single();
+            var scraper = Carry("Scraper");
+            Assert.True(Act(scraper, Rows(scraper).Single().Command));
+            Assert.That(ShaveRows().Single().IsDisabled, Is.True);
+            Assert.False(ChooseRow(quoted, 11, 10));
+            Assert.That(stock.Available, Is.Zero);
+            Assert.That(Got("RimeFlake"), Is.EqualTo(1));
+        }
+
         [TestCase("BrinePool", "BrineCrust", "Dagger", false)]
         [TestCase("AcidPool", "AcidCrust", "ShortSword", true)]
         [TestCase("MirePool", "AcidCrust", "Dagger", true)]
