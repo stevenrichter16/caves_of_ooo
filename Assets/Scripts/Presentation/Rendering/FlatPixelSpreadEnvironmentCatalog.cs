@@ -285,7 +285,8 @@ namespace CavesOfOoo.Rendering
         static bool EligibleBody(Entity owner)
         {
             if(owner?.BlueprintName=="CharmFlowers")return EligibleFlowers(owner);
-            if(owner==null||!Plain(owner)||ForeignMeaning(owner)||!owner.HasTag("Vegetation")||owner.HasTag("Wall"))return false;
+            if(owner==null||!Plain(owner)||ForeignMeaning(owner, ownHarvest: owner.BlueprintName=="Tree"
+                && Owned<HarvestablePart>(owner)?.IsTimberChop==true)||!owner.HasTag("Vegetation")||owner.HasTag("Wall"))return false;
             string role=owner.BlueprintName;if(role!="Hedge"&&role!="Tree"&&role!="Bush")return false;
             var render=Owned<RenderPart>(owner);var structure=Owned<DestructiblePart>(owner);var thermal=Owned<ThermalPart>(owner);
             bool low=role=="Bush";
@@ -388,7 +389,7 @@ namespace CavesOfOoo.Rendering
             return source!=null&&source.CoatingTurns==4&&source.Heat==0&&source.Cold==0&&source.Charge==0
                 &&!source.RadiatesEnergy&&string.IsNullOrEmpty(source.Residue);
         }
-        /// <param name="ownHarvest">The owner's own harvest is its meaning (the berry bush), not a foreign one.</param>
+        /// <param name="ownHarvest">The owner's own harvest is part of its identity, such as berries or timber.</param>
         static bool ForeignMeaning(Entity owner,bool ownHarvest=false,bool ownField=false)
             =>owner.HasPart<CropPart>()||!ownField&&owner.HasPart<FieldHarvestPart>()||owner.HasPart<CultivatedSoilPart>()||!ownHarvest&&owner.HasPart<HarvestablePart>()
                 ||owner.HasPart<RepairablePart>()||owner.HasPart<DoorPart>()||owner.HasPart<ContainerPart>()||owner.HasPart<BrainPart>()||owner.HasPart<Body>()

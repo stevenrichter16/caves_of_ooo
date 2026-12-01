@@ -594,6 +594,7 @@ namespace CavesOfOoo.Rendering
         static bool ForeignMeaning(Entity owner, bool allowWaterPool = false, bool allowSeventh = false)
             => owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
                 || owner.BlueprintName != "TepuiboneVein" && owner.HasPart<HarvestablePart>()
+                    && (owner.BlueprintName != "Tree" || Owned<HarvestablePart>(owner)?.IsTimberChop != true)
                 || !allowWaterPool && owner.BlueprintName != "SprayPool" && owner.HasPart<LiquidPoolPart>()
                 || owner.BlueprintName != "TankBrocchinia" && owner.HasPart<WellPart>()
                 || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>() || owner.HasPart<ContainerPart>()

@@ -372,7 +372,9 @@ namespace CavesOfOoo.Rendering
             bool harvest = owner.BlueprintName == "GroveRedGrowth" || owner.BlueprintName == "CompostCache" || owner.BlueprintName == "ChoirIronVein";
             bool seep = owner.BlueprintName == "GroveSeep", column = owner.BlueprintName == "MycelialColumn", sundew = owner.BlueprintName == "WineLeafSundew";
             return owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || !harvest && owner.HasPart<HarvestablePart>() || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()
+                || !harvest && owner.HasPart<HarvestablePart>()
+                    && (owner.BlueprintName != "Tree" || Owned<HarvestablePart>(owner)?.IsTimberChop != true)
+                || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()
                 || owner.HasPart<CampfirePart>() || owner.HasPart<TorchLightPart>() || owner.HasPart<AlchemyStillPart>()
                 || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<ContainerPart>() || owner.HasPart<RegionalSignpostPart>()
                 || !sundew && owner.HasPart<TriggerOnStepPart>() || !column && owner.HasPart<LightSourcePart>()

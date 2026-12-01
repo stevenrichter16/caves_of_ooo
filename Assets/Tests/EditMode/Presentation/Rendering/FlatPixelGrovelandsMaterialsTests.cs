@@ -270,6 +270,7 @@ namespace CavesOfOoo.Tests
         [TestCase("MycelialColumn","foreign-light")] [TestCase("MycelialColumn","missing-light")]
         [TestCase("FruitingBody","zero-hp")] [TestCase("GroveSign","regional-sign")]
         [TestCase("GroveRedGrowth","wrong-yield")] [TestCase("CompostCache","spent")]
+        [TestCase("Tree","wrong-yield")] [TestCase("Tree","spent")]
         [TestCase("WineLeafSundew","consumed-trigger")] [TestCase("WineLeafSundew","foreign-trigger")]
         public void EssentialMeaningIsNotInferredFromTheBlueprintNameAlone(string name,string fault)
         {
