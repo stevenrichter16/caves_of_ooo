@@ -1,3 +1,16 @@
+**Settling trays, pump outlets and loaded camps — December 1, 2026.**
+A full tray showed its four ready catches. With room for two, ordinary
+Gather took two and left two through Continue. The setup used a private
+copy with added tray progress and a two-pound hard pack allowance.
+In the signed `2002d6e32` Mac app, a spent steam vent explained its
+shared catch and refused without a turn. A Sodden intake quoted a west
+pool from 20 to 40 in C and F1 and kept the exact transfer through
+Continue. Peat Works refused packing a loaded camp one pound over the
+limit. Dropping the original sand enabled it, and Continue kept the
+still, box and exact clay. Next verify visible reservation and payment
+by booking through Brinna. Keep the exact paid stock locked while
+reviewing access to unrelated contents. [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Pickup status at the box and buyer — November 30, 2026.**
 The seller sees who has the goods, which money is held or ready, and
 where to collect it. Ressa pays at pickup. Brinna and Sella pay at
