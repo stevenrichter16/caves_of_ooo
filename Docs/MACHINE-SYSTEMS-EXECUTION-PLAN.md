@@ -1,3 +1,14 @@
+**Repair details show the actual clay mix ready in your pack — December 1, 2026.**
+The signed universal `9fab743a1` Mac app showed one fire clay and one
+prepared lining clay on both F1 and Examine. Each read stayed at 3170.
+One action restored the original Peat Works rig and spent the two exact
+measures. Fresh Continue kept the restoration at 3180. One prepared
+measure was supplied in the private copy. All 314 focused cases passed
+across the six authored repair bills and the existing rig paths. The
+same selector protects booked and reserved materials. Next, audit
+recipe books and the partial lesson form.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Lamp oil shows its actual refill and appears before spreading — December 1, 2026.**
 The signed universal `d70fd938c` Mac app quoted one earned measure
 for a torch going from 49.7 to 50/50. The traveler extinguished the
@@ -5,7 +16,6 @@ original torch before spending the oil. The exact same unlit torch
 kept 50/50 through Continue. Refilling needs one action and now appears
 before the directional spreads. All 271 focused cases passed, including
 wickrush candles, existing flask routes and independent fuel changes.
-Next, show the current material mix in the full repair reader.
 [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Old ink vials can become measured writing ink — December 1, 2026.**
