@@ -186,6 +186,17 @@ namespace CavesOfOoo.Tests
             Assert.That(PackCount("LampOil"), Is.EqualTo(2));
         }
 
+        [Test]
+        public void RefillAppearsBeforeTheDirectionalOilActions()
+        {
+            var torch = Unlit("Torch", 40);
+            var oil = Stock("LampOil");
+            var rows = Actions(oil);
+            var refill = rows.Single(row => row.Command.StartsWith("RefuelTorch|" + Id(torch), StringComparison.Ordinal));
+            var spread = rows.First(row => row.Command.StartsWith("MaterialField|Film|", StringComparison.Ordinal));
+            Assert.That(Array.IndexOf(rows, refill), Is.LessThan(Array.IndexOf(rows, spread)));
+        }
+
         private Entity Unlit(string blueprint, float fuel)
         {
             var torch = Stock(blueprint);

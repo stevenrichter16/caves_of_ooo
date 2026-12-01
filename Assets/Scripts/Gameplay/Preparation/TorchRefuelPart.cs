@@ -59,9 +59,9 @@ namespace CavesOfOoo.Core
                 float result = VesselTorchRefueling.Refueled(fuel);
                 if (result <= fuel.FuelMass) continue;
                 string range = VesselTorchRefueling.FuelRange(fuel.FuelMass, result, fuel.MaxFuel);
-                actions.AddActionWithHint("RefuelTorch" + torch.ID, $"1 lamp oil: {range}, {VesselTorchRefueling.ItemName(torch)}",
+                actions.AddActionWithHint("RefuelTorch" + torch.ID, $"refill {VesselTorchRefueling.ItemName(torch)} (1 lamp oil, {range})",
                     Quote(oil, torch, fuel), "Spends one lamp-oil measure. The light stays unlit. Fuel above its capacity is lost.",
-                    '\0', 17, false, ActionTime.OneAction);
+                    '\0', 30, false, ActionTime.OneAction);
             }
         }
 
