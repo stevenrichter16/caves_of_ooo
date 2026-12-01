@@ -50,8 +50,11 @@ the same route rule applies to her permitted box.
 Wellmeet's real trade request pays for the original finite filter-sand
 parcel. The delivery row names that cargo and both rewards, or tells
 the traveler where to find the parcel. Other regional requests share
-the accepted-supply count and trade-stock preview. Trade uses the
-original stock and payment records. [Regional requests](MORROWFAST-STYLE-AND-REGIONAL-SITUATIONS.md)
+the accepted-supply count and trade-stock preview. The Mac run carried
+the sealed parcel back from the Beating and verified that the original
+merchant's Barter stock gained two silver sand. The cash, reward and
+completed receipt survived Continue.
+[Mac playtest](Verification/MachineSystems/WellmeetFilterDelivery20261201/README.md)
 
 **Make a finite botanical find useful at Marrowstye’s desk.**
 The gallery case supplies the existing ink bill. The desk previews two

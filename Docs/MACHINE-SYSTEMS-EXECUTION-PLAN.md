@@ -2,9 +2,14 @@
 An accepted regional request displays its exact consignment or supply
 count, base rewards and expected trade stock. A missing input shows a
 disabled row with the reason. The same inventory rule governs the
-preview and the transaction. The Wellmeet trial uses the existing
-merchant and sealed Beating parcel.
-[Regional requests](MORROWFAST-STYLE-AND-REGIONAL-SITUATIONS.md)
+preview and the transaction. In live Mac play the Wellmeet refusal
+kept the clock and purse. The traveler then took the original parcel
+in the Beating and delivered it to Parrit after finding him in town.
+Payment was 12 drams and one fire clay. The merchant's original sand
+stock grew from one to three. Fresh Continue kept the result, and the
+Barter and Field Notes readers showed it. All 167 focused tests and
+both independent reviews passed. The signed Mac uses `d315aaf0d`.
+[Mac playtest](Verification/MachineSystems/WellmeetFilterDelivery20261201/README.md)
 
 **A boxed pickup checks both sides of the trip — December 1, 2026.**
 Every authorized camp box now uses the same alternative loading search

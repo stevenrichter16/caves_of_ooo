@@ -1,0 +1,837 @@
+{
+  "setup": {
+    "original": [
+      39,
+      11
+    ],
+    "start": [
+      35,
+      5
+    ],
+    "removed": [
+      {
+        "ID": "urqu:-1:s0",
+        "BlueprintName": "SariSnake",
+        "at": [
+          36,
+          7
+        ]
+      },
+      {
+        "ID": "urqu:-1:sky",
+        "BlueprintName": "SkySari",
+        "at": [
+          38,
+          4
+        ]
+      },
+      {
+        "ID": "urqu:-1:s2",
+        "BlueprintName": "SariSnake",
+        "at": [
+          38,
+          5
+        ]
+      },
+      {
+        "ID": "urqu:-1:s1",
+        "BlueprintName": "SariSnake",
+        "at": [
+          38,
+          6
+        ]
+      }
+    ],
+    "source": "/Users/steven/coo-verification/runs/WellmeetBallast20261130/arrived/c6079358f8fc4e4d83fd8416612932e3"
+  },
+  "checkpoints": {
+    "original": {
+      "label": "original",
+      "WorldSeed": 65,
+      "tick": 1720,
+      "zone": "Overworld.8.16.0",
+      "hp": 29,
+      "drams": 1,
+      "at": [
+        39,
+        11
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": false,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": true,
+      "cargoAt": [
+        3,
+        3
+      ],
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [],
+      "route": {
+        "seek": "Keypad9",
+        "at": {
+          "Item1": 35,
+          "Item2": 5
+        },
+        "steps": "Keypad7 Keypad7 Keypad7 Keypad7 Keypad7 Keypad9"
+      }
+    },
+    "old-active": {
+      "label": "old-active",
+      "WorldSeed": 65,
+      "tick": 1720,
+      "zone": "Overworld.8.16.0",
+      "hp": 29,
+      "drams": 1,
+      "at": [
+        35,
+        5
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": true,
+      "cargoAt": [
+        3,
+        3
+      ],
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": {
+        "seek": "Keypad9",
+        "at": {
+          "Item1": 35,
+          "Item2": 5
+        },
+        "steps": ""
+      }
+    },
+    "missing-refusal": {
+      "label": "missing-refusal",
+      "WorldSeed": 65,
+      "tick": 1720,
+      "zone": "Overworld.8.16.0",
+      "hp": 29,
+      "drams": 1,
+      "at": [
+        35,
+        5
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": true,
+      "cargoAt": [
+        3,
+        3
+      ],
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": {
+        "seek": "Keypad9",
+        "at": {
+          "Item1": 35,
+          "Item2": 5
+        },
+        "steps": ""
+      }
+    },
+    "field-arrival": {
+      "label": "field-arrival",
+      "WorldSeed": 65,
+      "tick": 1760,
+      "zone": "Overworld.8.17.0",
+      "hp": 29,
+      "drams": 1,
+      "at": [
+        40,
+        12
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": true,
+      "cargoAt": [
+        3,
+        3
+      ],
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": {
+        "seek": "Left",
+        "at": {
+          "Item1": 4,
+          "Item2": 3
+        },
+        "steps": "Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Left Keypad7 Keypad7 Left Left Left Left Keypad7 Keypad7 Keypad7 Keypad7 Keypad7 Keypad7 Keypad7"
+      }
+    },
+    "picked": {
+      "label": "picked",
+      "WorldSeed": 65,
+      "tick": 2130,
+      "zone": "Overworld.8.17.0",
+      "hp": 24,
+      "drams": 1,
+      "at": [
+        4,
+        3
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": false,
+      "cargoAt": null,
+      "cargoInPack": true,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": null
+    },
+    "return-arrival": {
+      "label": "return-arrival",
+      "WorldSeed": 65,
+      "tick": 2170,
+      "zone": "Overworld.8.16.0",
+      "hp": 24,
+      "drams": 1,
+      "at": [
+        39,
+        11
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        36,
+        4
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": false,
+      "cargoAt": null,
+      "cargoInPack": true,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": {
+        "seek": "Keypad9",
+        "at": {
+          "Item1": 35,
+          "Item2": 5
+        },
+        "steps": "Keypad7 Keypad7 Keypad7 Keypad7 Keypad7 Keypad9"
+      }
+    },
+    "following-merchant": {
+      "label": "following-merchant",
+      "WorldSeed": 65,
+      "tick": 2550,
+      "zone": "Overworld.8.16.0",
+      "hp": 14,
+      "drams": 1,
+      "at": [
+        54,
+        16
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        55,
+        19
+      ],
+      "Accepted": true,
+      "Completed": false,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": false,
+      "cargoAt": null,
+      "cargoInPack": true,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 1,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [accepted]. Source (8,17); return to Parrit Westcloth, merchant in Wellmeet (8,16). Recover the marked sealed consignment containing 2 x silver sand intact; ordinary loose goods do not replace it. The marked source is currently available. Height exposure parches bare heads; headgear or actual interior shelter protects you. Payment: 12 drams and one fire clay. Read, deliver, or release through the recipient's [C] actions."
+      ],
+      "route": {
+        "seek": "Left",
+        "at": {
+          "Item1": 56,
+          "Item2": 19
+        },
+        "steps": "Right Right Right Keypad3 Down Keypad1 Left"
+      }
+    },
+    "delivered": {
+      "label": "delivered",
+      "WorldSeed": 65,
+      "tick": 2650,
+      "zone": "Overworld.8.16.0",
+      "hp": 14,
+      "drams": 13,
+      "at": [
+        56,
+        19
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        55,
+        19
+      ],
+      "Accepted": false,
+      "Completed": true,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": false,
+      "cargoAt": null,
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        },
+        {
+          "BlueprintName": "FireClay",
+          "ID": "16954",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 3,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [completed]. The recovered consignment supplied 2 x silver sand to Parrit Westcloth, merchant in Wellmeet (8,16). Paid: 12 drams and one fire clay. The goods joined the recipient's trade stock at delivery. If they remain available, their conversation offers trade; the goods may since have been sold. This request is settled and cannot pay again."
+      ],
+      "route": {
+        "seek": "Left",
+        "at": {
+          "Item1": 56,
+          "Item2": 19
+        },
+        "steps": ""
+      }
+    },
+    "delivered-continued": {
+      "label": "delivered-continued",
+      "WorldSeed": 65,
+      "tick": 2650,
+      "zone": "Overworld.8.16.0",
+      "hp": 14,
+      "drams": 13,
+      "at": [
+        56,
+        19
+      ],
+      "recipient": "14569",
+      "buyer": "Parrit Westcloth, merchant",
+      "buyerAt": [
+        55,
+        19
+      ],
+      "Accepted": false,
+      "Completed": true,
+      "cargoId": "regional:65:wellmeet-filters:source",
+      "fieldCargo": false,
+      "cargoAt": null,
+      "cargoInPack": false,
+      "carried": [
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9244",
+          "units": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "12315",
+          "units": 1
+        },
+        {
+          "BlueprintName": "FireClay",
+          "ID": "16954",
+          "units": 1
+        }
+      ],
+      "shop": [
+        {
+          "ID": "14577",
+          "units": 3,
+          "price": 3
+        }
+      ],
+      "notes": [
+        "The lost filter-sand consignment [completed]. The recovered consignment supplied 2 x silver sand to Parrit Westcloth, merchant in Wellmeet (8,16). Paid: 12 drams and one fire clay. The goods joined the recipient's trade stock at delivery. If they remain available, their conversation offers trade; the goods may since have been sold. This request is settled and cannot pay again."
+      ],
+      "route": {
+        "seek": "Left",
+        "at": {
+          "Item1": 56,
+          "Item2": 19
+        },
+        "steps": ""
+      }
+    }
+  },
+  "tests": {
+    "red": {
+      "path": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/red.xml",
+      "sha256": "bad36f629a6a7ed5937716f592fd3ff0f35d48d0217513644996cbc0ed17f808",
+      "summary": {
+        "id": "2",
+        "testcasecount": "9",
+        "result": "Failed(Child)",
+        "total": "9",
+        "passed": "6",
+        "failed": "3",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-01 20:15:02Z",
+        "end-time": "2026-12-01 20:15:06Z",
+        "duration": "4.2805314"
+      },
+      "failures": [
+        "SumpholdDeliveryPreviewKeepsTheBankBonusConditional",
+        "SupplyDeliveryPreviewCountsOnlyTheCarriedUnitsItCanUse",
+        "WellmeetDeliveryPreviewRequiresTheOriginalParcelAndNamesItsPayment"
+      ]
+    },
+    "final": {
+      "path": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/final.xml",
+      "sha256": "e466c453358552bc55b92eae3a3fca8432b6e9d723c7caf40e98b2417f722c9a",
+      "summary": {
+        "id": "2",
+        "testcasecount": "167",
+        "result": "Passed",
+        "total": "167",
+        "passed": "167",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-01 20:17:09Z",
+        "end-time": "2026-12-01 20:17:44Z",
+        "duration": "35.3423564"
+      },
+      "failures": []
+    }
+  },
+  "build": {
+    "commit": "d315aaf0d09ac86ef15e402d4908dc6ab8bdde65",
+    "path": "/Users/steven/coo-verification/builds/mac-wellmeet-filter-delivery-20261201/CavesOfOoo.app",
+    "architecture": [
+      "arm64",
+      "x86_64"
+    ],
+    "errors": 0,
+    "warnings": 4,
+    "seconds": 25.126403
+  },
+  "screenshots": {
+    "01-missing-parcel.png": "d51098250f2537cd9d125269fedea1954951b90eec029bd61d9c57c4d301255c",
+    "02-field-parcel.png": "c0b418017580159bb95f8500720267d66a9e4771c229057a169c3234719f0d56",
+    "03-ready-delivery.png": "948906ca21b14b2667efa62a1e45b9e86c80c2f43c3c403e04f0fc7b7a951968",
+    "04-settled-receipt.png": "b0e48d37d5c04ec44de5fbb5585ecf9e2de1204e586ff8dfb8361276be94889c",
+    "05-shop-stock.png": "09580285ce73eff907860d85207766aca0da2dd02cd25a1707a7bb429ed81bb4"
+  },
+  "baselineObservation": {
+    "screenshot": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-dizx2njq/old-missing.png",
+    "sha256": "7365483f3960889010972cc62bc0bdf247be6a78be683cc910c8da5091559280",
+    "transcript": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-dizx2njq/old-missing.txt"
+  },
+  "independentReview": {
+    "source": "Shared eligibility, conditional bonus and transaction continuity reviewed. No blocking finding.",
+    "gameplay": "Independent binary decoding confirmed exact served goods, amount, wallet, original supply and both fresh Continue receipts."
+  },
+  "archiveHashes": {
+    "old-active": {
+      "Quick.sav.gz": "314645850ee939a9c329a732ca4030c0adb18667c9621fe061bd727db27d34d8",
+      "Quick.sav.gz.bak": "1ef0e4f3937aaaf5f2a4f04fd68e336bcffc7b2c200b681c0d0fe241667a9c87",
+      "Quick.json.bak": "fa095436ba3a726db1b96b67bea658885686f605b47489abcfbe8f8a0dea5185",
+      "Quick.json": "7a5ec6d37cd74f7760e82437b12fd75fd06d5961e5971509965f07c6007fd440"
+    },
+    "missing-refusal": {
+      "Quick.sav.gz": "6245a0cfec4027ec57e73a37b6c9396dece1505265164e8aeb79d1e5f8e9498d",
+      "Quick.sav.gz.bak": "314645850ee939a9c329a732ca4030c0adb18667c9621fe061bd727db27d34d8",
+      "Quick.json.bak": "7a5ec6d37cd74f7760e82437b12fd75fd06d5961e5971509965f07c6007fd440",
+      "Quick.json": "4f42573e56e2457398dffa409c9398ff1b9cc1a376f39299b295d5f5dacfdeec"
+    },
+    "field-arrival": {
+      "Quick.sav.gz": "e6d35c2b6d737ee945e02c46680823b252b3914533ebe0577130a0c7a100803d",
+      "Quick.sav.gz.bak": "ee43795f619ccbf362a3e53fbc2ae156b6d60abba51b358a6cfe27da36eee49f",
+      "Quick.json.bak": "3281b101972081f062d3dab1bcd9f84debe59bb55f4a53de5b0d5a53ca7ab010",
+      "Quick.json": "a2d8ac4ce3d9d5b7ca1f8abc9843e2eb5377b2332ad091c5892391fa01e93ca1"
+    },
+    "picked": {
+      "Quick.sav.gz": "ad86a58bdd53807e253f86636ea9878aac88a56145466abb24a1711d240c8594",
+      "Quick.sav.gz.bak": "e6d35c2b6d737ee945e02c46680823b252b3914533ebe0577130a0c7a100803d",
+      "Quick.json.bak": "a2d8ac4ce3d9d5b7ca1f8abc9843e2eb5377b2332ad091c5892391fa01e93ca1",
+      "Quick.json": "62db80dcc67daebfc9d6b33ea4769e4b0ba1e28a12a74a97e25d1ae80396718c"
+    },
+    "return-arrival": {
+      "Quick.sav.gz": "f483c38dbb29cd3b239b1e49a6658cf09dab370c2ab823a38a34c0e048e426e7",
+      "Quick.sav.gz.bak": "068f40c3857657544246201119a210414747a0d0ea43841ead08266410e1d6bc",
+      "Quick.json.bak": "dc79bc85131ef4580d48b7ec1460641fab7db1258770b8cc289af3a08ccc2b6f",
+      "Quick.json": "b9ebf5a1c1b0b0e229bafe5e01cdbb7dd00385c49eb4a33a82b1f83017659d43"
+    },
+    "following-merchant": {
+      "Quick.sav.gz": "0323b53ce5df6e509b51ca43f5448c33ba527d660d6eb22ff7f3f852ebd724a4",
+      "Quick.sav.gz.bak": "2b1ce3a11a4d9f8209d66502311b6cb35263d28985c27e130a998fd0620c9bb8",
+      "Quick.json.bak": "1a93a5c3edb2523d74d6e07b1b3962ebf896618ba0b1593a23d4fa36580ba0e4",
+      "Quick.json": "c1f131f03b10060ad3fb52ba4c18b1179c7df0837a7e09fba1ff65ab704a440e"
+    },
+    "delivered": {
+      "Quick.sav.gz": "78d2f9805d7903e75e5cc15b8131c4813b4cf94e70a991b363e6d809e48de4f7",
+      "Quick.sav.gz.bak": "0323b53ce5df6e509b51ca43f5448c33ba527d660d6eb22ff7f3f852ebd724a4",
+      "Quick.json.bak": "c1f131f03b10060ad3fb52ba4c18b1179c7df0837a7e09fba1ff65ab704a440e",
+      "Quick.json": "eedf44537f7aa7474cb8c80b29ea3b8bf8e01d8989ea539ac05702c9fb10f4ce"
+    },
+    "delivered-continued": {
+      "Quick.sav.gz": "091b3b1fdb3f01d9860c1b3ef188fae4a74b9719fc8ad1ea8a44f9a22e31208d",
+      "Quick.sav.gz.bak": "78d2f9805d7903e75e5cc15b8131c4813b4cf94e70a991b363e6d809e48de4f7",
+      "Quick.json.bak": "eedf44537f7aa7474cb8c80b29ea3b8bf8e01d8989ea539ac05702c9fb10f4ce",
+      "Quick.json": "d3f2f41c6ff70e8b3c37cde33b9524bfdcb587079f3b602830a489942c3e60f0"
+    }
+  },
+  "privateRuns": {
+    "baseline": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-dizx2njq",
+    "missing-card": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-yqvbag5w",
+    "route": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-9n0ao1xk",
+    "final-readers": "/Users/steven/coo-verification/runs/WellmeetFilterDelivery20261201/packaged-equipment-m63jlh_k"
+  },
+  "preservation": {
+    "baseline": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [
+            "PT_Run"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "3e7e0019b67432c5d028287dca917d300ddf3afbc3d7a30646961ca28c98a897",
+        "Quick.json.bak": "6349e836725edb43faff45b151d70aa893fdbc7ac4af890aa95edd4584d31f20",
+        "Quick.sav.gz": "6d7262b6548c47d6b3ba4a8dfa4c9b55a20b3768eb93066eac4a35c3ac71ef5e",
+        "Quick.sav.gz.bak": "0aa45c534692a9696d5161b08ddf4a3c73e97d59910460d4f34169da85c8d34a"
+      },
+      "playerStopped": true
+    },
+    "missing-card": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "7a5ec6d37cd74f7760e82437b12fd75fd06d5961e5971509965f07c6007fd440",
+        "Quick.json.bak": "fa095436ba3a726db1b96b67bea658885686f605b47489abcfbe8f8a0dea5185",
+        "Quick.sav.gz": "314645850ee939a9c329a732ca4030c0adb18667c9621fe061bd727db27d34d8",
+        "Quick.sav.gz.bak": "1ef0e4f3937aaaf5f2a4f04fd68e336bcffc7b2c200b681c0d0fe241667a9c87"
+      },
+      "playerStopped": true
+    },
+    "route": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "CavesOfOoo.LastGameID",
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "d3f2f41c6ff70e8b3c37cde33b9524bfdcb587079f3b602830a489942c3e60f0",
+        "Quick.json.bak": "eedf44537f7aa7474cb8c80b29ea3b8bf8e01d8989ea539ac05702c9fb10f4ce",
+        "Quick.sav.gz": "091b3b1fdb3f01d9860c1b3ef188fae4a74b9719fc8ad1ea8a44f9a22e31208d",
+        "Quick.sav.gz.bak": "78d2f9805d7903e75e5cc15b8131c4813b4cf94e70a991b363e6d809e48de4f7"
+      },
+      "playerStopped": true
+    },
+    "final-readers": {
+      "normalSaveFiles": 866,
+      "normalSaveRoots": [
+        "/Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/Saves",
+        "/Users/steven/Library/Application Support/com.DefaultCompany.2D-URP/Saves"
+      ],
+      "normalPreferences": {
+        "com.DefaultCompany.2D-URP": {
+          "changedKeys": [
+            "Screenmanager Fullscreen mode",
+            "Screenmanager Resolution Height",
+            "Screenmanager Resolution Use Native",
+            "Screenmanager Resolution Width",
+            "Screenmanager Window Position Y",
+            "unity.player_session_count",
+            "unity.player_sessionid",
+            "unity_connect.mega_session_id",
+            "unity_connect.session_id"
+          ],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        },
+        "unity.DefaultCompany.caves-of-ooo": {
+          "changedKeys": [],
+          "logicalRestoration": true,
+          "plistBytesRestored": true
+        }
+      },
+      "originalFixtureExact": true,
+      "applicationsExact": true,
+      "privateSlotAfter": {
+        "Quick.json": "d3f2f41c6ff70e8b3c37cde33b9524bfdcb587079f3b602830a489942c3e60f0",
+        "Quick.json.bak": "eedf44537f7aa7474cb8c80b29ea3b8bf8e01d8989ea539ac05702c9fb10f4ce",
+        "Quick.sav.gz": "091b3b1fdb3f01d9860c1b3ef188fae4a74b9719fc8ad1ea8a44f9a22e31208d",
+        "Quick.sav.gz.bak": "78d2f9805d7903e75e5cc15b8131c4813b4cf94e70a991b363e6d809e48de4f7"
+      },
+      "playerStopped": true
+    }
+  }
+}
