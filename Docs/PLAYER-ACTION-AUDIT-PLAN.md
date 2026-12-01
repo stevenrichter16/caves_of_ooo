@@ -9,6 +9,26 @@ Look for small breaks in ordinary player actions across Caves of Ooo. Start at t
 | Hard to discover | An action exists but is hidden, named unclearly, or gives too little information to explain why it is unavailable. | An empty chest needs a visible way to store items. |
 | Interrupted workflow | A successful action drops the selection, closes a useful screen, or forces the player to redo setup before the next action. | Healing from the pack should keep the pack open and keep the item selected when a dose remains. |
 
+## Know the load before taking it
+
+Can a traveler tell at a glance whether a find is worth making room for?
+At Cinderhold, three pounds of clay exceeded a real 22-pound pack limit
+by one. The full reader explained the use of the clay. The pickup list
+left the weight decision to a failed attempt.
+
+Use the existing status line to show the selected item's weight, pack
+load and any excess. A column on every row would trade away name space.
+A longer reader would add a step when a traveler only needs the weight.
+The status line changes with selection and gives the last action result
+priority. It uses the whole selected stack. A loaded vessel includes its
+contents and uses the existing stricter limit. An ordinary pickup with
+no hard cap shows weight without calling soft encumbrance a refusal.
+
+Expect the traveler to see that putting down one pound would let the
+clay fit, then take exactly the same packet. If an action result follows
+the cursor onto a different item, the shorter cue has made the decision
+less clear. Weight leaves other pickup requirements in force.
+
 ## First pass
 
 - **Liquids.** Can a half-full flask be topped up at a compatible source? Does a basin explain why filling is unavailable?
@@ -21,7 +41,7 @@ Look for small breaks in ordinary player actions across Caves of Ooo. Start at t
 - **Gathering.** When a harvest or deposit runs out, does the next attempt clearly explain why?
 - **Camp and farming.** Can the player light a fire with a carried tool or till the next tile without having to reopen the pack?
 - **Doors.** Does an adjacent locked door offer to use the matching key already in the pack?
-- **Loot.** Can the player take a single wanted item from a pile and keep browsing the pile?
+- **Loot.** Can the player take a single wanted item from a pile and keep browsing the pile? At a hard carry limit, can they tell before trying Take which stack is over the limit?
 - **Trade details.** After examining a merchant's item, does closing the reader return to that item?
 - **Equipment slots.** When putting on a second ring, does the menu offer the empty slot first?
 - **Targeting.** If the player cancels an aimed action, is the object still in the pack and has the turn stayed put?

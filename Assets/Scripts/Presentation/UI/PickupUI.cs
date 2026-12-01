@@ -225,7 +225,7 @@ namespace CavesOfOoo.Rendering
             int pointedItem = pointerRow >= 0 ? RowAt(pointerRow).ItemIndex : -1;
             if (pointedItem >= 0 && pointerRow != _cursorIndex)
             {
-                _cursorIndex = pointerRow;
+                HighlightRow(pointerRow);
                 Render();
             }
 
@@ -268,7 +268,7 @@ namespace CavesOfOoo.Rendering
                 if (InputHelper.GetKeyDown(key))
                 {
                     ClosingActivationKey = key;
-                    if (_openedStorage != null) _cursorIndex = i;
+                    HighlightRow(i);
                     PickupItem(row.ItemIndex);
                     return;
                 }
@@ -409,8 +409,53 @@ namespace CavesOfOoo.Rendering
             int next = _cursorIndex + direction;
             if (next >= 0 && next < RowCount && RowAt(next).ItemIndex < 0) next += direction;
             if (next < 0 || next >= RowCount) return;
-            _cursorIndex = next;
+            HighlightRow(next);
+        }
+
+        private void HighlightRow(int row)
+        {
+            if (row == _cursorIndex) return;
+            _cursorIndex = row;
+            _statusMessage = null;
+            _storedSuccessfully = false;
             ScrollIntoView();
+        }
+
+        private string StatusLine(out bool warning)
+        {
+            warning = false;
+            if (!string.IsNullOrEmpty(_statusMessage))
+            {
+                warning = !_storedSuccessfully;
+                return _statusMessage;
+            }
+            if (_depositing || _cursorIndex < 0 || _cursorIndex >= RowCount
+                || PlayerEntity?.GetPart<InventoryPart>() is not { } pack
+                || CurrentZone?.GetEntityCell(PlayerEntity) == null) return null;
+            int index = RowAt(_cursorIndex).ItemIndex;
+            if (index < 0) return null;
+            var item = _items[index];
+            if (item?.GetPart<PhysicsPart>() is not { Takeable: true } physics
+                || item.BlueprintName == "GoldCoin" || (item.GetPart<StackerPart>()?.StackCount ?? 1) <= 0
+                || physics.Equipped != null) return null;
+            if (_sourceContainer == null)
+            {
+                if (physics.InInventory != null || CurrentZone.GetEntityCell(item) == null) return null;
+            }
+            else if ((_openedStorage != null && !StorageAccessible())
+                || CurrentZone.GetEntityCell(_sourceContainer) == null || physics.InInventory != _sourceContainer
+                || _sourceContainer.GetPart<ContainerPart>() is not { IsLocked: false } source
+                || item.SpatialZone != null || !source.Contents.Contains(item)) return null;
+
+            int weight = InventoryPart.GetItemWeight(item);
+            int carried = pack.GetCarriedWeight();
+            if (weight == int.MaxValue || carried == int.MaxValue) return "Weight unavailable";
+            int limit = CarriedStorage.UsesCarriedContents(item) ? CarriedStorage.CombinedWeightLimit(pack) : pack.MaxWeight;
+            if (limit < 0) return $"{weight} lb | Pack {carried} lb";
+            long excess = (long)carried + weight - limit;
+            warning = excess > 0;
+            string load = $"{weight} lb | Pack {carried}/{limit} lb";
+            return warning ? $"{load} | {excess} lb over" : load;
         }
 
         private void StoreItem(Entity item)
@@ -590,13 +635,14 @@ namespace CavesOfOoo.Rendering
             string actions = _depositing ? " [Enter]store [F1]info [Esc/g]close" : " [Enter]take [Tab]all [F1]info [Esc/g]close";
             DrawText(0, borderH, actions, QudColorParser.Gray);
 
-            // Status message (e.g. "too heavy" feedback)
-            if (!string.IsNullOrEmpty(_statusMessage))
+            // An action result takes precedence over the selected load preview.
+            string status = StatusLine(out bool warning);
+            if (!string.IsNullOrEmpty(status))
             {
-                string msg = _statusMessage;
-                if (msg.Length > POPUP_W - 2)
-                    msg = msg.Substring(0, POPUP_W - 2);
-                DrawText(1, borderH + 1, msg, _storedSuccessfully ? QudColorParser.BrightGreen : QudColorParser.BrightRed);
+                if (status.Length > POPUP_W - 2)
+                    status = status.Substring(0, POPUP_W - 2);
+                DrawText(1, borderH + 1, status, warning ? QudColorParser.BrightRed
+                    : _storedSuccessfully ? QudColorParser.BrightGreen : QudColorParser.Gray);
             }
 
             // Record the full FG footprint we just painted so the NEXT
@@ -655,9 +701,10 @@ namespace CavesOfOoo.Rendering
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd, LedgerWidth - 2 * LedgerInset, counterHeight),
                     $"{RowAt(_scrollOffset).ShortcutIndex + 1}–{end} of {_items.Count}", LMuted, 16, TextAnchor.MiddleRight);
             }
-            if (!string.IsNullOrEmpty(_statusMessage))
+            string status = StatusLine(out bool warning);
+            if (!string.IsNullOrEmpty(status))
                 _ledgerView.Label(new Rect(LedgerInset, rowsEnd + counterHeight, LedgerWidth - 2 * LedgerInset, LedgerStatusHeight),
-                    _statusMessage, _storedSuccessfully ? LGreen : LRed, 18, wrap: true);
+                    status, warning ? LRed : _storedSuccessfully ? LGreen : LMuted, 18, wrap: true);
             _ledgerView.End();
         }
 

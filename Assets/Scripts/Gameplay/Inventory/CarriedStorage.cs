@@ -47,12 +47,16 @@ namespace CavesOfOoo.Core
         {
             if (pack == null || incomingWeight < 0 || incomingWeight >= int.MaxValue || removedWeight < 0) return false;
 
-            int limit = pack.MaxWeight;
-            int strengthLimit = pack.ParentEntity?.HasTag("Player") == true ? pack.GetMaxCarryWeight() : -1;
-            if (strengthLimit >= 0)
-                limit = limit < 0 ? strengthLimit : Math.Min(limit, strengthLimit);
+            int limit = CombinedWeightLimit(pack);
             long total = pack.GetCarriedWeight() + incomingWeight - removedWeight;
             return total >= 0 && total < int.MaxValue && (limit < 0 || total <= limit);
+        }
+
+        internal static int CombinedWeightLimit(InventoryPart pack)
+        {
+            int limit = pack.MaxWeight;
+            int strengthLimit = pack.ParentEntity?.HasTag("Player") == true ? pack.GetMaxCarryWeight() : -1;
+            return strengthLimit < 0 ? limit : limit < 0 ? strengthLimit : Math.Min(limit, strengthLimit);
         }
 
         public static bool IsCarried(Entity actor, Entity vessel)

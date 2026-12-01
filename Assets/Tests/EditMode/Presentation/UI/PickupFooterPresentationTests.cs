@@ -119,6 +119,107 @@ namespace CavesOfOoo.Tests
             Assert.True(_ui.BgTilemap.HasTile(Cell(1, 8)), "The reserved status backing stays stable.");
         }
 
+        void PrepareCarryPreview(int hardLimit, int carriedWeight)
+        {
+            _ui.CurrentZone = new Zone("pickup-weight-preview");
+            var actor = new Entity { ID = "picker", BlueprintName = "Player" };
+            actor.Tags["Player"] = "";
+            actor.Statistics["Strength"] = new Stat { Name = "Strength", BaseValue = 1 };
+            var pack = new InventoryPart { MaxWeight = hardLimit };
+            actor.AddPart(pack);
+            var carried = Items(1)[0];
+            carried.AddPart(new PhysicsPart { Weight = carriedWeight, Takeable = true });
+            Assert.True(pack.AddObject(carried));
+            Assert.True(_ui.CurrentZone.AddEntity(actor, 10, 10));
+            _ui.PlayerEntity = actor;
+        }
+
+        void AssertLoadLine(string expected, int rows)
+        {
+            int y = rows + 5;
+            for (int i = 0; i < expected.Length; i++)
+                if (expected[i] != ' ')
+                    Assert.AreSame(CP437TilesetGenerator.GetUiTile(expected[i]), _ui.Tilemap.GetTile(Cell(i + 1, y)),
+                        $"Expected the pickup line '{expected}' at index {i}.");
+        }
+
+        [TestCase(22, 3, "3 lb | Pack 20/22 lb | 1 lb over")]
+        [TestCase(22, 2, "2 lb | Pack 20/22 lb")]
+        [TestCase(-1, 3, "3 lb | Pack 20 lb")]
+        public void SelectedLootShowsWeightBeforeTheAction(int hardLimit, int units, string expected)
+        {
+            PrepareCarryPreview(hardLimit, 20);
+            var item = Items(1)[0];
+            item.ID = "loot";
+            item.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
+            item.AddPart(new StackerPart { StackCount = units });
+            Assert.True(_ui.CurrentZone.AddEntity(item, 10, 10));
+            _ui.Open(new List<Entity> { item });
+            AssertLoadLine(expected, rows: 1);
+        }
+
+        [Test]
+        public void LoadedVesselShowsCombinedWeightAndStrengthLimit()
+        {
+            PrepareCarryPreview(22, 12);
+            var satchel = new Entity { ID = "satchel", BlueprintName = "FieldSatchel" };
+            satchel.AddPart(new RenderPart { DisplayName = "satchel" });
+            satchel.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
+            var contents = new ContainerPart();
+            satchel.AddPart(contents);
+            satchel.AddPart(new ContainerLoadPart());
+            var item = Items(1)[0];
+            item.ID = "cargo";
+            item.AddPart(new PhysicsPart { Takeable = true, Weight = 3 });
+            Assert.True(contents.AddItem(item));
+            Assert.True(_ui.CurrentZone.AddEntity(satchel, 10, 10));
+            _ui.Open(new List<Entity> { satchel });
+            AssertLoadLine("4 lb | Pack 12/15 lb | 1 lb over", rows: 1);
+        }
+
+        [Test]
+        public void RefusalStaysForTheSameSelectionAndClearsWhenChoosingAnotherItem()
+        {
+            PrepareCarryPreview(22, 20);
+            var items = Items(2);
+            for (int i = 0; i < items.Count; i++)
+            {
+                items[i].ID = "loot" + i;
+                items[i].AddPart(new PhysicsPart { Takeable = true, Weight = 3 - i });
+                Assert.True(_ui.CurrentZone.AddEntity(items[i], 10, 10));
+            }
+            _ui.Open(items);
+            Set("_statusMessage", "Too heavy");
+            _ui.HideForDecisionReader();
+            _ui.RestoreAfterDecisionReader();
+            AssertLoadLine("Too heavy", rows: 2);
+            typeof(PickupUI).GetMethod("MoveSelection", Private).Invoke(_ui, new object[] { 1 });
+            Render();
+            AssertLoadLine("2 lb | Pack 20/22 lb", rows: 2);
+        }
+
+        [Test]
+        public void HighlightingAnOffscreenShortcutScrollsItsRowIntoView()
+        {
+            _ui.Open(Items(26));
+            typeof(PickupUI).GetMethod("HighlightRow", Private).Invoke(_ui, new object[] { 21 });
+            Assert.AreEqual(21, Get("_cursorIndex"));
+            Assert.AreEqual(2, Get("_scrollOffset"));
+        }
+
+        [Test]
+        public void LooseCurrencyDoesNotPreviewAPackWeightRefusal()
+        {
+            PrepareCarryPreview(22, 20);
+            var coin = Items(1)[0];
+            coin.ID = "coin";
+            coin.BlueprintName = "GoldCoin";
+            coin.AddPart(new PhysicsPart { Takeable = true, Weight = 3 });
+            Assert.True(_ui.CurrentZone.AddEntity(coin, 10, 10));
+            _ui.Open(new List<Entity> { coin });
+            Assert.False(_ui.Tilemap.HasTile(Cell(1, 6)));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void ReaderHideRestoreAndCloseClearTheWholeOwnedFooterWithoutTouchingOtherTiles(bool container)
