@@ -75,7 +75,8 @@ namespace CavesOfOoo.Core
             bool atLoadingPoint = counter == LoadingPost && LoadingPointCurrent(zone);
             bool canCancel = (atBuyer || atLoadingPoint && Box == LoadingPost)
                 && actor == Seller && Phase == MerchantPickupPhase.Collecting;
-            bool canBookBox = atBuyer && (!UsesPublicHandoff || PermittedBoxVerge(zone) != null);
+            bool canBookBox = atBuyer && (!UsesPublicHandoff || PermittedBoxVerge(zone) != null
+                || PermittedBoxVerge(zone, westBank: true) != null);
             // The carrier can release earned funds if the shopkeeper died after receipt.
             bool atPayment = atBuyer || counter == Worker && !BuyerCurrent(zone) && CarrierCurrent(zone);
             if (!atPayment && !atLoadingPoint) return true;
@@ -184,6 +185,18 @@ namespace CavesOfOoo.Core
             }
             var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
             var back = ReturnRoute(zone, landing, dailyReturn);
+            if (back == null && UsesWestBankBox(source, zone))
+            {
+                // The first bank-side stance can fit the outward walk while
+                // leaving the loaded trip one step beyond the same local limit.
+                there = LocalPorterPart.Route(Worker, source, zone,
+                    cell => ReturnRoute(zone, cell, dailyReturn) != null);
+                if (there != null)
+                {
+                    landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
+                    back = ReturnRoute(zone, landing, dailyReturn);
+                }
+            }
             if (back == null)
             {
                 if (dailyReturn)
@@ -214,6 +227,7 @@ namespace CavesOfOoo.Core
         private bool Reserve(Entity actor, Entity box, Quote quote, Zone zone, InventoryTransaction tx, bool scheduled = false)
         {
             var cargo = quote.Cargo;
+            bool westBank = UsesWestBankBox(box, zone);
             if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
             string order = Guid.NewGuid().ToString("N");
             var boxMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
@@ -239,7 +253,9 @@ namespace CavesOfOoo.Core
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
                     : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
-                && (!scheduled || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps)
+                && (!(scheduled || westBank) || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps)
+                && (!westBank || LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
+                    == quote.Steps - quote.ReturnSteps)
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {

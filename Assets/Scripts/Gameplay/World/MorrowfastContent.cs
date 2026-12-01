@@ -127,14 +127,26 @@ namespace CavesOfOoo.Core
         private const string SecondBowlResident = "southern-food-vendor";
         private const string SecondBowlPost = "morrowfast-west-bridge-loading-point";
         private const int BridgePostX = 26, BridgePostY = 15, BoxVergeY = BridgePostY + 2;
+        private const int WestBoxX = 21, WestBoxY = 15;
 
         internal static bool IsSecondBowlMerchant(Entity owner) => owner?.GetPart<MorrowfastResidentPart>()?.ResidentId == SecondBowlResident;
 
-        internal static bool PermitsBoxOnBridgeVerge(Cell cell, Entity fixture) => cell is { X: BridgePostX, Y: BoxVergeY }
-            && fixture?.BlueprintName == "CampBox" && fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
-            && SecondBowlBoxVerge(cell.ParentZone) == cell;
+        internal static Cell WestBridgeVergeCell(Zone zone) => zone?.ZoneID == MorrowfastSceneRuntime.ZoneID
+            ? zone.GetCell(WestBoxX, WestBoxY) : null;
 
-        internal static Cell SecondBowlBoxVerge(Zone zone, Entity expectedPost = null)
+        internal static bool IsWestBridgeVerge(Cell cell) => cell is { X: WestBoxX, Y: WestBoxY }
+            && SecondBowlBoxVerge(cell.ParentZone, westBank: true) == cell;
+
+        private static bool OrdinaryCampBox(Entity fixture) =>
+            fixture?.BlueprintName == "CampBox" && fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
+            && fixture.HasPart<ContainerPart>();
+
+        internal static bool PermitsWestBridgeBox(Cell cell, Entity fixture) => OrdinaryCampBox(fixture) && IsWestBridgeVerge(cell);
+
+        internal static bool PermitsBoxOnBridgeVerge(Cell cell, Entity fixture) => OrdinaryCampBox(fixture)
+            && (cell is { X: BridgePostX, Y: BoxVergeY } && SecondBowlBoxVerge(cell.ParentZone) == cell || IsWestBridgeVerge(cell));
+
+        internal static Cell SecondBowlBoxVerge(Zone zone, Entity expectedPost = null, bool westBank = false)
         {
             if (zone?.ZoneID != MorrowfastSceneRuntime.ZoneID || MorrowfastSceneRuntime.GetState(zone)?.Revision != 1) return null;
             var cook = MorrowfastSceneRuntime.FindOwner(zone, SecondBowlResident);
@@ -154,13 +166,16 @@ namespace CavesOfOoo.Core
                 || post.GetPart<MerchantPickupHandoffPart>()?.Buyer != cook || !post.HasPart<InventoryPart>()
                 || courier.GetPart<MerchantPickupCarrierPart>()?.Buyer != cook) return null;
 
-            var verge = zone.GetCell(BridgePostX, BoxVergeY);
+            var verge = westBank ? WestBridgeVergeCell(zone) : zone.GetCell(BridgePostX, BoxVergeY);
+            if (verge.IsInterior) return null;
             int foundations = 0;
             foreach (var ground in verge.Objects)
-                if (ground.ID == $"morrowfast-terrain:{BridgePostX}:{BoxVergeY}"
-                    && ground.HasTag(MorrowfastSceneRuntime.TerrainTag)
-                    && ground.GetPart<PhysicsPart>() is { Takeable: false, Solid: false, InInventory: null }
-                    && !ground.HasPart<LiquidPoolPart>()) foundations++;
+            {
+                if (!ground.HasTag(MorrowfastSceneRuntime.TerrainTag)) continue;
+                if (ground.ID != $"morrowfast-terrain:{verge.X}:{verge.Y}" || ground.HasPart<LiquidPoolPart>()
+                    || ground.GetPart<PhysicsPart>() is not { Takeable: false, Solid: false, InInventory: null }) return null;
+                foundations++;
+            }
             return foundations == 1 ? verge : null;
         }
 

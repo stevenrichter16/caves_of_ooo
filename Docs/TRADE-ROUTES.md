@@ -107,6 +107,16 @@ Mac run quoted 41 steps, with Sella paying Mira seven drams. The fish
 made one serving at the shop's stove. This is a one-off local purchase.
 [Boxed perch, collection and payout](Verification/MachineSystems/SecondBowlCampBox20261130/README.md)
 
+The gold mark southwest of Pell’s counter gives the player another place
+to leave a box for Sella. Mira can carry the perch across the actual
+bridge. The original sign and east-bank box keep their existing service.
+For a west-bank box, if the closest loading stance has no eligible onward
+walk, the quote tries other adjacent stances under the same limit of 32
+steps per leg. Booking keeps the exact stance and the regular fare. When
+Mira has delivered the fish, Pell’s separate offer can use her on the
+east side to carry a hearthbulb west. Each buyer keeps their own budget,
+goods and receipt.
+
 ### Packing a one-measure bill
 
 Screened clay can come in pairs. The Gleaners' steward needs one measure

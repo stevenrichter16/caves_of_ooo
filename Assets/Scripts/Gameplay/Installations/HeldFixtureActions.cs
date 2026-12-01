@@ -306,8 +306,10 @@ namespace CavesOfOoo.Core
             var intakeSource = check.PumpIntakeSource;
             var intakeCell = intakeSource == null ? null : zone.GetEntityCell(intakeSource);
             var target = zone.GetCell(x, y);
-            bool workshopVerge = CinderholdLoadingVerge.PermitsBox(target, kit);
-            var workshopBox = workshopVerge ? kit.GetPart<ContainerPart>() : null;
+            bool PermittedLoadingVerge() => CinderholdLoadingVerge.PermitsBox(target, kit)
+                || MorrowfastContent.PermitsWestBridgeBox(target, kit);
+            bool loadingVerge = PermittedLoadingVerge();
+            var loadingBox = loadingVerge ? kit.GetPart<ContainerPart>() : null;
             if (!InstallEvents.Allow(InstallEvents.BeforeInstall, actor, kit, zone, x, y, PlayerOrigin)) return Reject(actor, kit, command, "vetoed");
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(kit, actor, command)
                 || intakeSource != null && !tx.TryClaim(intakeSource, actor, command)) return Reject(actor, kit, command, "in-progress");
@@ -316,11 +318,11 @@ namespace CavesOfOoo.Core
             var receipt = InventoryTransferSnapshot.Capture(pack);
             tx.Do(null, receipt.Restore);
             if (!receipt.Apply(() => pack.RemoveObject(kit)) || !receipt.ClaimChanges(tx, actor, command)) return Reject(actor, kit, command, "changed-during-payment");
-            if (workshopVerge && (!WorldResourceActions.ActorCurrent(actor, zone) || zone.GetEntityCell(actor) != origin
+            if (loadingVerge && (!WorldResourceActions.ActorCurrent(actor, zone) || zone.GetEntityCell(actor) != origin
                 || actor.GetPart<InventoryPart>() != pack || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || kit.GetPart<PackableFixturePart>() != part || kit.GetPart<InstallablePart>() != installable || installable?.IsLoose == false
-                || kit.GetPart<ContainerPart>() != workshopBox
-                || !CinderholdLoadingVerge.PermitsBox(target, kit)
+                || kit.GetPart<ContainerPart>() != loadingBox
+                || !PermittedLoadingVerge()
                 || !PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit).Ok))
                 return Reject(actor, kit, command, "placement-changed");
 
@@ -357,17 +359,17 @@ namespace CavesOfOoo.Core
             part.SetTick = TurnManager.Active?.TickCount ?? 0;
             part.PlacementSerial = unchecked(priorSerial + 1);
 
-            if (workshopVerge)
+            if (loadingVerge)
                 tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
                     && actor.GetPart<InventoryPart>() == pack && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                     && WorldResourceActions.Ground(kit, zone) && zone.GetEntityCell(kit) == target
                     && kit.GetPart<PackableFixturePart>() == part && kit.GetPart<InstallablePart>() == installable
-                    && kit.GetPart<ContainerPart>() == workshopBox
+                    && kit.GetPart<ContainerPart>() == loadingBox
                     && kit.GetPart<PhysicsPart>() == physics && !physics.Takeable && physics.Solid == def.Solid
                     && kit.GetPart<InstallationMarkerPart>() == marker && IsPlayerHeld(kit)
                     && installable.Mode == InstallablePart.Portable && marker.RetainZone && marker.InstallationId == "player:" + kit.ID
                     && part.PlacementSerial == unchecked(priorSerial + 1)
-                    && CinderholdLoadingVerge.PermitsBox(target, kit)
+                    && PermittedLoadingVerge()
                     && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit).Evaluate(x, y, def.Spec, kit).Ok);
             if (intakeSource != null)
             {

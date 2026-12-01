@@ -871,12 +871,12 @@ namespace CavesOfOoo.Rendering
 
         private void RefreshLoadingVergeMark()
         {
-            var cell = CinderholdLoadingVerge.CellIn(CurrentZone);
+            var cell = CinderholdLoadingVerge.CellIn(CurrentZone) ?? MorrowfastContent.WestBridgeVergeCell(CurrentZone);
             int tick = WorldClock.CurrentTick;
             if (cell == _loadingVergeCell && tick == _loadingVergePaintTick && _dirtyCells.Count == 0) return;
-            bool marked = CinderholdLoadingVerge.IsMarked(cell);
+            bool marked = CinderholdLoadingVerge.IsMarked(cell) || MorrowfastContent.IsWestBridgeVerge(cell);
             if (cell == _loadingVergeCell && marked != _loadingVergeMarked)
-                MarkCellDirty(cell, "Workshop loading verge");
+                MarkCellDirty(cell, "Loading verge");
             _loadingVergeCell = cell;
             _loadingVergeMarked = marked;
             _loadingVergePaintTick = tick;
@@ -1562,7 +1562,7 @@ namespace CavesOfOoo.Rendering
 
         private bool TryPaintLoadingVerge(Vector3Int position, Cell cell)
         {
-            if (!CinderholdLoadingVerge.IsMarked(cell)) return false;
+            if (!CinderholdLoadingVerge.IsMarked(cell) && !MorrowfastContent.IsWestBridgeVerge(cell)) return false;
             foreach (var owner in cell.Occupants)
                 if (!WorldInteractionSystem.IsTerrain(owner)) return false;
             _tileStateTilemap.SetTile(position, CP437TilesetGenerator.GetTile('+'));

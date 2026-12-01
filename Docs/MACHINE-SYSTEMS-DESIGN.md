@@ -1,3 +1,10 @@
+**Morrowfast’s west-bank box gives the footbridge a freight use in both directions.**
+Place a camp box on the marked ground southwest of Pell’s counter to
+send a catch to Sella. A clear footbridge also serves Pell’s funded
+hearthbulb order when Mira takes it on the east bank. Each order uses
+its own goods, receipt and pay. The public sign and the east-bank box
+still serve the same fish buyer. [Trade routes](TRADE-ROUTES.md)
+
 **A marked loading verge lets the player set up the Cinderhold route.**
 The existing workshop agreement admits one ordinary camp box on the
 grass just west of the well square. Look, Interact and the noticeboard

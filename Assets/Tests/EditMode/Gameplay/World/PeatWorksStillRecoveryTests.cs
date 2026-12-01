@@ -107,7 +107,7 @@ namespace CavesOfOoo.Tests
             var finder = typeof(LocalPorterPart).GetMethod("RouteToCell", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.NotNull(finder);
             List<Cell> Route(Entity target, Cell stop, Cell start = null) => (List<Cell>)finder.Invoke(null,
-                new object[] { cutter, works.GetEntityCell(target), works, new Func<Cell, bool>(cell => cell == stop), start });
+                new object[] { cutter, works.GetEntityCell(target), works, new Func<Cell, bool>(cell => cell == stop), start, Type.Missing });
             Assert.True(works.MoveEntity(player, loading.X, loading.Y));
             Assert.IsNull(Route(box, loading));
             Assert.True(works.MoveEntity(player, 42, 2));
@@ -254,7 +254,7 @@ namespace CavesOfOoo.Tests
         {
             var finder = typeof(LocalPorterPart).GetMethod("RouteToCell", BindingFlags.Static | BindingFlags.NonPublic);
             var steps = (List<Cell>)finder.Invoke(null, new object[] { cutter, works.GetEntityCell(box), works,
-                new Func<Cell, bool>(cell => (cell.X, cell.Y) == (41, 3)), null });
+                new Func<Cell, bool>(cell => (cell.X, cell.Y) == (41, 3)), null, Type.Missing });
             Assert.That(steps, Has.Count.GreaterThan(4));
             var first = steps[0];
             Assert.True(works.MoveEntity(player, first.X, first.Y));

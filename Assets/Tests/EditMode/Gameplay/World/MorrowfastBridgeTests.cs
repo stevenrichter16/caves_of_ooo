@@ -143,7 +143,7 @@ namespace CavesOfOoo.Tests
             var routeToCell = typeof(LocalPorterPart).GetMethod("RouteToCell", PorterMethods);
             var eastBank = Zone.GetCell(26, 14);
             var route = (List<Cell>)routeToCell.Invoke(null, new object[]
-                { worker, Zone.GetCell(27, 14), Zone, new Func<Cell, bool>(cell => cell == eastBank), null });
+                { worker, Zone.GetCell(27, 14), Zone, new Func<Cell, bool>(cell => cell == eastBank), null, Type.Missing });
             Assert.That(route, Is.Not.Null);
             Assert.That(route.Select(cell => (cell.X, cell.Y)).ToArray(),
                 Is.EqualTo(new[] { (23, 14), (24, 14), (25, 14), (26, 14) }));

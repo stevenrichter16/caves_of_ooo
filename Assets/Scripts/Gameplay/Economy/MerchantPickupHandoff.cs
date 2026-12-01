@@ -17,7 +17,13 @@ namespace CavesOfOoo.Core
         private bool UsesPublicHandoff => LoadingPost != null || LoadingX != 0 || LoadingY != 0
             || MorrowfastContent.IsSecondBowlMerchant(Buyer);
 
-        private Cell PermittedBoxVerge(Zone zone) => LoadingPost?.GetPart<MerchantPickupHandoffPart>()?.BoxVerge(zone);
+        private Cell PermittedBoxVerge(Zone zone, bool westBank = false) =>
+            LoadingPost?.GetPart<MerchantPickupHandoffPart>() is { } handoff && handoff.Buyer == Buyer
+                ? handoff.BoxVerge(zone, westBank) : null;
+
+        private bool UsesWestBankBox(Entity source, Zone zone) =>
+            zone.GetEntityCell(source) is { } cell && MorrowfastContent.WestBridgeVergeCell(zone) == cell
+            && PermittedBoxVerge(zone, westBank: true) == cell;
 
         private static bool IsHandoffCommand(string command) => command?.StartsWith(Handoff, StringComparison.Ordinal) == true;
 
@@ -34,7 +40,7 @@ namespace CavesOfOoo.Core
         private bool AcceptsCampBox(Entity box, Zone zone)
         {
             if (!FieldSitePart.StandingBox(box, zone)) return false;
-            return !UsesPublicHandoff || PermittedBoxVerge(zone) == zone.GetEntityCell(box);
+            return !UsesPublicHandoff || PermittedBoxVerge(zone) == zone.GetEntityCell(box) || UsesWestBankBox(box, zone);
         }
 
         private bool HandoffReady(Entity actor, Zone zone, bool reserved = false) => LoadingPointCurrent(zone)
@@ -100,12 +106,16 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
         public bool OwnsInventoryReceipt(string command) => OrderPart?.OwnsInventoryReceipt(command) == true;
-        internal Cell BoxVerge(Zone zone) => MorrowfastContent.SecondBowlBoxVerge(zone, ParentEntity);
+        internal Cell BoxVerge(Zone zone, bool westBank = false) => MorrowfastContent.SecondBowlBoxVerge(zone, ParentEntity, westBank);
         public string DescribeState(DescribeContext context)
         {
             string order = OrderPart?.DescribeState(context);
-            if (BoxVerge(context.Zone ?? ParentEntity?.SpatialZone) == null) return order;
-            const string instruction = "Set a camp box on the verge two steps south. Put lake perch inside and book with Sella.";
+            var zone = context.Zone ?? ParentEntity?.SpatialZone;
+            bool east = BoxVerge(zone) != null, west = BoxVerge(zone, westBank: true) != null;
+            if (!east && !west) return order;
+            string place = east && west ? "two steps south of this sign or on the mark southwest of Pell’s counter"
+                : east ? "two steps south of this sign" : "on the mark southwest of Pell’s counter";
+            string instruction = $"Set a camp box {place}. Put lake perch inside and book with Sella.";
             return order == null ? instruction : order + "\n" + instruction;
         }
         public override bool HandleEvent(GameEvent e) => OrderPart?.HandleCounter(ParentEntity, e) ?? true;

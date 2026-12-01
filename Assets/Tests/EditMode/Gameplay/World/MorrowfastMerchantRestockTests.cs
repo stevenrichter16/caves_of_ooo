@@ -386,6 +386,105 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WestBankBoxAndPellsOrderCarrySeparateGoodsAcrossTheSameBridge()
+        {
+            var manager = new OverworldZoneManager(factory, 65);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var cook = MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor");
+            var fishOrder = cook.GetPart<MerchantPickupPart>();
+            var counter = zone.GetCell(22, 14).Objects.Single(item => item.ID == WestBankProduceOrderPart.PostID);
+            var bulbOrder = counter.GetPart<WestBankProduceOrderPart>();
+            var mira = fishOrder.Worker;
+            var seller = factory.CreateEntity("Player");
+            var box = factory.CreateEntity("CampBox");
+            var fish = factory.CreateEntity("LakePerch");
+            var bulb = factory.CreateEntity("Hearthbulb");
+            Assert.That(zone.AddEntity(seller, 20, 15), Is.True);
+            foreach (var item in new[] { box, fish, bulb })
+                Assert.That(seller.GetPart<InventoryPart>().AddObject(item), Is.True);
+
+            InventoryAction[] Actions(Entity owner, string prefix) => WorldInteractionSystem
+                .GatherCellActions(owner, zone.GetEntityCell(owner), seller)
+                .Where(row => row.Command?.StartsWith(prefix, StringComparison.Ordinal) == true).ToArray();
+            bool Act(Entity owner, string command) => InventorySystem.ExecuteCommand(
+                new PerformInventoryActionCommand(owner, command), seller, zone).Success;
+            Entity Block(Cell cell)
+            {
+                var wall = factory.CreateEntity("TepuiStone");
+                wall.GetPart<PhysicsPart>().Solid = true;
+                Assert.That(zone.AddEntity(wall, cell.X, cell.Y), Is.True);
+                return wall;
+            }
+
+            var verge = zone.GetCell(21, 15);
+            verge.IsVisible = verge.Explored = true;
+            var ground = verge.Objects.Single(item => item.HasTag(MorrowfastSceneRuntime.TerrainTag));
+            var place = WorldInteractionSystem.GatherCellActions(ground, verge, seller)
+                .SingleOrDefault(row => row.Name == "SetDownFixture" && row.Via == box);
+            Assert.That(place, Is.Not.Null, "A traveler should be able to set a camp box off the west approach.");
+            Assert.That(Act(box, place.Command), Is.True);
+            Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, fish), seller, zone).Success, Is.True);
+            Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
+
+            var north = Block(zone.GetCell(24, 13));
+            var south = Block(zone.GetCell(24, 14));
+            Assert.That(Actions(cook, "MerchantPickupBook|"), Is.Empty);
+            Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
+            Assert.That(fishOrder.Escrow, Is.Zero);
+            Assert.That(bulbOrder.Budget, Is.EqualTo(8));
+            zone.RemoveEntity(south);
+
+            var offer = Actions(cook, "MerchantPickupBook|").Single();
+            int purse = TradeSystem.GetDrams(seller);
+            int buyerFunds = TradeSystem.GetDrams(cook);
+            Assert.That(Act(cook, offer.Command), Is.True, "Try a legal adjacent stance when the nearest one cannot complete both legs.");
+            Assert.That((fishOrder.LandingX, fishOrder.LandingY), Is.EqualTo((21, 14)));
+            Assert.That(zone.MoveEntity(seller, 48, 21), Is.True);
+            bool perchOverBridge = false;
+            for (int i = 0; i < 64 && fishOrder.Phase != MerchantPickupPhase.Delivered; i++)
+            {
+                AIBoredEvent.Check(mira);
+                perchOverBridge |= zone.GetEntityPosition(mira) == (24, 14) && fish.GetPart<PhysicsPart>().InInventory == mira;
+            }
+            Assert.That(perchOverBridge, Is.True);
+            Assert.That(fishOrder.Phase, Is.EqualTo(MerchantPickupPhase.Delivered));
+            Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(cook));
+            Assert.That(TradeSystem.GetDrams(cook), Is.EqualTo(buyerFunds - fishOrder.Price - fishOrder.Fare));
+
+            InventoryAction[] produce = Array.Empty<InventoryAction>();
+            for (int i = 0; i < 12 && produce.Length == 0; i++)
+            {
+                var at = zone.GetEntityCell(mira);
+                var nearby = zone.GetCell(at.X + 1, at.Y);
+                if (!nearby.BlocksMovement() && zone.MoveEntity(seller, nearby.X, nearby.Y))
+                    produce = Actions(mira, "WestBankProduceSend:");
+                if (produce.Length == 0) AIBoredEvent.Check(mira);
+            }
+            Assert.That(produce, Has.Length.EqualTo(1));
+            Assert.That(zone.GetEntityPosition(mira).x, Is.GreaterThan(25));
+            Assert.That(Act(mira, produce.Single().Command), Is.True);
+            Assert.That(bulbOrder.PendingCrop, Is.SameAs(bulb));
+            Assert.That(zone.MoveEntity(seller, 48, 21), Is.True);
+            bool bulbOverBridge = false;
+            for (int i = 0; i < 48 && bulbOrder.PendingCrop != null; i++)
+            {
+                AIBoredEvent.Check(mira);
+                bulbOverBridge |= zone.GetEntityPosition(mira) == (24, 14) && bulb.GetPart<PhysicsPart>().InInventory == mira;
+            }
+            Assert.That(zone.GetEntityCell(north), Is.SameAs(zone.GetCell(24, 13)));
+            Assert.That(bulbOverBridge, Is.True);
+            Assert.That(bulbOrder.ReceivedCrop, Is.SameAs(bulb));
+            Assert.That(bulb.GetPart<PhysicsPart>().InInventory, Is.SameAs(counter));
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(purse + 8));
+            Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
+            var payment = Actions(cook, "MerchantPickupPay|").Single();
+            Assert.That(Act(cook, payment.Command), Is.True);
+            Assert.That(Act(cook, payment.Command), Is.False);
+            Assert.That(TradeSystem.GetDrams(seller), Is.EqualTo(purse + 8 + fishOrder.Price));
+        }
+
+        [Test]
         public void ExistingSaveGainsLoadingPointWithActorAndLooseItemAlreadyThere()
         {
             var manager = new OverworldZoneManager(factory, 64);
