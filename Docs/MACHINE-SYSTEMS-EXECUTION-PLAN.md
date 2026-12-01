@@ -1,3 +1,12 @@
+**A boxed pickup checks both sides of the trip — December 1, 2026.**
+Every authorized camp box now uses the same alternative loading search
+previously limited to Morrowfast's west verge. If the first approach
+cannot reach the buyer, the porter tries another side at the existing
+limit. One-off and daily quotes use their own return limits. Bookings
+check both legs before reserving stock and money. The Cinderhold trial
+uses the original marked verge, finite fire-moss and Brinna's actual
+stock and budget. [Trade routes](TRADE-ROUTES.md#what-already-works)
+
 **Cold packs warn about hostility where a target can react — December 1, 2026.**
 The cold-pack action keeps the same thermal effect and material cost.
 The warning now uses the existing hostility capability on the target.

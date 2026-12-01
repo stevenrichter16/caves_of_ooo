@@ -30,6 +30,13 @@ porter rechecks at dispatch. Ressa’s distinct clay sale makes payment
 available at pickup and shows both collection locations and any guard
 requirement before booking.
 
+For an installed camp box, the porter tries the nearest reachable side
+first. If the loaded walk from there fails, they check other sides of
+the same box. The quote keeps the chosen loading square and both legs
+are checked again when the order is booked. A daily agreement quotes
+its longer loaded allowance separately. The usual ground, access and
+carrying limits apply to every route.
+
 An installed box used for a booked merchant or Peat Works pickup shows
 the seller where the goods are and whether payment is held or ready.
 The same status is available at the merchant or the cutters' notice.
@@ -144,15 +151,13 @@ Morrowfast before hand sale, public handoff or collection from a town
 verge. Mira's local route starts inside Morrowfast. The fishing ledge
 has no qualified buyer or carrier connection of its own.
 
-At a permitted verge, a player can have one eligible stack in the
-box and still leave Mira without a path. In the prior Mac app, stepping
-into the narrow approach beside Sella removed the offer and brought back
-the generic stocking instructions. Stepping aside restored the same
-offer. The disabled row now distinguishes the walk to the box from
-the walk carrying the goods to the buyer. The message describes the
-leg that needs a clear walk. An eligible offer takes precedence over
-the refusal. The public handoff and longer daily return use their
-usual rules.
+At a permitted verge, a player can have one eligible stack in the box
+and still leave Mira without a path. If one side of the box offers an
+otherwise usable walk, Mira can quote it. An eligible offer takes
+precedence over a refusal for a blocked approach. With no usable side,
+the disabled row distinguishes the walk to the box from the walk
+carrying the goods to the buyer. The public handoff and longer daily
+return use their usual rules.
 
 Sella offers two empty tonic flasks in a fresh shop and on a normal
 low-stock refill. The authored shop table and the manual opening

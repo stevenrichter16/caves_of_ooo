@@ -4,6 +4,13 @@ the same quote used by the booking. The daily example is current and the
 actual dispatch rechecks it. Ressa’s clay sale makes its payment ready
 at pickup. [Trade routes](TRADE-ROUTES.md)
 
+**A camp box can load from another side.**
+The ordinary local search tries another reachable side of an authorized
+box if the first side cannot reach the buyer under the order's limit.
+The same exact box, cargo and funded order follow the new approach.
+One-off and daily collections each quote with their own allowance.
+[Trade routes](TRADE-ROUTES.md#what-already-works)
+
 **Morrowfast’s west-bank box gives the footbridge a freight use in both directions.**
 Place a camp box on the marked ground southwest of Pell’s counter to
 send a catch to Sella. A clear footbridge also serves Pell’s funded

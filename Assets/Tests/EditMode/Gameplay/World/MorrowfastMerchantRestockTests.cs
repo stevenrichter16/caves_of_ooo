@@ -335,15 +335,13 @@ namespace CavesOfOoo.Tests
             Assert.That(Act(box, placement.Command), Is.True);
             Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, fish), seller, zone).Success, Is.True);
             Assert.That(zone.MoveEntity(seller, 48, 19), Is.True);
-            Assert.That(Actions(buyer, "MerchantPickupBook|"), Is.Empty, "Standing in the north approach blocks Mira's quote.");
-            var refusal = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
-                .Single(row => row.DisabledCode == "merchant-pickup-not-ready");
-            Assert.That(refusal.DisabledReason, Is.EqualTo("The porter needs a clear walk from your box to the buyer."));
+            var withNorthApproachBlocked = Actions(buyer, "MerchantPickupBook|").Single();
             Assert.That(fish.GetPart<PhysicsPart>().InInventory, Is.SameAs(box));
             Assert.That(order.Escrow, Is.Zero);
             Assert.That(zone.MoveEntity(seller, 48, 20), Is.True);
 
             var booking = Actions(buyer, "MerchantPickupBook|").Single();
+            Assert.That(withNorthApproachBlocked.Command, Is.Not.EqualTo(booking.Command));
             Assert.That(WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
                 .Any(row => row.DisabledCode == "merchant-pickup-not-ready"), Is.False);
             if (cancel)
@@ -353,7 +351,7 @@ namespace CavesOfOoo.Tests
                 north.GetPart<PhysicsPart>().Solid = south.GetPart<PhysicsPart>().Solid = true;
                 Assert.That(zone.AddEntity(north, 24, 13), Is.True);
                 Assert.That(zone.AddEntity(south, 24, 14), Is.True);
-                refusal = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
+                var refusal = WorldInteractionSystem.GatherCellActions(buyer, zone.GetEntityCell(buyer), seller)
                     .Single(row => row.DisabledCode == "merchant-pickup-not-ready");
                 Assert.That(refusal.DisabledReason, Is.EqualTo("The porter needs a clear walk to the box."));
                 Assert.That(Act(buyer, booking.Command), Is.False);

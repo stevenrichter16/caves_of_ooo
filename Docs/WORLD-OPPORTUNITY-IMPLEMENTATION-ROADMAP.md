@@ -36,6 +36,13 @@ fare used the longer walk. Both delivered units appeared in her shop.
 A loaded Continue and a paid Continue kept the same finite order.
 [Native long return, exact custody and payment](Verification/MachineSystems/CinderholdLongReturn20261130/README.md)
 
+**Use another side of a camp box for #21–27 and #41–45.**
+One authorized box can be approached from any reachable side that leaves
+a valid loaded walk. The search keeps the same local distance, safety and
+capacity rules. Both legs govern the one-off booking. The longer daily
+service keeps its own quote, and carrying the goods yourself remains an
+option. [Trade routes](TRADE-ROUTES.md#what-already-works)
+
 **Make a finite botanical find useful at Marrowstye’s desk.**
 The gallery case supplies the existing ink bill. The desk previews two
 pulp, one resin, three drams and one vial, then names missing ingredients

@@ -92,6 +92,49 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void BoxQuoteFindsAnotherLoadingStanceForTheLoadedWalk(bool obstructed)
+        {
+            Assert.True(zone.MoveEntity(box, 44, 10));
+            Assert.True(zone.MoveEntity(worker, 46, 10));
+            // The near side is one step away but 35 loaded. Only the far side fits 32.
+            if (obstructed)
+            {
+                var factory = CinderholdCompositionTests.Factory();
+                for (int y = 9; y <= 11; y++)
+                    Assert.True(zone.AddEntity(factory.CreateEntity("SandstoneWall"), 43, y));
+                Assert.IsEmpty(Rows(buyer, Book));
+                Assert.AreEqual(25, TradeSystem.GetDrams(buyer));
+                Assert.AreSame(box, moss.GetPart<PhysicsPart>().InInventory);
+                Assert.False(LocalPorterReservationPart.Blocks(moss));
+                return;
+            }
+
+            var booking = Row(buyer, Book);
+            Assert.That(booking.Hint, Does.Contain("4 steps to pickup, 32 loaded"));
+            Assert.True(Act(buyer, booking.Command));
+            Assert.That((order.LandingX, order.LandingY), Is.EqualTo((43, 9)));
+            WalkUntil(MerchantPickupPhase.Carrying);
+            Assert.AreSame(worker, moss.GetPart<PhysicsPart>().InInventory);
+            WalkUntil(MerchantPickupPhase.Delivered, 33);
+            Assert.AreSame(buyer, moss.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(order.Price, order.Payout);
+            Assert.AreEqual(order.Fare, TradeSystem.GetDrams(worker));
+        }
+
+        [Test]
+        public void DailyQuoteKeepsItsOwnApproachWhenTheOneOffUsesTheFarSide()
+        {
+            Assert.True(zone.MoveEntity(box, 44, 10));
+            Assert.True(zone.MoveEntity(worker, 46, 10));
+            Assert.That(Row(buyer, Schedule).Hint, Does.Contain("1 step to pickup, 35 loaded"));
+            Assert.True(Act(buyer, Row(buyer, Schedule).Command));
+            Tick(WorldClock.DayLengthTicks);
+            Assert.That((order.LandingX, order.LandingY), Is.EqualTo((45, 10)));
+            Assert.AreSame(box, moss.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void DailyQuoteSeparatesTodayPlanningFromTheDawnAgreement(bool namedCamp)
         {
             if (namedCamp)

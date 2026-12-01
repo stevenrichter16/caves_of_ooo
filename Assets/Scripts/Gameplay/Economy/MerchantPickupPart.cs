@@ -174,8 +174,9 @@ namespace CavesOfOoo.Core
             {
                 bool oneOff = TryQuote(actor, zone, box, out var quote, out string wait);
                 firstWait ??= wait;
-                bool daily = canSchedule && (oneOff || TryQuote(actor, zone, box, out quote, out _, dailyReturn: true));
-                if (!oneOff && !daily) continue;
+                var dailyQuote = canSchedule && TryQuote(actor, zone, box, out var scheduled, out _, dailyReturn: true)
+                    ? scheduled : null;
+                if (!oneOff && dailyQuote == null) continue;
                 string camp = box.GetPart<PackableFixturePart>()?.CampName;
                 string site = string.IsNullOrWhiteSpace(camp) ? "camp box" : camp;
                 if (oneOff)
@@ -187,7 +188,7 @@ namespace CavesOfOoo.Core
                         'v', 55, time: ActionTime.OneAction);
                     offered = true;
                 }
-                if (daily) offered |= AddScheduleQuote(actor, box, site, quote, actions);
+                if (dailyQuote != null) offered |= AddScheduleQuote(actor, box, site, dailyQuote, actions);
             }
             if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
@@ -248,10 +249,10 @@ namespace CavesOfOoo.Core
             }
             var landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
             var back = ReturnRoute(zone, landing, dailyReturn);
-            if (back == null && UsesWestBankBox(source, zone))
+            if (back == null && source != LoadingPost)
             {
-                // The first bank-side stance can fit the outward walk while
-                // leaving the loaded trip one step beyond the same local limit.
+                // The nearest side of a box may leave no legal loaded walk.
+                // Keep that approach when it works and otherwise try the other sides.
                 there = LocalPorterPart.Route(Worker, source, zone,
                     cell => ReturnRoute(zone, cell, dailyReturn) != null);
                 if (there != null)
@@ -291,7 +292,7 @@ namespace CavesOfOoo.Core
         private bool Reserve(Entity actor, Entity box, Quote quote, Zone zone, InventoryTransaction tx, bool scheduled = false)
         {
             var cargo = quote.Cargo;
-            bool westBank = UsesWestBankBox(box, zone);
+            bool campBox = box != LoadingPost;
             if (!Claim(tx, actor, cargo) || !tx.TryClaim(box, actor, Name)) return false;
             string order = Guid.NewGuid().ToString("N");
             var boxMark = new LocalPorterReservationPart { Ledger = Buyer, OrderID = order };
@@ -317,9 +318,9 @@ namespace CavesOfOoo.Core
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
                     : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
-                && (!(scheduled || westBank) || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps)
-                && (!westBank || LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
-                    == quote.Steps - quote.ReturnSteps)
+                && (!campBox || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
+                    && LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
+                        == quote.Steps - quote.ReturnSteps)
                 && !FactionManager.IsHostile(Buyer, actor)
                 && !TradeSystem.TraderUnableToTrade(Buyer, out _));
             tx.AfterCommit(() => {
