@@ -365,6 +365,41 @@ namespace CavesOfOoo.Tests
             Assert.False(s.Zone.TileState.HasCoating(s.Cell.X, s.Cell.Y, "ice"));
         }
 
+        [TestCase(95, "95 measures of oil to draw")]
+        [TestCase(1, "1 measure of oil to draw")]
+        [TestCase(0, "No oil left to draw. Oil still coats the ground.")]
+        public void TarSeepNamesTheDrawableStockAndItsOwnOilFilm(int units, string expected)
+        {
+            using var s = new Scene(loadLiquids: true);
+            var seep = s.Content.Factory.CreateEntity("TarSeep");
+            var pool = seep.GetPart<LiquidPoolPart>();
+            pool.Volume = units;
+            Assert.True(s.Zone.AddEntity(seep, s.Cell.X, s.Cell.Y));
+            ZoneTileStateSystem.SeedTerrainSources(s.Zone);
+            int tick = s.Turns.TickCount;
+
+            var menu = new List<string>();
+            var examine = new List<string>();
+            StateReader.CollectMenuStatus(seep, s.Zone, s.Cell, s.Player, menu);
+            StateReader.Collect(seep, true, s.Zone, s.Cell, s.Player, examine);
+            StringAssert.Contains(expected, string.Join("\n", menu));
+            StringAssert.Contains(expected, string.Join("\n", examine));
+            if (units > 0)
+            {
+                StringAssert.Contains("refuel an unlit torch or feed a hearth", string.Join("\n", examine));
+                CollectionAssert.Contains(menu, "Bring a flask or cup to collect oil.");
+            }
+            Assert.AreEqual(units, pool.Volume);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+
+            s.Cell.IsVisible = false;
+            menu.Clear(); examine.Clear();
+            StateReader.CollectMenuStatus(seep, s.Zone, s.Cell, s.Player, menu);
+            StateReader.Collect(seep, true, s.Zone, s.Cell, s.Player, examine);
+            Assert.IsEmpty(menu);
+            Assert.IsEmpty(examine);
+        }
+
         [Test]
         public void OneWayToPutOutTheCartFireStaysDirectWithCooking()
         {

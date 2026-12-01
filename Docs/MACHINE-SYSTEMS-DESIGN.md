@@ -3484,6 +3484,15 @@ access. The first practical check drew eleven finite measures from
 dry ground and restored the same flask and balance on Continue.
 [Cascade Gorge pilot](Verification/MachineSystems/StumpSprayLedge20261127/README.md)
 
+**A foothill tar seep offers fuel from its dry edge.**
+Nearby Examine and C show how much oil the traveler can draw and that
+it fuels an unlit torch or a hearth. The current vessel guidance still
+explains what to bring when the pack cannot accept the oil. A resourceful
+traveler can fill a suitable flask from the edge. Walking around the seep
+and bringing bought fuel remain useful alternatives. The finite drawable
+stock and the film on the ground have separate lifetimes. If the stock
+is empty while oil still coats the tile, the reader says both things.
+
 The Brine Camp recovery comparison confirmed that an empty bed's
 saved reservation can block ordinary rest after an NPC's arrival
 callback is lost. Reservations now restore from the actual sleeper.

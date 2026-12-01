@@ -451,6 +451,24 @@ namespace CavesOfOoo.Core
             ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
         }
 
+        internal static string DescribeSeepingOil(DescribeContext context, LiquidPoolPart pool)
+        {
+            var owner = context?.Owner;
+            var zone = context?.Zone;
+            var cell = context?.Cell;
+            if (context?.Viewer == null || pool.LiquidId != "oil" || owner?.GetPart<TileStateSourcePart>() is not { CoatingTurns: > 0 } film
+                || film.ParentEntity != owner || film.EffectiveCoating != pool.LiquidId
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1
+                || ValidSource(zone, context.Viewer, owner, pool, null, requireVolume: false) != null) return null;
+
+            if (pool.Volume == 0)
+                return zone.TileState.HasCoating(cell.X, cell.Y, pool.LiquidId)
+                    ? "No oil left to draw. Oil still coats the ground." : null;
+            string unit = pool.Volume == 1 ? "measure" : "measures";
+            return $"{pool.Volume} {unit} of oil to draw. Use it to refuel an unlit torch or feed a hearth.";
+        }
+
         internal static string DescribePoolFillBlocker(DescribeContext context, LiquidPoolPart pool)
         {
             var actor = context.Viewer;
