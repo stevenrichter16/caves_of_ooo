@@ -1,3 +1,10 @@
+**Show why one water pour can change footing for #11, #18 and #36.**
+The selected flask previews slippery ice when visible cold terrain and
+the existing reaction support it. An ordinary cave crossing stayed
+available. Actual play compared the same water on a sheet and adjacent
+limestone, then carried the marked ice state through fresh Continue.
+[Matched Mac playtest](Verification/MachineSystems/NaturalIcePour20261201/README.md)
+
 **Take a loose spike or bring a sieve for #2, #14 and #19.**
 In a newly generated Cinderhold, the released workshop crate holds one
 loose iron spike and a separate clay-spoil packet. Take the spike by

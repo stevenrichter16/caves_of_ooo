@@ -776,6 +776,7 @@ what the cold can do before the traveler commits. It uses the existing
 tile reaction and the same finite water transfer. The clue comes from a
 visible cold source on the target or a visible vent that reaches it.
 Fire-cooling previews and watering a prepared bed keep their own rules.
+[Matched Mac playtest](Verification/MachineSystems/NaturalIcePour20261201/README.md)
 
 **The Drowned Ledger can use its spare willow for a temporary line.**
 The original retained line holds a finite pair of spare stakes. The

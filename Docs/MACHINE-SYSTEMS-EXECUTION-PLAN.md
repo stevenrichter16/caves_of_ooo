@@ -1,3 +1,15 @@
+**Visible cold changes the selected water pour preview — December 1, 2026.**
+The selected flask warns when spilled water can form slippery ice. It
+uses the existing reaction table and visible terrain. In matched play,
+one water stayed liquid on limestone and left three turns of slippery
+ice on the neighboring sheet. The signed Mac `a53f78bf9` showed the
+difference before committing the action. A fresh Continue retained the
+wet footprint and its timer. An initial replay ended when a bear killed
+the traveler. The successful replay stayed at 12 HP. All 276 focused
+checks passed. Next, qualify a different finite regional source with an
+existing consumer and at least one ordinary alternative.
+[Mac playtest](Verification/MachineSystems/NaturalIcePour20261201/README.md)
+
 **Ordinary pickup shows the selected weight before Take — December 1, 2026.**
 The selected stack shows its weight and the applicable pack limit in the
 existing pickup status line. The same line shows actual refusals, then
