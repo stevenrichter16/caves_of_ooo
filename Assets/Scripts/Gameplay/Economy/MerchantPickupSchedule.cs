@@ -51,8 +51,9 @@ namespace CavesOfOoo.Core
             if (minimum <= 0) return false;
             var (x, y) = box.SpatialZone.GetEntityPosition(box);
             actions.AddActionWithHint("Schedule merchant pickup",
-                $"schedule daily pickup from {site}", ScheduleKey(quote, minimum, next),
-                $"First attempt on {DawnLabel(next)}. Box at {x},{y}. At least {minimum} drams per unit. The buyer pays the fare. The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer.",
+                $"schedule daily pickup from {site} (At least {DramAmount(minimum)} per unit)", ScheduleKey(quote, minimum, next),
+                $"First check {DawnLabel(next)}. Route rechecked. Now {LotText(quote)} at {x},{y}. {WalkingTerms(quote)} "
+                    + $"Buyer pays the fare. Collect from {PickupBuyerName} after delivery. {DailyReturnSteps} steps max loaded.",
                 '\0', 54, time: ActionTime.Free);
             return true;
         }

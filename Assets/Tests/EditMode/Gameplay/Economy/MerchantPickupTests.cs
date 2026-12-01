@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -69,6 +70,41 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, previousClock);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BoxQuoteShowsBothLegsAndCollectsFromTheBuyerAfterReceipt(bool namedCamp)
+        {
+            if (namedCamp)
+            {
+                box.GetPart<PackableFixturePart>().CampName = "Field camp";
+                Assert.IsTrue(zone.MoveEntity(box, 40, 10));
+            }
+            var quote = Row(buyer, Book);
+            int price = TradeSystem.GetSellPrice(moss, TradeSystem.GetTradePerformance(seller), buyer);
+            string visible = string.Join(" ", WorldActionMenuUI.WrapHint(quote.Hint, 44, 3));
+            Assert.That(quote.Display, Does.Contain("3 fire-moss").And.Contain(buyer.GetDisplayName()).And.Contain($"{price} drams"));
+            Assert.That(visible, Does.Contain(namedCamp ? "27 steps to pickup, 28 loaded" : "4 steps to pickup, 5 loaded")
+                .And.Contain(namedCamp ? "Buyer pays the 8-dram fare" : "Buyer pays the 3-dram fare")
+                .And.Contain("Collect from the buyer after delivery")
+                .And.Contain(namedCamp ? "Field camp at 40,10" : "camp box at 17,10").And.Not.Contain("~"));
+        }
+
+        [Test]
+        public void DailyQuoteSeparatesTodayPlanningFromTheDawnAgreement()
+        {
+            var quote = Row(buyer, Schedule);
+            int width = Math.Max(48, quote.Display.Length + 7) - 4;
+            string shown = string.Join(" ", WorldActionMenuUI.WrapHint(quote.Hint, width, 3));
+            Assert.That(shown, Does.Contain("day 2, Dawn").And.Contain("Route rechecked")
+                .And.Contain("3 fire-moss").And.Contain("4 steps to pickup, 5 loaded")
+                .And.Contain("Buyer pays the fare").And.Contain($"Collect from {buyer.GetDisplayName()} after delivery")
+                .And.Contain("64 steps max loaded")
+                .And.Not.Contain("~"));
+            Assert.That(quote.Display, Does.Contain("per unit"));
+            Assert.That(order.ScheduleId, Is.Null);
+            Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
+        }
+
         [Test]
         public void PorterCarriesExactStackAndOnlyReceiptOpensPayment()
         {
@@ -118,7 +154,7 @@ namespace CavesOfOoo.Tests
             var schedule = choices.Single(row => row.Command.StartsWith(Schedule));
             Assert.AreEqual(ActionTime.Free, schedule.Time);
             Assert.AreEqual(ActionTime.OneAction, choices.Single(row => row.Command.StartsWith(Book)).Time);
-            Assert.That(schedule.Hint, Does.Contain("At least"));
+            Assert.That(schedule.Display, Does.Contain("At least"));
             Assert.That(order.ScheduleId, Is.Null);
             Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
 

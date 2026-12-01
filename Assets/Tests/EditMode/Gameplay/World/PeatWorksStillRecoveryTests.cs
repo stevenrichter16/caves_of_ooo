@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -398,7 +399,9 @@ namespace CavesOfOoo.Tests
             Assert.True(InventorySystem.PerformAction(player, box, assign.Command, works));
             Assert.True(works.MoveEntity(player, 55, 4));
             var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
-            Assert.That(quote.Hint, Does.Contain("guard"));
+            string hint = string.Join(" ", WorldActionMenuUI.WrapHint(quote.Hint, 44, 3));
+            Assert.That(hint, Does.Contain("Guard must reach pickup").And.Contain("Pay ready at pickup")
+                .And.Contain("Ressa or cutters' notice").And.Not.Contain("~"));
             Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
 
             Assert.True(works.MoveEntity(player, 41, 3));
@@ -526,6 +529,10 @@ namespace CavesOfOoo.Tests
             int before = TradeSystem.GetDrams(player);
             var quote = Menu(cutter).SingleOrDefault(row => row.Name == "BookPeatClay" && !row.IsDisabled);
             Assert.That(quote, Is.Not.Null, "The cutter quotes one exact compatible measure in the planned box.");
+            string[] key = quote.Command.Split('|');
+            Assert.That(quote.Display, Does.Contain("16 drams"));
+            Assert.That(quote.Hint, Does.Contain($"{key[9]} steps to pickup, {key[10]} loaded to rig")
+                .And.Contain("Pay ready at pickup").And.Contain("Ressa or cutters' notice"));
             Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
             Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
             Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before));

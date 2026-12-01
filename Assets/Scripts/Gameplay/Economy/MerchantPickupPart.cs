@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
         private Entity Buyer => ParentEntity;
         internal bool Active => Phase is MerchantPickupPhase.Collecting or MerchantPickupPhase.Carrying;
         private bool Funded => Price > 0 && Fare > 0 && Escrow == (long)Price + Fare;
+        private string PickupBuyerName => Buyer.GetProperty("LocalPersonalName", Buyer.GetDisplayName());
         private string PaymentKey => $"{Pay}{Buyer.ID}|{PayoutRevision}|{Payout}";
         private string CancellationKey => Cancel + OrderID;
 
@@ -85,7 +86,7 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions == null) return true;
                 if (atPayment && actor == Seller && Payout > 0)
-                    actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({Payout} drams)",
+                    actions.AddActionWithHint("Collect merchant payment", $"collect delivery payment ({DramAmount(Payout)})",
                         PaymentKey, "Take the earnings from goods already received.", '\0', 57, time: ActionTime.Free);
                 if (canCancel)
                     actions.AddActionWithHint("Cancel merchant pickup", "cancel pickup", CancellationKey,
@@ -132,8 +133,8 @@ namespace CavesOfOoo.Core
                 {
                     var (x, y) = zone.GetEntityPosition(box);
                     actions.AddActionWithHint("Book merchant pickup",
-                        $"send porter for {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} ({quote.Price} drams)",
-                        quote.Command, $"{site} at {x},{y}. About {quote.Steps} steps. The buyer pays the {quote.Fare}-dram fare. Collect your payment here after delivery.",
+                        $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)})",
+                        quote.Command, $"{site} at {x},{y}. {DeliveryTerms(quote)}",
                         'v', 55, time: ActionTime.OneAction);
                     offered = true;
                 }
@@ -152,6 +153,19 @@ namespace CavesOfOoo.Core
             public int Units, Price, Fare, Steps, ReturnSteps;
             public string Command;
         }
+
+        private static string DramAmount(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
+
+        private static string LotText(Quote quote) => $"{quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)}";
+
+        private static string WalkingTerms(Quote quote)
+        {
+            int toPickup = quote.Steps - quote.ReturnSteps;
+            return $"{toPickup} {(toPickup == 1 ? "step" : "steps")} to pickup, {quote.ReturnSteps} loaded.";
+        }
+
+        private static string DeliveryTerms(Quote quote) =>
+            $"About {WalkingTerms(quote)} Buyer pays the {quote.Fare}-dram fare. Collect from the buyer after delivery.";
 
         private bool TryQuote(Entity actor, Zone zone, Entity box, out Quote quote, out string wait,
             bool dailyReturn = false, bool dispatch = false)

@@ -1,3 +1,9 @@
+**Pickup quotes show both legs and when the seller gets paid.**
+Merchant offers display existing cargo, walking estimates and fare from
+the same quote used by the booking. The daily example is current and the
+actual dispatch rechecks it. Ressa’s clay sale makes its payment ready
+at pickup. [Trade routes](TRADE-ROUTES.md)
+
 **Morrowfast’s west-bank box gives the footbridge a freight use in both directions.**
 Place a camp box on the marked ground southwest of Pell’s counter to
 send a catch to Sella. A clear footbridge also serves Pell’s funded

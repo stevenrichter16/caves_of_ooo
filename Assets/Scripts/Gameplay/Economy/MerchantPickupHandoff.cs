@@ -67,8 +67,8 @@ namespace CavesOfOoo.Core
             bool offered = false;
             foreach (var quote in HandoffQuotes(actor, zone))
             {
-                actions.AddActionWithHint("Hand off merchant delivery", $"send {quote.Units} {InventoryPart.GetUnitDisplayName(quote.Cargo)} to {Buyer.GetDisplayName()} ({quote.Price} drams)",
-                    quote.Command, $"{Worker.GetDisplayName()} collects it here. About {quote.Steps} steps. Collect your pay from the buyer after delivery.",
+                actions.AddActionWithHint("Hand off merchant delivery", $"send {LotText(quote)} to {PickupBuyerName} ({DramAmount(quote.Price)})",
+                    quote.Command, $"{Worker.GetDisplayName()} collects here. {DeliveryTerms(quote)}",
                     'v', 55, time: ActionTime.OneAction);
                 offered = true;
             }

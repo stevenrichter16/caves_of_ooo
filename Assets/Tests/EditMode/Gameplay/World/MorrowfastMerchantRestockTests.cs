@@ -204,6 +204,9 @@ namespace CavesOfOoo.Tests
 
             Assert.That(Actions(post, "MerchantHandoff|"), Has.Length.EqualTo(1), "The exact carried fish needs a delivery quote.");
             var term = Actions(post, "MerchantHandoff|").Single();
+            Assert.That(term.Hint, Does.Contain("steps to pickup").And.Contain("loaded")
+                .And.Contain("Buyer pays").And.Contain("from the buyer after delivery"));
+            if (lotSize == 1) Assert.That(term.Display, Does.Contain("(1 dram)"));
             var order = buyer.GetPart<MerchantPickupPart>();
             int purse = TradeSystem.GetDrams(player);
             int funds = TradeSystem.GetDrams(buyer);

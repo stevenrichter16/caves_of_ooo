@@ -22,6 +22,14 @@ route depends on the goods, the carrier, and the ground in that playthrough.
 
 ## What already works
 
+Merchant pickup offers show the exact cargo, buyer and price on the
+action. The selected offer shows the two estimated legs, who funds the
+fare and where to collect after delivery. Daily offers show the current
+lot and walk alongside the minimum per unit and first dawn check. The
+porter rechecks at dispatch. Ressa’s distinct clay sale makes payment
+available at pickup and shows both collection locations and any guard
+requirement before booking.
+
 | Foundation | Verified scope | Where it fits |
 | --- | --- | --- |
 | Hired local freight | At Gleaners’, a real porter takes the selected box and its contents from an exact loading point to a receiving shelf. The quote fixes the fare and checks the worker’s actual capacity and a short walking route. Pickup and receipt release payment in stages. Travel away pauses the worker with the cargo and escrow intact. | Reuse booking, custody, carrier movement and settlement. The current service uses one active order at a loading marker and a bounded same-zone route. [Local hire](Verification/MachineSystems/LocalPorter20261125/README.md) · [Departure and return](Verification/MachineSystems/PorterAwayLifecycle20261126/README.md) |

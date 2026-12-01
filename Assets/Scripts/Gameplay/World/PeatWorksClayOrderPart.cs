@@ -138,14 +138,16 @@ namespace CavesOfOoo.Core
                     continue;
                 }
                 string key = BookingKey(seller, role.ParentEntity, plan, clay, landing, order?.Revision ?? 0, there, back);
-                string guard = plan.RequireLoadingGuard ? " Ressa waits if the guard can no longer reach the loading square." : "";
+                string guard = plan.RequireLoadingGuard ? " Guard must reach pickup." : "";
+                const string payment = "No fee. Pay ready at pickup. Claim from Ressa or cutters' notice.";
+                string loaded = $"{back} loaded to rig.";
                 rows.AddActionWithHint("BookPeatClay", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} ({Price} drams)", key,
-                    $"Ressa walks {there} steps to the agreed loading spot and {back} back. The box stays in place. Collect payment from Ressa or at the cutters' notice.{guard}",
+                    $"{there} {(there == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                     'v', 55, time: ActionTime.OneAction);
                 foreach (var choice in PickupWalks(seller, role.ParentEntity, zone, landing))
                     rows.AddActionWithHint("BookPeatClayViaWalk", $"sell one measure of {InventoryPart.GetUnitDisplayName(clay)} via {choice.walk.Route.Name} ({Price} drams)",
                         key + "|" + choice.key,
-                        $"Ressa follows your saved approach for about {choice.steps} steps. The return uses her usual route. Payment is ready at pickup.{guard}",
+                        $"About {choice.steps} {(choice.steps == 1 ? "step" : "steps")} to pickup, {loaded}{guard} {payment}",
                         '\0', 54, time: ActionTime.OneAction);
                 offered = true;
             }
