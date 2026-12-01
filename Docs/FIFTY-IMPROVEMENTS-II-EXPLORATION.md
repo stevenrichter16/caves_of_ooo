@@ -79,6 +79,8 @@ Show why a willing resident cannot step aside when no visible, clear step
 is available. The checked step uses the same landing rules as a companion
 and avoids visible armed cord snares.
 An interruption can undo that step while preserving independent movement.
+A resident assigned to a station gives the player one input action to
+pass before returning to their post. Their normal threat checks still run.
 
 **Source/files:** `BrainPart`, `MovementSystem.TryMoveDetailed`, `SpatialQuery`; new `CivilianCourtesyPart`. **Acceptance/counters:** blocked doorway becomes passable after a real step; sealed neighbors, movement veto, hazardous destination or newly hostile NPC do not move or charge. No new persistent AI duty is created.
 

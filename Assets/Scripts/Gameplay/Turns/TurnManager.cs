@@ -464,6 +464,7 @@ namespace CavesOfOoo.Core
                     try
                     {
                         if(ownerBoundary && actor.GetPart<RiposteAllowancePart>() is RiposteAllowancePart allowance)allowance.Spent=false;
+                        if (ownerBoundary && WaitingForInput) CivilianCourtesyPart.OnRequesterInputEnded(actor);
                         if (ownerBoundary) ThrowingRules.OnOwnerTurnEnded(actor, zone);
                     }
                     finally

@@ -348,9 +348,34 @@ namespace CavesOfOoo.Core
     {
         const string Step = "StepAside";
         const string NoSpace = "No clear place to step aside.";
+        const string PassageResident = "CivilianCourtesy.Resident";
+        const string PassageActions = "CivilianCourtesy.InputActions";
+        public Entity PassageRequester;
         public override string Name => "CivilianCourtesy";
         protected override string[] Verbs => new[] { Step };
         public bool OwnsInventoryReceipt(string command) => command == Step;
+
+        internal static void OnRequesterInputEnded(Entity actor)
+        {
+            if (!actor.IntProperties.TryGetValue(PassageActions, out int remaining)) return;
+            if (remaining > 1) actor.IntProperties[PassageActions] = remaining - 1;
+            else
+            {
+                actor.IntProperties.Remove(PassageActions);
+                actor.Properties.Remove(PassageResident);
+            }
+        }
+
+        internal bool HoldingStationReturn(Zone zone)
+        {
+            var requester = PassageRequester;
+            if (requester == null) return false;
+            if (requester.GetProperty(PassageResident) == ParentEntity.ID && requester.GetIntProperty(PassageActions) > 0
+                && SecondExplorationActions.Live(requester) && WorldResourceActions.Ground(requester, zone)
+                && SpatialQuery.Distance(zone, requester, ParentEntity) <= 2) return true;
+            PassageRequester = null;
+            return false;
+        }
 
         protected override void Choices(Entity actor, Zone zone, InventoryActionList actions)
         {
@@ -367,6 +392,7 @@ namespace CavesOfOoo.Core
         {
             if (command != Step || !tx.TryClaimAction(actor)) return false;
             var resident = ParentEntity;
+            var brain = resident.GetPart<BrainPart>();
             var from = zone.GetEntityCell(resident);
             if (!WorldResourceActions.DisclosedGroundOccupant(resident, zone, from)) return false;
             var destination = CompanionManagementActions.AsideCell(actor, resident, zone);
@@ -374,7 +400,8 @@ namespace CavesOfOoo.Core
 
             var actorCell = zone.GetEntityCell(actor);
             bool RequestStillPresent() => ParentEntity == resident && resident.GetPart<CivilianCourtesyPart>() == this
-                && WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == actorCell;
+                && resident.GetPart<BrainPart>() == brain && WorldResourceActions.ActorCurrent(actor, zone)
+                && zone.GetEntityCell(actor) == actorCell;
             if (!CompanionManagementActions.TryStepAside(resident, zone, destination, tx,
                 () => RequestStillPresent() && Current(actor, zone) && WorldResourceActions.DisclosedGroundOccupant(resident, zone, from),
                 () => RequestStillPresent() && WorldResourceActions.ActorCurrent(resident, zone)))
@@ -382,6 +409,17 @@ namespace CavesOfOoo.Core
                 MessageLog.Add($"{resident.GetDisplayName()} cannot step aside right now.");
                 return false;
             }
+            if (actor.HasTag("Player") && brain.Staying)
+                tx.AfterCommit(() =>
+                {
+                    if (zone.GetEntityCell(resident) != destination || resident.GetPart<BrainPart>() != brain
+                        || !brain.Staying || brain.Target != null || brain.PartyLeader != null) return;
+                    // The request itself pays the first input action. Keep the
+                    // passage open through the next, even for unequal speeds.
+                    PassageRequester = actor;
+                    actor.Properties[PassageResident] = resident.ID;
+                    actor.IntProperties[PassageActions] = 2;
+                });
             return true;
         }
     }

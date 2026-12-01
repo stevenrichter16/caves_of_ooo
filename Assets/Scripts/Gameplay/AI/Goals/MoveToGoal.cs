@@ -36,6 +36,8 @@ namespace CavesOfOoo.Core
 
         public override void TakeAction()
         {
+            if (ParentBrain.Staying && TargetX == ParentBrain.StartingCellX && TargetY == ParentBrain.StartingCellY
+                && ParentEntity.GetPart<CivilianCourtesyPart>()?.HoldingStationReturn(CurrentZone) == true) return;
             var pos = CurrentZone.GetEntityPosition(ParentEntity);
 
             // Compute or revalidate path

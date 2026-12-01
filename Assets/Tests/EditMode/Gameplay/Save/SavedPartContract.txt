@@ -105,6 +105,7 @@ Part CavesOfOoo.Core.ChairPart | reflected
   Owner:System.String
 Part CavesOfOoo.Core.CivilianAidPart | reflected
 Part CavesOfOoo.Core.CivilianCourtesyPart | reflected
+  PassageRequester:CavesOfOoo.Core.Entity
 Part CavesOfOoo.Core.CivilianEquipmentGiftPart | reflected
 Part CavesOfOoo.Core.ClothClaimantPart | reflected
   Honored:System.Boolean

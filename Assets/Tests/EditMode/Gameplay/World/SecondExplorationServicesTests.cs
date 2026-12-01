@@ -682,6 +682,32 @@ namespace CavesOfOoo.Tests
             Assert.Null(resident.GetEffect<RootedEffect>());
         }
 
+        [Test]
+        public void AStationaryResidentLeavesRoomForThePlayersNextStep()
+        {
+            var resident = Provider("CivilianCourtesyPart", "Quartermaster");
+            RevealStepAsideTiles(resident);
+            var brain = resident.GetPart<BrainPart>();
+            brain.CurrentZone = Zone;
+            brain.Stay(11, 10);
+            Actor.GetStat("Speed").BaseValue = 50;
+            resident.GetStat("Speed").BaseValue = 200;
+            Clock.AddEntity(Actor);
+            Clock.AddEntity(resident);
+            Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+            Assert.True(Act(resident, "StepAside"));
+            var landing = Zone.GetEntityCell(resident);
+            Assert.AreNotSame(Zone.GetCell(11, 10), landing);
+            int before = Clock.TickCount;
+            Clock.EndTurn(Actor, Zone);
+            Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+            Assert.That(Clock.TickCount - before, Is.GreaterThanOrEqualTo(15));
+            Assert.AreSame(landing, Zone.GetEntityCell(resident));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+            Assert.AreEqual((11, 10), Zone.GetEntityPosition(Actor));
+            Assert.AreEqual((11, 10), (brain.StartingCellX, brain.StartingCellY));
+        }
+
         [TestCase("BeforeMove")]
         [TestCase("AfterInventoryAction")]
         public void StepAsidePreservesAnIndependentRelocation(string trigger)

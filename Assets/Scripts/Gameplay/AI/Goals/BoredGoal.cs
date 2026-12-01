@@ -138,6 +138,11 @@ namespace CavesOfOoo.Core
                 var pos = CurrentZone.GetEntityPosition(ParentEntity);
                 if (pos.x != ParentBrain.StartingCellX || pos.y != ParentBrain.StartingCellY)
                 {
+                    if (ParentEntity.GetPart<CivilianCourtesyPart>()?.HoldingStationReturn(CurrentZone) == true)
+                    {
+                        ParentBrain.CurrentState = AIState.Idle;
+                        return;
+                    }
                     PushChildGoal(new MoveToGoal(ParentBrain.StartingCellX, ParentBrain.StartingCellY, 200));
                     return;
                 }
