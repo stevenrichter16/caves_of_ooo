@@ -3307,6 +3307,9 @@ contacts the exact frame can cover. Moving an assigned fixture warns that the
 old assignment will clear. The fixture keeps its identity, cargo and camp name
 at a valid new spot, and a late obstacle leaves it where it was. The Stump box
 and Causeway intake use the same readers with their own physical approaches.
+Pack Up checks the combined load and previews any guard assignment or fire
+the pickup will end. Handed-over fittings stay where they stand. A booked
+pickup prevents the group action from taking its box.
 An original Stump snake
 can investigate an exact stocked box. An original Causeway maw-toad can
 snap from its home bank when a real draw disturbs the associated mire. Each

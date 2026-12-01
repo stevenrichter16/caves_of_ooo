@@ -606,6 +606,9 @@ namespace CavesOfOoo.Tests
             string command = World(second).Single(row => row.Name == "PackUpCamp").Command;
             int limit = Pack.MaxWeight;
             Pack.MaxWeight = Pack.GetCarriedWeight() + InventoryPart.GetItemWeight(first);
+            var blocked = World(second).Single(row => row.Name == "PackUpCamp");
+            Assert.True(blocked.IsDisabled);
+            Assert.That(blocked.DisabledCode, Is.EqualTo("overweight-load"));
 
             Assert.False(Act(second, command));
             Assert.AreSame(firstCell, wild.GetEntityCell(first));
@@ -618,6 +621,7 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(anchor.GetPart<FishStockPart>());
 
             Pack.MaxWeight = limit;
+            Assert.False(World(second).Single(row => row.Name == "PackUpCamp").IsDisabled);
             Assert.True(Act(second, command));
             Assert.True(Pack.Objects.Contains(first) && Pack.Objects.Contains(second));
             Assert.AreEqual(1, Part(first).Held);

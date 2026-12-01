@@ -111,6 +111,26 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(hearth.GetPart<ThermalPart>().AmbientTemperature, hearth.GetPart<ThermalPart>().Temperature, 0.001f, "taking a burning hearth up puts it out"); Assert.AreEqual(10f, hearth.GetPart<FuelPart>().FuelMass, 0.001f);
         }
 
+        [Test]
+        public void PackUpCampCountsOwnedFittingsAndLeavesAHandedOverKitNearby()
+        {
+            var bench = Standing("CampBench", "east");
+            var box = Standing("CampBox", "north");
+            var still = Standing("CampStill", "west");
+            var stillCell = Zone.GetEntityCell(still);
+            Assert.True(Act(still, Choice(still, "HandOver|")));
+
+            var row = World(box).Single(candidate => candidate.Name == "PackUpCamp");
+            Assert.That(row.Display, Is.EqualTo("pack up camp (2 things)"));
+            Assert.True(Act(box, row.Command));
+
+            CollectionAssert.Contains(Pack.Objects, bench);
+            CollectionAssert.Contains(Pack.Objects, box);
+            CollectionAssert.DoesNotContain(Pack.Objects, still);
+            Assert.AreSame(stillCell, Zone.GetEntityCell(still));
+            Assert.False(HeldFixtureActions.IsPlayerHeld(still));
+        }
+
         [Test] public void PackUpCampLeavesWhatIsOutOfReachAndIsNotOfferedForASingleKit_Counters()
         {
             var box = Standing("CampBox", "north"); Assert.False(World(box).Any(a => a.Name == "PackUpCamp"), "one thing: just take it up");
@@ -152,7 +172,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCaseSource(nameof(MovableBlueprints))]
-        public void MoveKeepsTheExactKitAndItsStoredState(string blueprint)
+        public void MovingAndPackingKeepTheExactKitAndItsStoredState(string blueprint)
         {
             if (blueprint == "CampFishTrap")
             {
@@ -188,6 +208,20 @@ namespace CavesOfOoo.Tests
             CollectionAssert.DoesNotContain(Pack.Objects, fixture);
             Assert.AreSame(kit, fixture.GetPart<PackableFixturePart>());
             Assert.That(kit.CampName, Is.EqualTo("Pond camp"));
+            if (stock != null)
+            {
+                Assert.AreSame(stock, fixture.GetPart<ContainerPart>().Contents.Single());
+                Assert.AreSame(fixture, stock.GetPart<PhysicsPart>().InInventory);
+            }
+            if (fish != null) Assert.That(fixture.GetPart<FishTrapPart>().Held, Is.EqualTo(2));
+
+            var bench = Standing("CampBench", "west");
+            var packUp = World(bench).Single(row => row.Name == "PackUpCamp");
+            Assert.True(Act(bench, packUp.Command), string.Join(" | ", MessageLog.GetRecent(4)));
+            CollectionAssert.Contains(Pack.Objects, fixture);
+            CollectionAssert.Contains(Pack.Objects, bench);
+            Assert.IsNull(Zone.GetEntityCell(fixture));
+            Assert.IsNull(Zone.GetEntityCell(bench));
             if (stock != null)
             {
                 Assert.AreSame(stock, fixture.GetPart<ContainerPart>().Contents.Single());

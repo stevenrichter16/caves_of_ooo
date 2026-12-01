@@ -1,3 +1,9 @@
+**Pack Up checks the camp's combined weight — December 1, 2026.**
+The menu uses the same weight rule the action will use. An overweight
+batch stays put. The hint says when packing ends an assigned guard or
+puts out a lit hearth. Handed-over fittings remain in the world and a
+booked box prevents pickup. [Action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Camp move checks use the current destination — December 1, 2026.**
 Move previews the effect on an assigned guard. The same fitting, camp name
 and cargo stay together. If an obstacle appears during the action, the kit

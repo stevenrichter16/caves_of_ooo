@@ -208,6 +208,23 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PackingTheCampPreviewsAndClearsItsExactGuardAssignment()
+        {
+            var guard = SetDownEast(GuardBlueprint, 13);
+            InventoryAction PackRow() => WorldInteractionSystem.GatherActions(box, Actor)
+                .Single(row => row.Name == "PackUpCamp");
+            Assert.That(PackRow().Hint, Does.Not.Contain("guard assignment"));
+            Assert.True(ChooseRow(EnabledRows(box, Assign).Single(), 11, 10));
+
+            var row = PackRow();
+            Assert.That(row.Hint, Does.Contain("guard assignment"));
+            Assert.True(ChooseRow(row, 11, 10));
+            AssertUnassigned(box, guard);
+            CollectionAssert.Contains(Pack.Objects, box);
+            CollectionAssert.Contains(Pack.Objects, guard);
+        }
+
+        [Test]
         public void TakingUpTheAssignedGuardClearsBothLinksAndTheSameFrameCanBeReassigned()
         {
             var guard = SetDownEast(GuardBlueprint, 13);
