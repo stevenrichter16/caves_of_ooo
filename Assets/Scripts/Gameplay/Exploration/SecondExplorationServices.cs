@@ -344,32 +344,45 @@ namespace CavesOfOoo.Core
             }
         }
     }
-    public sealed class CivilianCourtesyPart : SecondExplorationServicePart
+    public sealed class CivilianCourtesyPart : SecondExplorationServicePart, IInventoryActionReceiptOwner
     {
+        const string Step = "StepAside";
+        const string NoSpace = "No clear place to step aside.";
         public override string Name => "CivilianCourtesy";
-        protected override string[] Verbs => new[] { "StepAside" };
-        bool Candidate(Entity actor, Zone zone, out int dx, out int dy)
+        protected override string[] Verbs => new[] { Step };
+        public bool OwnsInventoryReceipt(string command) => command == Step;
+
+        protected override void Choices(Entity actor, Zone zone, InventoryActionList actions)
         {
-            dx = dy = 0; var at = zone.GetEntityCell(ParentEntity); var a = zone.GetEntityCell(actor);
-            if (ParentEntity.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(ParentEntity)) return false;
-            int best = -1;
-            for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
-            {
-                if (x == 0 && y == 0) continue; var c = zone.GetCell(at.X + x, at.Y + y);
-                if (c == null || c.BlocksMovement(ParentEntity) || c.Objects.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<GasPoolPart>() || e.HasPart<TriggerOnStepPart>())
-                    || zone.TileState.Get(c.X, c.Y)?.IsEmpty == false) continue;
-                int score = Math.Max(Math.Abs(c.X - a.X), Math.Abs(c.Y - a.Y));
-                if (score > best) { best = score; dx = x; dy = y; }
-            }
-            return best >= 0;
+            var resident = ParentEntity;
+            var cell = zone.GetEntityCell(resident);
+            if (actions == null || !WorldResourceActions.DisclosedGroundOccupant(resident, zone, cell)
+                || resident.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(resident)) return;
+            if (CompanionManagementActions.AsideCell(actor, resident, zone) == null)
+                actions.AddDisabled(Step, "ask to step aside", "step-aside-no-space", NoSpace, priority: 24);
+            else Offer(actions, "ask to step aside", Step);
         }
-        protected override void Choices(Entity actor, Zone zone, InventoryActionList a) { if (Candidate(actor, zone, out _, out _)) Offer(a, "ask to step aside", "StepAside"); }
+
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
-            if (command != "StepAside" || !Candidate(actor, zone, out int dx, out int dy)) return false;
-            var original = zone.GetEntityPosition(ParentEntity); var owner = ParentEntity;
-            tx.Do(null, () => { if (owner.SpatialZone == zone) zone.MoveEntity(owner, original.x, original.y); });
-            return MovementSystem.TryMove(owner, zone, dx, dy);
+            if (command != Step || !tx.TryClaimAction(actor)) return false;
+            var resident = ParentEntity;
+            var from = zone.GetEntityCell(resident);
+            if (!WorldResourceActions.DisclosedGroundOccupant(resident, zone, from)) return false;
+            var destination = CompanionManagementActions.AsideCell(actor, resident, zone);
+            if (destination == null) { MessageLog.Add(NoSpace); return false; }
+
+            var actorCell = zone.GetEntityCell(actor);
+            bool RequestStillPresent() => ParentEntity == resident && resident.GetPart<CivilianCourtesyPart>() == this
+                && WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == actorCell;
+            if (!CompanionManagementActions.TryStepAside(resident, zone, destination, tx,
+                () => RequestStillPresent() && Current(actor, zone) && WorldResourceActions.DisclosedGroundOccupant(resident, zone, from),
+                () => RequestStillPresent() && WorldResourceActions.ActorCurrent(resident, zone)))
+            {
+                MessageLog.Add($"{resident.GetDisplayName()} cannot step aside right now.");
+                return false;
+            }
+            return true;
         }
     }
     public sealed class CivilianAidPart : SecondExplorationServicePart, IDescribeState, IInventoryActionReceiptOwner

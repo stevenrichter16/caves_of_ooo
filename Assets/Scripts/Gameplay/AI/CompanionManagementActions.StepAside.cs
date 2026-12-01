@@ -8,8 +8,10 @@ namespace CavesOfOoo.Core
     {
         static bool SafeAside(Entity follower, Zone zone, Cell cell) => cell?.ParentZone == zone && cell.IsVisible && cell.Explored
             && !cell.BlocksMovement(follower) && zone.TileState.Get(cell.X, cell.Y)?.IsEmpty != false
-            && !cell.Occupants.Any(e => e.HasTag("Creature") || e.HasPart<LiquidPoolPart>() || e.HasPart<GasPoolPart>() || e.HasPart<TriggerOnStepPart>());
-        static Cell AsideCell(Entity actor, Entity follower, Zone zone)
+            && !cell.Occupants.Any(e => e.HasTag("Creature") || e.HasPart<LiquidPoolPart>() || e.HasPart<GasPoolPart>()
+                || e.HasPart<TriggerOnStepPart>()
+                || (CordSnarePart.IsArmed(e) && WorldResourceActions.DisclosedGroundOccupant(e, zone, cell)));
+        internal static Cell AsideCell(Entity actor, Entity follower, Zone zone)
         {
             if (follower.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(follower)) return null;
             var from = zone.GetEntityCell(follower); var leader = zone.GetEntityCell(actor);
@@ -27,9 +29,16 @@ namespace CavesOfOoo.Core
         }
         static bool StepAside(OwnerScope scope, InventoryTransaction tx)
         {
-            var follower = scope.Follower; var zone = scope.Zone;
-            var from = zone.GetEntityCell(follower); var destination = AsideCell(scope.Actor,follower,zone);
-            if (destination == null) return false;
+            var follower = scope.Follower;
+            var destination = AsideCell(scope.Actor, follower, scope.Zone);
+            return TryStepAside(follower, scope.Zone, destination, tx, () => scope.Current(), () => scope.Current(destination));
+        }
+
+        internal static bool TryStepAside(Entity follower, Zone zone, Cell destination, InventoryTransaction tx,
+            Func<bool> ready, Func<bool> settled)
+        {
+            var from = zone.GetEntityCell(follower);
+            if (from == null || destination == null) return false;
             // Undo only this landing. Independent relocation/death during a
             // callback remains independent; never pull an owner out of another
             // zone or force it into a newly occupied original cell.
@@ -43,12 +52,12 @@ namespace CavesOfOoo.Core
             });
             bool CurrentChoice()
             {
-                movementAdmitted = scope.Current() && !follower.HasPart<SpatialFootprintPart>()
+                movementAdmitted = ready() && zone.GetEntityCell(follower) == from && !follower.HasPart<SpatialFootprintPart>()
                     && !DragSystem.IsDragging(follower) && SafeAside(follower,zone,destination);
                 return movementAdmitted;
             }
             if (!MovementSystem.TryMoveChecked(follower,zone,destination.X-from.X,destination.Y-from.Y,CurrentChoice)) return false;
-            tx.BeforeCommit(() => scope.Current(destination));
+            tx.BeforeCommit(() => zone.GetEntityCell(follower) == destination && settled());
             tx.AfterCommit(() => MessageLog.Add(follower.GetDisplayName()+" steps aside."));
             return true;
         }

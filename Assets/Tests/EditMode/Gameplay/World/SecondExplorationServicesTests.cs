@@ -47,6 +47,14 @@ namespace CavesOfOoo.Tests
             item.AddPart(new RentalPart { InkPaid = 12, LessorBlueprintName = provider.BlueprintName });
             if (equipped) Assert.True(InventorySystem.Equip(Actor, item)); return item;
         }
+
+        protected void RevealStepAsideTiles(Entity resident)
+        {
+            var origin = Zone.GetEntityCell(resident);
+            for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
+                for (int x = origin.X - 1; x <= origin.X + 1; x++)
+                    if (Zone.GetCell(x, y) is { } cell) cell.IsVisible = cell.Explored = true;
+        }
     }
 
     public sealed class SecondExplorationServicesTests : SecondExplorationFixture
@@ -628,12 +636,82 @@ namespace CavesOfOoo.Tests
         public void CourteousNpcMovesOneRealStepUnlessAllDestinationsAreBlocked(bool enclosed)
         {
             var npc = Provider("CivilianCourtesyPart"); var before = Zone.GetEntityPosition(npc);
+            RevealStepAsideTiles(npc);
             if (enclosed) for (int y = 9; y <= 11; y++) for (int x = 10; x <= 12; x++)
                 if ((x != 11 || y != 10) && (x != 10 || y != 10)) Place("StoneWall", x, y);
+            if (enclosed)
+                Assert.That(Actions(npc).Single(row => row.DisabledCode == "step-aside-no-space").DisabledReason,
+                    Does.Contain("No clear place"));
             Assert.AreEqual(!enclosed, Act(npc, "StepAside")); var after = Zone.GetEntityPosition(npc);
             if (enclosed) Assert.AreEqual(before, after);
             else { Assert.AreNotEqual(before, after); Assert.AreEqual(1, Math.Max(Math.Abs(before.x - after.x), Math.Abs(before.y - after.y))); }
             Assert.AreEqual((10,10), Zone.GetEntityPosition(Actor));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StepAsideWillNotUseAnUnseenTileOrAnOccupiedTile(bool creature)
+        {
+            var resident = Provider("CivilianCourtesyPart");
+            RevealStepAsideTiles(resident);
+            for (int y = 9; y <= 11; y++) for (int x = 10; x <= 12; x++)
+                if (y != 10) Place("StoneWall", x, y);
+            if (creature) Place("Villager", 12, 10).GetPart<PhysicsPart>().Solid = false;
+            else Zone.GetCell(12, 10).IsVisible = false;
+
+            Assert.True(Actions(resident).Any(row => row.DisabledCode == "step-aside-no-space"));
+            Assert.False(Act(resident, "StepAside"));
+            Assert.AreEqual((11, 10), Zone.GetEntityPosition(resident));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StepAsideAvoidsAnArmedSnareAndAllowsAnInertOne(bool spent)
+        {
+            var resident = Provider("CivilianCourtesyPart");
+            RevealStepAsideTiles(resident);
+            for (int y = 9; y <= 11; y++) for (int x = 10; x <= 12; x++)
+                if (y != 10) Place("StoneWall", x, y);
+            var snare = Place("KnotflaxSnare", 12, 10);
+            snare.GetPart<CordSnarePart>().Spent = spent;
+
+            Assert.That(Actions(resident).Any(row => row.DisabledCode == "step-aside-no-space"), Is.EqualTo(!spent));
+            Assert.That(Act(resident, "StepAside"), Is.EqualTo(spent));
+            Assert.AreEqual((spent ? 12 : 11, 10), Zone.GetEntityPosition(resident));
+            Assert.That(CordSnarePart.IsArmed(snare), Is.EqualTo(!spent));
+            Assert.Null(resident.GetEffect<RootedEffect>());
+        }
+
+        [TestCase("BeforeMove")]
+        [TestCase("AfterInventoryAction")]
+        public void StepAsidePreservesAnIndependentRelocation(string trigger)
+        {
+            var resident = Provider("CivilianCourtesyPart");
+            RevealStepAsideTiles(resident);
+            int hp = Actor.GetStatValue("Hitpoints");
+            var observer = new RelocateDuringStepAside { Zone = Zone, Resident = resident, Actor = Actor, Trigger = trigger };
+            (trigger == "BeforeMove" ? resident : Actor).AddPart(observer);
+
+            Assert.False(Act(resident, "StepAside"));
+            Assert.True(observer.Moved);
+            Assert.AreEqual((15, 10), Zone.GetEntityPosition(resident));
+            Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(hp - 1));
+        }
+
+        private sealed class RelocateDuringStepAside : Part
+        {
+            public Zone Zone;
+            public Entity Resident, Actor;
+            public string Trigger;
+            public bool Moved;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != Trigger || Moved) return true;
+                Moved = Zone.MoveEntity(Resident, 15, 10);
+                Actor.GetStat("Hitpoints").Penalty++;
+                return true;
+            }
         }
         [TestCase(false)] [TestCase(true)]
         public void OwnHealingTonicTreatsOnlyInjuredWillingPatient(bool healthy)

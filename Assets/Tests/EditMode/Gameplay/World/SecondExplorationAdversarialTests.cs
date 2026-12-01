@@ -329,7 +329,7 @@ namespace CavesOfOoo.Tests
         [Test] public void GiftOuterFailureRestoresExactDonorItemAndEmptyNpcHand()
         { var patient=Provider("CivilianEquipmentGiftPart"); var item=Carry("Dagger"); FailAfter(); Assert.False(Act(patient,"DonateEquipment|"+Id(item))); Assert.True(Pack.Objects.Contains(item)); Assert.Null(patient.GetPart<InventoryPart>().FindEquippedBodyPart(item)); Assert.AreSame(Actor,item.GetPart<PhysicsPart>().InInventory); }
         [Test] public void CourtesyOuterFailureRestoresTheActualOriginalCell()
-        { var patient=Provider("CivilianCourtesyPart"); var before=Zone.GetEntityPosition(patient); FailAfter(); Assert.False(Act(patient,"StepAside")); Assert.AreEqual(before,Zone.GetEntityPosition(patient)); }
+        { var patient=Provider("CivilianCourtesyPart"); RevealStepAsideTiles(patient); var before=Zone.GetEntityPosition(patient); FailAfter(); Assert.False(Act(patient,"StepAside")); Assert.AreEqual(before,Zone.GetEntityPosition(patient)); }
         [Test] public void OuterJarRecoveryFailureRestoresSameSeatAndOriginalLight()
         { var jar=Place("BeetleJar"); jar.AddPart(new RecoverableLampPart()); var light=jar.GetPart<LightSourcePart>(); FailAfter(); Assert.False(Act(jar,"RecoverLamp")); Assert.AreSame(light,jar.GetPart<LightSourcePart>()); Assert.AreEqual((11,10),Zone.GetEntityPosition(jar)); Assert.False(jar.GetPart<PhysicsPart>().Takeable); Assert.False(jar.HasPart<EquippablePart>()); Assert.False(Pack.Objects.Contains(jar)); }
         [Test] public void SalvageCreationCallbackCannotDoubleDismantle()

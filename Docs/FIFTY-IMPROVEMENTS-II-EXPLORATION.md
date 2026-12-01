@@ -73,7 +73,12 @@ can take anything from the chest. Its contents, key and collision stay intact.
 
 ## 37 — Ask a willing blocker to step aside
 
-**Outcome/design:** a friendly nearby idle civilian can take one real safe adjacent movement step away from the player's current line. Offer only when a valid cell exists; never move hostile, dead, immobile, engaged, dragged or footprint-ambiguous actors. Use ordinary movement vetoes; no swap or teleport. The player spends one action only when the NPC actually moves.
+**Outcome/design:** a friendly nearby idle civilian can take one real safe adjacent movement step away from the player's current line. The action needs a valid cell and a willing resident who can move. Ordinary movement vetoes apply. The player spends one action only when the NPC actually moves.
+
+Show why a willing resident cannot step aside when no visible, clear step
+is available. The checked step uses the same landing rules as a companion
+and avoids visible armed cord snares.
+An interruption can undo that step while preserving independent movement.
 
 **Source/files:** `BrainPart`, `MovementSystem.TryMoveDetailed`, `SpatialQuery`; new `CivilianCourtesyPart`. **Acceptance/counters:** blocked doorway becomes passable after a real step; sealed neighbors, movement veto, hazardous destination or newly hostile NPC do not move or charge. No new persistent AI duty is created.
 

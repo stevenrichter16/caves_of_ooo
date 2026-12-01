@@ -36,7 +36,13 @@ namespace CavesOfOoo.Scenarios.Custom
                     return offer!=null&&f.Act(worker,offer.Command)&&!chest.GetPart<ContainerPart>().IsLocked
                         &&!chest.GetPart<LockPart>().IsLocked&&TradeSystem.GetDrams(f.Actor)==94;
                 });
-                Run(ctx,"courtesy_is_real_movement",f=>{var s=f.Npc<CivilianCourtesyPart>();var old=f.Zone.GetEntityPosition(s);return f.Act(s,"StepAside")&&f.Zone.GetEntityPosition(s)!=old&&f.Zone.GetEntityPosition(f.Actor)==(10,10);});
+                Run(ctx,"courtesy_is_real_movement",f=>
+                {
+                    var resident=f.Npc<CivilianCourtesyPart>();var old=f.Zone.GetEntityPosition(resident);
+                    for(int y=old.y-1;y<=old.y+1;y++)for(int x=old.x-1;x<=old.x+1;x++)
+                    {var cell=f.Zone.GetCell(x,y);cell.IsVisible=cell.Explored=true;}
+                    return f.Act(resident,"StepAside")&&f.Zone.GetEntityPosition(resident)!=old&&f.Zone.GetEntityPosition(f.Actor)==(10,10);
+                });
                 Run(ctx,"finite_medicine_benefits_patient",f=>{var s=f.Npc<CivilianAidPart>();s.GetStat("Hitpoints").BaseValue=1;var t=f.Carry("HealingTonic");int own=f.Actor.GetStatValue("Hitpoints");return f.Act(s,"TreatPatient|"+t.ID)&&s.GetStatValue("Hitpoints")>1&&!f.Pack.Objects.Contains(t)&&f.Actor.GetStatValue("Hitpoints")==own;});
                 Run(ctx,"gift_occupies_actual_npc_hand",f=>{var s=f.Npc<CivilianEquipmentGiftPart>();var a=f.Carry("Dagger");return f.Act(s,"DonateEquipment|"+a.ID)&&!f.Pack.Objects.Contains(a)&&s.GetPart<InventoryPart>().FindEquippedBodyPart(a)!=null&&a.GetPart<PhysicsPart>().Equipped==s;});
                 Run(ctx,"body_remains_in_graveyard",f=>{var g=f.Place("Graveyard");g.AddPart(new BurialPart());var body=f.Carry("ReedbackGrazerCorpse");return f.Act(g,"InterCorpse|"+body.ID)&&g.GetPart<ContainerPart>().Contents.Contains(body)&&!f.Pack.Objects.Contains(body)&&TradeSystem.GetDrams(f.Actor)==100;});
