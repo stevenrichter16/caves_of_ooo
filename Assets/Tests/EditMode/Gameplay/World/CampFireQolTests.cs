@@ -131,6 +131,8 @@ namespace CavesOfOoo.Tests
             var torch = Carry("Torch"); Assert.True(InventorySystem.Equip(Actor, torch), "fixture: a torch in hand"); Assert.True(Act(torch, "ExtinguishTorch")); Place("Grass", 10, 11);
             var coals = Place("SpreadCookingCoals", 11, 10); coals.GetPart<FuelPart>().FuelMass = 0; coals.GetPart<ThermalPart>().Temperature = 25; Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Name == "Light"), "cold coals are not a flame to light it at");
             coals.GetPart<FuelPart>().FuelMass = 10; coals.GetPart<ThermalPart>().Temperature = 500;
+            Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Name == "Light"), "unseen coals offer no advice about their flame");
+            var cell = Zone.GetCell(11, 10); cell.IsVisible = cell.Explored = true;
             var rows = CellMenu(11, 10).Where(a => a.Name == "Light").ToArray(); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(torch, rows[0].Via); Assert.AreEqual("LightTorch", rows[0].Command);
             Assert.IsEmpty(CellMenu(10, 11).Where(a => a.Name == "Light"), "a cell with no fire"); Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.True(torch.GetPart<ThermalPart>().IsAflame);
             Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Via == torch), "a torch already lit offers nothing at all at the fire (not even to put it out: that is about the torch, not the fire)");
@@ -139,9 +141,16 @@ namespace CavesOfOoo.Tests
         [Test] public void EveryBurningFireBesideYouOffersToLightTheTorch_NotJustTheFirstTheCommandWouldUse()
         {
             var torch = Carry("Torch"); Assert.True(InventorySystem.Equip(Actor, torch)); Assert.True(Act(torch, "ExtinguishTorch"));
-            foreach (var x in new[] { 11, 9 }) { var c = Place("SpreadCookingCoals", x, 10); c.GetPart<FuelPart>().FuelMass = 10; c.GetPart<ThermalPart>().Temperature = 500; }
+            foreach (var x in new[] { 11, 9 })
+            {
+                var c = Place("SpreadCookingCoals", x, 10);
+                c.GetPart<FuelPart>().FuelMass = 10; c.GetPart<ThermalPart>().Temperature = 500;
+                var cell = Zone.GetCell(x, 10); cell.IsVisible = cell.Explored = true;
+            }
             Assert.AreEqual(1, CellMenu(11, 10).Count(a => a.Name == "Light")); Assert.AreEqual(1, CellMenu(9, 10).Count(a => a.Name == "Light"), "the second fire offers it too");
-            var far = Place("SpreadCookingCoals", 13, 10); far.GetPart<FuelPart>().FuelMass = 10; far.GetPart<ThermalPart>().Temperature = 500; Assert.IsEmpty(CellMenu(13, 10).Where(a => a.Name == "Light"), "a fire two cells off is not beside you");
+            var far = Place("SpreadCookingCoals", 13, 10); far.GetPart<FuelPart>().FuelMass = 10; far.GetPart<ThermalPart>().Temperature = 500;
+            var farCell = Zone.GetCell(13, 10); farCell.IsVisible = farCell.Explored = true;
+            Assert.IsEmpty(CellMenu(13, 10).Where(a => a.Name == "Light"), "a distant fire is not beside you");
         }
 
         [Test] public void AWornFlintSaysToKnapItWhereAFlameWasWanted()

@@ -49,7 +49,8 @@ namespace CavesOfOoo.Core
                 if (actions != null && IsCarried(e.GetParameter<Entity>("Actor")))
                 {
                     // The plain plant costs no turn in the pack (only "plant prepared bed" does); the row says so, so the interact menu charges exactly what the pack does.
-                    var here = actions.AddAction("Plant", "plant here", "PlantSeed", 'p', 20, false, ActionTime.Free);
+                    var here = actions.AddActionWithHint("Plant", "plant here", "PlantSeed",
+                        "Plant one seed where you're standing.", 'p', 20, false, ActionTime.Free);
                     var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone ?? SettlementRuntime.ActiveZone;
                     if (WorldResourceActions.ActorCurrent(actor, zone))
                     {
@@ -60,8 +61,9 @@ namespace CavesOfOoo.Core
                         {
                             var bed = zone.GetCell(x, y);
                             if ((x == origin.x && y == origin.y) || !CultivatedSoilPart.IsCultivated(zone, bed) || bed.HasObjectWithPart<CropPart>()) continue;
-                            actions.AddAction("PlantAdjacent", "plant prepared bed (" + x + "," + y + ")",
-                                AdjacentPrefix + Uri.EscapeDataString(zone.ZoneID) + "|" + x + "|" + y, '\0', 19).AtCell(x, y).InGroup(ToolGroups.Plant);
+                            actions.AddActionWithHint("PlantAdjacent", "plant prepared bed (" + x + "," + y + ")",
+                                AdjacentPrefix + Uri.EscapeDataString(zone.ZoneID) + "|" + x + "|" + y,
+                                "Plant one seed in this prepared bed.", '\0', 19).AtCell(x, y).InGroup(ToolGroups.Plant);
                         }
                     }
                 }

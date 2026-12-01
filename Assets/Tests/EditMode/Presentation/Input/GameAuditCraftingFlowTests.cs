@@ -156,6 +156,137 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Field(rows[index], "RecipeWeight"));
         }
 
+        [TestCase(1, 1)]
+        [TestCase(2, 0)]
+        public void ProofingCountsOnlyAFlaskItCanActuallyFill(int flaskStack, int expected)
+        {
+            WithStockLiquids(() =>
+            {
+                var reagent = Give(Player, "FrostLichen");
+                GiveFlask(flaskStack);
+                var action = InventorySystem.GetActions(Player, reagent).Single(row => row.RecipeId == "proofing:cold");
+                Assert.AreEqual(expected == 0, action.IsDisabled);
+                Assert.AreEqual(("Compatible flask with room", expected, 1), ReadIngredients(action, reagent).Last());
+                var vesselCount = typeof(BrewingService).GetMethod("VesselCount", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.AreEqual(flaskStack, vesselCount.Invoke(null, new object[] { Player }));
+            });
+        }
+
+        [Test]
+        public void RecipeRefreshKeepsTheExactProofingFlaskWhenItsVolumeChanges()
+        {
+            WithStockLiquids(() =>
+            {
+                var reagent = Carry("FrostLichen", 2);
+                var flasks = new[] { GiveFlask(1), GiveFlask(1) };
+                OpenRecipes();
+                var rows = (IList)Get("_craftRows");
+                var choices = Enumerable.Range(0, rows.Count)
+                    .Where(i => (Field(rows[i], "RecipeAction") as InventoryAction)?.RecipeId == "proofing:cold").ToArray();
+                Assert.AreEqual(2, choices.Length);
+                int index = choices[1];
+                var before = (InventoryAction)Field(rows[index], "RecipeAction");
+                var destination = flasks.Single(item => before.Command.EndsWith("|" + Uri.EscapeDataString(item.ID), StringComparison.Ordinal));
+                var other = flasks.Single(item => item != destination);
+                Set("_craftCursorIndex", index);
+
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.True(UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual(true, Call("ConsumePendingPackRecipeTurn"));
+                Call("RefreshAfterPackRecipe");
+
+                var selected = (InventoryAction)Field(rows[(int)Get("_craftCursorIndex")], "RecipeAction");
+                Assert.True(UI.IsOpen);
+                Assert.False(selected.IsDisabled);
+                Assert.AreEqual(before.Command, selected.Command);
+                Assert.AreNotEqual(before.Display, selected.Display);
+                Assert.AreEqual(1, reagent.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(2, destination.GetPart<LiquidVesselPart>().Volume);
+                Assert.Zero(other.GetPart<LiquidVesselPart>().Volume);
+            });
+        }
+
+        private static void WithStockLiquids(Action run)
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var initialized = typeof(LiquidRegistry).GetField("_initialized", flags);
+            var registry = (Dictionary<string, LiquidDefinition>)typeof(LiquidRegistry).GetField("_byId", flags).GetValue(null);
+            bool priorInitialized = LiquidRegistry.IsInitialized;
+            var priorLiquids = new Dictionary<string, LiquidDefinition>(registry);
+            try
+            {
+                LiquidRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions").Select(asset => asset.text));
+                run();
+            }
+            finally
+            {
+                registry.Clear();
+                foreach (var pair in priorLiquids) registry.Add(pair.Key, pair.Value);
+                initialized.SetValue(null, priorInitialized);
+            }
+        }
+
+        [TestCase(1, 12, 1, 1)]
+        [TestCase(2, 12, 0, 0)]
+        [TestCase(1, 1, 0, 1)]
+        public void DistillationCountsOnlySeparateReceiversWithRoomForTheChosenYield(
+            int flaskStack, int capacity, int waterReceivers, int crustReceivers)
+        {
+            var still = Item("AlchemyStill");
+            Assert.True(Zone.AddEntity(still, 10, 11));
+            var fire = Item("SpreadCookingCoals");
+            fire.GetPart<FuelPart>().MaxFuel = 50;
+            fire.GetPart<FuelPart>().FuelMass = 25;
+            fire.GetPart<ThermalPart>().Temperature = 500;
+            Assert.True(Zone.AddEntity(fire, 9, 10));
+            Assert.True(Zone.AddEntity(Item("Floor"), 10, 10));
+            var ground = Zone.GetEntityCell(Player);
+            ground.IsVisible = ground.Explored = true;
+
+            var feed = GiveFlask(1, 12, 4, "brine");
+            GiveFlask(flaskStack, capacity);
+            var worldActions = InventorySystem.GetActions(Player, still);
+            var catalog = typeof(Entity).Assembly.GetType("CavesOfOoo.Core.PackRecipeCatalog", true);
+            var recipes = ((InventoryActionList)catalog.GetMethod("Build", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { Factory })).Actions;
+            Check("still:distill-water", "DistillBrine", waterReceivers);
+            Check("still:distill-crust", "DistillBrineKeepCrust", crustReceivers);
+
+            void Check(string recipeId, string command, int expected)
+            {
+                Assert.AreEqual(expected > 0, worldActions.Any(row => row.Name == command && !row.IsDisabled));
+                var action = recipes.Single(row => row.RecipeId == recipeId);
+                var ingredients = ReadIngredients(action);
+                Assert.AreEqual(("Separate empty flask", expected, 1), ingredients.Last());
+                Assert.AreEqual(("Brine measures", 4, 4), ingredients.First());
+            }
+
+            feed.GetPart<LiquidVesselPart>().Volume = 2;
+            var partial = ReadIngredients(recipes.Single(row => row.RecipeId == "still:distill-water"));
+            Assert.AreEqual(("Brine measures", 2, 4), partial.First());
+        }
+
+        private List<(string Name, int Have, int Need)> ReadIngredients(InventoryAction action, Entity source = null)
+        {
+            var type = typeof(Entity).Assembly.GetType("CavesOfOoo.Core.PackRecipeRequirements", true);
+            var requirements = type.GetMethod("Read", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { Factory, Player, action, source });
+            return (List<(string Name, int Have, int Need)>)Field(requirements, "Ingredients");
+        }
+
+        private Entity GiveFlask(int count, int capacity = 12, int volume = 0, string liquid = "")
+        {
+            var item = Item("LiquidFlask");
+            var vessel = item.GetPart<LiquidVesselPart>();
+            vessel.Capacity = capacity;
+            vessel.Volume = volume;
+            vessel.LiquidId = liquid;
+            if (item.GetPart<StackerPart>() is { } stack) stack.StackCount = count;
+            else if (count > 1) item.AddPart(new StackerPart { StackCount = count });
+            Assert.True(Inventory.AddObject(item));
+            return item;
+        }
+
         [Test]
         public void EnterOpensTheSelectedRecipeCategoryAndLeavesOtherCategoriesCollapsed()
         {

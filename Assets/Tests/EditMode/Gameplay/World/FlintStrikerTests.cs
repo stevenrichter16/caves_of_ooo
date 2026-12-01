@@ -60,6 +60,7 @@ namespace CavesOfOoo.Tests
         [Test] public void ARealFireIsUsedBeforeTheStrikerAndCostsNoStrike_Counter()
         {
             var torch = DarkTorch(); var s = Striker(); Place("SpreadCookingCoals", 9, 10);
+            var fireCell = Zone.GetCell(9, 10); fireCell.IsVisible = fireCell.Explored = true;
             Assert.True(Act(torch, "LightTorch")); Assert.True(torch.GetPart<ThermalPart>().IsAflame); Assert.AreEqual(20, Strikes(s), "a burning fire in reach is free; the flint is kept");
         }
 
@@ -102,7 +103,9 @@ namespace CavesOfOoo.Tests
         [Test] public void TheRelightRowSaysWhenItWillSpendAStrikeAndNotWhenAFireIsUsed()
         {
             var coals = ColdCoals(); var s = Striker(); StringAssert.Contains("(1 strike, 20 left)", Actions(coals).Single(a => a.Command == "RelightCookingFire").Display);
-            Pack.RemoveObject(s); Place("Campfire", 9, 10); Assert.False(Actions(coals).Single(a => a.Command == "RelightCookingFire").Display.Contains("strike"), "a real fire costs nothing");
+            Pack.RemoveObject(s); Place("Campfire", 9, 10);
+            var fireCell = Zone.GetCell(9, 10); fireCell.IsVisible = fireCell.Explored = true;
+            Assert.False(Actions(coals).Single(a => a.Command == "RelightCookingFire").Display.Contains("strike"), "a real fire costs nothing");
         }
 
         [Test] public void AStrikeSpentInALightingThatLaterFailsIsGivenBack()

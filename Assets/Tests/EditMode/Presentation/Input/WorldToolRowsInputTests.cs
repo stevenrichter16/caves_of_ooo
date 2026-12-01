@@ -146,6 +146,7 @@ namespace CavesOfOoo.Tests
                 s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Plant));
                 Assert.AreEqual("Plant a seed here", Title(s));
                 CollectionAssert.AreEquivalent(new[] { "knotflax seed", "pitchpod seed", "<< back" }, s.Actions.Select(row => row.Display));
+                Assert.True(s.Actions.Where(row => row.Via != null).All(row => row.Hint == "Plant one seed in this prepared bed."));
                 s.Choose(s.Actions.Single(row => row.Display == "pitchpod seed"));
                 Assert.True(pack.Contains(knotflax));
                 Assert.False(pack.Contains(pitchpod));

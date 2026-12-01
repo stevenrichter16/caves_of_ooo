@@ -10,8 +10,7 @@ namespace CavesOfOoo.Core
         {
             if (!WorldResourceActions.ActorCurrent(actor, zone)) yield break;
             foreach (var flame in GroundFiresBeside(actor, zone, exclude))
-                if (WorldResourceActions.DisclosedGroundOccupant(flame, zone, zone.GetEntityCell(flame)))
-                    yield return flame;
+                yield return flame;
             var pack = actor.GetPart<InventoryPart>();
             if (pack == null) yield break;
             foreach (var item in pack.EquippedItems.Values.Concat(pack.Objects).Distinct())
@@ -34,8 +33,8 @@ namespace CavesOfOoo.Core
         internal static Entity Find(Entity actor, Zone zone, Entity exclude)
         {
             if (!WorldResourceActions.ActorCurrent(actor, zone)) return null;
-            foreach (var source in zone.GetReadOnlyEntities())
-                if (source != exclude && WorldResourceActions.Ground(source, zone) && SpatialQuery.Distance(zone, actor, source) <= 1 && Hot(source)) return source;
+            var groundFire = GroundFiresBeside(actor, zone, exclude).FirstOrDefault();
+            if (groundFire != null) return groundFire;
             var pack = actor.GetPart<InventoryPart>(); if (pack == null) return null;
             var torch = FireStarting.LitTorch(actor, exclude);
             if (torch != null) return torch;
@@ -59,7 +58,18 @@ namespace CavesOfOoo.Core
         {
             var striker = source?.GetPart<FlintStrikerPart>();
             if (striker != null) return striker.Spend(actor, tx, use);
-            if (source?.SpatialZone != null) return Hot(source);
+            if (source?.SpatialZone is Zone sourceZone)
+            {
+                var sourceCell = sourceZone.GetEntityCell(source);
+                var actorCell = sourceZone.GetEntityCell(actor);
+                bool Current() => actorCell != null && sourceZone.GetEntityCell(actor) == actorCell
+                    && WorldResourceActions.DisclosedGroundOccupant(source, sourceZone, sourceCell)
+                    && sourceZone.GetEntityCell(source) == sourceCell && SpatialQuery.Distance(sourceZone, actor, source) <= 1
+                    && Hot(source);
+                if (!Current()) return false;
+                tx.BeforeCommit(Current);
+                return true;
+            }
             if (!FireStarting.UsableTorch(actor, source)) return false;
             var zone = actor.SpatialZone;
             var origin = zone?.GetEntityCell(actor);
@@ -67,7 +77,8 @@ namespace CavesOfOoo.Core
                 && FireStarting.UsableTorch(actor, source));
             return true;
         }
-        /// <summary>Every burning fire standing on the ground beside (or under) the actor: the places a torch could be lit at. Looks only at the cells around the actor, so it costs the same in any size of zone.</summary>
+
+        /// <summary>Every visible burning fire on the ground beside or under the actor.</summary>
         internal static System.Collections.Generic.List<Entity> GroundFiresBeside(Entity actor, Zone zone, Entity exclude)
         {
             var found = new System.Collections.Generic.List<Entity>(); var at = zone == null || actor == null ? null : zone.GetEntityCell(actor);
@@ -76,7 +87,9 @@ namespace CavesOfOoo.Core
             {
                 var cell = zone.GetCell(at.X + dx, at.Y + dy); if (cell == null) continue;
                 foreach (var source in cell.Occupants)
-                    if (source != null && source != exclude && !found.Contains(source) && WorldResourceActions.Ground(source, zone) && SpatialQuery.Distance(zone, actor, source) <= 1 && Hot(source)) found.Add(source);
+                    if (source != null && source != exclude && !found.Contains(source)
+                        && WorldResourceActions.DisclosedGroundOccupant(source, zone, zone.GetEntityCell(source))
+                        && SpatialQuery.Distance(zone, actor, source) <= 1 && Hot(source)) found.Add(source);
             }
             return found;
         }

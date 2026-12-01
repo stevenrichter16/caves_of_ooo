@@ -84,6 +84,31 @@ namespace CavesOfOoo.Tests
             Assert.True(h.GetPart<LightSourcePart>().Enabled, "the glow is on as the flame takes, not at the next turn's end");
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void DefaultRelightUsesOnlyADisclosedFireBeforeAFlintStriker(bool visible, bool carryStriker)
+        {
+            var hearth = Hearth();
+            var hearthCell = Zone.GetEntityCell(hearth);
+            hearthCell.IsVisible = hearthCell.Explored = true;
+            var fire = Place("Campfire", 9, 10);
+            fire.GetPart<ThermalPart>().Temperature = 450;
+            fire.GetPart<FuelPart>().FuelMass = 10;
+            var fireCell = Zone.GetEntityCell(fire);
+            fireCell.IsVisible = fireCell.Explored = visible;
+            var striker = carryStriker ? Striker().GetPart<FlintStrikerPart>() : null;
+
+            var row = WorldInteractionSystem.GatherActions(hearth, Actor).Single(a => a.Name == "RelightCookingFire");
+            Assert.AreEqual(!visible && !carryStriker, row.IsDisabled);
+            if (striker != null)
+                Assert.AreEqual(!visible, row.Display.Contains("1 strike"));
+            Assert.AreEqual(visible || carryStriker, Act(hearth, "RelightCookingFire"));
+            Assert.AreEqual(visible || carryStriker, hearth.GetPart<ThermalPart>().IsAflame);
+            if (striker != null)
+                Assert.AreEqual(visible ? 20 : 19, striker.Strikes);
+        }
+
         [Test] public void FeedingAColdHearthLeavesItDark_Counter()
         {
             var h = Hearth(0, 25); Carry("SalvagedTimber"); Assert.True(Act(h, "FeedCookingFire")); Assert.False(h.GetPart<LightSourcePart>().Enabled, "fed but not lit");

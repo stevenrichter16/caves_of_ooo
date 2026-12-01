@@ -21,7 +21,7 @@ namespace CavesOfOoo.Tests
         void Hold()=>inventory.Equip(torch,"Hand");
         bool Act(string command)=>InventorySystem.PerformAction(actor,torch,command,zone);
         void End(){var e=GameEvent.New("EndTurn");e.SetParameter("Zone",(object)zone);actor.FireEventAndRelease(e);}
-        Entity Fire(int x=11){var fire=factory.CreateEntity("Campfire");zone.AddEntity(fire,x,10);return fire;}
+        Entity Fire(int x=11){var fire=factory.CreateEntity("Campfire");zone.AddEntity(fire,x,10);var cell=zone.GetCell(x,10);cell.IsVisible=cell.Explored=true;return fire;}
         [Test] public void FreshTorch_HasExplicitLightPartAndHandEquipment()
         {Assert.NotNull(torch.GetPart("TorchLight"));Assert.AreEqual("Hand",torch.GetPart<EquippablePart>()?.Slot);}
         [Test] public void OrdinaryEquip_SplitsOneTorchFromStack()

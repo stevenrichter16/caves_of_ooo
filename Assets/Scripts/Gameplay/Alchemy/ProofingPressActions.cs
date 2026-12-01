@@ -17,15 +17,15 @@ namespace CavesOfOoo.Core
 
         internal static bool IsCommand(string command) => command != null && command.StartsWith(Prefix, StringComparison.Ordinal);
 
-        /// <summary>A carried single flask whose contents are consistent; null otherwise (a waterskin, a stack of flasks, a malformed vessel).</summary>
-        static LiquidVesselPart Flask(Entity actor, Entity item)
+        /// <summary>A carried single flask with compatible contents and enough room for the requested coats.</summary>
+        internal static LiquidVesselPart CompatibleFlask(Entity actor, Entity item, ProofingElement element, int units = 0)
         {
             var vessel = item?.GetPart<LiquidVesselPart>(); var stack = item?.GetPart<StackerPart>();
             if (vessel == null || vessel.ParentEntity != item || item.HasPart<WaterskinPart>() || item.HasTag("Creature") || item.HasTag("Terrain")) return null;
             if (!WorldResourceActions.Carried(actor, item) || (stack != null && stack.StackCount != 1)) return null;
             if (vessel.Capacity <= 0 || vessel.Volume < 0 || vessel.Volume > vessel.Capacity) return null;
-            if (vessel.Volume == 0 ? !string.IsNullOrEmpty(vessel.LiquidId) : string.IsNullOrEmpty(vessel.LiquidId)) return null;
-            return vessel;
+            if (vessel.Volume == 0 ? !string.IsNullOrEmpty(vessel.LiquidId) : vessel.LiquidId != element.Liquid) return null;
+            return vessel.Capacity - vessel.Volume >= units ? vessel : null;
         }
 
         /// <summary>" You have seen heat here (steam vent)." when the viewer has seen that element's harm in this place, else empty.</summary>
@@ -57,7 +57,7 @@ namespace CavesOfOoo.Core
                 var candidates = new List<(Entity flask, LiquidVesselPart vessel)>(); int shortOfRoom = 0, roomLeft = 0;
                 foreach (var item in pack.Objects)
                 {
-                    var vessel = Flask(actor, item); if (vessel == null || (vessel.Volume > 0 && vessel.LiquidId != element.Liquid)) continue;
+                    var vessel = CompatibleFlask(actor, item, element); if (vessel == null) continue;
                     if (vessel.Capacity - vessel.Volume < units) { shortOfRoom++; roomLeft = Math.Max(roomLeft, vessel.Capacity - vessel.Volume); continue; }
                     candidates.Add((item, vessel));
                 }
@@ -96,9 +96,10 @@ namespace CavesOfOoo.Core
             var fields = command.Split('|'); if (fields.Length != 3) return Reject(actor, reagent, "malformed-selection");
             var element = ProofingRegistry.ById(fields[1]); var pack = actor?.GetPart<InventoryPart>();
             if (element == null || pack == null || !WorldResourceActions.ActorCurrent(actor, zone) || !WorldResourceActions.Carried(actor, reagent, single: false)) return Reject(actor, reagent, "unavailable");
-            var flask = WorldResourceActions.ExactCarried(actor, fields[2]); var vessel = Flask(actor, flask);
+            var flask = WorldResourceActions.ExactCarried(actor, fields[2]);
             int units = ProofingRegistry.Units(reagent, element); var liquid = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(element.Liquid) : null;
-            if (vessel == null || units <= 0 || liquid == null || (vessel.Volume > 0 && vessel.LiquidId != element.Liquid) || vessel.Capacity - vessel.Volume < units) return Reject(actor, reagent, "invalid-flask-or-room");
+            var vessel = CompatibleFlask(actor, flask, element, units);
+            if (vessel == null || units <= 0 || liquid == null) return Reject(actor, reagent, "invalid-flask-or-room");
             bool own = tx == null; tx ??= new InventoryTransaction();
             try
             {

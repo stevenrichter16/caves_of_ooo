@@ -169,15 +169,17 @@ namespace CavesOfOoo.Core
             && item.ID != actor.ID
             && item.Parts.Count(p => p is LiquidVesselPart) == 1 && item.GetPart<LiquidVesselPart>()?.ParentEntity == item
             && item.GetPart<LiquidVesselPart>().Capacity > 0 && !item.HasTag("Creature") && !item.HasTag("Terrain");
-        static bool BatchFeed(LiquidVesselPart part) => part.LiquidId == "brine" && part.Volume >= Feed && part.Volume <= part.Capacity;
+        static int BrineMeasures(LiquidVesselPart part) => part.LiquidId == "brine" && part.Volume > 0 && part.Volume <= part.Capacity ? part.Volume : 0;
+        internal static int BrineMeasures(Entity actor, Entity item) => Vessel(actor, item) ? BrineMeasures(item.GetPart<LiquidVesselPart>()) : 0;
         static bool EmptyReceiver(LiquidVesselPart part, int yield) =>
             part.LiquidId == "" && part.Volume == 0 && part.Capacity >= yield;
+        internal static bool CanReceive(Entity actor, Entity item, bool keepCrust) =>
+            Vessel(actor, item) && EmptyReceiver(item.GetPart<LiquidVesselPart>(), keepCrust ? CrustWater : Water);
 
         static Plan Make(Entity actor, LiquidSettlingPart still, Zone zone, Entity source, Entity receiver, Entity fire, bool keepCrust)
         {
-            if (!Context(actor, still, zone) || source == receiver || !Vessel(actor, source) || !Vessel(actor, receiver)
-                || source.ID == receiver.ID || !BatchFeed(source.GetPart<LiquidVesselPart>())
-                || !EmptyReceiver(receiver.GetPart<LiquidVesselPart>(), keepCrust ? CrustWater : Water)
+            if (!Context(actor, still, zone) || source == receiver || BrineMeasures(actor, source) < Feed
+                || !CanReceive(actor, receiver, keepCrust) || source.ID == receiver.ID
                 || !still.DistillationFireReady(zone, fire, Fuel)) return null;
             var factory = keepCrust ? AlchemyStillPart.Factory : null;
             var template = keepCrust ? QualifiedCrust(factory) : null;
@@ -189,7 +191,7 @@ namespace CavesOfOoo.Core
         {
             if (actions == null || !Context(actor, still, zone)) return;
             var items = actor.GetPart<InventoryPart>().Objects.Where(e => Vessel(actor, e)).OrderBy(e => e.ID, StringComparer.Ordinal).ToArray();
-            var sources = items.Where(e => BatchFeed(e.GetPart<LiquidVesselPart>())).ToArray();
+            var sources = items.Where(e => BrineMeasures(e.GetPart<LiquidVesselPart>()) >= Feed).ToArray();
             var receivers = items.Where(e => EmptyReceiver(e.GetPart<LiquidVesselPart>(), CrustWater)).ToArray();
             var fire = sources.Length > 0 && receivers.Length > 0 ? still.DistillationFire(zone) : null;
             bool anyWater = false, anyCrust = false;

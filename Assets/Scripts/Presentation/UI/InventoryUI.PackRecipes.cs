@@ -226,11 +226,16 @@ namespace CavesOfOoo.Rendering
             string recipeId = previous.RecipeAction?.RecipeId;
             if (recipeId != null)
             {
-                int matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId
-                    && row.Item == previous.Item && row.RecipeAction.Display == previous.RecipeAction.Display);
+                bool ReadyRecipe(CraftRow row) => row.RecipeAction?.RecipeId == recipeId && !row.RecipeAction.IsDisabled;
+                int matching = _craftRows.FindIndex(row => ReadyRecipe(row) && row.Item == previous.Item
+                    && row.RecipeAction.Command == previous.RecipeAction.Command);
                 if (matching < 0)
-                    matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId
-                        && (row.Item == previous.Item || !row.RecipeAction.IsDisabled));
+                    matching = _craftRows.FindIndex(row => ReadyRecipe(row) && row.Item == previous.Item
+                        && row.RecipeAction.Display == previous.RecipeAction.Display);
+                if (matching < 0)
+                    matching = _craftRows.FindIndex(row => ReadyRecipe(row) && row.Item == previous.Item);
+                if (matching < 0)
+                    matching = _craftRows.FindIndex(ReadyRecipe);
                 if (matching < 0)
                     matching = _craftRows.FindIndex(row => row.RecipeAction?.RecipeId == recipeId);
                 if (matching >= 0) _craftCursorIndex = matching;

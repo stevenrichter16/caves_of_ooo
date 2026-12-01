@@ -231,9 +231,8 @@ namespace CavesOfOoo.Core
             if (element == null) return;
             SelectedOrMatch("Reagent with " + element.Property, item => ProofingRegistry.Units(item, element) > 0);
             int needed = _source == null ? 1 : Math.Max(1, ProofingRegistry.Units(_source, element));
-            Match("Compatible flask with room", item => item.GetPart<LiquidVesselPart>() is { } flask
-                && !item.HasEffect<BrokenEffect>() && (flask.Volume == 0 || flask.LiquidId == element.Liquid)
-                && flask.Capacity - flask.Volume >= needed);
+            Add("Compatible flask with room", 1, _pack?.Objects.Count(item =>
+                ProofingPressActions.CompatibleFlask(_actor, item, element, needed) != null) ?? 0);
         }
 
         private void SelectedOrMatch(string label, Func<Entity, bool> match) =>
@@ -258,12 +257,18 @@ namespace CavesOfOoo.Core
             bool clay = id == "bake-clay";
             int fuel = brine ? BrineDistillation.Fuel : clay ? LiquidSettlingPart.ClayFuel : LiquidSettlingPart.FuelPerBatch;
             Tools.Add($"Lit fire with {fuel} fuel" + (brine || clay ? "" : " or a hot vent"));
-            string liquid = brine ? "brine" : LiquidSettlingPart.Feed;
-            int amount = brine ? BrineDistillation.Feed : clay ? LiquidSettlingPart.ClayRatio : LiquidSettlingPart.Ratio;
-            Add(brine ? "Brine measures" : "Bog mire measures", amount, Carries(item =>
-                !item.HasEffect<BrokenEffect>() && item.GetPart<LiquidVesselPart>()?.LiquidId == liquid)
+            if (brine)
+            {
+                Add("Brine measures", BrineDistillation.Feed, _pack?.Objects
+                    .Select(item => BrineDistillation.BrineMeasures(_actor, item)).DefaultIfEmpty(0).Max() ?? 0);
+                Add("Separate empty flask", 1, _pack?.Objects.Count(item =>
+                    BrineDistillation.CanReceive(_actor, item, id == "distill-crust")) ?? 0);
+                return;
+            }
+            int amount = clay ? LiquidSettlingPart.ClayRatio : LiquidSettlingPart.Ratio;
+            Add("Bog mire measures", amount, Carries(item =>
+                !item.HasEffect<BrokenEffect>() && item.GetPart<LiquidVesselPart>()?.LiquidId == LiquidSettlingPart.Feed)
                 .Select(item => item.GetPart<LiquidVesselPart>().Volume).DefaultIfEmpty(0).Max());
-            if (brine) Add("Separate empty flask", 1, BrewingService.VesselCount(_actor));
         }
 
         private static string[] Tags(string text) => (text ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
