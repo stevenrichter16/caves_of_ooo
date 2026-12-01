@@ -460,18 +460,22 @@ namespace CavesOfOoo.Core
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Writes <see cref="PreviewForge"/>'s answer onto the weapon.
-        /// Deliberately contains no math of its own — see ForgePreview's
-        /// anti-drift note.
-        /// </summary>
+        internal static ForgePreview PreviewRefit(Entity weapon, WeaponComponentPart blade, WeaponComponentPart haft,
+            WeaponComponentPart binding)
+        {
+            var preview = PreviewForge(blade, haft, binding);
+            if (weapon.HasTag(SharpTinkerModification.ModTag))
+                preview.PenBonus += SharpTinkerModification.PenetrationBonus;
+            return preview;
+        }
+
         internal static void ApplyComponentStats(
             Entity weapon,
             WeaponComponentPart blade,
             WeaponComponentPart haft,
             WeaponComponentPart binding)
         {
-            ForgePreview preview = PreviewForge(blade, haft, binding);
+            ForgePreview preview = PreviewRefit(weapon, blade, haft, binding);
 
             MeleeWeaponPart melee = weapon.GetPart<MeleeWeaponPart>();
             if (melee == null)
@@ -501,11 +505,7 @@ namespace CavesOfOoo.Core
         private static void RestorePermanentModifications(Entity weapon)
         {
             var labels = new List<string>(4);
-            if (weapon.HasTag(SharpTinkerModification.ModTag))
-            {
-                weapon.GetPart<MeleeWeaponPart>().PenBonus += SharpTinkerModification.PenetrationBonus;
-                labels.Add(SharpTinkerModification.Adjective);
-            }
+            if (weapon.HasTag(SharpTinkerModification.ModTag)) labels.Add(SharpTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementPaleSalt>()) labels.Add(PaleSaltTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementChoirIron>()) labels.Add(ChoirIronTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementGlowQuartz>()) labels.Add(GlowQuartzTinkerModification.Adjective);

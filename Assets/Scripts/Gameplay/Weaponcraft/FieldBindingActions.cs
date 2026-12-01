@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     {
         const string Prefix="FieldBinding|";
         internal static bool IsCommand(string command)=>command?.StartsWith(Prefix,StringComparison.Ordinal)==true;
-        sealed class Menu { internal readonly Dictionary<string,Quote> Quotes=new Dictionary<string,Quote>(); }
+        sealed class Menu { internal Dictionary<string, Quote> Quotes = new Dictionary<string, Quote>(); }
         static readonly ConditionalWeakTable<Entity,Menu> Menus=new ConditionalWeakTable<Entity,Menu>();
         sealed class Payload
         {
@@ -100,14 +100,24 @@ namespace CavesOfOoo.Core
             var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
             if(e.ID=="GetInventoryActions")
             {
-                var menu=Menus.GetValue(weapon,_=>new Menu());menu.Quotes.Clear();
+                var menu = Menus.GetValue(weapon, _ => new Menu());
+                var previous = menu.Quotes;
+                menu.Quotes = new Dictionary<string, Quote>();
                 if(actor?.GetPart<InventoryPart>() is not InventoryPart pack)return true;
                 foreach(var replacement in pack.Objects.ToArray())
                 {
                     var quote=Create(actor,weapon,replacement,zone);if(quote==null)continue;
-                    string token=Guid.NewGuid().ToString("N");menu.Quotes[token]=quote;
+                    // Closing a reader rebuilds the inventory while its item popup stays open.
+                    // Keep its selection only while the exact terms and tool are still valid.
+                    var prior = previous.FirstOrDefault(pair => pair.Value.Actor == actor && pair.Value.Zone == zone
+                        && pair.Value.Replacement == replacement && pair.Value.Cutting.Tool == quote.Cutting.Tool
+                        && pair.Value.Current());
+                    string token = prior.Key ?? Guid.NewGuid().ToString("N");
+                    menu.Quotes[token] = quote;
                     var preview = PackRecipeEffects.FromBlueprint(quote.Factory, replacement.BlueprintName);
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("field-binding","replace binding with "+InventoryPart.GetUnitDisplayName(replacement)+"; old binding destroyed (1 action, cutter kept)",Prefix+token,'\0',19,false,ActionTime.OneAction)
+                    e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint("field-binding",
+                        "replace binding with " + InventoryPart.GetUnitDisplayName(replacement) + " (old binding lost)", Prefix + token,
+                        DescribeQuote(quote), '\0', 19, false, ActionTime.OneAction)
                         .AsRecipe(PackRecipeCategory.EquipmentWork, InventoryPart.GetUnitDisplayName(weapon), "",
                             effects: string.IsNullOrEmpty(preview.Details) ? null : "Replacement binding\n" + preview.Details,
                             highlights: preview.Highlights?.Select(highlight => highlight + " (binding)").ToArray(),
@@ -135,6 +145,27 @@ namespace CavesOfOoo.Core
             if(!Final())return true;tx.BeforeCommit(Final);
             PreparationActions.Complete(tx,actor,weapon,command,"You replace the binding. The old binding is cut away and lost; the head and haft are kept.");
             e.Handled=true;return false;
+        }
+
+        private static string DescribeQuote(Quote quote)
+        {
+            var melee = quote.Weapon.GetPart<MeleeWeaponPart>();
+            var before = quote.Weapon.GetPart<WeaponAssemblyPart>().BindingBlueprint;
+            var oldBinding = MaterialProcessActions.Label(quote.Factory, before);
+            var replacement = InventoryPart.GetUnitDisplayName(quote.Replacement);
+            var cutter = InventoryPart.GetUnitDisplayName(quote.Cutting.Tool);
+            var result = WeaponForgingService.PreviewRefit(quote.Weapon, quote.Blade, quote.Haft, quote.Binding);
+            return $"Cut away and lose {oldBinding}. Use 1 {replacement}. Keep the blade, haft and {cutter}. One action.\n"
+                + $"Hit bonus: {melee.HitBonus} to {result.HitBonus}\n"
+                + $"Penetration: {melee.PenBonus} to {result.PenBonus}";
+        }
+
+        internal static string DescribeSelection(Entity actor, Entity weapon, Zone zone, string command)
+        {
+            if (!IsCommand(command) || !Menus.TryGetValue(weapon, out var menu)
+                || !menu.Quotes.TryGetValue(command.Substring(Prefix.Length), out var quote)
+                || quote.Actor != actor || quote.Zone != zone || !quote.Current()) return null;
+            return DescribeQuote(quote);
         }
     }
 }

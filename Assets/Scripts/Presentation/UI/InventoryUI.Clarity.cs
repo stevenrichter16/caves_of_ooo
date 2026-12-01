@@ -124,6 +124,13 @@ namespace CavesOfOoo.Rendering
                         return CompanionCareActions.DescribeSelection(PlayerEntity, item, CurrentZone, action.Command);
                     }
                     if (action.Command == "put_container") return InventoryDecisionDetails.Container(PlayerEntity, CurrentZone, action.Container, item);
+                    if (FieldBindingActions.IsCommand(action.Command))
+                    {
+                        subject = item;
+                        return item.GetDisplayName() + "\n\n"
+                            + (FieldBindingActions.DescribeSelection(PlayerEntity, item, CurrentZone, action.Command)
+                                ?? "This binding choice has changed. Reopen the item menu.");
+                    }
                     if (action.Command == "disassemble")
                     {
                         subject = item;
