@@ -67,41 +67,137 @@ namespace CavesOfOoo.Core
             fault.RemoveBrokenWithUndo(tx); return !item.HasEffect<BrokenEffect>();
         }
     }
-    public sealed class RentalDeskPart : SecondExplorationServicePart
+    public sealed class RentalDeskPart : SecondExplorationServicePart, IInventoryActionReceiptOwner
     {
+        const string Return = "ReturnRental";
+        const string ReturnPrefix = Return + "|";
         public override string Name => "RentalDesk";
-        protected override string[] Verbs => new[] { "ReturnRental", "BuyRental" };
+        protected override string[] Verbs => new[] { Return, "BuyRental" };
         protected override bool Civilian => ParentEntity?.HasTag("Creature") == true;
         bool Loan(Entity actor, Entity item) => SecondExplorationActions.OwnedExact(actor, item) && SecondExplorationActions.Units(item) == 1
             && item.GetPart<RentalPart>() is RentalPart loan && loan.InkPaid >= 0 && loan.LessorBlueprintName == ParentEntity.BlueprintName;
+
+        public bool OwnsInventoryReceipt(string command) => command?.StartsWith(ReturnPrefix, StringComparison.Ordinal) == true;
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            string command = e.GetStringParameter("Command");
+            if (e.ID != "InventoryAction" || !OwnsInventoryReceipt(command) || command.IndexOf('|', ReturnPrefix.Length) < 0)
+                return base.HandleEvent(e);
+            if (!RouteWorkMenu.Act(ParentEntity, e)) return true;
+            SecondExplorationActions.Report(e.GetParameter<InventoryTransaction>("InventoryTransaction"),
+                e.GetParameter<Entity>("Actor"), ParentEntity, command);
+            e.Handled = true;
+            return false;
+        }
+
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
         {
-            foreach (var item in SecondExplorationActions.Owned(actor).Where(e => Loan(actor, e)))
+            var loans = SecondExplorationActions.Owned(actor).Where(e => Loan(actor, e)).ToArray();
+            RouteWorkMenu.Rows(ParentEntity, actor, zone, a, loans.Select(item => QuoteReturn(actor, zone, item)), true);
+            foreach (var item in loans)
             {
-                Offer(a, "(+" + (int)Math.Floor(item.GetPart<RentalPart>().InkPaid * RentalSystem.REFUND_FRACTION) + " Ink) return " + item.GetDisplayName(), SecondExplorationActions.Choice("ReturnRental", item));
                 int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), ParentEntity);
                 if (price > 0) Offer(a, "(" + price + "dr; no Ink refund) buy " + item.GetDisplayName(), SecondExplorationActions.Choice("BuyRental", item));
             }
         }
+
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             var item = SecondExplorationActions.Selected(actor, command); if (!Loan(actor, item) || !tx.TryClaim(item, actor, command)) return false;
+            if (OwnsInventoryReceipt(command))
+            {
+                var quote = QuoteReturn(actor, zone, item);
+                if (!tx.TryClaimAction(actor) || !quote.Before() || !quote.Apply(tx) || !quote.After()) return false;
+                tx.BeforeCommit(quote.After);
+                return true;
+            }
+
             var loan = item.GetPart<RentalPart>();
-            if (command.StartsWith("BuyRental|", StringComparison.Ordinal))
+            int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), ParentEntity);
+            if (!SecondExplorationActions.Pay(tx, actor, ParentEntity, price)) return false;
+            tx.Do(() => item.RemovePart(loan), () => { if (!item.Parts.Contains(loan)) item.AddPart(loan); });
+            return true;
+        }
+
+        RouteWorkMenu.Entry QuoteReturn(Entity actor, Zone zone, Entity item)
+        {
+            var desk = ParentEntity;
+            var pack = actor.GetPart<InventoryPart>();
+            var stock = desk.GetPart<InventoryPart>();
+            var origin = zone.GetEntityCell(actor);
+            var counter = zone.GetEntityCell(desk);
+            var loan = item.GetPart<RentalPart>();
+            var physics = item.GetPart<PhysicsPart>();
+            string itemId = item.ID, blueprint = item.BlueprintName, lessor = loan.LessorBlueprintName, display = item.GetDisplayName();
+            int paid = loan.InkPaid, refund = RentalSystem.GetRefund(paid);
+
+            bool Context() => ParentEntity == desk && Current(actor, zone) && zone.GetEntityCell(actor) == origin
+                && zone.GetEntityCell(desk) == counter && actor.GetPart<InventoryPart>() == pack
+                && stock?.ParentEntity == desk && desk.GetPart<InventoryPart>() == stock && pack != stock
+                && item.ID == itemId && item.BlueprintName == blueprint && item.GetPart<PhysicsPart>() == physics
+                && loan.InkPaid == paid && loan.LessorBlueprintName == lessor
+                && desk.BlueprintName == lessor && RentalSystem.GetInk(actor) <= int.MaxValue - refund;
+            bool Matches(Entity other) => other == item || other?.ID == itemId;
+            bool Before() => Context() && Loan(actor, item) && item.GetPart<RentalPart>() == loan && loan.ParentEntity == item
+                && pack.Objects.Concat(pack.EquippedItems.Values).Where(Matches).Distinct().Count() == 1
+                && !stock.Objects.Concat(stock.EquippedItems.Values).Any(Matches);
+            bool After() => Context() && item.GetPart<RentalPart>() == loan && loan.ParentEntity == item
+                && SecondExplorationActions.Carried(desk, item, true)
+                && !pack.Objects.Concat(pack.EquippedItems.Values).Any(Matches) && pack.FindEquippedBodyPart(item) == null;
+
+            bool Transfer(InventoryTransaction tx)
             {
-                int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), ParentEntity);
-                if (!SecondExplorationActions.Pay(tx, actor, ParentEntity, price)) return false;
+                if (actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true || !Before()) return false;
+                if (physics.Equipped == actor)
+                {
+                    var context = new InventoryContext(actor, zone);
+                    var unequip = new UnequipCommand(item, emitSuccessMessage: false);
+                    if (!unequip.Validate(context).IsValid || !unequip.Execute(context, tx).Success) return false;
+                }
+                if (!Before() || !SecondExplorationActions.Carried(actor, item)) return false;
+
+                var from = InventoryTransferSnapshot.Capture(pack, item);
+                var to = InventoryTransferSnapshot.Capture(stock, item);
+                bool placed = false;
+                tx.Do(null, () =>
+                {
+                    // Restore only custody still belonging to this transfer. A
+                    // callback may have moved the loan to the ground or another owner.
+                    if (item.GetPart<PhysicsPart>() != physics || item.SpatialZone != null || physics.Equipped != null) return;
+                    bool atCounter = physics.InInventory == desk && stock.Objects.Contains(item);
+                    if (!atCounter && (placed || physics.InInventory != null)) return;
+                    to.Restore();
+                    if (actor.GetPart<InventoryPart>() == pack && !pack.Objects.Concat(pack.EquippedItems.Values).Any(Matches))
+                        from.Restore();
+                    else
+                    {
+                        physics.InInventory = null;
+                        var home = actor.SpatialZone?.GetEntityCell(actor) ?? origin;
+                        home.ParentZone.AddEntity(item, home.X, home.Y);
+                    }
+                });
+                if (!from.Apply(() => to.Apply(() => pack.RemoveObject(item) && (placed = stock.AddRetrievedObject(item))))
+                    || !from.ClaimChanges(tx, actor, Return) || !to.ClaimChanges(tx, actor, Return)) return false;
+
+                tx.DeferInkCredit(actor, refund);
+                // Keep the loan marker while the handoff is provisional. It
+                // prevents a callback re-renting or selling the item mid-return.
+                tx.AfterCommit(() =>
+                {
+                    item.RemovePart(loan);
+                    MessageLog.Add($"You return {display} and recover {refund} Ink.");
+                });
+                return true;
             }
-            else
+
+            return new RouteWorkMenu.Entry
             {
-                if (item.GetPart<PhysicsPart>().Equipped == actor)
-                { var context = new InventoryContext(actor, zone); var unequip = new UnequipCommand(item); if (!unequip.Validate(context).IsValid || !unequip.Execute(context, tx).Success) return false; }
-                if (!Current(actor, zone) || !Loan(actor, item) || !SecondExplorationActions.Transfer(tx, actor, actor, ParentEntity, item, command)) return false;
-                int old = RentalSystem.GetInk(actor), refund = (int)Math.Floor(loan.InkPaid * RentalSystem.REFUND_FRACTION);
-                if (old > int.MaxValue - refund) return false;
-                tx.Do(() => RentalSystem.SetInk(actor, old + refund), () => RentalSystem.SetInk(actor, RentalSystem.GetInk(actor) - refund));
-            }
-            tx.Do(() => item.RemovePart(loan), () => { if (!item.Parts.Contains(loan)) item.AddPart(loan); }); return true;
+                Actor = actor, Zone = zone, Cell = counter, Claims = new[] { item },
+                Key = SecondExplorationActions.Choice(Return, item), Label = $"(+{refund} Ink) return {display}",
+                Hint = "Return this exact loan for the displayed Ink refund.",
+                Before = Before, After = After, Apply = Transfer
+            };
         }
     }
     public sealed class GuestLockerPart : SecondExplorationServicePart

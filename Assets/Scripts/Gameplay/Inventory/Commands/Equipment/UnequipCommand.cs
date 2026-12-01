@@ -272,6 +272,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 || context.Actor?.GetPart<InventoryPart>() != context.Inventory)
                 return false;
 
+            // A later gameplay event can take custody before the outer command
+            // rolls back. Never put an independently placed item back on the body.
+            var physics = item.GetPart<PhysicsPart>();
+            if (item.SpatialZone != null || physics?.InInventory != null && physics.InInventory != context.Actor
+                || physics?.Equipped != null && physics.Equipped != context.Actor) return false;
+
             var inventory = context.Inventory;
 
             if (snapshot.BodyParts.Count > 0)

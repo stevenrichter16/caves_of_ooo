@@ -13,8 +13,9 @@ Status: planning → M1 in progress
 
 **Player-visible behaviour (the invariants):**
 
-1. Player has a separate **Ink** wallet, distinct from Drams. Starts at 0; can
-   only be increased by content (quest reward, conversation `GiveInk` action).
+1. Player has a separate **Ink** wallet, distinct from Drams and measured
+   liquid ink. Content rewards, eligible sealed vials and rental returns can
+   increase the wallet balance.
 2. A new NPC, the **Inkbound Quartermaster**, exposes three dialogue branches:
    "Browse rentals", "Return a weapon", "Goodbye".
 3. Browsing rentals offers a curated list (3 weapons in v1). Each line shows
@@ -38,6 +39,20 @@ Status: planning → M1 in progress
   provides reflectively.
 
 ---
+
+### Return a single loan at the counter
+
+Use C beside Tally's Quartermaster or Quillhold's loan shelf. Each return row
+quotes half the original Ink payment, rounded down, for the selected physical
+loan. A worn or damaged weapon can be returned. Returning a studied volume
+keeps the learned skill. A completed return takes one action.
+
+The quote checks the same counter, borrower, item and original terms before
+settling. A changed or interrupted quote cannot refund a different loan. The
+counter takes custody and the wallet receives Ink in the same transaction.
+An independent move during an interrupted handoff keeps the loan wherever it
+ended up, with its rental marker and condition intact. Dialogue still offers
+its original bulk-return choice at the Quartermaster.
 
 ## 2. Verification Sweep — corrections before code
 

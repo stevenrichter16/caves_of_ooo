@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
@@ -94,6 +95,208 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(wrongLessor, Pack.Objects.Contains(selected));
             Assert.AreEqual(!wrongLessor, desk.GetPart<InventoryPart>().Objects.Contains(selected));
         }
+
+        [TestCase("LoanerDagger", false)]
+        [TestCase("LoanerSpear", false)]
+        [TestCase("LoanerLongsword", false)]
+        [TestCase("QuillholdLoanWardGleam", true)]
+        [TestCase("QuillholdLoanDryingBreeze", true)]
+        public void AuthoredRentalReturnsTheExactLoanForTheOriginalQuotedRefund(string blueprint, bool library)
+        {
+            var desk = library ? Place("QuillholdLoanShelf") : Provider("RentalDeskPart", "Quartermaster");
+            var stock = desk.GetPart<InventoryPart>();
+            var item = Factory.CreateEntity(blueprint);
+            Assert.True(stock.AddObject(item));
+            Assert.True(library ? Act(desk, "BorrowVolume|" + Id(item)) : RentalSystem.TryRent(Actor, desk, item));
+            int purse = RentalSystem.GetInk(Actor), refund = item.GetPart<RentalPart>().InkPaid / 2;
+            var skills = Actor.GetPart<CavesOfOoo.Skills.SkillsPart>();
+            string lesson = null;
+            BrokenEffect damage = null;
+            if (library)
+            {
+                lesson = item.GetPart<GrimoirePart>().SkillClassName;
+                Assert.False(skills.HasSkill(lesson));
+                Assert.True(Act(item, "ReadGrimoire"));
+                Assert.True(skills.HasSkill(lesson));
+            }
+            else if (blueprint == "LoanerDagger")
+            {
+                Assert.True(InventorySystem.Equip(Actor, item));
+                damage = new BrokenEffect();
+                Assert.True(item.ApplyEffect(damage));
+            }
+
+            var row = ReturnOffer(desk);
+            Assert.That(row.Display, Does.Contain($"+{refund} Ink"));
+            Assert.True(Act(desk, row.Command));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(purse + refund));
+            Assert.False(Pack.Objects.Contains(item));
+            Assert.That(stock.Objects.Count(entry => entry == item), Is.EqualTo(1));
+            Assert.False(item.HasPart<RentalPart>());
+            if (library) Assert.True(skills.HasSkill(lesson));
+            if (damage != null) Assert.AreSame(damage, item.GetEffect<BrokenEffect>());
+            Assert.False(Act(desk, row.Command));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(purse + refund));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AReturnOfferCannotSubstituteANewRefundOrAnotherPhysicalLoan(bool replaceItem)
+        {
+            var desk = Provider("RentalDeskPart", "Quartermaster");
+            var quoted = Rental(desk);
+            var oldRow = ReturnOffer(desk);
+            var selected = quoted;
+            if (replaceItem)
+            {
+                Assert.True(Pack.RemoveObject(quoted));
+                selected = Rental(desk);
+                selected.ID = quoted.ID;
+            }
+            else quoted.GetPart<RentalPart>().InkPaid = 20;
+
+            Assert.False(Act(desk, oldRow.Command));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(100));
+            Assert.True(Pack.Objects.Contains(selected));
+            Assert.IsTrue(selected.HasPart<RentalPart>());
+            Assert.False(desk.GetPart<InventoryPart>().Objects.Contains(selected));
+
+            var fresh = ReturnOffer(desk);
+            Assert.That(fresh.Display, Does.Contain(replaceItem ? "+6 Ink" : "+10 Ink"));
+            Assert.True(Act(desk, fresh.Command));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(replaceItem ? 106 : 110));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InterruptedReturnKeepsTheRentalAndNeverExposesProvisionalInk(bool replacePack)
+        {
+            var desk = Provider("RentalDeskPart", "Quartermaster");
+            var loaned = Rental(desk, "Dagger", equipped: true);
+            Assert.True(loaned.ApplyEffect(new BrokenEffect()));
+            var loan = loaned.GetPart<RentalPart>();
+            var probe = new InterruptRentalReturn { Desk = desk, Item = loaned, Zone = Zone, ReplacePack = replacePack };
+            Actor.AddPart(probe);
+            var row = ReturnOffer(desk);
+            Assert.That(row.Display, Does.Contain("+6 Ink"));
+
+            Assert.False(Act(desk, row.Command));
+            Assert.True(probe.Moved);
+            Assert.That(probe.InkBeforeCommit, Is.EqualTo(100));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(100));
+            Assert.AreSame(loan, loaned.GetPart<RentalPart>());
+            Assert.True(loaned.HasEffect<BrokenEffect>());
+            Assert.AreSame(Zone.GetCell(10, replacePack ? 10 : 11), Zone.GetEntityCell(loaned));
+            Assert.False(Pack.Objects.Contains(loaned));
+            Assert.False(Pack.EquippedItems.ContainsValue(loaned));
+            Assert.False(desk.GetPart<InventoryPart>().Objects.Contains(loaned));
+        }
+
+        [Test]
+        public void ReturnSettlesBeforeAnyPostCommitObserverCanMoveTheDesk()
+        {
+            var desk = Provider("RentalDeskPart", "Quartermaster");
+            var deskPart = desk.GetPart<RentalDeskPart>();
+            var loaned = Rental(desk);
+            var probe = new MoveDeskAfterCommit { Zone = Zone };
+            desk.RemovePart(deskPart);
+            desk.AddPart(probe);
+            desk.AddPart(deskPart);
+
+            Assert.True(Act(desk, ReturnOffer(desk).Command));
+            Assert.True(probe.Moved);
+            Assert.That(probe.InkAtCommit, Is.EqualTo(106));
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(106));
+            Assert.True(desk.GetPart<InventoryPart>().Objects.Contains(loaned));
+            Assert.False(loaned.HasPart<RentalPart>());
+        }
+
+        [Test]
+        public void HandingBackALoanDoesNotExposeItForReRentalBeforeCommit()
+        {
+            var desk = Provider("RentalDeskPart", "Quartermaster");
+            var stock = desk.GetPart<InventoryPart>();
+            var item = Factory.CreateEntity("LoanerDagger");
+            Assert.True(stock.AddObject(item));
+            Assert.True(RentalSystem.TryRent(Actor, desk, item));
+            int expected = RentalSystem.GetInk(Actor) + item.GetPart<RentalPart>().InkPaid / 2;
+            var probe = new TryRentDuringReturn { Desk = desk, Item = item };
+            Actor.AddPart(probe);
+
+            Assert.True(Act(desk, ReturnOffer(desk).Command));
+            Assert.True(probe.Attempted);
+            Assert.False(probe.Rented);
+            Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(expected));
+            Assert.True(stock.Objects.Contains(item));
+            Assert.False(item.HasPart<RentalPart>());
+        }
+
+        private InventoryAction ReturnOffer(Entity desk) => Actions(desk).Single(row =>
+            row.Command.StartsWith("ReturnRental|", StringComparison.Ordinal));
+
+        private sealed class MoveDeskAfterCommit : Part
+        {
+            public Zone Zone;
+            public bool Moved;
+            public int InkAtCommit;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "InventoryAction") return true;
+                var actor = e.GetParameter<Entity>("Actor");
+                var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+                Action move = () =>
+                {
+                    InkAtCommit = RentalSystem.GetInk(actor);
+                    Moved = Zone.MoveEntity(ParentEntity, 14, 14);
+                };
+                typeof(InventoryTransaction).GetMethod("AfterCommit", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(transaction, new object[] { move });
+                return true;
+            }
+        }
+
+        private sealed class TryRentDuringReturn : Part
+        {
+            public Entity Desk;
+            public Entity Item;
+            public bool Attempted;
+            public bool Rented;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction")
+                {
+                    Attempted = true;
+                    Rented = RentalSystem.TryRent(ParentEntity, Desk, Item);
+                }
+                return true;
+            }
+        }
+
+        private sealed class InterruptRentalReturn : Part
+        {
+            public Entity Desk;
+            public Entity Item;
+            public Zone Zone;
+            public bool ReplacePack;
+            public bool Moved;
+            public int InkBeforeCommit;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction") return true;
+                InkBeforeCommit = RentalSystem.GetInk(ParentEntity);
+                if (ReplacePack)
+                {
+                    Moved = ParentEntity.RemovePart(ParentEntity.GetPart<InventoryPart>());
+                    ParentEntity.AddPart(new InventoryPart { MaxWeight = 200 });
+                }
+                else Moved = Desk.GetPart<InventoryPart>().RemoveObject(Item) && Zone.AddEntity(Item, 10, 11);
+                return true;
+            }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void BuyOutExactWornLoanPreservesEquipmentAndInk(bool insufficient)
         {

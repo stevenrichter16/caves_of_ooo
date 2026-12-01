@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core.Inventory
             = new ConditionalWeakTable<Entity, InventoryTransaction>();
         private readonly List<Entity> _claimedItems = new List<Entity>();
         private readonly List<IDisposable> _actionLeases = new List<IDisposable>();
-        private readonly Dictionary<Entity, long> _currencyDeltas = new Dictionary<Entity, long>();
+        private readonly Dictionary<(Entity Actor, string Property), long> _currencyDeltas = new();
         private List<Action> _committedObservers;
         private List<Func<bool>> _commitConditions;
         private List<CurrencyChange> _sealedCurrencyChanges;
@@ -55,6 +55,8 @@ namespace CavesOfOoo.Core.Inventory
 
         internal void DeferCurrencyDebit(Entity actor, int amount) => AddCurrencyDelta(actor, -(long)amount);
 
+        internal void DeferInkCredit(Entity actor, int amount) => AddCurrencyDelta(actor, amount, RentalSystem.INK_PROP);
+
         /// <summary>Queue both sides of a purchase/sale. Commit publishes all resulting
         /// purses before notifying observers, so no listener sees half a payment.</summary>
         internal void DeferCurrencyTransfer(Entity payer, Entity receiver, int amount)
@@ -62,11 +64,12 @@ namespace CavesOfOoo.Core.Inventory
             AddCurrencyDelta(payer, -(long)amount);
             AddCurrencyDelta(receiver, amount);
         }
-        private void AddCurrencyDelta(Entity actor, long amount)
+        private void AddCurrencyDelta(Entity actor, long amount, string property = TradeSystem.CURRENCY_PROP)
         {
             if (_completed || ActionCommitted) throw new InvalidOperationException("Transaction payment is already sealed.");
-            _currencyDeltas.TryGetValue(actor, out long pending);
-            _currencyDeltas[actor] = pending + amount;
+            var balance = (actor, property);
+            _currencyDeltas.TryGetValue(balance, out long pending);
+            _currencyDeltas[balance] = pending + amount;
         }
 
         /// <summary>Protect a participating item until commit/rollback. Direct nested
@@ -180,21 +183,22 @@ namespace CavesOfOoo.Core.Inventory
                 changes = new List<CurrencyChange>(_currencyDeltas.Count);
                 foreach (var delta in _currencyDeltas)
                 {
-                    int before = TradeSystem.GetDrams(delta.Key);
+                    var (actor, property) = delta.Key;
+                    int before = actor.GetIntProperty(property, 0);
                     long after = before + delta.Value;
                     if (after < 0 || after > int.MaxValue)
                     {
                         Diag.Record("event", delta.Value < 0 ? "CurrencyDebitRejected" : "CurrencyCreditRejected",
-                            actor: delta.Key, target: delta.Key,
+                            actor: actor, target: actor,
                             payload: new { amount = delta.Value, reason = after < 0 ? "insufficient_currency" : "currency_overflow" });
                         throw new InvalidOperationException(after < 0 ? "There is not enough currency." : "You cannot carry that much currency.");
                     }
-                    if (after != before) changes.Add(new CurrencyChange(delta.Key, before, (int)after));
+                    if (after != before) changes.Add(new CurrencyChange(actor, property, before, (int)after));
                 }
                 // SetIntProperty notifies synchronously. Write the validated batch
                 // first; preserve its normal notification shape below after commit.
                 foreach (var change in changes)
-                    change.Actor.IntProperties[TradeSystem.CURRENCY_PROP] = change.After;
+                    change.Actor.IntProperties[change.Property] = change.After;
             }
             _currencyDeltas.Clear();
             _commitConditions = null;
@@ -222,9 +226,11 @@ namespace CavesOfOoo.Core.Inventory
             {
                 Diag.Record("event", change.After > change.Before ? "CurrencyCreditApplied" : "CurrencyDebitApplied",
                     actor: change.Actor, target: change.Actor,
-                    payload: new { amount = (long)change.After - change.Before, dramsAfter = change.After });
+                    payload: change.Property == TradeSystem.CURRENCY_PROP
+                        ? (object)new { amount = (long)change.After - change.Before, dramsAfter = change.After }
+                        : new { amount = (long)change.After - change.Before, inkAfter = change.After });
                 var notification = GameEvent.New("IntPropertyChanged");
-                notification.SetParameter("Name", TradeSystem.CURRENCY_PROP);
+                notification.SetParameter("Name", change.Property);
                 notification.SetParameter("OldValue", change.Before); notification.SetParameter("NewValue", change.After);
                 try { change.Actor.FireEvent(notification); }
                 catch (Exception error)
@@ -232,7 +238,7 @@ namespace CavesOfOoo.Core.Inventory
                     // A post-commit observer cannot turn paid goods into a failed
                     // acquisition or stop another recipient receiving its notification.
                     Diag.Record("event", "CurrencyObserverFailed", actor: change.Actor, target: change.Actor,
-                        payload: new { property = TradeSystem.CURRENCY_PROP, error = error.GetType().Name, message = error.Message });
+                        payload: new { property = change.Property, error = error.GetType().Name, message = error.Message });
                 }
                 finally { notification.Release(); }
             }
@@ -240,8 +246,10 @@ namespace CavesOfOoo.Core.Inventory
         private readonly struct CurrencyChange
         {
             internal readonly Entity Actor;
+            internal readonly string Property;
             internal readonly int Before, After;
-            internal CurrencyChange(Entity actor, int before, int after) { Actor = actor; Before = before; After = after; }
+            internal CurrencyChange(Entity actor, string property, int before, int after)
+            { Actor = actor; Property = property; Before = before; After = after; }
         }
 
         public void Rollback()
