@@ -54,6 +54,7 @@ the head from Peat Works made a sound field-hafted mallet. The old anvil
 offered the same blank while the mallet was loose. Equipping the mallet
 removed that offer from the anvil menu. The new receipt keeps track of
 the exact tool and grip without changing the ordinary forge option.
+[Wielded mallet playtest](Verification/MachineSystems/AnvilWieldedHammer20261201/README.md)
 
 ## Source corrections and boundaries
 

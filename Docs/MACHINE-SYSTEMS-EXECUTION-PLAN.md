@@ -6,8 +6,12 @@ baseline assembled a mallet from the existing Peat Works head,
 reclaimed timber and braided cord. The old anvil's option disappeared
 when the player equipped it. Both equipped native cases initially
 failed, both loose controls passed, and all 282 focused checks passed
-after the change. Mac candidate verification is pending.
-[Reclamation](MACHINE-RECLAMATION-PROCESSING.md#cold-dressing-at-a-separate-anvil)
+after the change. The signed universal Mac `9a92aa961` offered
+the work at the same anvil with mallet 33219 still held. Reading
+was free. One action used blank 33215 and produced spike 33220.
+Fresh Continue retained the same equipment and spike.
+[Reclamation](MACHINE-RECLAMATION-PROCESSING.md#cold-dressing-at-a-separate-anvil) ·
+[Mac playtest](Verification/MachineSystems/AnvilWieldedHammer20261201/README.md)
 
 **A boxed perch pickup explains the blocked leg — December 1, 2026.**
 At The Second Bowl, Sella's unavailable pickup row can distinguish

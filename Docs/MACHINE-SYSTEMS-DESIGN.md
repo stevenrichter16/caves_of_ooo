@@ -1679,6 +1679,12 @@ The same ready-station, permission, custody and transaction rules govern
 payment. The reclamation forge and the eleven other machine gates remain open.
 [Evidence](Verification/MachineSystems/AnvilColdDressing20261126/README.md)
 
+The same anvil operation now accepts a qualified hammer already
+wielded in valid hands. The work receipt keeps the exact tool and
+grip. In Mac play the player kept the newly assembled peat mallet
+equipped while dressing the reclaimed blank.
+[Wielded hammer](Verification/MachineSystems/AnvilWieldedHammer20261201/README.md)
+
 **Gantry takes equivalent grain from two routes — November 26 UTC, 2026.**
 Current seeds 64 and 2 used the existing regional request. One followed
 the merchant's directions, and the other brought public grain already
