@@ -130,7 +130,7 @@ namespace CavesOfOoo.Core
     /// The only Part home/base owns (design 5.2): the definition key and the one timestamp readers need. Primitives and strings only. It hosts the verbs:
     /// a carried kit offers "set down" in the pack menu, a standing fixture offers "take up" and "hand over" in the world menu.
     /// </summary>
-    public sealed class PackableFixturePart : Part, IDescribeState, IMenuStatus, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
+    public sealed class PackableFixturePart : Part, IDescribeQuickWorldState, IMenuStatus, IStationReadinessGuard, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
     {
         public string Kind = "";
 

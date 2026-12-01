@@ -23,6 +23,9 @@ namespace CavesOfOoo.Core
         string DescribeState(DescribeContext context);
     }
 
+    /// <summary>A state reader whose disclosure rules also support the quick world reader's cell and viewer.</summary>
+    public interface IDescribeQuickWorldState : IDescribeState { }
+
     /// <summary>
     /// Implemented by a Part that adds lines to the status block at the top of its interact (C) menu, where a station can show the live state of the thing the menu is for (a still's
     /// mix and what it would make). Read each time the menu opens, so a menu that reopens after a toggle shows the new state. Not used for pile cells.
@@ -55,7 +58,7 @@ namespace CavesOfOoo.Core
         }
 
         public static void Collect(Entity owner, bool full, Zone zone, Cell cell, Entity viewer, List<string> into,
-            Func<Part, bool> include = null)
+            Func<Part, bool> include = null, bool restrictQuickContext = false)
         {
             if (owner == null || into == null) return;
             string deskLamp = QuillholdDeskLighting.Describe(owner, zone ?? owner.SpatialZone);
@@ -70,10 +73,14 @@ namespace CavesOfOoo.Core
                     ordered.Add((d.Order, i, d));
             ordered.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.index.CompareTo(b.index));
             var context = new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = full };
+            var fallback = restrictQuickContext && !full
+                ? new DescribeContext { Owner = owner, Zone = owner.SpatialZone }
+                : context;
             for (int i = 0; i < ordered.Count; i++)
             {
                 string line;
-                try { line = ordered[i].part.DescribeState(context); }
+                var part = ordered[i].part;
+                try { line = part.DescribeState(part is IDescribeQuickWorldState ? context : fallback); }
                 catch (Exception error)
                 {
                     if (Diag.IsChannelEnabled("event")) Diag.Record("event", "DescribeStateFailed", target: owner, payload: new { part = ordered[i].part.GetType().Name, error = error.GetType().Name, message = error.Message });

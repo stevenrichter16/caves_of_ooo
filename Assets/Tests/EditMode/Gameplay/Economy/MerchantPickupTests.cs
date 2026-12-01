@@ -27,6 +27,7 @@ namespace CavesOfOoo.Tests
             _ = new TurnManager();
             zone = new Zone("MerchantPickupTest");
             seller = CinderholdCompositionTests.Player();
+            seller.ID = "pickup-seller";
             seller.AddPart(new PhysicsPart { Solid = true, Takeable = false });
             buyer = factory.CreateEntity("Weaponsmith");
             worker = factory.CreateEntity("CinderholdWorkshopPorter");
@@ -166,6 +167,101 @@ namespace CavesOfOoo.Tests
 
         private string PickupSlip(Entity target, Entity viewer)
             => string.Join("\n", WorldActionMenuUI.BuildStatusLinesFor(target, zone.GetEntityCell(target), zone, viewer));
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BookedCampBoxExplainsWhyOpenIsUnavailableAndReopensAfterRelease(bool cancel)
+        {
+            var contents = box.GetPart<ContainerPart>();
+            var at = zone.GetEntityCell(box);
+            at.Explored = at.IsVisible = true;
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            Assert.True(zone.MoveEntity(seller, 18, 10));
+
+            var open = WorldMenuLayout.Target(box, at, seller).SingleOrDefault(row => row.Name == "Open");
+            Assert.NotNull(open, "A booked box still explains its Open action.");
+            Assert.True(open.IsDisabled);
+            Assert.AreEqual("pickup-reserved", open.DisabledCode);
+            Assert.That(open.DisabledReason.ToLowerInvariant(), Does.Contain("contents")
+                .And.Contain("stay").And.Contain("pickup or cancellation"));
+            Assert.False(Act(box, "OpenContainer"), "A stale Open action cannot bypass the reservation.");
+            foreach (var item in new[] { moss, spare })
+                Assert.False(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(box, item), seller, zone).Success);
+            CollectionAssert.AreEqual(new[] { moss, spare }, contents.Contents);
+            Assert.AreSame(box, moss.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(box, spare.GetPart<PhysicsPart>().InInventory);
+
+            if (cancel)
+            {
+                Assert.True(zone.MoveEntity(seller, 9, 10));
+                Assert.True(Act(buyer, Row(buyer, Cancel).Command));
+                CollectionAssert.AreEqual(new[] { moss, spare }, contents.Contents);
+                Assert.AreSame(box, moss.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(3, moss.GetPart<StackerPart>().StackCount);
+                Assert.True(zone.MoveEntity(seller, 18, 10));
+            }
+            else
+            {
+                WalkUntil(MerchantPickupPhase.Carrying);
+                CollectionAssert.AreEqual(new[] { spare }, contents.Contents);
+                Assert.AreSame(worker, moss.GetPart<PhysicsPart>().InInventory);
+                Assert.AreEqual(3, moss.GetPart<StackerPart>().StackCount);
+            }
+
+            Assert.AreSame(box, spare.GetPart<PhysicsPart>().InInventory);
+            open = WorldMenuLayout.Target(box, at, seller).Single(row => row.Name == "Open");
+            Assert.False(open.IsDisabled);
+            Assert.AreEqual("OpenContainer", open.Command);
+            Assert.True(Act(box, open.Command));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(box, spare), seller, zone).Success);
+            Assert.AreSame(seller, spare.GetPart<PhysicsPart>().InInventory);
+            Assert.False(contents.Contents.Contains(spare));
+        }
+
+        [Test]
+        public void BookedCampBoxDistinguishesSellerLotFromOtherContentsWithoutDisclosingThem()
+        {
+            var at = zone.GetEntityCell(box);
+            at.Explored = at.IsVisible = true;
+            spare.GetPart<RenderPart>().DisplayName = "private timber marker";
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            var outsider = CinderholdCompositionTests.Player();
+            outsider.ID = "pickup-outsider";
+            outsider.AddPart(new PhysicsPart { Takeable = false });
+            Assert.True(zone.AddEntity(outsider, 18, 10));
+
+            var sellerStatus = PickupSlip(box, seller);
+            Assert.That(sellerStatus, Does.Contain("3 fire-moss").And.Contain("reserved in this box"));
+            Assert.That(sellerStatus.ToLowerInvariant(), Does.Contain("other items").And.Contain("stay"));
+            var examine = box.GetPart<ExaminablePart>();
+            Assert.That(examine.BuildWorldExamineLine(zone, at, seller), Does.Contain("3 fire-moss reserved in this box")
+                .And.Contain("Other items stay in the box"));
+            Assert.That(examine.BuildWorldExamineLine(zone, at, outsider), Does.Not.Contain("3 fire-moss")
+                .And.Not.Contain("Payment held"));
+            var publicStatus = PickupSlip(box, outsider).ToLowerInvariant();
+            Assert.That(publicStatus, Does.Not.Contain("fire-moss").And.Not.Contain("timber")
+                .And.Not.Contain("other items").And.Not.Contain("payment held"));
+            var publicOpen = WorldMenuLayout.Target(box, at, outsider).Single(row => row.Name == "Open");
+            Assert.True(publicOpen.IsDisabled);
+            Assert.That(publicOpen.DisabledReason.ToLowerInvariant(), Does.Not.Contain("fire-moss")
+                .And.Not.Contain("timber").And.Not.Contain("payment"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UndisclosedBookedBoxDoesNotShowTheNewAccessOrSpareStockLines(bool hiddenRenderer)
+        {
+            var cell = zone.GetEntityCell(box);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(Act(buyer, Row(buyer, Book).Command));
+            Assert.True(zone.MoveEntity(seller, 18, 10));
+            if (hiddenRenderer) box.GetPart<RenderPart>().Visible = false;
+            else cell.IsVisible = false;
+
+            Assert.False(WorldMenuLayout.Target(box, cell, seller).Any(row => row.Name == "Open"));
+            Assert.That(PickupSlip(box, seller), Does.Not.Contain("Other items stay"));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.EqualTo(new[] { moss, spare }));
+        }
 
         [Test]
         public void BuyerGroupsNewPickupArrangementsAndKeepsCancelAndStopDirect()

@@ -185,9 +185,12 @@ namespace CavesOfOoo.Core
             // The state lines come from one collector (film, kitchen, dressing, oil, contained liquid, repair, trap, and any Part added later).
             bool fieldRig = FieldWorkRigRules.Payload(ParentEntity);
             var stateLines = new System.Collections.Generic.List<string>();
-            StateReader.Collect(ParentEntity, false, ParentEntity?.SpatialZone, null, null, stateLines,
+            bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+            StateReader.Collect(ParentEntity, false, disclosed ? zone : ParentEntity?.SpatialZone,
+                disclosed ? cell : null, disclosed ? viewer : null, stateLines,
                 part => (!(part is RepairablePart) || !fieldRig && repair == null)
-                    && (!(part is PlaceSiteObjectPart) || repair == null));
+                    && (!(part is PlaceSiteObjectPart) || repair == null), restrictQuickContext: disclosed);
             for (int i = 0; i < stateLines.Count; i++) baseLine += "\n" + stateLines[i];
             if (ParentEntity?.HasPart<CultivatedSoilPart>() == true)
                 baseLine += "\nTilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.";

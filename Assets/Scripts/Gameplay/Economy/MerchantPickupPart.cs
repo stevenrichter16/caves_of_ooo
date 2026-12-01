@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
 
     // One funded local sale. The box stays installed, and the material keeps
     // its identity from the seller's box through the carrier to the buyer.
-    public sealed partial class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
+    public sealed partial class MerchantPickupPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         private const string Book = "MerchantPickupBook|", Cancel = "MerchantPickupCancel|", Pay = "MerchantPickupPay|";
 
@@ -63,7 +63,14 @@ namespace CavesOfOoo.Core
                 switch (Phase)
                 {
                     case MerchantPickupPhase.Collecting:
-                        lines.Add(Pending(zone) ? $"{lot} reserved in {source}." : "The reserved lot is unavailable for pickup.");
+                        if (Pending(zone))
+                        {
+                            lines.Add($"{lot} reserved in {source}.");
+                            if (WorldResourceActions.DisclosedGroundOccupant(box, zone, context.Cell)
+                                && box.GetPart<ContainerPart>() is { } storage && storage.Contents.Any(item => item != null && item != Cargo))
+                                lines.Add("Other items stay in the box until pickup or cancellation.");
+                        }
+                        else lines.Add("The reserved lot is unavailable for pickup.");
                         if (Funded) lines.Add($"Payment held: {DramAmount(Price)}. Ready after delivery to {PickupBuyerName}.");
                         if (CellStatusReadout.IsDisclosedCell(zone, zone.GetCell(LandingX, LandingY))
                             && zone.GetEntityCell(viewer) == zone.GetCell(LandingX, LandingY))
@@ -527,7 +534,7 @@ namespace CavesOfOoo.Core
         }
     }
 
-    public sealed class MerchantPickupCarrierPart : Part, IInventoryActionReceiptOwner, IDescribeState
+    public sealed class MerchantPickupCarrierPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState
     {
         public override string Name => "MerchantPickupCarrier";
         public Entity Buyer;

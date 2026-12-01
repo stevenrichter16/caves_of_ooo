@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     public enum PeatClayOrderPhase { Open, AwaitingPickup, Returning, Delivered, HandedOver, Lost, KeptAfterRepair }
 
     /// <summary>One local clay purchase retained by the original cutters' notice.</summary>
-    public sealed partial class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
+    public sealed partial class PeatWorksClayOrderPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         internal const int Price = 16;
         internal const string BookPrefix = "PeatClayBook|";

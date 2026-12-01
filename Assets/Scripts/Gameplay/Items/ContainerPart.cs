@@ -147,6 +147,13 @@ namespace CavesOfOoo.Core
                         if (ParentEntity?.GetPart<LockPart>()?.IsLocked != true)
                             actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
                     }
+                    else if (OffersStorageView && LocalPorterReservationPart.Blocks(ParentEntity))
+                    {
+                        var zone = ParentEntity.SpatialZone;
+                        if (WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, zone?.GetEntityCell(ParentEntity)))
+                            actions.AddDisabled("Open", "open", "pickup-reserved",
+                                "This container is reserved for a delivery. Its contents stay here until pickup or cancellation.", 'o', 30);
+                    }
                     else if (AllowsCleanAccess)
                     {
                         if (OffersStorageView)

@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
     }
 
     // The public loading point stores only the exact reserved lot in its pack.
-    public sealed class MerchantPickupHandoffPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
+    public sealed class MerchantPickupHandoffPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "MerchantPickupHandoff";
         public Entity Buyer;

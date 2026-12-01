@@ -76,7 +76,7 @@ namespace CavesOfOoo.Core
     }
 
     /// <summary>Binds a visiting cutter to the original rig at Peat Works.</summary>
-    public sealed class PeatWorksCutterPart : Part, IDescribeState, IMenuStatus, IInventoryActionReceiptOwner, ITraderStockPolicy
+    public sealed class PeatWorksCutterPart : Part, IDescribeQuickWorldState, IMenuStatus, IInventoryActionReceiptOwner, ITraderStockPolicy
     {
         public override string Name => "PeatWorksCutter";
         public Entity Rig;

@@ -90,6 +90,36 @@ namespace CavesOfOoo.Tests
             Assert.That(e.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, zone.GetEntityCell(e), viewer), Does.Contain("quick-only marker"));
         }
 
+        [Test]
+        public void AQuickWorldReaderGivesPrivateStateItsDisclosedCellAndViewer()
+        {
+            var owner = Subject();
+            var cell = zone.GetEntityCell(owner);
+            var examine = owner.GetPart<ExaminablePart>();
+            owner.AddPart(new PrivateLine { Recipient = viewer, SeenCell = cell });
+
+            Assert.That(examine.BuildWorldExamineLine(zone, cell, viewer), Does.Contain(PrivateLine.Text));
+            Assert.That(examine.BuildWorldExamineLine(zone, cell), Does.Not.Contain(PrivateLine.Text));
+            Assert.That(examine.BuildExamineLine(), Does.Not.Contain(PrivateLine.Text));
+
+            owner.GetPart<RenderPart>().Visible = false;
+            Assert.That(examine.BuildWorldExamineLine(zone, cell, viewer), Does.Not.Contain(PrivateLine.Text));
+            owner.GetPart<RenderPart>().Visible = true;
+            cell.IsVisible = false;
+            Assert.That(examine.BuildWorldExamineLine(zone, cell, viewer), Does.Not.Contain(PrivateLine.Text));
+        }
+
+        sealed class PrivateLine : Part, IDescribeQuickWorldState
+        {
+            public const string Text = "Only the intended reader sees this state.";
+            public Entity Recipient;
+            public Cell SeenCell;
+            public ReaderScope Scope => ReaderScope.Quick;
+            public int Order => 40;
+            public string DescribeState(DescribeContext context) => context.Viewer == Recipient && context.Cell == SeenCell
+                && context.Zone == SeenCell.ParentZone ? Text : null;
+        }
+
         // ── the shipped providers keep their legacy order and scope ──
 
         [Test] public void ShippedProvidersKeepTheLegacyOrderAndScope()

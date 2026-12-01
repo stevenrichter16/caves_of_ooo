@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
             }
 
             var result = new List<InventoryAction>();
-            if (box) result.AddRange(rows.Where(row => row.Command == "OpenContainer"));
+            if (box) result.AddRange(rows.Where(row => row.Command == "OpenContainer" || row is { Name: "Open", IsDisabled: true }));
             if (still)
             {
                 AddGroup(Process, "Settle mire, bake fire clay, or distil brine.");
