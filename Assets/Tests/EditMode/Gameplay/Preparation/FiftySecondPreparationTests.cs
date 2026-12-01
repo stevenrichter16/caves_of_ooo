@@ -89,6 +89,143 @@ namespace CavesOfOoo.Tests
         }
     }
 
+    public sealed class LooseLampOilRefillTests : FiftySecondPreparationFixture
+    {
+        [TestCase("Torch", 0, 25, 50)]
+        [TestCase("Torch", 40, 50, 50)]
+        [TestCase("WickrushCandle", 14, 24, 24)]
+        public void LooseOilQuotesExactFuelAndSpendsOneMeasure(string blueprint, float before, float after, float maximum)
+        {
+            var torch = Unlit(blueprint, before);
+            var oil = Stock("LampOil", 2);
+            var row = RefillRow(oil, torch);
+            Assert.That(row.Display, Does.Contain($"{before} to {after}/{maximum} fuel"));
+            Assert.That(row.Time, Is.EqualTo(ActionTime.OneAction));
+            Assert.True(Act(oil, row.Command));
+            Assert.That(torch.GetPart<FuelPart>().FuelMass, Is.EqualTo(after));
+            Assert.That(PackCount("LampOil"), Is.EqualTo(1));
+            Assert.False(torch.GetPart<LightSourcePart>().Enabled);
+            Assert.False(Act(oil, row.Command));
+            var saved = RoundTrip().Player.GetPart<InventoryPart>().Objects.Single(item => item.ID == torch.ID);
+            Assert.That(saved.GetPart<FuelPart>().FuelMass, Is.EqualTo(after));
+            Assert.False(saved.GetPart<LightSourcePart>().Enabled);
+        }
+
+        [TestCase("fuel")]
+        [TestCase("capacity")]
+        [TestCase("stack")]
+        [TestCase("reserved-input")]
+        [TestCase("reserved-light")]
+        public void AChangedRefillOfferCannotSpendTheOil(string change)
+        {
+            var torch = Unlit("Torch", 40);
+            var fuel = torch.GetPart<FuelPart>();
+            var oil = Stock("LampOil", 2);
+            var stack = oil.GetPart<StackerPart>();
+            string command = RefillRow(oil, torch).Command;
+            if (change == "fuel") fuel.FuelMass = 42;
+            if (change == "capacity") fuel.MaxFuel = 55;
+            if (change == "stack") stack.StackCount = 3;
+            if (change == "reserved-input" || change == "reserved-light")
+                (change == "reserved-input" ? oil : torch).AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
+            int count = stack.StackCount;
+            float before = fuel.FuelMass;
+            Assert.False(Act(oil, command));
+            Assert.That(stack.StackCount, Is.EqualTo(count));
+            Assert.That(fuel.FuelMass, Is.EqualTo(before));
+        }
+
+        [Test]
+        public void InterruptedLooseRefillRetractsOnlyItsFuelCredit()
+        {
+            var torch = Unlit("Torch", 40);
+            var oil = Stock("LampOil", 2);
+            var fuel = torch.GetPart<FuelPart>();
+            var probe = new SpendFuelAfterRefill { Fuel = fuel };
+            Actor.AddPart(probe);
+            Assert.False(Act(oil, RefillRow(oil, torch).Command));
+            Assert.That(probe.Seen, Is.EqualTo(50));
+            Assert.That(fuel.FuelMass, Is.EqualTo(37));
+            Assert.That(PackCount("LampOil"), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void LooseOilPreviewDistinguishesTheLastRepresentableFuelIncrease()
+        {
+            float before = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(50f) - 1);
+            var torch = Unlit("Torch", before);
+            var oil = Stock("LampOil");
+            var row = RefillRow(oil, torch);
+            Assert.That(row.Display, Does.Not.Contain("50 to 50"));
+            Assert.That(row.Display, Does.Contain("to 50/50 fuel"));
+            Assert.True(Act(oil, row.Command));
+            Assert.That(torch.GetPart<FuelPart>().FuelMass, Is.EqualTo(50));
+            Assert.That(PackCount("LampOil"), Is.Zero);
+        }
+
+        [Test]
+        public void InterruptedLooseRefillCannotRefundOilWhileTheDetachedFuelKeepsItsCredit()
+        {
+            var torch = Unlit("Torch", 40);
+            var detached = torch.GetPart<FuelPart>();
+            var oil = Stock("LampOil", 2);
+            Actor.AddPart(new ReplaceFuelAfterRefill { Torch = torch, Original = detached });
+            Assert.False(Act(oil, RefillRow(oil, torch).Command));
+            Assert.That(detached.FuelMass, Is.EqualTo(50));
+            Assert.That(torch.GetPart<FuelPart>().FuelMass, Is.EqualTo(1));
+            Assert.That(PackCount("LampOil"), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OilCannotRefuelAnObjectWithoutThePortableFlamePart()
+        {
+            var campfire = Stock("FieldCampfire");
+            var oil = Stock("LampOil", 2);
+            Assert.False(Actions(oil).Any(a => a.Command.StartsWith("RefuelTorch|" + Id(campfire), StringComparison.Ordinal)));
+            Assert.False(Refuel(oil, campfire));
+            Assert.That(PackCount("LampOil"), Is.EqualTo(2));
+        }
+
+        private Entity Unlit(string blueprint, float fuel)
+        {
+            var torch = Stock(blueprint);
+            torch.GetPart<LightSourcePart>().Enabled = false;
+            torch.GetPart<FuelPart>().FuelMass = fuel;
+            return torch;
+        }
+
+        private InventoryAction RefillRow(Entity oil, Entity torch) => Actions(oil).Single(action =>
+            action.Command.StartsWith("RefuelTorch|" + Id(torch), StringComparison.Ordinal));
+
+        private sealed class SpendFuelAfterRefill : Part
+        {
+            public FuelPart Fuel;
+            public float Seen;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction") return true;
+                Seen = Fuel.FuelMass;
+                Fuel.FuelMass -= 3;
+                return true;
+            }
+        }
+
+        private sealed class ReplaceFuelAfterRefill : Part
+        {
+            public Entity Torch;
+            public FuelPart Original;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID != "AfterInventoryAction") return true;
+                Torch.RemovePart(Original);
+                Torch.AddPart(new FuelPart { FuelMass = 1, MaxFuel = 50, BurnRate = 0.3f });
+                return true;
+            }
+        }
+    }
+
     public sealed class FiftySecondPreparationTests : FiftySecondPreparationFixture
     {
         [Test]
@@ -408,7 +545,7 @@ namespace CavesOfOoo.Tests
         public void OilRefillsOneUnlitTorchWithExactCappedFuel(float before, float expected)
         {
             var torch = Stock("Torch"); torch.GetPart<LightSourcePart>().Enabled = false; torch.GetPart<FuelPart>().FuelMass = before;
-            var oil = Stock("LampOil", 2); Assert.True(Actions(oil).Any(a => a.Command == "RefuelTorch|" + Id(torch)));
+            var oil = Stock("LampOil", 2); Assert.True(Actions(oil).Any(a => a.Command.StartsWith("RefuelTorch|" + Id(torch) + "|", StringComparison.Ordinal)));
             Assert.True(Refuel(oil, torch)); Assert.AreEqual(expected, torch.GetPart<FuelPart>().FuelMass); Assert.AreEqual(1, PackCount("LampOil")); Assert.False(torch.GetPart<LightSourcePart>().Enabled);
         }
         [Test] public void CordBandageStopsOnlyBleedingAndDoesNotHeal()

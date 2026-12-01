@@ -810,6 +810,12 @@ Relighting is separate. Actual ordinary ignition away from the box
 increased measured path light, and Continue kept the flame and oil.
 [Playtest and receipts](Verification/MachineSystems/BoxedTorchOil20261127/README.md)
 
+One carried lamp-oil measure also quotes the current and resulting fuel
+for each suitable portable light, including wickrush candles. It shares
+the flask's 25-fuel maximum per measure and respects the light's capacity.
+The light stays unlit. If the exact source, fuel or capacity changes
+before confirmation, reopen the oil action for a fresh quote.
+
 **Pack the fine fraction and leave grit in camp storage.**
 An adjacent own camp box can already feed its exact dry spoil packet to
 a carried sieve. The new choice fits two pounds of fire clay into

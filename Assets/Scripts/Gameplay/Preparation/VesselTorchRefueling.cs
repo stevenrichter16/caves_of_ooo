@@ -13,7 +13,6 @@ namespace CavesOfOoo.Core
     {
         const string Prefix = "RefuelVesselTorch|";
         const string StoredPrefix = "RefuelStoredVesselTorch|";
-        const float FuelPerOil = 25;
         internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
         internal static bool IsStoredCommand(string command) => command?.StartsWith(StoredPrefix, StringComparison.Ordinal) == true;
         static T Unique<T>(Entity owner) where T : Part
@@ -25,7 +24,7 @@ namespace CavesOfOoo.Core
         static bool Packed(Entity actor, Entity owner) => PreparationActions.Carried(actor, owner)
             && WorldResourceActions.Carried(actor, owner) && Unique<PhysicsPart>(owner) != null
             && owner.Parts.Count(p => p is StackerPart) <= 1;
-        static bool Torch(Entity actor, Entity owner, bool allowFull = false)
+        internal static bool Torch(Entity actor, Entity owner, bool allowFull = false)
         {
             var fuel = Unique<FuelPart>(owner); var heat = Unique<ThermalPart>(owner);
             return Packed(actor, owner) && Unique<TorchLightPart>(owner) != null && !owner.HasEffect<BurningEffect>()
@@ -41,9 +40,16 @@ namespace CavesOfOoo.Core
             => Torch(actor, owner, allowFull) && !LocalPorterReservationPart.Blocks(owner)
                 && !zone.GetReadOnlyEntities().Any(entity => entity.ID == owner.ID)
                 && !MaterialProcessStock.ListedInGroundedContainer(zone, owner);
-        static string Number(float n) => n.ToString("R", CultureInfo.InvariantCulture);
+        internal static string Number(float n) => n.ToString("R", CultureInfo.InvariantCulture);
         static string Display(float n) => n.ToString("G5", CultureInfo.InvariantCulture);
-        static string ItemName(Entity item)
+        internal static string FuelRange(float before, float after, float maximum)
+        {
+            string from = Display(before), to = Display(after), cap = Display(maximum);
+            bool endpointsOverlap = from == to || after != maximum && to == cap;
+            return endpointsOverlap ? $"{Number(before)} to {Number(after)}/{Number(maximum)} fuel"
+                : $"{from} to {to}/{cap} fuel";
+        }
+        internal static string ItemName(Entity item)
         {
             string name = InventoryPart.GetUnitDisplayName(item);
             string label = StorageLabels.Read(item).Text;
@@ -55,7 +61,7 @@ namespace CavesOfOoo.Core
             // Amounts are nonnegative. Use the preceding float if rounding would exceed the quoted fuel.
             return result <= amount ? result : BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(result) - 1);
         }
-        static float Refueled(FuelPart fuel) => RoundFuelDown(Math.Min(fuel.MaxFuel, (double)fuel.FuelMass + FuelPerOil));
+        internal static float Refueled(FuelPart fuel) => RoundFuelDown(Math.Min(fuel.MaxFuel, (double)fuel.FuelMass + TorchRefuelPart.FuelPerMeasure));
         static string Quote(Entity source, Entity torch)
         {
             var liquid = source.GetPart<LiquidVesselPart>(); var fuel = torch.GetPart<FuelPart>();
@@ -71,8 +77,8 @@ namespace CavesOfOoo.Core
                 if (torch == source || !Torch(actor, torch)) continue;
                 var fuel = torch.GetPart<FuelPart>(); float result = Refueled(fuel);
                 if (result <= fuel.FuelMass) continue;
-                actions.AddActionWithHint("RefuelVesselTorch", "1 oil: " + Display(fuel.FuelMass) + " to " + Display(result)
-                    + "/" + Display(fuel.MaxFuel) + " fuel, " + InventoryPart.GetUnitDisplayName(torch), Quote(source, torch),
+                actions.AddActionWithHint("RefuelVesselTorch", "1 oil: " + FuelRange(fuel.FuelMass, result, fuel.MaxFuel)
+                    + ", " + InventoryPart.GetUnitDisplayName(torch), Quote(source, torch),
                     "Spend one liquid oil unit. Adds up to 25 fuel; any amount above the torch's capacity is lost. The torch stays out. Lamp-oil measures also work.",
                     '\0', 30, false, ActionTime.OneAction);
             }
@@ -126,7 +132,7 @@ namespace CavesOfOoo.Core
                     {
                         Actor = actor, Zone = zone, Cell = cell, Key = key, Claims = new[] { source, torch },
                         Label = "refuel " + ItemName(torch) + " from " + ItemName(source)
-                            + " (1 oil, " + Display(before) + " to " + Display(after) + "/" + Display(maximum) + " fuel)",
+                            + " (1 oil, " + FuelRange(before, after, maximum) + ")",
                         Hint = "Uses one of " + amount + " oil units. The flask stays in the box and the torch stays out. Any fuel above capacity is lost.",
                         Before = () => Current(amount, before),
                         After = () => Current(amount - 1, after),
@@ -149,7 +155,6 @@ namespace CavesOfOoo.Core
             string sourceID = source.ID, torchID = torch.ID;
             int capacity = liquid.Capacity;
             float before = fuel.FuelMass;
-            double gain = (double)result - before;
             tx.Do(() =>
             {
                 liquid.Volume--;
@@ -157,21 +162,7 @@ namespace CavesOfOoo.Core
                 fuel.FuelMass = result;
             }, () =>
             {
-                // Only return the oil once the exact credited fuel has been retracted.
-                if (torch.ID != torchID || Unique<FuelPart>(torch) != fuel
-                    || !WorldResourceActions.Finite(fuel.FuelMass) || fuel.FuelMass < gain)
-                {
-                    Diag.Record("event", "OilRefuelRollbackLimited", actor, torch, new { reason = "fuel_credit_could_not_be_retracted" });
-                    return;
-                }
-                float current = fuel.FuelMass;
-                float restored = current == result ? before : RoundFuelDown((double)current - gain);
-                if ((double)current - restored < gain)
-                {
-                    Diag.Record("event", "OilRefuelRollbackLimited", actor, torch, new { reason = "fuel_credit_could_not_be_represented" });
-                    return;
-                }
-                fuel.FuelMass = restored;
+                if (!TryRetractFuel(actor, torch, torchID, fuel, before, result)) return;
                 if (source.ID == sourceID && Unique<LiquidVesselPart>(source) == liquid
                     && (liquid.LiquidId == "oil" || liquid.Volume == 0 && liquid.LiquidId == ""))
                 {
@@ -180,6 +171,27 @@ namespace CavesOfOoo.Core
                 }
                 else Diag.Record("event", "OilRefuelRollbackLimited", actor, source, new { reason = "source-part-or-liquid-changed" });
             });
+        }
+
+        // Return the oil only once the exact credited fuel has been retracted.
+        internal static bool TryRetractFuel(Entity actor, Entity torch, string torchID, FuelPart fuel, float before, float result)
+        {
+            double gain = (double)result - before;
+            if (torch.ID != torchID || Unique<FuelPart>(torch) != fuel
+                || !WorldResourceActions.Finite(fuel.FuelMass) || fuel.FuelMass < gain)
+            {
+                Diag.Record("event", "OilRefuelRollbackLimited", actor, torch, new { reason = "fuel_credit_could_not_be_retracted" });
+                return false;
+            }
+            float current = fuel.FuelMass;
+            float restored = current == result ? before : RoundFuelDown((double)current - gain);
+            if ((double)current - restored < gain)
+            {
+                Diag.Record("event", "OilRefuelRollbackLimited", actor, torch, new { reason = "fuel_credit_could_not_be_represented" });
+                return false;
+            }
+            fuel.FuelMass = restored;
+            return true;
         }
 
         static void Publish(Entity actor, Entity source, Entity torch, Entity box, float gain, float result)
