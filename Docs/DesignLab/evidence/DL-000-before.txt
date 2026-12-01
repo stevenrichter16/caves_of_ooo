@@ -1,0 +1,30 @@
+test_build_failure_remains_two (test_runner_exit_status.RunnerExitStatusTests.test_build_failure_remains_two) ... ok
+test_distinct_worker_failure_is_preserved (test_runner_exit_status.RunnerExitStatusTests.test_distinct_worker_failure_is_preserved) ... FAIL
+test_failing_worker_preserves_failure (test_runner_exit_status.RunnerExitStatusTests.test_failing_worker_preserves_failure) ... FAIL
+test_passing_worker_returns_success (test_runner_exit_status.RunnerExitStatusTests.test_passing_worker_returns_success) ... ok
+test_patch_failure_remains_nonzero (test_runner_exit_status.RunnerExitStatusTests.test_patch_failure_remains_nonzero) ... ok
+
+======================================================================
+FAIL: test_distinct_worker_failure_is_preserved (test_runner_exit_status.RunnerExitStatusTests.test_distinct_worker_failure_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7d85be951936/caves_of_ooo/Tools/DesignLab/test_runner_exit_status.py", line 73, in test_distinct_worker_failure_is_preserved
+    self.assertEqual(result.returncode, 70, result.stdout + result.stderr)
+AssertionError: 0 != 70 : Test Count: 1
+Overall result: Failed
+
+
+======================================================================
+FAIL: test_failing_worker_preserves_failure (test_runner_exit_status.RunnerExitStatusTests.test_failing_worker_preserves_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7d85be951936/caves_of_ooo/Tools/DesignLab/test_runner_exit_status.py", line 68, in test_failing_worker_preserves_failure
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 0 != 1 : Test Count: 1
+Overall result: Failed
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.035s
+
+FAILED (failures=2)
