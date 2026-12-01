@@ -812,23 +812,66 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void MissingLoadoutItemShowsFailureWithoutTurnOrPartialEquip()
+        [TestCase("Dagger")]
+        [TestCase("Greatsword")]
+        [TestCase("Buckler")]
+        [TestCase("LeatherCap")]
+        [TestCase("LeatherArmor")]
+        [TestCase("Cloak")]
+        [TestCase("LeatherBoots")]
+        [TestCase("QuarryToothTrinket")]
+        public void MissingLoadoutItemShowsFailureWithoutTurnOrPartialEquip(string blueprint)
         {
             using (var r = new Rig())
             {
-                var blade = r.Carry("Dagger");
-                Assert.True(InventorySystem.Equip(r.Player, blade));
+                var equipment = r.Carry(blueprint);
+                Assert.True(InventorySystem.Equip(r.Player, equipment));
                 Assert.True(PlayerLoadoutService.SaveCurrent(r.Player, "armed", out _, out string reason), reason);
-                Assert.True(InventorySystem.UnequipItem(r.Player, blade));
-                Assert.True(r.Pack.RemoveObject(blade));
+                Assert.True(InventorySystem.UnequipItem(r.Player, equipment));
+                Assert.True(r.Pack.RemoveObject(equipment));
                 r.Open(); r.Tab(5);
-                StringAssert.Contains("MISSING", (string)Call(r.UI, "DescribeSelectedLoadout"));
+                var description = (string)Call(r.UI, "DescribeSelectedLoadout");
+                StringAssert.Contains("MISSING: " + equipment.GetDisplayName(), description);
+                StringAssert.Contains("Your current equipment stays in place.", description);
                 r.ActivatePainted(r.FindHit("LoadoutAction", 1));
                 Assert.True(r.UI.IsOpen);
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
                 Assert.IsEmpty(r.Pack.GetAllEquipped());
                 Assert.IsNotEmpty((string)Get(r.UI, "_actionStatus"));
+            }
+        }
+
+        [Test]
+        public void PreparedCardNamesItsMissingTwoHandedGearWhileAnotherLoadoutIsSelected()
+        {
+            using (var r = new Rig())
+            {
+                var sword = r.Carry("Greatsword", "saved two-handed sword");
+                Assert.True(InventorySystem.Equip(r.Player, sword));
+                Assert.True(PlayerLoadoutService.SaveCurrent(r.Player, "Workshop", out _, out string reason), reason);
+                Assert.True(InventorySystem.UnequipItem(r.Player, sword));
+                var dagger = r.Carry("Dagger");
+                Assert.True(InventorySystem.Equip(r.Player, dagger));
+                Assert.True(PlayerLoadoutService.SaveCurrent(r.Player, "Travel", out _, out reason), reason);
+                Assert.True(InventorySystem.Drop(r.Player, sword, r.UI.CurrentZone));
+                var replacement = r.Carry("Greatsword", "spare sword");
+
+                r.Open(); r.Tab(5);
+                r.ActivatePainted(r.FindHit("LoadoutRow", 1));
+                var a = string.Join("\n", r.Labels().Where(label =>
+                {
+                    var bounds = r.BoundsOf(label);
+                    return bounds.x >= 438 && bounds.x < 854 && bounds.y >= 132 && bounds.y < 250;
+                }).Select(label => label.Content));
+                StringAssert.Contains("Missing item: saved two-handed sword", a);
+                StringAssert.DoesNotContain("one turn", a);
+
+                r.ActivatePainted(r.FindHit("LoadoutAction", 1));
+                Assert.True(r.UI.IsOpen);
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                Assert.True(InventorySystem.IsEquipped(r.Player, dagger));
+                Assert.True(r.Pack.Contains(replacement));
+                Assert.AreSame(r.UI.CurrentZone.GetCell(10, 10), r.UI.CurrentZone.GetEntityCell(sword));
             }
         }
 

@@ -215,7 +215,7 @@ namespace CavesOfOoo.Rendering
             {
                 text.Append("\n\nPrepared ").Append(slot == 0 ? "A" : "B").Append('.');
                 if (!PlayerLoadoutService.CanApplyPrepared(PlayerEntity, slot, out string reason))
-                    text.Append("\nCannot use now: ").Append(reason);
+                    text.Append("\nCannot use now: ").Append(reason).Append("\nYour current equipment stays in place.");
                 else text.Append(PlayerLoadoutService.MatchesCurrent(PlayerEntity, selected)
                     ? " Already equipped." : " Switching costs one turn.");
             }
@@ -269,8 +269,14 @@ namespace CavesOfOoo.Rendering
             {
                 float x = 454 + slot * 400;
                 var saved = PlayerLoadoutService.GetPrepared(PlayerEntity, slot);
-                LLabel(new Rect(x, 148, 378, 22), (slot == 0 ? "A  " : "B  ") + SkillScreenText.Fit(saved?.Name ?? "Not prepared", 32, 1), LGold, 18);
-                LoadoutButton(new Rect(x, 185, 378, 46), "Use " + (slot == 0 ? "A" : "B") + " (one turn if changed)", slot + 1, saved != null);
+                string letter = slot == 0 ? "A" : "B";
+                string reason = null;
+                bool usable = saved != null && PlayerLoadoutService.CanApplyPrepared(PlayerEntity, slot, out reason);
+                LLabel(new Rect(x, 146, 378, 22), letter + "  " + SkillScreenText.Fit(saved?.Name ?? "Not prepared", 32, 1), LGold, 18);
+                if (!string.IsNullOrEmpty(reason))
+                    LLabel(new Rect(x, 169, 378, 18), SkillScreenText.Fit(reason, 42, 1), LMuted, 16);
+                string action = usable ? "Use " + letter + " (one turn if changed)" : letter + " unavailable";
+                LoadoutButton(new Rect(x, 189, 378, 46), action, slot + 1, usable);
             }
             LFrame(new Rect(438, 268, 818, 274), LBorder, LPanel);
             LLabel(new Rect(454, 284, 786, 246), SkillScreenText.Fit(DescribeSelectedLoadout(), 85, 12), LInk, 18);

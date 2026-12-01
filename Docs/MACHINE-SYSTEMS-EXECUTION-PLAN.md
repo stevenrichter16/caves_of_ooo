@@ -1,3 +1,9 @@
+**Prepared loadouts explain missing gear in their own slots — December 1, 2026.**
+Each prepared card checks the exact items it needs, even while another
+set is selected. The refusal is visible before activation. The focused
+loadout, equipment and menu run passed all 33 cases. The action audit
+tracks the native replay. [Prepared loadout audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Pack Up checks the camp's combined weight — December 1, 2026.**
 The menu uses the same weight rule the action will use. An overweight
 batch stays put. The hint says when packing clears an assignment or puts
