@@ -768,6 +768,15 @@ let the traveler avoid the freeze altogether. The reader follows the
 existing radiating terrain source and works in retained saves.
 [Cold vent, cloak and dry-shoulder playtests](Verification/MachineSystems/FrostVentColdProof20261128/README.md)
 
+**The pour menu previews slippery ice from visible cold terrain.**
+The decision is where to spend a measure of carried water. A traveler
+can cross dry, wet nearby limestone, or use the visible cold to put
+temporary ice where it serves a purpose. The selected pour explains
+what the cold can do before the traveler commits. It uses the existing
+tile reaction and the same finite water transfer. The clue comes from a
+visible cold source on the target or a visible vent that reaches it.
+Fire-cooling previews and watering a prepared bed keep their own rules.
+
 **The Drowned Ledger can use its spare willow for a temporary line.**
 The original retained line holds a finite pair of spare stakes. The
 ordinary harvest keeps the exact structure and accounts for overflow.

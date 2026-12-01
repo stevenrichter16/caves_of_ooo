@@ -306,6 +306,17 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        internal static bool ColdCanFreezeSpilledWater(int cold)
+        {
+            if (!IsInitialized || cold <= 0 || LiquidRegistry.Get("ice")?.Slippery != true) return false;
+            foreach (var reaction in _reactions)
+                if (reaction.InputCoating == "water" && reaction.InputEnergy == "cold"
+                    && reaction.MinEnergy <= cold && reaction.OutputCoating == "ice" && reaction.OutputCoatingTurns > 0
+                    && !reaction.RequiresConductor && string.IsNullOrEmpty(reaction.InputResidue)
+                    && string.IsNullOrEmpty(reaction.ForbidCoating)) return true;
+            return false;
+        }
+
         private static long GuardKey(int reactionIndex, int x, int y)
             => ((long)reactionIndex << 32) | (uint)(y * Zone.Width + x);
 

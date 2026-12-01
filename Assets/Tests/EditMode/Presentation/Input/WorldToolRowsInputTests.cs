@@ -25,8 +25,10 @@ namespace CavesOfOoo.Tests
             static readonly FieldInfo LiquidInitialized = typeof(LiquidRegistry).GetField("_initialized", BindingFlags.Static | BindingFlags.NonPublic);
             readonly Dictionary<string, LiquidDefinition> oldLiquids;
             readonly bool oldLiquidInitialized;
+            readonly List<TileReactionSystem.TileReaction> oldReactions;
+            readonly bool oldReactionsInitialized;
             public HotbarSaveFixture Ui; public HaulingContentScope Content; public OverworldZoneManager Manager; public Zone Zone; public Entity Player, Strip, Grass; public Cell Cell; public TurnManager Turns; public WorldActionMenuUI Menu;
-            public Scene(bool loadLiquids = false)
+            public Scene(bool loadLiquids = false, bool? loadIceRules = null)
             {
                 Ui = new HotbarSaveFixture(true, false); Content = new HaulingContentScope(); Content.Seed(64);
                 Manager = OverworldZoneManager.CreateDetached(Content.Factory, 64, true); Zone = new Zone("Overworld.11.10.0"); Manager.SetActiveZone(Zone);
@@ -45,13 +47,29 @@ namespace CavesOfOoo.Tests
                     LiquidRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions").Select(asset => asset.text));
                     MaterialReactionResolver.Factory = Content.Factory;
                 }
+                if (loadIceRules.HasValue)
+                {
+                    oldReactions = new List<TileReactionSystem.TileReaction>(Reactions);
+                    oldReactionsInitialized = TileReactionSystem.IsInitialized;
+                    TileReactionSystem.ResetForTests();
+                    if (loadIceRules.Value) TileReactionSystem.Initialize(Resources.Load<TextAsset>("Content/Data/TileReactions/Reactions").text);
+                }
             }
+            static List<TileReactionSystem.TileReaction> Reactions => (List<TileReactionSystem.TileReaction>)typeof(TileReactionSystem)
+                .GetField("_reactions", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
             public void Open(Entity target = null) => typeof(InputHandler).GetMethod("OpenWorldActionMenuFor", Private).Invoke(Ui.Input, new object[] { target ?? Grass, Cell, false });
             public List<InventoryAction> Actions => (List<InventoryAction>)typeof(WorldActionMenuUI).GetField("_actions", Private).GetValue(Menu);
             public void Choose(InventoryAction action) => typeof(InputHandler).GetMethod("ExecuteWorldActionSelection", Private).Invoke(Ui.Input, new object[] { action, Menu.SelectedTarget, Menu.SelectedCell, Menu.SelectedCellIsPile });
             public void Dispose()
             {
                 Content?.Dispose(); Ui?.Dispose(); HarvestablePart.Factory = oldHarvest;
+                if (oldReactions != null)
+                {
+                    TileReactionSystem.ResetForTests();
+                    Reactions.AddRange(oldReactions);
+                    typeof(TileReactionSystem).GetField("<IsInitialized>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic)
+                        .SetValue(null, oldReactionsInitialized);
+                }
                 if (oldLiquids == null) return;
                 var liquids = (Dictionary<string, LiquidDefinition>)LiquidMap.GetValue(null);
                 liquids.Clear();
@@ -296,6 +314,55 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(amount, pool.Volume);
                 Assert.AreEqual(energy - TurnManager.ActionThreshold + (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed), s.Turns.GetEnergy(s.Player));
             }
+        }
+
+        [TestCase("on the tile", "water", true)]
+        [TestCase("beside a vent", "water", true)]
+        [TestCase("beside a sheet", "water", false)]
+        [TestCase("beside an unseen vent", "water", false)]
+        [TestCase("diagonal to a vent", "water", false)]
+        [TestCase("on warm ground", "water", false)]
+        [TestCase("on a prepared bed", "water", false)]
+        [TestCase("without an ice rule", "water", false)]
+        [TestCase("on bare ground", "water", false)]
+        [TestCase("on the tile", "oil", false)]
+        public void PourPickerExplainsIceOnlyForVisibleColdGround(string place, string liquid, bool warns)
+        {
+            using var s = new Scene(loadLiquids: true, loadIceRules: place != "without an ice rule");
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var contents = flask.GetPart<LiquidVesselPart>();
+            contents.LiquidId = liquid;
+            contents.Volume = 3;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(flask));
+
+            if (place == "on the tile" || place == "on warm ground" || place == "on a prepared bed" || place == "without an ice rule")
+                s.Grass.AddPart(new TileStateSourcePart { Cold = 1, Heat = place == "on warm ground" ? 1 : 0 });
+            else if (place != "on bare ground")
+            {
+                var source = s.Content.Factory.CreateEntity("Grass");
+                source.AddPart(new TileStateSourcePart { Cold = 1, RadiatesEnergy = place != "beside a sheet" });
+                int x = s.Cell.X + 1, y = s.Cell.Y + (place == "diagonal to a vent" ? 1 : 0);
+                Assert.True(s.Zone.AddEntity(source, x, y));
+                var cell = s.Zone.GetCell(x, y);
+                cell.Explored = true;
+                cell.IsVisible = place != "beside an unseen vent";
+            }
+            if (place == "on a prepared bed")
+            {
+                s.Grass.SetTag("Plantable");
+                s.Grass.AddPart(new CultivatedSoilPart());
+                Assert.True(CultivatedSoilPart.IsCultivated(s.Zone, s.Cell));
+            }
+            int tick = s.Turns.TickCount;
+            s.Open();
+            s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Pour));
+            var choices = s.Actions.Single(row => row.Via == flask).WorldMenuOptions;
+            Assert.AreEqual(2, choices.Count);
+            foreach (var option in choices)
+                Assert.That(option.Action.Hint?.Contains("slippery ice") == true, Is.EqualTo(warns), option.Action.Hint);
+            Assert.That(s.Turns.TickCount, Is.EqualTo(tick));
+            Assert.That(contents.Volume, Is.EqualTo(3));
+            Assert.False(s.Zone.TileState.HasCoating(s.Cell.X, s.Cell.Y, "ice"));
         }
 
         [Test]

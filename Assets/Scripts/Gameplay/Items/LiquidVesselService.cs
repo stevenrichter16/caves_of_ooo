@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
         const string FillPrefix = "FillLiquidVessel|";
         const string OnePrefix = "PourOneLiquidVessel|";
         const string PourPrefix = "PourLiquidVessel|";
+        static readonly (int x, int y)[] ColdSourceOffsets = { (0, 0), (0, -1), (1, 0), (0, 1), (-1, 0) };
 
         /// <summary>Recognizes this Part's two encoded inventory commands.</summary>
         public static bool IsLiquidCommand(string command) => command != null
@@ -76,7 +77,9 @@ namespace CavesOfOoo.Core
                 // Over your own lit hearth the row says what the pour would do to the fire (the rule is FireDouse's).
                 if (!FireDouse.TryQuote(zone,x,y,part.LiquidId,part.Volume,out var pourQuote)
                     || !FireDouse.TryQuote(zone,x,y,part.LiquidId,1,out var oneQuote)) continue;
-                string pourHint = pourQuote?.Hint, oneHint = oneQuote?.Hint;
+                string footingHint = part.LiquidId == "water" && (pourQuote == null || oneQuote == null)
+                    ? WaterFootingHint(zone, zone.GetCell(x, y)) : null;
+                string pourHint = pourQuote?.Hint ?? footingHint, oneHint = oneQuote?.Hint ?? footingHint;
                 var pour = actions.AddAction("PourLiquid", "pour " + name + " " + direction.Item3 + " (" + part.Volume + ")",
                     PourPrefix + Encode(part.LiquidId) + "|" + part.Volume.ToString(CultureInfo.InvariantCulture)
                     + "|" + Encode(zone.ZoneID) + (pourQuote==null ? "" : "|"+Encode(pourQuote.Key)) + "|" + x.ToString(CultureInfo.InvariantCulture) + "|" + y.ToString(CultureInfo.InvariantCulture), '\0', 18);
@@ -87,6 +90,27 @@ namespace CavesOfOoo.Core
                 if (oneHint != null && one != null) one.Hint = oneHint;
                 pour?.AtCell(x, y).InGroup(ToolGroups.Pour); one?.AtCell(x, y).InGroup(ToolGroups.Pour);
             }
+        }
+
+        static string WaterFootingHint(Zone zone, Cell target)
+        {
+            // An irrigable bed can take the loose water before it touches the ground.
+            if (!RouteWorkMenu.Visible(target) || CultivatedSoilPart.IsCultivated(zone, target)) return null;
+            int cold = 0;
+            foreach (var offset in ColdSourceOffsets)
+            {
+                var cell = zone.GetCell(target.X + offset.x, target.Y + offset.y);
+                if (!RouteWorkMenu.Visible(cell)) continue;
+                foreach (var owner in cell.Occupants)
+                {
+                    var source = owner.GetPart<TileStateSourcePart>();
+                    if (source == null || source.ParentEntity != owner || (cell != target && !source.RadiatesEnergy)
+                        || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)) continue;
+                    if (source.Heat > 0) return null;
+                    if (source.Cold > 0) cold += Math.Min(ZoneTileState.MaxEnergy - cold, source.Cold);
+                }
+            }
+            return TileReactionSystem.ColdCanFreezeSpilledWater(cold) ? "Spilled water may form slippery ice." : null;
         }
 
         /// <summary>Joins an existing inventory transaction or owns one. A true
