@@ -244,6 +244,10 @@ namespace CavesOfOoo.Tests
                 if (e.BlueprintName == "SariSnake") snake = e;
             Assert.IsNotNull(snake, "the slopes carry the Sari-Snake");
             Assert.AreEqual("UrquActive", snake.RequiresWorldFlag);
+            Assert.AreEqual(0, snake.MinCount, "sari-snakes are optional on active slopes");
+            Assert.AreEqual(1, snake.MaxCount);
+            var summit = PopulationTable.GetStumpTable(StumpBand.Summit, 3);
+            Assert.AreEqual(1, summit.Entries.Find(e => e.BlueprintName == "SariSnake").MaxCount);
 
             var foot = PopulationTable.GetStumpTable(StumpBand.Foothills, 3);
             PopulationEntry father = null;

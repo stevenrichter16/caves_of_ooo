@@ -33,18 +33,21 @@ namespace CavesOfOoo.Core
         internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
         private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
         private const string ChopSalvageSeen = "ChopSalvageDefinitionSeen";
+        private static bool HasChopDefinition(Entity owner) => owner?.BlueprintName is "Tree" or "DeadTree" or "HollowLog";
+
         public override void Initialize()
         {
-            if (ParentEntity?.BlueprintName is "DeadTree" or "HollowLog") ParentEntity.IntProperties[ChopSalvageSeen] = 1;
+            if (HasChopDefinition(ParentEntity)) ParentEntity.IntProperties[ChopSalvageSeen] = 1;
         }
 
         internal static void RestoreChopSalvage(Entity owner, EntityFactory factory)
         {
-            if (owner.BlueprintName is not ("DeadTree" or "HollowLog") || owner.IntProperties.ContainsKey(ChopSalvageSeen)
+            if (!HasChopDefinition(owner) || owner.IntProperties.ContainsKey(ChopSalvageSeen)
                 || owner.HasPart<HarvestablePart>()
                 || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false, InInventory: null, Equipped: null }
                 || owner.GetPart<MaterialPart>()?.MaterialID != "Wood"
-                || (owner.BlueprintName == "DeadTree" && (!owner.HasTag("Terrain") || !owner.HasTag("Vegetation")
+                || (owner.BlueprintName == "DeadTree" && !owner.HasTag("Terrain"))
+                || (owner.BlueprintName != "HollowLog" && (!owner.HasTag("Vegetation")
                     || owner.GetPart<DestructiblePart>() is not { Gone: false, Indestructible: false, HP: > 0 }))
                 || (owner.BlueprintName == "HollowLog" && !owner.HasPart<ContainerPart>())
                 || factory?.Blueprints.TryGetValue(owner.BlueprintName, out var blueprint) != true

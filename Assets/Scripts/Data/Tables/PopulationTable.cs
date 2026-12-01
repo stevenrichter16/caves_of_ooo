@@ -278,11 +278,10 @@ namespace CavesOfOoo.Data
         private static PopulationTable StumpSlopes(int tier)
         {
             var t = new PopulationTable { Name = $"StumpSlopes{tier}" };
-            // "Urqu's signs in flesh" — increased spawning during
-            // manifest periods, and none at all while it is quiet.
+            // An occasional sign during active periods, absent in quiet zones.
             t.Entries.Add(new PopulationEntry
             {
-                BlueprintName = "SariSnake", Weight = 4, MinCount = 1, MaxCount = 3,
+                BlueprintName = "SariSnake", Weight = 4, MinCount = 0, MaxCount = 1,
                 RequiresWorldFlag = "UrquActive",
             });
             // The structural opposite: Urqu-opposed wild fauna.
@@ -314,7 +313,7 @@ namespace CavesOfOoo.Data
             t.Entries.Add(new PopulationEntry
             { BlueprintName = "Wardline", Weight = 2, MinCount = 0, MaxCount = 1 });
             t.Entries.Add(new PopulationEntry
-            { BlueprintName = "SariSnake", Weight = 2, MinCount = 0, MaxCount = 2,
+            { BlueprintName = "SariSnake", Weight = 2, MinCount = 0, MaxCount = 1,
               RequiresWorldFlag = "UrquActive" });
             return t;
         }

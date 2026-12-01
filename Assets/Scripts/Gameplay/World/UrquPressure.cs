@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>On a real arrival in an active zone, place its Urqu fauna once per
-        /// manifestation: a Sari-Snake clutch, and on the Stump or in the Beating a
+        /// manifestation: one Sari-Snake if none lives here, and on the Stump or in the Beating a
         /// Sky-Sari overhead. Returns how many were placed.</summary>
         public static int OnZoneEntered(Entity player, Zone zone)
         {
@@ -143,10 +143,15 @@ namespace CavesOfOoo.Core
             if (factory == null) return 0;
             Surface(zone.ZoneID, out int x, out int y);
             var at = zone.GetEntityCell(player);
-            uint h = WorldRemarks.Hash(zone.ZoneID + ":urqu:" + key);
             int placed = 0;
-            int snakes = 2 + (int)(h % 2);
-            for (int i = 0; i < snakes; i++) placed += Place(zone, factory, "SariSnake", at, 4 + i, "urqu:" + key + ":s" + i);
+            bool hasSnake = false;
+            foreach (var entity in zone.GetReadOnlyEntities())
+            {
+                if (entity.BlueprintName != "SariSnake" || !LocalGatheringClaims.Alive(entity)) continue;
+                hasSnake = true;
+                break;
+            }
+            if (!hasSnake) placed += Place(zone, factory, "SariSnake", at, 4, "urqu:" + key + ":s0");
             var biome = WorldMapAuthoring.InBounds(x, y) ? WorldMapAuthoring.BiomeAt(x, y) : BiomeType.Cave;
             if (biome == BiomeType.Stump || biome == BiomeType.Beating)
                 placed += Place(zone, factory, "SkySari", at, 7, "urqu:" + key + ":sky");

@@ -60,6 +60,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(Pallet, null)] [TestCase(Rig, null)]
+        [TestCase("Tree", null)] [TestCase("Tree", "Hatchet")]
         [TestCase("DeadTree", null)] [TestCase("DeadTree", "Hatchet")]
         [TestCase("HollowLog", null)] [TestCase("HollowLog", "Hatchet")]
         [TestCase("RepairTimberPile", null)] [TestCase("SoddenWorksSalvage", null)]
@@ -85,6 +86,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase(Pallet, true, 2)] [TestCase(Rig, false, 2)]
         [TestCase("RepairTimberPile", false, 4)] [TestCase("SoddenWorksSalvage", false, 4)]
+        [TestCase("Tree", true, 3)]
         [TestCase("DeadTree", false, 2)]
         [TestCase("HollowLog", false, 1)]
         public void UsableHatchetIsKeptWhenDismantling(string blueprint, bool equipped, int timber)
@@ -99,14 +101,14 @@ namespace CavesOfOoo.Tests
             Assert.Null(zone.GetEntityCell(source));
         }
 
-        [Test]
-        public void DeadTreeHasAChopActionAndClearsOnlyItsOwnObstacle()
+        [TestCase("Tree", 3)] [TestCase("DeadTree", 2)]
+        public void ChoppingATreeClearsOnlyItsOwnObstacle(string blueprint, int yield)
         {
             var hatchet = Carry("Hatchet");
             var dagger = Carry("Dagger");
             Assert.True(InventorySystem.Equip(actor, dagger));
             var ground = Place("Grass");
-            var tree = Place("DeadTree");
+            var tree = Place(blueprint);
             var cell = zone.GetEntityCell(tree);
             Assert.True(cell.BlocksMovement());
             Assert.AreSame(tree, WorldInteractionSystem.ResolveTarget(cell, actor));
@@ -116,7 +118,7 @@ namespace CavesOfOoo.Tests
             Assert.False(cell.BlocksMovement());
             Assert.AreSame(cell, zone.GetEntityCell(ground));
             Assert.False(Harvest(tree));
-            Assert.AreEqual(2, Packed + Ground);
+            Assert.AreEqual(yield, Packed + Ground);
             Assert.Contains(hatchet, Inventory.Objects);
             Assert.AreSame(actor, dagger.GetPart<PhysicsPart>().Equipped);
         }
@@ -132,7 +134,7 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase(Pallet)] [TestCase("HollowLog")]
+        [TestCase(Pallet)] [TestCase("HollowLog")] [TestCase("Tree")]
         public void ToolBrokenDuringDismantlingLeavesTheSourceAndItsContentsIntact(string blueprint)
         {
             var hatchet = Carry("Hatchet");
@@ -155,7 +157,7 @@ namespace CavesOfOoo.Tests
             Assert.Zero(Packed + Ground);
         }
 
-        [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
+        [TestCase("Tree", 3)] [TestCase("DeadTree", 2)] [TestCase("HollowLog", 1)]
         public void ExistingSceneryInSavesGainsTheChopAction(string blueprint, int yield)
         {
             var oldSource = Factory.CreateEntity(blueprint);

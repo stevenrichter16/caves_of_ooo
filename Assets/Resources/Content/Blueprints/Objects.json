@@ -9710,6 +9710,16 @@
           ]
         },
         {
+          "Name": "Harvestable",
+          "Params": [
+            { "Key": "YieldBlueprint", "Value": "SalvagedTimber" },
+            { "Key": "YieldMin", "Value": "3" },
+            { "Key": "YieldMax", "Value": "3" },
+            { "Key": "YieldChance", "Value": "100" },
+            { "Key": "ActionText", "Value": "chop for timber (3)" }
+          ]
+        },
+        {
           "Name": "Examinable",
           "Params": [
             {

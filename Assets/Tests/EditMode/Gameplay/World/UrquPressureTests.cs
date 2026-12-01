@@ -167,18 +167,24 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ arrival fauna ════════════════
 
-        [Test] public void ArrivingWhereUrquIsActiveFindsItsSignsOnceAndAgainAtTheNextManifestation()
+        [Test] public void ArrivingWhereUrquIsActiveAddsAtMostOneSnakeAndKeepsExistingWildlife()
         {
             var zone = new Zone("Overworld.11.6.0"); zone.AddEntity(player, 40, 12);
             Assert.AreEqual(0, UrquPressure.OnZoneEntered(player, zone), "counter-check: quiet country is quiet");
             UrquPressure.Manifest(11, 6, "test");
             int placed = UrquPressure.OnZoneEntered(player, zone);
-            Assert.GreaterOrEqual(placed, 2);
-            Assert.True(zone.GetAllEntities().Count(e => e.BlueprintName == "SariSnake") >= 2);
+            Assert.AreEqual(1, placed);
+            var snake = zone.GetAllEntities().Single(e => e.BlueprintName == "SariSnake");
             Assert.AreEqual(0, UrquPressure.OnZoneEntered(player, zone), "once per manifestation");
             SetTick(1000 + 4 * WorldClock.DayLengthTicks);
             UrquPressure.Manifest(11, 6, "test");
-            Assert.Greater(UrquPressure.OnZoneEntered(player, zone), 0, "a new manifestation brings new signs");
+            Assert.AreEqual(0, UrquPressure.OnZoneEntered(player, zone), "a living snake is already here");
+            Assert.AreSame(snake, zone.GetAllEntities().Single(e => e.BlueprintName == "SariSnake"));
+            Assert.IsTrue(zone.RemoveEntity(snake));
+            Assert.AreEqual(0, UrquPressure.OnZoneEntered(player, zone), "it does not immediately respawn");
+            SetTick(1000 + 8 * WorldClock.DayLengthTicks);
+            UrquPressure.Manifest(11, 6, "test");
+            Assert.AreEqual(1, UrquPressure.OnZoneEntered(player, zone), "a later manifestation can bring a new snake");
         }
 
         [Test] public void TheSkySariCirclesOnlyOverTheStumpAndTheBeating()
