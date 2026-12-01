@@ -783,7 +783,10 @@ namespace CavesOfOoo.Tests
                 input.Keys(); r.UI.HandleInput();
                 input.Button(GamepadButton.South); r.UI.HandleInput();
                 Assert.True((bool)Get(r.UI, "_loadoutNameEditing"));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
                 input.Keys(); r.UI.HandleInput();
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                Assert.True((bool)Get(r.UI, "_loadoutNameEditing"));
                 input.Button(GamepadButton.South); r.UI.HandleInput();
                 Assert.AreEqual("Loadout 1", PlayerLoadoutService.GetState(r.Player).Saved.Single().Name);
                 Assert.False(r.UI.ConsumePendingEverydayTurn());
@@ -858,6 +861,8 @@ namespace CavesOfOoo.Tests
 
                 r.Open(); r.Tab(5);
                 r.ActivatePainted(r.FindHit("LoadoutRow", 1));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
+                Assert.AreEqual("Travel", ((SavedEquipmentLoadout)Call(r.UI, "SelectedLoadout")).Name);
                 var a = string.Join("\n", r.Labels().Where(label =>
                 {
                     var bounds = r.BoundsOf(label);
@@ -892,6 +897,8 @@ namespace CavesOfOoo.Tests
                     .Single(row => row.Command == LoadoutKeeperPart.Command);
                 Call(handler, "ExecuteWorldActionSelection", action, keeper, r.UI.CurrentZone.GetEntityCell(keeper), false);
                 Assert.True(r.UI.IsOpen); Assert.AreEqual(5, Get(r.UI, "_panel"));
+                Assert.AreSame(keeper, Get(r.UI, "_loadoutKeeper"));
+                Assert.False(r.UI.ConsumePendingEverydayTurn());
                 Assert.AreSame(keeper, Get(r.UI, "_loadoutKeeper"));
                 Call(r.UI, "SelectLoadout", 2);
                 string before = PlayerLoadoutService.GetPrepared(r.Player, 0).ID;

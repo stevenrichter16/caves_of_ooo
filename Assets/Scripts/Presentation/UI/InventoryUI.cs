@@ -182,7 +182,6 @@ namespace CavesOfOoo.Rendering
         {
             bool pending = _pendingEverydayTurn;
             _pendingEverydayTurn = false;
-            ResetLoadoutView();
             return pending;
         }
 
@@ -352,6 +351,7 @@ namespace CavesOfOoo.Rendering
             _equipmentGearItem = null;
             _equipmentGearOffset = _equipmentBodyOffset = 0;
             ResetTools();
+            ResetLoadoutView();
             _inventoryUngrouped = false;
             _cursorIndex = 0;
             _scrollOffset = 0;
@@ -377,8 +377,7 @@ namespace CavesOfOoo.Rendering
         {
             _storageLabelEdit = null;
             _expandedStorage.Clear();
-            _loadoutNameEditing = false;
-            _loadoutKeeper = null;
+            ResetLoadoutView();
             ClearActionStatus();
             _isOpen = false;
             _dropAmountItem = null;

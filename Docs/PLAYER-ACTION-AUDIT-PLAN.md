@@ -184,6 +184,7 @@ Use the same category coverage for these. Each row starts with one action in the
 - Independent reviews checked the exact packed identities, nested stock, warning and Continue. All 866 normal saves, both preference files, the starting archive and retained apps matched at shutdown.
 
 - **38. Prepared loadout cards.** Each prepared slot shows its own missing or unavailable equipment while another saved set is selected. Refusal keeps current gear in place and costs no turn. The switch still requires the exact original objects, including both occupied hands for a two-handed weapon. All 33 focused cases passed across representative supported gear slots and identical-spare custody. The wider menu suite reproduced the same stack-drop and icon census failures on pinned main.
+- The first Mac replay found that the ordinary turn check closed the name prompt between keystrokes and cleared the selected set and outfitter. The inventory now resets this view only when it opens or closes. The controller test reproduced the premature reset when it included the same turn check the game runs. The fixed run passed 327 of 329 cases, with only the previous stack-drop and icon census failures.
 
 ## Sprite identity and behavior
 
