@@ -1,10 +1,20 @@
+**Measured writing ink works in ordinary flasks — December 1, 2026.**
+The signed universal `23964be15` Mac app prepared 25 blots at the
+Marrowstye desk, transferred 12 to an ordinary flask and quoted one
+charge for five blots. The same merchant book, bought in play, kept
+10/10 through fresh Continue. The two vessels kept 7/12 and 13/25.
+The private archive supplied one empty flask and staged one missing
+charge. All 221 focused cases and both independent reviews passed.
+The original rental and scribe vial remains usable. Converting a legacy
+vial and paying with notes remain open.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Grimoire ink shows the charge and exact vial — December 1, 2026.**
 In the signed `95715b8b3` Mac app, the original Shattered Rime book
 quoted 9/10 to 10/10 for one vial and kept 10/10 through fresh
 Continue. The private cellar branch staged one missing charge and
 one vial. No regular saves changed. All 154 focused cases passed.
-Measured ink and standard liquid transfer are the next part of
-this check. [Action audit and scope](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+[Action audit and scope](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Field binding and proofing show the actual change before payment — December 1, 2026.**
 The signed universal `41b80b518` Mac app quoted the exact weapon binding
