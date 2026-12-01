@@ -1,3 +1,13 @@
+**Lamp oil shows its actual refill and appears before spreading — December 1, 2026.**
+The signed universal `d70fd938c` Mac app quoted one earned measure
+for a torch going from 49.7 to 50/50. The traveler extinguished the
+original torch before spending the oil. The exact same unlit torch
+kept 50/50 through Continue. Refilling needs one action and now appears
+before the directional spreads. All 271 focused cases passed, including
+wickrush candles, existing flask routes and independent fuel changes.
+Next, show the current material mix in the full repair reader.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Old ink vials can become measured writing ink — December 1, 2026.**
 The signed universal `113b8f5ff` Mac app offered separate rental and
 bottling choices on an earned vial already in an earlier save. Bottling
