@@ -1,3 +1,12 @@
+**Let go leaves the selected load and fitted sled in place — December 1, 2026.**
+In the signed universal `da5bb15ca` Mac app, the traveler hauled the
+stocked Peat Works locker one tile. The C menu explained that the sled
+stays with the load. Let go took no turn and restored the traveler's
+speed. Fresh Continue kept both objects and all six original items.
+All 268 focused cases passed. Next, audit moving filled camp fittings
+and preview the effect on their guard assignments.
+[Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **Residents hold a gap long enough to let you through — December 1, 2026.**
 In the signed universal `44e459862` Mac app, Darret stepped away from
 his Tally station. Fresh Continue kept the opening. The traveler used

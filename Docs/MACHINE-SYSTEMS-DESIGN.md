@@ -3461,6 +3461,11 @@ cargo. The capstan remains parked/proposed and all twelve machine gates remain
 open. The new local material-to-tool-to-moved-obstacle/reclamation connection is
 one capability. See [cargo sled](MACHINE-CARGO-SLED.md).
 
+December 1 local transport check: releasing an exact load removes only its
+hauling slowdown. The same fitted sled and contents stay in place. The
+signed Mac replay verified a loaded workshop locker through fresh Continue
+and ordinary storage access. See [the action audit](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit).
+
 November24 field-tool dependency: aimed finite hearth heat now thaws outside
 ice through shared reactions; a one-root rod stores and delivers one charge;
 finite vent water shares scraper/tray stock and feeds ordinary cooling or a
