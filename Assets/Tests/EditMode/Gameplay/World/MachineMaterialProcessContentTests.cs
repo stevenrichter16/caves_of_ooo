@@ -35,7 +35,7 @@ namespace CavesOfOoo.Tests
             Assert.That(packet.GetPart<SiftableStockPart>().Contents, Is.EqualTo("FireClay:2:0;CoarseGrit:1:2"));
             StringAssert.Contains("sieve", crate.GetPart<ExaminablePart>().Text);
             var smith = zone.GetReadOnlyEntities().Single(item => item.BlueprintName == "Weaponsmith");
-            Assert.That(smith.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "IronSpikeComponent"), Is.True);
+            Assert.That(smith.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "CinderhookAxeHeadComponent"), Is.True);
             Assert.That(container.RemoveItem(spike), Is.True);
             Assert.That(container.Contents.Single(), Is.SameAs(packet));
             Assert.That(container.RemoveItem(packet), Is.True);

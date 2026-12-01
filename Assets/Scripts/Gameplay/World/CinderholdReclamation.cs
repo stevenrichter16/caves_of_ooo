@@ -40,7 +40,12 @@ namespace CavesOfOoo.Core
             if (!PreparationActions.Fresh(spike, spikeBlueprint) || !spikeTemplate.Matches(spike)
                 || !PreparationActions.Fresh(clay, clayBlueprint) || !clayTemplate.Matches(clay)
                 || clay.GetPart<SiftableStockPart>()?.Contents != "FireClay:2:0;CoarseGrit:1:2"
-                || container.Contents.Count != 0 || !container.AddExactItem(spike)) return;
+                || spike.ID == clay.ID || zone.GetReadOnlyEntities().Any(item => item.ID == spike.ID || item.ID == clay.ID)
+                || zone.GetEntityCell(crate) != cell || cell.Objects.Count != 2 || !cell.Objects.Contains(crate)
+                || !cell.Objects.Any(item => item.BlueprintName == "StoneFloor")
+                || crate.GetPart<ContainerPart>() != container || container.IsLocked || container.Contents.Count != 0
+                || crate.GetPart<RenderPart>() != render || !render.Visible || crate.GetPart<ExaminablePart>() != examine
+                || !container.AddExactItem(spike)) return;
             if (!container.AddExactItem(clay))
             {
                 container.RemoveItem(spike);
