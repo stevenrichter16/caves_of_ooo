@@ -81,7 +81,8 @@ namespace CavesOfOoo.Core
             var moss = Select(actor, target, zone); if (moss == null) return;
             var at = zone.GetEntityCell(actor);
             string command = Prefix + E(zone.ZoneID) + "|" + at.X + "|" + at.Y + "|" + E(target.ID) + "|" + E(moss.ID) + "|" + Count(moss) + "|" + E(state.Key);
-            var row = actions.AddActionWithHint("KindleFuel", "light " + (state.Torch != null ? "torch" : "coals") + " (1 fire-moss)", command,
+            string name = state.Torch != null ? InventoryPart.GetUnitDisplayName(target) : "coals";
+            var row = actions.AddActionWithHint("KindleFuel", "light " + name + " (1 fire-moss)", command,
                 "Spends one dry fire-moss to start the existing fuel. Adds no fuel; a nearby flame or usable flint is preferred.", '\0', 18, false, ActionTime.OneAction);
             if (WorldResourceActions.Ground(target, zone)) row.AtEntity(zone, target);
         }

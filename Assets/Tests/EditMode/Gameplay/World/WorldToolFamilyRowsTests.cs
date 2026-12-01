@@ -112,8 +112,11 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ACampfiresOwnMenuOffersToCookTheRawStack_RunByTheFood_AndNoOtherCellDoes()
         {
-            Place("Campfire", 11, 10); Place("Grass", 10, 11); Assert.IsEmpty(Rows(11, 10, "Cook"), "nothing raw carried"); var raw = Carry("Emberwheat");
-            var rows = Rows(11, 10, "Cook"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(raw, rows[0].Via); Assert.AreEqual("Cook", rows[0].Command); Assert.AreEqual(ActionTime.OneAction, rows[0].Time);
+            var fire = Place("Campfire", 11, 10); Place("Grass", 10, 11);
+            var fireCell = Zone.GetEntityCell(fire);
+            fireCell.IsVisible = fireCell.Explored = true;
+            Assert.IsEmpty(Rows(11, 10, "Cook"), "nothing raw carried"); var raw = Carry("Emberwheat");
+            var rows = Rows(11, 10, "Cook"); Assert.AreEqual(1, rows.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); Assert.AreSame(raw, rows[0].Via); Assert.AreEqual($"CookAt|{System.Uri.EscapeDataString(Zone.ZoneID)}|11|10|{Id(fire)}", rows[0].Command); Assert.AreEqual(ActionTime.OneAction, rows[0].Time);
             Assert.IsEmpty(Rows(10, 11, "Cook"), "a cell with no fire"); Place("Campfire", 14, 10); Assert.IsEmpty(Rows(14, 10, "Cook"), "a fire out of reach");
             int raws = Count("Emberwheat"); Assert.True(ChooseRow(rows[0], 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(0, Count("Emberwheat")); Assert.AreEqual(raws, Count("ToastedEmberwheat"), "the stack is cooked");
         }
@@ -247,7 +250,10 @@ namespace CavesOfOoo.Tests
 
         [Test] public void ThreeRawFoodsAtACampfireAreOneCookRowThatOpensTheirList()
         {
-            Place("Campfire", 11, 10); Carry("Emberwheat"); Carry("Mushroom"); Carry("RawMeat");
+            var fire = Place("Campfire", 11, 10);
+            var fireCell = Zone.GetEntityCell(fire);
+            fireCell.IsVisible = fireCell.Explored = true;
+            Carry("Emberwheat"); Carry("Mushroom"); Carry("RawMeat");
             var group = Groups(11, 10, ToolGroups.Cook); Assert.AreEqual(1, group.Length, string.Join(" / ", CellMenu(11, 10).Select(a => a.Display))); StringAssert.Contains("(3)", group[0].Display); Assert.AreEqual(3, Listed(11, 10, ToolGroups.Cook).Count(a => a.Name == "Cook"));
         }
 

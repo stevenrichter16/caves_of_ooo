@@ -109,6 +109,77 @@ namespace CavesOfOoo.Tests
         private static bool IsExactCookRow(InventoryAction row)
             => !row.IsDisabled && row.Command.StartsWith("CookAt|", StringComparison.Ordinal);
 
+        private static readonly (string Raw, string Cooked)[] AuthoredMeals =
+        {
+            ("Starapple", "RoastedStarapple"),
+            ("Emberwheat", "ToastedEmberwheat"),
+            ("Mushroom", "RoastedMushroom"),
+            ("RawMeat", "CookedMeat"),
+            ("LakePerch", "RoastedLakePerch"),
+            ("Hearthbulb", "RoastedHearthbulb"),
+        };
+
+        private static readonly string[] AuthoredCookingFires =
+        {
+            "Campfire", "FieldCampfire", "SpreadCookingCoals", "CampHearth",
+        };
+
+        private static IEnumerable<TestCaseData> AuthoredMealsAndCookingFires()
+        {
+            foreach (var (raw, cooked) in AuthoredMeals)
+                foreach (var fire in AuthoredCookingFires.Append("OverturnedCart"))
+                    yield return new TestCaseData(raw, cooked, fire);
+        }
+
+        [Test]
+        public void CookingCensusCoversEveryAuthoredMealAndCampfireBlueprint()
+        {
+            var meals = factory.Blueprints.Where(pair => pair.Value.Parts.ContainsKey("Cookable")).Select(pair => pair.Key);
+            CollectionAssert.AreEquivalent(AuthoredMeals.Select(meal => meal.Raw), meals);
+            var fires = factory.Blueprints.Where(pair => pair.Value.Parts.ContainsKey("Campfire")).Select(pair => pair.Key);
+            CollectionAssert.AreEquivalent(AuthoredCookingFires, fires);
+        }
+
+        [TestCaseSource(nameof(AuthoredMealsAndCookingFires))]
+        public void WorldCookingUsesTheChosenFireForEachAuthoredMeal(string rawBlueprint, string cookedBlueprint, string fireBlueprint)
+        {
+            Entity fire;
+            if (fireBlueprint == "OverturnedCart")
+                fire = Cart(burning: true);
+            else
+            {
+                fire = factory.CreateEntity(fireBlueprint);
+                Assert.AreEqual(fireBlueprint != "Campfire", IsFinite(fire));
+                if (fireBlueprint == "CampHearth")
+                {
+                    fire.GetPart<PhysicsPart>().Takeable = false;
+                    fire.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
+                    fire.AddPart(new InstallationMarkerPart { Origin = HeldFixtureActions.PlayerOrigin });
+                }
+                Assert.True(zone.AddEntity(fire, 11, 10));
+                if (IsFinite(fire))
+                {
+                    fire.GetPart<ThermalPart>().Temperature = 450f;
+                    fire.GetPart<FuelPart>().FuelMass = 7f;
+                }
+            }
+
+            var raw = factory.CreateEntity(rawBlueprint);
+            Assert.AreEqual(cookedBlueprint, raw.GetPart<CookablePart>()?.Into);
+            raw.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(raw));
+            var fuelBefore = fire.GetPart<FuelPart>()?.FuelMass;
+            var row = WorldCookingRows(fire).Single(IsExactCookRow);
+            Assert.AreSame(raw, row.Via);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            StringAssert.Contains(raw.GetPart<RenderPart>().DisplayName, row.Display);
+
+            Assert.True(InventorySystem.PerformAction(actor, row.Via, row.Command, zone));
+            Assert.AreEqual(0, Units(rawBlueprint));
+            Assert.AreEqual(2, Units(cookedBlueprint));
+            Assert.AreEqual(fuelBefore, fire.GetPart<FuelPart>()?.FuelMass);
+        }
+
         [Test]
         public void BurningCartOffersTheSameNamedPaidCookingCommandInThePackAndWorld()
         {
@@ -204,15 +275,83 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void AnOldCampfireRowDoesNotFallBackToABurningCart()
+        public void ASelectedCampfireDoesNotFallBackToABurningCart()
         {
             var campfire = Station(finite: true, x: 10, y: 11);
             var raw = Raw();
-            var row = WorldCookingRows(campfire).Single(r => r.Command == "Cook");
+            var row = WorldCookingRows(campfire).Single(IsExactCookRow);
             campfire.GetPart<FuelPart>().FuelMass = 0;
             Cart(burning: true);
 
             Assert.False(InventorySystem.PerformAction(actor, raw, row.Command, zone));
+            Assert.AreSame(actor, raw.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(2, Units("RawMeat"));
+            Assert.AreEqual(0, Units("CookedMeat"));
+        }
+
+        [Test]
+        public void WorldCookingBindsToTheChosenAuthoredFireAndCooksTheWholeStack()
+        {
+            var first = Station(finite: true);
+            var chosen = Station(finite: true, x: 10, y: 11);
+            first.GetPart<RenderPart>().DisplayName = "first fire";
+            chosen.GetPart<RenderPart>().DisplayName = "second fire";
+            var raw = Raw(quantity: 3);
+
+            var firstRow = WorldCookingRows(first).Single();
+            var chosenRow = WorldCookingRows(chosen).Single();
+            Assert.AreNotEqual(firstRow.Command, chosenRow.Command);
+            Assert.True(IsExactCookRow(chosenRow));
+            Assert.AreEqual(ActionTime.OneAction, chosenRow.Time);
+            Assert.AreSame(raw, chosenRow.Via);
+            Assert.That(InventorySystem.GetActions(actor, raw).Single(row => row.Name == "Cook").Command,
+                Is.EqualTo("Cook"), "The pack keeps its ordinary nearby-fire choice.");
+
+            Assert.True(InventorySystem.PerformAction(actor, raw, chosenRow.Command, zone));
+            Assert.AreEqual(0, Units("RawMeat"));
+            Assert.AreEqual(3, Units("CookedMeat"));
+            Assert.That(MessageLog.GetRecent(3), Has.Some.Contains("over second fire"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ASelectedAuthoredFireCannotFallBackWhenItRunsOutOfFuel(bool duringAction)
+        {
+            var alternate = Station(finite: true);
+            var chosen = Station(finite: true, x: 10, y: 11);
+            var raw = Raw();
+            var choice = WorldCookingRows(chosen).Single();
+            var fuel = chosen.GetPart<FuelPart>();
+            int calls = 0;
+            if (duringAction)
+                actor.AddPart(new CookingInventoryProbe { Callback = () => { calls++; fuel.FuelMass = 0; } });
+            else
+                fuel.FuelMass = 0;
+
+            Assert.False(InventorySystem.PerformAction(actor, raw, choice.Command, zone));
+            Assert.AreEqual(duringAction ? 1 : 0, calls);
+            Assert.AreEqual(0, fuel.FuelMass);
+            Assert.That(CookingService.StationsBeside(actor, zone), Does.Contain(alternate));
+            Assert.AreSame(actor, raw.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(2, Units("RawMeat"));
+            Assert.AreEqual(0, Units("CookedMeat"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ASelectedAuthoredFireCannotBeUsedAfterItLeavesView(bool duringAction)
+        {
+            var chosen = Station(finite: true);
+            var raw = Raw();
+            var choice = WorldCookingRows(chosen).Single();
+            var cell = zone.GetEntityCell(chosen);
+            if (duringAction)
+                actor.AddPart(new CookingInventoryProbe { Callback = () => cell.IsVisible = false });
+            else
+                cell.IsVisible = false;
+
+            Assert.False(InventorySystem.PerformAction(actor, raw, choice.Command, zone));
+            Assert.False(cell.IsVisible);
             Assert.AreSame(actor, raw.GetPart<PhysicsPart>().InInventory);
             Assert.AreEqual(2, Units("RawMeat"));
             Assert.AreEqual(0, Units("CookedMeat"));
@@ -295,13 +434,13 @@ namespace CavesOfOoo.Tests
             station.GetPart<ThermalPart>().Temperature = heat;
             station.GetPart<FuelPart>().FuelMass = fuel;
             var cook = InventorySystem.GetActions(actor, raw).Single(row => row.Name == "Cook");
-            Assert.AreEqual(ready, WorldCookingRows(station).Any(row => !row.IsDisabled && row.Command == "Cook" && row.Via == raw));
+            Assert.AreEqual(ready, WorldCookingRows(station).Any(row => IsExactCookRow(row) && row.Via == raw));
 
             if (ready)
             {
                 Assert.False(cook.IsDisabled);
                 Assert.AreEqual("Cook", cook.Command);
-                Assert.True(cook.ActsOnCell(11, 10));
+                Assert.False(cook.ActsOnCell(11, 10));
                 Assert.That(UseGuides.SectionText(raw, zone, null, actor).Split('\n'), Does.Contain("Ready to cook."));
             }
             else ExpectNoFireGuide(raw, cook);
@@ -319,9 +458,9 @@ namespace CavesOfOoo.Tests
             var cook = InventorySystem.GetActions(actor, raw).Single(row => row.Name == "Cook");
             Assert.False(cook.IsDisabled);
             Assert.False(cook.ActsOnCell(11, 10));
-            Assert.True(cook.ActsOnCell(10, 11));
+            Assert.False(cook.ActsOnCell(10, 11));
             Assert.False(WorldCookingRows(cold).Any(row => !row.IsDisabled));
-            Assert.True(WorldCookingRows(hot).Any(row => row.Command == "Cook" && !row.IsDisabled && row.Via == raw));
+            Assert.True(WorldCookingRows(hot).Any(row => IsExactCookRow(row) && row.Via == raw));
 
             hot.GetPart<FuelPart>().FuelMass = 0f;
             Assert.False(InventorySystem.PerformAction(actor, raw, cook.Command, zone));

@@ -44,7 +44,11 @@ namespace CavesOfOoo.Tests
         }
         static FieldInfo RestField(){var f=typeof(CampfirePart).GetField("AllowRest");Assert.NotNull(f,"Cooking-only sources require an explicit default-true saved rest option.");Assert.AreEqual(typeof(bool),f.FieldType);return f;}
         void Allow(bool value)=>RestField().SetValue(source.GetPart<CampfirePart>(),value);
-        string Read(Zone z=null,Cell cell=null)=>source.GetPart<ExaminablePart>().BuildWorldExamineLine(z??zone,cell??zone.GetEntityCell(source));
+        string Readiness(Zone z=null,Cell cell=null)
+        {
+            var describe=typeof(CampfirePart).GetMethod("DescribeFiniteCooking",BindingFlags.NonPublic|BindingFlags.Instance);
+            return (string)describe.Invoke(source.GetPart<CampfirePart>(),new object[]{z??zone,cell??zone.GetEntityCell(source)});
+        }
         void Unchanged(int tick=17){Assert.AreEqual(tick,turns.TickCount);Assert.AreEqual(1000,turns.GetEnergy(actor));Assert.AreEqual(10,actor.GetStatValue("Hitpoints"));}
         [Test] public void PlainAndAuthoredPartsDefaultToAllowingEstablishedRest()
         {Assert.True((bool)RestField().GetValue(new CampfirePart()));Assert.True((bool)RestField().GetValue(source.GetPart<CampfirePart>()));}
@@ -97,18 +101,18 @@ namespace CavesOfOoo.Tests
         [TestCase(150f,200f,"enough stored heat")][TestCase(149.99f,200f,"no longer hot enough")]
         [TestCase(500f,0f,"still hot")][TestCase(float.NaN,200f,"unavailable")]
         [TestCase(500f,float.NaN,"unavailable")][TestCase(float.PositiveInfinity,200f,"unavailable")]
-        public void FocusedReadoutDescribesReadinessWithoutInventingActionsOrChangingState(float heat,float fuel,string expected)
+        public void FiniteCookingReadinessDoesNotInventActionsOrChangeState(float heat,float fuel,string expected)
         {
             source.GetPart<CampfirePart>().FiniteCooking=true;source.GetPart<ThermalPart>().Temperature=heat;source.GetPart<FuelPart>().FuelMass=fuel;
-            int version=zone.EntityVersion,logs=MessageLog.Count;string first=Read(),second=Read();StringAssert.Contains("Cooking:",first);StringAssert.Contains(expected,first);Assert.AreEqual(first,second);
+            int version=zone.EntityVersion,logs=MessageLog.Count;string first=Readiness(),second=Readiness();StringAssert.Contains("Cooking:",first);StringAssert.Contains(expected,first);Assert.AreEqual(first,second);
             if(expected=="enough stored heat")StringAssert.Contains("carried raw food's Cook",first);else StringAssert.DoesNotContain("carried raw food's Cook",first);
             StringAssert.DoesNotContain("C: cook",first);Assert.AreEqual(version,zone.EntityVersion);Assert.AreEqual(logs,MessageLog.Count);Assert.AreEqual(heat,source.GetPart<ThermalPart>().Temperature);Assert.AreEqual(fuel,source.GetPart<FuelPart>().FuelMass);Unchanged();
         }
         [TestCase("hidden")][TestCase("unseen-cell")][TestCase("wrong-cell")][TestCase("foreign-zone")][TestCase("removed")][TestCase("foreign-part")]
         [TestCase("inactive-zone")][TestCase("foreign-render")][TestCase("foreign-physics")][TestCase("carried")][TestCase("equipped")][TestCase("moved")]
-        public void FocusedFiniteReadoutRequiresCurrentVisibleOwnedSource(string fault)
+        public void FiniteCookingReadinessRequiresCurrentVisibleOwnedSource(string fault)
         {
-            source.GetPart<CampfirePart>().FiniteCooking=true;StringAssert.Contains("Cooking:",Read());var cell=zone.GetEntityCell(source);Zone z=zone;
+            source.GetPart<CampfirePart>().FiniteCooking=true;StringAssert.Contains("Cooking:",Readiness());var cell=zone.GetEntityCell(source);Zone z=zone;
             if(fault=="hidden")source.GetPart<RenderPart>().Visible=false;if(fault=="unseen-cell")cell.IsVisible=false;
             if(fault=="wrong-cell")cell=zone.GetCell(12,10);if(fault=="foreign-zone")z=new Zone(zone.ZoneID);
             if(fault=="removed")Assert.True(zone.RemoveEntity(source));if(fault=="foreign-part")source.GetPart<CampfirePart>().ParentEntity=actor;
@@ -116,26 +120,32 @@ namespace CavesOfOoo.Tests
             if(fault=="foreign-render")source.GetPart<RenderPart>().ParentEntity=actor;if(fault=="foreign-physics")source.GetPart<PhysicsPart>().ParentEntity=actor;
             if(fault=="carried")source.GetPart<PhysicsPart>().InInventory=actor;if(fault=="equipped")source.GetPart<PhysicsPart>().Equipped=actor;
             if(fault=="moved"){Assert.True(zone.MoveEntity(source,12,10));Assert.AreNotSame(cell,zone.GetEntityCell(source));}
-            StringAssert.DoesNotContain("Cooking:",source.GetPart<ExaminablePart>().BuildWorldExamineLine(z,cell));Unchanged();
+            Assert.IsNull(Readiness(z,cell));Unchanged();
         }
         [TestCase("missing-fuel")][TestCase("missing-thermal")][TestCase("foreign-fuel")][TestCase("foreign-thermal")]
         public void MalformedOwnedFiniteStateNeverAdvertisesUsableCooking(string fault)
         {
-            source.GetPart<CampfirePart>().FiniteCooking=true;StringAssert.Contains("enough stored heat",Read());
+            source.GetPart<CampfirePart>().FiniteCooking=true;StringAssert.Contains("enough stored heat",Readiness());
             if(fault=="missing-fuel")Assert.True(source.RemovePart(source.GetPart<FuelPart>()));
             if(fault=="missing-thermal")Assert.True(source.RemovePart(source.GetPart<ThermalPart>()));
             if(fault=="foreign-fuel")source.GetPart<FuelPart>().ParentEntity=actor;if(fault=="foreign-thermal")source.GetPart<ThermalPart>().ParentEntity=actor;
-            StringAssert.Contains("Cooking: unavailable",Read());StringAssert.DoesNotContain("carried raw food's Cook",Read());Unchanged();
+            StringAssert.Contains("Cooking: unavailable",Readiness());StringAssert.DoesNotContain("carried raw food's Cook",Readiness());Unchanged();
         }
-        [Test] public void SameOwnerReadoutTracksHotExhaustedThenCooledWithoutMutatingTheSource()
+        [Test] public void ReadinessTracksHotExhaustedThenCooledWithoutMutatingTheSource()
         {
             source.GetPart<CampfirePart>().FiniteCooking=true;var heat=source.GetPart<ThermalPart>();var fuel=source.GetPart<FuelPart>();
-            StringAssert.Contains("enough stored heat",Read());fuel.FuelMass=0;StringAssert.Contains("still hot",Read());
-            heat.Temperature=149;StringAssert.Contains("no longer hot enough",Read());fuel.FuelMass=17;StringAssert.Contains("no longer hot enough",Read());
+            StringAssert.Contains("enough stored heat",Readiness());fuel.FuelMass=0;StringAssert.Contains("still hot",Readiness());
+            heat.Temperature=149;StringAssert.Contains("no longer hot enough",Readiness());fuel.FuelMass=17;StringAssert.Contains("no longer hot enough",Readiness());
             Assert.AreEqual(149,heat.Temperature);Assert.AreEqual(17,fuel.FuelMass);Assert.AreSame(source,zone.GetCell(11,10).Objects.Single(e=>e==source));Unchanged();
         }
-        [TestCase(false)][TestCase(true)] public void LegacyFocusedDescriptionGetsNoFiniteClaim(bool hot)
-        {source.GetPart<ThermalPart>().Temperature=hot?500:25;StringAssert.DoesNotContain("Cooking:",Read());StringAssert.Contains("A small work spot.",Read());Unchanged();}
+        [TestCase(false)][TestCase(true)] public void LegacyFireDescriptionShowsOnlyFuelAndFlame(bool hot)
+        {
+            source.GetPart<ThermalPart>().Temperature=hot?500:25;
+            Assert.IsNull(Readiness());
+            string description=source.GetPart<ExaminablePart>().BuildWorldExamineLine(zone,zone.GetEntityCell(source));
+            Assert.AreEqual("You see a campfire.\n"+CellStatusReadout.FuelLine(source),description);
+            Unchanged();
+        }
         [TestCase(false)][TestCase(true)] public void FullSaveKeepsRestChoiceHeatFuelAndExactReplacement(bool allow)
         {
             Allow(allow);source.GetPart<CampfirePart>().FiniteCooking=true;source.GetPart<ThermalPart>().Temperature=140;source.GetPart<FuelPart>().FuelMass=17;

@@ -68,13 +68,16 @@ namespace CavesOfOoo.Core
             });
         }
 
-        /// <summary>" - next to the camp box" when one of your camp kits stands beside the cell, so the fire is not lit next to your things unawares. Empty otherwise.</summary>
+        /// <summary>Warn about a visible camp kit beside the cell.</summary>
         static string Warning(Zone zone, Cell cell)
         {
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
             {
                 var around = zone.GetCell(cell.X + dx, cell.Y + dy); if (around == null) continue;
-                foreach (var e in around.Objects) if (e != null && e.HasPart<PackableFixturePart>()) return " - next to the " + e.GetDisplayName();
+                foreach (var e in around.Objects)
+                    if (e?.HasPart<PackableFixturePart>() == true
+                        && WorldResourceActions.DisclosedGroundOccupant(e, zone, around))
+                        return " - next to the " + e.GetDisplayName();
             }
             return "";
         }

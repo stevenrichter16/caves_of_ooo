@@ -274,11 +274,18 @@ namespace CavesOfOoo.Tests
 
         // ── warn before lighting a slick beside your camp ──
 
-        [Test] public void TheLightRowWarnsWhenACampKitStandsBesideTheSlick()
+        [TestCase(false)] [TestCase(true)]
+        public void TheLightRowWarnsOnlyAboutVisibleCampKitsBesideTheSlick(bool visible)
         {
             Striker(); Place("Grass", 11, 10); var rows = new System.Collections.Generic.List<InventoryAction>();
             WorldInteractionSystem.AppendIgnitionActions(rows, VisibleOilCell(), Actor); StringAssert.DoesNotContain("next to", rows.Single().Display);
-            Place("CampBox", 12, 10); rows.Clear(); WorldInteractionSystem.AppendIgnitionActions(rows, Zone.GetCell(11, 10), Actor); StringAssert.Contains("camp box", rows.Single().Display); StringAssert.Contains("next to", rows.Single().Display);
+            Place("CampBox", 12, 10);
+            var kitCell = Zone.GetCell(12, 10);
+            kitCell.Explored = true;
+            kitCell.IsVisible = visible;
+            rows.Clear();
+            WorldInteractionSystem.AppendIgnitionActions(rows, Zone.GetCell(11, 10), Actor);
+            Assert.AreEqual(visible, rows.Single().Display.Contains("next to the camp box"));
         }
     }
 }

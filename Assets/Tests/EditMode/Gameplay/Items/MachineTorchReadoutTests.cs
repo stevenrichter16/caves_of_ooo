@@ -27,6 +27,23 @@ namespace CavesOfOoo.Tests
         void Hold() => Assert.True(pack.Equip(torch, "Hand"));
         void Tick() { var e = GameEvent.New("EndTurn"); e.SetParameter("Zone", (object)zone); actor.FireEventAndRelease(e); }
 
+        [TestCase("Torch", "torch")]
+        [TestCase("WickrushCandle", "wickrush candle")]
+        public void ToolFlameActionsNameTheActualItem(string blueprint, string name)
+        {
+            var item = factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(item, 11, 10));
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var light = item.GetPart<LightSourcePart>();
+            light.Enabled = true;
+            Assert.AreEqual("extinguish " + name, WorldInteractionSystem.GatherActions(item, actor)
+                .Single(row => row.Command == "ExtinguishTorch").Display);
+            light.Enabled = false;
+            Assert.AreEqual("light " + name + " at nearby fire", WorldInteractionSystem.GatherActions(item, actor)
+                .Single(row => row.Command == "LightTorch").Display);
+        }
+
         [Test] public void ActualHeldTick_ShowsFuelAndTheControlledFlameHorizon()
         {
             Hold(); Tick();

@@ -55,15 +55,17 @@ namespace CavesOfOoo.Core
             StationProof source;
             if (exact) source = zone == null ? null : new StationProof(exactStation, zone);
             else source = selected ? FindSelectedFire(actor, zone, command) : FindStation(actor, zone, command == null);
+            bool FireCurrent() => selected ? source.SelectedCurrent(actor, zone) : source.Current(actor, zone);
             if (source == null || (exact && !source.Current(actor, zone)))
                 return Fail("no_fire", selected || exact ? "That fire is no longer usable." : NoReadyFire);
             Entity station = source.Owner;
+            bool boundSource = selected || source.Improvised || exact;
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
             try
             {
                 if (!transaction.TryClaim(actor, actor, "Cook") || !transaction.TryClaim(food, actor, "Cook")
-                    || (source.Improvised || exact) && !transaction.TryClaim(station, actor, "Cook"))
+                    || boundSource && !transaction.TryClaim(station, actor, "Cook"))
                     return Fail("in_progress", "That food is already being prepared.");
                 bool FoodConsumed() => food.GetPart<CookablePart>() == recipe && recipe.ParentEntity == food
                     && food.GetPart<PhysicsPart>() == foodPhysics && foodPhysics.ParentEntity == food
@@ -72,7 +74,7 @@ namespace CavesOfOoo.Core
                     && (remaining > 0 ? inventory.Objects.Contains(food) && foodPhysics.InInventory == actor
                         : !inventory.Objects.Contains(food) && foodPhysics.InInventory == null);
                 var audio = WorldAudioUtility.TakeStation(actor, station, zone, WorldAudioCue.CookPrepare,
-                    () => source.Current(actor, zone) && actor.GetPart<InventoryPart>() == inventory && FoodConsumed());
+                    () => FireCurrent() && actor.GetPart<InventoryPart>() == inventory && FoodConsumed());
                 string into = recipe.Into;
                 var products = new Entity[count];
                 for (int i = 0; i < count; i++)
@@ -89,7 +91,7 @@ namespace CavesOfOoo.Core
                 if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics)
                     || (stack?.StackCount ?? 1) != carriedCount || carriedCount > (stack?.MaxStack ?? 1) || recipe.Into != into
                     || CombatSystem.IsDeathHandled(actor) || (actor.GetStat("Hitpoints") is Stat currentHp && currentHp.Value <= 0)
-                    || !source.Current(actor, zone))
+                    || !FireCurrent())
                     return Fail("source_changed", "The food or cooking place is no longer available.");
                 var receipt = InventoryTransferSnapshot.Capture(inventory, products);
                 bool restored = false;
@@ -118,11 +120,11 @@ namespace CavesOfOoo.Core
                 });
                 if (!applied || !receipt.ClaimChanges(transaction, actor, "Cook"))
                 { restore(); return Fail("capacity_or_transfer", "You cannot carry the cooked result; the raw food is unchanged."); }
-                if (source.Improvised || exact)
+                if (boundSource)
                 {
-                    bool StationCurrent() => source.Current(actor, zone)
+                    bool StationCurrent() => FireCurrent()
                         && inventory.ParentEntity == actor && actor.GetPart<InventoryPart>() == inventory;
-                    if (!source.Current(actor, zone))
+                    if (!FireCurrent())
                     {
                         restore();
                         return Fail("source_changed", "That fire is no longer usable.");
@@ -148,7 +150,7 @@ namespace CavesOfOoo.Core
                     new { from = food.BlueprintName, into, count, station = station.BlueprintName }));
                 string cook = cookName == null ? "You cook " : cookName + " cooks ";
                 transaction.AfterCommit(() => MessageLog.Add(cook + count + " " + InventoryPart.GetUnitDisplayName(food)
-                    + (source.Improvised || exact ? " over " + station.GetDisplayName() : "") + "."));
+                    + (boundSource ? " over " + station.GetDisplayName() : "") + "."));
                 if (own) transaction.Commit();
                 if (exact) cooked = products[0];
                 return true;
@@ -175,6 +177,15 @@ namespace CavesOfOoo.Core
                 if (new StationProof(entity, zone).Current(actor, zone)) found.Add(entity);
             foreach (var source in ImprovisedBeside(actor, zone)) found.Add(source.Owner);
             return found;
+        }
+
+        internal static IEnumerable<Entity> AuthoredFiresAt(Entity actor, Zone zone, Cell contact)
+        {
+            if (!WorldResourceActions.ActorCurrent(actor, zone) || contact?.ParentZone != zone
+                || !VisibleContact(actor, contact)) yield break;
+            foreach (var fire in contact.Occupants)
+                if (fire.HasPart<CampfirePart>() && WorldResourceActions.DisclosedGroundOccupant(fire, zone, contact)
+                    && new StationProof(fire, zone).Current(actor, zone)) yield return fire;
         }
 
         private static StationProof FindStation(Entity actor, Zone zone, bool allowImprovised)
@@ -215,7 +226,7 @@ namespace CavesOfOoo.Core
             }
             if (target == null) return null;
             var source = new StationProof(target, zone);
-            return source.Improvised && source.Current(actor, zone) ? source : null;
+            return source.SelectedCurrent(actor, zone) ? source : null;
         }
 
         private static IEnumerable<StationProof> ImprovisedBeside(Entity actor, Zone zone)
@@ -291,6 +302,16 @@ namespace CavesOfOoo.Core
                 return campfire.ParentEntity == Owner && campfire.FiniteCooking == finite
                     && (!finite || (fuel != null && thermal != null && Finite(fuel.FuelMass) && fuel.FuelMass > 0
                     && Finite(thermal.Temperature) && thermal.Temperature >= MinimumFiniteCookingTemperature));
+            }
+
+            internal bool SelectedCurrent(Entity actor, Zone zone)
+            {
+                if (!Current(actor, zone)) return false;
+                if (Improvised) return true;
+                if (!WorldResourceActions.ActorCurrent(actor, zone)) return false;
+                foreach (var contact in zone.GetOccupiedCells(Owner))
+                    if (VisibleContact(actor, contact) && WorldResourceActions.DisclosedGroundOccupant(Owner, zone, contact)) return true;
+                return false;
             }
 
             private bool BurningSceneryCurrent(Entity actor, Zone zone)

@@ -70,7 +70,7 @@ namespace CavesOfOoo.Core
             if (verb == "Kindle")
             {
                 row.InGroup(ToolGroups.Ignite);
-                row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground coating") + " · 1 fire-moss";
+                row.WorldMenuItemAside = (target?.GetDisplayName() ?? "Ground") + " · 1 moss";
             }
         }
 

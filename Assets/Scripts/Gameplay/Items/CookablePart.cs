@@ -6,6 +6,7 @@ namespace CavesOfOoo.Core
     /// <summary>Authored inventory recipe; thermal ground recipes remain independent.</summary>
     public sealed class CookablePart : Part, IDescribeUse, IInventoryActionReceiptOwner
     {
+        private const string CookNearbyLabel = "cook this stack beside a fire";
         public override string Name => "Cookable";
         public int Order => 30;
         public string Into = "";
@@ -40,12 +41,23 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == WorldInteractionSystem.WorldCellActionsEvent)
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                var actions = e.GetParameter<InventoryActionList>("Actions");
+                if (actions == null || actor?.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) != true) return true;
+                var zone = e.GetParameter<Zone>("Zone");
+                var cell = e.GetParameter<Cell>("Cell");
+                foreach (var fire in CookingService.AuthoredFiresAt(actor, zone, cell))
+                    actions.AddAction("Cook", CookOverLabel(fire), CookingService.CookAt(zone, fire), '\0', 19, time: ActionTime.OneAction)
+                        .InGroup(ToolGroups.Cook).AtVisibleEntity(zone, fire);
+                return true;
+            }
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 if (actions == null || actor?.GetPart<InventoryPart>()?.CanConsumeOne(ParentEntity) != true) return true;
-                const string label = "cook this stack beside a fire";
                 string title = MaterialProcessActions.Label(MaterialReactionResolver.Factory, Into);
                 int count = ParentEntity.GetPart<StackerPart>()?.StackCount ?? 1;
                 string result = count > 1 ? count + " " + title : title;
@@ -53,7 +65,7 @@ namespace CavesOfOoo.Core
                 var zone = actor.SpatialZone;
                 var stations = CookingService.StationsBeside(actor, zone);
                 if (stations.Count == 0)
-                    actions.AddDisabled("Cook", label, "no_fire", CookingService.NoReadyFire, 'c', 19)
+                    actions.AddDisabled("Cook", CookNearbyLabel, "no_fire", CookingService.NoReadyFire, 'c', 19)
                         .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
                             highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
                 else
@@ -64,14 +76,13 @@ namespace CavesOfOoo.Core
                     {
                         if (station.HasPart<CampfirePart>())
                         {
-                            authored ??= actions.AddAction("Cook", label, "Cook", 'c', 19).InGroup(ToolGroups.Cook)
+                            authored ??= actions.AddAction("Cook", CookNearbyLabel, "Cook", 'c', 19)
                                 .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
                                     highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
-                            authored.AtEntity(zone, station);
                             key = '\0';
                             continue;
                         }
-                        var row = actions.AddAction("Cook", "cook this stack over " + station.GetDisplayName(),
+                        var row = actions.AddAction("Cook", CookOverLabel(station),
                             CookingService.CookAt(zone, station), key, 18, time: ActionTime.OneAction)
                             .InGroup(ToolGroups.Cook).AsRecipe(PackRecipeCategory.Food, title, result,
                                 preview.Details, highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
@@ -91,5 +102,7 @@ namespace CavesOfOoo.Core
             e.Handled = true;
             return false;
         }
+
+        private static string CookOverLabel(Entity fire) => "cook this stack over " + fire.GetDisplayName();
     }
 }
