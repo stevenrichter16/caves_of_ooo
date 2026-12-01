@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true;
         internal static Func<bool> Identity(Entity e)
         {string id=e.ID,bp=e.BlueprintName;var parts=e.Parts.ToArray();return ()=>e.ID==id && e.BlueprintName==bp && e.Parts.SequenceEqual(parts) && parts.All(p=>p.ParentEntity==e);}
-        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain)
+        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain,int priority=19)
         {
             if(rows==null)return;var cache=retain?Menus.GetValue(owner,_=>new Dictionary<string,Entry>()):null;
             var old=cache?.Values.ToArray()??Array.Empty<Entry>();cache?.Clear();
@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
                     && e.Label==next.Label && e.Hint==next.Hint && e.Time==next.Time && e.Claims.SequenceEqual(next.Claims) && e.Before())??next:next;
                 if(q.Command==null)q.Command=q.Key+"|"+Guid.NewGuid().ToString("N");
                 if(retain)cache[q.Command]=q;
-                rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',19,false,q.Time).AtCell(q.Cell.X,q.Cell.Y);
+                rows.AddActionWithHint("RouteWork",q.Label,q.Command,q.Hint,'\0',priority,false,q.Time).AtCell(q.Cell.X,q.Cell.Y);
             }
         }
         internal static bool Act(Entity owner,GameEvent e)

@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
         {
             var loans = SecondExplorationActions.Owned(actor).Where(e => Loan(actor, e)).ToArray();
-            RouteWorkMenu.Rows(ParentEntity, actor, zone, a, loans.Select(item => QuoteReturn(actor, zone, item)), true);
+            RouteWorkMenu.Rows(ParentEntity, actor, zone, a, loans.Select(item => QuoteReturn(actor, zone, item)), true, priority: 24);
             foreach (var item in loans)
             {
                 int price = TradeSystem.GetBuyPrice(item, TradeSystem.GetTradePerformance(actor), ParentEntity);
@@ -200,19 +200,60 @@ namespace CavesOfOoo.Core
             };
         }
     }
-    public sealed class GuestLockerPart : SecondExplorationServicePart
+    public sealed class GuestLockerPart : SecondExplorationServicePart, IInventoryActionReceiptOwner
     {
+        const string Claim = "ClaimGuestLocker";
         public override string Name => "GuestLocker";
         public Entity ClaimedBy;
-        protected override string[] Verbs => new[] { "ClaimGuestLocker" };
+        protected override string[] Verbs => new[] { Claim };
         protected override bool Civilian => false;
-        bool CanClaim(Entity actor) => ClaimedBy == null && ParentEntity.GetPart<ContainerPart>() is ContainerPart c && c.Locked
-            && actor.GetEffect<UnderTheClothEffect>() is UnderTheClothEffect oath && !oath.Broken && oath.ExpiryTick > WorldClock.CurrentTick;
-        protected override void Choices(Entity actor, Zone zone, InventoryActionList a) { if (CanClaim(actor)) Offer(a, "claim locker (guest-right)", "ClaimGuestLocker"); }
+
+        bool IsUnclaimed => ClaimedBy == null && ParentEntity.GetPart<ContainerPart>()?.Locked == true;
+        public bool OwnsInventoryReceipt(string command) => command == Claim;
+
+        static string GuestRightRefusal(UnderTheClothEffect oath)
+        {
+            if (oath == null) return "Ask the host for guest-right first.";
+            if (oath.Broken) return "Your guest-right is broken.";
+            if (oath.Withdrawn) return "The host withdrew your guest-right.";
+            return oath.ExpiryTick <= WorldClock.CurrentTick ? "Your guest-right has expired. Ask the host again." : null;
+        }
+
+        protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
+        {
+            if (!IsUnclaimed || a == null) return;
+            string refusal = GuestRightRefusal(actor.GetEffect<UnderTheClothEffect>());
+            if (refusal != null)
+                a.AddDisabled(Claim, "claim locker", "guest-right-unavailable", refusal, priority: 24);
+            else
+                a.AddActionWithHint(Claim, "claim locker", Claim,
+                    "Opens this locker for storage. It stays open after your guest-right ends.", priority: 24, time: ActionTime.OneAction);
+        }
+
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
-            if (command != "ClaimGuestLocker" || !CanClaim(actor)) return false;
-            var c = ParentEntity.GetPart<ContainerPart>(); tx.Do(() => { c.Locked = false; ClaimedBy = actor; }, () => { c.Locked = true; ClaimedBy = null; }); return true;
+            if (command != Claim || !IsUnclaimed) return false;
+            var oath = actor.GetEffect<UnderTheClothEffect>();
+            if (GuestRightRefusal(oath) is string refusal)
+            {
+                MessageLog.Add(refusal);
+                return false;
+            }
+
+            var locker = ParentEntity;
+            var container = locker.GetPart<ContainerPart>();
+            var position = zone.GetEntityCell(locker);
+            tx.Do(() => { container.Locked = false; ClaimedBy = actor; }, () =>
+            {
+                if (ClaimedBy != actor) return;
+                ClaimedBy = null;
+                if (locker.GetPart<ContainerPart>() == container) container.Locked = true;
+            });
+            tx.BeforeCommit(() => ParentEntity == locker && Current(actor, zone) && zone.GetEntityCell(locker) == position
+                && locker.GetPart<ContainerPart>() == container && !container.Locked && ClaimedBy == actor
+                && actor.GetEffect<UnderTheClothEffect>() == oath && GuestRightRefusal(oath) == null);
+            tx.AfterCommit(() => MessageLog.Add("You claim the guest locker. You can open it to store items."));
+            return true;
         }
     }
     public sealed class LocksmithServicePart : SecondExplorationServicePart

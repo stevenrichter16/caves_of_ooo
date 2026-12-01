@@ -128,6 +128,9 @@ namespace CavesOfOoo.Tests
 
             var row = ReturnOffer(desk);
             Assert.That(row.Display, Does.Contain($"+{refund} Ink"));
+            var actionRows = Actions(desk);
+            int buy = Array.FindIndex(actionRows, action => action.Command.StartsWith("BuyRental|", StringComparison.Ordinal));
+            if (buy >= 0) Assert.Less(Array.FindIndex(actionRows, action => action.Command == row.Command), buy);
             Assert.True(Act(desk, row.Command));
             Assert.That(RentalSystem.GetInk(Actor), Is.EqualTo(purse + refund));
             Assert.False(Pack.Objects.Contains(item));
@@ -316,6 +319,73 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(!expired, Act(chest, "ClaimGuestLocker")); Assert.AreEqual(expired, chest.GetPart<ContainerPart>().IsLocked);
             Assert.AreEqual(0, chest.GetPart<ContainerPart>().Contents.Count);
             if (!expired) { Actor.RemoveEffect(typeof(UnderTheClothEffect)); Assert.False(chest.GetPart<ContainerPart>().IsLocked, "Expiry cannot strand deposited possessions."); Assert.False(Act(chest, "ClaimGuestLocker")); }
+        }
+
+        [TestCase("missing", "Ask the host")]
+        [TestCase("expired", "expired")]
+        [TestCase("broken", "broken")]
+        [TestCase("withdrawn", "withdrew")]
+        public void GuestLockerExplainsRefusalWithoutOfferingAKey(string state, string explanation)
+        {
+            var locker = Place("WellmeetGuestLocker");
+            if (state != "missing") Assert.True(Actor.ApplyEffect(new UnderTheClothEffect
+            {
+                ExpiryTick = WorldClock.CurrentTick + (state == "expired" ? -1 : 50),
+                Broken = state == "broken", Withdrawn = state == "withdrawn"
+            }));
+            var actions = CellMenu(11, 10);
+            Assert.False(actions.Any(row => row.Command == "Unlock"));
+            var claim = actions.Single(row => row.Name == "ClaimGuestLocker");
+            Assert.True(claim.IsDisabled);
+            Assert.That(claim.DisabledReason, Does.Contain(explanation));
+            Assert.False(Act(locker, "ClaimGuestLocker"));
+            Assert.True(locker.GetPart<ContainerPart>().IsLocked);
+        }
+
+        [Test]
+        public void ClaimOpensOrdinaryStorageAndExpiryLeavesTheExactStoredItemAccessible()
+        {
+            var locker = Place("WellmeetGuestLocker");
+            Assert.True(Actor.ApplyEffect(new UnderTheClothEffect { ExpiryTick = WorldClock.CurrentTick + 50 }));
+            var claim = CellMenu(11, 10).Single(row => row.Command == "ClaimGuestLocker");
+            Assert.False(claim.IsDisabled);
+            Assert.True(ChooseRow(claim, 11, 10));
+            var item = Carry("Dagger");
+            Assert.True(InventorySystem.PutInContainer(Actor, locker, item));
+            Actor.RemoveEffect(typeof(UnderTheClothEffect));
+            var actions = CellMenu(11, 10);
+            Assert.False(actions.Any(row => row.Name == "ClaimGuestLocker"));
+            Assert.True(actions.Any(row => row.Command == "OpenContainer"));
+            Assert.True(InventorySystem.TakeFromContainer(Actor, locker, item));
+            Assert.True(Pack.Objects.Contains(item));
+        }
+
+        [Test]
+        public void ClaimRefusesWithdrawalDuringTheActionAndKeepsIndependentInjury()
+        {
+            var locker = Place("WellmeetGuestLocker");
+            Assert.True(Actor.ApplyEffect(new UnderTheClothEffect { ExpiryTick = WorldClock.CurrentTick + 50 }));
+            int health = Actor.GetStatValue("Hitpoints");
+            Actor.AddPart(new WithdrawClothDuringClaim());
+
+            Assert.False(ChooseRow(CellMenu(11, 10).Single(row => row.Command == "ClaimGuestLocker"), 11, 10));
+            Assert.Null(Actor.GetEffect<UnderTheClothEffect>());
+            Assert.That(Actor.GetStatValue("Hitpoints"), Is.EqualTo(health - 2));
+            Assert.True(locker.GetPart<ContainerPart>().IsLocked);
+            Assert.Null(locker.GetPart<GuestLockerPart>().ClaimedBy);
+        }
+
+        private sealed class WithdrawClothDuringClaim : Part
+        {
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == "ClaimGuestLocker")
+                {
+                    ParentEntity.RemoveEffect(typeof(UnderTheClothEffect));
+                    ParentEntity.GetStat("Hitpoints").Penalty += 2;
+                }
+                return true;
+            }
         }
         [TestCase(false)] [TestCase(true)]
         public void LocksmithOpensOneNearbyOrdinaryChestButNotUniqueLock(bool unique)

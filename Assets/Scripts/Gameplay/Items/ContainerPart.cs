@@ -144,7 +144,7 @@ namespace CavesOfOoo.Core
                     else if (IsLocked)
                     {
                         // The key-based lock contributes its own Unlock action.
-                        if (ParentEntity?.GetPart<LockPart>()?.IsLocked != true)
+                        if (ParentEntity?.GetPart<LockPart>()?.IsLocked != true && ParentEntity?.HasPart<GuestLockerPart>() != true)
                             actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
                     }
                     else if (OffersStorageView && LocalPorterReservationPart.Blocks(ParentEntity))

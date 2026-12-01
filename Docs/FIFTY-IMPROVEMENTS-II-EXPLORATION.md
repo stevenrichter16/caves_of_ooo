@@ -53,6 +53,10 @@ New site installation is cold-only, opt-in for fresh exploration manifest v15, w
 
 **Outcome/design:** a new finite empty chest in Wellmeet's guest shelter can be claimed while a living player actually has valid guest-right. Claim opens that exact locker permanently for ordinary deposit/retrieval; expiration later never traps possessions. Stored goods are literal container contents, not a remote bank or insured inventory. Breaking the chest retains normal physical consequences.
 
+The C menu offers Claim locker at the unclaimed chest. Without valid
+guest-right, the row explains whether to ask the host again or why the
+oath no longer applies. The claimed chest uses ordinary Open and Store.
+
 **Source/files:** `UnderTheClothEffect`, `PutInContainerCommand`, `TakeFromContainerCommand`, Wellmeet plan/profile; new `GuestLockerPart`. **Acceptance/counters:** cloth permits one claim and real saved deposits; absent/expired/broken oath does not claim, no free items are granted, moved/destroyed locker is not recreated, later expiry does not delete access or goods.
 
 ## 36 — Hire a nearby locksmith
