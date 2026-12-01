@@ -1,3 +1,12 @@
+**The Sill settling pocket says when the last material is gone — December 1, 2026.**
+In the signed universal `8e8cb8016` Mac app, F1 and Examine both
+reported an empty pocket after hand-picking sand or taking the whole
+loose gravel. Neither read took a turn. The original spent pockets and
+earned goods persisted at 980 and 1540. All nine isolated Sill cases
+passed. The mixed suite had the same nine setup failures on the pinned
+baseline and candidate. Next, verify the rental return quote and credit
+at Quillhold or Tally. [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
+
 **A recipe book can teach one verified lesson — December 1, 2026.**
 All 210 focused cases passed. The signed universal `8e6e7ec8c` Mac app
 read a controlled partial edition of the existing starter book and listed
@@ -6,7 +15,6 @@ provided a second haft. Repeat reading cost no turn. Fresh Continue kept
 the learned recipe after the original book was set down. The two edited
 lesson fields and the original save are recorded in the evidence.
 The sealed and measured ink desk work is already qualified for item 29.
-Next, check what the Sill pocket says after one of its two gathers.
 [Action audit and evidence](PLAYER-ACTION-AUDIT-PLAN.md#first-category-audit)
 
 **Repair details show the actual clay mix ready in your pack — December 1, 2026.**
