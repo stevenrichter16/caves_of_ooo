@@ -1,0 +1,460 @@
+{
+  "policy": "All raw reports retained. Selected native PNGs retain distinct failed predictions, costs, reader clarity, aiming, crossing and recovery. Other redundant captures remain only in the disposable original verification run directories; their hashes and selection are recorded here.",
+  "captures": [
+    {
+      "path": "01-immediate-reaction-failed/06-restored-harvest-and-sacrifice.png",
+      "retained": false,
+      "sha256": "65c3a4c0aacbd2e38587ca823c33f3f508d066dc5786686d5f67442fa8538cbf"
+    },
+    {
+      "path": "01-immediate-reaction-failed/01-generated-knotflax-approach.png",
+      "retained": false,
+      "sha256": "6ad1de9de5691f944076714f50736e5f3bbac7c906bad17d09117e10f7591aa4"
+    },
+    {
+      "path": "01-immediate-reaction-failed/10-hunter-followed-the-clatter.png",
+      "retained": true,
+      "sha256": "fa47fb110022affc9f62d89dedc60bccd19920aa2c6fb6178272a1db49c181e5"
+    },
+    {
+      "path": "01-immediate-reaction-failed/09-empty-ground-landing-preview.png",
+      "retained": false,
+      "sha256": "16af74c37bdca2a8468952188ababd182af051098c1da08a97b439ea8b594d37"
+    },
+    {
+      "path": "01-immediate-reaction-failed/12-crossed-the-opened-hush-corridor.png",
+      "retained": false,
+      "sha256": "b3a45c4ebb2cadcdc2f23c20818cc3f9695dfbbd4112688eef18c3842f94a685"
+    },
+    {
+      "path": "01-immediate-reaction-failed/05-actual-pack-after-sacrifice.png",
+      "retained": false,
+      "sha256": "6906d3712f65fc151c9469dc54ededdeea50e031ebae152ab79a9e4ea336f6e5"
+    },
+    {
+      "path": "01-immediate-reaction-failed/11-restored-landing-memory.png",
+      "retained": false,
+      "sha256": "8eace458c2629459ed9fcfcd1fb1363a042c2ef229db39900213df6979876792"
+    },
+    {
+      "path": "01-immediate-reaction-failed/08-original-dagger-throw-menu.png",
+      "retained": false,
+      "sha256": "fca2d7f2fb2364d2ee90ff98203f6cd054e66aa48c5a6773a91d7dcee4216472"
+    },
+    {
+      "path": "01-immediate-reaction-failed/07-quiet-controlled-hunter.png",
+      "retained": false,
+      "sha256": "d871d06ccbe94266de6f1d1980753487180e2ac9b4b1fad060754910087e29d9"
+    },
+    {
+      "path": "01-immediate-reaction-failed/03-cord-competing-use-menu.png",
+      "retained": false,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "01-immediate-reaction-failed/02-real-stem-harvest-menu.png",
+      "retained": false,
+      "sha256": "f4618979be06c821f2ed525d344b2666d3149a7596500df69cc1fc72a23f8386"
+    },
+    {
+      "path": "01-immediate-reaction-failed/04-bandage-sacrifice-menu.png",
+      "retained": false,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "02-field-complete/reader-dagger-clatter-0-0.png",
+      "retained": false,
+      "sha256": "797a8e254bd39cfadb43ad4a39c4025740b4d3c24d8e6eb973cfe2ee8ac04c6e"
+    },
+    {
+      "path": "02-field-complete/06-restored-harvest-and-sacrifice.png",
+      "retained": false,
+      "sha256": "7003ee5d0681c23ac38746a81efb4f19d8c58b072dcb63c7d8c8332db914cac0"
+    },
+    {
+      "path": "02-field-complete/01-generated-knotflax-approach.png",
+      "retained": false,
+      "sha256": "d96eb96c4aed3d33854a1025ea54c8338e96488466da1ddec2e6a27a04067b33"
+    },
+    {
+      "path": "02-field-complete/reader-dagger-menu.png",
+      "retained": false,
+      "sha256": "56c582275e161ad0cad5accb23344c8f9da40bccb04959e59ccde550f378a423"
+    },
+    {
+      "path": "02-field-complete/10-hunter-followed-the-clatter.png",
+      "retained": false,
+      "sha256": "cdceef0863c8f9ec25483bf787a4566914b9ea67147d685848d04d1f5182fa40"
+    },
+    {
+      "path": "02-field-complete/09-empty-ground-landing-preview.png",
+      "retained": false,
+      "sha256": "c7a4cd5e8374c22e1afcca7ba6b3be2f6a9dcf6679dd53deb92c33342182a0ae"
+    },
+    {
+      "path": "02-field-complete/reader-dagger-clatter-1-0.png",
+      "retained": false,
+      "sha256": "665eef57556423c8ba16b9787bc36761ec965ae1739558b4f4fa467e0012f93f"
+    },
+    {
+      "path": "02-field-complete/12-crossed-the-opened-hush-corridor.png",
+      "retained": false,
+      "sha256": "1a0270ce8ae6bfe86003027404a1235ecc9d8a8c11de8bf63197ddee1a7957fb"
+    },
+    {
+      "path": "02-field-complete/05-actual-pack-after-sacrifice.png",
+      "retained": false,
+      "sha256": "183b99cedb98a7c1c5e20f8f1943951fc5817f457097d5b45cb300092c6e01b6"
+    },
+    {
+      "path": "02-field-complete/11-restored-landing-memory.png",
+      "retained": false,
+      "sha256": "3e2e8edc27d61c93021304e8a1c3daf1660ec3ad589a02fcdd098d5e70655196"
+    },
+    {
+      "path": "02-field-complete/08-original-dagger-throw-menu.png",
+      "retained": false,
+      "sha256": "fca2d7f2fb2364d2ee90ff98203f6cd054e66aa48c5a6773a91d7dcee4216472"
+    },
+    {
+      "path": "02-field-complete/reader-hunter-hearing-0-0.png",
+      "retained": false,
+      "sha256": "5c742c554bcb5e184d84fb91e98c39bbdba840e5a1cc551ea5ce54206b109078"
+    },
+    {
+      "path": "02-field-complete/reader-hunter-menu.png",
+      "retained": false,
+      "sha256": "c5b770abea9846fd6c50141dce25730cd9b883dc9f5b6ac8ee2b0697059d6f9e"
+    },
+    {
+      "path": "02-field-complete/07-quiet-controlled-hunter.png",
+      "retained": false,
+      "sha256": "0b7726f5e888a32566b078298261590d2bf60ebbad39269f09e18bc7d8eb3f25"
+    },
+    {
+      "path": "02-field-complete/03-cord-competing-use-menu.png",
+      "retained": false,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "02-field-complete/02-real-stem-harvest-menu.png",
+      "retained": false,
+      "sha256": "36b301bd4e45beefc7bc42aea1dd3fdf0a670598de0d9ce6be1cdf2e40c72e47"
+    },
+    {
+      "path": "02-field-complete/04-bandage-sacrifice-menu.png",
+      "retained": true,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "04-ground-obstruction-failed/reader-dagger-clatter-0-0.png",
+      "retained": true,
+      "sha256": "fb4222854a867448f0ee2710900a47a96c29f728acf5ceaf65c3e76786e6d2bb"
+    },
+    {
+      "path": "04-ground-obstruction-failed/06-restored-harvest-and-sacrifice.png",
+      "retained": false,
+      "sha256": "3a549a7c38faa1d2d0b74a84ac9306a5a9dcd71181875646cb75b504ef9af672"
+    },
+    {
+      "path": "04-ground-obstruction-failed/01-generated-knotflax-approach.png",
+      "retained": false,
+      "sha256": "d96eb96c4aed3d33854a1025ea54c8338e96488466da1ddec2e6a27a04067b33"
+    },
+    {
+      "path": "04-ground-obstruction-failed/reader-dagger-menu.png",
+      "retained": false,
+      "sha256": "56c582275e161ad0cad5accb23344c8f9da40bccb04959e59ccde550f378a423"
+    },
+    {
+      "path": "04-ground-obstruction-failed/10-hunter-followed-the-clatter.png",
+      "retained": false,
+      "sha256": "ee9539c5d4d0c6b69c86670422e1b8325e437010b18fc378ceb04f6d05e2685b"
+    },
+    {
+      "path": "04-ground-obstruction-failed/09-empty-ground-landing-preview.png",
+      "retained": true,
+      "sha256": "132e724ad232067d4d86950865b8ea6927f2741b25d86b05effa79844fc2db2e"
+    },
+    {
+      "path": "04-ground-obstruction-failed/reader-dagger-clatter-1-0.png",
+      "retained": false,
+      "sha256": "665eef57556423c8ba16b9787bc36761ec965ae1739558b4f4fa467e0012f93f"
+    },
+    {
+      "path": "04-ground-obstruction-failed/05-actual-pack-after-sacrifice.png",
+      "retained": false,
+      "sha256": "183b99cedb98a7c1c5e20f8f1943951fc5817f457097d5b45cb300092c6e01b6"
+    },
+    {
+      "path": "04-ground-obstruction-failed/11-restored-landing-memory.png",
+      "retained": false,
+      "sha256": "551415ad67ba142578f5a5ed94bd99c895255b75961f8820c2e31315083a1836"
+    },
+    {
+      "path": "04-ground-obstruction-failed/08-original-dagger-throw-menu.png",
+      "retained": false,
+      "sha256": "fca2d7f2fb2364d2ee90ff98203f6cd054e66aa48c5a6773a91d7dcee4216472"
+    },
+    {
+      "path": "04-ground-obstruction-failed/reader-hunter-hearing-0-0.png",
+      "retained": false,
+      "sha256": "fd9e77bfed8a593251956fe9f919d7e1a6ad02a8b3fafc6fa2eea1945c4a9fb1"
+    },
+    {
+      "path": "04-ground-obstruction-failed/reader-hunter-menu.png",
+      "retained": false,
+      "sha256": "5093573bd20e06cb372e4f527f693c9c095581dc8103bba7becdddd7b81f0f7f"
+    },
+    {
+      "path": "04-ground-obstruction-failed/07-quiet-controlled-hunter.png",
+      "retained": false,
+      "sha256": "1a2b643a38296e8cd6bb4e6728bb7f8df5fc2a27e7e4a3f0e526ddd5a0bb343a"
+    },
+    {
+      "path": "04-ground-obstruction-failed/03-cord-competing-use-menu.png",
+      "retained": false,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "04-ground-obstruction-failed/02-real-stem-harvest-menu.png",
+      "retained": false,
+      "sha256": "6874d3f9558c36d1638d4f67269caf1ecad4a05361c92b401e43e9787d5cbb47"
+    },
+    {
+      "path": "04-ground-obstruction-failed/04-bandage-sacrifice-menu.png",
+      "retained": false,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "05-crossing-recheck-failed/reader-dagger-clatter-0-0.png",
+      "retained": false,
+      "sha256": "fb4222854a867448f0ee2710900a47a96c29f728acf5ceaf65c3e76786e6d2bb"
+    },
+    {
+      "path": "05-crossing-recheck-failed/06-restored-harvest-and-sacrifice.png",
+      "retained": false,
+      "sha256": "ed5ba5e83d9302607f3ac73fb922eb7e433299c038dd40bc391c852cce92ceb3"
+    },
+    {
+      "path": "05-crossing-recheck-failed/01-generated-knotflax-approach.png",
+      "retained": false,
+      "sha256": "d96eb96c4aed3d33854a1025ea54c8338e96488466da1ddec2e6a27a04067b33"
+    },
+    {
+      "path": "05-crossing-recheck-failed/reader-dagger-menu.png",
+      "retained": false,
+      "sha256": "56c582275e161ad0cad5accb23344c8f9da40bccb04959e59ccde550f378a423"
+    },
+    {
+      "path": "05-crossing-recheck-failed/10-hunter-followed-the-clatter.png",
+      "retained": false,
+      "sha256": "58156d65fe788e23e42960beb2adc44ca83e38a569e523d4115ffb276fb3391d"
+    },
+    {
+      "path": "05-crossing-recheck-failed/09-empty-ground-landing-preview.png",
+      "retained": false,
+      "sha256": "d45ac08136ae99dbded930cdbc756134e02b2d480e2e793a9fd8c3254b4a6e38"
+    },
+    {
+      "path": "05-crossing-recheck-failed/reader-dagger-clatter-1-0.png",
+      "retained": false,
+      "sha256": "665eef57556423c8ba16b9787bc36761ec965ae1739558b4f4fa467e0012f93f"
+    },
+    {
+      "path": "05-crossing-recheck-failed/05-actual-pack-after-sacrifice.png",
+      "retained": false,
+      "sha256": "183b99cedb98a7c1c5e20f8f1943951fc5817f457097d5b45cb300092c6e01b6"
+    },
+    {
+      "path": "05-crossing-recheck-failed/11-restored-landing-memory.png",
+      "retained": true,
+      "sha256": "4e1b5a0ee4286ac278a90145627e4470e205ba4529f2eabe2c1da24668e97ac4"
+    },
+    {
+      "path": "05-crossing-recheck-failed/08-original-dagger-throw-menu.png",
+      "retained": false,
+      "sha256": "fca2d7f2fb2364d2ee90ff98203f6cd054e66aa48c5a6773a91d7dcee4216472"
+    },
+    {
+      "path": "05-crossing-recheck-failed/reader-hunter-hearing-0-0.png",
+      "retained": false,
+      "sha256": "fd60dcccf9fff1f0e7048895972a0ff472ca4de8be5cb311ddf7724ed991a29b"
+    },
+    {
+      "path": "05-crossing-recheck-failed/reader-hunter-menu.png",
+      "retained": false,
+      "sha256": "73e9b541b1fc2738d2056a0920a55d01efbf2618ac8b9e4d78456b80afe73c9a"
+    },
+    {
+      "path": "05-crossing-recheck-failed/07-quiet-controlled-hunter.png",
+      "retained": false,
+      "sha256": "4f75cffcadb85926804772c4d1b8d4bf8b2c73ad4cdb4d10e18f8dfc82d4976d"
+    },
+    {
+      "path": "05-crossing-recheck-failed/03-cord-competing-use-menu.png",
+      "retained": false,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "05-crossing-recheck-failed/02-real-stem-harvest-menu.png",
+      "retained": false,
+      "sha256": "380992cc18cf60f2743452ca2001063b7fa4ea0d88867b2f9c971ad205e2c443"
+    },
+    {
+      "path": "05-crossing-recheck-failed/04-bandage-sacrifice-menu.png",
+      "retained": false,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "06-natural-cave-complete/reader-dagger-clatter-0-0.png",
+      "retained": false,
+      "sha256": "e9fdc78ca9ceec82505963d699bbbf21938b0a0726aa3273680cc70f1e8c6541"
+    },
+    {
+      "path": "06-natural-cave-complete/reader-dagger-menu.png",
+      "retained": false,
+      "sha256": "09dea68dc5f6ae7a4bee7f33d233767c0a7ee4b270dcae1078b7b6d29810883f"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-07-actual-recovered-inventory.png",
+      "retained": true,
+      "sha256": "158e3f59bc739b84a725dbe3b95248c497deab751443b791e6a36d6080e7957a"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-08-restored-exact-custody.png",
+      "retained": true,
+      "sha256": "914adf51f55d2c0e6f425a48888915fea7261e77e4643a274fcdfdc7ab5bda05"
+    },
+    {
+      "path": "06-natural-cave-complete/reader-dagger-clatter-1-0.png",
+      "retained": false,
+      "sha256": "381057f6fef41904744d8136fef708ed53e2ae62b40f471db68f1c525075b558"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-02-natural-idle-after-wait.png",
+      "retained": false,
+      "sha256": "bc5a574099e95ced46d3e881794a6a9c16f0a057d738c40db7451c369ad2ecf4"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-01-generated-approach.png",
+      "retained": true,
+      "sha256": "d022b9ea483ad4201d2aa6af954bce6534e29a3fc20c72a7e6c7b10b78bc09db"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-03-original-weapon-menu.png",
+      "retained": false,
+      "sha256": "5985c9a0a0cff7bf2f3c3d7ae14006ed79073e393b1927b9e5095df0cdeef24d"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-05-generated-response-and-weapon-cost.png",
+      "retained": true,
+      "sha256": "aaf1bd3687500900cb577f70dcc91b78f92109a8a0b356cdefd3f79868ea4247"
+    },
+    {
+      "path": "06-natural-cave-complete/reader-hunter-hearing-0-0.png",
+      "retained": false,
+      "sha256": "ed1cd0fbdef55c1906e7ce6ecb451ae6c79e86482dabacf44d8260cb0eaf4215"
+    },
+    {
+      "path": "06-natural-cave-complete/reader-hunter-menu.png",
+      "retained": false,
+      "sha256": "b96dee667a54346a1c142fc8a404d7cff0239f6c163da1a681f17d993836457c"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-06-recovery-outcome.png",
+      "retained": true,
+      "sha256": "da091553ba04bf6dfff86451f53c71d280eaaf14920df9747594eba02bc3582a"
+    },
+    {
+      "path": "06-natural-cave-complete/cave-04-visible-empty-ground-aim.png",
+      "retained": false,
+      "sha256": "522cdc6ae5b25d315b9809c111e678d1fc13cbea9bafbb23fd0129da5daa2b30"
+    },
+    {
+      "path": "07-field-final-complete/reader-dagger-clatter-0-0.png",
+      "retained": true,
+      "sha256": "fb4222854a867448f0ee2710900a47a96c29f728acf5ceaf65c3e76786e6d2bb"
+    },
+    {
+      "path": "07-field-final-complete/06-restored-harvest-and-sacrifice.png",
+      "retained": false,
+      "sha256": "a1b07656b1480efa3494a4b036b5196e995c74b839509b8814b658c2ba5c5219"
+    },
+    {
+      "path": "07-field-final-complete/01-generated-knotflax-approach.png",
+      "retained": false,
+      "sha256": "d96eb96c4aed3d33854a1025ea54c8338e96488466da1ddec2e6a27a04067b33"
+    },
+    {
+      "path": "07-field-final-complete/reader-dagger-menu.png",
+      "retained": false,
+      "sha256": "56c582275e161ad0cad5accb23344c8f9da40bccb04959e59ccde550f378a423"
+    },
+    {
+      "path": "07-field-final-complete/10-hunter-followed-the-clatter.png",
+      "retained": false,
+      "sha256": "55d38e87f1441a8e50ee0205a6adc89876198c184cc0476be58d2753bdf0954f"
+    },
+    {
+      "path": "07-field-final-complete/09-empty-ground-landing-preview.png",
+      "retained": true,
+      "sha256": "5c71070123bc1e3ba5be4efbeee6906dff77d42e9fe20b27da8692871639e717"
+    },
+    {
+      "path": "07-field-final-complete/reader-dagger-clatter-1-0.png",
+      "retained": false,
+      "sha256": "665eef57556423c8ba16b9787bc36761ec965ae1739558b4f4fa467e0012f93f"
+    },
+    {
+      "path": "07-field-final-complete/12-crossed-the-opened-hush-corridor.png",
+      "retained": true,
+      "sha256": "deed80780cf73754fa8942e1aa59d438b16e54e4c929d9a83a966a710b3cfc71"
+    },
+    {
+      "path": "07-field-final-complete/05-actual-pack-after-sacrifice.png",
+      "retained": false,
+      "sha256": "183b99cedb98a7c1c5e20f8f1943951fc5817f457097d5b45cb300092c6e01b6"
+    },
+    {
+      "path": "07-field-final-complete/11-restored-landing-memory.png",
+      "retained": false,
+      "sha256": "5ad907832096b5b69b43f1e73e830c95a90e7fdeaf6bdea1aa03a1d65ca2da85"
+    },
+    {
+      "path": "07-field-final-complete/08-original-dagger-throw-menu.png",
+      "retained": false,
+      "sha256": "fca2d7f2fb2364d2ee90ff98203f6cd054e66aa48c5a6773a91d7dcee4216472"
+    },
+    {
+      "path": "07-field-final-complete/reader-hunter-hearing-0-0.png",
+      "retained": true,
+      "sha256": "438a2d622e7e8def0b112c65a06db467403f0c2b23596c4a4103caf035bd8931"
+    },
+    {
+      "path": "07-field-final-complete/reader-hunter-menu.png",
+      "retained": false,
+      "sha256": "78985d7463eed9143c7397be51b30df62d8f35d90f75e893779533e7233fce2a"
+    },
+    {
+      "path": "07-field-final-complete/07-quiet-controlled-hunter.png",
+      "retained": false,
+      "sha256": "35c88c668f10afec414f5859de5e3700608e235de698d3656ddc82bfda494235"
+    },
+    {
+      "path": "07-field-final-complete/03-cord-competing-use-menu.png",
+      "retained": true,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "07-field-final-complete/02-real-stem-harvest-menu.png",
+      "retained": true,
+      "sha256": "7fee0f62453d42223957df3c5f8880ad2611ce9dc52d7130c99ddebf448a495f"
+    },
+    {
+      "path": "07-field-final-complete/04-bandage-sacrifice-menu.png",
+      "retained": true,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Compiled production copy: replace amount - capacity with amount - MaximumAmount in BodyCoatingCleanupActions.cs. Shared runtime source unchanged. Kills incorrect blanket20 absorption while preserving actual routing/payment.

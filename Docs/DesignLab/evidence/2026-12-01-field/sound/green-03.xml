@@ -1,0 +1,163 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="179" result="Failed" start-time="2026-12-02T03:49:45.2292120Z" end-time="2026-12-02T03:49:46.0557100Z" duration="0.826997" total="18" passed="13" failed="5" inconclusive="0" skipped="0" warnings="0" asserts="218" random-seed="985142747">
+  <command-line><![CDATA[/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "class =~ /DesignLabSoundDecoy/" --result=/tmp/coo-dl009-runner/green-03.xml]]></command-line>
+  <filter>
+    <class re="1">DesignLabSoundDecoy</class>
+  </filter>
+  <test-suite type="Assembly" id="1221" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="179" result="Failed" site="Child" start-time="2026-12-02T03:49:45.2292120Z" end-time="2026-12-02T03:49:46.0557100Z" duration="0.826997" total="18" passed="13" failed="5" warnings="0" inconclusive="0" skipped="0" asserts="218">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="29577" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1222" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="179" result="Failed" site="Child" start-time="2026-12-02T03:49:45.2310410Z" end-time="2026-12-02T03:49:46.0557080Z" duration="0.825189" total="18" passed="13" failed="5" warnings="0" inconclusive="0" skipped="0" asserts="218">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1223" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="179" result="Failed" site="Child" start-time="2026-12-02T03:49:45.2311570Z" end-time="2026-12-02T03:49:46.0557010Z" duration="0.825068" total="18" passed="13" failed="5" warnings="0" inconclusive="0" skipped="0" asserts="218">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1199" name="DesignLabSoundDecoyTests" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="18" result="Failed" site="Child" start-time="2026-12-02T03:49:45.2314900Z" end-time="2026-12-02T03:49:46.0556830Z" duration="0.824716" total="18" passed="13" failed="5" warnings="0" inconclusive="0" skipped="0" asserts="218">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1200" name="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" methodname="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1841298880" result="Passed" start-time="2026-12-02T03:49:45.2325730Z" end-time="2026-12-02T03:49:45.3583790Z" duration="0.125918" asserts="12" />
+          <test-case id="1210" name="ARefusedThrowKeepsItsItemAndPublishesNoSound" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.ARefusedThrowKeepsItsItemAndPublishesNoSound" methodname="ARefusedThrowKeepsItsItemAndPublishesNoSound" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1389130177" result="Passed" start-time="2026-12-02T03:49:45.3592180Z" end-time="2026-12-02T03:49:45.3946100Z" duration="0.035416" asserts="10" />
+          <test-case id="1213" name="BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" methodname="BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="617449881" result="Passed" start-time="2026-12-02T03:49:45.3946490Z" end-time="2026-12-02T03:49:45.4353660Z" duration="0.040744" asserts="33" />
+          <test-suite type="ParameterizedMethod" id="1203" name="DifferentItemAndHunterReuseTheRule" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02T03:49:45.4354100Z" end-time="2026-12-02T03:49:45.5188950Z" duration="0.083540" total="2" passed="1" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="17">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1201" name="DifferentItemAndHunterReuseTheRule(&quot;IronSpikeComponent&quot;,&quot;PaleStalker&quot;)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(&quot;IronSpikeComponent&quot;,&quot;PaleStalker&quot;)" methodname="DifferentItemAndHunterReuseTheRule" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="909349887" result="Failed" start-time="2026-12-02T03:49:45.4355160Z" end-time="2026-12-02T03:49:45.4847320Z" duration="0.049248" asserts="7">
+              <failure>
+                <message><![CDATA[  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(String itemName, String hunterName) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 53
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(String itemName, String hunterName) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 53
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1202" name="DifferentItemAndHunterReuseTheRule(&quot;Dagger&quot;,&quot;PaleMatriarch&quot;)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(&quot;Dagger&quot;,&quot;PaleMatriarch&quot;)" methodname="DifferentItemAndHunterReuseTheRule" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="308447798" result="Passed" start-time="2026-12-02T03:49:45.4848120Z" end-time="2026-12-02T03:49:45.5178230Z" duration="0.033034" asserts="10" />
+          </test-suite>
+          <test-case id="1215" name="ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter" methodname="ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1847928546" result="Failed" start-time="2026-12-02T03:49:45.5195180Z" end-time="2026-12-02T03:49:45.5510170Z" duration="0.031520" asserts="13">
+            <failure>
+              <message><![CDATA[  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 144
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 144
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1204" name="LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins" methodname="LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="456066739" result="Failed" start-time="2026-12-02T03:49:45.5510560Z" end-time="2026-12-02T03:49:45.5868270Z" duration="0.035794" asserts="7">
+            <failure>
+              <message><![CDATA[  Expected: String containing "clatter"
+  But was:  "Tactical use: Throw onto clear ground to draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action."
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 60
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "clatter"
+  But was:  "Tactical use: Throw onto clear ground to draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 60
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1214" name="LiveAudibleHostileWinsAndAnUnconditionalBaitPolicyWouldFailThisContract" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.LiveAudibleHostileWinsAndAnUnconditionalBaitPolicyWouldFailThisContract" methodname="LiveAudibleHostileWinsAndAnUnconditionalBaitPolicyWouldFailThisContract" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1413900935" result="Passed" start-time="2026-12-02T03:49:45.5868510Z" end-time="2026-12-02T03:49:45.6217780Z" duration="0.034949" asserts="12" />
+          <test-case id="1211" name="MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound" methodname="MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1587944344" result="Passed" start-time="2026-12-02T03:49:45.6218000Z" end-time="2026-12-02T03:49:45.6596150Z" duration="0.037838" asserts="14" />
+          <test-case id="1209" name="OutOfRangeAndSightOnlyCreaturesDoNotInvestigate" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.OutOfRangeAndSightOnlyCreaturesDoNotInvestigate" methodname="OutOfRangeAndSightOnlyCreaturesDoNotInvestigate" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="367703682" result="Passed" start-time="2026-12-02T03:49:45.6596430Z" end-time="2026-12-02T03:49:45.6929450Z" duration="0.033323" asserts="12" />
+          <test-case id="1208" name="QuietOverrideAndCarriedItemsProduceNoClatter" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.QuietOverrideAndCarriedItemsProduceNoClatter" methodname="QuietOverrideAndCarriedItemsProduceNoClatter" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="764461417" result="Passed" start-time="2026-12-02T03:49:45.6929720Z" end-time="2026-12-02T03:49:45.7248410Z" duration="0.031889" asserts="12" />
+          <test-suite type="ParameterizedMethod" id="1220" name="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02T03:49:45.7248720Z" end-time="2026-12-02T03:49:45.8654860Z" duration="0.140702" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="33">
+            <test-case id="1217" name="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(0)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(0)" methodname="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="441634802" result="Passed" start-time="2026-12-02T03:49:45.7248960Z" end-time="2026-12-02T03:49:45.7778550Z" duration="0.052992" asserts="11" />
+            <test-case id="1218" name="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(300)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(300)" methodname="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1993355475" result="Passed" start-time="2026-12-02T03:49:45.7779040Z" end-time="2026-12-02T03:49:45.8220520Z" duration="0.044176" asserts="11" />
+            <test-case id="1219" name="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(700)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(700)" methodname="RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="696615233" result="Passed" start-time="2026-12-02T03:49:45.8220750Z" end-time="2026-12-02T03:49:45.8654260Z" duration="0.043379" asserts="11" />
+          </test-suite>
+          <test-case id="1216" name="SavedLocationResumesWithoutAnyReferenceToTheLandedItem" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.SavedLocationResumesWithoutAnyReferenceToTheLandedItem" methodname="SavedLocationResumesWithoutAnyReferenceToTheLandedItem" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1390688293" result="Passed" start-time="2026-12-02T03:49:45.8655160Z" end-time="2026-12-02T03:49:45.9233330Z" duration="0.057852" asserts="15" />
+          <test-suite type="ParameterizedMethod" id="1207" name="SoftThrownItemsDoNotDistract" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02T03:49:45.9233670Z" end-time="2026-12-02T03:49:46.0135620Z" duration="0.090250" total="2" passed="1" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="17">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1205" name="SoftThrownItemsDoNotDistract(&quot;HushStrip&quot;)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(&quot;HushStrip&quot;)" methodname="SoftThrownItemsDoNotDistract" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1550333382" result="Failed" start-time="2026-12-02T03:49:45.9233920Z" end-time="2026-12-02T03:49:45.9635250Z" duration="0.040159" asserts="7">
+              <failure>
+                <message><![CDATA[  hush strip cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(String blueprint) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 70
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  hush strip cannot be thrown.
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(String blueprint) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 70
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1206" name="SoftThrownItemsDoNotDistract(&quot;KnotflaxBandage&quot;)" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(&quot;KnotflaxBandage&quot;)" methodname="SoftThrownItemsDoNotDistract" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="358610669" result="Passed" start-time="2026-12-02T03:49:45.9635610Z" end-time="2026-12-02T03:49:46.0135050Z" duration="0.049975" asserts="10" />
+          </test-suite>
+          <test-case id="1212" name="SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState" methodname="SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="250811362" result="Failed" start-time="2026-12-02T03:49:46.0136170Z" end-time="2026-12-02T03:49:46.0556170Z" duration="0.042026" asserts="11">
+            <failure>
+              <message><![CDATA[  Expected: 0
+  But was:  8
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 112
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: 0
+  But was:  8
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 112
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

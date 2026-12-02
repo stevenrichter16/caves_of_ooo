@@ -1,0 +1,3937 @@
+[
+  {
+    "file": "field-baseline-stack-01.xml",
+    "total": 54,
+    "passed": 53,
+    "failed": 1,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"blueprint\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"name\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"charge\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.TonicPart)",
+        "result": "Failed",
+        "message": "  TonicPart.PreparedFood\n  Expected: False\n  But was:  True\n"
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.BrewItemPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.StatusTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.CureTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.MeleeWeaponPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.WeaponTemperPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementPaleSalt)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementChoirIron)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementSerrated)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementLacquered)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementGlowQuartz)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementEngraved)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.TonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.BrewItemPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.StatusTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.CureTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.MeleeWeaponPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.WeaponTemperPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementPaleSalt)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementChoirIron)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementSerrated)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementLacquered)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementGlowQuartz)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementEngraved)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownDefaultEmptyTemperIsNotNormalizedAway",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownEnhancement)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTonic)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTemper)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(True)",
+        "result": "Passed",
+        "message": null
+      }
+    ]
+  },
+  {
+    "file": "field-contract-generation-01.xml",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.GenerateSavedPartContract",
+        "result": "Passed",
+        "message": null
+      }
+    ]
+  },
+  {
+    "file": "field-native-final-01.xml",
+    "total": 170,
+    "passed": 169,
+    "failed": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"amount\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"liquid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"moved\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"source-lost\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"source-empty\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"actor-moved\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"actor-blocked\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.AUsedSelectionAndMalformedCommandsNeverSpendAnotherUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"before-veto\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"after-throw\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"after-replace\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"outsider\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"hostile\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"hidden\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"invisible\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"far\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"empty\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"expired\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.MenuQueriesDoNotSpendOrAlterTheCoatAndGroundWickingStillExists",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"water\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"brine\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"acid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"lava\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"gel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"memory-bath\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"missing-liquid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.PostCommitRemovalObserverCannotRefundTheSpentPith",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.ReentrantSameSupplyCannotCleanTwice",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"partial\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"full\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"stale\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"after\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"partial\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"full\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"stale\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"after\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.AuthoredCropYieldIsUsablePithAndCleanupPersistsAcrossBinarySave",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"oil\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"pitch\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"honey\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"oil\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"pitch\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"honey\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CleanupPreservesWetInternalPoisonBurningAndGroundFilm",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.ExhaustingCoatUsesNormalRemovalAndRestoresItsActualPenalties(1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.ExhaustingCoatUsesNormalRemovalAndRestoresItsActualPenalties(20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,\"oil\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(True,\"honey\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,0,11,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,8,3,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,12,0,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,20,0,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,0,21,4)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,8,13,3)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,12,9,3)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,20,1,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CleanupLeavesOtherConditionsAndPartialPenalties",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ClothTagAloneDoesNotAuthorizeCleanup",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.DedicatedPithRetainsStrongerBodyAndGroundUses",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.DifferentItemCannotReuseACommandEvenWithCopiedId",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ExplicitCapabilityTransfersToAnotherItemWithoutMaterialTagPermission",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"capacity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"container\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.MedicalAndCleanupActionsAreMutuallyExclusiveUses(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.MedicalAndCleanupActionsAreMutuallyExclusiveUses(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OldSavedItemsWithoutNewPartRemainUsableWithoutPreviewMutation(\"KnotflaxBandage\",12)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OldSavedItemsWithoutNewPartRemainUsableWithoutPreviewMutation(\"PrismreedPith\",20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OrdinaryCordRecipeProducesUsableDressingWithoutAStation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OrphanedCapabilityCannotMergeIntoUsableState",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ReadersFollowCurrentCapacityAndExplicitOptOut(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ReadersFollowCurrentCapacityAndExplicitOptOut(\"PrismreedPith\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SameDefaultAndLegacyCapacityCanMergeAndSplitRetainsInstanceCapacity",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SavedExplicitOptOutIsNotOverriddenByLegacyAdapter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SavedPaymentAndCapacityPersistAfterUse",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"capacity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"removed\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"duplicate\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"vessel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"waterskin\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"fuel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"effects\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"unknown\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StoredContentsCannotBeDiscardedThroughAbsorbentUse",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(\"oil\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.AClatterOpensABlockedQuietRouteThatWaitingAloneDoesNot",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.APetCanFetchTheThrownBoneWhileTheHunterRemembersOnlyItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ARefusedThrowKeepsItsItemAndPublishesNoSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Bone\",\"PaleStalker\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Dagger\",\"PaleMatriarch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DuplicateCapabilityIsAmbiguousAndDoesNotFallBackToBlueprintPermission",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.HiddenHuntersDoNotPublishNamesOrLocationsWhenTheyHearTheLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LiveAudibleHostileWinsOverTheRememberedLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.OutOfRangeAndSightOnlyCreaturesDoNotInvestigate",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.PacificationWinsButAnExecutedUnconditionalPursuitPrototypeStealsItsTurn",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.QuietOverrideAndCarriedItemsProduceNoClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(300)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(700)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SavedLocationResumesWithoutAnyReferenceToTheLandedItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.BinaryReloadKeepsSpentPithAndExactRemainingModifier(35)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.BinaryReloadKeepsSpentPithAndExactRemainingModifier(20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ChangedOrReplacedMireSelectionNeverCleansOrSpends(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ChangedOrReplacedMireSelectionNeverCleansOrSpends(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ExistingTacticalReaderAlsoNamesMireWithoutChangingOtherLimits",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,21)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,272)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,21)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,272)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireWipePreservesOtherAilmentsWaterAndRealGroundLiquid",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.OuterRefusalKeepsMireSupplyAndPenalty",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.PithGuidanceExplainsFiniteBodyUseAndRetainsBrewingAndGroundLimits",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_AddedPartAndFieldAreNotViolations",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberAppended_IsNotViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberRenumbered_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_HookAdded_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_HookRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_Identical_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MissingField_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MissingPart_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MovedNamespace_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldAdded_IsNotViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldRetyped_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedIdentical_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_ReflectedToCustomFlip_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_RetypedField_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.CustomSerializedPartsAreListedWithoutFields",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.EveryGoldenPartAndFieldStillExistsUnchanged",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.EveryPartAddedSinceTheGoldenPassesHygiene",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.GenerateSavedPartContract",
+        "result": "Skipped",
+        "message": "Regenerates SavedPartContract.txt; only for additions."
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.GoldenFileExists",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.HeaderCountMatchesBlocks",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_ConformingPart_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_NoParameterlessCtor_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_PositionalAuthorityField_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_UnserializablePublicField_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_WrongNamespace_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Snapshot_ExpandsNestedPayloadsEnumsAndHooks",
+        "result": "Passed",
+        "message": null
+      }
+    ]
+  },
+  {
+    "file": "field-native-focus-01.xml",
+    "total": 169,
+    "passed": 168,
+    "failed": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"amount\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"liquid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"moved\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"source-lost\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"source-empty\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"actor-moved\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.APreviouslyValidSelectionRejectsChangedAuthority(\"actor-blocked\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.AUsedSelectionAndMalformedCommandsNeverSpendAnotherUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"before-veto\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"after-throw\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.FailureBeforeCommitKeepsSupplyAndCannotCleanAReplacement(\"after-replace\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"outsider\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"hostile\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"hidden\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"invisible\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"far\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"empty\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.IneligibleRecipientNeverLeaksAnAction(\"expired\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.MenuQueriesDoNotSpendOrAlterTheCoatAndGroundWickingStillExists",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"water\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"brine\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"acid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"lava\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"gel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"memory-bath\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.OtherLiquidsNeverAdvertiseBodyCleanup(\"missing-liquid\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.PostCommitRemovalObserverCannotRefundTheSpentPith",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupAdversarialTests.ReentrantSameSupplyCannotCleanTwice",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"partial\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"full\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"stale\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"after\",\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"partial\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"full\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"stale\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupInputTests.ActualControllerConfirmationPaysOnlyCommittedBodyCleanup(\"after\",\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.AuthoredCropYieldIsUsablePithAndCleanupPersistsAcrossBinarySave",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"oil\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"pitch\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"honey\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"oil\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"pitch\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CarriedPithRemovesTwentyUnitsFromExactSelfOrPartyCoat(\"honey\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.CleanupPreservesWetInternalPoisonBurningAndGroundFilm",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.ExhaustingCoatUsesNormalRemovalAndRestoresItsActualPenalties(1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.BodyCoatingCleanupTests.ExhaustingCoatUsesNormalRemovalAndRestoresItsActualPenalties(20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,\"oil\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(True,\"honey\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,\"bog-mire\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,0,11,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,8,3,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,12,0,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"honey\",22,20,0,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,0,21,4)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,8,13,3)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,12,9,3)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn(\"pitch\",28,20,1,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.CleanupLeavesOtherConditionsAndPartialPenalties",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ClothTagAloneDoesNotAuthorizeCleanup",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.DedicatedPithRetainsStrongerBodyAndGroundUses",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.DifferentItemCannotReuseACommandEvenWithCopiedId",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ExplicitCapabilityTransfersToAnotherItemWithoutMaterialTagPermission",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"capacity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.LateAbsorbentMutationRollsBackPayment(\"container\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.MedicalAndCleanupActionsAreMutuallyExclusiveUses(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.MedicalAndCleanupActionsAreMutuallyExclusiveUses(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OldSavedItemsWithoutNewPartRemainUsableWithoutPreviewMutation(\"KnotflaxBandage\",12)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OldSavedItemsWithoutNewPartRemainUsableWithoutPreviewMutation(\"PrismreedPith\",20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OrdinaryCordRecipeProducesUsableDressingWithoutAStation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.OrphanedCapabilityCannotMergeIntoUsableState",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ReadersFollowCurrentCapacityAndExplicitOptOut(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.ReadersFollowCurrentCapacityAndExplicitOptOut(\"PrismreedPith\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SameDefaultAndLegacyCapacityCanMergeAndSplitRetainsInstanceCapacity",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SavedExplicitOptOutIsNotOverriddenByLegacyAdapter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.SavedPaymentAndCapacityPersistAfterUse",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"capacity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"replacement\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"removed\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StaleAbsorbentSelectionRefusesBeforePayment(\"duplicate\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"vessel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"waterskin\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"fuel\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"effects\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StatefulOrUnknownPayloadsCannotBeDestroyedByAbsorbentCapability(\"unknown\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabAbsorbentTests.StoredContentsCannotBeDiscardedThroughAbsorbentUse",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,\"shock\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(\"oil\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(\"pitch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.AClatterOpensABlockedQuietRouteThatWaitingAloneDoesNot",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.APetCanFetchTheThrownBoneWhileTheHunterRemembersOnlyItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ARefusedThrowKeepsItsItemAndPublishesNoSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Bone\",\"PaleStalker\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Dagger\",\"PaleMatriarch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DuplicateCapabilityIsAmbiguousAndDoesNotFallBackToBlueprintPermission",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.HiddenHuntersDoNotPublishNamesOrLocationsWhenTheyHearTheLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LiveAudibleHostileWinsOverTheRememberedLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.OutOfRangeAndSightOnlyCreaturesDoNotInvestigate",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.PacificationWinsButAnExecutedUnconditionalPursuitPrototypeStealsItsTurn",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.QuietOverrideAndCarriedItemsProduceNoClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(300)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(700)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SavedLocationResumesWithoutAnyReferenceToTheLandedItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.BinaryReloadKeepsSpentPithAndExactRemainingModifier(35)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.BinaryReloadKeepsSpentPithAndExactRemainingModifier(20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ChangedOrReplacedMireSelectionNeverCleansOrSpends(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ChangedOrReplacedMireSelectionNeverCleansOrSpends(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.ExistingTacticalReaderAlsoNamesMireWithoutChangingOtherLimits",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,21)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(False,272)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,21)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireCleanupSpendsOnePithAndRestoresAgilityOnlyAtTheFinalUnit(True,272)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.MireWipePreservesOtherAilmentsWaterAndRealGroundLiquid",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.OuterRefusalKeepsMireSupplyAndPenalty",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.MirePithCleanupTests.PithGuidanceExplainsFiniteBodyUseAndRetainsBrewingAndGroundLimits",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_AddedPartAndFieldAreNotViolations",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberAppended_IsNotViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_EnumMemberRenumbered_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_HookAdded_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_HookRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_Identical_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MissingField_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MissingPart_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_MovedNamespace_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldAdded_IsNotViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldRemoved_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedFieldRetyped_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_NestedIdentical_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_ReflectedToCustomFlip_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Compare_RetypedField_IsViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.CustomSerializedPartsAreListedWithoutFields",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.EveryGoldenPartAndFieldStillExistsUnchanged",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.EveryPartAddedSinceTheGoldenPassesHygiene",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.GenerateSavedPartContract",
+        "result": "Skipped",
+        "message": "Regenerates SavedPartContract.txt; only for additions."
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.GoldenFileExists",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.HeaderCountMatchesBlocks",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_ConformingPart_NoViolation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_NoParameterlessCtor_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_PositionalAuthorityField_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_UnserializablePublicField_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Hygiene_WrongNamespace_Violation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.SavedPartContractTests.Snapshot_ExpandsNestedPayloadsEnumsAndHooks",
+        "result": "Passed",
+        "message": null
+      }
+    ]
+  },
+  {
+    "file": "field-native-regression-01.xml",
+    "total": 384,
+    "passed": 383,
+    "failed": 1,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "CavesOfOoo.Tests.CombatInventoryThrowTests.ClosedDoorAndOrdinaryWallBothBurstOnApproachSide(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.CombatInventoryThrowTests.ClosedDoorAndOrdinaryWallBothBurstOnApproachSide(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.CombatInventoryThrowTests.NonSolidCreatureImpactStillCentersTheRealColdPayloadOnThatCreature",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ActualSavedCarriedGraphResumesWithTheSameRemainingReturnBudget(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ActualSavedCarriedGraphResumesWithTheSameRemainingReturnBudget(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.AdmissionDiagnosticsDistinguishCurrentSuccessFromSourceRefusal(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.AdmissionDiagnosticsDistinguishCurrentSuccessFromSourceRefusal(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ARefusedDropDoesNotMakeTheNextTurnIgnoreAMovingRecipient",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ChangedQuantityBeforeOrInsidePickupCannotTakeUnthrownUnits(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ChangedQuantityBeforeOrInsidePickupCannotTakeUnthrownUnits(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.CompetingDogsAndReplayedLandingCannotDuplicateTheFetchedUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.DeadOrDetachedRetrieverDoesNotManufactureAFloorDrop(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.DeadOrDetachedRetrieverDoesNotManufactureAFloorDrop(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ForeignPartBacklinksNeverAuthorizePickup(\"physics\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ForeignPartBacklinksNeverAuthorizePickup(\"inventory\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ForeignPartBacklinksNeverAuthorizePickup(\"stacker\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ImpassableReturnIsFiniteAndLeavesTheSameObjectLocally",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LegacyFieldAbsentWireRetainsHomePolicyAndNeverInventsARecipient(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LegacyFieldAbsentWireRetainsHomePolicyAndNeverInventsARecipient(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LegacyFieldAbsentWireRetainsHomePolicyAndNeverInventsARecipient(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LegacyFieldAbsentWireRetainsHomePolicyAndNeverInventsARecipient(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LostRecipientAfterPickupDropsOnlyAtTheLivingDogsCurrentCell(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LostRecipientAfterPickupDropsOnlyAtTheLivingDogsCurrentCell(\"detached\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LostRecipientAfterPickupDropsOnlyAtTheLivingDogsCurrentCell(\"different-zone\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.LostRecipientAfterPickupDropsOnlyAtTheLivingDogsCurrentCell(\"alliance-lost\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.OffsetRecipientFootprintReceivesAtPhysicalContactRatherThanItsAnchor",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.OrdinaryDropVetoIsRespectedAndBounded(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.OrdinaryDropVetoIsRespectedAndBounded(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupCallbackCannotRemoveCurrentPhysicalAuthorityThenStillAcquire(\"actor-physics\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupCallbackCannotRemoveCurrentPhysicalAuthorityThenStillAcquire(\"item-physics\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupCallbackCannotRemoveCurrentPhysicalAuthorityThenStillAcquire(\"source-zone\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupHookTransferToARealOtherOwnerIsNeverReclaimedByFetch",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupVetoCallbacksRevalidateTheExactRecipientBeforeAnyAcquisition(\"removed\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupVetoCallbacksRevalidateTheExactRecipientBeforeAnyAcquisition(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupVetoCallbacksRevalidateTheExactRecipientBeforeAnyAcquisition(\"alliance-lost\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupVetoCallbacksRevalidateTheExactRecipientBeforeAnyAcquisition(\"still-current\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PickupVetoCallbacksRevalidateTheExactRecipientBeforeAnyAcquisition(\"alliance-allowed\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.PrelaunchRefusalNeverPublishesLandingOrLetsDogRetrieveCarriedUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.RealThrowCommandCanRepeatWithoutGivingOrCloningTheReturnedUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.RefusedPickupPreservesExactGroundProperty(\"capacity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.RefusedPickupPreservesExactGroundProperty(\"item-veto\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.RefusedPickupPreservesExactGroundProperty(\"actor-veto\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ReturnedObjectUsesNormalPlayerPickupWithoutRetainingRetrievalMode(\"stack\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ReturnedObjectUsesNormalPlayerPickupWithoutRetainingRetrievalMode(\"gold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.ReturnedObjectUsesNormalPlayerPickupWithoutRetainingRetrievalMode(\"weapon\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests.RollbackAfterLaunchedThrowFinalizesPaidLandingBeforeDogRetrieval",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.ActualLandedEventReturnsTheSameObjectAndLeavesHoarderHomeUnchanged",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.AlliancePolicyStillControlsRealLivingThrowers(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.AlliancePolicyStillControlsRealLivingThrowers(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.DuplicateLandedEventKeepsTheOriginalGoalAndPayload",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.ExistingHoarderModeStillKeepsTheItemAndWalksToItsOwnHome",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.FetchDoesNotMergeIntoTheDogsPreexistingCompatibleStack",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.FetchKeepsGoldPhysicalInsteadOfCreditingTheDogsPurse",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.FetchKeepsTheThrownWeaponCarriedRatherThanEquippingIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"null-thrower\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"dead-thrower\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"removed-thrower\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"foreign-cell\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"different-source-cell\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.InvalidLandedSourceOrRecipientNeverStartsAnAcquisition(\"dead-dog\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.OrdinaryPickupRetainsItsExistingAcquisitionSemantics(\"stack\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.OrdinaryPickupRetainsItsExistingAcquisitionSemantics(\"gold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.OrdinaryPickupRetainsItsExistingAcquisitionSemantics(\"weapon\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.ReturnReplansForThrowerMovingAfterTheActualPickup",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.SaveRoundTripRetainsActiveFetchProgressRatherThanRestartingPickup(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DensityPetRetrievalTests.SaveRoundTripRetainsActiveFetchProgressRatherThanRestartingPickup(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.AClatterOpensABlockedQuietRouteThatWaitingAloneDoesNot",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.APetCanFetchTheThrownBoneWhileTheHunterRemembersOnlyItsLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ARefusedThrowKeepsItsItemAndPublishesNoSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Bone\",\"PaleStalker\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(\"Dagger\",\"PaleMatriarch\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.DuplicateCapabilityIsAmbiguousAndDoesNotFallBackToBlueprintPermission",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.HiddenHuntersDoNotPublishNamesOrLocationsWhenTheyHearTheLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.LiveAudibleHostileWinsOverTheRememberedLanding",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.MovingOrRecoveringTheItemDoesNotMoveTheRememberedSound",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.OutOfRangeAndSightOnlyCreaturesDoNotInvestigate",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.PacificationWinsButAnExecutedUnconditionalPursuitPrototypeStealsItsTurn",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.QuietOverrideAndCarriedItemsProduceNoClatter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(300)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.RealTurnScheduleAdvancesInvestigationAcrossDifferentEnergyPhases(700)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SavedLocationResumesWithoutAnyReferenceToTheLandedItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"blueprint\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"name\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(\"charge\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.TonicPart)",
+        "result": "Failed",
+        "message": "  TonicPart.PreparedFood\n  Expected: False\n  But was:  True\n"
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.BrewItemPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.StatusTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.CureTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.MeleeWeaponPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.WeaponTemperPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementPaleSalt)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementChoirIron)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementSerrated)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementLacquered)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementGlowQuartz)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementEngraved)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.TonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.BrewItemPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.StatusTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.CureTonicPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.MeleeWeaponPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.WeaponTemperPart)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementPaleSalt)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementChoirIron)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementSerrated)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementLacquered)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementGlowQuartz)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementEngraved)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownDefaultEmptyTemperIsNotNormalizedAway",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownEnhancement)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTonic)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTemper)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.DifferentActualBrewStrengthsRemainCarriedAndDeliverTheirOwnPayload(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.DifferentActualBrewStrengthsRemainCarriedAndDeliverTheirOwnPayload(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.DifferentActualBrewStrengthsRemainCarriedAndDeliverTheirOwnPayload(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.DifferentActualBrewStrengthsRemainCarriedAndDeliverTheirOwnPayload(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.DifferentRecipesWithSameResolvedHealingStillMerge",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.IdenticalActualRecipesStillMerge(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.IdenticalActualRecipesStillMerge(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.IdenticalActualRecipesStillMerge(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.IdenticalActualRecipesStillMerge(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.LoadedBrewGraphRetainsBothStrengths(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.LoadedBrewGraphRetainsBothStrengths(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.PaidMineralUpgradeOccurrencesSurviveTransfer(1,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.PaidMineralUpgradeOccurrencesSurviveTransfer(1,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.PaidMineralUpgradeOccurrencesSurviveTransfer(2,1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.PaidMineralUpgradeOccurrencesSurviveTransfer(2,2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.SplitAndTokenReloadPreserveEveryUpgradeAndCanRemerge(1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.SplitAndTokenReloadPreserveEveryUpgradeAndCanRemerge(2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.TemperedWeaponPayloadSurvivesTransfer(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.TemperedWeaponPayloadSurvivesTransfer(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.TemperedWeaponPayloadSurvivesTransfer(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.GameAuditStackIdentityTests.TemperedWeaponPayloadSurvivesTransfer(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ABlowOrACastFromAStripIsStillHeard_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ACreatureOrASolidThingOnACellRefusesIt_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ALaidStripIsAnObjectWithNoStackAndNothingElseSpent",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ALaneOfStripsIsQuietForExactlyItsLength_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AnInterruptedLayingLeavesTheStackWholeAndNoStripOnTheGround",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AnInterruptedTakingUpLeavesTheStripAndAnEmptyPack",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AnItemNotCarriedOffersNoRows_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ASoundHuntingStalkerDoesNotPerceiveAWalkerOnTheStripButDoesOnceTheyStepOff",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.ASpentDeviceHasNoTakeUpRowAndSaysSo_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AStackOffersOneRowPerOpenDirectionAndLayingSpendsExactlyOne",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AStaleOrMalformedLayCommandChangesNothing_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.AStepOntoAStripIsNotHeardAndTheNextStepOffItIs",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.EveryoneIsQuietOnAStrip_NotOnlyThePlayer",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.EveryWayOfLandingOnAStripIsQuiet_ATeleportingMoveAShoveAndASwap",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.NoiseMarkStepWithNoCellIsTheOrdinaryHeardStep_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.OneDevicePerCell_ACellWithAStripIsNotOfferedAgain_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TakingUpFromFarIsRefusedAndAFullPackKeepsTheStripWhereItLies_Counter",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheCellsOwnMenuOffersToLayAStripThere_RunByTheStrips_AndOnlyBesideYou",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheItemAndItsDeviceAgreeAndRideTheSave",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheNativeInputAndNavigationPathIsQuietOnAStripToo_AndHeardOffIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheReadersSayWhatItDoesAndWhatItDoesNot",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheStripCanBeTakenUpFromBesideItAndComesBackAsTheSameItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.HushStripTests.TheTinkerCanStockItAndItIsCheap",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.ExpiredGasPoisonIsNotAReasonToSpendCare(\"Antidote\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.ExpiredGasPoisonIsNotAReasonToSpendCare(\"SumpsievePad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FailedMealRestoresPreviousMealIdentityAndBonuses(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FailedMealRestoresPreviousMealIdentityAndBonuses(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FinalCommitRejectsAReplacedRecipientHealthRecord(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FinalCommitRejectsAReplacedRecipientHealthRecord(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FinalCommitRejectsAReplacedRecipientStatusManager(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.FinalCommitRejectsAReplacedRecipientStatusManager(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IncapacitatedHelperCannotTreat(\"Stunned\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IncapacitatedHelperCannotTreat(\"Frozen\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IndependentConditionAndStatDamageSurviveTreatmentRollback",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IndependentLaterMealKeepsItsOwnPreparationWhenCareRollsBack(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IndependentLaterMealKeepsItsOwnPreparationWhenCareRollsBack(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IndependentLaterMealKeepsItsOwnPreparationWhenCareRollsBack(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IndependentLaterMealKeepsItsOwnPreparationWhenCareRollsBack(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.IntrinsicRemovalExceptionStillRecordsAndRestoresPartialBookkeeping",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.LastMomentRecipientChangesAreRevalidatedBeforePaymentCommits(\"move\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.LastMomentRecipientChangesAreRevalidatedBeforePaymentCommits(\"party\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.LastMomentRecipientChangesAreRevalidatedBeforePaymentCommits(\"hostile\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.LifecycleObserverChangesSurviveFailedCureOrMeal(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.LifecycleObserverChangesSurviveFailedCureOrMeal(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.MealVetoDoesNotChargeAFullyHealedCompanion",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.OuterFailureRestoresRecipientAndExactSupply(\"HealingTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.OuterFailureRestoresRecipientAndExactSupply(\"AbsentmintLeaf\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.OuterFailureRestoresRecipientAndExactSupply(\"SoddenFieldDressing\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.OuterFailureRestoresRecipientAndExactSupply(\"BurnSalve\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PanaceaRollbackRestoresMaterialStatsAndPacingGoalBookkeeping",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PreApplyMealChangesCannotRedirectThePreparationReceipt(False,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PreApplyMealChangesCannotRedirectThePreparationReceipt(False,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PreApplyMealChangesCannotRedirectThePreparationReceipt(True,False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PreApplyMealChangesCannotRedirectThePreparationReceipt(True,True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.PreApplyObserverCannotReplaceTheSelectedMealPayload",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.ReentrantCareCannotUseTheSameSupplyOrRecipientTwice",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.RemovalObserverExceptionCannotLeaveHalfCuredStats",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"actor\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"target\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"quantity\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"owner\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"duplicate-id\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"party\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionAdversarialTests.StaleTreatmentCannotSpendOrHeal(\"payload\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.ANewMealReplacesRatherThanStacksAndIdenticalFullMealIsANoOp",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.BroadCurePreservesPositiveMealAndPartyAllegiance",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.CareRequiresALivingWillingNearbyCompanion(\"stranger\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.CareRequiresALivingWillingNearbyCompanion(\"hostile\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.CareRequiresALivingWillingNearbyCompanion(\"dead\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.CareRequiresALivingWillingNearbyCompanion(\"distant\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.CareRequiresALivingWillingNearbyCompanion(\"self\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.FieldMealSharesItsActualHealingAndOneBleedWithoutReplacingPreparation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.IncapacitatedCompanionCanReceiveTheCureTheyNeed",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.PerchShareLateVetoRestoresTheExactMealAndItsHealing",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.PerchShareRefusesUnneededOrRawFood(\"RoastedLakePerch\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.PerchShareRefusesUnneededOrRawFood(\"LakePerch\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"HealingTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"Antidote\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"BurnSalve\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"Panacea\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"SoddenFieldDressing\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"SumpsievePad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"ClaspbeanPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"MargincressRibbon\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"AbsentmintLeaf\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"KnitmossPad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealCarriedRemedyTreatsAnActuallyNeedyCompanion(\"SootrootPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealGasPoisonCureDistinctionIsPreserved(\"SoddenFieldDressing\",False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealGasPoisonCureDistinctionIsPreserved(\"SumpsievePad\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RealGasPoisonCureDistinctionIsPreserved(\"Antidote\",True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RoastedPerchSharesOnePortionWithoutReplacingPreparation(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.RoastedPerchSharesOnePortionWithoutReplacingPreparation(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedMealBenefitSurvivesNativeEntitySaveAndExpiresNormally",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedPreparedMealChangesOnlyTheCompanionsPreparation(\"CookedMeat\",\"Toughness\",2)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedPreparedMealChangesOnlyTheCompanionsPreparation(\"ToastedEmberwheat\",\"HeatResistance\",20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedPreparedMealChangesOnlyTheCompanionsPreparation(\"RoastedMushroom\",\"AcidResistance\",20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedPreparedMealChangesOnlyTheCompanionsPreparation(\"RoastedHearthbulb\",\"ColdResistance\",20)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.SharedPreparedMealChangesOnlyTheCompanionsPreparation(\"RoastedStarapple\",\"DV\",1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"HealingTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"Antidote\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"BurnSalve\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"Panacea\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"SoddenFieldDressing\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"SumpsievePad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"ClaspbeanPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"MargincressRibbon\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"AbsentmintLeaf\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"KnitmossPad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"SootrootPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ItemUtility35CompanionTests.UnaffectedCompanionNeverOffersWastefulCare(\"FieldMeal\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.ActorMovedByUnequipCallbackCannotLaunchFromCapturedOldCell",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.CloneInitializationFailureDoesNotLoseAStackUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.CommittedPreparationStillReportsPaidWhenItsInformationalLogThrows(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.CommittedPreparationStillReportsPaidWhenItsInformationalLogThrows(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.DamageObserverFailureCannotRefundOrDuplicateTheLaunchedDagger",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.DuplicateCarriedIdentityIsRejectedBeforeItCanGainGroundCustody",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.EmptyOrNegativeStackCannotLaunch(0)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.EmptyOrNegativeStackCannotLaunch(-1)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.IndependentPickupInsideThrowDamageCallbackStillWorks",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.LandingObserverFailureCannotRefundAndDoesNotSuppressLaterReceipts",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedSameActorPreparationCannotCreateAnotherPaidAction",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedSameActorRecoveryCannotMoveAndCollectDuringAThrow",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedSameActorThrowCannotSpendASecondItemDuringOneAction(\"BeforeUnequip\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedSameActorThrowCannotSpendASecondItemDuringOneAction(\"DamageDealt\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedSameActorThrowCannotSpendASecondItemDuringOneAction(\"ItemLanded\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.NestedThrowDuringSplitCannotTakeAnotherUnitOfClaimedSource",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.OrdinaryInventorySuccessDoesNotInventAWorldActionDebt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.OuterFailureAfterInnerLaunchStillReturnsPaidSuccessAndKeepsOneUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.PlainThrowControlKeepsDeterministicDamageAndExactSingleUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.PostCommitRetrieverKeepsExactCustodyEvenWhenItsReceiptThrows",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.RemovedOrReplacedBodyDuringUnequipKeepsRefusedUnitInLiveInventory(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.RemovedOrReplacedBodyDuringUnequipKeepsRefusedUnitInLiveInventory(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.RemovedOrReplacedInventoryDuringUnequipPreservesTheRefusedExactUnit(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.RemovedOrReplacedInventoryDuringUnequipPreservesTheRefusedExactUnit(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.SaveRequestedDuringUnequipDoesNotCaptureTransientCustody",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.ScopeAndPendingNativeDebtBothBlockCaptureAndLoadUntilExplicitSettlement",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.StaleInventoryBackReferenceCannotLaunchSomeoneElsesItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.ThrowCancelledDuringUnequipRetainsExactUnitAndDoesNotEmitFlight",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.UnequipCallbackFailureBeforeLaunchRestoresExactEquippedUnit(\"BeforeUnequip\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowLifecycleTests.UnequipCallbackFailureBeforeLaunchRestoresExactEquippedUnit(\"AfterUnequip\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BareFloorEnergyIsOnePerCellWithoutInventingAnEnduringTrap(\"FireTonic\",\"heat\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BareFloorEnergyIsOnePerCellWithoutInventingAnEnduringTrap(\"CinderpeaOil\",\"heat\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BareFloorEnergyIsOnePerCellWithoutInventingAnEnduringTrap(\"FrostTonic\",\"cold\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BareFloorEnergyIsOnePerCellWithoutInventingAnEnduringTrap(\"LightningTonic\",\"charge\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BroadAndFocusedConserveTheSameNineExposureUnits(\"WaterTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.BroadAndFocusedConserveTheSameNineExposureUnits(\"AcidTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ChargeConsumesEnergyButNotTheWaterFilm",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ClippingLosesAllocatedMatterWithoutRedistributingItThroughWalls",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ConsumingReactionRetiresActualWaterFilmWithoutResurrection(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ConsumingReactionRetiresActualWaterFilmWithoutResurrection(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.CropAcidDoseCreatesThreeUnitsRatherThanANineUnitFlask",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"HealingTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"Antidote\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"BurnSalve\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"Panacea\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"SpeedTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"StrengthTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"StoneskinTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"PoisonTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"BleedTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"CharredTonic\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"KnitmossPad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"ShalebeanWax\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"KnotflaxBandage\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"ClaspbeanPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"SumpsievePad\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"AbsentmintLeaf\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"MargincressRibbon\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"SootrootPulp\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"BrinebuttonPaste\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyFamiliesNeverInventCollectibleOrContactTerrain(\"KnucklecapWax\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DirectOnlyTonicDoesNotClaimOrResolveUnrelatedPrimedGround",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.DoseRevalidatesCurrentPositionAfterAnEarlierTargetCallbackMovesAnotherOwner",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"WaterTonic\",\"9 contact units\",\"6 local turns\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"ScarletSundewDew\",\"3 contact units\",\"too little to collect\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"HealingTonic\",\"Direct targets only\",\"no ground residue\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"FireTonic\",\"1 heat\",\"existing ground reactions\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"FrostTonic\",\"1 cold\",\"existing ground reactions\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExamineDisclosesActualGroundDeliveryWithoutInventingPersistentTraps(\"LightningTonic\",\"1 charge\",\"existing ground reactions\")",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ExplicitGroundClearConsumesFilmAndOverlappingFilmsDoNotMultiplyLayerRefund",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FilmAgesOnlyAtPlayerWorldBoundaryAndNeverDeletesIndependentWater",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FilmContactRequiresItsActualCurrentOccupant(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FilmContactRequiresItsActualCurrentOccupant(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FilmProjectionDoesNotHideMalformedCloudStateFromSessionValidation",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FiniteAcidNavigationPenaltyDisappearsWhenItsMatterExpires",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FiniteWaterCannotFillEitherVesselAndOrdinaryWaterStillCan",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.FocusedSpareNeighbourAndBroadHealingRetainsFriendlyFire",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.KnownFootprintDoesNotUseHiddenWallAsAnOracle",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.MixedSourceCoatingClearsCreditAndSameSourcePreservesIt",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.MultiEffectBrewUsesOneAcidMatterBudgetAndDeduplicatedEnergyChannels",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.OpenDoorSplashUsesItsApertureEvenWithAnOldSolidFlag(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.OpenDoorSplashUsesItsApertureEvenWithAnOldSolidFlag(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.PourCannotMergeRecoverableDramsIntoTheNoncollectibleFilm",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ReactionRechecksEachVictimsCurrentOccupiedCellAfterEarlierDamageCallback",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.ResidualAcidUsesRealDelayedTypedDamageAndLiveThrowerCredit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.SessionRoundTripPreservesFiniteMatterSourceAndIndependentCoating",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.SplashSharesAuthoritativeLowCoverVersusSealedGeometry(False)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.SplashSharesAuthoritativeLowCoverVersusSealedGeometry(True)",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.WideEntryDebitsOnePerLaunchAndTrueReentryCanSpendAnotherUnit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowPayloadPersistenceTests.WideOwnerReceivesOneDirectDoseAndNoImmediateFilmCoating",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.EntryEdgeIntersectionIsNotMissedByCenterHeight",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.EqualPriorityDuplicateIdentityCannotPickAnInsertionOrderVictim",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.ExactCornerSealedSideCellBlocksBothDirections",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.GroundAndBodyIntentDifferAtDestination",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.HiddenCellStopsPreviewWithoutInspectingItsOccupants",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.InvisibleOwnerCannotChangeKnownPreview",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.LegacyMeleeTraceStillStopsAtFloorObjects",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.LooseItemMayRestWithCreatureButNotSolidFurnitureAcrossItsFootprint",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.LowFloorItemClearsButDeliberateLowAimHits",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.LowMovementBlockerClearsFlightButCannotReceiveRestingItem",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.MalformedProfilesFallbackConservativelyAndExplicitPermeableWins",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.OpenDoorIsPermeableAndClosedDoorBlocksWithoutChangingLegacyTrace",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.PreviewRestUsesTheWholeThrownFootprint",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.ResolvedFlightEndsAtActualContactHeightAndDoesNotBorrowMutableTraceLists",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.SameCellGroundHasNoFlightAndNoImplicitSelfHit",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.StableTiePrefersSealedCoverOverBodyRegardlessOfInsertion",
+        "result": "Passed",
+        "message": null
+      },
+      {
+        "name": "CavesOfOoo.Tests.ThrowTrajectoryTests.WideOwnerIsTargetedAtOccupiedContactNotEmptyAnchor",
+        "result": "Passed",
+        "message": null
+      }
+    ]
+  }
+]

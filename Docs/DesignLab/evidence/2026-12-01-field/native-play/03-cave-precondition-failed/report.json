@@ -1,0 +1,90 @@
+{
+  "runId": "5b3f5d9fed7c4150aef368670172d75c",
+  "complete": false,
+  "failures": 2,
+  "errors": 0,
+  "fatal": "System.InvalidOperationException: No eligible actual PaleStalker geometry in the predeclared twelve nearest ordinary depth6 caves. No reroll, hunter creation or terrain clearing.\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.FindGeneratedCave () [0x00522] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs:144 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunGeneratedCave>d__7.MoveNext () [0x0008d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs:21 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__80.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:299 ",
+  "seconds": 2.7738332,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "FAIL precondition"
+  ],
+  "observations": [
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.9.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.12.10.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.11.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.8.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.10.9.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.12.9.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.9.10.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.13.10.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.10.11.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.12.11.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.12.6",
+      "candidates": [],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.7.6",
+      "candidates": [],
+      "upStairs": 3
+    }
+  ],
+  "screenshots": [],
+  "fixture": "Ordinary N/Classic seed64 start and original equipped dagger. At most twelve nearest ordinary depth6 caves inspected in fixed distance/y/x order. One disclosed approach transfer beside a naturally generated PaleStalker; terrain, creature goals, wandering, speed115, hearing window1, inventories and RNG are not edited. One no-throw wait is a nonmatched baseline. Exact-owner reader/inventory host entry is scripted; native keys read, aim, throw, wait, walk, pick up, F5 and F6. Recovery may be abandoned when the current route becomes unsafe; no supplied light, hush strips or replacements.",
+  "canVerify": "A real generated creature's response to an ordinary starter weapon, paid reaction latency and attempted retrieval under actual scheduler/terrain, visible guides, exact weapon custody across F5/F6. A failed/unsafe retrieval is retained as a cost, not converted to a pass for recovery.",
+  "cannotVerify": "No full surface-to-cave journey, exhaustive seed coverage, matched RNG counterfactual, human comprehension/enjoyment or general cave balance. The no-throw and throw observations differ in time and RNG state. Source selection sees the generated world and is not a player's discovery process."
+}

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="162" result="Passed" start-time="2026-12-02T03:46:30.9060970Z" end-time="2026-12-02T03:46:31.0241530Z" duration="0.118043" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="12" random-seed="103769940">
+  <command-line><![CDATA[/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "class =~ /DesignLabSoundDecoy/" --result=/tmp/coo-dl009-runner/green-01.xml]]></command-line>
+  <filter>
+    <class re="1">DesignLabSoundDecoy</class>
+  </filter>
+  <test-suite type="Assembly" id="1201" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="162" result="Passed" start-time="2026-12-02T03:46:30.9060970Z" end-time="2026-12-02T03:46:31.0241530Z" duration="0.118043" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="12">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="27802" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1202" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="162" result="Passed" start-time="2026-12-02T03:46:30.9079930Z" end-time="2026-12-02T03:46:31.0241500Z" duration="0.116154" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="12">
+      <test-suite type="TestSuite" id="1203" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="162" result="Passed" start-time="2026-12-02T03:46:30.9084770Z" end-time="2026-12-02T03:46:31.0241330Z" duration="0.115654" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="12">
+        <test-suite type="TestFixture" id="1199" name="DesignLabSoundDecoyTests" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-02T03:46:30.9089920Z" end-time="2026-12-02T03:46:31.0239730Z" duration="0.114979" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="12">
+          <test-case id="1200" name="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" methodname="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="777961023" result="Passed" start-time="2026-12-02T03:46:30.9101920Z" end-time="2026-12-02T03:46:31.0230750Z" duration="0.112905" asserts="12" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

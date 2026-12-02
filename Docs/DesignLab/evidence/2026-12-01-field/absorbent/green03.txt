@@ -1,0 +1,48 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:52:13Z
+    End time: 2026-12-02 03:52:15Z
+    Duration: 1.491 seconds
+
+Test Filters
+    Where: class =~ /DesignLabAbsorbent|BodyCoatingCleanup/
+
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,0,11,2)
+DL008 liquid=honey; initial=22; capacity=0; afterFirst=11; endsUntilClear=2; dressingsSpent=0
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,8,3,2)
+DL008 liquid=honey; initial=22; capacity=8; afterFirst=3; endsUntilClear=2; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,12,0,1)
+DL008 liquid=honey; initial=22; capacity=12; afterFirst=0; endsUntilClear=1; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,20,0,1)
+DL008 liquid=honey; initial=22; capacity=20; afterFirst=0; endsUntilClear=1; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,0,21,4)
+DL008 liquid=pitch; initial=28; capacity=0; afterFirst=21; endsUntilClear=4; dressingsSpent=0
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,8,13,3)
+DL008 liquid=pitch; initial=28; capacity=8; afterFirst=13; endsUntilClear=3; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,12,9,3)
+DL008 liquid=pitch; initial=28; capacity=12; afterFirst=9; endsUntilClear=3; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,20,1,2)
+DL008 liquid=pitch; initial=28; capacity=20; afterFirst=1; endsUntilClear=2; dressingsSpent=1
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 84, Passed: 84, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-02 03:52:15Z
+    End time: 2026-12-02 03:52:30Z
+    Duration: 15.098 seconds
+
+Results (nunit3) saved as /tmp/coo-absorbent-results/green03.xml

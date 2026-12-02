@@ -1,0 +1,68 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:53:30Z
+    End time: 2026-12-02 03:53:30Z
+    Duration: 0.204 seconds
+
+Test Filters
+    Where: class =~ /DesignLabAbsorbent|BodyCoatingCleanup|MirePithCleanup|DesignLabEmergencyChoice/
+
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,0,11,2)
+DL008 liquid=honey; initial=22; capacity=0; afterFirst=11; endsUntilClear=2; dressingsSpent=0
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,8,3,2)
+DL008 liquid=honey; initial=22; capacity=8; afterFirst=3; endsUntilClear=2; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,12,0,1)
+DL008 liquid=honey; initial=22; capacity=12; afterFirst=0; endsUntilClear=1; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("honey",22,20,0,1)
+DL008 liquid=honey; initial=22; capacity=20; afterFirst=0; endsUntilClear=1; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,0,21,4)
+DL008 liquid=pitch; initial=28; capacity=0; afterFirst=21; endsUntilClear=4; dressingsSpent=0
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,8,13,3)
+DL008 liquid=pitch; initial=28; capacity=8; afterFirst=13; endsUntilClear=3; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,12,9,3)
+DL008 liquid=pitch; initial=28; capacity=12; afterFirst=9; endsUntilClear=3; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabAbsorbentTests.CapacityComparisonUsesProductionActionAndRealEndTurn("pitch",28,20,1,2)
+DL008 liquid=pitch; initial=28; capacity=20; afterFirst=1; endsUntilClear=2; dressingsSpent=1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,"shock")
+DL004 treatment=water;recipient=self;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,"shock")
+DL004 treatment=clay;recipient=self;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,"shock")
+DL004 treatment=water;recipient=party;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,"shock")
+DL004 treatment=clay;recipient=party;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,"cold")
+DL004 treatment=water;recipient=self;hazard=cold;predicted=0.6;observed=0.6;saved=0.6;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,"cold")
+DL004 treatment=clay;recipient=self;hazard=cold;predicted=0.4;observed=0.4;saved=0.4;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,"cold")
+DL004 treatment=water;recipient=party;hazard=cold;predicted=0.45;observed=0.45000002;saved=0.45000002;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,"cold")
+DL004 treatment=clay;recipient=party;hazard=cold;predicted=0.3;observed=0.3;saved=0.3;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices("oil")
+DL004 cleanup=oil;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=limited-alternative
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices("pitch")
+DL004 cleanup=pitch;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=limited-alternative
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 111, Passed: 111, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-02 03:53:30Z
+    End time: 2026-12-02 03:53:42Z
+    Duration: 11.760 seconds
+
+Results (nunit3) saved as /tmp/coo-absorbent-results/final.xml

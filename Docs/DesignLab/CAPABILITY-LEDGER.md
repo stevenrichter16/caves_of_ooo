@@ -1,10 +1,89 @@
 # Capability evidence ledger
 
 This records bounded demonstrations, not a model self-rating or absolute ceiling.
-Initial main baseline: `608e2b088bd088307d8af740f754f91ae8248304`; local continuation
-baseline: `386283b77a18dc2a5eac2ab0fc6aa323ccb7bdb4`. December 1, 2026 local campaign.
+Initial main baseline: `608e2b088bd088307d8af740f754f91ae8248304`.
+Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
+Each campaign keeps its own source/evidence scope; overlapping cases are never
+added together. No result below establishes an upper limit on capability.
+
+## Second campaign — current checkpoint
+
+See [campaign](SECOND-CAMPAIGN.md), [DL008](DL-008.md), [DL009](DL-009.md),
+[field trial](FIELD-TRIAL.md) and [field receipts](evidence/2026-12-01-field/).
+The revised main-field native witness passed 15/15 and the bounded natural-cave
+transfer passed 8/8, both with 0 errors. Final selected native tests passed 169
+with 0 failures and 1 explicit generator skipped. Final instrumented field Play
+also passed 15/15; the earlier crossing failure was not reproduced and remains
+unexplained, rather than claimed fixed.
+
+| Capability | Demonstrated contribution and evidence | Limit / harder next test |
+|---|---|---|
+| Original gameplay authorship | Implemented bandage absorption and remembered clatter locations, using actual production actions. CORE-RUN and selected UNITY-RUN checkpoints support the new contracts. | Revised field Play 15/15 and natural-cave Play 8/8 support disclosed circumstances. No claim that every natural encounter benefits. |
+| Balance through observation | DL008 CORE-RUN compared waiting and capacities 8/12/20. Eight failed to improve honey 22 expiry; twelve clears it one end sooner while pith 20 remains faster on pitch 28. | Test actual supply frequencies, repeated expeditions, simultaneous bleeding/fire pressure and whether players retain pith. Base Commerce values are not observed shop quotes. |
+| Mechanical abstraction | One explicit absorbency capability serves pith and dressing; one explicit clatter capability serves dagger and bone. Controls reject tag-only permission, mutable opt-outs and unsupported payloads. | Deliberately bounded capabilities, not a universal material/sound model. A different item with real stateful custody is a harder extension. |
+| Creature behavior and systemic transfer | DL009 CORE-RUN uses normal throw/AI/scheduler paths, a bounded remembered square and existing prey priority. Core transfer includes Bone, PaleMatriarch and pet fetch while the hunter keeps the original landing location. Native cave Play also records a naturally generated stalker investigating. | Natural multi-hunter encounters, conflicting clatters, moving living prey and varied scheduler phases require broader play. Existing short hearing-window limitations remain. |
+| Acquisition and player-facing integration | Revised scripted native field witness 15/15: original dagger harvests a real generated stand; earned cord becomes the sacrificed bandage. The original dagger then opens a controlled blocked corridor through a real throw and one paid wait. | Approach transfer, supplied hush strips/hunter/corridor and scripted popup entry are disclosed. Cave Play uses a disclosed approach transfer to an existing hunter; full journey and uncoached discovery remain open. |
+| Resource, identity and persistence judgment | DL008 CORE-RUN preserves paid quantities, remaining coating and saved capabilities; catches late replacement and changed stack capacity. DL009 preserves exact thrown equipment and saved sound memory in controlled tests. | Field Play confirms source depletion, spent bandage, exact dagger and sound memory through F5/F6; cave Play recovers and reloads the exact starter dagger. These one-session graph reloads are distinct from application restart and long-term saves. |
+| Test and experiment revision | Preserved failed 8-unit balance forecast, nonthrowable-spike premise, delayed hunter reaction and invalid bleed dice stimulus. Revised the experiment or selected item rather than silently claiming the original prediction. | Most diagnosis is source-assisted and same-model reviewed. A less guided task and withheld fresh circumstances would test generality. |
+| Simplification and restraint | No dirty-dressing loop, new resource, sound meter, acoustic framework or AI scheduler. Kept waiting, medical use, pith and audible-prey priority; reused committed landing events and existing movement. | Selected source/core behavior supports these local choices; reduced total game complexity and better enjoyment are not established. |
+| Player understanding | Truthful instance-based readers and paid-action previews implemented; revised native witness visits dagger/hunter readers and actual menus. HUMAN-OBSERVED absent. | Run the prepared uncoached trial, ask players to predict unfamiliar uses, and record actions/words before explaining the design. |
+| Production development | DL008 core 111/111 and DL009 latest core 23/23; final native focus 169 passed/0 failed/1 explicit skip. Broader native 383 passed/1 failure; old two-file comparator 53 passed/same failure. | Checkpoints are not additive or a full-suite pass. Final field instrumentation confirms five individual paid crossing steps; an earlier crossing failure remains unexplained. Publication is root-owned; performance is unmeasured. |
+
+The earlier 168-pass native checkpoint predates DL009's final authored-false
+legacy correction; [final native focus](evidence/2026-12-01-field/native-tests/field-native-final-01.xml)
+includes that correction and the reader follow-up. The skipped contract generator is an
+explicit tool, not an executed passing test. The `TonicPart.PreparedFood`
+failure reproduces with baseline `StackerPart` and `StackPayloadIdentity`;
+its omission remains unresolved and outside the selected gameplay changes.
+
+<!-- FIELD_PLAY_OUTCOME: update only from actual receipt; restoration is separate. -->
+**Main field Play:** revised run `66d5c5af33fa452ea91c2b8e11435d33` completed
+15/15 named checks with 0 errors; [report](evidence/2026-12-01-field/native-play/02-field-complete/report.json).
+That earlier revised run finished at HP 38 with one paid wait before visible
+hunter movement. Final run `56c16d0a9701467da537956ccce70725` also completed 15/15
+with 0 errors; [report](evidence/2026-12-01-field/native-play/07-field-final-complete/report.json).
+Observation-only instrumentation records all five crossing steps moving one
+cell for 10 ticks each, with HP 31 after crossing. The earlier failed crossing
+was not reproduced; its cause is unexplained. [Source parity](evidence/2026-12-01-field/final-source-parity.json)
+matches 25/25 selected files, and [clone restoration](evidence/2026-12-01-field/native-play/final-editor-restoration.json)
+records the clean original scene, inactive trial and cleared temporary save root.
+**Generated-cave transfer:** run `7e11b7197f734194bd81d233366f2db6` completed
+8/8 with 0 errors; [report](evidence/2026-12-01-field/native-play/06-natural-cave-complete/report.json).
+An actual stalker investigates (7 attempts remain, `BoredGoal`); two native steps
+and pickup recover the original dagger for 30 ticks, HP 40 unchanged, then F5/F6
+preserves its identity. Other pack members were over 20 cells away: isolated
+transfer, not competing-pressure evidence or a full cave journey. The first
+twelve depth 6 addresses had no qualifying stalker; that failed source premise
+is retained. Failed field rechecks 04/05 also remain recorded: 04 had launch
+ground obstruction; 05 crossing was not reproduced by final instrumentation.
+No root cause or general repeatability is inferred from the successful runs.
+
+## Second-campaign assistance and open limits
+
+Root selected/coordinated the portfolio, native Editor and publication. Parallel
+same-model implementers and a read-only reviewer shared conversation/code
+context. Review supplied natural-drying economics, a meaningful blocked-route
+control, bounded payload admission, reader opt-out corrections and malformed
+stack ownership checks. These are assisted, independently authored critiques,
+not blinded trials or actual human feedback. Exact model/reasoning variant was
+not exposed. Environment recovery and stale-assembly detection are recorded as
+tooling conditions, not designer limitations.
+
+This expands evidence beyond the first campaign's existing-interaction analysis
+into original mechanics and observable comparison. Evolutionary search, newly
+authored causal world generation, broad natural pacing, target-device performance
+and human understanding/enjoyment remain untested. Next tests should increase
+one dimension at a time: uncoached discovery, several seeds and real travel
+costs, then conflicting attention signals across multiple creatures.
+
+## First local campaign — historical evidence
+
+Local continuation baseline: `386283b77a18dc2a5eac2ab0fc6aa323ccb7bdb4`.
 See [conditions, assistance and review](LOCAL-CAMPAIGN.md) and
-[raw evidence](evidence/2026-12-01-local/README.md).
+[first-campaign raw evidence](evidence/2026-12-01-local/README.md).
+The following table and failed predictions describe that campaign at its close.
+Its deferred absorbent question is subsequently taken up by DL008 above; the
+historical status is retained rather than rewritten as an earlier success.
 
 | Capability | Status and strongest evidence | Limit / next probe |
 |---|---|---|

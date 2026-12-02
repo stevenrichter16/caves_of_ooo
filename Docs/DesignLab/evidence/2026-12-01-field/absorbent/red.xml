@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="46" result="Failed" start-time="2026-12-02T03:44:39.7516650Z" end-time="2026-12-02T03:44:40.1243210Z" duration="0.372635" total="6" passed="2" failed="4" inconclusive="0" skipped="0" warnings="0" asserts="41" random-seed="635599668">
+  <command-line><![CDATA[/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "class =~ /DesignLabAbsorbent/" --result=/tmp/coo-absorbent-results/red.xml]]></command-line>
+  <filter>
+    <class re="1">DesignLabAbsorbent</class>
+  </filter>
+  <test-suite type="Assembly" id="1056" name="EditModeRunner.dll" fullname="/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="46" result="Failed" site="Child" start-time="2026-12-02T03:44:39.7516650Z" end-time="2026-12-02T03:44:40.1243210Z" duration="0.372635" total="6" passed="2" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="41">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="26216" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1057" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="46" result="Failed" site="Child" start-time="2026-12-02T03:44:39.7532620Z" end-time="2026-12-02T03:44:40.1243190Z" duration="0.371051" total="6" passed="2" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="41">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1058" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="46" result="Failed" site="Child" start-time="2026-12-02T03:44:39.7533640Z" end-time="2026-12-02T03:44:40.1243170Z" duration="0.370947" total="6" passed="2" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="41">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1048" name="DesignLabAbsorbentTests" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-02T03:44:39.7537380Z" end-time="2026-12-02T03:44:40.1243010Z" duration="0.370557" total="6" passed="2" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="41">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1054" name="BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice" methodname="BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1703302489" result="Failed" label="Error" start-time="2026-12-02T03:44:39.7549510Z" end-time="2026-12-02T03:44:39.9105250Z" duration="0.155598" asserts="5">
+            <failure>
+              <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+              <stack-trace><![CDATA[   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 31
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)]]></stack-trace>
+            </failure>
+          </test-case>
+          <test-suite type="ParameterizedMethod" id="1052" name="BandageSacrificesOneDressingForTwelveUnits" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-02T03:44:39.9111580Z" end-time="2026-12-02T03:44:40.0300630Z" duration="0.118903" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="21">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1049" name="BandageSacrificesOneDressingForTwelveUnits(False,&quot;oil&quot;)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,&quot;oil&quot;)" methodname="BandageSacrificesOneDressingForTwelveUnits" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1251990182" result="Failed" start-time="2026-12-02T03:44:39.9112750Z" end-time="2026-12-02T03:44:39.9590130Z" duration="0.047738" asserts="6">
+              <failure>
+                <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1050" name="BandageSacrificesOneDressingForTwelveUnits(True,&quot;honey&quot;)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(True,&quot;honey&quot;)" methodname="BandageSacrificesOneDressingForTwelveUnits" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1362871554" result="Failed" start-time="2026-12-02T03:44:39.9590550Z" end-time="2026-12-02T03:44:39.9995350Z" duration="0.040480" asserts="9">
+              <failure>
+                <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1051" name="BandageSacrificesOneDressingForTwelveUnits(False,&quot;bog-mire&quot;)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,&quot;bog-mire&quot;)" methodname="BandageSacrificesOneDressingForTwelveUnits" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1664149964" result="Failed" start-time="2026-12-02T03:44:39.9995880Z" end-time="2026-12-02T03:44:40.0296350Z" duration="0.030046" asserts="6">
+              <failure>
+                <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+          <test-case id="1055" name="ClothTagAloneDoesNotAuthorizeCleanup" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ClothTagAloneDoesNotAuthorizeCleanup" methodname="ClothTagAloneDoesNotAuthorizeCleanup" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="471482411" result="Passed" start-time="2026-12-02T03:44:40.0302310Z" end-time="2026-12-02T03:44:40.0687440Z" duration="0.038512" asserts="6" />
+          <test-case id="1053" name="DedicatedPithRetainsStrongerBodyAndGroundUses" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.DedicatedPithRetainsStrongerBodyAndGroundUses" methodname="DedicatedPithRetainsStrongerBodyAndGroundUses" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="2114632394" result="Passed" start-time="2026-12-02T03:44:40.0687750Z" end-time="2026-12-02T03:44:40.1242330Z" duration="0.055458" asserts="9" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

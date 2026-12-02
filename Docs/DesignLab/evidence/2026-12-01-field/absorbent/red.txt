@@ -1,0 +1,62 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:44:39Z
+    End time: 2026-12-02 03:44:39Z
+    Duration: 0.046 seconds
+
+Test Filters
+    Where: class =~ /DesignLabAbsorbent/
+
+Errors, Failures and Warnings
+
+1) Error : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandagePreviewStatesPaidCostRemainingCoatAndMedicalSacrifice() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 31
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+2) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,"oil")
+  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+
+3) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(True,"honey")
+  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+
+4) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,"bog-mire")
+  ordinary dressing should offer the new competing use
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 16
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 6, Passed: 2, Failed: 4, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 3, Errors: 1, Invalid: 0
+  Start time: 2026-12-02 03:44:39Z
+    End time: 2026-12-02 03:44:40Z
+    Duration: 0.373 seconds
+
+Results (nunit3) saved as /tmp/coo-absorbent-results/red.xml

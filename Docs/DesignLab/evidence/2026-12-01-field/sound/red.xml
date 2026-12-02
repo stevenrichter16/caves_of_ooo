@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="162" result="Failed" start-time="2026-12-02T03:45:02.7559130Z" end-time="2026-12-02T03:45:02.9129400Z" duration="0.156993" total="1" passed="0" failed="1" inconclusive="0" skipped="0" warnings="0" asserts="10" random-seed="980412737">
+  <command-line><![CDATA[/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "class =~ /DesignLabSoundDecoy/" --result=/tmp/coo-dl009-runner/red.xml]]></command-line>
+  <filter>
+    <class re="1">DesignLabSoundDecoy</class>
+  </filter>
+  <test-suite type="Assembly" id="1201" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="162" result="Failed" site="Child" start-time="2026-12-02T03:45:02.7559130Z" end-time="2026-12-02T03:45:02.9129400Z" duration="0.156993" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="10">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="26615" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1202" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="162" result="Failed" site="Child" start-time="2026-12-02T03:45:02.7578200Z" end-time="2026-12-02T03:45:02.9128440Z" duration="0.155020" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="10">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1203" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="162" result="Failed" site="Child" start-time="2026-12-02T03:45:02.7579310Z" end-time="2026-12-02T03:45:02.9128320Z" duration="0.154898" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="10">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1199" name="DesignLabSoundDecoyTests" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-12-02T03:45:02.7584180Z" end-time="2026-12-02T03:45:02.9127380Z" duration="0.154318" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="10">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1200" name="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" methodname="ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1818891370" result="Failed" start-time="2026-12-02T03:45:02.7600410Z" end-time="2026-12-02T03:45:02.9118540Z" duration="0.151837" asserts="10">
+            <failure>
+              <message><![CDATA[  The idle sound hunter should investigate the clatter.
+  Expected: not equal to (15, 13)
+  But was:  (15, 13)
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 36
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  The idle sound hunter should investigate the clatter.
+  Expected: not equal to (15, 13)
+  But was:  (15, 13)
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 36
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

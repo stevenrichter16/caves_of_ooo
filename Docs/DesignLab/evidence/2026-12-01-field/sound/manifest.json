@@ -1,0 +1,29 @@
+{
+  "evidence": "CORE-RUN; Unity/presentation stubbed; not native or human evidence",
+  "runtime": "CLR 10.0.5, macOS26.0.0",
+  "final": "green-07.xml",
+  "cases": 22,
+  "passed": 22,
+  "failed": 0,
+  "mutant": {
+    "file": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs",
+    "replace": "InvestigationRemaining--;",
+    "with": "// MUTANT: omit spending the bounded attempt.",
+    "result": "mutant-budget.xml; compiled; expected7 actual8; killed"
+  },
+  "source_sha256": {
+    "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs": "d9918dde81f8115b9f72123ec996d4155bc7837ee51aaf62f57a470b7c72e693",
+    "Assets/Scripts/Gameplay/Items/ClatteringPart.cs": "92b41f2a867f79ae88a8fc1a4ec07a699f9526207f996ee8088f9429e0174ea4",
+    "Assets/Scripts/Gameplay/Items/ItemTacticalUseDescription.cs": "195500d4e49bdfa78451224ae7b03f3a6908cb821ece51fa0d0839ec7f19e4ac",
+    "Assets/Scripts/Gameplay/Items/StackPayloadIdentity.cs": "3fa1622db7d1ad5882ff6ee11f39786c189bed7ca210ef3c7ffcb3f0c456ec15",
+    "Assets/Scripts/Gameplay/Items/StackerPart.cs": "51d268734e4a5bdf08943ed6194fd22fa1514f73da662129045615433e33c37b",
+    "Assets/Resources/Content/Blueprints/Objects.json": "68f7c2fa2703b0aeda8cc6036821b349cbf5756b1f0aef186c1d12879f107d76",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs": "9c82caa38d9ecb59b7e79e0d7be6fb1352014617ade018c4d48eea653d94e21d"
+  },
+  "commands": [
+    "COO_REPO=/tmp/coo-design-lab-20261201 python3 /tmp/coo-dl009-runner/patch.py",
+    "COO_REPO=/tmp/coo-design-lab-20261201 DOTNET_CLI_HOME=/tmp/coo-dotnet-cli NUGET_PACKAGES=/Users/steven/.nuget/packages dotnet build /tmp/coo-dl009-runner/EditModeRunner.csproj --no-restore -nologo -v q -p:UseSharedCompilation=false -nodeReuse:false",
+    "COO_REPO=/tmp/coo-design-lab-20261201 COO_QUIET=1 DOTNET_CLI_HOME=/tmp/coo-dotnet-cli dotnet /tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where 'class =~ /DesignLabSoundDecoy/' --result=/tmp/coo-dl009-runner/green-07.xml"
+  ],
+  "test_selection": "<Project><ItemGroup>\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/FiftyWorldFixture.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/MachineMaterialProcessActionTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/MachineMaterialProcessPlanTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/TestSupport/PartRoundTripHelper.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabEmergencyChoiceTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Stations/StationQueryParityTests.cs\" />\n  <Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/SpreadHaulingSourceTests.cs\" />\n<Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DensityLootCensusTests.cs\" />\n<Compile Include=\"$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs\" />\n</ItemGroup></Project>\n"
+}

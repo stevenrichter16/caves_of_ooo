@@ -1,0 +1,161 @@
+{
+  "runId": "3d35203eb7ff42088fa97ac923a38546",
+  "complete": false,
+  "failures": 1,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 15.0558971,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "PASS native_generated_source_approach",
+    "PASS native_harvest_spends_original_stand",
+    "PASS native_craft_from_earned_cord",
+    "PASS native_cleanup_costs_earned_bandage",
+    "PASS cleanup_keeps_bleeding_and_original_dagger",
+    "PASS saved_source_and_bandage_stay_spent",
+    "PASS quiet_hunter_baseline_blocks_hush_corridor",
+    "PASS native_throw_gives_up_exact_weapon",
+    "FAIL idle_hunter_investigates_landing",
+    "PASS saved_sound_memory_and_item_identity",
+    "PASS native_diversion_opens_blocked_crossing",
+    "PASS ordinary_player_and_finite_finish"
+  ],
+  "observations": [
+    {
+      "phase": "disclosed-approach-transfer",
+      "zone": "Overworld.2.6.0",
+      "standId": "5307",
+      "source": [
+        60,
+        9
+      ],
+      "start": [
+        63,
+        10
+      ],
+      "route": [
+        [
+          63,
+          10
+        ],
+        [
+          62,
+          10
+        ],
+        [
+          61,
+          10
+        ],
+        [
+          61,
+          9
+        ]
+      ],
+      "kit": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[63,10],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[]}"
+    },
+    {
+      "name": "01-generated-knotflax-approach",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[63,10],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[]}"
+    },
+    {
+      "name": "02-real-stem-harvest-menu",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[61,9],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[]}"
+    },
+    {
+      "name": "03-cord-competing-use-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[61,9],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"5329\",\"BlueprintName\":\"KnotflaxCord\",\"count\":1}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[]}"
+    },
+    {
+      "name": "04-bandage-sacrifice-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[61,9],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"5330\",\"BlueprintName\":\"KnotflaxBandage\",\"count\":1}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"LiquidCoveredEffect\",\"Duration\":-1},{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "05-actual-pack-after-sacrifice",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[61,9],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "06-restored-harvest-and-sacrifice",
+      "state": "Normal",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[61,9],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "phase": "disclosed-sound-fixture",
+      "hunter": "5363",
+      "player": [
+        65,
+        4
+      ],
+      "hunterAt": {
+        "Item1": 69,
+        "Item2": 4
+      },
+      "landing": [
+        67,
+        7
+      ],
+      "notes": "One PaleStalker added, idle wandering disabled; corridor walls and six laid hush strips supplied. Existing ground/actors retained, original starter dagger only. Baseline hush route blocked by the idle creature; decoy opens it."
+    },
+    {
+      "name": "07-quiet-controlled-hunter",
+      "state": "Normal",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[65,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "08-original-dagger-throw-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[65,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "09-empty-ground-landing-preview",
+      "state": "ThrowTargeting",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[65,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2711\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "10-hunter-followed-the-clatter",
+      "state": "Normal",
+      "snapshot": "{\"tick\":90,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[65,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "11-restored-landing-memory",
+      "state": "Normal",
+      "snapshot": "{\"tick\":90,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[65,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "name": "12-crossed-the-opened-hush-corridor",
+      "state": "Normal",
+      "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2706\",\"position\":[70,4],\"pack\":[{\"ID\":\"2707\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2708\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2710\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2712\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5363\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}]}"
+    },
+    {
+      "phase": "native-bare-step-timing",
+      "actorTick": 140,
+      "currentTick": 150,
+      "hunterSpeed": 115,
+      "window": 1,
+      "hunterTarget": null,
+      "perceivedOnThisSchedulerPhase": false,
+      "boundary": "No speed/window/clock override. Live-target priority is separately tested when the prey is actually audible at the hunter's decision."
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/01-generated-knotflax-approach.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/02-real-stem-harvest-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/03-cord-competing-use-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/04-bandage-sacrifice-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/05-actual-pack-after-sacrifice.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/06-restored-harvest-and-sacrifice.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/07-quiet-controlled-hunter.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/08-original-dagger-throw-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/09-empty-ground-landing-preview.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/10-hunter-followed-the-clatter.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/11-restored-landing-memory.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/3d35203eb7ff42088fa97ac923a38546/12-crossed-the-opened-hush-corridor.png"
+  ],
+  "fixture": "Ordinary N/Classic start, original dagger. Disclosed approach transfer to generated Overworld.2.6.0 stand then native walk/harvest/craft. No cord/bandage grant. Controlled oil12 and bleed50/1 applied; one local relocation, controlled corridor walls, six laid hush strips and authored PaleStalker with idle wandering disabled for sound geometry. Existing ground and original actors retained. Exact-owner menu host entry scripted; row selection/confirmation, throw aiming, waiting, movement and F5/F6 use native keys.",
+  "canVerify": "Generated finite prerequisite acquisition after approach transfer, actual harvest/craft/cleanup costs and distinct conditions, original equipped weapon thrown through targeting, idle sound investigation creates a usable crossing through a previously blocked hush lane, exact saved source depletion/item identity/memory. Bare-step perception timing is observational, not guaranteed priority evidence.",
+  "cannotVerify": "No full starting-world journey, naturally encountered oil/hunter, human understanding/enjoyment, cave encounter balance or separate application restart. F6 is an in-session production graph reload. Native row host entry is assisted, not uncoached discovery."
+}

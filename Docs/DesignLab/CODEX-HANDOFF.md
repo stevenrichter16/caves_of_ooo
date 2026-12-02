@@ -1,9 +1,11 @@
 # Continue the design-capability lab
 
-Read this first, then [LOCAL-CAMPAIGN.md](LOCAL-CAMPAIGN.md),
-[CAPABILITY-LEDGER.md](CAPABILITY-LEDGER.md), [PROTOCOL.md](PROTOCOL.md) and the
-[receipt index](evidence/2026-12-01-local/README.md). This supersedes the initial
-cloud handoff; its DL-000 history remains in INITIAL-FINDINGS.md.
+Read [SECOND-CAMPAIGN.md](SECOND-CAMPAIGN.md), [DL008](DL-008.md),
+[DL009](DL-009.md), [FIELD-TRIAL.md](FIELD-TRIAL.md),
+[CAPABILITY-LEDGER.md](CAPABILITY-LEDGER.md) and [PROTOCOL.md](PROTOCOL.md).
+The [first local campaign](LOCAL-CAMPAIGN.md) and its
+[receipt index](evidence/2026-12-01-local/README.md) remain historical evidence.
+Initial cloud limitations are superseded; do not restart accepted work.
 
 ## Authority and checkout
 
@@ -15,7 +17,7 @@ capstan/culture work. Preserve persistent-RPG identity, shared rules, finite
 resources, optional opportunities, custody and saved state.
 
 Local source is the complete checkout `/tmp/coo-design-lab-20261201`, based on
-lab commit `386283b77a18dc2a5eac2ab0fc6aa323ccb7bdb4`. The separate verification
+second-campaign baseline `b5f58389cf1c773697bff704eb7796f2b0123434`. The separate verification
 project is `/tmp/coo-design-verification-20261201/clone`. These temporary paths
 may disappear: the branch contains source, receipts and reproduction commands.
 Verify branch HEAD/status before continuing. Never sync a sparse checkout.
@@ -25,7 +27,81 @@ switch it or compile/test there. CloneVerification must receive `COO_MAIN` set
 to the full lab checkout, not its default main path. Unity version 6000.3.4f1;
 .NET SDK 10.0.105/runtime 10.0.5. Core stub/hash patches are not Unity seed parity.
 
-## Completed bounded work
+## Second campaign: current source and qualification
+
+Two implemented improvements continue this branch:
+
+- DL008: one bandage can wick 12 body-coat units instead of being retained for
+  bleeding. Pith keeps 20, ground cleanup and brewing. Capacity8 was rejected
+  after real action/turn comparison; equal 20 was compared and rejected to retain
+  pith's preparation value. New Part/legacy adapter, truthful readers, precise
+  payment and stack-capacity controls are implemented. Core111/111 passed.
+- DL009: a real dagger or bone throw can draw an idle sound hunter toward the
+  remembered landing. Audible living prey retains priority. Bounded attempts,
+  expiry, NoFight, item recovery and persisted memory are covered. Iron spike
+  was rejected after actual throwing refused it. Latest core 23/23 includes the
+  authored `Enabled=false` legacy-definition correction; earlier 22-case receipts
+  and their source hashes remain separate.
+- Field witness: generated `LateKnotflaxStand` supplies the cord through the real
+  starter dagger, then normal preparation supplies the bandage. Coating/bleed
+  and the hush-lined blocked corridor are disclosed controlled stimuli. The
+  first run passed 12/13 checks but failed an immediate movement prediction;
+  revised timing allows at most two paid waits. Invalid `"1"` bleed dice was
+  corrected to `"1d1"`, with an actual HP-loss check. The generated-cave mode uses
+  an actual hunter in an ordinary tier 5 depth 12 zone without supplied corridor
+  or hush strips; other pack members were over 20 cells away.
+
+Native receipts are archived in `evidence/2026-12-01-field/native-tests/`:
+
+| Receipt | Actual result | Scope |
+|---|---|---|
+| `field-native-final-01.xml` | 169 passed; 0 failed; 1 explicit generator skipped | Final focused source, including legacy-clatter override and reader fixes. |
+| `field-native-focus-01.xml` | 168 passed; 0 failed; 1 explicit generator skipped | Historical checkpoint before those follow-ups; not added to final coverage. |
+| `field-native-regression-01.xml` | 383 passed; 1 failed | Broader selected regression; not full suite. |
+| `field-baseline-stack-01.xml` | 53 passed; same 1 failure | Only the two stack source files restored from b5 baseline. |
+
+The shared failure is
+`GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.TonicPart)`:
+`PreparedFood` exists in baseline `TonicPart`, but the baseline comparison
+already omits it. The paired native result establishes a preexisting failure
+for this comparison; leave it recorded instead of repairing unrelated behavior
+or declaring the wider regression green.
+
+<!-- FIELD_PLAY_OUTCOME: update only from actual receipt; restoration is separate. -->
+**Revised main field Play:** run `66d5c5af33fa452ea91c2b8e11435d33` completed
+15/15 named checks with 0 errors; archived under
+`evidence/2026-12-01-field/native-play/02-field-complete/`. It confirms real bleed
+HP loss (finish HP 38), one paid wait before hunter movement, the usable quiet
+crossing and F5/F6 source/payment/item-memory persistence. Final field run
+`56c16d0a9701467da537956ccce70725` also completed 15/15 with 0 errors; see
+`native-play/07-field-final-complete/report.json`. Observation-only instrumentation
+records five crossing steps, each one cell for 10 ticks, and HP 31 after crossing.
+**Generated-cave transfer:** run `7e11b7197f734194bd81d233366f2db6` completed
+8/8 checks with 0 errors; archived under
+`evidence/2026-12-01-field/native-play/06-natural-cave-complete/`. In actual
+`Overworld.11.9.12`, the selected generated stalker investigates the original
+dagger landing (7 attempts remain; `BoredGoal`). Two real steps and pickup
+recover it for 30 ticks, HP 40 unchanged, with saved identity checked. Other pack
+members remain over 20 cells away; this demonstrates isolated natural-creature
+transfer, not competing-pressure survival. Source selection and player approach
+were assisted. The first 12 depth 6 addresses had no stalker; retain that failed
+precondition. F5/F6 is production save/load in one Editor session, not an
+application restart.
+
+**Harness follow-up:** failed field rechecks 04/05 are retained beside the
+successful reports. The 04 launch had ground obstruction; 05 crossing did not
+reproduce in the final instrumented run and remains unexplained. This is not
+a claimed runtime fix or proof of general repeatability.
+
+`final-source-parity.json` matches 25/25 selected files between source and clone.
+`native-play/final-editor-restoration.json` records the original clean scene,
+inactive trial, cleared temporary save root and restored preference context.
+Gameplay source remains the accepted focused-test snapshot; final crossing
+instrumentation changed only the scenario observations.
+
+**Second-campaign commits:** gameplay, tests and witnesses `4d133251782cdb2811b2f312f3d5a74f8d06e13d`; the commit containing this handoff update holds the final review and evidence. Continue from the lab branch head and confirm it before new work. No main merge.
+
+## First campaign: completed bounded work (historical)
 
 - DL-002 actual action exploration plus saved sieve/sled downstream uses. Repair:
   hidden earlier station no longer suppresses a later visible ready provider.
@@ -67,19 +143,30 @@ cleanup must complete before another run. Never sync during a running test.
 
 ## Next unresolved experiments
 
-1. Diagnose the Seasonal fixture order/state dependence with a minimal existing-
-   tests-only reproduction, pinned registry state and isolated process baseline.
-   Do not change gameplay to hide a fixture failure.
-2. Exercise ordinary acquisition/travel and downstream rod use without supplied
-   stock. Freeze prediction and controls before testing; existing narrow source
-   evidence is not ordinary-world acceptance.
-3. Observe actual uncoached human prediction/discovery/reuse before assessing
-   comprehension or enjoyment. Automated demographic roleplay is not a substitute.
-4. Escalate creative/experiential design and evolutionary search only with a
-   useful authored question, frozen objective and distinct comparable candidates.
-   DL-001 remains deferred until a second material earns the abstraction.
-5. Profile only when a concrete target-device/menu performance question is posed.
+Complete publication above before starting new scope; preserve the unexplained
+field crossing failure when evaluating repeatability.
+Then increase one consequential difficulty at a time:
 
-Each continuation preserves failures, assigns independent review, checks fresh
-cases, attempts simplification and updates the ledger. Reviewed lab work is a
-bounded lower limit on demonstrated capability, not an overall self-rating.
+1. Run the prepared uncoached human trial. Record predicted outcomes and actual
+   choices without teaching the new uses first. Agent-scripted key presses and
+   demographic roleplay do not establish human discovery or enjoyment.
+2. Test several ordinary seeds, genuine travel and acquisition costs, repeated
+   supply choices and recovery after a lost weapon. The approach transfer and
+   controlled corridor are disclosed fixtures, not evidence of complete trips.
+3. Challenge creature attention with multiple hunters, multiple clatters,
+   nearby noisy allies and genuinely audible prey at differing scheduler phases.
+   Preserve the existing one-tick hearing-window limitation until its own
+   experiment justifies a change; do not promise every bare footstep is heard.
+4. Diagnose the historical Seasonal generation sequence issue only with a
+   bounded existing-tests reproduction. Keep the independently reproduced
+   `PreparedFood` stack omission separate. Do not tune gameplay to conceal tests.
+5. Downstream sounding-rod use, evolutionary search and new causal world
+   generation remain open. Select a useful question before expanding methods.
+   DL001's deferred absorbent idea now has a bounded successor in DL008.
+6. Profile when a concrete real-device/menu/AI performance question exists.
+   Source inspection and a small logic loop do not certify frame times.
+
+Each continuation checks actual branch/working-tree/Editor state, preserves
+failed predictions, assigns independent critique, tests unfamiliar conditions
+and updates the ledger. The record supports bounded contributions under stated
+conditions; it is not an overall self-rating or an absolute capability ceiling.

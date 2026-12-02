@@ -1,0 +1,619 @@
+{
+  "runId": "56c16d0a9701467da537956ccce70725",
+  "complete": true,
+  "failures": 0,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 18.7018328,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "PASS native_generated_source_approach",
+    "PASS native_harvest_spends_original_stand",
+    "PASS native_craft_from_earned_cord",
+    "PASS native_cleanup_costs_earned_bandage",
+    "PASS cleanup_keeps_bleeding_and_original_dagger",
+    "PASS saved_source_and_bandage_stay_spent",
+    "PASS quiet_hunter_baseline_blocks_hush_corridor",
+    "PASS native_dagger_guidance_readable",
+    "PASS native_hunter_guidance_readable",
+    "PASS native_throw_gives_up_exact_weapon",
+    "PASS idle_hunter_investigates_landing",
+    "PASS saved_sound_memory_and_item_identity",
+    "PASS native_diversion_opens_blocked_crossing",
+    "PASS ordinary_player_and_finite_finish"
+  ],
+  "observations": [
+    {
+      "phase": "disclosed-approach-transfer",
+      "zone": "Overworld.2.6.0",
+      "standId": "5308",
+      "source": [
+        60,
+        9
+      ],
+      "start": [
+        63,
+        10
+      ],
+      "route": [
+        [
+          63,
+          10
+        ],
+        [
+          62,
+          10
+        ],
+        [
+          61,
+          10
+        ],
+        [
+          61,
+          9
+        ]
+      ],
+      "kit": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[63,10],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"Move with WASD/arrows; bump enemies to attack. [I]nventory, [C] talk, [G]et, [L]ook.\",\"[X] skills, [M] abilities, [F5] save, [F1] full controls.\",\"Surface: [< / Shift+,] world map; move to a [!] settlement, [> / Shift+.] enter selected destination.\",\"Villagers have work for you — press [Q] for your quest log.\",\"Choose how you begin.\",\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\"]}"
+    },
+    {
+      "name": "01-generated-knotflax-approach",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[63,10],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"[X] skills, [M] abilities, [F5] save, [F1] full controls.\",\"Surface: [< / Shift+,] world map; move to a [!] settlement, [> / Shift+.] enter selected destination.\",\"Villagers have work for you — press [Q] for your quest log.\",\"Choose how you begin.\",\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "02-real-stem-harvest-menu",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[61,9],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"Surface: [< / Shift+,] world map; move to a [!] settlement, [> / Shift+.] enter selected destination.\",\"Villagers have work for you — press [Q] for your quest log.\",\"Choose how you begin.\",\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\",\"Autosaved.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "03-cord-competing-use-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[61,9],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"5331\",\"BlueprintName\":\"KnotflaxCord\",\"count\":1}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"Choose how you begin.\",\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\",\"Autosaved.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You harvest late knotflax stand: 1 x KnotflaxCord.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "04-bandage-sacrifice-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[61,9],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"5332\",\"BlueprintName\":\"KnotflaxBandage\",\"count\":1}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"LiquidCoveredEffect\",\"Duration\":-1},{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"Autosaved.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You harvest late knotflax stand: 1 x KnotflaxCord.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You prepare 1 knotflax cord.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You are covered in oily.\",\"You are bleeding!\"]}"
+    },
+    {
+      "name": "05-actual-pack-after-sacrifice",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":39,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[61,9],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You prepare 1 knotflax cord.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You are covered in oily.\",\"You are bleeding!\",\"The oily coating wears off you.\",\"You wick 12 oil from yourself. The coating is gone. Other conditions remain.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}"
+    },
+    {
+      "name": "06-restored-harvest-and-sacrifice",
+      "state": "Normal",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":39,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[61,9],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You are covered in oily.\",\"You are bleeding!\",\"The oily coating wears off you.\",\"You wick 12 oil from yourself. The coating is gone. Other conditions remain.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\"]}"
+    },
+    {
+      "phase": "disclosed-sound-fixture",
+      "hunter": "5365",
+      "player": [
+        65,
+        4
+      ],
+      "hunterAt": {
+        "Item1": 69,
+        "Item2": 4
+      },
+      "landing": [
+        67,
+        7
+      ],
+      "traceProbes": 1,
+      "notes": "One PaleStalker added, idle wandering disabled; corridor walls and six laid hush strips supplied. Existing ground/actors retained, original starter dagger only. Temporary restored setup placements permit production ground-trajectory screening without advancing time; no props removed. Baseline hush route blocked by the idle creature; decoy opens it."
+    },
+    {
+      "name": "07-quiet-controlled-hunter",
+      "state": "Normal",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You wick 12 oil from yourself. The coating is gone. Other conditions remain.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}"
+    },
+    {
+      "name": "reader-dagger-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You wick 12 oil from yourself. The coating is gone. Other conditions remain.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}"
+    },
+    {
+      "name": "reader-dagger-clatter-0-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\"]}"
+    },
+    {
+      "name": "reader-dagger-clatter-1-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\"]}"
+    },
+    {
+      "phase": "reader-dagger-clatter",
+      "text": "CURRENT STATE  This equipment is sound.  HOW TO USE  Keep one sound tool carried or equipped. In your pack, choose the prepared material, then its cutting action. Beside a natural pool of brine, acid or mire, choose Skim in the pool's interact menu. A sound blade can lift loose crust. Beside a visible frost vent or ice sheet, choose Shave to take one rime flake for cold-proofing.  Examples: 1 cured harness-leather offcut -> 1 leather binding 1 knotflax cord + 1 leather binding -> 1 guard lashing 1 knotflax cord + 2 spurgrass spine -> 1 serrated edge kit   Throw onto clear ground: its clatter can draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action. Needs: compatible prepared stock and the exact extra inputs shown in the material's preview. Cost and limits: Each preparation spends its materials and one action; the tool is kept. The material preview states the output and discarded trimming. Flexible workshop stock and purchased components remain useful alternatives. Right now: choose a prepared material in your pack to see its cutting actions and exact requirements.  USE & MECHANICS  Damage: 1d4 per penetration. Hit bonus: +0. Penetration bonus: +1. Penetration uses Strength modifier (cap 3). Attributes: Piercing. Equip slots: Hand. On damaging hits, independent attempts (targets may resist):   10%: Confused - staggers unpredictably for 2 turns.  Type: Melee Weapons Material: Steel Composition: Metal Weight: 4 lb each A short blade with a close-fitting grip. The point has been kept sharp.",
+      "evidence": "Actually visited overview/details pages via native keys. This establishes a displayed clue, not human comprehension."
+    },
+    {
+      "name": "reader-hunter-menu",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\"]}"
+    },
+    {
+      "name": "reader-hunter-hearing-0-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\"]}"
+    },
+    {
+      "phase": "reader-hunter-hearing",
+      "text": "CURRENT STATE  Hunts by sound. A clattering thrown object can draw it away while it has no audible prey.  Long, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.  Type: Creature Material: Flesh",
+      "evidence": "Actually visited overview/details pages via native keys. This establishes a displayed clue, not human comprehension."
+    },
+    {
+      "name": "08-original-dagger-throw-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\"]}"
+    },
+    {
+      "phase": "native-ground-preview",
+      "cursor": [
+        67,
+        7
+      ],
+      "intent": "Ground",
+      "rest": [
+        67,
+        7
+      ],
+      "description": "Ground / 1 item / 1 action. First contact: ground; rests at [67,7].",
+      "boundary": "Ground mode selected with native Tab; preview state is read only."
+    },
+    {
+      "name": "09-empty-ground-landing-preview",
+      "state": "ThrowTargeting",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":38,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2712\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":69,\"Item2\":4},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"wayfaring merchant [left hand: short sword] hits mosshulk in the head but fails to penetrate!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\",\"Throw dagger - choose a target (range 17).\"]}"
+    },
+    {
+      "phase": "native-clatter-reaction-latency",
+      "heardLanding": true,
+      "reactionWaits": 1,
+      "tickBeforeThrow": 80,
+      "observedTick": 100,
+      "before": {
+        "Item1": 69,
+        "Item2": 4
+      },
+      "after": {
+        "Item1": 68,
+        "Item2": 5
+      },
+      "sound": "{\"zone\":\"Overworld.2.6.0\",\"x\":67,\"y\":7,\"tick\":80,\"remaining\":7}",
+      "goal": "BoredGoal",
+      "energy": 450,
+      "boundary": "Pending ordinary goals retained. At most two real paid waits after the throw; no AI turn/energy injection."
+    },
+    {
+      "name": "10-hunter-followed-the-clatter",
+      "state": "Normal",
+      "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":36,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":68,\"Item2\":5},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"wayfaring merchant is killed by mosshulk!\",\"wayfaring merchant's short sword falls to the ground!\",\"wayfaring merchant's leather boots falls to the ground!\",\"mosshulk [left hand: mossy fist] hits wayfaring merchant in the head for 20 damage!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}"
+    },
+    {
+      "name": "11-restored-landing-memory",
+      "state": "Normal",
+      "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":36,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":68,\"Item2\":5},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"wayfaring merchant's short sword falls to the ground!\",\"wayfaring merchant's leather boots falls to the ground!\",\"mosshulk [left hand: mossy fist] hits wayfaring merchant in the head for 20 damage!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\"]}"
+    },
+    {
+      "phase": "native-hush-crossing-step",
+      "step": 1,
+      "key": "RightArrow",
+      "open": true,
+      "reached": true,
+      "before": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":36,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[65,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":68,\"Item2\":5},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"wayfaring merchant's short sword falls to the ground!\",\"wayfaring merchant's leather boots falls to the ground!\",\"mosshulk [left hand: mossy fist] hits wayfaring merchant in the head for 20 damage!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\"]}",
+        "intended": [
+          66,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3197",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5126",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5360",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.568954468,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      },
+      "after": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":110,\"energy\":1000,\"hp\":35,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[66,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":6},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"mosshulk [left hand: mossy fist] hits wayfaring merchant in the head for 20 damage!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          66,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3197",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5126",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5360",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "2707",
+            "BlueprintName": "Player",
+            "solid": true,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.112764359,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      }
+    },
+    {
+      "phase": "native-hush-crossing-step",
+      "step": 2,
+      "key": "RightArrow",
+      "open": true,
+      "reached": true,
+      "before": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":110,\"energy\":1000,\"hp\":35,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[66,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":6},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"mosshulk [left hand: mossy fist] hits wayfaring merchant in the head for 20 damage!\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          67,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3198",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5361",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.112764359,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      },
+      "after": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":120,\"energy\":1000,\"hp\":34,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[67,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          67,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3198",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5361",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "2707",
+            "BlueprintName": "Player",
+            "solid": true,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.112405777,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      }
+    },
+    {
+      "phase": "native-hush-crossing-step",
+      "step": 3,
+      "key": "RightArrow",
+      "open": true,
+      "reached": true,
+      "before": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":120,\"energy\":1000,\"hp\":34,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[67,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          68,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3199",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5127",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5362",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.112405777,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      },
+      "after": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":130,\"energy\":1000,\"hp\":33,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[68,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          68,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3199",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5127",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5362",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "2707",
+            "BlueprintName": "Player",
+            "solid": true,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.109603882,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      }
+    },
+    {
+      "phase": "native-hush-crossing-step",
+      "step": 4,
+      "key": "RightArrow",
+      "open": true,
+      "reached": true,
+      "before": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":130,\"energy\":1000,\"hp\":33,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[68,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"You take 1 bleed damage.\",\"Game loaded.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          69,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3200",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5128",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5363",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.109603882,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      },
+      "after": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":32,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[69,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          69,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3200",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5128",
+            "BlueprintName": "CompostRow",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5363",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "2707",
+            "BlueprintName": "Player",
+            "solid": true,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.11166,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      }
+    },
+    {
+      "phase": "native-hush-crossing-step",
+      "step": 5,
+      "key": "RightArrow",
+      "open": true,
+      "reached": true,
+      "before": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":32,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[69,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          70,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3201",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5364",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.11166,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      },
+      "after": {
+        "state": "Normal",
+        "snapshot": "{\"tick\":150,\"energy\":1000,\"hp\":31,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[70,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}",
+        "intended": [
+          70,
+          4
+        ],
+        "destinationOccupants": [
+          {
+            "ID": "3201",
+            "BlueprintName": "Grass",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "5364",
+            "BlueprintName": "HushStripLaid",
+            "solid": false,
+            "footprint": false,
+            "trigger": false
+          },
+          {
+            "ID": "2707",
+            "BlueprintName": "Player",
+            "solid": true,
+            "footprint": false,
+            "trigger": false
+          }
+        ],
+        "secondsSinceLastInputMove": 0.107204437,
+        "configuredMoveRepeatDelay": 0.12,
+        "blockingFx": false
+      }
+    },
+    {
+      "name": "12-crossed-the-opened-hush-corridor",
+      "state": "Normal",
+      "snapshot": "{\"tick\":150,\"energy\":1000,\"hp\":31,\"drams\":50,\"zone\":\"Overworld.2.6.0\",\"player\":\"2707\",\"position\":[70,4],\"pack\":[{\"ID\":\"2708\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2709\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2710\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2711\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2713\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2714\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5365\",\"position\":{\"Item1\":67,\"Item2\":7},\"target\":null},\"effects\":[{\"ClassName\":\"BleedingEffect\",\"Duration\":-1}],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You take 1 bleed damage.\"]}"
+    },
+    {
+      "phase": "native-bare-step-timing",
+      "actorTick": 150,
+      "currentTick": 160,
+      "hunterSpeed": 115,
+      "window": 1,
+      "hunterTarget": null,
+      "perceivedOnThisSchedulerPhase": false,
+      "boundary": "No speed/window/clock override. Live-target priority is separately tested when the prey is actually audible at the hunter's decision."
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/01-generated-knotflax-approach.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/02-real-stem-harvest-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/03-cord-competing-use-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/04-bandage-sacrifice-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/05-actual-pack-after-sacrifice.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/06-restored-harvest-and-sacrifice.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/07-quiet-controlled-hunter.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/reader-dagger-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/reader-dagger-clatter-0-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/reader-dagger-clatter-1-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/reader-hunter-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/reader-hunter-hearing-0-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/08-original-dagger-throw-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/09-empty-ground-landing-preview.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/10-hunter-followed-the-clatter.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/11-restored-landing-memory.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/56c16d0a9701467da537956ccce70725/12-crossed-the-opened-hush-corridor.png"
+  ],
+  "fixture": "Ordinary N/Classic start, original dagger. Disclosed approach transfer to generated Overworld.2.6.0 stand then native walk/harvest/craft. No cord/bandage grant. Controlled oil12 and bleed50/1d1 applied; one selected local relocation after restored setup-only production trajectory probes, controlled corridor walls, six laid hush strips and authored PaleStalker with idle wandering disabled for sound geometry. Existing ground and original actors retained. Exact-owner menu host entry scripted; row selection/confirmation, throw aiming, waiting, movement and F5/F6 use native keys.",
+  "canVerify": "Generated finite prerequisite acquisition after approach transfer, actual harvest/craft/cleanup costs and distinct conditions, original equipped weapon thrown through targeting, idle sound investigation creates a usable crossing through a previously blocked hush lane, exact saved source depletion/item identity/memory. Bare-step perception timing is observational, not guaranteed priority evidence.",
+  "cannotVerify": "No full starting-world journey, naturally encountered oil/hunter, human understanding/enjoyment, cave encounter balance or separate application restart. F6 is an in-session production graph reload. Native row host entry is assisted, not uncoached discovery."
+}

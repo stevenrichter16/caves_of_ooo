@@ -1,0 +1,157 @@
+{
+  "baseline": "b5f58389cf1c773697bff704eb7796f2b0123434",
+  "source": "/tmp/coo-design-lab-20261201",
+  "verification": "/tmp/coo-design-verification-20261201/clone",
+  "files": [
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs",
+      "sourceSha256": "fb4666ad6e781a0660f0e64bcfa80d9e3cdb6d2cc72c21561794aca492b34474",
+      "verificationSha256": "fb4666ad6e781a0660f0e64bcfa80d9e3cdb6d2cc72c21561794aca492b34474",
+      "match": true
+    },
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs.meta",
+      "sourceSha256": "228ca451cd4d47c0e10c1a96a47e702508b601bf27b439aa6adeb1dc93a3e70a",
+      "verificationSha256": "228ca451cd4d47c0e10c1a96a47e702508b601bf27b439aa6adeb1dc93a3e70a",
+      "match": true
+    },
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json",
+      "sourceSha256": "68f7c2fa2703b0aeda8cc6036821b349cbf5756b1f0aef186c1d12879f107d76",
+      "verificationSha256": "68f7c2fa2703b0aeda8cc6036821b349cbf5756b1f0aef186c1d12879f107d76",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs",
+      "sourceSha256": "d9918dde81f8115b9f72123ec996d4155bc7837ee51aaf62f57a470b7c72e693",
+      "verificationSha256": "d9918dde81f8115b9f72123ec996d4155bc7837ee51aaf62f57a470b7c72e693",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Inventory/PackRecipeEffects.cs",
+      "sourceSha256": "4d05d7ed358983d57fed0f8af909f6afecb2474c1c31643ee2269f7d52816760",
+      "verificationSha256": "4d05d7ed358983d57fed0f8af909f6afecb2474c1c31643ee2269f7d52816760",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/BodyAbsorbentPart.cs",
+      "sourceSha256": "92f7df6c95b47e856614ce529da5202a9de9c937f04cb86e8c2f1842381b603f",
+      "verificationSha256": "92f7df6c95b47e856614ce529da5202a9de9c937f04cb86e8c2f1842381b603f",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/BodyAbsorbentPart.cs.meta",
+      "sourceSha256": "6affde0a4fbb423d03ee6c96b2f64363c3ddc9d594d2beca5f22dde2a99cd63b",
+      "verificationSha256": "6affde0a4fbb423d03ee6c96b2f64363c3ddc9d594d2beca5f22dde2a99cd63b",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/BodyCoatingCleanupActions.cs",
+      "sourceSha256": "dc68ea5ab42d4e2716851f6a2bcdd11fdec66400ad44ed36e8471922f8e6fd3b",
+      "verificationSha256": "dc68ea5ab42d4e2716851f6a2bcdd11fdec66400ad44ed36e8471922f8e6fd3b",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/ClatteringPart.cs",
+      "sourceSha256": "cfbd15421bc4f6bb71d4113c0e3a568a28045f29f3cbdc472846c079a643d969",
+      "verificationSha256": "cfbd15421bc4f6bb71d4113c0e3a568a28045f29f3cbdc472846c079a643d969",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/ClatteringPart.cs.meta",
+      "sourceSha256": "dd8eddabaa7e8c17c30f7ae95fad2e33aa636a25576be145586077aeda34e421",
+      "verificationSha256": "dd8eddabaa7e8c17c30f7ae95fad2e33aa636a25576be145586077aeda34e421",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/ItemTacticalUseDescription.cs",
+      "sourceSha256": "195500d4e49bdfa78451224ae7b03f3a6908cb821ece51fa0d0839ec7f19e4ac",
+      "verificationSha256": "195500d4e49bdfa78451224ae7b03f3a6908cb821ece51fa0d0839ec7f19e4ac",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/MaterialUseDescription.cs",
+      "sourceSha256": "542d1fbd606abe290ab786407f4b61a76e4bbbdaa4d3bb25bb0fe730f3ed029f",
+      "verificationSha256": "542d1fbd606abe290ab786407f4b61a76e4bbbdaa4d3bb25bb0fe730f3ed029f",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/StackPayloadIdentity.cs",
+      "sourceSha256": "3fa1622db7d1ad5882ff6ee11f39786c189bed7ca210ef3c7ffcb3f0c456ec15",
+      "verificationSha256": "3fa1622db7d1ad5882ff6ee11f39786c189bed7ca210ef3c7ffcb3f0c456ec15",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/StackerPart.cs",
+      "sourceSha256": "51d268734e4a5bdf08943ed6194fd22fa1514f73da662129045615433e33c37b",
+      "verificationSha256": "51d268734e4a5bdf08943ed6194fd22fa1514f73da662129045615433e33c37b",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Preparation/PreparationRecipePart.cs",
+      "sourceSha256": "fcce4aee72c894a427c13197b1c20e26c69ae5d5739a109d731be3da004c0274",
+      "verificationSha256": "fcce4aee72c894a427c13197b1c20e26c69ae5d5739a109d731be3da004c0274",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs",
+      "sourceSha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07",
+      "verificationSha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs.meta",
+      "sourceSha256": "d8b43706234490aac08e72f66e7427f2246695338ebff8c7268227f5d0888323",
+      "verificationSha256": "d8b43706234490aac08e72f66e7427f2246695338ebff8c7268227f5d0888323",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs",
+      "sourceSha256": "1222c92a19e64c89b73638c83d1756cd3528f6dd338579c9a96da66ed71bcdcc",
+      "verificationSha256": "1222c92a19e64c89b73638c83d1756cd3528f6dd338579c9a96da66ed71bcdcc",
+      "match": true
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs.meta",
+      "sourceSha256": "648fb970587fa2049bf2acabaf9c60e7eef4ba7d03453e323c121585583fae73",
+      "verificationSha256": "648fb970587fa2049bf2acabaf9c60e7eef4ba7d03453e323c121585583fae73",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs",
+      "sourceSha256": "adc11bbe5fd0a466c5515647e04725c2b65065797fba12205d5be3f128a397ea",
+      "verificationSha256": "adc11bbe5fd0a466c5515647e04725c2b65065797fba12205d5be3f128a397ea",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs.meta",
+      "sourceSha256": "a91e4e59454bf5107b737870fb458c7c994ca950f68a5aa634fb6be6d35794fa",
+      "verificationSha256": "a91e4e59454bf5107b737870fb458c7c994ca950f68a5aa634fb6be6d35794fa",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/Save/SavedPartContract.txt",
+      "sourceSha256": "d7500f7d3423de7744f4755e98a4e39699d7a43e6ec1652a2c4e889c37dc1fcf",
+      "verificationSha256": "d7500f7d3423de7744f4755e98a4e39699d7a43e6ec1652a2c4e889c37dc1fcf",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabEmergencyChoiceTests.cs",
+      "sourceSha256": "8031288b763011532b7729e557836a3611d35dde14c7cd90386176662979dc88",
+      "verificationSha256": "8031288b763011532b7729e557836a3611d35dde14c7cd90386176662979dc88",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs",
+      "sourceSha256": "cb992255f84c2e02630059c6456775997c1f6e358dec7699247567a2b39b9c6a",
+      "verificationSha256": "cb992255f84c2e02630059c6456775997c1f6e358dec7699247567a2b39b9c6a",
+      "match": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs.meta",
+      "sourceSha256": "5c0f3fdb5624c306dddd038debf740cef68e6c62603cc4d7a6f7468ee2aa8eeb",
+      "verificationSha256": "5c0f3fdb5624c306dddd038debf740cef68e6c62603cc4d7a6f7468ee2aa8eeb",
+      "match": true
+    }
+  ]
+}

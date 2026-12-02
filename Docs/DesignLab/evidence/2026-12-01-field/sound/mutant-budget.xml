@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="183" result="Failed" start-time="2026-12-02T03:55:34.1041770Z" end-time="2026-12-02T03:55:34.2395950Z" duration="0.135401" total="1" passed="0" failed="1" inconclusive="0" skipped="0" warnings="0" asserts="25" random-seed="193501789">
+  <command-line><![CDATA[/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "test =~ /BlockedInvestigationSpendsItsBudget/" --result=/tmp/coo-dl009-runner/mutant-budget.xml]]></command-line>
+  <filter>
+    <test re="1">BlockedInvestigationSpendsItsBudget</test>
+  </filter>
+  <test-suite type="Assembly" id="1225" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="183" result="Failed" site="Child" start-time="2026-12-02T03:55:34.1041770Z" end-time="2026-12-02T03:55:34.2395950Z" duration="0.135401" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="25">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="33245" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1226" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="183" result="Failed" site="Child" start-time="2026-12-02T03:55:34.1057270Z" end-time="2026-12-02T03:55:34.2395930Z" duration="0.133865" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="25">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1227" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="183" result="Failed" site="Child" start-time="2026-12-02T03:55:34.1058380Z" end-time="2026-12-02T03:55:34.2395820Z" duration="0.133743" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="25">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1199" name="DesignLabSoundDecoyTests" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-12-02T03:55:34.1061730Z" end-time="2026-12-02T03:55:34.2394680Z" duration="0.133294" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="25">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1212" name="BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" methodname="BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="171396404" result="Failed" start-time="2026-12-02T03:55:34.1072100Z" end-time="2026-12-02T03:55:34.2385830Z" duration="0.131400" asserts="25">
+            <failure>
+              <message><![CDATA[  Expected: 7
+  But was:  8
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 123
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: 7
+  But was:  8
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.BlockedInvestigationSpendsItsBudgetAndRepeatedSameLandingDoesNotRefillIt() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 123
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

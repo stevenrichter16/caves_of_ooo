@@ -1,0 +1,65 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:49:45Z
+    End time: 2026-12-02 03:49:45Z
+    Duration: 0.048 seconds
+
+Test Filters
+    Where: class =~ /DesignLabSoundDecoy/
+
+Errors, Failures and Warnings
+
+1) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule("IronSpikeComponent","PaleStalker")
+  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.DifferentItemAndHunterReuseTheRule(String itemName, String hunterName) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 53
+
+2) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter
+  iron spike cannot be thrown.
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ExistingCombatSearchAndCommandedCompanionsDoNotAdmitClatter() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 144
+
+3) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins
+  Expected: String containing "clatter"
+  But was:  "Tactical use: Throw onto clear ground to draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action."
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacySavedItemsGainAuthoredUseWithoutMutationButAnExplicitQuietOverrideWins() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 60
+
+4) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract("HushStrip")
+  hush strip cannot be thrown.
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.Throw(Entity item, Int32 x, Int32 y) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 44
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoftThrownItemsDoNotDistract(String blueprint) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 70
+
+5) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState
+  Expected: 0
+  But was:  8
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.SoundMemoryExpiresAcrossTravelTimeAndRejectsFutureOrWrongZoneState() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 112
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 18, Passed: 13, Failed: 5, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 5, Errors: 0, Invalid: 0
+  Start time: 2026-12-02 03:49:45Z
+    End time: 2026-12-02 03:49:46Z
+    Duration: 0.827 seconds
+
+Results (nunit3) saved as /tmp/coo-dl009-runner/green-03.xml

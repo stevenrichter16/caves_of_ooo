@@ -1,0 +1,16 @@
+{
+  "evidence": "CORE-RUN",
+  "purpose": "Honor authored Enabled=false for legacy Dagger/Bone instances with no ClatteringPart",
+  "red": "legacy-false-red.xml;1 failure; expected false actual true",
+  "green": "green-08.xml;23/23 passed;zero skipped/inconclusive",
+  "runtime": "CLR10.0.5;macOS26.0.0;existing runner stubs/hash patches",
+  "source_sha256": {
+    "Assets/Scripts/Gameplay/Items/ClatteringPart.cs": "6612b082cf274b089a414fd60b1c13f42f5b0e22130d961bfded27bcbadea51b",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs": "cb992255f84c2e02630059c6456775997c1f6e358dec7699247567a2b39b9c6a"
+  },
+  "commands": {
+    "build": "COO_REPO=/tmp/coo-design-lab-20261201 DOTNET_CLI_HOME=/tmp/coo-dotnet-cli NUGET_PACKAGES=/Users/steven/.nuget/packages dotnet build /tmp/coo-dl009-runner/EditModeRunner.csproj --no-restore -nologo -v q -p:UseSharedCompilation=false -nodeReuse:false",
+    "green": "COO_REPO=/tmp/coo-design-lab-20261201 COO_QUIET=1 DOTNET_CLI_HOME=/tmp/coo-dotnet-cli dotnet /tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where 'class =~ /DesignLabSoundDecoy/' --result=/tmp/coo-dl009-runner/green-08.xml"
+  },
+  "scope": "Only source+test above changed after native freeze; no item acquisition or definition changes."
+}

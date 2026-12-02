@@ -1,0 +1,490 @@
+{
+  "gameplayCommit": "4d133251782cdb2811b2f312f3d5a74f8d06e13d",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 4042,
+      "sha256": "c1674016a39dea3569a9dc900f41fb969f080b72b21c24f22d779328fd7c2d64"
+    },
+    {
+      "path": "absorbent/final-build.log.gz",
+      "bytes": 2259,
+      "sha256": "94237c9540d990802a51cf3f4ab20c67bfe5b9e812412d7cce8396630f2dc194"
+    },
+    {
+      "path": "absorbent/final.txt",
+      "bytes": 5273,
+      "sha256": "61b0f35c39a6742179626df952fc64f2b9f869309c079dffa069fb2ecd96a6b3"
+    },
+    {
+      "path": "absorbent/final.xml",
+      "bytes": 77633,
+      "sha256": "b21027158f84c1242064b81dcd9b7701eefe3b04fa52fd9f7172026784ce5649"
+    },
+    {
+      "path": "absorbent/green-build.log.gz",
+      "bytes": 2252,
+      "sha256": "c089873c523c31cfa3a52d5f29b4dad3c73046013f09dcca2a5fffb97f6bb175"
+    },
+    {
+      "path": "absorbent/green01.txt",
+      "bytes": 841,
+      "sha256": "63396b323f9a8c614ea94e55b67928b422d0ace79951d3f04c5e28ca2a2bf77d"
+    },
+    {
+      "path": "absorbent/green01.xml",
+      "bytes": 31576,
+      "sha256": "2651cf621d0ab4153c8583c07589ca73d8813acc6ca2eb848f7ffcb29cedbdcb"
+    },
+    {
+      "path": "absorbent/green02-build.log.gz",
+      "bytes": 2244,
+      "sha256": "fca733932931b4f418f7240d0f4e9bca981770a5cbda664fde8ad74186b6299d"
+    },
+    {
+      "path": "absorbent/green02.txt",
+      "bytes": 2520,
+      "sha256": "2213c25064b6951b621bf553fbd74a18481c85d133ecb1ac4d94d83afc063308"
+    },
+    {
+      "path": "absorbent/green02.xml",
+      "bytes": 48934,
+      "sha256": "d389b2f930d594baf942dfeb2fab6bcb7b9696ed75595ffcb9f9512ee5081198"
+    },
+    {
+      "path": "absorbent/green03-build.log.gz",
+      "bytes": 2239,
+      "sha256": "40c517492941bcf016f5d34eafe1dc31e6eca649713ea14eea44b59e5a35e120"
+    },
+    {
+      "path": "absorbent/green03.txt",
+      "bytes": 2521,
+      "sha256": "2bde8a41e4a6765ffc29402a5cb5509a50ccc811848dce4c8dbfc70faf8d3027"
+    },
+    {
+      "path": "absorbent/green03.xml",
+      "bytes": 57489,
+      "sha256": "77fd178cbe04c386ff20c3371629b1c46f774ba60f2c3af3abc1c75c2d8a53cf"
+    },
+    {
+      "path": "absorbent/mutant-build.log.gz",
+      "bytes": 2241,
+      "sha256": "fd2d36c8ea038a3630167e90b65ff46a195e5f563d5c5f9421f4328c3acbdcf9"
+    },
+    {
+      "path": "absorbent/mutant.txt",
+      "bytes": 2254,
+      "sha256": "8ea355657d44802813a4a36ae17ec507db01b6eb72343fefd3448122076a2a98"
+    },
+    {
+      "path": "absorbent/mutant.xml",
+      "bytes": 9244,
+      "sha256": "edf6a93130be00ed321b5d5f6df79c8a796503bc70d90311b9ef491cb9d7ac0e"
+    },
+    {
+      "path": "absorbent/mutation.txt",
+      "bytes": 224,
+      "sha256": "7ace8097daa81c8ebfcd5a36565a7af698f0c169c384a274abd0d9cc50a4b6de"
+    },
+    {
+      "path": "absorbent/red-build.log.gz",
+      "bytes": 2243,
+      "sha256": "d145b17291c6c1f5025d9e2c9bd79fac89f8c24e75a7bd587d9c442b69348c13"
+    },
+    {
+      "path": "absorbent/red.txt",
+      "bytes": 3111,
+      "sha256": "9d68f576f6d21e1e1fc431f4d2ff2222b0efce9768bc7991b392a4767fab54bc"
+    },
+    {
+      "path": "absorbent/red.xml",
+      "bytes": 11241,
+      "sha256": "d2ba44250abe75ac2d333ae7db9fc81c3f811782b4cae4c95847e46fbde15c26"
+    },
+    {
+      "path": "absorbent/stack-red-build.log.gz",
+      "bytes": 2251,
+      "sha256": "6d74ed32797de5e79c598670614f6ee69c5fbfbf01ac16ced9e41c0f8dbe1a2f"
+    },
+    {
+      "path": "absorbent/stack-red.txt",
+      "bytes": 2627,
+      "sha256": "32ed6cddb97c616aabed8652023621d442923b2682074796df51f90bd0195905"
+    },
+    {
+      "path": "absorbent/stack-red.xml",
+      "bytes": 11398,
+      "sha256": "a996c7affc50ff4e1748d5a8a699d0df86c6a1e010f9cc99ef60cc30a6b37c74"
+    },
+    {
+      "path": "final-source-parity.json",
+      "bytes": 7532,
+      "sha256": "4f7e86356a6a29301f354c0ade8a6e4c1e28dd3c4b4ba08168ef9bfde33ce4b6"
+    },
+    {
+      "path": "native-play/01-immediate-reaction-failed/10-hunter-followed-the-clatter.png",
+      "bytes": 168946,
+      "sha256": "fa47fb110022affc9f62d89dedc60bccd19920aa2c6fb6178272a1db49c181e5"
+    },
+    {
+      "path": "native-play/01-immediate-reaction-failed/report.json",
+      "bytes": 15791,
+      "sha256": "0f7f69d764aed50c7110a157b7c014d1a90bc061cc555ba6e4ae2f0f1394c462"
+    },
+    {
+      "path": "native-play/02-field-complete/04-bandage-sacrifice-menu.png",
+      "bytes": 152903,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "native-play/02-field-complete/report.json",
+      "bytes": 32842,
+      "sha256": "498c559d339a15118b991f5d53c02c1590f90c475ea12704e5ae99865948a919"
+    },
+    {
+      "path": "native-play/03-cave-precondition-failed/report.json",
+      "bytes": 3880,
+      "sha256": "a2bf7487e0b534c3a925aff5168b0c2318b3f7ad74fd120002d992ba3724daa4"
+    },
+    {
+      "path": "native-play/04-ground-obstruction-failed/09-empty-ground-landing-preview.png",
+      "bytes": 188214,
+      "sha256": "132e724ad232067d4d86950865b8ea6927f2741b25d86b05effa79844fc2db2e"
+    },
+    {
+      "path": "native-play/04-ground-obstruction-failed/reader-dagger-clatter-0-0.png",
+      "bytes": 348971,
+      "sha256": "fb4222854a867448f0ee2710900a47a96c29f728acf5ceaf65c3e76786e6d2bb"
+    },
+    {
+      "path": "native-play/04-ground-obstruction-failed/report.json",
+      "bytes": 31457,
+      "sha256": "5b5bb1562188b38758852d18875f0a86fe680dfdc62635f2feab4af5502570d9"
+    },
+    {
+      "path": "native-play/05-crossing-recheck-failed/11-restored-landing-memory.png",
+      "bytes": 168375,
+      "sha256": "4e1b5a0ee4286ac278a90145627e4470e205ba4529f2eabe2c1da24668e97ac4"
+    },
+    {
+      "path": "native-play/05-crossing-recheck-failed/report.json",
+      "bytes": 32612,
+      "sha256": "ebd1a116cf73c1308165b9da6363a029c17a003e5235f1c9c64905d414a7d711"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/cave-01-generated-approach.png",
+      "bytes": 198377,
+      "sha256": "d022b9ea483ad4201d2aa6af954bce6534e29a3fc20c72a7e6c7b10b78bc09db"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/cave-05-generated-response-and-weapon-cost.png",
+      "bytes": 195329,
+      "sha256": "aaf1bd3687500900cb577f70dcc91b78f92109a8a0b356cdefd3f79868ea4247"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/cave-06-recovery-outcome.png",
+      "bytes": 196588,
+      "sha256": "da091553ba04bf6dfff86451f53c71d280eaaf14920df9747594eba02bc3582a"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/cave-07-actual-recovered-inventory.png",
+      "bytes": 221267,
+      "sha256": "158e3f59bc739b84a725dbe3b95248c497deab751443b791e6a36d6080e7957a"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/cave-08-restored-exact-custody.png",
+      "bytes": 197657,
+      "sha256": "914adf51f55d2c0e6f425a48888915fea7261e77e4643a274fcdfdc7ab5bda05"
+    },
+    {
+      "path": "native-play/06-natural-cave-complete/report.json",
+      "bytes": 35130,
+      "sha256": "880945824c96776f1aac13a1de262122830a3c75f7f566dc7f85de884641ebe9"
+    },
+    {
+      "path": "native-play/07-field-final-complete/02-real-stem-harvest-menu.png",
+      "bytes": 228004,
+      "sha256": "7fee0f62453d42223957df3c5f8880ad2611ce9dc52d7130c99ddebf448a495f"
+    },
+    {
+      "path": "native-play/07-field-final-complete/03-cord-competing-use-menu.png",
+      "bytes": 208779,
+      "sha256": "bdb7a01ee76b05587443b887825523c063daa3abee79dd4d8695963d124cab41"
+    },
+    {
+      "path": "native-play/07-field-final-complete/04-bandage-sacrifice-menu.png",
+      "bytes": 152903,
+      "sha256": "af1ce083b4695377212a2c9f219eebe66d52d39442ee0ca10b69dbceff24ef9b"
+    },
+    {
+      "path": "native-play/07-field-final-complete/09-empty-ground-landing-preview.png",
+      "bytes": 188564,
+      "sha256": "5c71070123bc1e3ba5be4efbeee6906dff77d42e9fe20b27da8692871639e717"
+    },
+    {
+      "path": "native-play/07-field-final-complete/12-crossed-the-opened-hush-corridor.png",
+      "bytes": 170988,
+      "sha256": "deed80780cf73754fa8942e1aa59d438b16e54e4c929d9a83a966a710b3cfc71"
+    },
+    {
+      "path": "native-play/07-field-final-complete/reader-dagger-clatter-0-0.png",
+      "bytes": 348971,
+      "sha256": "fb4222854a867448f0ee2710900a47a96c29f728acf5ceaf65c3e76786e6d2bb"
+    },
+    {
+      "path": "native-play/07-field-final-complete/reader-hunter-hearing-0-0.png",
+      "bytes": 258198,
+      "sha256": "438a2d622e7e8def0b112c65a06db467403f0c2b23596c4a4103caf035bd8931"
+    },
+    {
+      "path": "native-play/07-field-final-complete/report.json",
+      "bytes": 54090,
+      "sha256": "075f84cabd2ae37b9578cfcc0387aa6b7f6b7636cd8008dcec8be97d42c118cf"
+    },
+    {
+      "path": "native-play/capture-selection.json",
+      "bytes": 18056,
+      "sha256": "c3c6f252661515968230c07b934b1c3e274a407928378f7b6b61168658349ae8"
+    },
+    {
+      "path": "native-play/final-editor-restoration.json",
+      "bytes": 420,
+      "sha256": "5d93bc24f88ff45a02b907e85876c331d8fc49a9bdc6ea2d75df4314c66a6e36"
+    },
+    {
+      "path": "native-tests/case-inventory.json",
+      "bytes": 154003,
+      "sha256": "e22234c7bcd7f4d1d6672f4713d482143062eb434b520a54bb8b8a0eeeec813f"
+    },
+    {
+      "path": "native-tests/field-baseline-stack-01.xml",
+      "bytes": 59576,
+      "sha256": "9b227b8cb0beab423785dab21f5397d2f89576a4c6ac39c772d8a50b3838fd0f"
+    },
+    {
+      "path": "native-tests/field-baseline-stack-source.json",
+      "bytes": 247,
+      "sha256": "5eab6dea4c5dfb6eb28641c9b8087f2b847b606e786effb5a49254ef30699a3f"
+    },
+    {
+      "path": "native-tests/field-contract-generation-01.xml",
+      "bytes": 3504,
+      "sha256": "ad726e1eeb39a71c9c527918a874649e2b93b387c3e41ee638921cb367d4f041"
+    },
+    {
+      "path": "native-tests/field-native-final-01.xml",
+      "bytes": 144018,
+      "sha256": "2367a061b05b5c2c29ee23fd2138a39f5ff7fa8f527ab09d32ff6387adbf1cdc"
+    },
+    {
+      "path": "native-tests/field-native-focus-01.xml",
+      "bytes": 143271,
+      "sha256": "811cf64423ba22bf8c0b945afae590e3a45e8d805d225a50f486184c4a606e91"
+    },
+    {
+      "path": "native-tests/field-native-regression-01.xml",
+      "bytes": 336509,
+      "sha256": "0e49527793b914f5fdb6150acd34cfd6676982cdda302cb37a67040199fd6247"
+    },
+    {
+      "path": "native-tests/field-source-01.json",
+      "bytes": 3027,
+      "sha256": "a2b89cb4583f3ccc937f98c818c60cf0756deb974b2044c9a0e01636b340a64a"
+    },
+    {
+      "path": "owner-checkpoint.json",
+      "bytes": 171,
+      "sha256": "ac474d70810d7f03ef15f517414cc65cf565989bd94b93cac33cd2cc6db5592b"
+    },
+    {
+      "path": "sound/README.md",
+      "bytes": 2845,
+      "sha256": "45d342228dfe562ed22d72f254a93399dc37978a67620d84563808c6c118c02a"
+    },
+    {
+      "path": "sound/green-01.txt",
+      "bytes": 813,
+      "sha256": "ead37123bed1b6792003b3cb512c047a5e5d957508e39994167fa948316e230f"
+    },
+    {
+      "path": "sound/green-01.xml",
+      "bytes": 3328,
+      "sha256": "75cb2b5f37978367f7dd3fb3eaabb4d920d2c6941a5729a22a1b10d8de7e22fa"
+    },
+    {
+      "path": "sound/green-03.txt",
+      "bytes": 3631,
+      "sha256": "cb75903479436fb2ef79912606a3d1f6ae240486244bcce510bfcd77212f7a72"
+    },
+    {
+      "path": "sound/green-03.xml",
+      "bytes": 20671,
+      "sha256": "3255a3a7cc02ebd619193b100053e517be89ee4c317668a297507f5524964c7c"
+    },
+    {
+      "path": "sound/green-04.txt",
+      "bytes": 815,
+      "sha256": "3c61040d09dfac8ef363c816b196b54f99d4ff2e3d23fcee28a4962229e86dca"
+    },
+    {
+      "path": "sound/green-04.xml",
+      "bytes": 13141,
+      "sha256": "f76f11d6ae609646af07df3231ea688469cb0b4de04d1144aa0caf75bc480b03"
+    },
+    {
+      "path": "sound/green-05.txt",
+      "bytes": 1272,
+      "sha256": "64127a61fc050ef6abb5ac89c6f8665f13521ff7789f1d4d10f5002075237757"
+    },
+    {
+      "path": "sound/green-05.xml",
+      "bytes": 17080,
+      "sha256": "619cfd7b4256f3e82b292c0e04130906cac3420c9d9b4b85590b14a70366e41b"
+    },
+    {
+      "path": "sound/green-06.txt",
+      "bytes": 1272,
+      "sha256": "0677051f5b748894092ff171397e998a23644494b112c32f974e6a1aad19c4bf"
+    },
+    {
+      "path": "sound/green-06.xml",
+      "bytes": 17079,
+      "sha256": "5e65a51bb3b8d86688f456002403f93aea7b431967877708c0fb8657b29387e0"
+    },
+    {
+      "path": "sound/green-07.txt",
+      "bytes": 815,
+      "sha256": "5613f9c748e487a1fe88894b4cd3c8de65b0fc6041c6358977639cd8656b82d4"
+    },
+    {
+      "path": "sound/green-07.xml",
+      "bytes": 15690,
+      "sha256": "1676148357e7f1b7902df76b1aea851e48ae499ebd5e0f54d5f23123ce615d3c"
+    },
+    {
+      "path": "sound/green-08.txt",
+      "bytes": 815,
+      "sha256": "bdd92f33cd62b3eac90665e97fc157c22c5c93bf95fb1634f6cf6b6b72d417b5"
+    },
+    {
+      "path": "sound/green-08.xml",
+      "bytes": 16229,
+      "sha256": "7764da3dc42ded3065f8929f27019545b6b0f3eeca6ccdfd5d9ed26cf4a94991"
+    },
+    {
+      "path": "sound/green-build-01.log.gz",
+      "bytes": 2204,
+      "sha256": "366dca907cb09f356748962136c146687b667297aa3c1b80a0c2b96c1f731851"
+    },
+    {
+      "path": "sound/green-build-02.log.gz",
+      "bytes": 2507,
+      "sha256": "8f6860fc0615654a025ece2d372259deae7476ed0d2046d66f45f09b43656b06"
+    },
+    {
+      "path": "sound/green-build-03.log.gz",
+      "bytes": 2221,
+      "sha256": "ff85b9ff0caa9351f91c471c7429bd9f91cc8a44c20c2e01b5c930ae34d197ba"
+    },
+    {
+      "path": "sound/green-build-04.log.gz",
+      "bytes": 2225,
+      "sha256": "bc0f416840a0976550a9f124f0285f45f9ff97849ee43dfea5edf35949498535"
+    },
+    {
+      "path": "sound/green-build-05.log.gz",
+      "bytes": 2233,
+      "sha256": "75973344806f46473f50e4ea31410b7b95b0dc12798f56869663f84664ee6a76"
+    },
+    {
+      "path": "sound/green-build-06.log.gz",
+      "bytes": 2211,
+      "sha256": "b4448bfc33e9a69a2ebecabfe35a48e20d9c7a94c1cfdd3fcd6082a9341e1f43"
+    },
+    {
+      "path": "sound/green-build-07.log.gz",
+      "bytes": 2222,
+      "sha256": "b7c982a4d9e6126eb2a15fdd02b20347b4ca08deb4834e995af9b34f51c0aae7"
+    },
+    {
+      "path": "sound/green-build-08.log.gz",
+      "bytes": 2225,
+      "sha256": "4174ac24c9bca8e6d35ff9669219c79aeff624284307b86b1ff8c1395f7775ba"
+    },
+    {
+      "path": "sound/legacy-false-followup-manifest.json",
+      "bytes": 1286,
+      "sha256": "401e66786d2f573921edb09ecdf656c16d0052eda443f5d46204ea7ee07bf515"
+    },
+    {
+      "path": "sound/legacy-false-red-build.log.gz",
+      "bytes": 2224,
+      "sha256": "9f8a80a3828c1f263626b19ee0bff7d70981ad7c05876516ced023cd5da3b2d5"
+    },
+    {
+      "path": "sound/legacy-false-red.txt",
+      "bytes": 1375,
+      "sha256": "8fae7d4b86c68ee170d8bbf9e4e9a9acdc6ca64ec54f0680f24e3f83872d66c2"
+    },
+    {
+      "path": "sound/legacy-false-red.xml",
+      "bytes": 4942,
+      "sha256": "0ec9058dc2e5e0faf3a8331068da19b0111f287556faca585d0e8d8b8a04167c"
+    },
+    {
+      "path": "sound/mutant-budget-build.log.gz",
+      "bytes": 2224,
+      "sha256": "ed4f2a69926f7ee184f1c8265f3038fd84218155c4c15d2cde6d4bcc451fd392"
+    },
+    {
+      "path": "sound/mutant-budget.txt",
+      "bytes": 1303,
+      "sha256": "8bdef96aaff5f2abaedf114f92d5876c4f4817f6628ad9c73cc3b127be62ee73"
+    },
+    {
+      "path": "sound/mutant-budget.xml",
+      "bytes": 4807,
+      "sha256": "1af910cb206ee27eb421c852d03b8b2e72d9dbc89d553c36bc72cadb84c9cedb"
+    },
+    {
+      "path": "sound/reader-format-01-build.log.gz",
+      "bytes": 2240,
+      "sha256": "f8274d31fd475603707e7e04319bead63143edb2b0048d31a155be1e5cf3214f"
+    },
+    {
+      "path": "sound/reader-format-01.txt",
+      "bytes": 823,
+      "sha256": "12789f39b5779a6c85200b1408d0630788c4c5ded5d660f77f1fd90ef6891687"
+    },
+    {
+      "path": "sound/reader-format-01.xml",
+      "bytes": 16236,
+      "sha256": "ff8b430fe7c99280f223ca61fd99f9ff470ce17df36a59fb15207c40c2bd58f1"
+    },
+    {
+      "path": "sound/reader-format-followup-manifest.json",
+      "bytes": 772,
+      "sha256": "0779d9ffd7958a5eac3890c2fb3e9192dfadc388d63335e5c49fef75168849d5"
+    },
+    {
+      "path": "sound/red-build-02.log.gz",
+      "bytes": 2231,
+      "sha256": "6495098b70bb0745ae0b08740cedfdda0cdeddb197fe71fdba675a7a44a4939d"
+    },
+    {
+      "path": "sound/red-build.log.gz",
+      "bytes": 2216,
+      "sha256": "acc728ae32d39abfec060877041cb84b04629249de32b2f19e09960194045987"
+    },
+    {
+      "path": "sound/red.txt",
+      "bytes": 1328,
+      "sha256": "33670bb7a01bc2d731466d782c64198c2f1196e188f4a9d5b1c790a7a14df4a5"
+    },
+    {
+      "path": "sound/red.xml",
+      "bytes": 4852,
+      "sha256": "ace0d1158628ee33d889b310eecd70b05bdcb4123e7b4688d6ed952266c052b2"
+    }
+  ]
+}

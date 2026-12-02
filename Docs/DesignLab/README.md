@@ -1,10 +1,54 @@
 # Development design laboratory
 
-Status: the local continuation has executed production actions, implemented a
-visible-station selection fix, and run core/native experiments. Start with
-[the local campaign record](LOCAL-CAMPAIGN.md) and its receipts; the initial
-cloud environment section below is historical, not the current blocker.
+Current campaign: [field improvisation and creature attention](SECOND-CAMPAIGN.md),
+continuing lab baseline `b5f58389cf1c773697bff704eb7796f2b0123434`. Two new
+player-facing rules are implemented: [bandage body cleanup](DL-008.md) and
+[thrown-object clatter investigations](DL-009.md). The first expands an existing
+resource choice; the second connects real thrown equipment to sound-hunter
+movement without overriding audible living prey.
 
+Core checks and selected native tests have executed: the final focused receipt
+has **169 passed, 0 failed and 1 explicit generator skipped**. Revised native
+field Play completed **15/15 checks**, and a bounded natural-cave transfer
+completed **8/8**, both with 0 errors. The final instrumented field run also
+passed 15/15. Earlier failed rechecks are retained; one crossing failure was
+not reproduced and its cause remains unexplained. See [the field trial](FIELD-TRIAL.md) for
+setup, failed predictions and the distinction between natural acquisition
+and controlled stimuli. No human understanding or enjoyment claim is made.
+The [current handoff](CODEX-HANDOFF.md) is the entry point for continuation.
+
+The [first local campaign](LOCAL-CAMPAIGN.md) remains historical evidence:
+existing-action experiments and the visible-station selection fix. Its accepted
+receipts are not rerun counts or acceptance for this campaign. The original
+cloud-environment section below likewise records history, not a current blocker.
+
+## Current verification checkpoint
+
+- DL008 core: 111 passed, including 45 new absorption cases; meaningful RED and
+  a compiled fixed 20 mutant are retained.
+- DL009 latest core: 23 passed, including the later legacy-definition opt-out
+  correction. Its earlier 22-case snapshot remains separately recorded.
+- [Final native focus](evidence/2026-12-01-field/native-tests/field-native-final-01.xml):
+  169 passed, 0 failed, 1 explicit contract generator skipped. It includes the
+  legacy-clatter and reader follow-ups; the earlier 168-pass snapshot remains
+  historical. Skips and overlapping reruns are not extra passes.
+- Native regression checkpoint: 383 passed, 1 `TonicPart.PreparedFood` failure.
+  Restoring the two baseline stack files reproduces that exact failure with
+  53 passes. This bounded comparator attributes the failure; it does not make
+  the regression green or certify a full baseline build.
+- [Final scripted native field Play](evidence/2026-12-01-field/native-play/07-field-final-complete/report.json):
+  15/15 checks, 0 errors, including earned cord and dressing, real bleeding HP
+  loss, one paid wait before hunter movement and in-session F5/F6 persistence.
+  Each of five crossing inputs moved one cell for 10 ticks. Setup is disclosed.
+- [Natural-cave Play](evidence/2026-12-01-field/native-play/06-natural-cave-complete/report.json):
+  8/8 checks, 0 errors. An actual generated stalker investigates the thrown
+  starter dagger; two real steps and pickup recover it for 30 ticks at HP 40.
+  Other pack members were over 20 cells away, so competing pressure is untested.
+- [Source parity](evidence/2026-12-01-field/final-source-parity.json) matches 25/25
+  selected files; [clone restoration](evidence/2026-12-01-field/native-play/final-editor-restoration.json)
+  records the clean original scene, inactive trial and cleared temporary save
+  root. Full suite, device performance and human testing remain unqualified.
+  Publication receipts remain root-owned in [the campaign record](SECOND-CAMPAIGN.md).
 
 ## Purpose and authority
 

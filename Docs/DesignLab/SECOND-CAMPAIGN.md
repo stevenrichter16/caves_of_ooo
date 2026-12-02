@@ -242,5 +242,4 @@ environment conditions, not an absolute ability ceiling.
 Branch: `lab/designer-capability-2026-12-01`. Continue from b5 baseline; owner
 main and its later oil-seep work remain separate.
 
-<!-- FIELD_COMMITS: root inserts reviewed commit IDs and remote confirmation. -->
-Second-campaign reviewable commits and remote verification: pending root publication. This record does not imply a merge to main.
+Gameplay, focused tests, native witnesses and experiment records: `4d133251782cdb2811b2f312f3d5a74f8d06e13d`. The accompanying evidence commit contains the closed independent review, raw receipts, selected captures and updated ledger/handoff. Both belong to `lab/designer-capability-2026-12-01`; main is not merged. Shell GitHub DNS was unavailable, so publication uses the GitHub connector with an expected-head guard; the delivery report names the confirmed final head.

@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="184" result="Failed" start-time="2026-12-02T04:24:04.1848870Z" end-time="2026-12-02T04:24:04.3008920Z" duration="0.115989" total="1" passed="0" failed="1" inconclusive="0" skipped="0" warnings="0" asserts="7" random-seed="1224358145">
+  <command-line><![CDATA[/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "test =~ /LegacyFallbackHonorsAuthoredDisabled/" --result=/tmp/coo-dl009-runner/legacy-false-red.xml]]></command-line>
+  <filter>
+    <test re="1">LegacyFallbackHonorsAuthoredDisabled</test>
+  </filter>
+  <test-suite type="Assembly" id="1226" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="184" result="Failed" site="Child" start-time="2026-12-02T04:24:04.1848870Z" end-time="2026-12-02T04:24:04.3008920Z" duration="0.115989" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="7">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="36266" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1227" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="184" result="Failed" site="Child" start-time="2026-12-02T04:24:04.1864220Z" end-time="2026-12-02T04:24:04.3008900Z" duration="0.114466" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="7">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1228" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="184" result="Failed" site="Child" start-time="2026-12-02T04:24:04.1865550Z" end-time="2026-12-02T04:24:04.3008780Z" duration="0.114322" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="7">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1199" name="DesignLabSoundDecoyTests" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" testcasecount="23" result="Failed" site="Child" start-time="2026-12-02T04:24:04.1868930Z" end-time="2026-12-02T04:24:04.3007530Z" duration="0.113859" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="7">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1225" name="LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem" fullname="CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem" methodname="LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem" classname="CavesOfOoo.Tests.DesignLabSoundDecoyTests" runstate="Runnable" seed="1293063667" result="Failed" start-time="2026-12-02T04:24:04.1879260Z" end-time="2026-12-02T04:24:04.2999200Z" duration="0.112028" asserts="7">
+            <failure>
+              <message><![CDATA[  legacy and fresh items must honor the same authored permission
+  Expected: False
+  But was:  True
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 235
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  legacy and fresh items must honor the same authored permission
+  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 235
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

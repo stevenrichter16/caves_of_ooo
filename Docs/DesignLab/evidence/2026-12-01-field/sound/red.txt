@@ -1,0 +1,40 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:45:02Z
+    End time: 2026-12-02 03:45:02Z
+    Duration: 0.047 seconds
+
+Test Filters
+    Where: class =~ /DesignLabSoundDecoy/
+
+Errors, Failures and Warnings
+
+1) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding
+  The idle sound hunter should investigate the clatter.
+  Expected: not equal to (15, 13)
+  But was:  (15, 13)
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.ACommittedDaggerThrowMakesAnIdleHunterApproachItsLanding() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 36
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 1, Passed: 0, Failed: 1, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 1, Errors: 0, Invalid: 0
+  Start time: 2026-12-02 03:45:02Z
+    End time: 2026-12-02 03:45:02Z
+    Duration: 0.157 seconds
+
+Results (nunit3) saved as /tmp/coo-dl009-runner/red.xml

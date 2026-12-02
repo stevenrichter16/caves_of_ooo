@@ -1,0 +1,40 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-dl009-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 04:24:04Z
+    End time: 2026-12-02 04:24:04Z
+    Duration: 0.049 seconds
+
+Test Filters
+    Where: test =~ /LegacyFallbackHonorsAuthoredDisabled/
+
+Errors, Failures and Warnings
+
+1) Failed : CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem
+  legacy and fresh items must honor the same authored permission
+  Expected: False
+  But was:  True
+   at CavesOfOoo.Tests.DesignLabSoundDecoyTests.LegacyFallbackHonorsAuthoredDisabledClatterWithoutMutatingTheSavedItem() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs:line 235
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 1, Passed: 0, Failed: 1, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 1, Errors: 0, Invalid: 0
+  Start time: 2026-12-02 04:24:04Z
+    End time: 2026-12-02 04:24:04Z
+    Duration: 0.116 seconds
+
+Results (nunit3) saved as /tmp/coo-dl009-runner/legacy-false-red.xml

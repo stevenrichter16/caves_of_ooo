@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="77" result="Failed" start-time="2026-12-02T03:50:18.3730500Z" end-time="2026-12-02T03:50:18.6528860Z" duration="0.279841" total="5" passed="1" failed="4" inconclusive="0" skipped="0" warnings="0" asserts="18" random-seed="1187216382">
+  <command-line><![CDATA[/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "test =~ /ChangedAbsorbency|ChangedClattering|SameDefault/" --result=/tmp/coo-absorbent-results/stack-red.xml]]></command-line>
+  <filter>
+    <test re="1">ChangedAbsorbency|ChangedClattering|SameDefault</test>
+  </filter>
+  <test-suite type="Assembly" id="1094" name="EditModeRunner.dll" fullname="/private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="77" result="Failed" site="Child" start-time="2026-12-02T03:50:18.3730500Z" end-time="2026-12-02T03:50:18.6528860Z" duration="0.279841" total="5" passed="1" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="18">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="30175" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1095" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="77" result="Failed" site="Child" start-time="2026-12-02T03:50:18.3747160Z" end-time="2026-12-02T03:50:18.6528840Z" duration="0.278187" total="5" passed="1" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="18">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1096" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="77" result="Failed" site="Child" start-time="2026-12-02T03:50:18.3748440Z" end-time="2026-12-02T03:50:18.6528760Z" duration="0.278051" total="5" passed="1" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="18">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1048" name="DesignLabAbsorbentTests" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" testcasecount="37" result="Failed" site="Child" start-time="2026-12-02T03:50:18.3752150Z" end-time="2026-12-02T03:50:18.6528470Z" duration="0.277652" total="5" passed="1" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="18">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="ParameterizedMethod" id="1089" name="ChangedAbsorbencyCannotMergeInEitherDirection" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02T03:50:18.3762390Z" end-time="2026-12-02T03:50:18.5360710Z" duration="0.159843" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="6">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1087" name="ChangedAbsorbencyCannotMergeInEitherDirection(False)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(False)" methodname="ChangedAbsorbencyCannotMergeInEitherDirection" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1236432792" result="Failed" start-time="2026-12-02T03:50:18.3763330Z" end-time="2026-12-02T03:50:18.4976230Z" duration="0.121324" asserts="3">
+              <failure>
+                <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 152
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 152
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1088" name="ChangedAbsorbencyCannotMergeInEitherDirection(True)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(True)" methodname="ChangedAbsorbencyCannotMergeInEitherDirection" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="1558426833" result="Failed" start-time="2026-12-02T03:50:18.4982290Z" end-time="2026-12-02T03:50:18.5355080Z" duration="0.037281" asserts="3">
+              <failure>
+                <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 152
+   at InvokeStub_DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 152
+   at InvokeStub_DesignLabAbsorbentTests.ChangedAbsorbencyCannotMergeInEitherDirection(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1093" name="ChangedClatteringCannotMergeIfAStackableVersionIsAuthored" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02T03:50:18.5364420Z" end-time="2026-12-02T03:50:18.6076200Z" duration="0.071183" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="6">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1091" name="ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(False)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(False)" methodname="ChangedClatteringCannotMergeIfAStackableVersionIsAuthored" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="876049899" result="Failed" start-time="2026-12-02T03:50:18.5364810Z" end-time="2026-12-02T03:50:18.5732790Z" duration="0.036801" asserts="3">
+              <failure>
+                <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 170
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 170
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1092" name="ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(True)" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(True)" methodname="ChangedClatteringCannotMergeIfAStackableVersionIsAuthored" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="372021963" result="Failed" start-time="2026-12-02T03:50:18.5733110Z" end-time="2026-12-02T03:50:18.6075610Z" duration="0.034253" asserts="3">
+              <failure>
+                <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 170
+   at InvokeStub_DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Boolean reverse) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 170
+   at InvokeStub_DesignLabAbsorbentTests.ChangedClatteringCannotMergeIfAStackableVersionIsAuthored(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+          <test-case id="1090" name="SameDefaultAndLegacyCapacityCanMergeAndSplitRetainsInstanceCapacity" fullname="CavesOfOoo.Tests.DesignLabAbsorbentTests.SameDefaultAndLegacyCapacityCanMergeAndSplitRetainsInstanceCapacity" methodname="SameDefaultAndLegacyCapacityCanMergeAndSplitRetainsInstanceCapacity" classname="CavesOfOoo.Tests.DesignLabAbsorbentTests" runstate="Runnable" seed="964595867" result="Passed" start-time="2026-12-02T03:50:18.6076460Z" end-time="2026-12-02T03:50:18.6527610Z" duration="0.045118" asserts="6" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

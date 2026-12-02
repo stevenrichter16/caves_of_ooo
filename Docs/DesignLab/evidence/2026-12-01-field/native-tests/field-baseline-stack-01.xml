@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="54" result="Failed(Child)" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.7694796">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="44037" result="Failed" site="Child" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.769480" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="53691" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="44037" result="Failed" site="Child" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.760990" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94750" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="53692" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="44037" result="Failed" site="Child" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.755749" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="53693" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="44037" result="Failed" site="Child" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.750233" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="16312" name="GameAuditStackIdentityAdversarialTests" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="54" result="Failed" site="Child" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:38Z" duration="5.739382" total="54" passed="53" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="ParameterizedMethod" id="16353" name="CachedParsingDoesNotFreezeFunctionalIdentity" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.299830" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16351" name="CachedParsingDoesNotFreezeFunctionalIdentity(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(False)" methodname="CachedParsingDoesNotFreezeFunctionalIdentity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1765231292" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.189136" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16352" name="CachedParsingDoesNotFreezeFunctionalIdentity(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.CachedParsingDoesNotFreezeFunctionalIdentity(True)" methodname="CachedParsingDoesNotFreezeFunctionalIdentity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1563345943" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.107254" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16362" name="ChargedBooksStillNeverStack" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.218940" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16360" name="ChargedBooksStillNeverStack(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(False)" methodname="ChargedBooksStillNeverStack" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1673688903" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.116268" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16361" name="ChargedBooksStillNeverStack(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ChargedBooksStillNeverStack(True)" methodname="ChargedBooksStillNeverStack" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="483181688" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.100860" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16356" name="ContainerKeepsDifferentPayloadAndMergesEquivalent" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.205754" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16354" name="ContainerKeepsDifferentPayloadAndMergesEquivalent(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(False)" methodname="ContainerKeepsDifferentPayloadAndMergesEquivalent" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="812673578" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.103865" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16355" name="ContainerKeepsDifferentPayloadAndMergesEquivalent(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.ContainerKeepsDifferentPayloadAndMergesEquivalent(True)" methodname="ContainerKeepsDifferentPayloadAndMergesEquivalent" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1416975787" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:33Z" duration="0.101235" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16343" name="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:34Z" duration="0.399992" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16339" name="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,False)" methodname="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1353441874" result="Passed" start-time="2026-12-02 04:29:33Z" end-time="2026-12-02 04:29:34Z" duration="0.105332" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16340" name="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(False,True)" methodname="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1385948361" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.099154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16341" name="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,False)" methodname="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="768948833" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.096458" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16342" name="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway(True,True)" methodname="DispatchOrderAndDuplicateSecondPayloadAreNotSortedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1518515814" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.098140" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16365" name="DisplayAndBlueprintGatesRemain" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.214647" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16363" name="DisplayAndBlueprintGatesRemain(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(False)" methodname="DisplayAndBlueprintGatesRemain" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1202029815" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.097730" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16364" name="DisplayAndBlueprintGatesRemain(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.DisplayAndBlueprintGatesRemain(True)" methodname="DisplayAndBlueprintGatesRemain" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1654632268" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.116238" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16380" name="EarlierRefusalGatesDoNotMisreportPayloadMismatch" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.353537" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16377" name="EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;blueprint&quot;)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;blueprint&quot;)" methodname="EarlierRefusalGatesDoNotMisreportPayloadMismatch" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1831187972" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.157959" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16378" name="EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;name&quot;)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;name&quot;)" methodname="EarlierRefusalGatesDoNotMisreportPayloadMismatch" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="47612971" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.098355" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16379" name="EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;charge&quot;)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EarlierRefusalGatesDoNotMisreportPayloadMismatch(&quot;charge&quot;)" methodname="EarlierRefusalGatesDoNotMisreportPayloadMismatch" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="841912030" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:34Z" duration="0.096262" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16375" name="EmptyTemperNormalizationPreservesFirstMarkerCapacity" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:35Z" duration="0.300911" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16372" name="EmptyTemperNormalizationPreservesFirstMarkerCapacity(0)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(0)" methodname="EmptyTemperNormalizationPreservesFirstMarkerCapacity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="397726829" result="Passed" start-time="2026-12-02 04:29:34Z" end-time="2026-12-02 04:29:35Z" duration="0.102912" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16373" name="EmptyTemperNormalizationPreservesFirstMarkerCapacity(1)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(1)" methodname="EmptyTemperNormalizationPreservesFirstMarkerCapacity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="356324014" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.098596" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16374" name="EmptyTemperNormalizationPreservesFirstMarkerCapacity(2)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EmptyTemperNormalizationPreservesFirstMarkerCapacity(2)" methodname="EmptyTemperNormalizationPreservesFirstMarkerCapacity" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1416123893" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.098418" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16325" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:36Z" duration="1.238243" total="12" passed="11" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="16313" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.TonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.TonicPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="72616271" result="Failed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.097513" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  TonicPart.PreparedFood
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck (System.Type type) [0x0015d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/Items/GameAuditStackIdentityAdversarialTests.cs:45
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16314" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.BrewItemPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.BrewItemPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1087384630" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.096060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16315" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.StatusTonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.StatusTonicPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1632037937" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.097379" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16316" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.CureTonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.CureTonicPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1919853915" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.096569" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16317" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.MeleeWeaponPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.MeleeWeaponPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1910774886" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.097745" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16318" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.WeaponTemperPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.WeaponTemperPart)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="150170342" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.097891" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16319" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementPaleSalt)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementPaleSalt)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1242476708" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:35Z" duration="0.097769" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16320" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementChoirIron)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementChoirIron)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1550460295" result="Passed" start-time="2026-12-02 04:29:35Z" end-time="2026-12-02 04:29:36Z" duration="0.096938" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16321" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementSerrated)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementSerrated)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2002227593" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.116339" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16322" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementLacquered)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementLacquered)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="964867033" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.149270" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16323" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementGlowQuartz)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementGlowQuartz)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="911060491" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.095543" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16324" name="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementEngraved)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck(CavesOfOoo.Core.EnhancementEngraved)" methodname="EveryPublicPayloadFieldHasAMutationAndRestoredCountercheck" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1593878753" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.097181" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16368" name="MismatchDiagnosticsRespectPreferencesAndExplainPayload" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.197934" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16366" name="MismatchDiagnosticsRespectPreferencesAndExplainPayload(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(False)" methodname="MismatchDiagnosticsRespectPreferencesAndExplainPayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1411429307" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.097195" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16367" name="MismatchDiagnosticsRespectPreferencesAndExplainPayload(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.MismatchDiagnosticsRespectPreferencesAndExplainPayload(True)" methodname="MismatchDiagnosticsRespectPreferencesAndExplainPayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1446880581" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.099444" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16338" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:37Z" duration="1.258252" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16326" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.TonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.TonicPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2013839712" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.098377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16327" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.BrewItemPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.BrewItemPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="763224272" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.097839" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16328" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.StatusTonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.StatusTonicPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1929922514" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:36Z" duration="0.098314" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16329" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.CureTonicPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.CureTonicPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2092750180" result="Passed" start-time="2026-12-02 04:29:36Z" end-time="2026-12-02 04:29:37Z" duration="0.099113" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16330" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.MeleeWeaponPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.MeleeWeaponPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="537215200" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.099726" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16331" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.WeaponTemperPart)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.WeaponTemperPart)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2032978408" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.096696" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16332" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementPaleSalt)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementPaleSalt)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="247156760" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.097721" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16333" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementChoirIron)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementChoirIron)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="76704546" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.098588" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16334" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementSerrated)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementSerrated)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1797984618" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.102460" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16335" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementLacquered)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementLacquered)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1173479931" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.129110" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16336" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementGlowQuartz)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementGlowQuartz)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="170677287" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.143948" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16337" name="PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementEngraved)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PartPresenceAndDuplicateOccurrenceAreBothSignificant(CavesOfOoo.Core.EnhancementEngraved)" methodname="PartPresenceAndDuplicateOccurrenceAreBothSignificant" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1215736972" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:37Z" duration="0.094633" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16359" name="PickupRollbackPreservesBothPayloadsAndQuantities" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:38Z" duration="0.212025" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16357" name="PickupRollbackPreservesBothPayloadsAndQuantities(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(False)" methodname="PickupRollbackPreservesBothPayloadsAndQuantities" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1480518262" result="Passed" start-time="2026-12-02 04:29:37Z" end-time="2026-12-02 04:29:38Z" duration="0.107397" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16358" name="PickupRollbackPreservesBothPayloadsAndQuantities(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.PickupRollbackPreservesBothPayloadsAndQuantities(True)" methodname="PickupRollbackPreservesBothPayloadsAndQuantities" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1236936167" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.103661" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16371" name="RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.199919" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16369" name="RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(False)" methodname="RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1473500245" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.100542" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16370" name="RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge(True)" methodname="RealReforgeHistoryDoesNotPreventEquivalentPayloadMerge" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="873472549" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.098709" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="16376" name="UnknownDefaultEmptyTemperIsNotNormalizedAway" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownDefaultEmptyTemperIsNotNormalizedAway" methodname="UnknownDefaultEmptyTemperIsNotNormalizedAway" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2043307325" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.097629" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="16347" name="UnknownPayloadSubclassDoesNotLoseUncomparedState" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.299214" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16344" name="UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownEnhancement)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownEnhancement)" methodname="UnknownPayloadSubclassDoesNotLoseUncomparedState" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1948114852" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.096552" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16345" name="UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTonic)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTonic)" methodname="UnknownPayloadSubclassDoesNotLoseUncomparedState" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1092011415" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.096251" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16346" name="UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTemper)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnknownPayloadSubclassDoesNotLoseUncomparedState(CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests+UnknownTemper)" methodname="UnknownPayloadSubclassDoesNotLoseUncomparedState" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="2111816467" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.105600" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="16350" name="UnrelatedHistoryAndOwnersDoNotDefinePayload" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.199907" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="16348" name="UnrelatedHistoryAndOwnersDoNotDefinePayload(False)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(False)" methodname="UnrelatedHistoryAndOwnersDoNotDefinePayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="1480907788" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.100551" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+]]></output>
+              </test-case>
+              <test-case id="16349" name="UnrelatedHistoryAndOwnersDoNotDefinePayload(True)" fullname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests.UnrelatedHistoryAndOwnersDoNotDefinePayload(True)" methodname="UnrelatedHistoryAndOwnersDoNotDefinePayload" classname="CavesOfOoo.Tests.GameAuditStackIdentityAdversarialTests" runstate="Runnable" seed="319376946" result="Passed" start-time="2026-12-02 04:29:38Z" end-time="2026-12-02 04:29:38Z" duration="0.097735" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[TinkerRecipeRegistry: generated 74 equipment build recipes from blueprints.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

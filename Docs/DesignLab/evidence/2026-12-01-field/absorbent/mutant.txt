@@ -1,0 +1,51 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-absorbent-runner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 03:54:34Z
+    End time: 2026-12-02 03:54:34Z
+    Duration: 0.046 seconds
+
+Test Filters
+    Where: test =~ /BandageSacrificesOneDressingForTwelveUnits|DedicatedPithRetainsStronger/
+
+Errors, Failures and Warnings
+
+1) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,"oil")
+  Expected: 16
+  But was:  8
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 20
+
+2) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(True,"honey")
+  Expected: 16
+  But was:  8
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 20
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+
+3) Failed : CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(False,"bog-mire")
+  Expected: 16
+  But was:  8
+   at CavesOfOoo.Tests.DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Boolean friend, String liquid) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/Items/DesignLabAbsorbentTests.cs:line 20
+   at InvokeStub_DesignLabAbsorbentTests.BandageSacrificesOneDressingForTwelveUnits(Object, Span`1)
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 4, Passed: 1, Failed: 3, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 3, Errors: 0, Invalid: 0
+  Start time: 2026-12-02 03:54:34Z
+    End time: 2026-12-02 03:54:34Z
+    Duration: 0.267 seconds
+
+Results (nunit3) saved as /tmp/coo-absorbent-results/mutant.xml

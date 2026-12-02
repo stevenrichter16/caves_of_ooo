@@ -1,0 +1,11 @@
+{
+  "evidence": "CORE-RUN",
+  "purpose": "Native reader observation prompted paragraph separation of clatter guidance from earlier cutting guidance; formatting only",
+  "green": "reader-format-01.xml;23/23 passed;zero skipped/inconclusive",
+  "source_sha256": {
+    "Assets/Scripts/Gameplay/Items/ClatteringPart.cs": "cfbd15421bc4f6bb71d4113c0e3a568a28045f29f3cbdc472846c079a643d969",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabSoundDecoyTests.cs": "cb992255f84c2e02630059c6456775997c1f6e358dec7699247567a2b39b9c6a"
+  },
+  "runtime": "CLR10.0.5;macOS26.0.0;existing runner stubs/hash patches",
+  "scope": "Only ClatteringPart.DescribeUse changes runtime text formatting. No new test; existing 23 cases rerun. Native rendered recheck belongs to parent campaign."
+}
