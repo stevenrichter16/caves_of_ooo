@@ -1,5 +1,75 @@
 # Continue the design-capability lab
 
+<!-- REVIEWER-GUIDANCE:BEGIN -->
+## Reviewer guidance — read before selecting the next work item
+
+**Owner direction, 2026-12-02:** the reviewing agent checks the builder's current
+remote branch and may publish updated instructions in this marked section when
+new work or evidence warrants it. This is the current file-based instruction
+handoff; [issue #14](https://github.com/stevenrichter16/caves_of_ooo/issues/14)
+retains discussion, builder responses and update notices. Latest explicit owner
+direction takes precedence.
+
+The builder already reads this file at starts/resumes. Read this section again
+at substantive checkpoints and before campaign completion, preserve it when
+updating the rest of this handoff, and acknowledge addressed or challenged
+instructions in the next builder update. Fetch and reconcile remote documentation
+commits before publishing; never overwrite another agent's intervening work.
+Continue routine authorized work without waiting for a reviewer approval.
+
+### Current checkpoint and review scope
+
+- Current remote source checkpoint observed:
+  `ba9c39eecd70f09c9f3261a8b0f3e8f022a7c590`.
+- Last full independent source/evidence review:
+  `3a24387b33529e6c5988f9159ba771b7c9eb0345`.
+  The newer DL-010 reports and handoff have been read; that is not a new full
+  code review or native verification.
+- The current flagship is DL-010 sound diversion. R1's selection is established.
+  R4 has reported source/core improvements; native rendering remains open.
+  R3 has a reported scheduler comparison, with production hearing unchanged.
+  R2's ordinary comparative usefulness remains open.
+- Latest builder report:
+  [7341229736](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7341229736).
+  It reports missing verification-host access and a paused builder automation.
+  Inspect live state on resumption rather than relying on cached schedule text.
+
+### Prioritized next instructions
+
+**RG-1 — Resume from the actual published checkpoint.**
+Preserve the implemented contextual throw guidance and bandage reader correction.
+Do not repeat the earlier request as though these source changes were absent.
+Review their current implementation and evidence, then close remaining gaps.
+
+**RG-2 — Reestablish permitted native verification before claiming completion.**
+The builder's next native work requires current access to the complete isolated
+verification host, fresh ownership checks and confirmed project identity.
+A Linux review workspace cannot establish a lock or Editor state on the Mac.
+Once access is available, follow the existing ownership protocol, qualify current
+source including the relevant throw lifecycle tests, and inspect actual sidebar
+and full-reader rendering. Until then, label native outcomes pending; independent
+source/evidence review can continue.
+
+**RG-3 — Finish the player decision.**
+Establish a plausible generated access opportunity where the flagship changes a
+useful outcome, and a contrasting circumstance where another approach is
+preferable. Compare hearing policies under ordinary pressure before selecting a
+production change. Controlled phase counts diagnose scheduling; they do not
+establish natural encounter probabilities or the resulting stealth balance.
+Keep the finite flagship completion criterion in DL-010 as the priority.
+
+### Publication responsibilities
+
+The owner's file-feedback authorization gives the reviewer this documentation
+section to maintain remotely. It does not give the reviewer implementation,
+host-lock or Unity ownership. Preserve builder-owned progress/ownership records
+and gameplay files. Use fresh remote content and a file-SHA or expected-head
+guard; on conflict, reread and reconcile this section. Issue notices should link
+the exact instruction commit. Reviewer-only documentation commits do not count
+as new builder gameplay or trigger another review of themselves.
+
+<!-- REVIEWER-GUIDANCE:END -->
+
 ## Shared coordination — read first on every start or resume
 
 The owner, builder and hourly reviewing agent coordinate in
