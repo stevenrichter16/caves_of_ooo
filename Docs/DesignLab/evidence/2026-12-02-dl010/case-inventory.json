@@ -1,0 +1,209 @@
+{
+  "baseline-red.xml": {
+    "total": 516,
+    "results": {
+      "Passed": 510,
+      "Failed": 6
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 13,
+      "CavesOfOoo.Tests.DesignLabHearingPhaseTests": 480,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.ItemUseChoiceIsIndependentOfItsCuttingInstructions",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacyCapabilityGetsTheSamePreviewWithoutAttachingAPart",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Dagger\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Bone\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.StaticBandageFlavorDoesNotOverrideLiveCapacityOrDisabledUse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnknownLandingIsConditionalAndDoesNotClaimAResponse"
+    ]
+  },
+  "final-fixture-baseline.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 5,
+      "Failed": 11
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.ItemUseChoiceIsIndependentOfItsCuttingInstructions",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacyCapabilityGetsTheSamePreviewWithoutAttachingAPart",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(5)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(0)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Dagger\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Bone\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.StaticBandageFlavorDoesNotOverrideLiveCapacityOrDisabledUse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnknownLandingIsConditionalAndDoesNotClaimAResponse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"payload\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"grenade\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"empty\")"
+    ]
+  },
+  "final-regression.xml": {
+    "total": 182,
+    "results": {
+      "Passed": 182
+    },
+    "classes": {
+      "CavesOfOoo.Tests.BodyCoatingCleanupTests": 10,
+      "CavesOfOoo.Tests.DesignLabAbsorbentTests": 45,
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23,
+      "CavesOfOoo.Tests.ExaminablePartTests": 25,
+      "CavesOfOoo.Tests.HushStripTests": 23,
+      "CavesOfOoo.Tests.ThrowTrajectoryTests": 17,
+      "CavesOfOoo.Tests.UseGuideTests": 23
+    },
+    "failures": []
+  },
+  "final-restored.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 16
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": []
+  },
+  "final-simplified-core.xml": {
+    "total": 519,
+    "results": {
+      "Passed": 519
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16,
+      "CavesOfOoo.Tests.DesignLabHearingPhaseTests": 480,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23
+    },
+    "failures": []
+  },
+  "green-corrected.xml": {
+    "total": 519,
+    "results": {
+      "Passed": 519
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16,
+      "CavesOfOoo.Tests.DesignLabHearingPhaseTests": 480,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23
+    },
+    "failures": []
+  },
+  "green.xml": {
+    "total": 519,
+    "results": {
+      "Passed": 518,
+      "Failed": 1
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16,
+      "CavesOfOoo.Tests.DesignLabHearingPhaseTests": 480,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"empty\")"
+    ]
+  },
+  "guidance-red.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 5,
+      "Failed": 11
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.ItemUseChoiceIsIndependentOfItsCuttingInstructions",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacyCapabilityGetsTheSamePreviewWithoutAttachingAPart",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(5)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(0)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Dagger\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Bone\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.StaticBandageFlavorDoesNotOverrideLiveCapacityOrDisabledUse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnknownLandingIsConditionalAndDoesNotClaimAResponse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"payload\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"grenade\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"empty\")"
+    ]
+  },
+  "mutation.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 13,
+      "Failed": 3
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"payload\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"grenade\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"empty\")"
+    ]
+  },
+  "regression.xml": {
+    "total": 182,
+    "results": {
+      "Passed": 182
+    },
+    "classes": {
+      "CavesOfOoo.Tests.BodyCoatingCleanupTests": 10,
+      "CavesOfOoo.Tests.DesignLabAbsorbentTests": 45,
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16,
+      "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23,
+      "CavesOfOoo.Tests.ExaminablePartTests": 25,
+      "CavesOfOoo.Tests.HushStripTests": 23,
+      "CavesOfOoo.Tests.ThrowTrajectoryTests": 17,
+      "CavesOfOoo.Tests.UseGuideTests": 23
+    },
+    "failures": []
+  },
+  "rendered-baseline.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 5,
+      "Failed": 11
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": [
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.ItemUseChoiceIsIndependentOfItsCuttingInstructions",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacyCapabilityGetsTheSamePreviewWithoutAttachingAPart",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(5)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.LegacySavedFlavorIsReadWithoutRewritingTheItemAndLiveCapacityRemainsAuthoritative(0)",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Dagger\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.OrdinaryThrowPreviewExplainsDiversionAndRecoveryWithoutCraftingRequirements(\"Bone\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.StaticBandageFlavorDoesNotOverrideLiveCapacityOrDisabledUse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnknownLandingIsConditionalAndDoesNotClaimAResponse",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"payload\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"grenade\")",
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests.UnsupportedLiveItemDoesNotAdvertiseADiversion(\"empty\")"
+    ]
+  },
+  "rendered-restored.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 16
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": []
+  },
+  "restored.xml": {
+    "total": 16,
+    "results": {
+      "Passed": 16
+    },
+    "classes": {
+      "CavesOfOoo.Tests.DesignLabClatterGuidanceTests": 16
+    },
+    "failures": []
+  }
+}

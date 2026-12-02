@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "80": {
+      "heard": 0,
+      "cases": 10
+    },
+    "100": {
+      "heard": 1,
+      "cases": 10
+    },
+    "115": {
+      "heard": 1,
+      "cases": 10
+    },
+    "200": {
+      "heard": 2,
+      "cases": 10
+    }
+  },
+  "fixed10": {
+    "80": {
+      "heard": 8,
+      "cases": 10
+    },
+    "100": {
+      "heard": 10,
+      "cases": 10
+    },
+    "115": {
+      "heard": 10,
+      "cases": 10
+    },
+    "200": {
+      "heard": 10,
+      "cases": 10
+    }
+  },
+  "listenerInterval": {
+    "80": {
+      "heard": 10,
+      "cases": 10
+    },
+    "100": {
+      "heard": 10,
+      "cases": 10
+    },
+    "115": {
+      "heard": 10,
+      "cases": 10
+    },
+    "200": {
+      "heard": 10,
+      "cases": 10
+    }
+  }
+}

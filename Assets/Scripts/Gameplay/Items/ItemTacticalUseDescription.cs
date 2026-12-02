@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
     {
         public static string Describe(Entity item)
         {
-            if (item?.HasPart<ClatteringPart>() != true && ClatteringPart.Applies(item)) return "Tactical use: " + ClatteringPart.Guidance;
+            if (item?.HasPart<ClatteringPart>() != true && ClatteringPart.CanSoundOnLanding(item)) return "Tactical use: " + ClatteringPart.Guidance;
             string use;
             switch (item?.BlueprintName)
             {

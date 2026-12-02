@@ -54,13 +54,35 @@ post the release so another run may resume. A quiet run need not post duplicate
 monitoring messages. Owner checkouts/Editors must never be treated as available
 merely because this lab lock is absent.
 
-Resume point after coordination setup: no new gameplay implementation or native
-execution in DL-010 yet. Source read confirms `Noise.Recent` uses raw world ticks,
-whereas a Speed100 actor normally needs ten ticks for an action. Measure the real
-scheduler/phase behavior next, before choosing a timing policy. R2/R3/R4 remain
-open. Last consumed reviewer request is comment7335959357; always check the live
-thread for newer owner/reviewer messages. Setup ends with the builder lock
-released; obtain ownership afresh on the next run.
+Resume point after the manual builder run: DL-010 now has an executed 480-case
+core timing comparison and implemented contextual throw guidance/bandage-flavor
+correction. At stalker Speed115, the original one-tick window heard 1/10 selected
+bare-step phases; fixed10 and one-listener-interval heard 10/10. Fixed10 missed
+two slow-listener phases. Production hearing remains unchanged: ordinary stealth
+balance has not been evaluated. See [DL-010](DL-010.md) and its
+[new receipts](evidence/2026-12-02-dl010/README.md).
+
+Core focus519/519 and separate relevant regression182/182 pass (overlapping).
+Corrected baseline16 has11 failures; ordinary source16 passes. A compiled
+guard-removal mutant fails three meaningful cases. The new preview uses live
+item eligibility, gives recovery/idle-prey context and never queries hidden
+hunters. Bandage old-stock flavor is adapted read-only; custom prose is retained.
+
+Native instance selection was rejected in the manual run; no subsequent Unity
+control or verification-copy sync occurred. The stale Editor resource is not a
+current pass. Next acquire fresh exclusive ownership and establish permitted
+access to the complete isolated copy, confirm its exact path/identity, compile
+current source, run native new/adjacent tests including ThrowLifecycleTests, and
+inspect actual preview/full-reader wrapping. Then establish R2 generated-objective
+usefulness with a preferred alternative and choose R3's timing policy under
+ordinary pressure. R4 is implemented but native readability remains open.
+No human/completion claim. The commit containing this update carries the source
+and receipts; the final issue checkpoint records its exact pushed SHA.
+
+Last consumed reviewer request is comment7335959357; current run ownership was
+announced in builder7337237109. Always check the live thread for newer direction.
+This checkpoint ends with its matching-token builder lock released; obtain
+ownership afresh on the next run. No branch merge or owner-Editor control.
 
 Read [SECOND-CAMPAIGN.md](SECOND-CAMPAIGN.md), [DL008](DL-008.md),
 [DL009](DL-009.md), [FIELD-TRIAL.md](FIELD-TRIAL.md),

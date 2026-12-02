@@ -1,0 +1,27 @@
+{
+  "baseline": "c4f2b0b466a8b6701ba57bfe880aeef81f3cc4fe",
+  "source": {
+    "Assets/Resources/Content/Blueprints/Objects.json": "68f7c2fa2703b0aeda8cc6036821b349cbf5756b1f0aef186c1d12879f107d76",
+    "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs": "a0a707f68f7930e2efe217756bd1cfc83221fc561cab3ac09da6b76ceec1d1d9",
+    "Assets/Scripts/Gameplay/Entities/ExaminablePart.cs": "04bd2c3c938bc64a1ea0628a27c91282cdbf5a4e89849c2452bb1880f734966c",
+    "Assets/Scripts/Gameplay/Items/ClatteringPart.cs": "ba3884ba56f73e2ab10b447b4e30c82c892a22fa70b662e54adf7b100e411f30",
+    "Assets/Scripts/Gameplay/Items/ItemTacticalUseDescription.cs": "019106a9595a6b923cb718cbc8345015d4a912c3084ec66ff08f86b0b83cda23",
+    "Assets/Scripts/Gameplay/Look/ThrowPreview.cs": "835d06893c591476343e6786097e5c9df2e473264a720f0ae4b9f13452517caf",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabClatterGuidanceTests.cs": "625440e1c3d6d236855baa0c2ea572078d2710d8f6f69722d66166678fa405e0",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabHearingPhaseTests.cs": "d14a0a50046dc3e0cad6160b51a598871e7493473260dc7494394a9b36ef5d06",
+    "Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs": "00fc8711c41453e60070e5b48e56d581a2f1e2bc8c6c5c86721aa47f530ddbcf",
+    "Assets/Scripts/Gameplay/Turns/TurnManager.cs": "83123d8f15f59da95184a5c733b1bb3b226ba0ed26a4ad4f75187ef196b7aa9d"
+  },
+  "runner": {
+    "Program.cs": "b10da7c690372bbfef45b4f42589136987801b13c682b32498da8fadc7fc47b7",
+    "EditModeRunner.csproj": "9757a7ed53e26b7c9ddedf76a7c37353e2e494bee979ec7868c4a78910fcdbbf",
+    "patch.py": "649fe87fe796537b9290900d31f3efc3baecef82d22be161f06663e193869cac",
+    "Stubs/TestFixtureShims.cs": "19ab4fe5c0170234387760054613a5eda37455ab09e757e6d6e481fea6eb4d11",
+    "Stubs/CooPresentationShims.cs": "1d12f8b461fea6e09f7c7135890db42ab5e29bf81525ce2849cc7eda6168e1cc",
+    "Stubs/KeyCodeStub.cs": "b18f9ea0b250bb4b2362dda504a82be612d0f2e18997baf7612794ab8c7cbb5a",
+    "Stubs/StableHash.cs": "07a09305dd148c8973051cacf10f5ee4a982d8ae907f2a4776ed03bc1035a3bc",
+    "Stubs/UnityStubs.cs": "459dd5669c314c835c351252638432c4c91a012555bbaa195c685a2f59302e21"
+  },
+  "runtime": ".NET SDK:\n Version:           10.0.105\n Commit:            a612c2a105\n Workload version:  10.0.100-manifests.0793c108\n MSBuild version:   18.0.11+a612c2a10\n\nRuntime Environment:\n OS Name:     Mac OS X\n OS Version:  26.0\n OS Platform: Darwin\n RID:         osx-arm64\n Base Path:   /opt/homebrew/Cellar/dotnet/10.0.105/libexec/sdk/10.0.105/\n\n.NET workloads installed:\nThere are no installed workloads to display.\nConfigured to use workload sets when installing new manifests.\nNo workload sets are installed. Run \"dotnet workload restore\" to install a workload set.\n\nHost:\n  Version:      10.0.5\n  Architecture: arm64\n  Commit:       a612c2a105\n\n.NET SDKs installed:\n  10.0.105 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/sdk]\n\n.NET runtimes installed:\n  Microsoft.AspNetCore.App 10.0.5 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/shared/Microsoft.AspNetCore.App]\n  Microsoft.NETCore.App 10.0.5 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/shared/Microsoft.NETCore.App]\n\nOther architectures found:\n  x64   [/usr/local/share/dotnet/x64]\n    registered at [/etc/dotnet/install_location_x64]\n\nEnvironment variables:\n  DOTNET_ROOT                              [/opt/homebrew/Cellar/dotnet/10.0.105/libexec]\n\nglobal.json file:\n  Not found\n\nLearn more:\n  https://aka.ms/dotnet/info\n\nDownload .NET:\n  https://aka.ms/dotnet/download\n",
+  "scope": "Final source; authored Objects.json unchanged. Earlier raw receipts before final-simplified-core used the redundant JSON edit. See historical-source-and-environment.json in the archive."
+}

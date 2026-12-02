@@ -56,6 +56,11 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // Exact old stock wording only: keep custom prose and saved fields
+            // intact. Capacity/disabled use is described from the live capability.
+            if (owner?.BlueprintName == "KnotflaxBandage" && owner.GetPart<ExaminablePart>() == this
+                && Text == "Bind an ordinary bleed, or sacrifice the dressing to wick 12 units of oil, pitch, honey or bog mire from a body. Either use spends it. No healing, poison cure or lasting protection.")
+                return "A folded knotflax dressing. Binding an ordinary bleed spends it. No healing, poison cure or lasting protection.";
             if (owner?.BlueprintName == "GuestClothPole" && owner.GetPart<RestoredPlaceRestPart>()?.ParentEntity == owner)
                 return "A public guest-cloth pole at Gantry.";
             if (Text == GleanersDistrict.LegacyWellFlavor && owner?.GetPart<ExaminablePart>() == this)

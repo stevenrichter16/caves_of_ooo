@@ -44,6 +44,10 @@ namespace CavesOfOoo.Core
                     p.Description+=" Push only after damage to a surviving, unbraced target; destination may be blocked.";
                 }
             }
+            // This is an item's possible use, not a prediction about concealed
+            // listeners. Keep uncertainty/contact and the ordinary paid cost above.
+            if (ClatteringPart.CanSoundOnLanding(item))
+                p.Description += " " + ClatteringPart.PreviewGuidance;
             return p;
         }
     }

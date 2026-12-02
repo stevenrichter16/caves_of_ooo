@@ -76,6 +76,35 @@ and human understanding/enjoyment remain untested. Next tests should increase
 one dimension at a time: uncoached discovery, several seeds and real travel
 costs, then conflicting attention signals across multiple creatures.
 
+## DL-010 manual continuation — core-qualified checkpoint
+
+See [investigation](DL-010.md) and [receipts](evidence/2026-12-02-dl010/README.md).
+The external review in issue #14 supplied the hearing suspicion and R1–R4.
+Root measured production timing across 480 controlled variants and implemented
+contextual guidance; this is assisted diagnosis and refinement, not an
+independent discovery of the initial problem.
+
+- **Demonstrated, CORE-RUN:** a production-scheduler comparison distinguishes
+  one-tick, fixed-ten and listener-speed windows; the fixed-ten proposal fails
+  the slow-listener transfer. Holding balance unchanged recognizes that reliable
+  detection and comfortable ordinary stealth are separate questions.
+- **Implemented/core-qualified:** live clatter guidance in the existing throw
+  preview and separate item-use choice; payload/disabled/empty/hidden/legacy
+  controls; old bandage flavor corrected without mutating saved identity or
+  custom prose. Baseline16 has11 failures, final16 passes; compiled guard-removal
+  mutant fails three cases. Focus519 and regression182 overlap, not a sum.
+- **Recurring weakness:** test fixture and selection assumptions still cost
+  iterations (wrong accessor, duplicate rather than emptied Stacker, missing
+  native fixture dependencies). Raw failures and corrected comparisons remain.
+- **Blocked / untested:** native instance selection was rejected; no native
+  current-source execution, rendered readability, ordinary comparative benefit,
+  human understanding/enjoyment or performance claim. No wider hearing change
+  ships. Independent review of this revision remains for the shared thread.
+
+Harder next test: useful diversion during a genuine generated access problem,
+with another approach preferred elsewhere; observe the listener-interval
+candidate's detection/quiet-recovery tradeoff before selecting its balance.
+
 ## First local campaign — historical evidence
 
 Local continuation baseline: `386283b77a18dc2a5eac2ab0fc6aa323ccb7bdb4`.

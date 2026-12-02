@@ -8,6 +8,7 @@ namespace CavesOfOoo.Core
         public bool Enabled = true;
         public int Order => 45;
         public const string Guidance = "Throw onto clear ground: its clatter can draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action.";
+        public const string PreviewGuidance = "Clatter: can draw idle sound-hunters toward the landing. Audible prey takes priority. Recover the item afterward.";
 
         public static bool Applies(Entity item)
         {
@@ -26,10 +27,18 @@ namespace CavesOfOoo.Core
             return !parameters.TryGetValue(nameof(Enabled), out string value)
                 || bool.TryParse(value, out bool enabled) && enabled;
         }
+        /// <summary>Live item eligibility shared by landing and readers. Custody,
+        /// range and listener priorities are checked only by the actual landing.
+        /// A throwable payload consumes the item instead of providing a decoy.</summary>
+        public static bool CanSoundOnLanding(Entity item) => Applies(item)
+            && !item.HasTag("Creature") && item.GetPart<PhysicsPart>()?.Takeable == true
+            && !(item.GetPart<StackerPart>() is { StackCount: <= 0 })
+            && !ThrowPayloadResolver.HasTonicPayload(item) && !item.HasPart<GasGrenadePart>();
+
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            if (context?.Owner == ParentEntity && Applies(ParentEntity))
-                guide.How.Add((guide.How.Count > 0 ? "\n\n" : "") + Guidance);
+            if (context?.Owner == ParentEntity && CanSoundOnLanding(ParentEntity))
+                guide.Choices.Add("Throwing: " + Guidance + " No crafting materials are needed for throwing.");
         }
     }
 }

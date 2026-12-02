@@ -44,12 +44,9 @@ namespace CavesOfOoo.Core
             if (!Available(out var brain, out var zone) || !IdleGoals(brain)) return;
             var item = e.GetParameter<Entity>("Item");
             var cell = e.GetParameter<Cell>("LandingCell");
-            if (!ClatteringPart.Applies(item) || item.HasTag("Creature")
+            if (!ClatteringPart.CanSoundOnLanding(item)
                 || cell?.ParentZone != zone || zone.GetCell(cell.X,cell.Y) != cell
-                || !WorldResourceActions.Ground(item, zone) || zone.GetEntityCell(item) != cell
-                || item.GetPart<PhysicsPart>()?.Takeable != true
-                || item.GetPart<StackerPart>() is { StackCount: <= 0 }
-                || ThrowPayloadResolver.HasTonicPayload(item) || item.HasPart<GasGrenadePart>()) return;
+                || !WorldResourceActions.Ground(item, zone) || zone.GetEntityCell(item) != cell) return;
             var at = zone.GetEntityCell(ParentEntity);
             if (AIHelpers.ChebyshevDistance(at.X,at.Y,cell.X,cell.Y) > brain.SightRadius) return;
             // Recheck live perception rather than a cached hostile scan: noise
