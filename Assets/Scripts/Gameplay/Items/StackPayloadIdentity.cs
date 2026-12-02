@@ -4,8 +4,27 @@ namespace CavesOfOoo.Core
     /// This deliberately does not claim complete entity/stat/material equivalence.</summary>
     internal static class StackPayloadIdentity
     {
+        // New instance capabilities participate even in direct quantity merges.
+        internal static bool SameCapabilities(Entity a,Entity b)
+            => a != null && b != null && BodyAbsorbentPart.SameStackCapability(a,b)
+                && SingleOwnedClatter(a) && SingleOwnedClatter(b)
+                && ClatteringPart.Applies(a)==ClatteringPart.Applies(b);
+
+        static bool SingleOwnedClatter(Entity item)
+        {
+            bool found=false;
+            foreach(var part in item.Parts)
+                if(part is ClatteringPart)
+                {
+                    if(found || part.ParentEntity!=item)return false;
+                    found=true;
+                }
+            return true;
+        }
+
         internal static bool Same(Entity a, Entity b)
         {
+            if (!SameCapabilities(a,b)) return false;
             // Preserve order only among parts sharing a dispatch path. A temper marker's
             // position relative to an enhancement is merely crafting history.
             for (int group = 1; group <= 7; group++)

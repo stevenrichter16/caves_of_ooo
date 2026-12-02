@@ -39,12 +39,24 @@ namespace CavesOfOoo.Core
                         + " No liquid touches the ground. Source and receiver quantities show before and after; receiver numbers apply only to this transfer menu.";
                 return true;
             }
+            if (item.BlueprintName == "KnotflaxBandage" && BodyAbsorbentPart.TryRead(item, out _, out int bandageCapacity))
+            {
+                overview = "Bind bleeding, or sacrifice one dressing for body cleanup.";
+                text = "Use the medical application to stop ordinary bleeding, or choose wick in this item's actions to remove up to " + bandageCapacity
+                    + " units of oil, pitch, honey or bog mire from yourself or a willing adjacent companion. Each use spends one bandage and one action."
+                    + " Remaining coating keeps all its penalties until gone; cleanup leaves bleeding, Wet, poison and burning unchanged."
+                    + " Safe waiting lets coatings dry naturally. Pith removes up to 20 units and can also wick ground films."
+                    + " Make a bandage from one knotflax cord in your pack; no station is needed.";
+                return true;
+            }
             if (item.BlueprintName == "PrismreedPith")
             {
-                text = "Field cleanup\nSpend one pith to wick up to "
-                    + BodyCoatingCleanupActions.MaximumAmount + " units of oil, pitch, honey or bog mire from yourself or an adjacent, visible, nonhostile party companion."
-                    + " The pith and absorbed liquid are discarded. Any remaining coating keeps its effects until it is gone; other conditions and prior injuries remain."
-                    + "\n\nGround cleanup\nOne pith can wick a temporary thin film from nearby ground. It cannot drain pools or permanent liquid sources; other ground hazards remain."
+                bool body = BodyAbsorbentPart.TryRead(item, out _, out int pithCapacity);
+                overview = body ? "Wick body coatings or ground films; brew charged coatings." : "Wick ground films or brew charged coatings.";
+                text = (body ? "Body cleanup\nOne pith removes up to " + pithCapacity
+                    + " units of oil, pitch, honey or bog mire from yourself or an adjacent, visible, nonhostile party companion."
+                    + " The pith and absorbed liquid are discarded. Any remaining coating keeps its effects until it is gone; other conditions and prior injuries remain.\n\n" : "")
+                    + "Ground cleanup\nOne pith can wick a temporary thin film from nearby ground. It cannot drain pools or permanent liquid sources; other ground hazards remain."
                     + "\n\nBrewing\nUse the pith in brewing a charged coating, then throw the bottle to electrify a target.";
                 return true;
             }

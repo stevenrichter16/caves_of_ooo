@@ -98,7 +98,7 @@ namespace CavesOfOoo.Core
                 "ClayFlask" => "Carry up to twelve units of liquid or use it to bottle one dose of a brew.",
                 "CampGuard" => "Set it near camp equipment to protect the site.",
                 "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",
-                "KnotflaxBandage" => "Apply it to a bleeding wound.",
+                "KnotflaxBandage" => "Bind bleeding, or spend the dressing to wick a body coat.",
                 "ConcentratedMendleaf" or "CleansedGrovePulp" => "Use it as an ingredient in healing tonics.",
                 "HandPump" => "Move liquid from a pool to a nearby outlet.",
                 "HandSieve" => "Separate loose material by grain size.",

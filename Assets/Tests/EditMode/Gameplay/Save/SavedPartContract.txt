@@ -1,4 +1,4 @@
-# parts=422
+# parts=424
 Part CavesOfOoo.Core.AIAmbushPart | reflected
   #hooks:OnBeforeSave
   AmbushSaveStateVersion:System.Int32
@@ -62,6 +62,8 @@ Part CavesOfOoo.Core.BitLockerPart | custom
 Part CavesOfOoo.Core.BloomOnCreatePart | reflected
   Applied:System.Boolean
 Part CavesOfOoo.Core.Body | custom
+Part CavesOfOoo.Core.BodyAbsorbentPart | reflected
+  Capacity:System.Int32
 Part CavesOfOoo.Core.BotanicalInkDeskPart | reflected
   Configured:System.Boolean
   DeskID:System.String
@@ -107,6 +109,8 @@ Part CavesOfOoo.Core.CivilianAidPart | reflected
 Part CavesOfOoo.Core.CivilianCourtesyPart | reflected
   PassageRequester:CavesOfOoo.Core.Entity
 Part CavesOfOoo.Core.CivilianEquipmentGiftPart | reflected
+Part CavesOfOoo.Core.ClatteringPart | reflected
+  Enabled:System.Boolean
 Part CavesOfOoo.Core.ClothClaimantPart | reflected
   Honored:System.Boolean
   Pursuers:System.String
@@ -476,6 +480,11 @@ Part CavesOfOoo.Core.HouseDramaPart | reflected
   NpcId:System.String
   NpcRole:System.String
 Part CavesOfOoo.Core.HuntsBySoundPart | reflected
+  InvestigationRemaining:System.Int32
+  SoundTick:System.Int32
+  SoundX:System.Int32
+  SoundY:System.Int32
+  SoundZoneID:System.String
   Window:System.Int32
 Part CavesOfOoo.Core.HushStripPart | reflected
 Part CavesOfOoo.Core.InkVialPart | reflected

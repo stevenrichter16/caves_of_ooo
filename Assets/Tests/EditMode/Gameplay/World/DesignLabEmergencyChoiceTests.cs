@@ -55,12 +55,12 @@ namespace CavesOfOoo.Tests
             Assert.True(Actor.ApplyEffect(new LiquidCoveredEffect(liquid, 20)));
             var burn = new BurningEffect(1); var poison = new PoisonedEffect(4, "1");
             Assert.True(Actor.ApplyEffect(burn)); Assert.True(Actor.ApplyEffect(poison));
-            Assert.False(Actions(bandage).Any(a => a.Command.StartsWith("WickBody|", StringComparison.Ordinal)));
+            Assert.True(Actions(bandage).Any(a => a.Command.StartsWith("WickBody|", StringComparison.Ordinal)));
             Assert.True(Act(pith, Choice(pith, "WickBody|", a => a.Command.Split('|')[4] == Id(Actor))));
             Assert.False(Actor.HasEffect<LiquidCoveredEffect>()); Assert.AreSame(burn, Actor.GetEffect<BurningEffect>());
             Assert.AreSame(poison, Actor.GetEffect<PoisonedEffect>()); Assert.AreEqual(0, Count("PrismreedPith"));
             Assert.True(Pack.Objects.Contains(bandage));
-            TestContext.WriteLine("DL004 cleanup=" + liquid + ";removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=unsupported");
+            TestContext.WriteLine("DL004 cleanup=" + liquid + ";removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=limited-alternative");
         }
     }
 }

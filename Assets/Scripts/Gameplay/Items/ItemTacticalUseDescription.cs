@@ -7,6 +7,7 @@ namespace CavesOfOoo.Core
     {
         public static string Describe(Entity item)
         {
+            if (item?.HasPart<ClatteringPart>() != true && ClatteringPart.Applies(item)) return "Tactical use: " + ClatteringPart.Guidance;
             string use;
             switch (item?.BlueprintName)
             {
@@ -23,7 +24,12 @@ namespace CavesOfOoo.Core
                     use = "Treat an adjacent burning companion, extinguishing and cooling them. This gives no lasting fire protection."; break;
                 case "Panacea":
                     use = "Treat an adjacent companion's current negative conditions while retaining positive effects."; break;
-                case "KnotflaxBandage": case "ClaspbeanPulp": case "MargincressRibbon":
+                case "KnotflaxBandage":
+                    string medical = "Bind ordinary bleeding on yourself or a willing adjacent companion.";
+                    if (!BodyAbsorbentPart.TryRead(item, out _, out int capacity)) return Hint(medical + " One use spends one bandage and one action.");
+                    return Hint(medical + " Or sacrifice one dressing to wick up to " + capacity
+                        + " units of oil, pitch, honey or bog mire from their body. Choose the wick row in inventory for cleanup. Remaining coating still applies its full penalties until gone. Cleanup leaves bleeding, Wet, poison and burning unchanged. Safe waiting lets a coat dry naturally. Either use spends one bandage and one action.");
+                case "ClaspbeanPulp": case "MargincressRibbon":
                     use = "Bind an adjacent companion's bleeding. This does not heal other damage or confer immunity."; break;
                 case "SoddenFieldDressing":
                     use = "Treat an adjacent companion's ordinary poison and bleeding together. Gas poison and fungal infection remain."; break;
@@ -46,7 +52,9 @@ namespace CavesOfOoo.Core
                 case "SparkRoot":
                     return Hint("Spend one root to discharge into a nearby conductor. The electrical route can endanger you and companions. Plain dry ground is unsuitable.");
                 case "PrismreedPith":
-                    return Hint("Spend one pith to wick one temporary thin liquid coating from nearby ground, or up to " + BodyCoatingCleanupActions.MaximumAmount + " units of oil, pitch, honey or bog mire from yourself or a willing adjacent party companion. Body wicking leaves Wet, poison and burning unchanged. Pools, permanent sources and ice remain.");
+                    string body = BodyAbsorbentPart.TryRead(item, out _, out int pithCapacity)
+                        ? " It can also wick up to " + pithCapacity + " units of oil, pitch, honey or bog mire from yourself or a willing adjacent party companion. Body wicking leaves Wet, poison and burning unchanged." : "";
+                    return Hint("Spend one pith to wick one temporary thin liquid coating from nearby ground." + body + " Pools, permanent sources and ice remain.");
                 case "LampOil":
                     return Hint("Spend one oil to spread an eight-turn flammable, slippery ground film. Anyone crossing may slip; fire remains dangerous. This competes with refueling and brewing.");
                 case "SlipsedgeGel":

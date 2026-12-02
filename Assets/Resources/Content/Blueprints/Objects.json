@@ -2154,6 +2154,7 @@
       "Name": "KnotflaxBandage",
       "Inherits": "TonicItem",
       "Parts": [
+        { "Name": "BodyAbsorbent", "Params": [ { "Key": "Capacity", "Value": "12" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -2202,7 +2203,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "Apply one bandage to stop ordinary bleeding. No healing, poison cure or lasting protection. Application spends the bandage even when no bleeding is present."
+              "Value": "Bind an ordinary bleed, or sacrifice the dressing to wick 12 units of oil, pitch, honey or bog mire from a body. Either use spends it. No healing, poison cure or lasting protection."
             }
           ]
         },
@@ -3039,6 +3040,7 @@
       "Name": "Bone",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "Clattering" },
         {
           "Name": "Render",
           "Params": [
@@ -3294,6 +3296,7 @@
       "Name": "Dagger",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Clattering" },
         {
           "Name": "Render",
           "Params": [
@@ -58395,6 +58398,7 @@
       "Name": "PrismreedPith",
       "Inherits": "Item",
       "Parts": [
+        { "Name": "BodyAbsorbent", "Params": [ { "Key": "Capacity", "Value": "20" } ] },
         {
           "Name": "Render",
           "Params": [
