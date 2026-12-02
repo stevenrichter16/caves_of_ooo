@@ -1,0 +1,75 @@
+{
+  "scope": "Frozen relevant compiled-clone source before the production Window10 change. Captured from the verification clone, not changing worktree; bounded ten-file source manifest, not full project reconstruction.",
+  "files": [
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+      "snapshot": "source/ColdFeedingSiteBuilder.cs.gz",
+      "rawBytes": 18668,
+      "rawSha256": "c815cc1f87a096f2e8a32b3c6709e23c7876388439592e2a9e45f01d1270b6aa",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs",
+      "snapshot": "source/ColdFeedingSiteBuilder.Gallery.cs.gz",
+      "rawBytes": 12493,
+      "rawSha256": "e1890a3bf1c4e830dcaca1781da97f54016902a5d5e23c74a3352a02d417e9c0",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+      "snapshot": "source/OverworldZoneManager.cs.gz",
+      "rawBytes": 93271,
+      "rawSha256": "ed90be1595cfd253e4030875eba8b0b0d28a812810ecec53e4e62dccbdd68d17",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.cs.gz",
+      "rawBytes": 14901,
+      "rawSha256": "8071679c01d9489f2c31789d17bb5612b66143e33e82ac8e22d623c450b8cf69",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.Gallery.cs.gz",
+      "rawBytes": 6888,
+      "rawSha256": "dd6318942b50c2b13df47e607c348ee1ab7d706e3a63acb2e24b7766fda5b908",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+      "snapshot": "source/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+      "rawBytes": 33539,
+      "rawSha256": "48f14540143051b6ba7cbc3f3220be6b14be4e452b17b935205f2ac6ea3ea96e",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+      "snapshot": "source/DesignLabFieldPlayer.Work.cs.gz",
+      "rawBytes": 25249,
+      "rawSha256": "4b6fc85513a0c44e43aa69f5cceeebb6a9701d69577466af924bd681a2b235b0",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs",
+      "snapshot": "source/HuntsBySoundPart.cs.gz",
+      "rawBytes": 5207,
+      "rawSha256": "ee85b1c5f96e029f182857c4b872aa955cdb8d722b36cf90dd2cde239315d905",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs",
+      "snapshot": "source/Noise.cs.gz",
+      "rawBytes": 4719,
+      "rawSha256": "ee57616a89bdb0f52759db85b43889d08e75f721d2aba0dc1c239c21a35d45e8",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs"
+    },
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json",
+      "snapshot": "source/Objects.json.gz",
+      "rawBytes": 1471345,
+      "rawSha256": "68f7c2fa2703b0aeda8cc6036821b349cbf5756b1f0aef186c1d12879f107d76",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Resources/Content/Blueprints/Objects.json"
+    }
+  ]
+}

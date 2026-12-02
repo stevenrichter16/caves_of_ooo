@@ -9,7 +9,7 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
-    public sealed class ColdFeedingSiteBuilderTests
+    public sealed partial class ColdFeedingSiteBuilderTests
     {
         const BindingFlags All=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         HaulingContentScope scope;

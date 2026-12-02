@@ -6,14 +6,15 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>One optional cold feeding place around an existing deposit and
-    /// an exact native population roll. No carving, extra hunter, source stock,
-    /// AI rewrite or shared random draw. Missing geometry leaves the roll alone.</summary>
-    public sealed class ColdFeedingSiteBuilder : IZoneBuilder
+    /// <summary>One optional cold feeding place using an exact native population
+    /// roll. Existing deposits come first; explicit depth-twelve galleries add
+    /// bounded ordinary content. No extra hunter, AI rewrite or shared random draw.</summary>
+    public sealed partial class ColdFeedingSiteBuilder : IZoneBuilder
     {
         public string Name=>"ColdFeedingSite";
         public int Priority=>4050;
         readonly EntityFactory factory;
+        readonly bool allowGallery;
         readonly List<Captured> captured=new List<Captured>();
         Entity placedBone;
         Dictionary<string,int> rejections;
@@ -43,7 +44,7 @@ namespace CavesOfOoo.Core
         }
         public SiteReceipt Placement{get;private set;}
         public string LastReason{get;private set;}
-        public ColdFeedingSiteBuilder(EntityFactory factory){this.factory=factory;}
+        public ColdFeedingSiteBuilder(EntityFactory factory,bool allowGallery=false){this.factory=factory;this.allowGallery=allowGallery;}
 
         internal void RecordNativePlacement(Zone zone,Entity owner,int x,int y)
         {
@@ -76,14 +77,22 @@ namespace CavesOfOoo.Core
                 &&e.SpatialZone==zone&&zone.GetEntityCell(e) is { } at&&at.Objects.Contains(e)
                 &&!zone.GenReservedCells.Contains((at.X,at.Y))&&ScraperPart.RimeElement(e)!=null).OrderBy(e=>zone.GetEntityCell(e).Y).ThenBy(e=>zone.GetEntityCell(e).X)
                 .ThenBy(e=>e.ID,StringComparer.Ordinal).ToArray();
-            if(sources.Length==0)return NoFit(zone,"no-existing-cold-source");
+            if(sources.Length==0&&!allowGallery)return NoFit(zone,"no-existing-cold-source");
             Plan plan=null;
             foreach(var source in sources)
             {
                 foreach(var hunter in candidates){plan=Find(zone,source,hunter);if(plan!=null)break;}
                 if(plan!=null)break;
             }
-            if(plan==null)return NoFit(zone,"no-complete-geometry");
+            if(plan==null)
+            {
+                if(allowGallery)
+                {
+                    if(TryGallery(zone,candidates,out string reason))return true;
+                    return NoFit(zone,reason);
+                }
+                return NoFit(zone,"no-complete-geometry");
+            }
             // No entity is created during search. Recheck after creation hooks,
             // before either exact physical owner changes custody or position.
             var bone=factory.CreateEntity("Bone");

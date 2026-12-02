@@ -180,20 +180,27 @@ Both comparisons remain Inconclusive with no strategy arms. A diagnostic rerun
 of those same six caves reaches no later hearing/flight/exit gate: floor-space
 and dry-path checks reject all templates first. The diagnostic source also
 passes31/31. See [deep fit receipts](evidence/2026-12-02-deep-cold-fit/README.md).
-Next is an intentional, bounded19×5 cold-gallery fallback at depth12 only.
-It may replace ordinary natural walls with their matching floor and add one
-new finite IceSheet and Bone; existing sources, stock and creature counts are
-preserved. This is an explicit resource/space addition, not an unchanged-stock
-claim. Require protected-content exclusions, a projected legal route to a real
-up-stair within18 moves, other-listener clearance and transactional placement.
-Replay the same six caves after the design change; do not substitute seeds.
-Acquire the bone outside hearing, throw before approaching, and check the visible
-hunter against each next step and noisy work action. The objective is real
-resource work and retreat compared with direct work and waiting. Generation
-correctness cannot establish usefulness; Classic40HP at depth12 is assisted.
-Keep hearing duration provisionally; consider stable authored Window10 against
-the unchanged1 and experimental listener interval only after ordinary pressure
-comparison. The starter/deep-cave cohort does not establish global balance.
+The bounded19×5 gallery fallback is now implemented at ordinary Spread depth12
+only: at most one new finite IceSheet and Bone, replacing only unprotected natural
+wall with matching floor. Existing source stock and native population counts are
+preserved; total resource stock intentionally increases. Focused native tests
+pass39/39. The same66/67 six-cave pool produced18 policy/strategy arms. Under
+Window1 neither site gave a diversion advantage. Under experimental fixed10,
+seed66 diversion retained all5 rime flakes,40HP and the dagger at the real stair
+cell in21 actions plus1 pickup; direct work died and wait-six was blocked.
+Seed67 still died during retreat after accepted diversion and four harvests.
+These are stair-cell arrivals, not native ascents, and the two explicit cases
+remain Inconclusive because production Window1 did not benefit. Saved graphs
+match within comparisons but Brain.Rng resets on load; no matched-future causal
+estimate. See [gallery receipts](evidence/2026-12-02-cold-gallery/README.md).
+
+The next decision is authored PaleStalker Window10 (inherited by Matriarch),
+retaining the class default and saved/custom values. This intentionally makes
+hearing more dependable and dangerous; it is separate from the spatial-origin
+repair. Fixed duration avoids dynamic speed changes reviving expired noise.
+Qualify fresh production generation, actual native pickup/work/retreat/ascent,
+and a current-policy context where direct gathering is preferable. No global
+balance, uncoached human understanding, or flagship-completion claim yet.
 The existing hourly builder remains enabled. Its16:36:58Z December2 occurrence
 is recorded completed, with no detailed result available; the earlier failed
 occurrence is retained as history rather than attributed to an old output.

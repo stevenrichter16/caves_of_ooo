@@ -644,7 +644,7 @@ namespace CavesOfOoo.Core
                 && ((depth >= 6 && depth <= 11 && populationTier is 3 or 4)
                     || (depth >= 12 && depth <= 14 && populationTier == 5)))
             {
-                var feeding = new ColdFeedingSiteBuilder(Factory);
+                var feeding = new ColdFeedingSiteBuilder(Factory, allowGallery: depth == 12);
                 population.RecordNativePlacement += feeding.RecordNativePlacement;
                 pipeline.AddBuilder(feeding);
             }
