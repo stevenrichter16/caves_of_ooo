@@ -137,14 +137,22 @@ Native RED21: 12 failures/9 controls; first GREEN21 passes. Review expanded to
 35 cases, a compiled spatial-qualification mutant fails 18, and restored final
 native selection passes **649/649**, zero skips/inconclusive. See
 [provenance evidence](evidence/2026-12-02-hearing-provenance/README.md).
-Production `Window=1` remains unchanged. R2's generated-objective instrument is
-ongoing; R3's pressure comparison must hold spatial provenance constant. Root
+Production `Window=1` remains unchanged. R2's generated-objective instrument now
+ran the reserved seeds64/65: **no qualifying production advantage**. Direct
+stair access was faster at equal HP in all three selected encounters. Four XML
+cases are Inconclusive, including two initial fixture runs that omitted shipped
+faction startup and therefore executed no strategy arms. Corrected comparisons
+and all rejected screens/deaths are retained in
+[generated-access evidence](evidence/2026-12-02-generated-access/README.md).
+Longer hearing made crossing/recovery dangerous; no duration change is justified.
+The selected pressure hunter moved off its route during normal startup, so the
+next bounded observation must measure a real obstruction at the saved decision
+point in the same generated pool, then verify actual native ascent. Root
 completed a 63.57-second native profile including the AI marker and an8/8
 generated-cave witness with zero errors. The profile has no matched baseline;
 its main-thread/GC spikes are unattributed. Profile-only clone edits are restored.
-This verified provenance checkpoint is being published before the generated
-objective instrument is qualified; that new instrument's compile corrections
-are separate local work. Root retains exclusive ownership for the next comparison.
+The negative-comparison instrument/evidence is published separately from ongoing
+actual-obstruction/native-ascent work. Root retains exclusive ownership.
 Do not mark RG-3 or the flagship complete or assume ownership was released.
 
 Previous renderer checkpoint: DL-010's contextual guidance and

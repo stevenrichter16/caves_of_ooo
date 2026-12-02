@@ -78,6 +78,15 @@ costs, then conflicting attention signals across multiple creatures.
 
 ## DL-010 continuation — core and bounded native checkpoint
 
+Latest [generated-access comparison](evidence/2026-12-02-generated-access/README.md)
+is a retained negative result: production direct access was faster at equal HP
+in all three selected seed64/65 encounters. Four native cases are Inconclusive
+(two initial fixture omissions, two corrected comparisons), not four passes.
+Longer-memory arms exposed substantial damage/deaths; production duration stays1.
+Startup moved the selected pressure hunter off-route, so next selection must
+measure actual obstruction at the saved decision point. R2 remains open;
+post-hoc health-for-time observations do not override the original criterion.
+
 See [investigation](DL-010.md), [core receipts](evidence/2026-12-02-dl010/README.md)
 and [native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
 The later [hearing-provenance receipts](evidence/2026-12-02-hearing-provenance/README.md)
