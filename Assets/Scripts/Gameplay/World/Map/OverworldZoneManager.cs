@@ -635,7 +635,18 @@ namespace CavesOfOoo.Core
             // optional content retains the complete original encounter.
             bool fieldMedicine = layout?.IsOrdinaryColumn == true && layout.SurfaceBiome == BiomeType.Spread
                 && Factory.Blueprints.ContainsKey("MarlbackPatchbearer");
-            pipeline.AddBuilder(new PopulationBuilder(PopulationTable.UndergroundTier(depth, fieldMedicine, zoneTier)));
+            var population = new PopulationBuilder(PopulationTable.UndergroundTier(depth, fieldMedicine, zoneTier));
+            pipeline.AddBuilder(population);
+            // Use the population table's effective tier, including regional
+            // depth pressure. This optional site never adds a hunter roll.
+            int populationTier = System.Math.Max(undergroundTier, zoneTier);
+            if (layout?.IsOrdinaryColumn == true && layout.SurfaceBiome == BiomeType.Spread
+                && depth >= 6 && depth <= 11 && populationTier is 3 or 4)
+            {
+                var feeding = new ColdFeedingSiteBuilder(Factory);
+                population.RecordNativePlacement += feeding.RecordNativePlacement;
+                pipeline.AddBuilder(feeding);
+            }
             pipeline.AddBuilder(new ContainerBuilder(BiomeType.Cave, undergroundTier,
                 ContainerPlacementService.ZoneKind.Underground));
             return pipeline;

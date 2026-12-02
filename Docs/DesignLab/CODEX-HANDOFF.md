@@ -164,12 +164,22 @@ cross-zone carry forecast's first geometry had a hidden hunter; exports01/02
 are retained as rejected forecasts, not timed outcomes. After requiring visible
 hunters, census03 found no observable opportunity in40 probes. See
 [resource census](evidence/2026-12-02-resource-census/README.md).
-The next deliberate gameplay change connects existing cold deposits, exact
-freshly rolled stalkers and a loose bone in ordinary tier3/4 Spread caves.
-Predeclare fresh seeds66/67, first three ordinary depth9 caves each; preserve
-no-fit results. Acquire the bone outside hearing range and throw before the
-noisy approach, then compare real resource work and retreat against direct
-work and waiting. Generation correctness alone cannot establish usefulness.
+The first deliberate generation change now connects existing cold deposits,
+exact freshly rolled stalkers and a loose bone in ordinary tier3/4 Spread caves
+when complete geometry fits. Twenty focused native cases and a separate149-case
+adjacent selection pass. Fresh seeds66/67, first three ordinary depth9 caves
+each, contain no sound hunters; both work comparisons are Inconclusive with no
+strategy arms. Preserve that availability failure. See
+[cold-site checkpoint](evidence/2026-12-02-cold-feeding/README.md).
+The next bounded extension includes effective tier5 at depth12–14, whose existing
+native pack already rolls two stalkers. It preserves encounter frequency and
+all other actors, refusing geometry initially within another listener's own
+hearing radius. Prospectively use the same seeds66/67, first three ordinary
+depth12 caves each; no rerolls. Acquire the bone outside hearing range, throw
+before approaching, and check the currently visible hunter against each next
+step and each noisy work action. The finite objective is real resource work and
+retreat compared with direct work and waiting. Generation correctness alone
+cannot establish usefulness; Classic40HP at depth12 remains an assisted cohort.
 Keep hearing duration provisionally; consider stable authored Window10 against
 the unchanged1 and experimental listener interval only after ordinary pressure
 comparison. The starter/deep-cave cohort does not establish global balance.

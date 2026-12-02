@@ -1,0 +1,78 @@
+{
+  "recordedUtc": "2026-12-02T16:59:57.989191+00:00",
+  "files": [
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+      "sha256": "7cd5143470d2bd43043ee9ceb25ab25c8569b80c9373ef43d900b40eb82dffcb",
+      "cloneSha256": "7cd5143470d2bd43043ee9ceb25ab25c8569b80c9373ef43d900b40eb82dffcb",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs.meta",
+      "sha256": "9b94570f2d21e0a3776f4fb44f9accba21b6619b322bae15d45b5b8edc47cd56",
+      "cloneSha256": "9b94570f2d21e0a3776f4fb44f9accba21b6619b322bae15d45b5b8edc47cd56",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+      "sha256": "4bd37eaba15d1198c662c019aad75f38709101e174c6310aeb0ff50af2e232df",
+      "cloneSha256": "4bd37eaba15d1198c662c019aad75f38709101e174c6310aeb0ff50af2e232df",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+      "sha256": "9341775dd6d892bba602f8bc07d577f74d973e63dc083b84161c85b0e656ddc7",
+      "cloneSha256": "9341775dd6d892bba602f8bc07d577f74d973e63dc083b84161c85b0e656ddc7",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs.meta",
+      "sha256": "8afc498422b6e54ec274619a694396083bf84148e18cabf30297e6834b32ea44",
+      "cloneSha256": "8afc498422b6e54ec274619a694396083bf84148e18cabf30297e6834b32ea44",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+      "sha256": "6a55b97f6f7882c02d84189fe3dd689ea077d22d6dc138d984f115391eb4c8d9",
+      "cloneSha256": "6a55b97f6f7882c02d84189fe3dd689ea077d22d6dc138d984f115391eb4c8d9",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta",
+      "sha256": "18ed8a75da404acd8fc4ee37982a96f828c4f8c7d193f4618b10e9e6cef21af5",
+      "cloneSha256": "18ed8a75da404acd8fc4ee37982a96f828c4f8c7d193f4618b10e9e6cef21af5",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+      "sha256": "17628996f94a6a7fd7867b3386b14b2af16790c566026e0d444d2774ea0338a0",
+      "cloneSha256": "17628996f94a6a7fd7867b3386b14b2af16790c566026e0d444d2774ea0338a0",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs.meta",
+      "sha256": "f4cd14d1234e8f16210edd2e57e59be1cc1df42829482263253a1a95508d534e",
+      "cloneSha256": "f4cd14d1234e8f16210edd2e57e59be1cc1df42829482263253a1a95508d534e",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs",
+      "sha256": "a88963389a7ed753a7d5cd27b25fa95828156c335454c30e7565388b39e33e63",
+      "cloneSha256": "a88963389a7ed753a7d5cd27b25fa95828156c335454c30e7565388b39e33e63",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs",
+      "sha256": "05baf3b357220b225122220d984f27b3dc584cb9773078853c3afcb91960c19a",
+      "cloneSha256": "05baf3b357220b225122220d984f27b3dc584cb9773078853c3afcb91960c19a",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    },
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs",
+      "sha256": "f8fbf54a2092b71f8900e0143cf7481addfd54cb3d80d0191aaefe1a2a1456eb",
+      "cloneSha256": "f8fbf54a2092b71f8900e0143cf7481addfd54cb3d80d0191aaefe1a2a1456eb",
+      "basis": "git index (:path), frozen initial tier3/4 source"
+    }
+  ],
+  "scope": "Exact frozen Git-index/native-clone bytes for initial tier3/4 production builder/map, focused tests, resource comparison and opt-in native witness. Later worktree edits are excluded. Metadata is pinned for import integrity, not treated as compiled code. Native Work mode compiled but was not executed because both depth9 holdouts had no candidate."
+}

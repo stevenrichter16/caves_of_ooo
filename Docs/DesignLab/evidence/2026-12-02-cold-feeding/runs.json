@@ -1,0 +1,489 @@
+{
+  "recordedUtc": "2026-12-02T16:59:57.989191+00:00",
+  "runs": [
+    {
+      "label": "builder-focus",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "20",
+        "result": "Passed",
+        "total": "20",
+        "passed": "20",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:57:03Z",
+        "end-time": "2026-12-02 16:57:04Z",
+        "duration": "1.6657935"
+      },
+      "cases": [
+        {
+          "id": "27593",
+          "name": "AuthoredColumnsAndNullCaptureCannotGrantPlacementAuthority",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.AuthoredColumnsAndNullCaptureCannotGrantPlacementAuthority",
+          "methodname": "AuthoredColumnsAndNullCaptureCannotGrantPlacementAuthority",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "194857002",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.119293",
+          "asserts": "0"
+        },
+        {
+          "id": "27573",
+          "name": "ExistingReservationsAndExitSurviveTheFollowingRealContainerStage",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.ExistingReservationsAndExitSurviveTheFollowingRealContainerStage",
+          "methodname": "ExistingReservationsAndExitSurviveTheFollowingRealContainerStage",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1165937653",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.135688",
+          "asserts": "0"
+        },
+        {
+          "id": "27574",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"uncaptured\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"uncaptured\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1717915054",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.045478",
+          "asserts": "0"
+        },
+        {
+          "id": "27575",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"moved\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"moved\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "503482127",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.043252",
+          "asserts": "0"
+        },
+        {
+          "id": "27576",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"missing-bone\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"missing-bone\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1903408948",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.044535",
+          "asserts": "0"
+        },
+        {
+          "id": "27577",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"missing-source\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"missing-source\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "932179589",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.043785",
+          "asserts": "0"
+        },
+        {
+          "id": "27578",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"reserved-source\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"reserved-source\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1712936008",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.043618",
+          "asserts": "0"
+        },
+        {
+          "id": "27579",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"reserved-space\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"reserved-space\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1602965502",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:03Z",
+          "duration": "0.044584",
+          "asserts": "0"
+        },
+        {
+          "id": "27580",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"no-exit\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"no-exit\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1548662323",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:03Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.149621",
+          "asserts": "0"
+        },
+        {
+          "id": "27581",
+          "name": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"empty-proofing\")",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(\"empty-proofing\")",
+          "methodname": "IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1353336041",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.042976",
+          "asserts": "0"
+        },
+        {
+          "id": "27584",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(5,2,Spread,False)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(5,2,Spread,False)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1617241038",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.046956",
+          "asserts": "0"
+        },
+        {
+          "id": "27585",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(6,3,Spread,True)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(6,3,Spread,True)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1630278309",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.059872",
+          "asserts": "0"
+        },
+        {
+          "id": "27586",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(8,3,Spread,True)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(8,3,Spread,True)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1491197315",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.125691",
+          "asserts": "0"
+        },
+        {
+          "id": "27587",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,4,Spread,True)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,4,Spread,True)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "168549097",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.048601",
+          "asserts": "0"
+        },
+        {
+          "id": "27588",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(11,4,Spread,True)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(11,4,Spread,True)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1025683112",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.046595",
+          "asserts": "0"
+        },
+        {
+          "id": "27589",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(12,4,Spread,False)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(12,4,Spread,False)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "1055856581",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.045325",
+          "asserts": "0"
+        },
+        {
+          "id": "27590",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,5,Spread,False)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,5,Spread,False)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "454845930",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.044376",
+          "asserts": "0"
+        },
+        {
+          "id": "27591",
+          "name": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,4,Sodden,False)",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(9,4,Sodden,False)",
+          "methodname": "PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "473257141",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.044939",
+          "asserts": "0"
+        },
+        {
+          "id": "27572",
+          "name": "ReusesExactNativeHunterAndDepositWithoutChangingPopulationStockOrAi",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.ReusesExactNativeHunterAndDepositWithoutChangingPopulationStockOrAi",
+          "methodname": "ReusesExactNativeHunterAndDepositWithoutChangingPopulationStockOrAi",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "126349080",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.047657",
+          "asserts": "0"
+        },
+        {
+          "id": "27583",
+          "name": "SameBlueprintBystanderIsNeverRepositionedOrUsedWithoutItsOwnCapture",
+          "fullname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests.SameBlueprintBystanderIsNeverRepositionedOrUsedWithoutItsOwnCapture",
+          "methodname": "SameBlueprintBystanderIsNeverRepositionedOrUsedWithoutItsOwnCapture",
+          "classname": "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests",
+          "runstate": "Runnable",
+          "seed": "2142326927",
+          "result": "Passed",
+          "start-time": "2026-12-02 16:57:04Z",
+          "end-time": "2026-12-02 16:57:04Z",
+          "duration": "0.042855",
+          "asserts": "0"
+        }
+      ],
+      "receipts": [
+        {
+          "file": "builder-focus.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cold-feeding-focus-01.xml",
+          "rawBytes": 19461,
+          "rawSha256": "01bb324dbabfb1e8433e538546b862e4c7750a6ca77392392320382d13e8bc45"
+        }
+      ],
+      "interpretation": "Twenty focused generation/source-preservation cases pass; separate from generated usefulness."
+    },
+    {
+      "label": "seed66",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "0",
+        "failed": "0",
+        "inconclusive": "1",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:57:26Z",
+        "end-time": "2026-12-02 16:57:26Z",
+        "duration": "0.8216799"
+      },
+      "cases": [
+        {
+          "id": "25075",
+          "name": "GeneratedColdWorkRequiresUsefulDiversion(66)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedColdWorkRequiresUsefulDiversion(66)",
+          "methodname": "GeneratedColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "280715198",
+          "result": "Inconclusive",
+          "start-time": "2026-12-02 16:57:26Z",
+          "end-time": "2026-12-02 16:57:26Z",
+          "duration": "0.809385",
+          "asserts": "0"
+        }
+      ],
+      "receipts": [
+        {
+          "file": "seed66.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cold-work-seed66-01.xml",
+          "rawBytes": 4603,
+          "rawSha256": "3f3a8763fc2e60a02d714cafe1b38764c615e83539566464f477fcce4bda65b4"
+        },
+        {
+          "file": "seed66.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T165726222-cold-work-seed66.json",
+          "rawBytes": 7172,
+          "rawSha256": "b5550a1ce22fac0de0b164a2c128dae7c0b2d68eace1adaa8a401b6c22723276"
+        }
+      ],
+      "screenSummary": [
+        {
+          "zone": "Overworld.10.9.9",
+          "coldSourceCells": 0,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        },
+        {
+          "zone": "Overworld.9.10.9",
+          "coldSourceCells": 2,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        },
+        {
+          "zone": "Overworld.10.11.9",
+          "coldSourceCells": 0,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        }
+      ],
+      "interpretation": "No-fit generated holdout; no acquisition, strategy arm, native work replay or usefulness result."
+    },
+    {
+      "label": "seed67",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "0",
+        "failed": "0",
+        "inconclusive": "1",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:57:45Z",
+        "end-time": "2026-12-02 16:57:45Z",
+        "duration": "0.4283468"
+      },
+      "cases": [
+        {
+          "id": "25076",
+          "name": "GeneratedColdWorkRequiresUsefulDiversion(67)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedColdWorkRequiresUsefulDiversion(67)",
+          "methodname": "GeneratedColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "1973049647",
+          "result": "Inconclusive",
+          "start-time": "2026-12-02 16:57:45Z",
+          "end-time": "2026-12-02 16:57:45Z",
+          "duration": "0.381004",
+          "asserts": "0"
+        }
+      ],
+      "receipts": [
+        {
+          "file": "seed67.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cold-work-seed67-01.xml",
+          "rawBytes": 4604,
+          "rawSha256": "24f8a5d2230cf8abf3950be412cdd7dd409706458c689faaf459c25f2110e403"
+        },
+        {
+          "file": "seed67.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T165745438-cold-work-seed67.json",
+          "rawBytes": 7128,
+          "rawSha256": "046781b6c730aa2fb0fcd4d0abfdab1af8cd34aac520feee960e66ef8f3a3f7e"
+        }
+      ],
+      "screenSummary": [
+        {
+          "zone": "Overworld.10.9.9",
+          "coldSourceCells": 2,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        },
+        {
+          "zone": "Overworld.9.10.9",
+          "coldSourceCells": 0,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        },
+        {
+          "zone": "Overworld.10.11.9",
+          "coldSourceCells": 3,
+          "eligibleHunters": 0,
+          "looseClatterBones": 0
+        }
+      ],
+      "interpretation": "No-fit generated holdout; no acquisition, strategy arm, native work replay or usefulness result."
+    },
+    {
+      "label": "adjacent",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "149",
+        "result": "Passed",
+        "total": "149",
+        "passed": "149",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:00:30Z",
+        "end-time": "2026-12-02 17:00:40Z",
+        "duration": "9.073624"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.DensityUndergroundLayoutTests": 44,
+        "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23,
+        "CavesOfOoo.Tests.HazardTerrainBuilderTests": 11,
+        "CavesOfOoo.Tests.ScraperTests": 71
+      },
+      "receipts": [
+        {
+          "file": "adjacent.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cold-feeding-adjacent-01.xml",
+          "rawBytes": 121675,
+          "rawSha256": "06f350f741de58eff60e47661b4c088a13a16416c986566b12f0a2d439b1b0ca"
+        }
+      ],
+      "interpretation": "Separate149/149 native adjacent selection. Do not add overlapping focus cases into a unique-test count; not a usefulness outcome."
+    }
+  ]
+}

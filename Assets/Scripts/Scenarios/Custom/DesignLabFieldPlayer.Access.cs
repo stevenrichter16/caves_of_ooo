@@ -70,7 +70,7 @@ namespace CavesOfOoo.Scenarios.Custom
         int accessPaid;
         string accessTrace, accessSaveRoot;
 
-        IEnumerator ResumeGeneratedAccess()
+        IEnumerator ResumeVerifiedCheckpoint(string checkpointFile, string checkpointSha256, object recipe, string phase)
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             Require(File.Exists(Path.Combine(root, ".design-lab-verification")), "marked verification source");
@@ -79,9 +79,9 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(Path.GetDirectoryName(accessSaveRoot) == auditParent
                 && Guid.TryParseExact(Path.GetFileName(accessSaveRoot), "N", out _) && Directory.Exists(accessSaveRoot),
                 "checkpoint import owns a NativeSaveIsolation temporary root");
-            byte[] checkpoint = File.ReadAllBytes(Path.Combine(root, accessFixture.checkpointFile));
+            byte[] checkpoint = File.ReadAllBytes(Path.Combine(root, checkpointFile));
             using (var sha = SHA256.Create())
-                Require(BitConverter.ToString(sha.ComputeHash(checkpoint)).Replace("-", "").Equals(accessFixture.checkpointSha256, StringComparison.OrdinalIgnoreCase),
+                Require(BitConverter.ToString(sha.ComputeHash(checkpoint)).Replace("-", "").Equals(checkpointSha256, StringComparison.OrdinalIgnoreCase),
                     "checkpoint SHA256 matches the frozen recipe");
             // Read only the header here. QuickLoad owns the actual graph restore;
             // a safe fixed GameID also keeps subsequent autosaves in this root.
@@ -98,13 +98,18 @@ namespace CavesOfOoo.Scenarios.Custom
             string slot = Path.Combine(accessSaveRoot, importSlot); Directory.CreateDirectory(slot);
             using (var file = File.Create(Path.Combine(slot, "Quick.sav.gz")))
             using (var gzip = new GZipStream(file, CompressionMode.Compress)) gzip.Write(checkpoint, 0, checkpoint.Length);
-            observations.Add(new { phase = "access-checkpoint-import", recipe = accessFixture, bytes = checkpoint.Length,
+            observations.Add(new { phase = phase + "-checkpoint-import", recipe, bytes = checkpoint.Length,
                 boundary = "Verified raw checkpoint wrapped as Quick gzip in owned audit root; no owner save or preference is imported. Native boot C performs production load normalization." });
             var priorPlayer = Player;
             yield return Tap(Key.C); yield return Settled();
             Require(Player != priorPlayer && !((BootMenuController)Field(input, "_bootMenuController")).IsActive,
                 "native Continue loads the experimental checkpoint");
             RequireAccessSaveRoot();
+        }
+
+        IEnumerator ResumeGeneratedAccess()
+        {
+            yield return ResumeVerifiedCheckpoint(accessFixture.checkpointFile, accessFixture.checkpointSha256, accessFixture, "access");
             Require(Manager.WorldSeed == accessFixture.seed && Zone.ZoneID == accessFixture.zone
                 && Player.ID == accessFixture.playerId && input.TurnManager.TickCount == accessFixture.checkpointTick
                 && At.X == accessFixture.approachX && At.Y == accessFixture.approachY,

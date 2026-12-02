@@ -93,6 +93,12 @@ strategy outcomes. Visibility-qualified census03 retained all40 probes with
 no candidate. This motivates a deliberate production habitat/resource
 composition change with fresh holdouts66/67; it does not establish usefulness.
 See [resource census](evidence/2026-12-02-resource-census/README.md).
+The first optional cold feeding-site builder passes20 focused native cases and
+a separate149-case adjacent selection. Its six reserved depth9 caves contain
+no sound hunters: two explicit comparisons remain Inconclusive, with no strategy
+arms or resource benefit. The prospective next extension targets existing tier5
+packs rather than changing encounter weights; generation correctness is not a
+usefulness result. See [cold-site receipts](evidence/2026-12-02-cold-feeding/README.md).
 The actual-obstruction follow-up retained103 startup screens with no qualifying
 obstruction. Native easy-control ascent/reload passed7/7 in each policy, with
 direct6 actions/40HP/weapon retained versus throw7/40HP/weapon abandoned.
