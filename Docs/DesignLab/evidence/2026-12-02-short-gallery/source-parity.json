@@ -1,0 +1,173 @@
+{
+  "scope": "Current compiled-clone gallery, content, core/native instrumentation and quiet-work scaffold frozen during the short-gallery cohort. Relevant source/meta manifest, not full-project reconstruction. Quiet scaffold is not a quiet-native outcome.",
+  "files": [
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json",
+      "snapshot": "source/Objects.json.gz",
+      "rawBytes": 1471346,
+      "rawSha256": "8e42b4cd2b29175023897d413820aae35d63b6ed245f969020aee0129b0c6730",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Resources/Content/Blueprints/Objects.json"
+    },
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json.meta",
+      "snapshot": "source/Objects.json.meta.gz",
+      "rawBytes": 158,
+      "rawSha256": "295afc93a1a7a072a251911c2abc0b3863415f42d3d11df3e580d4535a2d1d0c",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Resources/Content/Blueprints/Objects.json.meta"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+      "snapshot": "source/ColdFeedingSiteBuilder.cs.gz",
+      "rawBytes": 18668,
+      "rawSha256": "c815cc1f87a096f2e8a32b3c6709e23c7876388439592e2a9e45f01d1270b6aa",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs.meta",
+      "snapshot": "source/ColdFeedingSiteBuilder.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "9b94570f2d21e0a3776f4fb44f9accba21b6619b322bae15d45b5b8edc47cd56",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs",
+      "snapshot": "source/ColdFeedingSiteBuilder.Gallery.cs.gz",
+      "rawBytes": 12645,
+      "rawSha256": "0695421f47353659e62d65efc6311c1263bb60633a3eed58145bc75980e8677c",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs.meta",
+      "snapshot": "source/ColdFeedingSiteBuilder.Gallery.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "6661884898e9464ebc74f252fd1e473bc75af58b07f45d41b73e2da99eb9d93b",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.Gallery.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+      "snapshot": "source/OverworldZoneManager.cs.gz",
+      "rawBytes": 93271,
+      "rawSha256": "ed90be1595cfd253e4030875eba8b0b0d28a812810ecec53e4e62dccbdd68d17",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs.meta",
+      "snapshot": "source/OverworldZoneManager.cs.meta.gz",
+      "rawBytes": 59,
+      "rawSha256": "d0ce06967509acdf00593e5384177c6cc3f69ddf1b8ffd2673f258494678c20e",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.cs.gz",
+      "rawBytes": 14901,
+      "rawSha256": "8071679c01d9489f2c31789d17bb5612b66143e33e82ac8e22d623c450b8cf69",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs.meta",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "8afc498422b6e54ec274619a694396083bf84148e18cabf30297e6834b32ea44",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.Gallery.cs.gz",
+      "rawBytes": 7427,
+      "rawSha256": "9e95e73337d835cf056838b755b866018cdbc0a3831ca4789b294c7f4c6decca",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs.meta",
+      "snapshot": "source/ColdFeedingSiteBuilderTests.Gallery.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "6b0986e153acc478a9bcdb6a8332e5d39f9a8277c9f75525aca676fd824fecaa",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.Gallery.cs.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+      "snapshot": "source/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+      "rawBytes": 46398,
+      "rawSha256": "46708954d461d004c16e0c81066ecb2ef6e65cc72fbbe0e60af6cb9496e39c56",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta",
+      "snapshot": "source/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "18ed8a75da404acd8fc4ee37982a96f828c4f8c7d193f4618b10e9e6cef21af5",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs",
+      "snapshot": "source/DesignLabFieldPlayer.cs.gz",
+      "rawBytes": 35343,
+      "rawSha256": "a88963389a7ed753a7d5cd27b25fa95828156c335454c30e7565388b39e33e63",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs.meta",
+      "snapshot": "source/DesignLabFieldPlayer.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "648fb970587fa2049bf2acabaf9c60e7eef4ba7d03453e323c121585583fae73",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs",
+      "snapshot": "source/DesignLabFieldPlayer.Access.cs.gz",
+      "rawBytes": 20904,
+      "rawSha256": "05baf3b357220b225122220d984f27b3dc584cb9773078853c3afcb91960c19a",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs.meta",
+      "snapshot": "source/DesignLabFieldPlayer.Access.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "10e7d3c63a8173623a72433b49dc09d60f2a78f0fa6f425c7a7e99c39888b1e4",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+      "snapshot": "source/DesignLabFieldPlayer.Work.cs.gz",
+      "rawBytes": 26829,
+      "rawSha256": "139b6439a996798657166ec8e6b691fee2736e73f86fb053e6f753692bc452c3",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs.meta",
+      "snapshot": "source/DesignLabFieldPlayer.Work.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "f4cd14d1234e8f16210edd2e57e59be1cc1df42829482263253a1a95508d534e",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.QuietWork.cs",
+      "snapshot": "source/DesignLabFieldPlayer.QuietWork.cs.gz",
+      "rawBytes": 2903,
+      "rawSha256": "da147bf3c673e7f1544c9cedb20b62f5e64d185bc58570bc7cd056ee4ffa8472",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.QuietWork.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.QuietWork.cs.meta",
+      "snapshot": "source/DesignLabFieldPlayer.QuietWork.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "b2c64afd7eb3e3868c08ff30563f00877453db799e194b9e2cc10c74a5bbd934",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.QuietWork.cs.meta"
+    },
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs",
+      "snapshot": "source/DesignLabFieldBatch.cs.gz",
+      "rawBytes": 11848,
+      "rawSha256": "f8fbf54a2092b71f8900e0143cf7481addfd54cb3d80d0191aaefe1a2a1456eb",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Editor/Scenarios/DesignLabFieldBatch.cs"
+    },
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs.meta",
+      "snapshot": "source/DesignLabFieldBatch.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "228ca451cd4d47c0e10c1a96a47e702508b601bf27b439aa6adeb1dc93a3e70a",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Editor/Scenarios/DesignLabFieldBatch.cs.meta"
+    }
+  ]
+}

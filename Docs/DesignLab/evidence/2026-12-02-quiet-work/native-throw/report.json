@@ -1,0 +1,495 @@
+{
+  "runId": "7c7254f4d71043e4ab9dcc2410583cff",
+  "complete": true,
+  "failures": 0,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 12.476363599999999,
+  "checks": [
+    "PASS work_scheduled_classic_checkpoint_resumed",
+    "PASS work_core_acquisition_checkpoint_retained",
+    "PASS work_generated_stock_objective_current",
+    "PASS work_declared_policy_and_bone_cost",
+    "PASS work_full_finite_deposit_harvested",
+    "PASS work_native_retreat_reaches_real_stair",
+    "PASS work_earned_units_and_original_tool_conserved",
+    "PASS work_native_ascent_changes_zone",
+    "PASS work_saved_yield_source_and_custody"
+  ],
+  "observations": [
+    {
+      "phase": "work-checkpoint-import",
+      "recipe": {
+        "seed": 66,
+        "depth": 9,
+        "tier": 4,
+        "checkpointTick": 30,
+        "playerX": 56,
+        "playerY": 13,
+        "boneQuantity": 0,
+        "phase": "quiet-work",
+        "checkpointFile": "20261202T174717529-quiet-cold-work-depth9-seed66.bin",
+        "checkpointSha256": "38fe05083a966683970d1ec53c5eac653cfd64250a8c7c0dd3072149b6fcaa26",
+        "checkpointZone": "Overworld.9.10.9",
+        "playerId": "1",
+        "strategy": "unnecessary-throw-work",
+        "site": {
+          "zone": "Overworld.9.10.9",
+          "source": "6348",
+          "holder": "6348",
+          "reagent": "RimeFlake",
+          "hunter": null,
+          "bone": "3089",
+          "dagger": "2",
+          "stair": "6309",
+          "x": 56,
+          "y": 13,
+          "bx": 56,
+          "by": 13,
+          "sx": 68,
+          "sy": 22,
+          "lx": 56,
+          "ly": 11,
+          "stock": 4,
+          "boneUnits": 5
+        },
+        "sourceAt": {
+          "x": 56,
+          "y": 14
+        },
+        "acquisition": {
+          "zone": "Overworld.10.9.9",
+          "ownerId": "3088",
+          "custody": "container",
+          "acquisitionX": 43,
+          "acquisitionY": 17,
+          "prep": {
+            "strategy": "actual-acquisition-and-assisted-carry",
+            "stop": null,
+            "paid": 2,
+            "issued": 2,
+            "ticks": 20,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null,
+            "steps": [
+              {
+                "action": "acquire-actual-bone",
+                "paid": 1,
+                "tick": 20,
+                "hp": 40,
+                "player": {
+                  "x": 43,
+                  "y": 17
+                },
+                "resource": 0,
+                "stock": 4,
+                "hunter": {
+                  "at": null,
+                  "visible": false,
+                  "target": null,
+                  "goal": null,
+                  "sound": null
+                },
+                "bone": "player"
+              },
+              {
+                "action": "wait-after-assisted-carry",
+                "paid": 2,
+                "tick": 30,
+                "hp": 40,
+                "player": {
+                  "x": 56,
+                  "y": 13
+                },
+                "resource": 0,
+                "stock": 4,
+                "hunter": {
+                  "at": null,
+                  "visible": false,
+                  "target": null,
+                  "goal": null,
+                  "sound": null
+                },
+                "bone": "player"
+              }
+            ]
+          }
+        }
+      },
+      "bytes": 6993091,
+      "boundary": "Verified raw checkpoint wrapped as Quick gzip in owned audit root; no owner save or preference is imported. Native boot C performs production load normalization."
+    },
+    {
+      "phase": "quiet-work-prior-core-preparation",
+      "nativePickupPerformed": false,
+      "coreReceipt": {
+        "zone": "Overworld.10.9.9",
+        "ownerId": "3088",
+        "custody": "container",
+        "acquisitionX": 43,
+        "acquisitionY": 17,
+        "prep": {
+          "strategy": "actual-acquisition-and-assisted-carry",
+          "stop": null,
+          "paid": 2,
+          "issued": 2,
+          "ticks": 20,
+          "hp": 40,
+          "resourceGain": 0,
+          "stockDebit": 0,
+          "waits": 0,
+          "threw": false,
+          "acceptedSelectedClatter": false,
+          "reached": false,
+          "complete": false,
+          "roundtrip": false,
+          "boneCustody": null,
+          "steps": [
+            {
+              "action": "acquire-actual-bone",
+              "paid": 1,
+              "tick": 20,
+              "hp": 40,
+              "player": {
+                "x": 43,
+                "y": 17
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            },
+            {
+              "action": "wait-after-assisted-carry",
+              "paid": 2,
+              "tick": 30,
+              "hp": 40,
+              "player": {
+                "x": 56,
+                "y": 13
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            }
+          ]
+        }
+      },
+      "checkpointTick": 30,
+      "carriedBone": "3089",
+      "quantity": 5,
+      "boundary": "Preparation belongs to the core receipt; native arm starts here."
+    },
+    {
+      "name": "work-01-already-acquired-bone",
+      "state": "Normal",
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":5},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-preparation",
+      "actions": 0,
+      "ticks": 0,
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":5},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-03-bone-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":5},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "native-ground-preview",
+      "cursor": [
+        56,
+        11
+      ],
+      "intent": "Ground",
+      "rest": [
+        56,
+        11
+      ],
+      "description": "Ground / 1 item / 1 action. First contact: ground; rests at [56,11]. Clatter: can draw idle sound-hunters toward the landing. Audible prey takes priority. Recover the item afterward.",
+      "boundary": "Ground mode selected with native Tab; preview state is read only."
+    },
+    {
+      "name": "work-04-native-bone-preview",
+      "state": "ThrowTargeting",
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":5},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "throw-bone",
+      "totalPaid": 1,
+      "armPaid": 1,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-selected-clatter-receipt",
+      "accepted": false,
+      "hunter": null,
+      "bone": "ca340b52a9724d15ab02555d99dd715c",
+      "landing": [
+        56,
+        11
+      ],
+      "throwTick": 30,
+      "records": []
+    },
+    {
+      "name": "work-05-policy-result",
+      "state": "Normal",
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-0",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 2,
+      "armPaid": 2,
+      "waits": 0,
+      "resource": 1,
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-1",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You open the bone cache. It contains 2 item(s).\",\"You take bone (x5) from the bone cache.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 3,
+      "armPaid": 3,
+      "waits": 0,
+      "resource": 2,
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":2}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-2",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":2}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw bone (x5) - choose a target (range 18).\",\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 4,
+      "armPaid": 4,
+      "waits": 0,
+      "resource": 3,
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":3}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-3",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":3}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You throw bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 5,
+      "armPaid": 5,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-06-earned-reagents-and-spent-source",
+      "state": "Normal",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[56,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 6,
+      "armPaid": 6,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":90,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[57,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 7,
+      "armPaid": 7,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[58,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 8,
+      "armPaid": 8,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":110,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[59,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 9,
+      "armPaid": 9,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":120,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[60,14],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 10,
+      "armPaid": 10,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":130,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[61,15],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 11,
+      "armPaid": 11,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[62,16],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 12,
+      "armPaid": 12,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":150,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[63,17],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 13,
+      "armPaid": 13,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":160,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[64,18],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 14,
+      "armPaid": 14,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":170,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[65,19],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 15,
+      "armPaid": 15,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":180,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[66,20],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 16,
+      "armPaid": 16,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":190,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[67,21],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 17,
+      "armPaid": 17,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":200,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[68,22],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-arm-outcome",
+      "strategy": "unnecessary-throw-work",
+      "actions": 17,
+      "waits": 0,
+      "ticks": 170,
+      "startHp": 40,
+      "hp": 40,
+      "reagentGain": 4,
+      "stockDebit": 4,
+      "bone": "[{\"id\":\"3089\",\"carried\":4,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}},{\"id\":\"ca340b52a9724d15ab02555d99dd715c\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":56,\"Item2\":11}}]",
+      "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+    },
+    {
+      "name": "work-07-before-real-ascent",
+      "state": "Normal",
+      "snapshot": "{\"tick\":200,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.9\",\"player\":\"1\",\"position\":[68,22],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "ascend",
+      "totalPaid": 18,
+      "armPaid": 18,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":210,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.8\",\"player\":\"1\",\"position\":[39,10],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\"]}"
+    },
+    {
+      "phase": "work-native-ascent",
+      "actions": 1,
+      "destination": "Overworld.9.10.8",
+      "snapshot": "{\"tick\":210,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.8\",\"player\":\"1\",\"position\":[39,10],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "work-08-actual-destination",
+      "state": "Normal",
+      "snapshot": "{\"tick\":210,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.8\",\"player\":\"1\",\"position\":[39,10],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "work-09-restored-yield-and-custody",
+      "state": "Normal",
+      "snapshot": "{\"tick\":210,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.9.10.8\",\"player\":\"1\",\"position\":[39,10],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"3089\",\"BlueprintName\":\"Bone\",\"count\":4},{\"ID\":\"9628\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9629\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9630\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9631\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9632\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\",\"Game loaded.\"]}"
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-01-already-acquired-bone.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-03-bone-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-04-native-bone-preview.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-05-policy-result.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-menu-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-menu-1.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-menu-2.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-menu-3.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-06-earned-reagents-and-spent-source.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-07-before-real-ascent.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-08-actual-destination.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-09-restored-yield-and-custody.png"
+  ],
+  "fixture": "Reserved seed66/67 depth9 quiet cold-work checkpoint after actual core-command Bone acquisition, disclosed player-only assisted carry and one paid wait. This native continuation starts with the previously acquired Bone already carried: it performs no pickup and claims no native acquisition or surface journey. Verified exact checkpoint import/native boot C; original source, finite stock, dagger and Bone stack are retained. Exact-source C/inventory menu host entry and complete-map route planning are assisted; row/option choices, optional unnecessary throw, movement, ascent and F5/F6 use native keys. The source zone has no sound hunters. Work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.",
+  "canVerify": "Native continuation of the documented core acquisition: direct gathering or an unnecessary one-unit Bone throw, exact dagger C-menu work, finite stock/output accounting, retreat to a real stair, actual ascent retaining every earned unit, and in-session F5/F6 preservation. Native pickup is not performed. Comparison with the other declared strategy remains a separate outcome.",
+  "cannotVerify": "No uncoached discovery, full surface journey, matched-RNG counterfactual, general encounter frequency/balance, fresh-process Continue, human comprehension or enjoyment. Production load normalizes the saved graph and resets AI RNG. Hidden hunters are never treated as observed clearance. No retry or replacement site after refusal."
+}

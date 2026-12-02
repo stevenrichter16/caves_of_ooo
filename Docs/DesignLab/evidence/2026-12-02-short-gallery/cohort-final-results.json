@@ -1,0 +1,278 @@
+[
+  {
+    "runId": "edd9081a46034afaa0fc0cc293bbbcb9",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":31,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "direct-work",
+        "actions": 14,
+        "waits": 0,
+        "ticks": 140,
+        "startHp": 40,
+        "hp": 24,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":170,\"energy\":1000,\"hp\":24,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":\"1\"},\"effects\":[],\"messages\":[\"pale stalker [left hand: pale talon] hits you in the right hand for 16 damage! (24 HP remaining)\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/edd9081a46034afaa0fc0cc293bbbcb9/report.json",
+    "index": 1,
+    "strategy": "direct-work"
+  },
+  {
+    "runId": "33c1a47ed58d40c6ab1d5fb07bd6ad41",
+    "complete": false,
+    "failures": 2,
+    "errors": 0,
+    "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WalkWorkRoute>d__142.MoveNext () [0x001ae] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:270 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/report.json",
+    "index": 2,
+    "strategy": "wait-six-work"
+  },
+  {
+    "runId": "e9b2e77e75824f649ed9319ef21218df",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":30,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "throw-wait-clear-work",
+        "actions": 15,
+        "waits": 0,
+        "ticks": 150,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":180,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":null},\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/e9b2e77e75824f649ed9319ef21218df/report.json",
+    "index": 3,
+    "strategy": "throw-wait-clear-work"
+  },
+  {
+    "runId": "971ee6a7a0994d7782646fa2d7224c60",
+    "complete": false,
+    "failures": 2,
+    "errors": 0,
+    "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<NativeDaggerWork>d__145.MoveNext () [0x0046d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:307 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":6},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/971ee6a7a0994d7782646fa2d7224c60/report.json",
+    "index": 4,
+    "strategy": "wait-six-work"
+  },
+  {
+    "runId": "6fd0311411e44ff9b4f981854c953dd7",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "throw-wait-clear-work",
+        "actions": 16,
+        "waits": 1,
+        "ticks": 160,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":190,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":null},\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/6fd0311411e44ff9b4f981854c953dd7/report.json",
+    "index": 5,
+    "strategy": "throw-wait-clear-work"
+  },
+  {
+    "runId": "4abc9d99e86849d48efd762778e3e6ef",
+    "complete": false,
+    "failures": 2,
+    "errors": 0,
+    "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WalkWorkRoute>d__142.MoveNext () [0x001ae] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:270 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":30,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/4abc9d99e86849d48efd762778e3e6ef/report.json",
+    "index": 6,
+    "strategy": "direct-work"
+  },
+  {
+    "runId": "e676af6913a247759dfcc0fe4e76daef",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "throw-wait-clear-work",
+        "actions": 16,
+        "waits": 1,
+        "ticks": 160,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":190,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":null},\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/e676af6913a247759dfcc0fe4e76daef/report.json",
+    "index": 7,
+    "strategy": "throw-wait-clear-work"
+  },
+  {
+    "runId": "66ff960744b045e3a440f46fd6a04f69",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "direct-work",
+        "actions": 14,
+        "waits": 0,
+        "ticks": 140,
+        "startHp": 40,
+        "hp": 2,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":170,\"energy\":1000,\"hp\":2,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":\"1\"},\"effects\":[],\"messages\":[\"You stop bleeding.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/66ff960744b045e3a440f46fd6a04f69/report.json",
+    "index": 8,
+    "strategy": "direct-work"
+  },
+  {
+    "runId": "25b3469182264ac3b9f47428b67434f2",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "fatal": null,
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10,
+        "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":30,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\"]}"
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "wait-six-work",
+        "actions": 20,
+        "waits": 0,
+        "ticks": 200,
+        "startHp": 40,
+        "hp": 11,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11",
+        "snapshot": "{\"tick\":230,\"energy\":1000,\"hp\":11,\"drams\":50,\"zone\":\"Overworld.10.11.11\",\"player\":\"1\",\"position\":[39,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":\"1\"},\"effects\":[],\"messages\":[\"pale stalker [left hand: pale talon] misses you!\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"bloomed warden turns toward the open ground.\",\"\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\u00cd\",\"Autosaved.\"]}"
+      }
+    ],
+    "path": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/25b3469182264ac3b9f47428b67434f2/report.json",
+    "index": 9,
+    "strategy": "wait-six-work"
+  }
+]

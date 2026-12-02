@@ -307,7 +307,7 @@ namespace CavesOfOoo.Tests
                     "Each strategy starts from the same policy-specific post-acquisition bytes, but Brain.Rng resets on production load: this is not a matched-random-futures causal experiment. " +
                     "Harvest the full initially available finite deposit using exact live C-menu dagger rows, then reach the nearest originally selected actual up-stair alive within32 paid actions. Preparation is reported separately. " +
                     "Throw spends one actual Bone while the selected hunter is currently visible BEFORE noisy walking, then immediately begins the approach. A shared maximum8 waits covers clearance of only the next planned approach cell and each noisy work action. That cell must be outside the currently visible hunter's current hearing radius; no future position or whole-route clearance is predicted. Hidden hunters never count as observed clearance. " +
-                    "Static landing selection prospectively prefers work separation of hearing radius+3, then explicitly falls back to+2 and+1; each pass keeps hunter-distance/Y/X order and actual range/visibility/trajectory/eight-step path checks. No fallback follows a timed outcome. " +
+                    "Static landing selection prospectively maximizes legal separation from the work cell, then keeps hunter-distance/Y/X order and actual range/visibility/trajectory/eight-step path checks. No fallback follows a timed outcome. " +
                     "All pathfinding uses assisted knowledge of the complete generated terrain and current body occupancy, including unexplored cells; it is not an uncoached or player-knowledge navigation result. " +
                     "Success retains all harvested units and original dagger at the stair; actual ascent and native input remain separate verification. Useful diversion additionally requires the selected hunter to accept that exact landing/tick immediately before scheduler payment; an ignored throw never establishes benefit. It either succeeds while both alternatives fail, or saves10HP for at most8 extra actions against the highest-HP successful alternative.",
                     site,screens,comparisons,productionBenefit,experimentalBenefit};
@@ -385,7 +385,8 @@ namespace CavesOfOoo.Tests
         {
             if(!CombatIntentReadout.IsVisibleActor(hunter,Zone)||!HandlingService.CanThrow(Actor,bone,out _))return null;
             var h=Zone.GetEntityCell(hunter);int hearing=hunter.GetPart<BrainPart>().SightRadius,range=HandlingService.GetThrowRange(Actor,bone);
-            for(int margin=3;margin>=1;margin--)
+            // Maximum source separation first; triangle inequality bounds all legal landings.
+            for(int margin=range+Distance(ActorCellX(),ActorCellY(),workX,workY)-hearing;margin>=1;margin--)
             for(int radius=1;radius<=HuntsBySoundPart.InvestigationActions;radius++)
             for(int y=h.Y-radius;y<=h.Y+radius;y++)for(int x=h.X-radius;x<=h.X+radius;x++)
             {

@@ -1,0 +1,84 @@
+{
+  "preflight": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":false,\"message\":\"Runtime error: need one idle scene input\",\"data\":{\"exceptionType\":\"InvalidOperationException\",\"stackTrace\":\"  at MCPDynamicCode.Execute () [0x00083] in <b165e633589f4d31a9a044597cb0bc8c>:0 \\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 \",\"compiler\":\"codedom\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": false,
+      "message": "Runtime error: need one idle scene input",
+      "data": {
+        "exceptionType": "InvalidOperationException",
+        "stackTrace": "  at MCPDynamicCode.Execute () [0x00083] in <b165e633589f4d31a9a044597cb0bc8c>:0 \n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 ",
+        "compiler": "codedom"
+      }
+    },
+    "isError": false
+  },
+  "qualification": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Code executed successfully.\",\"data\":{\"result\":{\"kind\":\"controlled reporting fixtures, no gameplay actions\",\"passed\":2,\"receipts\":[{\"hp\":40,\"passed\":true,\"failure\":\"original work actor is dead, replaced or no longer canonically placed; explicit terminal observation retained\",\"observation\":{\"phase\":\"work-native-terminal-actor\",\"action\":\"synthetic-removed-actor\",\"originalActor\":\"reporting-fixture-40\",\"inputActor\":\"reporting-fixture-40\",\"hp\":40,\"deathHandled\":false,\"canonicalZone\":null,\"currentZone\":\"reporting-fixture\",\"placement\":null,\"tick\":null,\"paidIncludingTerminalAction\":null,\"armPaid\":null,\"reason\":\"actor-or-canonical-placement-unavailable\"}},{\"hp\":0,\"passed\":true,\"failure\":\"original work actor is dead, replaced or no longer canonically placed; explicit terminal observation retained\",\"observation\":{\"phase\":\"work-native-terminal-actor\",\"action\":\"synthetic-removed-actor\",\"originalActor\":\"reporting-fixture-0\",\"inputActor\":\"reporting-fixture-0\",\"hp\":0,\"deathHandled\":false,\"canonicalZone\":null,\"currentZone\":\"reporting-fixture\",\"placement\":null,\"tick\":null,\"paidIncludingTerminalAction\":null,\"armPaid\":null,\"reason\":\"explicit-death-state\"}}],\"temporaryObjectsDestroyed\":true},\"compiler\":\"codedom\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Code executed successfully.",
+      "data": {
+        "result": {
+          "kind": "controlled reporting fixtures, no gameplay actions",
+          "passed": 2,
+          "receipts": [
+            {
+              "hp": 40,
+              "passed": true,
+              "failure": "original work actor is dead, replaced or no longer canonically placed; explicit terminal observation retained",
+              "observation": {
+                "phase": "work-native-terminal-actor",
+                "action": "synthetic-removed-actor",
+                "originalActor": "reporting-fixture-40",
+                "inputActor": "reporting-fixture-40",
+                "hp": 40,
+                "deathHandled": false,
+                "canonicalZone": null,
+                "currentZone": "reporting-fixture",
+                "placement": null,
+                "tick": null,
+                "paidIncludingTerminalAction": null,
+                "armPaid": null,
+                "reason": "actor-or-canonical-placement-unavailable"
+              }
+            },
+            {
+              "hp": 0,
+              "passed": true,
+              "failure": "original work actor is dead, replaced or no longer canonically placed; explicit terminal observation retained",
+              "observation": {
+                "phase": "work-native-terminal-actor",
+                "action": "synthetic-removed-actor",
+                "originalActor": "reporting-fixture-0",
+                "inputActor": "reporting-fixture-0",
+                "hp": 0,
+                "deathHandled": false,
+                "canonicalZone": null,
+                "currentZone": "reporting-fixture",
+                "placement": null,
+                "tick": null,
+                "paidIncludingTerminalAction": null,
+                "armPaid": null,
+                "reason": "explicit-death-state"
+              }
+            }
+          ],
+          "temporaryObjectsDestroyed": true
+        },
+        "compiler": "codedom"
+      }
+    },
+    "isError": false
+  },
+  "code": "if(UnityEngine.Application.dataPath!=\"/private/tmp/coo-design-verification-20261201/clone/Assets\"||UnityEditor.EditorApplication.isPlaying||UnityEditor.EditorApplication.isCompiling||UnityEditor.SessionState.GetBool(\"DesignLab.Field.active\",false)||CavesOfOoo.Core.SaveGameService.SaveRootOverride!=null)throw new System.InvalidOperationException(\"ownership refused\");if(CavesOfOoo.Core.SaveGameService.HasPendingSave)throw new System.InvalidOperationException(\"pending save; refuse fixture\");var inputHost=new UnityEngine.GameObject(\"DL010 inactive reporting input\");inputHost.SetActive(false);var input=inputHost.AddComponent<CavesOfOoo.Rendering.InputHandler>();var oldActor=input.PlayerEntity;var oldZone=input.CurrentZone;var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;var type=typeof(CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer);var receipts=new System.Collections.Generic.List<object>();try{foreach(int hp in new[]{40,0}){var go=new UnityEngine.GameObject(\"DL010 terminal reporting fixture\");go.SetActive(false);var driver=go.AddComponent<CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer>();type.GetField(\"cleaned\",flags).SetValue(driver,true);try{var actor=new CavesOfOoo.Core.Entity{ID=\"reporting-fixture-\"+hp,BlueprintName=\"ReportingFixture\"};actor.Statistics[\"Hitpoints\"]=new CavesOfOoo.Core.Stat{Owner=actor,Name=\"Hitpoints\",BaseValue=hp,Max=40};input.PlayerEntity=actor;input.CurrentZone=new CavesOfOoo.Core.Zone(\"reporting-fixture\");type.GetField(\"input\",flags).SetValue(driver,input);type.GetField(\"workActor\",flags).SetValue(driver,actor);string failure=null;try{type.GetMethod(\"WorkActionObserved\",flags).Invoke(driver,new object[]{\"synthetic-removed-actor\"});}catch(System.Reflection.TargetInvocationException e){if(!(e.InnerException is System.InvalidOperationException))throw;failure=e.InnerException.Message;}var rows=(System.Collections.Generic.List<object>)type.GetField(\"observations\",flags).GetValue(driver);var json=Newtonsoft.Json.Linq.JObject.FromObject(rows.Single());if(failure==null||(int)json[\"hp\"]!=hp||(bool)json[\"deathHandled\"]||json[\"placement\"].Type!=Newtonsoft.Json.Linq.JTokenType.Null||(string)json[\"reason\"]!=(hp==0?\"explicit-death-state\":\"actor-or-canonical-placement-unavailable\"))throw new System.InvalidOperationException(\"reporting boundary did not distinguish absent living actor and zero HP\");receipts.Add(new{hp,passed=true,failure,observation=json});}finally{UnityEngine.Object.DestroyImmediate(go);}}}finally{input.PlayerEntity=oldActor;input.CurrentZone=oldZone;UnityEngine.Object.DestroyImmediate(inputHost);}return new{kind=\"controlled reporting fixtures, no gameplay actions\",passed=2,receipts=receipts,temporaryObjectsDestroyed=inputHost==null};"
+}

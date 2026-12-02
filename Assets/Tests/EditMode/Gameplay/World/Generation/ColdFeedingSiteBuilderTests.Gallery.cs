@@ -34,7 +34,12 @@ namespace CavesOfOoo.Tests
             var stock=source.GetPart<SourceStockPart>();Assert.AreEqual((4,2,17),(stock.Capacity,stock.Available,stock.LastTick));
             Assert.AreEqual(1,site.Bone.GetPart<StackerPart>()?.StackCount??1);Assert.AreSame(site.Staging,zone.GetEntityCell(site.Bone));
             Assert.AreSame(stairs,site.Exit.Last().Objects.Single(e=>e.HasPart<StairsUpPart>()));Assert.LessOrEqual(site.Exit.Count,18);
-            Assert.True(site.Exit.All(c=>!c.BlocksMovement(hunter)));Assert.LessOrEqual(site.Withdrawal.Count,8);
+            Assert.True(site.Exit.All(c=>!c.BlocksMovement(hunter)));Assert.AreEqual(7,site.Withdrawal.Count);
+            Assert.AreEqual(2,site.Approach.Count);Assert.AreEqual(2,Distance(site.Staging,site.Work));
+            Assert.AreEqual(1,Distance(site.Work,zone.GetEntityCell(site.Source)));
+            Assert.AreEqual(11,Distance(site.Staging,site.Perch));Assert.AreEqual(9,Distance(site.Work,site.Perch));
+            Assert.AreEqual(18,Distance(site.Staging,site.Landing));Assert.AreEqual(16,Distance(site.Work,site.Landing));
+            Assert.AreSame(site.Work,site.Approach.Last(),"The shortened approach ends at the actual work cell.");
             for(int y=8;y<=12;y++)for(int x=30;x<=48;x++)Assert.True(zone.GenReservedCells.Contains((x,y)));
             Assert.True(zone.GenReservedCells.Contains((29,10)));
             var once=State();Build();CollectionAssert.AreEqual(once,State(),"At most one site; no repeat reward.");

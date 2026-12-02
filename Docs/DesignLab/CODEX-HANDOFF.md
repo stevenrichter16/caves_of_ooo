@@ -127,148 +127,79 @@ post the release so another run may resume. A quiet run need not post duplicate
 monitoring messages. Owner checkouts/Editors must never be treated as available
 merely because this lab lock is absent.
 
-Current continuation: the owner's old-noise hazard is corrected without widening
-hearing duration. A sound now retains emission zone/coordinates and cannot
-reveal a silently relocated body. Same-cell quiet return inside the window is
-bounded location memory; previously acquired pursuit still searches its real
-last observed cell. Legacy timestamp-only saves cannot locate prey until a new
-valid emission; sounding-rod rollback restores all old noise keys and absence.
-Native RED21: 12 failures/9 controls; first GREEN21 passes. Review expanded to
-35 cases, a compiled spatial-qualification mutant fails 18, and restored final
-native selection passes **649/649**, zero skips/inconclusive. See
-[provenance evidence](evidence/2026-12-02-hearing-provenance/README.md).
-Production `Window=1` remains unchanged. R2's generated-objective instrument now
-ran the reserved seeds64/65: **no qualifying production advantage**. Direct
-stair access was faster at equal HP in all three selected encounters. Four XML
-cases are Inconclusive, including two initial fixture runs that omitted shipped
-faction startup and therefore executed no strategy arms. Corrected comparisons
-and all rejected screens/deaths are retained in
-[generated-access evidence](evidence/2026-12-02-generated-access/README.md).
-Longer hearing made crossing/recovery dangerous; no duration change is justified.
-The selected pressure hunter moved off its route during normal startup, so the
-next bounded observation must measure a real obstruction at the saved decision
-point in the same generated pool, then verify actual native ascent. Root
-completed a 63.57-second native profile including the AI marker and an8/8
-generated-cave witness with zero errors. The profile has no matched baseline;
-its main-thread/GC spikes are unattributed. Profile-only clone edits are restored.
-The actual-obstruction follow-up also remains negative:103 startup checkpoints
-in the same six caves found no qualifying route obstruction. Both explicit
-cases are Inconclusive. Native seed64 easy-control replay passed7/7 per policy,
-zero errors: actual ascent plus F5/F6, direct6 actions/40HP keeps the dagger,
-throw7/40HP abandons it. See
-[obstruction/ascent evidence](evidence/2026-12-02-obstruction-access/README.md).
-The owner explicitly directs independent continuation when remote guidance is
-absent. The same-pool resource census found25 source cells/9 deposits and70
-enabled dagger approaches, but no same-zone acquired-bone opportunity. The
-cross-zone carry forecast's first geometry had a hidden hunter; exports01/02
-are retained as rejected forecasts, not timed outcomes. After requiring visible
-hunters, census03 found no observable opportunity in40 probes. See
-[resource census](evidence/2026-12-02-resource-census/README.md).
-The first deliberate generation change now connects existing cold deposits,
-exact freshly rolled stalkers and a loose bone in ordinary tier3/4 Spread caves
-when complete geometry fits. Twenty focused native cases and a separate149-case
-adjacent selection pass. Fresh seeds66/67, first three ordinary depth9 caves
-each, contain no sound hunters; both work comparisons are Inconclusive with no
-strategy arms. Preserve that availability failure. See
-[cold-site checkpoint](evidence/2026-12-02-cold-feeding/README.md).
-The effective-tier5 extension at depth12–14 preserves existing native pack
-counts and every other actor, refusing approaches initially within another
-listener's own radius. Its focused native selection passes31/31. The same
-seeds66/67, first three ordinary depth12 caves each, contain3–4 sound hunters
-apiece but still produce no site; three have cold sources (10 source cells).
-Both comparisons remain Inconclusive with no strategy arms. A diagnostic rerun
-of those same six caves reaches no later hearing/flight/exit gate: floor-space
-and dry-path checks reject all templates first. The diagnostic source also
-passes31/31. See [deep fit receipts](evidence/2026-12-02-deep-cold-fit/README.md).
-The bounded19×5 gallery fallback is now implemented at ordinary Spread depth12
-only: at most one new finite IceSheet and Bone, replacing only unprotected natural
-wall with matching floor. Existing source stock and native population counts are
-preserved; total resource stock intentionally increases. Focused native tests
-pass39/39. The same66/67 six-cave pool produced18 policy/strategy arms. Under
-Window1 neither site gave a diversion advantage. Under experimental fixed10,
-seed66 diversion retained all5 rime flakes,40HP and the dagger at the real stair
-cell in21 actions plus1 pickup; direct work died and wait-six was blocked.
-Seed67 still died during retreat after accepted diversion and four harvests.
-These are stair-cell arrivals, not native ascents, and the two explicit cases
-remain Inconclusive because production Window1 did not benefit. Saved graphs
-match within comparisons but Brain.Rng resets on load; no matched-future causal
-estimate. See [gallery receipts](evidence/2026-12-02-cold-gallery/README.md).
+## Current builder outcome — DL-010 finite flagship complete
 
-Authored PaleStalker Window10 (inherited by Matriarch) now passes152 focused
-and adjacent native tests, retaining the class default and saved/custom values.
-Fresh generation repeats seed66 production benefit (5flakes,40HP,20 arm actions
-plus1 pickup at the stair), while seed67 remains negative. A same-duration
-experimental seed66 arm refused its landing: Brain.Rng resets make futures vary.
-The native acquisition/work transfer then failed after3harvests and8waits,
-without retreat/ascent. The hunter returned near work and also fought another
-creature; do not assign a pure timing cause. Preserve that failed trial. See
-[production policy receipts](evidence/2026-12-02-production-hearing/README.md).
-Next is a shorter gallery approach (2 rather than5 cells), leaving the same
-footprint, population, AI and stock rules. Normal coordinate-based new-deposit
-capacity may differ. Prospectively choose the farthest legal visible landing
-from the work cell, then re-run the same66/67 caves and full-deposit objective.
-Do not widen clatter duration or weaken the objective after this failed run.
-Quiet depth9 generated-source comparisons under current production content also
-completed: direct gathering is preferable to an unnecessary throw in both
-reserved seeds. Native current-policy ascent and final qualification remain.
-The existing hourly builder remains enabled. Its16:36:58Z December2 occurrence
-is recorded completed, with no detailed result available; the earlier failed
-occurrence is retained as history rather than attributed to an old output.
-Manual development/native access is working. Root retains exclusive ownership.
-Do not mark RG-3 or the flagship complete or assume ownership was released.
+The sound-diversion experience is implemented and demonstrated within the
+explicitly assisted generated/native scope below. Do not reopen accepted reader,
+throw guidance or bandage work without a new regression. No unrelated mechanic
+expansion is authorized by this completion. The marked reviewer section above
+remains its last published text; its older status is not a newer instruction.
 
-Previous renderer checkpoint: DL-010's contextual guidance and
-bandage-flavor correction are preserved (**RG-1**). The 480-case core comparison
-remains valid for its scope: at stalker Speed115, original Window1 heard 1/10
-selected bare-step phases; fixed10 and one-listener-interval heard 10/10, but
-fixed10 missed two slow-listener phases. Production hearing duration remains unchanged;
-ordinary stealth balance has not been evaluated. See [DL-010](DL-010.md),
-[core receipts](evidence/2026-12-02-dl010/README.md) and
-[native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
+**Player decision:** an optional ordinary Spread depth12 cold gallery connects
+one native stalker, a real loose Bone and a new finite IceSheet. The19x5 bounded
+footprint protects owned/quest/unique content, existing sources, reservations and
+actors; only ordinary natural walls may become matching floor. Native population
+count and AI remain unchanged. The final approach is two steps, leaving more of
+the existing eight-action investigation for gathering. Existing deposits/stock
+are preserved; the new deposit intentionally adds resources. Outside routes and
+other creatures still make escape dangerous; seed67 failures remain evidence.
 
-Core focus519/519 and separate relevant regression182/182 pass (overlapping).
-Corrected baseline16 has11 failures; ordinary source16 passes. A compiled
-guard-removal mutant fails three meaningful cases. The new preview uses live
-item eligibility, gives recovery/idle-prey context and never queries hidden
-hunters. Bandage old-stock flavor is adapted read-only; custom prose is retained.
+**R2 / RG-3, observed usefulness:** a fixed nine-run native cohort used one exact
+seed66 acquisition graph, balanced direct/wait/diversion order and no actor/RNG
+edits. All three diversion runs actually acquired the Bone, collected all four
+flakes, ascended with the original dagger and passed F5/F6 at40HP, costing17–18
+paid actions and leaving one Bone. The two verified direct runs cost16 actions
+and retained24HP/2HP; the verified wait run cost22 actions and retained11HP.
+Three other runs hit a recorder exception during retreat: terminal state unknown,
+not asserted deaths. All nine are retained. The completed comparisons show a
+16–38HP tradeoff for1–2 extra actions and one Bone, within this situation. They
+are not paired random futures or a success-probability estimate. See
+[short-gallery receipts](evidence/2026-12-02-short-gallery/README.md).
 
-**RG-2:** permitted native verification was restored in the complete isolated
-copy after fresh ownership and identity checks. Baseline 637 selected native
-cases passed, including throw lifecycle. Actual frame inspection then caught a
-real bug despite the generated witness's 8/8 model/action checks: world paint
-cleared the throw snapshot, so FOCUS showed the player instead. The bounded
-renderer/input fix preserves a valid throw snapshot and refreshes through its
-owner after world/FOV changes, rejecting stale context. Native RED25 had 3
-intended failures; intermediate GREEN89 passed. The unchanged witness's after
-frame visibly shows the full cost/landing/clatter/prey/recovery clue. The native
-evidence index records final 91/91 with no skips and a refresh-removal mutant
-killed by two controls. Independent review's redundant quiet-frame invalidation
-finding is covered by corrected RED and an idempotent-clear guard. The frame
-predates that final guard; source/capture checkpoints remain distinct.
+**Preferable alternative:** at an ordinary depth9 source without sound hunters,
+native direct gathering and an unnecessary throw both yield four flakes,40HP,
+actual ascent and F5/F6. Direct takes17 native actions and retains all five Bones;
+throw takes18 and leaves one. Including the prior actual core acquisition and
+post-transfer wait gives19/20 accounted actions; assisted carry is unpriced and
+native pickup is not claimed. See
+[quiet-work receipts](evidence/2026-12-02-quiet-work/README.md).
 
-Final guarded source also completed the profiled native witness8/8, zero errors,
-with its own readable screenshot. A clone-only observation patch held aim for
-60seconds around two cursor inputs, then observed throw/recovery/reload. The
-63.64second Editor profile and its unassigned main-thread/GC spikes are archived;
-no performance-improvement or packaged-performance claim. The wrapper is restored,
-the verification Editor is stopped/clean and all87 owner baseline files match.
+**R3, predictable hearing:** fresh PaleStalkers and inherited Matriarchs use a
+stable authored10-tick window. This deliberately increases hearing reliability
+and danger. Class default1, existing saved/custom windows and ordinary live-prey
+priority remain intact; changing speed cannot revive expired noise. Emission
+zone/cell provenance prevents old noise from exposing a current silent location.
+Quiet return to the same cell within the window is bounded memory. The earlier
+35-case spatial controls, killed mutation and649-case qualification are retained;
+new policy/adjacent selection152/152 and final gallery/resource selection173/173
+pass without skips. These selections overlap. See
+[hearing provenance](evidence/2026-12-02-hearing-provenance/README.md) and
+[authored policy / failed first transfer](evidence/2026-12-02-production-hearing/README.md).
 
-**RG-3 remains next:** establish R2 generated-objective usefulness with a
-preferred alternative, then compare R3 timing policies under ordinary pressure
-before choosing a production change. The native cave witness is a scripted
-approach transfer with assisted menu entry and native action inputs, not an
-uncoached journey or a matched alternative comparison. F5/F6 establishes
-same-process saved custody, not fresh-process Continue. R4's observed sidebar
-failure is repaired for the captured layout; human discovery/enjoyment and
-target-device performance remain untested. No flagship-completion claim. The
-commit containing this update carries source and receipts; the final issue
-checkpoint records its exact pushed SHA.
+**R1 and R4 / RG-1 and RG-2:** finite flagship selected and completed; contextual
+throw cost/clatter/recovery guidance, hunter reader and bandage correction remain
+accepted within their previously verified native scope. Reader rendering and
+actual action inputs have been observed; no uncoached human comprehension or
+fun claim. The player's initial deep-cave approach and menu host entry are
+assisted, paths use full map knowledge, and load resets Brain.Rng. Classic40HP
+in deep caves is not expedition balance. Persistence here means same-process
+F5/F6, not fresh-process Continue. Earlier after-only profiles do not establish
+performance improvement or target-device performance.
 
-The reviewer guidance imported at `a32ddf85112ebdede67b338810c3a134eeb67bf0`
-is preserved verbatim above; issue notice 7347707571 was consumed. RG-1/RG-2 are
-addressed to the bounds above and RG-3 remains open. Always check the live thread,
-remote handoff and matching-token lock for current ownership; a document update
-does not itself release the host. No branch merge or owner-Editor control.
+The9a2368 policy checkpoint retains the failed first native transfer (3/5harvests,
+no ascent), every rejected/negative census, earlier Window1 comparisons and
+same-duration experimental variability. Final receipts distinguish immutable
+source snapshots from later reporting-only changes. See DL-010 for full history.
+
+The existing hourly builder remains enabled and must honor exclusive ownership.
+Its latest checked occurrence was recorded completed with no detailed result;
+future environment access is not guaranteed. Owner checkout HEAD and all87
+baseline files remained unchanged at the final checks. This document does not
+release a live lock: the final builder issue notice records actual native-idle,
+save-root restoration and matching-token release after publication. No main merge.
+On later automated runs, read new feedback; do not invent another campaign or
+repeat completed work merely to stay busy. Meaningful new authorized work can
+continue without treating the reviewer as an approval gate.
 
 Read [SECOND-CAMPAIGN.md](SECOND-CAMPAIGN.md), [DL008](DL-008.md),
 [DL009](DL-009.md), [FIELD-TRIAL.md](FIELD-TRIAL.md),

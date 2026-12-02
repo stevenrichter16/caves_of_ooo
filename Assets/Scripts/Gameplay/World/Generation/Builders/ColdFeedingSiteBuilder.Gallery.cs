@@ -10,6 +10,8 @@ namespace CavesOfOoo.Core
         // Deliberate depth-twelve content: at most one 19x5 natural-stone
         // gallery, one new ordinary finite ice deposit and one loose bone.
         // Existing sources, other actors and reservations are never consumed.
+        // Two walk-in steps leave more of the finite diversion for work; ordinary
+        // wandering and competing prey can still close the opening.
         sealed class GalleryPlan
         {
             public Captured hunter;
@@ -47,9 +49,9 @@ namespace CavesOfOoo.Core
                 if(!valid){Rejected("gallery-natural-footprint");continue;}
                 foreach(var hunter in hunters)
                 {
-                    var proposed=new GalleryPlan{hunter=hunter,staging=At(0,0),work=At(5,0),perch=At(11,0),landing=At(18,-2),source=At(5,1),
+                    var proposed=new GalleryPlan{hunter=hunter,staging=At(0,0),work=At(2,0),perch=At(11,0),landing=At(18,-2),source=At(2,1),
                         originals=originals,footprint=new HashSet<Cell>(originals.Select(p=>p.cell)),
-                        approach=Enumerable.Range(1,5).Select(u=>At(u,0)).ToList()};
+                        approach=Enumerable.Range(1,2).Select(u=>At(u,0)).ToList()};
                     proposed.withdrawal=new List<Cell>();int wx=proposed.perch.X,wy=proposed.perch.Y;
                     while(wx!=proposed.landing.X||wy!=proposed.landing.Y)
                     {wx+=Math.Sign(proposed.landing.X-wx);wy+=Math.Sign(proposed.landing.Y-wy);proposed.withdrawal.Add(zone.GetCell(wx,wy));}

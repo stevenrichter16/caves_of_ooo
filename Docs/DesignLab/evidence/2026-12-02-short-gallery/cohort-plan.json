@@ -1,0 +1,25 @@
+{
+  "registeredUtc": "2026-12-02T17:53:00.142374+00:00",
+  "checkpointSha256": "66c5f60a83e77b19d1230547b9c9dd85f358b86b765bd6bb60668acbfb0d34f8",
+  "recipe": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-acquisition.recipe.json",
+  "build": "authoredWindow10-shortGalleryU2-farthestLegalWorkLanding",
+  "orders": [
+    [
+      "direct-work",
+      "wait-six-work",
+      "throw-wait-clear-work"
+    ],
+    [
+      "wait-six-work",
+      "throw-wait-clear-work",
+      "direct-work"
+    ],
+    [
+      "throw-wait-clear-work",
+      "direct-work",
+      "wait-six-work"
+    ]
+  ],
+  "success": "Retain full recorded finite stock and original dagger, alive actual ascent within32 paid arm actions plus1pickup plus1ascent, and F5/F6 exact custody. All9executed, failures not replaced.",
+  "limits": "One assisted geometry; no paired RNG futures, encounter probabilities or global balance claim. Prior standalone transfer separate. Seed67 negatives retained."
+}

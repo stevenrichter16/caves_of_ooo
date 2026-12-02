@@ -1,0 +1,1430 @@
+{
+  "scope": "Shorter approach gallery under authored PaleWindow10. Core18-arm comparison, separate standalone native transfer, and finalized preregistered nine-run balanced native cohort; all negatives retained.",
+  "runs": [
+    {
+      "label": "builder-focus",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "39",
+        "result": "Passed",
+        "total": "39",
+        "passed": "39",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:50:15Z",
+        "end-time": "2026-12-02 17:50:18Z",
+        "duration": "2.8465729"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests": 39
+      },
+      "receipt": {
+        "file": "builder-focus.xml.gz",
+        "source": "/tmp/coo-design-verification-20261201/results/dl010-short-gallery-focus-01.xml",
+        "rawBytes": 34433,
+        "rawSha256": "f5d379260e9e27ed47c336b4b763846088bd5e689c136a521320c6caaf3068a3",
+        "gzip": true
+      }
+    },
+    {
+      "label": "core-comparison",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "2",
+        "result": "Passed",
+        "total": "2",
+        "passed": "0",
+        "failed": "0",
+        "inconclusive": "2",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:50:36Z",
+        "end-time": "2026-12-02 17:50:51Z",
+        "duration": "14.6904904"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests": 2
+      },
+      "receipt": {
+        "file": "core-comparison.xml.gz",
+        "source": "/tmp/coo-design-verification-20261201/results/dl010-short-gallery-work-01.xml",
+        "rawBytes": 7199,
+        "rawSha256": "202add0e539ccd14fc4390cfeda2b4218c194935a249698db97cfead4957f74b",
+        "gzip": true
+      },
+      "cases": [
+        {
+          "id": "25078",
+          "name": "GeneratedDeepColdWorkRequiresUsefulDiversion(66)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedDeepColdWorkRequiresUsefulDiversion(66)",
+          "methodname": "GeneratedDeepColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "1754437271",
+          "result": "Inconclusive",
+          "start-time": "2026-12-02 17:50:36Z",
+          "end-time": "2026-12-02 17:50:43Z",
+          "duration": "7.337731",
+          "asserts": "0",
+          "reason": "Comparison retained: production diversion did not meet the preregistered useful-work objective."
+        },
+        {
+          "id": "25079",
+          "name": "GeneratedDeepColdWorkRequiresUsefulDiversion(67)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedDeepColdWorkRequiresUsefulDiversion(67)",
+          "methodname": "GeneratedDeepColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "1162089550",
+          "result": "Inconclusive",
+          "start-time": "2026-12-02 17:50:43Z",
+          "end-time": "2026-12-02 17:50:51Z",
+          "duration": "7.328712",
+          "asserts": "0",
+          "reason": "Comparison retained: production diversion did not meet the preregistered useful-work objective."
+        }
+      ]
+    },
+    {
+      "label": "final-adjacent",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "173",
+        "result": "Passed",
+        "total": "173",
+        "passed": "173",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:59:53Z",
+        "end-time": "2026-12-02 18:00:03Z",
+        "duration": "10.6051878"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests": 39,
+        "CavesOfOoo.Tests.DensityUndergroundLayoutTests": 44,
+        "CavesOfOoo.Tests.HazardTerrainBuilderTests": 11,
+        "CavesOfOoo.Tests.PaleHearingPolicyTests": 8,
+        "CavesOfOoo.Tests.ScraperTests": 71
+      },
+      "receipt": {
+        "file": "final-adjacent.xml.gz",
+        "source": "/tmp/coo-design-verification-20261201/results/dl010-final-gallery-adjacent-01.xml",
+        "rawBytes": 153763,
+        "rawSha256": "67843a54d1900c1d152ef85ef450a7b4907626b0272c8ae570ac56763bda527a",
+        "gzip": true
+      },
+      "interpretation": "Separate173/173 adjacent selection. Overlaps prior39/152 selections; not additive unique coverage, a full-suite claim or a new player outcome."
+    }
+  ],
+  "reports": [
+    {
+      "seed": 66,
+      "receipt": {
+        "file": "seed66.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66.json",
+        "rawBytes": 133854,
+        "rawSha256": "7e371dd21d63b723aef70f8b1f562a3f505301ef443f7170b38ecae7c3e455a1",
+        "gzip": true
+      },
+      "site": {
+        "zone": "Overworld.10.11.12",
+        "source": "9139",
+        "holder": "9139",
+        "reagent": "RimeFlake",
+        "hunter": "9043",
+        "bone": "9140",
+        "dagger": "2",
+        "stair": "9032",
+        "x": 21,
+        "y": 4,
+        "bx": 19,
+        "by": 4,
+        "sx": 22,
+        "sy": 12,
+        "lx": 37,
+        "ly": 2,
+        "stock": 4,
+        "boneUnits": 1
+      },
+      "productionBenefit": false,
+      "experimentalBenefit": true,
+      "comparisons": [
+        {
+          "hearingPolicy": "production",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 14,
+              "issued": 14,
+              "ticks": 140,
+              "hp": 40,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "player",
+              "fullPaidActions": 15
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 20,
+              "issued": 20,
+              "ticks": 200,
+              "hp": 40,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "player",
+              "fullPaidActions": 21
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 15,
+              "issued": 15,
+              "ticks": 150,
+              "hp": 40,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 16
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "fixed10-experiment",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": true,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 12,
+              "issued": 12,
+              "ticks": 120,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":22,\"y\":10},\"heldBy\":[]}]",
+              "fullPaidActions": 13
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 13,
+              "issued": 13,
+              "ticks": 128,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":21,\"y\":5},\"heldBy\":[]}]",
+              "fullPaidActions": 14
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 16,
+              "issued": 16,
+              "ticks": 160,
+              "hp": 40,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 1,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 17
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "listener-interval-experiment",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": true,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 7,
+              "issued": 7,
+              "ticks": 67,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":21,\"y\":5},\"heldBy\":[]}]",
+              "fullPaidActions": 8
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 20,
+              "issued": 20,
+              "ticks": 200,
+              "hp": 24,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "player",
+              "fullPaidActions": 21
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 16,
+              "issued": 16,
+              "ticks": 160,
+              "hp": 40,
+              "resourceGain": 4,
+              "stockDebit": 4,
+              "waits": 1,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 67,
+      "receipt": {
+        "file": "seed67.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67.json",
+        "rawBytes": 124550,
+        "rawSha256": "8c42b6cb4e7721b0caab3f2bdde374df3b845a06e99763338cffd3079ed04dd1",
+        "gzip": true
+      },
+      "site": {
+        "zone": "Overworld.10.9.12",
+        "source": "2582",
+        "holder": "2582",
+        "reagent": "RimeFlake",
+        "hunter": "2483",
+        "bone": "2583",
+        "dagger": "2",
+        "stair": "2446",
+        "x": 12,
+        "y": 4,
+        "bx": 10,
+        "by": 4,
+        "sx": 22,
+        "sy": 16,
+        "lx": 28,
+        "ly": 2,
+        "stock": 3,
+        "boneUnits": 1
+      },
+      "productionBenefit": false,
+      "experimentalBenefit": false,
+      "comparisons": [
+        {
+          "hearingPolicy": "production",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 9,
+              "issued": 9,
+              "ticks": 85,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":16,\"y\":5},\"heldBy\":[]}]",
+              "fullPaidActions": 10
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 12,
+              "issued": 12,
+              "ticks": 111,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":13,\"y\":5},\"heldBy\":[]}]",
+              "fullPaidActions": 13
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 18,
+              "issued": 18,
+              "ticks": 180,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 19
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "fixed10-experiment",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 11,
+              "issued": 11,
+              "ticks": 102,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":18,\"y\":5},\"heldBy\":[]}]",
+              "fullPaidActions": 12
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 19,
+              "issued": 19,
+              "ticks": 189,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":20,\"y\":6},\"heldBy\":[]}]",
+              "fullPaidActions": 20
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 18,
+              "issued": 18,
+              "ticks": 180,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 19
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "listener-interval-experiment",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            }
+          ],
+          "prepPaid": 1,
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 8,
+              "issued": 8,
+              "ticks": 76,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":15,\"y\":6},\"heldBy\":[]}]",
+              "fullPaidActions": 9
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 13,
+              "issued": 13,
+              "ticks": 128,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":14,\"y\":6},\"heldBy\":[]}]",
+              "fullPaidActions": 14
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 15,
+              "issued": 15,
+              "ticks": 146,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":28,\"y\":2},\"heldBy\":[]}]",
+              "fullPaidActions": 16
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "seed": 66,
+      "phase": "acquisition",
+      "recipe": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-acquisition.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-acquisition.recipe.json",
+        "rawBytes": 1355,
+        "rawSha256": "db50719848e9e4daf8b1ad0dd5fcc6f2e22b949e3d7847e2ee61e553671b85b7",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-acquisition.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-acquisition.bin",
+        "rawBytes": 7523604,
+        "rawSha256": "66c5f60a83e77b19d1230547b9c9dd85f358b86b765bd6bb60668acbfb0d34f8",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "fixed10-experiment",
+      "recipe": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-fixed10-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-fixed10-experiment.recipe.json",
+        "rawBytes": 1365,
+        "rawSha256": "7c199a6c449ed29aa4afb96be591e870bf46664351c6c7d7b252248d26ae52b5",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-fixed10-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-fixed10-experiment.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "572fab611893ff09472aa834f7022d287c43ee5efab1e8b6e0922d4df44e6acc",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "listener-interval-experiment",
+      "recipe": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-listener-interval-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-listener-interval-experiment.recipe.json",
+        "rawBytes": 1385,
+        "rawSha256": "5905584c5d3ff8ae008d3efb7c3ffb2986fda95a0f57a5bfcd93f95aae13d17b",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-listener-interval-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-listener-interval-experiment.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "e8d2ce46951ab5e158860afd518fd045aefa355f9a2447093feebbd89c91ad55",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "production",
+      "recipe": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-production.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-production.recipe.json",
+        "rawBytes": 1349,
+        "rawSha256": "d655360db84c9709110a54bfc66ce47425c3f5e1276f967f6b525b2dfaeec446",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175036557-cold-work-depth12-seed66-production.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175036557-cold-work-depth12-seed66-production.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "1dae18aa8aee1aa060a1115232a2e82dc3a6727262ac4560d9b205cf2fa55cea",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "acquisition",
+      "recipe": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-acquisition.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-acquisition.recipe.json",
+        "rawBytes": 1353,
+        "rawSha256": "5321db10bc1e9047c7479b1b054bd70e3e441a89faa1584a163393a21b4d99e8",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-acquisition.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-acquisition.bin",
+        "rawBytes": 7650451,
+        "rawSha256": "f169a8ac45bb634fe372176b0c1723ed40370869b3f167206265ba044903b475",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "fixed10-experiment",
+      "recipe": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-fixed10-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-fixed10-experiment.recipe.json",
+        "rawBytes": 1363,
+        "rawSha256": "13e9cc9a0c310dfa7121d89943cf08c0858eee821985bb0efa0f3310c2c6f8b7",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-fixed10-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-fixed10-experiment.bin",
+        "rawBytes": 7651516,
+        "rawSha256": "86423328ef1116e12ea1165236576c9a898f6ce6ca38d544a8502339820d300d",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "listener-interval-experiment",
+      "recipe": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-listener-interval-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-listener-interval-experiment.recipe.json",
+        "rawBytes": 1383,
+        "rawSha256": "bb57e331f09012a43db48d0e32100bab6d4bd10dab910ec4e39f5b0908ea82d6",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-listener-interval-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-listener-interval-experiment.bin",
+        "rawBytes": 7651516,
+        "rawSha256": "f2b21535447fa0b390bb4992b375d154020547fa3fd05477711a4eb20e14fb9c",
+        "gzip": true
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "production",
+      "recipe": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-production.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-production.recipe.json",
+        "rawBytes": 1347,
+        "rawSha256": "510ba689ef97f899bf27809e60807e683a5303448abf01075286aa8ae5950e6f",
+        "gzip": true
+      },
+      "checkpoint": {
+        "file": "exports/20261202T175043865-cold-work-depth12-seed67-production.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T175043865-cold-work-depth12-seed67-production.bin",
+        "rawBytes": 7651516,
+        "rawSha256": "61aaf1b2556166fe2563d303bf3f75779978399f5533bcf3b517ca661a839d8a",
+        "gzip": true
+      }
+    }
+  ],
+  "standaloneNative": {
+    "runId": "d9b3115b397d47819cb7a236e924eb6f",
+    "complete": true,
+    "failures": 0,
+    "errors": 0,
+    "checks": [
+      "PASS work_scheduled_classic_checkpoint_resumed",
+      "PASS work_actual_ground_pickup",
+      "PASS work_generated_stock_objective_current",
+      "PASS work_declared_policy_and_bone_cost",
+      "PASS work_full_finite_deposit_harvested",
+      "PASS work_native_retreat_reaches_real_stair",
+      "PASS work_earned_units_and_original_tool_conserved",
+      "PASS work_native_ascent_changes_zone",
+      "PASS work_saved_yield_source_and_custody"
+    ],
+    "outcomes": [
+      {
+        "phase": "work-preparation",
+        "actions": 1,
+        "ticks": 10
+      },
+      {
+        "phase": "work-arm-outcome",
+        "strategy": "throw-wait-clear-work",
+        "actions": 15,
+        "waits": 0,
+        "ticks": 150,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.10.11.11"
+      }
+    ],
+    "files": [
+      {
+        "file": "standalone/report.json",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/d9b3115b397d47819cb7a236e924eb6f/report.json",
+        "rawBytes": 49704,
+        "rawSha256": "9990d30eaf48b7f4791957f6b8c468ebc81b55f12daec7a403bf03929b0c834c",
+        "gzip": false
+      },
+      {
+        "file": "standalone/work-04-native-bone-preview.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/d9b3115b397d47819cb7a236e924eb6f/work-04-native-bone-preview.png",
+        "rawBytes": 207528,
+        "rawSha256": "2895d342faa616fdc35ad0fbb519cc3e1256d7a7938d26d9a83d8a25918a0940",
+        "gzip": false
+      },
+      {
+        "file": "standalone/work-09-restored-yield-and-custody.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/d9b3115b397d47819cb7a236e924eb6f/work-09-restored-yield-and-custody.png",
+        "rawBytes": 185379,
+        "rawSha256": "815248feeb35a11a5e5de37d1be297319a5767966c0ee59c7cbe11ad00b4713a",
+        "gzip": false
+      }
+    ],
+    "frameSelection": "Two representative standalone frames: native aiming and restored custody. All cohort frames are separately selected by fixed run order; four PNGs in the whole archive."
+  },
+  "cohortPlan": {
+    "file": "cohort-plan.json",
+    "source": "/tmp/coo-short-native-cohort-plan.json",
+    "rawBytes": 1037,
+    "rawSha256": "7fcfad7eea9524781720381acf7ed06b2e4e2b522c2f5f68c87237b4df19af2a",
+    "gzip": false
+  },
+  "nativeCohort": {
+    "executionStatus": "All nine scheduled runs finished; root confirmed Editor idle and reread each final report before replacing aggregate summaries. Preliminary summaries were not used as outcomes.",
+    "aggregate": {
+      "file": "cohort-final-results.json",
+      "source": "/tmp/coo-short-native-cohort-results.json",
+      "rawBytes": 31734,
+      "rawSha256": "b71ff6cfb6dc70beeef8ffc585c56cf052e8e78f1ba586b5cd64efd06858bea7",
+      "gzip": false
+    },
+    "entries": [
+      {
+        "index": 1,
+        "strategy": "direct-work",
+        "runId": "edd9081a46034afaa0fc0cc293bbbcb9",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 16,
+          "armPaid": 15,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 24,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "direct-work",
+          "actions": 14,
+          "waits": 0,
+          "ticks": 140,
+          "startHp": 40,
+          "hp": 24,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/01-edd9081a46034afaa0fc0cc293bbbcb9/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/edd9081a46034afaa0fc0cc293bbbcb9/report.json",
+          "rawBytes": 45856,
+          "rawSha256": "4b0f0fefec77eb866fcc58902444d81f35478d25148ac693bde3c57f853eccbe",
+          "gzip": false
+        },
+        "representativeFrame": {
+          "file": "cohort/01-edd9081a46034afaa0fc0cc293bbbcb9/work-08-actual-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/edd9081a46034afaa0fc0cc293bbbcb9/work-08-actual-destination.png",
+          "rawBytes": 183307,
+          "rawSha256": "b598439ecac50d11e5d4a5222d5e21d011635c6b58bc05a89286c95a23525f7a",
+          "gzip": false
+        }
+      },
+      {
+        "index": 2,
+        "strategy": "wait-six-work",
+        "runId": "33c1a47ed58d40c6ab1d5fb07bd6ad41",
+        "complete": false,
+        "failures": 2,
+        "errors": 0,
+        "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WalkWorkRoute>d__142.MoveNext () [0x001ae] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:270 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "FAIL precondition"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "shave-rime",
+          "totalPaid": 13,
+          "armPaid": 12,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 40,
+        "lastRecordedPosition": [
+          21,
+          4
+        ],
+        "terminalStateKnown": false,
+        "armOutcome": null,
+        "ascent": null,
+        "report": {
+          "file": "cohort/02-33c1a47ed58d40c6ab1d5fb07bd6ad41/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/report.json",
+          "rawBytes": 34114,
+          "rawSha256": "2f403927b6b4587ec471a1ed853e65aec697a04f4bc80dd5b1dc6059e8876478",
+          "gzip": false
+        },
+        "interpretation": "Reporting failed in Snapshot; terminal game state unknown. Last recorded values are not final totals/HP or death evidence."
+      },
+      {
+        "index": 3,
+        "strategy": "throw-wait-clear-work",
+        "runId": "e9b2e77e75824f649ed9319ef21218df",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 17,
+          "armPaid": 16,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 40,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "throw-wait-clear-work",
+          "actions": 15,
+          "waits": 0,
+          "ticks": 150,
+          "startHp": 40,
+          "hp": 40,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/03-e9b2e77e75824f649ed9319ef21218df/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/e9b2e77e75824f649ed9319ef21218df/report.json",
+          "rawBytes": 49696,
+          "rawSha256": "64626d97c499f3706661e3b1575a5f6e9125f6a6e5ff66651323548999494774",
+          "gzip": false
+        },
+        "representativeFrame": {
+          "file": "cohort/03-e9b2e77e75824f649ed9319ef21218df/work-08-actual-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/e9b2e77e75824f649ed9319ef21218df/work-08-actual-destination.png",
+          "rawBytes": 183585,
+          "rawSha256": "6c746b8bc59005910642dfc05892a93a2e6c155c5309cea80da814b92739cbec",
+          "gzip": false
+        }
+      },
+      {
+        "index": 4,
+        "strategy": "wait-six-work",
+        "runId": "971ee6a7a0994d7782646fa2d7224c60",
+        "complete": false,
+        "failures": 2,
+        "errors": 0,
+        "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<NativeDaggerWork>d__145.MoveNext () [0x0046d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:307 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "FAIL precondition"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "shave-rime",
+          "totalPaid": 12,
+          "armPaid": 11,
+          "waits": 0,
+          "resource": 3
+        },
+        "lastRecordedHp": 40,
+        "lastRecordedPosition": [
+          21,
+          4
+        ],
+        "terminalStateKnown": false,
+        "armOutcome": null,
+        "ascent": null,
+        "report": {
+          "file": "cohort/04-971ee6a7a0994d7782646fa2d7224c60/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/971ee6a7a0994d7782646fa2d7224c60/report.json",
+          "rawBytes": 31312,
+          "rawSha256": "21bd30c108a35cefe60c64eda1fd0c85fb5ce1dbff583e2ddf4c80d1a1bb3eaf",
+          "gzip": false
+        },
+        "interpretation": "Reporting failed in Snapshot; terminal game state unknown. Last recorded values are not final totals/HP or death evidence."
+      },
+      {
+        "index": 5,
+        "strategy": "throw-wait-clear-work",
+        "runId": "6fd0311411e44ff9b4f981854c953dd7",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 18,
+          "armPaid": 17,
+          "waits": 1,
+          "resource": 4
+        },
+        "lastRecordedHp": 40,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "throw-wait-clear-work",
+          "actions": 16,
+          "waits": 1,
+          "ticks": 160,
+          "startHp": 40,
+          "hp": 40,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/05-6fd0311411e44ff9b4f981854c953dd7/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/6fd0311411e44ff9b4f981854c953dd7/report.json",
+          "rawBytes": 51232,
+          "rawSha256": "127c2cda0ed4845d8aecff4dc0e22a0b6f6246c1025924a0f9071104fc578178",
+          "gzip": false
+        }
+      },
+      {
+        "index": 6,
+        "strategy": "direct-work",
+        "runId": "4abc9d99e86849d48efd762778e3e6ef",
+        "complete": false,
+        "failures": 2,
+        "errors": 0,
+        "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WalkWorkRoute>d__142.MoveNext () [0x001ae] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:270 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "FAIL precondition"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "walk",
+          "totalPaid": 12,
+          "armPaid": 11,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 12,
+        "lastRecordedPosition": [
+          21,
+          9
+        ],
+        "terminalStateKnown": false,
+        "armOutcome": null,
+        "ascent": null,
+        "report": {
+          "file": "cohort/06-4abc9d99e86849d48efd762778e3e6ef/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/4abc9d99e86849d48efd762778e3e6ef/report.json",
+          "rawBytes": 34007,
+          "rawSha256": "d24d9c8e7910435871a349e808f3b86ef91af595993620f5c80df79d82d4571b",
+          "gzip": false
+        },
+        "interpretation": "Reporting failed in Snapshot; terminal game state unknown. Last recorded values are not final totals/HP or death evidence."
+      },
+      {
+        "index": 7,
+        "strategy": "throw-wait-clear-work",
+        "runId": "e676af6913a247759dfcc0fe4e76daef",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 18,
+          "armPaid": 17,
+          "waits": 1,
+          "resource": 4
+        },
+        "lastRecordedHp": 40,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "throw-wait-clear-work",
+          "actions": 16,
+          "waits": 1,
+          "ticks": 160,
+          "startHp": 40,
+          "hp": 40,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":37,\"Item2\":2}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/07-e676af6913a247759dfcc0fe4e76daef/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/e676af6913a247759dfcc0fe4e76daef/report.json",
+          "rawBytes": 51232,
+          "rawSha256": "3ff7d764aded5bbfc543634c4e33893729baaa4430d375dd80819772d0c2ab72",
+          "gzip": false
+        }
+      },
+      {
+        "index": 8,
+        "strategy": "direct-work",
+        "runId": "66ff960744b045e3a440f46fd6a04f69",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 16,
+          "armPaid": 15,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 2,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "direct-work",
+          "actions": 14,
+          "waits": 0,
+          "ticks": 140,
+          "startHp": 40,
+          "hp": 2,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/08-66ff960744b045e3a440f46fd6a04f69/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/66ff960744b045e3a440f46fd6a04f69/report.json",
+          "rawBytes": 45213,
+          "rawSha256": "c1027ad2c41f28d92327de5604ce05f1567374e9f7d27a9c883c887623f434e1",
+          "gzip": false
+        }
+      },
+      {
+        "index": 9,
+        "strategy": "wait-six-work",
+        "runId": "25b3469182264ac3b9f47428b67434f2",
+        "complete": true,
+        "failures": 0,
+        "errors": 0,
+        "fatal": null,
+        "checks": [
+          "PASS work_scheduled_classic_checkpoint_resumed",
+          "PASS work_actual_ground_pickup",
+          "PASS work_generated_stock_objective_current",
+          "PASS work_declared_policy_and_bone_cost",
+          "PASS work_full_finite_deposit_harvested",
+          "PASS work_native_retreat_reaches_real_stair",
+          "PASS work_earned_units_and_original_tool_conserved",
+          "PASS work_native_ascent_changes_zone",
+          "PASS work_saved_yield_source_and_custody"
+        ],
+        "lastRecordedAction": {
+          "phase": "work-native-action",
+          "action": "ascend",
+          "totalPaid": 22,
+          "armPaid": 21,
+          "waits": 0,
+          "resource": 4
+        },
+        "lastRecordedHp": 11,
+        "lastRecordedPosition": [
+          39,
+          13
+        ],
+        "terminalStateKnown": true,
+        "armOutcome": {
+          "phase": "work-arm-outcome",
+          "strategy": "wait-six-work",
+          "actions": 20,
+          "waits": 0,
+          "ticks": 200,
+          "startHp": 40,
+          "hp": 11,
+          "reagentGain": 4,
+          "stockDebit": 4,
+          "bone": "[{\"id\":\"9140\",\"carried\":1,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+          "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+        },
+        "ascent": {
+          "phase": "work-native-ascent",
+          "actions": 1,
+          "destination": "Overworld.10.11.11"
+        },
+        "report": {
+          "file": "cohort/09-25b3469182264ac3b9f47428b67434f2/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/25b3469182264ac3b9f47428b67434f2/report.json",
+          "rawBytes": 54014,
+          "rawSha256": "e7ef328a791b93a6885bf8231da7e7051e02f4cf81cb9e50a75e3c98449a9dc5",
+          "gzip": false
+        }
+      }
+    ],
+    "completionCounts": {
+      "throw-wait-clear-work": 3,
+      "wait-six-work": 1,
+      "direct-work": 2
+    },
+    "limits": "Verified completions from one assisted geometry, three per strategy, not success probabilities. Three reporting failures have unknown terminal game state; none replaced. Standalone is separate."
+  }
+}

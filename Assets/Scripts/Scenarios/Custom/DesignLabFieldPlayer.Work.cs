@@ -20,6 +20,7 @@ namespace CavesOfOoo.Scenarios.Custom
         public string strategy = "throw-wait-clear-work";
         public Site site;
         public Point sourceAt;
+        public object acquisition;
         [Serializable] public sealed class Point { public int x, y; }
         [Serializable] public sealed class Site
         {
@@ -28,17 +29,21 @@ namespace CavesOfOoo.Scenarios.Custom
         }
         public void Validate()
         {
+            bool quiet=phase=="quiet-work";
             if ((seed != 66 && seed != 67) || ((depth != 9 || tier != 4) && (depth != 12 || tier != 5))
-                || phase != "acquisition" || site == null || sourceAt == null
-                || (strategy != "direct-work" && strategy != "wait-six-work" && strategy != "throw-wait-clear-work"))
-                throw new InvalidOperationException("Work witness needs a fresh reserved acquisition recipe and declared production strategy.");
+                || (phase != "acquisition"&&!quiet) || site == null || sourceAt == null
+                || (quiet ? depth!=9||tier!=4||!string.IsNullOrEmpty(site.hunter)||acquisition==null
+                    ||(strategy!="direct-work"&&strategy!="unnecessary-throw-work")
+                    :strategy != "direct-work" && strategy != "wait-six-work" && strategy != "throw-wait-clear-work"))
+                throw new InvalidOperationException("Work witness needs a reserved acquisition or quiet-work recipe and its declared production strategy.");
             if (string.IsNullOrWhiteSpace(checkpointFile) || checkpointFile != Path.GetFileName(checkpointFile)
                 || checkpointFile.IndexOfAny(new[] { '/', '\\' }) >= 0 || !checkpointFile.EndsWith(".bin", StringComparison.Ordinal)
                 || checkpointSha256 == null || checkpointSha256.Length != 64 || checkpointSha256.Any(c => !Uri.IsHexDigit(c)))
                 throw new InvalidOperationException("Work checkpoint needs a clone-local basename and SHA256.");
-            if (new[] { playerId, checkpointZone, site.zone, site.source, site.holder, site.reagent, site.hunter, site.bone, site.dagger, site.stair }.Any(string.IsNullOrWhiteSpace)
+            if (new[] { playerId, checkpointZone, site.zone, site.source, site.holder, site.reagent, site.bone, site.dagger, site.stair }.Any(string.IsNullOrWhiteSpace)
+                ||(!quiet&&string.IsNullOrWhiteSpace(site.hunter))
                 || checkpointZone != site.zone || WorldMap.FromZoneID(site.zone).z != depth || checkpointTick < 0
-                || site.stock <= 0 || site.stock > SourceStockPart.MaxCapacity || site.boneUnits <= 0 || boneQuantity != site.boneUnits
+                || site.stock <= 0 || site.stock > SourceStockPart.MaxCapacity || site.boneUnits <= 0 || (!quiet&&boneQuantity != site.boneUnits)
                 || playerX != site.bx || playerY != site.by
                 || new[] { (playerX, playerY), (site.x, site.y), (site.sx, site.sy), (site.lx, site.ly), (sourceAt.x, sourceAt.y) }
                     .Any(p => p.Item1 < 0 || p.Item2 < 0 || p.Item1 >= Zone.Width || p.Item2 >= Zone.Height))
@@ -48,12 +53,13 @@ namespace CavesOfOoo.Scenarios.Custom
 
     public sealed partial class DesignLabFieldPlayer
     {
-        const string WorkFixtureDescription = "Reserved seed66/67 generated cold-work acquisition checkpoint. Verified isolated import and native boot C, followed by actual ground pickup; one graph is retained. The initial approach and exact-source C/inventory menu host entries are assisted. Menu row/option selection, throw, waits, walking, ascent and F5/F6 use native keys. Full generated-map/body knowledge assists route replanning. Authored production PaleStalker/Matriarch hearing Window10 is retained; no actor, stock, gear, goal or RNG edits. After throwing, walking starts immediately: a shared eight-wait budget gates only the next approach cell against the currently visible hunter's hearing radius, then gates the work cell before each shave. Pickup preparation is separate; work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.";
-        const string WorkCanVerify = "Actual loose-Bone acquisition, one-unit throw with remaining-unit custody, finite shared-source work through the original dagger, generated retreat/ascent, and exact harvested-stock/Bone/dagger custody through in-session F5/F6. A native replay transfers a declared policy; it does not alone establish comparative usefulness.";
+        string WorkFixtureDescription => IsQuietWork ? QuietWorkFixtureDescription : "Reserved seed66/67 generated cold-work acquisition checkpoint. Verified isolated import and native boot C, followed by actual ground pickup; one graph is retained. The initial approach and exact-source C/inventory menu host entries are assisted. Menu row/option selection, throw, waits, walking, ascent and F5/F6 use native keys. Full generated-map/body knowledge assists route replanning. Authored production PaleStalker/Matriarch hearing Window10 is retained; no actor, stock, gear, goal or RNG edits. After throwing, walking starts immediately: a shared eight-wait budget gates only the next approach cell against the currently visible hunter's hearing radius, then gates the work cell before each shave. Pickup preparation is separate; work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.";
+        string WorkCanVerify => IsQuietWork ? QuietWorkCanVerify : "Actual loose-Bone acquisition, one-unit throw with remaining-unit custody, finite shared-source work through the original dagger, generated retreat/ascent, and exact harvested-stock/Bone/dagger custody through in-session F5/F6. A native replay transfers a declared policy; it does not alone establish comparative usefulness.";
         const string WorkCannotVerify = "No uncoached discovery, full surface journey, matched-RNG counterfactual, general encounter frequency/balance, fresh-process Continue, human comprehension or enjoyment. Production load normalizes the saved graph and resets AI RNG. Hidden hunters are never treated as observed clearance. No retry or replacement site after refusal.";
         DesignLabWorkFixture workFixture;
         int workBasePaid, workLimit = 8, workWaits;
         string workThrownId;
+        Entity workActor;
         bool workClatterAccepted;
         sealed class WorkClatterReceipt { public int x, y, tick; }
         DesignLabWorkFixture.Site WorkSite => workFixture.site;
@@ -61,6 +67,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator RunGeneratedWork()
         {
             yield return ResumeVerifiedCheckpoint(workFixture.checkpointFile, workFixture.checkpointSha256, workFixture, "work");
+            workActor=Player;
             Require(Manager.WorldSeed == workFixture.seed && Player.ID == workFixture.playerId && Zone.ZoneID == workFixture.checkpointZone
                 && input.TurnManager.TickCount == workFixture.checkpointTick && At.X == workFixture.playerX && At.Y == workFixture.playerY,
                 "native resume retains exact scheduled acquisition identity, place and clock");
@@ -73,21 +80,27 @@ namespace CavesOfOoo.Scenarios.Custom
                 "loaded work site is an ordinary Spread cave at its reserved depth and tier");
             daggerId = WorkSite.dagger; var dagger = FindOwned(daggerId); var source = Zone;
             hunter = WorkEntity(source, WorkSite.hunter);
-            Require(dagger?.BlueprintName == "Dagger" && hunter?.GetPart<HuntsBySoundPart>() != null
+            Require(dagger?.BlueprintName == "Dagger" && (IsQuietWork ? !source.GetReadOnlyEntities().Any(e=>e.HasPart<HuntsBySoundPart>()) : hunter?.GetPart<HuntsBySoundPart>() != null)
                 && source.GetReadOnlyEntities().Where(e => e.HasPart<HuntsBySoundPart>()).All(e => e.GetPart<HuntsBySoundPart>().Window == 10),
-                "original dagger and production hearing owners are present");
+                "original dagger and declared quiet or production-hearing encounter are present");
             var resource = WorkEntity(source, WorkSite.source); var resourceCell = source.GetEntityCell(resource);
             Require(resourceCell != null && resourceCell.X == workFixture.sourceAt.x && resourceCell.Y == workFixture.sourceAt.y,
                 "exact generated work source remains at its recorded cell");
             Check("work_scheduled_classic_checkpoint_resumed", Player.GetProperty(StartingBuildService.PropertyName) == "classic" && !DebugInvincibility.IsEnabled(Player));
-            var bone = WorkEntity(source, WorkSite.bone);
-            Require(bone?.BlueprintName == "Bone" && source.GetEntityCell(bone) == At && FindOwned(WorkSite.bone) == null
-                && Units(bone) == WorkSite.boneUnits, "actual recorded loose Bone waits at the acquisition cell");
-            yield return Capture("work-01-before-actual-pickup");
+            var bone = IsQuietWork ? FindOwned(WorkSite.bone) : WorkEntity(source, WorkSite.bone);
+            if(IsQuietWork)yield return VerifyQuietWorkPreparation(bone,source);
+            else
+            {
+                Require(bone?.BlueprintName == "Bone" && source.GetEntityCell(bone) == At && FindOwned(WorkSite.bone) == null
+                    && Units(bone) == WorkSite.boneUnits, "actual recorded loose Bone waits at the acquisition cell");
+                yield return Capture("work-01-before-actual-pickup");
+            }
             Require(Diag.IsRecordEnabled("turn", "End"), "player turn diagnostics are available");
             accessPaid = 0; accessTrace = Diag.Snapshot(1).LastOrDefault().TraceId;
             Require(!string.IsNullOrEmpty(accessTrace), "work paid-action diagnostic boundary exists");
             int prepTick = input.TurnManager.TickCount;
+            if(!IsQuietWork)
+            {
             RequireWorkReady(); yield return Tap(Key.G);
             if (State == "PickupOpen")
             {
@@ -101,6 +114,7 @@ namespace CavesOfOoo.Scenarios.Custom
             Check("work_actual_ground_pickup", FindOwned(WorkSite.bone) == bone && source.GetEntityCell(bone) == null
                 && Units(bone) == WorkSite.boneUnits && input.TurnManager.TickCount > prepTick);
             Require(FindOwned(WorkSite.bone) == bone && At.X == WorkSite.bx && At.Y == WorkSite.by, "actual pickup leaves the recorded stack at staging");
+            }
             observations.Add(new { phase = "work-preparation", actions = accessPaid, ticks = input.TurnManager.TickCount - prepTick, snapshot = Snapshot() });
             workBasePaid = accessPaid; workLimit = 32;
             int startTick = input.TurnManager.TickCount, startHp = Player.GetStatValue("Hitpoints"), initialUnits = WorkUnits();
@@ -110,9 +124,10 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(initialStock == WorkSite.stock, "prepared source still has the predeclared finite stock");
             if (workFixture.strategy == "wait-six-work")
                 for (int n = 0; n < 6; n++) { RequireWorkReady(); yield return Tap(Key.Period); yield return Settled(); WorkActionObserved("wait-before-work"); }
-            if (workFixture.strategy == "throw-wait-clear-work")
+            bool diversion=workFixture.strategy=="throw-wait-clear-work";
+            if (diversion || workFixture.strategy == "unnecessary-throw-work")
             {
-                Require(CombatIntentReadout.IsVisibleActor(hunter, source), "selected hunter is currently visible before choosing diversion");
+                if(diversion)Require(CombatIntentReadout.IsVisibleActor(hunter, source), "selected hunter is currently visible before choosing diversion");
                 var landing = source.GetCell(WorkSite.lx, WorkSite.ly);
                 var trace = ThrowTrajectory.Trace(source, Player, bone, ThrowIntent.Ground(landing.X, landing.Y), HandlingService.GetThrowRange(Player, bone), true);
                 Require(landing.IsVisible && trace.RestCell == landing && trace.HitEntity == null && !trace.BlockedBySolid && !trace.Uncertain && !trace.AmbiguousContact,
@@ -148,23 +163,23 @@ namespace CavesOfOoo.Scenarios.Custom
                 var thrown = source.GetReadOnlyEntities().SingleOrDefault(e => e.BlueprintName == "Bone" && !prior.Contains(e.ID));
                 Require(thrown != null && source.GetEntityCell(thrown) == landing && Units(thrown) == 1, "actual thrown unit is at the recorded landing");
                 workThrownId = thrown.ID;
-                workClatterAccepted = clatterRecords.Any(r => r.ActorId == hunter.ID && r.TargetId == workThrownId
+                workClatterAccepted = hunter!=null && clatterRecords.Any(r => r.ActorId == hunter.ID && r.TargetId == workThrownId
                     && JsonConvert.DeserializeObject<WorkClatterReceipt>(r.PayloadJson) is { } sound
                     && sound.x == landing.X && sound.y == landing.Y && sound.tick == throwTick);
                 observations.Add(new { phase = "work-selected-clatter-receipt", accepted = workClatterAccepted,
-                    hunter = hunter.ID, bone = workThrownId, landing = new[] { landing.X, landing.Y }, throwTick, records = clatterRecords });
-                Require(workClatterAccepted, "selected hunter accepted this exact landed Bone before scheduler response; ignored throws are not diversion evidence");
+                    hunter = hunter?.ID, bone = workThrownId, landing = new[] { landing.X, landing.Y }, throwTick, records = clatterRecords });
+                if(diversion)Require(workClatterAccepted, "selected hunter accepted this exact landed Bone before scheduler response; ignored throws are not diversion evidence");
                 Require(WorkSite.boneUnits == 1 ? FindOwned(WorkSite.bone) == null : FindOwned(WorkSite.bone) == bone && Units(bone) == WorkSite.boneUnits - 1,
                     "throw spends one actual Bone and preserves all remaining units");
             }
             Check("work_declared_policy_and_bone_cost", NativeBoneState(source) != null
                 && (workFixture.strategy != "throw-wait-clear-work" || workClatterAccepted));
             yield return Capture("work-05-policy-result");
-            yield return WalkWorkRoute(WorkSite.x, WorkSite.y, workThrownId != null);
+            yield return WalkWorkRoute(WorkSite.x, WorkSite.y, diversion && workThrownId != null);
             while (WorkUnits() - initialUnits < WorkSite.stock)
             {
                 Require(At.X == WorkSite.x && At.Y == WorkSite.y, "player remains at the chosen work cell");
-                if (workThrownId != null) yield return WaitForWorkClearance(new[] { (WorkSite.x, WorkSite.y) }, "work-clearance");
+                if (diversion && workThrownId != null) yield return WaitForWorkClearance(new[] { (WorkSite.x, WorkSite.y) }, "work-clearance");
                 int stockBefore = NativeWorkStock(source), unitsBefore = WorkUnits();
                 yield return NativeDaggerWork(resource, dagger);
                 Require(NativeWorkStock(source) == stockBefore - 1 && WorkUnits() == unitsBefore + 1,
@@ -219,6 +234,25 @@ namespace CavesOfOoo.Scenarios.Custom
         }
         void WorkActionObserved(string action)
         {
+            // Death can remove the original actor before the shared Snapshot
+            // reads At.X/Y. Preserve the observation without inventing a cell.
+            var canonicalZone=workActor?.SpatialZone;
+            var cell=canonicalZone==null||workActor==null?null:canonicalZone.GetEntityCell(workActor);
+            int? hp=workActor?.GetStatValue("Hitpoints");
+            bool deathHandled=workActor!=null&&CombatSystem.IsDeathHandled(workActor);
+            if(workActor==null||Player!=workActor||cell==null||canonicalZone!=Zone||hp<=0||deathHandled)
+            {
+                var records=Diag.Snapshot(Diag.BufferCapacity).ToList();int boundary=records.FindLastIndex(r=>r.TraceId==accessTrace);
+                int? paid=boundary<0||workActor==null?(int?)null:accessPaid+records.Skip(boundary+1)
+                    .Count(r=>r.Category=="turn"&&r.Kind=="End"&&r.ActorId==workActor.ID);
+                observations.Add(new{phase="work-native-terminal-actor",action,originalActor=workActor?.ID,inputActor=Player?.ID,
+                    hp,deathHandled,canonicalZone=canonicalZone?.ZoneID,currentZone=Zone?.ZoneID,
+                    placement=cell==null?null:new[]{cell.X,cell.Y},tick=input.TurnManager?.TickCount,
+                    paidIncludingTerminalAction=paid,armPaid=paid-workBasePaid,
+                    reason=deathHandled||hp<=0?"explicit-death-state":"actor-or-canonical-placement-unavailable"});
+                Require(false,"original work actor is dead, replaced or no longer canonically placed; explicit terminal observation retained");
+                return;
+            }
             int before = accessPaid; ObserveAccessPaidActions();
             observations.Add(new { phase = "work-native-action", action, totalPaid = accessPaid, armPaid = accessPaid - workBasePaid,
                 waits = workWaits, resource = WorkUnits(), snapshot = Snapshot() });

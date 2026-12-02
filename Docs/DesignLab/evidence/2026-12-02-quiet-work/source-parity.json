@@ -1,0 +1,8 @@
+{
+  "scope": "Exact staged ResourceWork fixture used for the initial quiet runs. Read from Git INDEX, not the subsequently changed live worktree or clone. Bounded fixture source snapshot only.",
+  "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+  "snapshot": "ResourceWork.cs.gz",
+  "rawBytes": 46285,
+  "rawSha256": "2f6b0396365cb94d5b7be4762696d7ae09a66fa377aa7a5fbe9e4df085f66703",
+  "origin": "git show :Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs"
+}

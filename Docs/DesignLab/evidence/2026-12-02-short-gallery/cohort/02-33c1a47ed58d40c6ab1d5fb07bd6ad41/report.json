@@ -1,0 +1,233 @@
+{
+  "runId": "33c1a47ed58d40c6ab1d5fb07bd6ad41",
+  "complete": false,
+  "failures": 2,
+  "errors": 0,
+  "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:344 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer.WorkActionObserved (System.String action) [0x0000d] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WalkWorkRoute>d__142.MoveNext () [0x001ae] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:270 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+  "seconds": 8.7815354,
+  "checks": [
+    "PASS work_scheduled_classic_checkpoint_resumed",
+    "PASS work_actual_ground_pickup",
+    "PASS work_generated_stock_objective_current",
+    "PASS work_declared_policy_and_bone_cost",
+    "PASS work_full_finite_deposit_harvested",
+    "FAIL precondition"
+  ],
+  "observations": [
+    {
+      "phase": "work-checkpoint-import",
+      "recipe": {
+        "seed": 66,
+        "depth": 12,
+        "tier": 5,
+        "checkpointTick": 10,
+        "playerX": 19,
+        "playerY": 4,
+        "boneQuantity": 1,
+        "phase": "acquisition",
+        "checkpointFile": "20261202T175036557-cold-work-depth12-seed66-acquisition.bin",
+        "checkpointSha256": "66c5f60a83e77b19d1230547b9c9dd85f358b86b765bd6bb60668acbfb0d34f8",
+        "checkpointZone": "Overworld.10.11.12",
+        "playerId": "1",
+        "strategy": "wait-six-work",
+        "site": {
+          "zone": "Overworld.10.11.12",
+          "source": "9139",
+          "holder": "9139",
+          "reagent": "RimeFlake",
+          "hunter": "9043",
+          "bone": "9140",
+          "dagger": "2",
+          "stair": "9032",
+          "x": 21,
+          "y": 4,
+          "bx": 19,
+          "by": 4,
+          "sx": 22,
+          "sy": 12,
+          "lx": 37,
+          "ly": 2,
+          "stock": 4,
+          "boneUnits": 1
+        },
+        "sourceAt": {
+          "x": 21,
+          "y": 5
+        },
+        "acquisition": null
+      },
+      "bytes": 7523604,
+      "boundary": "Verified raw checkpoint wrapped as Quick gzip in owned audit root; no owner save or preference is imported. Native boot C performs production load normalization."
+    },
+    {
+      "name": "work-01-before-actual-pickup",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":30,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "pickup",
+      "totalPaid": 1,
+      "armPaid": 1,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-preparation",
+      "actions": 1,
+      "ticks": 10,
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 2,
+      "armPaid": 1,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":6},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 3,
+      "armPaid": 2,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":28,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 4,
+      "armPaid": 3,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":27,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 5,
+      "armPaid": 4,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":28,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 6,
+      "armPaid": 5,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":28,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "wait-before-work",
+      "totalPaid": 7,
+      "armPaid": 6,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-05-policy-result",
+      "state": "Normal",
+      "snapshot": "{\"tick\":80,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[19,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":29,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 8,
+      "armPaid": 7,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":90,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[20,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":28,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "walk",
+      "totalPaid": 9,
+      "armPaid": 8,
+      "waits": 0,
+      "resource": 0,
+      "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":27,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-0",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":100,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":27,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 10,
+      "armPaid": 9,
+      "waits": 0,
+      "resource": 1,
+      "snapshot": "{\"tick\":110,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":26,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-1",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":110,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":26,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 11,
+      "armPaid": 10,
+      "waits": 0,
+      "resource": 2,
+      "snapshot": "{\"tick\":120,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":2}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":25,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-2",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":120,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":2}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":25,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 12,
+      "armPaid": 11,
+      "waits": 0,
+      "resource": 3,
+      "snapshot": "{\"tick\":130,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":3}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":24,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-menu-3",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":130,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":3}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":24,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"You pick up bone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "work-native-action",
+      "action": "shave-rime",
+      "totalPaid": 13,
+      "armPaid": 12,
+      "waits": 0,
+      "resource": 4,
+      "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":22,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "work-06-earned-reagents-and-spent-source",
+      "state": "Normal",
+      "snapshot": "{\"tick\":140,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.11.12\",\"player\":\"1\",\"position\":[21,4],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9233\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9234\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9235\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9236\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"9140\",\"BlueprintName\":\"Bone\",\"count\":1},{\"ID\":\"9237\",\"BlueprintName\":\"RimeFlake\",\"count\":4}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"9043\",\"position\":{\"Item1\":22,\"Item2\":4},\"target\":\"1\"},\"effects\":[],\"messages\":[\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You shave rime flake from the sheet ice. It rings.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-01-before-actual-pickup.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-05-policy-result.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-menu-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-menu-1.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-menu-2.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-menu-3.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/33c1a47ed58d40c6ab1d5fb07bd6ad41/work-06-earned-reagents-and-spent-source.png"
+  ],
+  "fixture": "Reserved seed66/67 generated cold-work acquisition checkpoint. Verified isolated import and native boot C, followed by actual ground pickup; one graph is retained. The initial approach and exact-source C/inventory menu host entries are assisted. Menu row/option selection, throw, waits, walking, ascent and F5/F6 use native keys. Full generated-map/body knowledge assists route replanning. Authored production PaleStalker/Matriarch hearing Window10 is retained; no actor, stock, gear, goal or RNG edits. After throwing, walking starts immediately: a shared eight-wait budget gates only the next approach cell against the currently visible hunter's hearing radius, then gates the work cell before each shave. Pickup preparation is separate; work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.",
+  "canVerify": "Actual loose-Bone acquisition, one-unit throw with remaining-unit custody, finite shared-source work through the original dagger, generated retreat/ascent, and exact harvested-stock/Bone/dagger custody through in-session F5/F6. A native replay transfers a declared policy; it does not alone establish comparative usefulness.",
+  "cannotVerify": "No uncoached discovery, full surface journey, matched-RNG counterfactual, general encounter frequency/balance, fresh-process Continue, human comprehension or enjoyment. Production load normalizes the saved graph and resets AI RNG. Hidden hunters are never treated as observed clearance. No retry or replacement site after refusal."
+}

@@ -1,0 +1,475 @@
+{
+  "scope": "Initial quiet core contrast with exact INDEX2f6b fixture, followed by separate seed66 direct and unnecessary-throw native continuations from the same already-acquired checkpoint. No native pickup; all prior prep and transfer assistance retained.",
+  "envelope": {
+    "id": "2",
+    "testcasecount": "2",
+    "result": "Passed",
+    "total": "2",
+    "passed": "2",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-12-02 17:47:17Z",
+    "end-time": "2026-12-02 17:47:21Z",
+    "duration": "3.7749713"
+  },
+  "cases": [
+    {
+      "id": "25081",
+      "name": "GeneratedQuietColdWorkPrefersDirect(66)",
+      "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedQuietColdWorkPrefersDirect(66)",
+      "methodname": "GeneratedQuietColdWorkPrefersDirect",
+      "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+      "runstate": "Runnable",
+      "seed": "1684521688",
+      "result": "Passed",
+      "start-time": "2026-12-02 17:47:17Z",
+      "end-time": "2026-12-02 17:47:19Z",
+      "duration": "1.944406",
+      "asserts": "0"
+    },
+    {
+      "id": "25082",
+      "name": "GeneratedQuietColdWorkPrefersDirect(67)",
+      "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedQuietColdWorkPrefersDirect(67)",
+      "methodname": "GeneratedQuietColdWorkPrefersDirect",
+      "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+      "runstate": "Runnable",
+      "seed": "610782464",
+      "result": "Passed",
+      "start-time": "2026-12-02 17:47:19Z",
+      "end-time": "2026-12-02 17:47:21Z",
+      "duration": "1.793653",
+      "asserts": "0"
+    }
+  ],
+  "xml": {
+    "file": "quiet-work.xml.gz",
+    "source": "/tmp/coo-design-verification-20261201/results/dl010-quiet-cold-work-01.xml",
+    "rawBytes": 5320,
+    "rawSha256": "cf0cbafc0128a210d815cec8526011b051c7ef2f0ea8e2d6c9de348a89c05b7d"
+  },
+  "reports": [
+    {
+      "seed": 66,
+      "receipt": {
+        "file": "seed66.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174717529-quiet-cold-work-depth9-seed66.json",
+        "rawBytes": 18777,
+        "rawSha256": "0ee3b3a471a5ee3dfe6af044b025f6a45e1281794b6554860d166ec6d6565edb"
+      },
+      "recipe": {
+        "file": "seed66.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174717529-quiet-cold-work-depth9-seed66.recipe.json",
+        "rawBytes": 2421,
+        "rawSha256": "59d148c9d834cd8e61f6cba085427b4eebfed22e16455866722d61422dc0ec37"
+      },
+      "checkpoint": {
+        "file": "seed66.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174717529-quiet-cold-work-depth9-seed66.bin",
+        "rawBytes": 6993091,
+        "rawSha256": "38fe05083a966683970d1ec53c5eac653cfd64250a8c7c0dd3072149b6fcaa26"
+      },
+      "site": {
+        "zone": "Overworld.9.10.9",
+        "source": "6348",
+        "holder": "6348",
+        "reagent": "RimeFlake",
+        "hunter": null,
+        "bone": "3089",
+        "dagger": "2",
+        "stair": "6309",
+        "x": 56,
+        "y": 13,
+        "bx": 56,
+        "by": 13,
+        "sx": 68,
+        "sy": 22,
+        "lx": 56,
+        "ly": 11,
+        "stock": 4,
+        "boneUnits": 5
+      },
+      "acquisition": {
+        "zone": "Overworld.10.9.9",
+        "ownerId": "3088",
+        "custody": "container",
+        "acquisitionX": 43,
+        "acquisitionY": 17,
+        "prep": {
+          "strategy": "actual-acquisition-and-assisted-carry",
+          "stop": null,
+          "paid": 2,
+          "issued": 2,
+          "ticks": 20,
+          "hp": 40,
+          "resourceGain": 0,
+          "stockDebit": 0,
+          "waits": 0,
+          "threw": false,
+          "acceptedSelectedClatter": false,
+          "reached": false,
+          "complete": false,
+          "roundtrip": false,
+          "boneCustody": null,
+          "steps": [
+            {
+              "action": "acquire-actual-bone",
+              "paid": 1,
+              "tick": 20,
+              "hp": 40,
+              "player": {
+                "x": 43,
+                "y": 17
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            },
+            {
+              "action": "wait-after-assisted-carry",
+              "paid": 2,
+              "tick": 30,
+              "hp": 40,
+              "player": {
+                "x": 56,
+                "y": 13
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            }
+          ]
+        }
+      },
+      "prepPaid": 2,
+      "arms": [
+        {
+          "strategy": "direct-work",
+          "stop": "full-deposit-at-upstair-alive",
+          "paid": 16,
+          "issued": 16,
+          "ticks": 160,
+          "hp": 40,
+          "resourceGain": 4,
+          "stockDebit": 4,
+          "waits": 0,
+          "threw": false,
+          "acceptedSelectedClatter": false,
+          "reached": true,
+          "complete": true,
+          "roundtrip": true,
+          "boneCustody": "player",
+          "fullPaidActions": 18
+        },
+        {
+          "strategy": "unnecessary-throw-work",
+          "stop": "full-deposit-at-upstair-alive",
+          "paid": 17,
+          "issued": 17,
+          "ticks": 170,
+          "hp": 40,
+          "resourceGain": 4,
+          "stockDebit": 4,
+          "waits": 0,
+          "threw": true,
+          "acceptedSelectedClatter": false,
+          "reached": true,
+          "complete": true,
+          "roundtrip": true,
+          "boneCustody": "player; split=[{\"ID\":\"91e43fadcc334cb3952ca637678ddbc9\",\"at\":{\"x\":56,\"y\":11},\"heldBy\":[]}]",
+          "fullPaidActions": 19
+        }
+      ],
+      "directPreferred": true
+    },
+    {
+      "seed": 67,
+      "receipt": {
+        "file": "seed67.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174719444-quiet-cold-work-depth9-seed67.json",
+        "rawBytes": 26538,
+        "rawSha256": "6212e7963d43ee1f4daabe06e1193a9745479530244194799ca3c027a1c79468"
+      },
+      "recipe": {
+        "file": "seed67.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174719444-quiet-cold-work-depth9-seed67.recipe.json",
+        "rawBytes": 2413,
+        "rawSha256": "a5beb75f539c84a275d0ab28a42886cce846b81eca03f5f0f43d7e255ecfbade"
+      },
+      "checkpoint": {
+        "file": "seed67.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174719444-quiet-cold-work-depth9-seed67.bin",
+        "rawBytes": 7450237,
+        "rawSha256": "fe1b2d95b555caf361faac66d446d631f235dc6c6036808ade386e205c6b603c"
+      },
+      "site": {
+        "zone": "Overworld.10.9.9",
+        "source": "2535",
+        "holder": "2535",
+        "reagent": "RimeFlake",
+        "hunter": null,
+        "bone": "5899",
+        "dagger": "2",
+        "stair": "2530",
+        "x": 64,
+        "y": 2,
+        "bx": 64,
+        "by": 2,
+        "sx": 72,
+        "sy": 19,
+        "lx": 64,
+        "ly": 4,
+        "stock": 4,
+        "boneUnits": 4
+      },
+      "acquisition": {
+        "zone": "Overworld.9.10.9",
+        "ownerId": "5898",
+        "custody": "container",
+        "acquisitionX": 54,
+        "acquisitionY": 2,
+        "prep": {
+          "strategy": "actual-acquisition-and-assisted-carry",
+          "stop": null,
+          "paid": 2,
+          "issued": 2,
+          "ticks": 20,
+          "hp": 40,
+          "resourceGain": 0,
+          "stockDebit": 0,
+          "waits": 0,
+          "threw": false,
+          "acceptedSelectedClatter": false,
+          "reached": false,
+          "complete": false,
+          "roundtrip": false,
+          "boneCustody": null,
+          "steps": [
+            {
+              "action": "acquire-actual-bone",
+              "paid": 1,
+              "tick": 20,
+              "hp": 40,
+              "player": {
+                "x": 54,
+                "y": 2
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            },
+            {
+              "action": "wait-after-assisted-carry",
+              "paid": 2,
+              "tick": 30,
+              "hp": 40,
+              "player": {
+                "x": 64,
+                "y": 2
+              },
+              "resource": 0,
+              "stock": 4,
+              "hunter": {
+                "at": null,
+                "visible": false,
+                "target": null,
+                "goal": null,
+                "sound": null
+              },
+              "bone": "player"
+            }
+          ]
+        }
+      },
+      "prepPaid": 2,
+      "arms": [
+        {
+          "strategy": "direct-work",
+          "stop": "full-deposit-at-upstair-alive",
+          "paid": 22,
+          "issued": 22,
+          "ticks": 220,
+          "hp": 40,
+          "resourceGain": 4,
+          "stockDebit": 4,
+          "waits": 0,
+          "threw": false,
+          "acceptedSelectedClatter": false,
+          "reached": true,
+          "complete": true,
+          "roundtrip": true,
+          "boneCustody": "player",
+          "fullPaidActions": 24
+        },
+        {
+          "strategy": "unnecessary-throw-work",
+          "stop": "full-deposit-at-upstair-alive",
+          "paid": 29,
+          "issued": 29,
+          "ticks": 290,
+          "hp": 40,
+          "resourceGain": 4,
+          "stockDebit": 4,
+          "waits": 0,
+          "threw": true,
+          "acceptedSelectedClatter": false,
+          "reached": true,
+          "complete": true,
+          "roundtrip": true,
+          "boneCustody": "player; split=[{\"ID\":\"86ed58ff6ef94ba8b6d35f127233e916\",\"at\":{\"x\":64,\"y\":4},\"heldBy\":[]}]",
+          "fullPaidActions": 31
+        }
+      ],
+      "directPreferred": true
+    }
+  ],
+  "nativeWitnesses": [
+    {
+      "label": "direct",
+      "runId": "7fbe584c669d4de0a003161e99d39db9",
+      "complete": true,
+      "checks": [
+        "PASS work_scheduled_classic_checkpoint_resumed",
+        "PASS work_core_acquisition_checkpoint_retained",
+        "PASS work_generated_stock_objective_current",
+        "PASS work_declared_policy_and_bone_cost",
+        "PASS work_full_finite_deposit_harvested",
+        "PASS work_native_retreat_reaches_real_stair",
+        "PASS work_earned_units_and_original_tool_conserved",
+        "PASS work_native_ascent_changes_zone",
+        "PASS work_saved_yield_source_and_custody"
+      ],
+      "failures": 0,
+      "errors": 0,
+      "nativePickupPerformed": false,
+      "priorCorePrepPaid": 2,
+      "arm": {
+        "phase": "work-arm-outcome",
+        "strategy": "direct-work",
+        "actions": 16,
+        "waits": 0,
+        "ticks": 160,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"3089\",\"carried\":5,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      "ascent": {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.9.10.8"
+      },
+      "nativePaidActions": 17,
+      "fullAccountedPaidActions": 19,
+      "unpricedAssistance": "Player-only carry/placement between acquisition and worksite; no walked journey.",
+      "files": [
+        {
+          "file": "native-direct/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7fbe584c669d4de0a003161e99d39db9/report.json",
+          "rawBytes": 49724,
+          "rawSha256": "60bac1f1200e227f4841374d44abe8f8b5f50dd84aa642675d4d0c5adc652ae3"
+        },
+        {
+          "file": "native-direct/work-08-actual-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7fbe584c669d4de0a003161e99d39db9/work-08-actual-destination.png",
+          "rawBytes": 210737,
+          "rawSha256": "d284bcab7cc5f84742031dae8f9d102c6c2869c3779c53b968de8518b9499b09"
+        },
+        {
+          "file": "native-direct/work-09-restored-yield-and-custody.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7fbe584c669d4de0a003161e99d39db9/work-09-restored-yield-and-custody.png",
+          "rawBytes": 207515,
+          "rawSha256": "bb12557e37ed48d7c4769ed22a74f6c985cf751216f3baecb2ebf3468ef832be"
+        }
+      ]
+    },
+    {
+      "label": "throw",
+      "runId": "7c7254f4d71043e4ab9dcc2410583cff",
+      "complete": true,
+      "checks": [
+        "PASS work_scheduled_classic_checkpoint_resumed",
+        "PASS work_core_acquisition_checkpoint_retained",
+        "PASS work_generated_stock_objective_current",
+        "PASS work_declared_policy_and_bone_cost",
+        "PASS work_full_finite_deposit_harvested",
+        "PASS work_native_retreat_reaches_real_stair",
+        "PASS work_earned_units_and_original_tool_conserved",
+        "PASS work_native_ascent_changes_zone",
+        "PASS work_saved_yield_source_and_custody"
+      ],
+      "failures": 0,
+      "errors": 0,
+      "nativePickupPerformed": false,
+      "priorCorePrepPaid": 2,
+      "arm": {
+        "phase": "work-arm-outcome",
+        "strategy": "unnecessary-throw-work",
+        "actions": 17,
+        "waits": 0,
+        "ticks": 170,
+        "startHp": 40,
+        "hp": 40,
+        "reagentGain": 4,
+        "stockDebit": 4,
+        "bone": "[{\"id\":\"3089\",\"carried\":4,\"ground\":0,\"at\":{\"Item1\":-1,\"Item2\":-1}},{\"id\":\"ca340b52a9724d15ab02555d99dd715c\",\"carried\":0,\"ground\":1,\"at\":{\"Item1\":56,\"Item2\":11}}]",
+        "boundary": "Arm count ends on the stair; native ascent is recorded separately."
+      },
+      "ascent": {
+        "phase": "work-native-ascent",
+        "actions": 1,
+        "destination": "Overworld.9.10.8"
+      },
+      "nativePaidActions": 18,
+      "fullAccountedPaidActions": 20,
+      "unpricedAssistance": "Player-only carry/placement between acquisition and worksite; no walked journey.",
+      "files": [
+        {
+          "file": "native-throw/report.json",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/report.json",
+          "rawBytes": 54709,
+          "rawSha256": "3d173b2b7827d151000edc3df74a6e47ee75a08c374531574ce0b818d859910c"
+        },
+        {
+          "file": "native-throw/work-08-actual-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-08-actual-destination.png",
+          "rawBytes": 209502,
+          "rawSha256": "22ab9afd75065accd940c197d85534097f2944ad3a85da4110f72f1576cd5e85"
+        },
+        {
+          "file": "native-throw/work-09-restored-yield-and-custody.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/7c7254f4d71043e4ab9dcc2410583cff/work-09-restored-yield-and-custody.png",
+          "rawBytes": 207439,
+          "rawSha256": "6d04e00cfe05c61c6edcdc2db675e0c62dd4f943537ad342e53f6b4937bdf71e"
+        }
+      ]
+    }
+  ]
+}
