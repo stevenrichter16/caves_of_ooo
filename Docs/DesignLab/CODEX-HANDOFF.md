@@ -194,13 +194,23 @@ remain Inconclusive because production Window1 did not benefit. Saved graphs
 match within comparisons but Brain.Rng resets on load; no matched-future causal
 estimate. See [gallery receipts](evidence/2026-12-02-cold-gallery/README.md).
 
-The next decision is authored PaleStalker Window10 (inherited by Matriarch),
-retaining the class default and saved/custom values. This intentionally makes
-hearing more dependable and dangerous; it is separate from the spatial-origin
-repair. Fixed duration avoids dynamic speed changes reviving expired noise.
-Qualify fresh production generation, actual native pickup/work/retreat/ascent,
-and a current-policy context where direct gathering is preferable. No global
-balance, uncoached human understanding, or flagship-completion claim yet.
+Authored PaleStalker Window10 (inherited by Matriarch) now passes152 focused
+and adjacent native tests, retaining the class default and saved/custom values.
+Fresh generation repeats seed66 production benefit (5flakes,40HP,20 arm actions
+plus1 pickup at the stair), while seed67 remains negative. A same-duration
+experimental seed66 arm refused its landing: Brain.Rng resets make futures vary.
+The native acquisition/work transfer then failed after3harvests and8waits,
+without retreat/ascent. The hunter returned near work and also fought another
+creature; do not assign a pure timing cause. Preserve that failed trial. See
+[production policy receipts](evidence/2026-12-02-production-hearing/README.md).
+Next is a shorter gallery approach (2 rather than5 cells), leaving the same
+footprint, population, AI and stock rules. Normal coordinate-based new-deposit
+capacity may differ. Prospectively choose the farthest legal visible landing
+from the work cell, then re-run the same66/67 caves and full-deposit objective.
+Do not widen clatter duration or weaken the objective after this failed run.
+Quiet depth9 generated-source comparisons under current production content also
+completed: direct gathering is preferable to an unnecessary throw in both
+reserved seeds. Native current-policy ascent and final qualification remain.
 The existing hourly builder remains enabled. Its16:36:58Z December2 occurrence
 is recorded completed, with no detailed result available; the earlier failed
 occurrence is retained as history rather than attributed to an old output.

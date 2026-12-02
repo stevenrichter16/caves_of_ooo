@@ -72,6 +72,136 @@ namespace CavesOfOoo.Tests
         [Explicit("DL-010 prospective depth12 native-pack extension; retain absent or negative usefulness.")]
         public void GeneratedDeepColdWorkRequiresUsefulDiversion(int seed)=>RunGeneratedColdWork(seed,12,5);
 
+        [TestCase(66)]
+        [TestCase(67)]
+        [Explicit("DL-010 bounded no-hunter contrast; genuine Bone acquisition precedes assisted carry to a generated cold source.")]
+        public void GeneratedQuietColdWorkPrefersDirect(int seed)
+        {
+            string dir=Path.Combine(Path.GetTempPath(),"coo-dl010-generated-diversion");Directory.CreateDirectory(dir);
+            string stem=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")+"-quiet-cold-work-depth9-seed"+seed;
+            var screens=new List<object>();var arms=new List<WorkArm>();WorkSite site=null;CensusBone donor=null;
+            int acquisitionX=-1,acquisitionY=-1;var prep=new WorkArm{strategy="actual-acquisition-and-assisted-carry"};bool directPreferred=false;
+            try
+            {
+                using var factions=new OrdinaryFactionScope();using var proofing=new CensusProofingScope();using var content=new HaulingContentScope();using var aftermath=new WorkAftermathScope();
+                content.Seed(seed);Factory=content.Factory;CropSystem.Factory=SeedPart.Factory=HarvestablePart.Factory=MaterialReactionResolver.Factory=Factory;
+                Assert.True(Zone.RemoveEntity(Actor));Actor=Factory.CreateEntity("Player");
+                var build=StartingBuildService.ApplyClassicFallback(Actor,Factory);Assert.True(build.Success,string.Join("; ",build.Errors));
+                string dagger=DensityLootTestScope.Gear(Actor).Single(e=>e.BlueprintName=="Dagger").ID;
+                Clock=new TurnManager();TurnManager.World=null;var manager=OverworldZoneManager.CreateDetached(Factory,seed,true);
+                var origin=WorldMap.FromZoneID(WorldMap.StartingZoneID);
+                var addresses=(from y in Enumerable.Range(0,WorldMap.Height) from x in Enumerable.Range(0,WorldMap.Width)
+                    let id=WorldMap.ToZoneID(x,y,9) let plan=UndergroundLayoutPlan.Select(seed,id,manager.WorldMap.GetBiome(x,y),manager.WorldMap.GetPOI(x,y),Factory)
+                    where plan.IsOrdinaryColumn&&plan.SurfaceBiome==BiomeType.Spread&&ZoneTierPolicy.TierFor(id)==4
+                    orderby Math.Abs(x-origin.x)+Math.Abs(y-origin.y),y,x select id).Take(3).ToArray();
+                foreach(string id in addresses)manager.GetZone(id);
+                var donors=addresses.SelectMany(id=>CensusExistingBones(manager.GetZone(id))).Where(b=>b.availableWithoutCombat).ToArray();
+                // Select the first actually generated donor with a currently enabled
+                // ordinary acquisition menu; this inspection itself transfers nothing.
+                foreach(var candidate in donors)
+                {
+                    Zone=manager.GetZone(candidate.zone);manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;var at=Zone.GetEntityCell(candidate.owner);
+                    var cells=candidate.custody=="ground"?new[]{at}:Directions.Select(d=>Zone.GetCell(at.X+d.x,at.Y+d.y)).ToArray();
+                    foreach(var cell in cells)
+                    {
+                        if(!Safe(Zone,cell))continue;Assert.True(Zone.AddEntity(Actor,cell.X,cell.Y));Observe();
+                        bool current=candidate.custody=="ground"?cell==at:CensusMenu(at).Any(a=>!a.IsDisabled&&a.Command=="OpenContainer")&&WorldInteractionSystem.ResolveTarget(at,Actor)==candidate.owner;
+                        Assert.True(Zone.RemoveEntity(Actor));if(!current)continue;
+                        donor=candidate;acquisitionX=cell.X;acquisitionY=cell.Y;break;
+                    }
+                    if(donor!=null)break;
+                }
+                foreach(string id in addresses)
+                {
+                    Zone=manager.GetZone(id);manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;
+                    string before=CensusWorldSignature();int hunters=Zone.GetReadOnlyEntities().Count(e=>e.HasPart<HuntsBySoundPart>());
+                    var selected=site==null&&donor!=null&&hunters==0?SelectQuietWorkSite(dagger,donor.item):null;
+                    screens.Add(new{zone=id,soundHunters=hunters,availableBoneDonors=donors.Count(b=>b.zone==id),selected,notSearchedAfterFirst=site!=null});
+                    Assert.AreEqual(before,CensusWorldSignature());if(selected!=null)site=selected;
+                }
+                if(site==null)Assert.Inconclusive("No quiet source, real Bone donor and legal throw in the same fixed three-cave pool.");
+                Zone=manager.GetZone(donor.zone);manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;Assert.True(Zone.AddEntity(Actor,acquisitionX,acquisitionY));
+                Clock=new TurnManager();var world=new Entity{BlueprintName="World"};world.SetTag("WorldEntity");world.AddPart(new GasSystemPart());world.AddPart(new CropSystemPart());TurnManager.World=world;
+                RegisterQuietZone();if(!Clock.IsRegistered(Actor))Clock.AddEntity(Actor);Clock.ProcessUntilPlayerTurn();Observe();
+                var witness=new PaidTurnWitness();Actor.AddPart(witness);int prepTick=Clock.TickCount;
+                Assert.True(WorkReady(prep,8),"Actual selected acquisition must remain ready; no alternate donor after startup.");
+                if(donor.custody=="container")
+                {
+                    var at=Zone.GetEntityCell(donor.owner);Assert.True(CensusMenu(at).Any(a=>!a.IsDisabled&&a.Command=="OpenContainer"));
+                    Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(donor.owner,"OpenContainer"),Actor,Zone).Success);
+                }
+                var take=donor.custody=="ground"?InventorySystem.ExecuteCommand(new PickupCommand(donor.item),Actor,Zone)
+                    :InventorySystem.ExecuteCommand(new TakeFromContainerCommand(donor.owner,donor.item),Actor,Zone);
+                Assert.True(take.Success,"Actual Bone acquisition is required, not granted inventory.");WorkPay(prep,witness,site,"acquire-actual-bone");
+                Assert.True(Owned(site.bone));Assert.True(Alive());
+                var destination=manager.GetZone(site.zone);
+                if(Zone!=destination)
+                {
+                    foreach(var creature in Zone.GetEntitiesWithTag("Creature").Where(e=>e!=Actor))Clock.RemoveEntity(creature);
+                    Assert.True(Zone.TryTransferEntityTo(Actor,destination,site.x,site.y));Zone=destination;manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;
+                    CropTime.ReconcileZone(Zone,Clock.TickCount);KitchenBatchPart.ReconcileZone(Zone);RegisterQuietZone();
+                }
+                else if(ActorCellX()!=site.x||ActorCellY()!=site.y)Assert.True(Zone.MoveEntity(Actor,site.x,site.y));
+                Observe();WorkPay(prep,witness,site,"wait-after-assisted-carry");Actor.RemovePart(witness);prep.ticks=Clock.TickCount-prepTick;prep.hp=Actor.GetStatValue("Hitpoints");
+                Assert.Zero(Zone.GetReadOnlyEntities().Count(e=>e.HasPart<HuntsBySoundPart>()));
+                byte[] bytes=Save(manager);string file=stem+".bin";File.WriteAllBytes(Path.Combine(dir,file),bytes);
+                var recipe=new{seed,depth=9,tier=4,phase="quiet-work",site,checkpointFile=file,checkpointSha256=CheckpointDigest(bytes),checkpointTick=Clock.TickCount,
+                    checkpointZone=Zone.ZoneID,playerId=Actor.ID,playerX=ActorCellX(),playerY=ActorCellY(),sourceAt=At(Zone,WorkEntity(site.source)),
+                    acquisition=new{donor.zone,ownerId=donor.owner.ID,donor.custody,acquisitionX,acquisitionY,prep},
+                    assistance="Actual acquisition paid in original generated custody, followed by player-only assisted carry/placement and one paid wait; no journey, narrative arrival or native acquisition claim."};
+                File.WriteAllText(Path.Combine(dir,stem+".recipe.json"),JsonConvert.SerializeObject(recipe,Formatting.Indented));
+                string initial=WorkState(site,null);
+                foreach(string strategy in new[]{"direct-work","unnecessary-throw-work"})
+                {manager=Restore(bytes);WorldClock.Reset();BeatingGlareSystem.Reset();Assert.AreEqual(initial,WorkState(site,null));arms.Add(ReplayWork(manager,site,strategy));}
+                var direct=arms[0];var thrown=arms[1];directPreferred=direct.complete&&thrown.threw&&arms.All(a=>a.paid<=WorkBudget)
+                    &&(!thrown.complete||direct.hp>=thrown.hp&&direct.paid<thrown.paid);
+                if(!directPreferred)Assert.Inconclusive("Bounded quiet contrast did not establish direct work as preferable; retain both outcomes.");
+                void RegisterQuietZone()
+                {
+                    foreach(var creature in Zone.GetEntitiesWithTag("Creature"))
+                    {Clock.AddEntity(creature);var brain=creature.GetPart<BrainPart>();if(brain==null)continue;brain.CurrentZone=Zone;brain.Rng=new Random();var at=Zone.GetEntityCell(creature);brain.StartingCellX=at.X;brain.StartingCellY=at.Y;}
+                }
+            }
+            finally
+            {
+                string path=Path.Combine(dir,stem+".json");File.WriteAllText(path,JsonConvert.SerializeObject(new{seed,depth=9,tier=4,
+                    method="Fixed first three ordinary Spread caves, first actual accessible Bone donor and first no-sound-hunter cold-work site. Full-map/custody knowledge and player-only carry placement are assisted; pickup/container withdrawal is real and paid. No hearing overrides. Same actual finite source, original dagger, stock/output conservation,32paid arm budget and production nonvisual aftermath as deep work. Two post-acquisition saved-byte arms compare direct gathering+stair-cell arrival against unnecessary legal throw+same objective; AI RNG resets on load. Native ascent and uncoached discovery are not established here.",
+                    site,screens,prep,arms,directPreferred},Formatting.Indented));TestContext.WriteLine("DL010_R2_QUIET_WORK_REPORT "+path);
+            }
+        }
+
+        WorkSite SelectQuietWorkSite(string dagger,Entity bone)
+        {
+            var rime=typeof(ScraperPart).GetMethod("RimeElement",BindingFlags.Static|BindingFlags.NonPublic);
+            var owners=Zone.GetReadOnlyEntities().OrderBy(e=>Zone.GetEntityCell(e).Y).ThenBy(e=>Zone.GetEntityCell(e).X).ThenBy(e=>e.ID,StringComparer.Ordinal).ToArray();
+            foreach(var source in owners)
+            {
+                var element=(ProofingElement)rime.Invoke(null,new object[]{source});if(element==null)continue;var at=Zone.GetEntityCell(source);
+                var holder=ProofingSources.StockHolder(Zone,source,element);int stock=holder.GetPart<SourceStockPart>()?.AvailableAt(Clock.TickCount)??SourceStockPart.CapacityFor(Zone,holder);if(stock<=0)continue;
+                foreach(var d in Directions)
+                {
+                    var work=Zone.GetCell(at.X+d.x,at.Y+d.y);if(!Safe(Zone,work))continue;Assert.True(Zone.AddEntity(Actor,work.X,work.Y));Observe();
+                    try
+                    {
+                        if(WorkRow(source.ID,dagger)==null)continue;
+                        var stair=owners.Where(e=>e.HasPart<StairsUpPart>()).Select(e=>new{entity=e,path=WorkPath(Zone.GetEntityCell(e).X,Zone.GetEntityCell(e).Y)})
+                            .Where(p=>p.path!=null&&p.path.Count<=24).OrderBy(p=>p.path.Count).ThenBy(p=>Zone.GetEntityCell(p.entity).Y).ThenBy(p=>Zone.GetEntityCell(p.entity).X).FirstOrDefault();
+                        if(stair==null)continue;
+                        for(int radius=2;radius<=4;radius++)foreach(var offset in Directions)
+                        {
+                            var landing=Zone.GetCell(work.X+offset.x*radius,work.Y+offset.y*radius);if(!Safe(Zone,landing)||!landing.IsVisible)continue;
+                            var trace=ThrowTrajectory.Trace(Zone,Actor,bone,ThrowIntent.Ground(landing.X,landing.Y),HandlingService.GetThrowRange(Actor,bone),true);
+                            if(trace.RestCell!=landing||trace.HitEntity!=null||trace.BlockedBySolid||trace.Uncertain||trace.AmbiguousContact)continue;var s=Zone.GetEntityCell(stair.entity);
+                            return new WorkSite{zone=Zone.ZoneID,source=source.ID,holder=holder.ID,reagent=element.Collects,bone=bone.ID,dagger=dagger,stair=stair.entity.ID,
+                                x=work.X,y=work.Y,bx=work.X,by=work.Y,sx=s.X,sy=s.Y,lx=landing.X,ly=landing.Y,stock=stock,boneUnits=bone.GetPart<StackerPart>()?.StackCount??1};
+                        }
+                    }
+                    finally{Assert.True(Zone.RemoveEntity(Actor));}
+                }
+            }
+            return null;
+        }
+
         void RunGeneratedColdWork(int seed,int depth,int tier)
         {
             string dir=Path.Combine(Path.GetTempPath(),"coo-dl010-generated-diversion");Directory.CreateDirectory(dir);
@@ -103,7 +233,7 @@ namespace CavesOfOoo.Tests
                     var priorTraces=Diag.Snapshot(Diag.BufferCapacity).Select(e=>e.TraceId).ToHashSet();
                     Zone=manager.GetZone(id);
                     var generation=Diag.Snapshot(Diag.BufferCapacity).Where(e=>!priorTraces.Contains(e.TraceId)&&e.Category=="worldgen"
-                        &&(e.Kind=="ColdFeedingSiteSkipped"||e.Kind=="ColdFeedingSitePlaced"))
+                        &&(e.Kind=="ColdFeedingSiteSkipped"||e.Kind=="ColdFeedingSitePlaced"||e.Kind=="ColdFeedingGalleryPlaced"))
                         .Select(e=>new{e.TraceId,e.Kind,payload=JsonConvert.DeserializeObject(e.PayloadJson)}).ToArray();
                     manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;
                     string before=CensusWorldSignature();var rejected=new Dictionary<string,int>();object census=null;
@@ -276,12 +406,13 @@ namespace CavesOfOoo.Tests
             var arm=new WorkArm{strategy=strategy};var witness=new PaidTurnWitness();Actor.AddPart(witness);int start=Clock.TickCount;
             int initialResource=WorkUnits(site.reagent),initialStock=WorkStock(site);string thrownId=null;
             if(strategy=="wait-six-work")for(int n=0;n<6&&WorkReady(arm,WorkBudget);n++)WorkPay(arm,witness,site,"wait-before-work");
-            if(strategy=="throw-wait-clear-work"&&WorkReady(arm,WorkBudget))
+            bool diversion=strategy=="throw-wait-clear-work";
+            if((diversion||strategy=="unnecessary-throw-work")&&WorkReady(arm,WorkBudget))
             {
                 var bone=DensityLootTestScope.Gear(Actor).SingleOrDefault(e=>e.ID==site.bone);var landing=Zone.GetCell(site.lx,site.ly);
                 var trace=bone==null?null:ThrowTrajectory.Trace(Zone,Actor,bone,ThrowIntent.Ground(site.lx,site.ly),HandlingService.GetThrowRange(Actor,bone),true);
                 var hunter=WorkEntity(site.hunter);
-                if(hunter==null||!CombatIntentReadout.IsVisibleActor(hunter,Zone))arm.stop="selected-hunter-no-longer-visible-before-throw";
+                if(diversion&&(hunter==null||!CombatIntentReadout.IsVisibleActor(hunter,Zone)))arm.stop="selected-hunter-no-longer-visible-before-throw";
                 else if(trace==null||!landing.IsVisible||trace.RestCell!=landing||trace.HitEntity!=null||trace.BlockedBySolid||trace.Uncertain||trace.AmbiguousContact)arm.stop="landing-no-longer-clear";
                 else
                 {
@@ -300,11 +431,11 @@ namespace CavesOfOoo.Tests
                     if(!result.Success)arm.stop="throw-refused: "+result.ErrorMessage;
                 }
             }
-            if(arm.stop==null)WorkWalk(site.x,site.y,arm,witness,site,WorkBudget,arm.threw);
+            if(arm.stop==null)WorkWalk(site.x,site.y,arm,witness,site,WorkBudget,diversion&&arm.threw);
             while(arm.stop==null&&WorkReady(arm,WorkBudget)&&WorkUnits(site.reagent)-initialResource<site.stock)
             {
                 if(ActorCellX()!=site.x||ActorCellY()!=site.y){arm.stop="displaced-from-chosen-work-cell";break;}
-                if(arm.threw&&!WorkQuietCell(site,site.x,site.y))
+                if(diversion&&arm.threw&&!WorkQuietCell(site,site.x,site.y))
                 {
                     if(arm.waits>=8){arm.stop="shared-clearance-wait-budget-at-work";break;}
                     arm.waits++;WorkPay(arm,witness,site,"wait-before-noisy-work");continue;

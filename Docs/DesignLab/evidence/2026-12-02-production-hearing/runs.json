@@ -1,0 +1,999 @@
+{
+  "scope": "Fresh authored PaleStalker family Window10; generic HuntsBySoundPart default1 and saved/custom values unchanged. Core production comparisons run in native Unity EditMode; a separate failed native-input witness is preserved without promoting the core success to native success.",
+  "actionAccounting": "Full paid actions equal real Bone pickup preparation plus arm paid actions. Preregistered32-action arm limit excludes pickup and actual ascent.",
+  "runs": [
+    {
+      "label": "authored-policy-focus",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "152",
+        "result": "Passed",
+        "total": "152",
+        "passed": "152",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:42:54Z",
+        "end-time": "2026-12-02 17:43:03Z",
+        "duration": "9.1299018"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.ColdFeedingSiteBuilderTests": 39,
+        "CavesOfOoo.Tests.DesignLabHearingProvenanceTests": 35,
+        "CavesOfOoo.Tests.DesignLabSoundDecoyTests": 23,
+        "CavesOfOoo.Tests.PaleHearingPolicyTests": 8,
+        "CavesOfOoo.Tests.UpperBestiaryAdversarialTests": 12,
+        "CavesOfOoo.Tests.UpperBestiaryTests": 35
+      },
+      "receipt": {
+        "file": "authored-policy-focus.xml.gz",
+        "source": "/tmp/coo-design-verification-20261201/results/dl010-authored-hearing-focus-01.xml",
+        "rawBytes": 122757,
+        "rawSha256": "0e2b1d43c073f163941dcea13b7dc93704222edfc64593975c0e94e4f7c63d34"
+      }
+    },
+    {
+      "label": "production-comparison",
+      "envelope": {
+        "id": "2",
+        "testcasecount": "2",
+        "result": "Passed",
+        "total": "2",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "1",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 17:40:59Z",
+        "end-time": "2026-12-02 17:41:14Z",
+        "duration": "14.6431823"
+      },
+      "caseGroups": {
+        "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests": 2
+      },
+      "receipt": {
+        "file": "production-comparison.xml.gz",
+        "source": "/tmp/coo-design-verification-20261201/results/dl010-cold-gallery-production-work-01.xml",
+        "rawBytes": 6995,
+        "rawSha256": "224de43fdb8247dec6c2fd2e5110fede932794e541d6b066a7b1e403c4749e17"
+      },
+      "cases": [
+        {
+          "id": "25078",
+          "name": "GeneratedDeepColdWorkRequiresUsefulDiversion(66)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedDeepColdWorkRequiresUsefulDiversion(66)",
+          "methodname": "GeneratedDeepColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "1871579497",
+          "result": "Passed",
+          "start-time": "2026-12-02 17:40:59Z",
+          "end-time": "2026-12-02 17:41:06Z",
+          "duration": "7.129611",
+          "asserts": "0"
+        },
+        {
+          "id": "25079",
+          "name": "GeneratedDeepColdWorkRequiresUsefulDiversion(67)",
+          "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedDeepColdWorkRequiresUsefulDiversion(67)",
+          "methodname": "GeneratedDeepColdWorkRequiresUsefulDiversion",
+          "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+          "runstate": "Runnable",
+          "seed": "940425982",
+          "result": "Inconclusive",
+          "start-time": "2026-12-02 17:41:06Z",
+          "end-time": "2026-12-02 17:41:14Z",
+          "duration": "7.442852",
+          "asserts": "0",
+          "reason": "Comparison retained: production diversion did not meet the preregistered useful-work objective."
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "seed": 66,
+      "receipt": {
+        "file": "seed66.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66.json",
+        "rawBytes": 109636,
+        "rawSha256": "c9f8eb4e096e63a5687326faa59c6a5d5c46703adbcd461da7f2b61ac1311a01"
+      },
+      "site": {
+        "zone": "Overworld.10.11.12",
+        "source": "9139",
+        "holder": "9139",
+        "reagent": "RimeFlake",
+        "hunter": "9043",
+        "bone": "9140",
+        "dagger": "2",
+        "stair": "9032",
+        "x": 24,
+        "y": 4,
+        "bx": 19,
+        "by": 4,
+        "sx": 22,
+        "sy": 12,
+        "lx": 37,
+        "ly": 2,
+        "stock": 5,
+        "boneUnits": 1
+      },
+      "productionBenefit": true,
+      "experimentalBenefit": true,
+      "comparisons": [
+        {
+          "hearingPolicy": "production",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": true,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 9,
+              "issued": 9,
+              "ticks": 85,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 10
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 13,
+              "issued": 13,
+              "ticks": 128,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 2,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 14
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 20,
+              "issued": 20,
+              "ticks": 200,
+              "hp": 40,
+              "resourceGain": 5,
+              "stockDebit": 5,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 21
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "fixed10-experiment",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 7,
+              "issued": 7,
+              "ticks": 67,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 2,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 8
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 15,
+              "issued": 15,
+              "ticks": 146,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 16
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "landing-no-longer-clear",
+              "paid": 0,
+              "issued": 0,
+              "ticks": 0,
+              "hp": 40,
+              "resourceGain": 0,
+              "stockDebit": 0,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "player",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 1
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "listener-interval-experiment",
+          "overrides": [
+            {
+              "ID": "9043",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "9041",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "9042",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": true,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 7,
+              "issued": 7,
+              "ticks": 67,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 2,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 8
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 11,
+              "issued": 11,
+              "ticks": 102,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 0,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":24,\"y\":4},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 12
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "full-deposit-at-upstair-alive",
+              "paid": 21,
+              "issued": 21,
+              "ticks": 210,
+              "hp": 40,
+              "resourceGain": 5,
+              "stockDebit": 5,
+              "waits": 1,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": true,
+              "complete": true,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]; split=[{\"ID\":\"9140\",\"at\":{\"x\":37,\"y\":2},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 67,
+      "receipt": {
+        "file": "seed67.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67.json",
+        "rawBytes": 133276,
+        "rawSha256": "7b7e429577974943106445dbd3a3952b58ef0d359a7a98700e017deceedc5449"
+      },
+      "site": {
+        "zone": "Overworld.10.9.12",
+        "source": "2582",
+        "holder": "2582",
+        "reagent": "RimeFlake",
+        "hunter": "2485",
+        "bone": "2583",
+        "dagger": "2",
+        "stair": "2447",
+        "x": 61,
+        "y": 6,
+        "bx": 62,
+        "by": 2,
+        "sx": 55,
+        "sy": 17,
+        "lx": 60,
+        "ly": 19,
+        "stock": 4,
+        "boneUnits": 1
+      },
+      "productionBenefit": false,
+      "experimentalBenefit": false,
+      "comparisons": [
+        {
+          "hearingPolicy": "production",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 12,
+              "issued": 12,
+              "ticks": 120,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":10},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 13
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 13,
+              "issued": 13,
+              "ticks": 128,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 3,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":61,\"y\":6},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 14
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 18,
+              "issued": 18,
+              "ticks": 180,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 19
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "fixed10-experiment",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 10
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 10,
+              "issued": 10,
+              "ticks": 94,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":8},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 11
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 18,
+              "issued": 18,
+              "ticks": 180,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":10},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 19
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 17,
+              "issued": 17,
+              "ticks": 163,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 18
+            }
+          ]
+        },
+        {
+          "hearingPolicy": "listener-interval-experiment",
+          "overrides": [
+            {
+              "ID": "2483",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2486",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2484",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            },
+            {
+              "ID": "2485",
+              "speed": 115,
+              "original": 10,
+              "window": 9
+            }
+          ],
+          "prep": {
+            "strategy": "acquire-at-staging-cell",
+            "stop": null,
+            "paid": 1,
+            "issued": 1,
+            "ticks": 10,
+            "hp": 40,
+            "resourceGain": 0,
+            "stockDebit": 0,
+            "waits": 0,
+            "threw": false,
+            "acceptedSelectedClatter": false,
+            "reached": false,
+            "complete": false,
+            "roundtrip": false,
+            "boneCustody": null
+          },
+          "observedBenefit": false,
+          "arms": [
+            {
+              "strategy": "direct-work",
+              "stop": "dead",
+              "paid": 13,
+              "issued": 13,
+              "ticks": 128,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":11},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 14
+            },
+            {
+              "strategy": "wait-six-work",
+              "stop": "dead",
+              "paid": 14,
+              "issued": 14,
+              "ticks": 137,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": false,
+              "acceptedSelectedClatter": false,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":61,\"y\":6},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 15
+            },
+            {
+              "strategy": "throw-wait-clear-work",
+              "stop": "dead",
+              "paid": 19,
+              "issued": 19,
+              "ticks": 189,
+              "hp": 0,
+              "resourceGain": 0,
+              "stockDebit": 4,
+              "waits": 0,
+              "threw": true,
+              "acceptedSelectedClatter": true,
+              "reached": false,
+              "complete": false,
+              "roundtrip": true,
+              "boneCustody": "[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]; split=[{\"ID\":\"2583\",\"at\":{\"x\":60,\"y\":19},\"heldBy\":[]}]",
+              "pickupPaidActions": 1,
+              "fullPaidActions": 20
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "seed": 66,
+      "phase": "acquisition",
+      "tick": 10,
+      "recipe": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-acquisition.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-acquisition.recipe.json",
+        "rawBytes": 1355,
+        "rawSha256": "0c6dcb4d734d35ec8f3b50a220588252b7846436e3e897079295a5c84c2d1888"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-acquisition.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-acquisition.bin",
+        "rawBytes": 7523604,
+        "rawSha256": "1c90e27d82224186882846cf8e9806b6f254cd352f84deeb47caf29c302f8c3a"
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "fixed10-experiment",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-fixed10-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-fixed10-experiment.recipe.json",
+        "rawBytes": 1365,
+        "rawSha256": "b674f761079bf2a712e9d8ad1460538efc6c8ff50a02bcb2211b33d0cec93691"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-fixed10-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-fixed10-experiment.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "9b509e725fa5efcf06726e8c518b860a2de23f222ebb8c8f772a4c58f0b4e3a3"
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "listener-interval-experiment",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-listener-interval-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-listener-interval-experiment.recipe.json",
+        "rawBytes": 1385,
+        "rawSha256": "ac7fb58ee3fc4585321987549f92b08bbf3e3e26cf3b5abc469330bb1c50eda9"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-listener-interval-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-listener-interval-experiment.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "6868c9be695594ec300899e78ed9cb974b549ebee00a799a888c32f4facd62b8"
+      }
+    },
+    {
+      "seed": 66,
+      "phase": "production",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-production.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-production.recipe.json",
+        "rawBytes": 1349,
+        "rawSha256": "52f37616b8afd7556e07c49297325b93f4c0ecef8ebb6d94e43ab6563eb821a3"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174059865-cold-work-depth12-seed66-production.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174059865-cold-work-depth12-seed66-production.bin",
+        "rawBytes": 7524605,
+        "rawSha256": "ce69f1dfeee0efd39c99641aac5fd65cf7852c9de64963b22cdf82fb83170b60"
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "acquisition",
+      "tick": 10,
+      "recipe": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-acquisition.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-acquisition.recipe.json",
+        "rawBytes": 1355,
+        "rawSha256": "da49c276bbb0c1cd4501ca9dcad6f450e5413055084f601ca2c7c2f298c2718b"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-acquisition.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-acquisition.bin",
+        "rawBytes": 7650879,
+        "rawSha256": "4fa7c450c9005c3862fd65035c5ff12c7bed726fbb642a4c5b8285389cf0606c"
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "fixed10-experiment",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-fixed10-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-fixed10-experiment.recipe.json",
+        "rawBytes": 1365,
+        "rawSha256": "7c0c9c5f895d488a84051690ecd570abec82f459305fbacd89f3363b4fd31385"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-fixed10-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-fixed10-experiment.bin",
+        "rawBytes": 7651801,
+        "rawSha256": "e6544b68cda41b4bae8c811593883df1cf02fcb2eab61913c53f959728869850"
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "listener-interval-experiment",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-listener-interval-experiment.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-listener-interval-experiment.recipe.json",
+        "rawBytes": 1385,
+        "rawSha256": "d92bfda79496d32d9ac238dfa9df44d9cb941518f0232177547bbb0bf484b8d4"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-listener-interval-experiment.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-listener-interval-experiment.bin",
+        "rawBytes": 7651944,
+        "rawSha256": "4cb323986b8b67f9ab67742377f8c9e5de8c12599ae12148c4ce3a1616d14eae"
+      }
+    },
+    {
+      "seed": 67,
+      "phase": "production",
+      "tick": 20,
+      "recipe": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-production.recipe.json.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-production.recipe.json",
+        "rawBytes": 1349,
+        "rawSha256": "1071fbec3a18f52d86077deb7d5977eca4b98a665b940022def7d0401dcc7bea"
+      },
+      "checkpoint": {
+        "file": "exports/20261202T174106910-cold-work-depth12-seed67-production.bin.gz",
+        "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T174106910-cold-work-depth12-seed67-production.bin",
+        "rawBytes": 7651944,
+        "rawSha256": "9151bcdc05f08b1d6670a8babe77d8e5198848391f58bff26bc821571d37db8f"
+      }
+    }
+  ],
+  "nativeWitness": {
+    "runId": "70223448571b4d75a0372f23872b68c7",
+    "complete": false,
+    "failures": 2,
+    "errors": 0,
+    "checks": [
+      "PASS work_scheduled_classic_checkpoint_resumed",
+      "PASS work_actual_ground_pickup",
+      "PASS work_generated_stock_objective_current",
+      "PASS work_declared_policy_and_bone_cost",
+      "FAIL precondition"
+    ],
+    "fatal": "System.InvalidOperationException: shared eight-wait budget did not establish visible clearance\n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<WaitForWorkClearance>d__133.MoveNext () [0x000a5] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs:236 \n  at CavesOfOoo.Scenarios.Custom.DesignLabFieldPlayer+<RunSafely>d__102.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs:369 ",
+    "lastMeasuredState": {
+      "totalPaid": 18,
+      "armPaid": 17,
+      "waits": 8,
+      "resource": 3,
+      "hp": 40,
+      "tick": 190,
+      "position": [
+        24,
+        4
+      ]
+    },
+    "interpretation": "Failed visible-clearance budget after three of five harvests. No full-yield retreat, stair arrival/ascent, or native F5/F6 completion. Report canVerify is generic fixture capability text, not an observed-success list.",
+    "files": [
+      {
+        "file": "native-failed/report.json",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/report.json",
+        "rawBytes": 40723,
+        "rawSha256": "4f6a9d6f949fdeda2405223d94f651816e4448bd9725e1fe9d61ce01015eae18"
+      },
+      {
+        "file": "native-failed/work-01-before-actual-pickup.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-01-before-actual-pickup.png",
+        "rawBytes": 173492,
+        "rawSha256": "0e49d6140dd6754e1ff12be247e732f4a9985a613d261465db0abaad08212152"
+      },
+      {
+        "file": "native-failed/work-03-bone-menu.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-03-bone-menu.png",
+        "rawBytes": 119900,
+        "rawSha256": "878d1a2d6f500a8eb9371b5e90189399a13cc61a7e3e7cacee1245535c03ecd3"
+      },
+      {
+        "file": "native-failed/work-04-native-bone-preview.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-04-native-bone-preview.png",
+        "rawBytes": 207588,
+        "rawSha256": "82c3a618487482e8bd808d06ea9b826b00a071c2b5b080eb709d7177a323a78f"
+      },
+      {
+        "file": "native-failed/work-05-policy-result.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-05-policy-result.png",
+        "rawBytes": 178992,
+        "rawSha256": "95dc6dfa60e62fcb3eac93d955d1ba106614ebd05132ab25d8299e5f3c2a1fd5"
+      },
+      {
+        "file": "native-failed/work-menu-0.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-menu-0.png",
+        "rawBytes": 210777,
+        "rawSha256": "b2643a5246d3c67943be608e9e7d79ab14a42190ae8a9b342898bb2712c61750"
+      },
+      {
+        "file": "native-failed/work-menu-1.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-menu-1.png",
+        "rawBytes": 215431,
+        "rawSha256": "7e415243410950f0eb0edf06cbf5cea41b51909de464b48fca81c4f703c92a65"
+      },
+      {
+        "file": "native-failed/work-menu-2.png",
+        "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/70223448571b4d75a0372f23872b68c7/work-menu-2.png",
+        "rawBytes": 216864,
+        "rawSha256": "67893598fcd33323208aff8c1eba6b71cbaa673edc9d5f5db7fe60d406cc1b17"
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "scope": "Exact relevant compiled-clone sources frozen before the later quiet-contrast sync. Includes all corresponding metadata. Gallery geometry baseline is separately frozen in ../2026-12-02-cold-gallery. No whole-project reconstruction claim.",
+  "files": [
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json",
+      "snapshot": "source/Objects.json.gz",
+      "rawBytes": 1471346,
+      "rawSha256": "8e42b4cd2b29175023897d413820aae35d63b6ed245f969020aee0129b0c6730",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Resources/Content/Blueprints/Objects.json"
+    },
+    {
+      "path": "Assets/Resources/Content/Blueprints/Objects.json.meta",
+      "snapshot": "source/Objects.json.meta.gz",
+      "rawBytes": 158,
+      "rawSha256": "295afc93a1a7a072a251911c2abc0b3863415f42d3d11df3e580d4535a2d1d0c",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Resources/Content/Blueprints/Objects.json.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/PaleHearingPolicyTests.cs",
+      "snapshot": "source/PaleHearingPolicyTests.cs.gz",
+      "rawBytes": 3981,
+      "rawSha256": "8024020cc47df35a41f6f5fc8528e6afd0f12f0fec9b468bff48f5205bcca66e",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/PaleHearingPolicyTests.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/PaleHearingPolicyTests.cs.meta",
+      "snapshot": "source/PaleHearingPolicyTests.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "e9a765784121f182492fcad202f7bd3005660b0bc82695930a5c69ad8252b1c8",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/PaleHearingPolicyTests.cs.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/AI/UpperBestiaryTests.cs",
+      "snapshot": "source/UpperBestiaryTests.cs.gz",
+      "rawBytes": 29560,
+      "rawSha256": "e4b5de66385498c18d159fe6e1dea1fde316487ca810786023dd123abb189e18",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/AI/UpperBestiaryTests.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/AI/UpperBestiaryTests.cs.meta",
+      "snapshot": "source/UpperBestiaryTests.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "a77f156f4f57550f1f3ba99d8a59a997a656a8b0b677c125f9bce2ae2cd5396a",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/AI/UpperBestiaryTests.cs.meta"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+      "snapshot": "source/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+      "rawBytes": 33575,
+      "rawSha256": "25662055527b50b76572f4aa07f5ddb9dabcf54110c2c8db4a0c5d85286d5654",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta",
+      "snapshot": "source/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "18ed8a75da404acd8fc4ee37982a96f828c4f8c7d193f4618b10e9e6cef21af5",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+      "snapshot": "source/DesignLabFieldPlayer.Work.cs.gz",
+      "rawBytes": 25909,
+      "rawSha256": "4b08d0d4fd2ca60b9d50defc8919f3df75f21760e4711d53f1c4b6a8e91ff931",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs.meta",
+      "snapshot": "source/DesignLabFieldPlayer.Work.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "f4cd14d1234e8f16210edd2e57e59be1cc1df42829482263253a1a95508d534e",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs",
+      "snapshot": "source/HuntsBySoundPart.cs.gz",
+      "rawBytes": 5207,
+      "rawSha256": "ee85b1c5f96e029f182857c4b872aa955cdb8d722b36cf90dd2cde239315d905",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs.meta",
+      "snapshot": "source/HuntsBySoundPart.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "b750c51dd80a53de0dae7b7c19e665b21509619a3c9c9c45c0ea2efb946c4356",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs.meta"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs",
+      "snapshot": "source/Noise.cs.gz",
+      "rawBytes": 4719,
+      "rawSha256": "ee57616a89bdb0f52759db85b43889d08e75f721d2aba0dc1c239c21a35d45e8",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs.meta",
+      "snapshot": "source/Noise.cs.meta.gz",
+      "rawBytes": 60,
+      "rawSha256": "62666b2eb79a6b10ec99f520b3694736dd75754a71dd2839e3af005da4389c96",
+      "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs.meta"
+    }
+  ]
+}

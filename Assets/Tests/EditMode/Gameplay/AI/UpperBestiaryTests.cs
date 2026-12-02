@@ -329,8 +329,10 @@ namespace CavesOfOoo.Tests
                 Assert.IsNull(AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "you stood still: you are a stone");
                 Noise.Mark(you);
                 Assert.AreSame(you, AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "you moved: it heard you through the wall");
-                SetTick(103);
-                Assert.IsNull(AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "and lost you when you stopped");
+                SetTick(110);
+                Assert.AreSame(you, AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "the authored ten-tick window includes its final tick");
+                SetTick(111);
+                Assert.IsNull(AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "and lost you after the fixed window expired");
                 f.Zone.MoveEntity(you, 11, 10);
                 Assert.IsNull(AIHelpers.FindNearestHostile(stalker, f.Zone, 10), "even beside it, if you hold still");
             }

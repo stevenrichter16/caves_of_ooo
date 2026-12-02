@@ -48,7 +48,7 @@ namespace CavesOfOoo.Scenarios.Custom
 
     public sealed partial class DesignLabFieldPlayer
     {
-        const string WorkFixtureDescription = "Reserved seed66/67 generated cold-work acquisition checkpoint. Verified isolated import and native boot C, followed by actual ground pickup; one graph is retained. The initial approach and exact-source C/inventory menu host entries are assisted. Menu row/option selection, throw, waits, walking, ascent and F5/F6 use native keys. Full generated-map/body knowledge assists route replanning. Production hearing Window1 is retained; no actor, stock, gear, goal or RNG edits. After throwing, walking starts immediately: a shared eight-wait budget gates only the next approach cell against the currently visible hunter's hearing radius, then gates the work cell before each shave. Pickup preparation is separate; work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.";
+        const string WorkFixtureDescription = "Reserved seed66/67 generated cold-work acquisition checkpoint. Verified isolated import and native boot C, followed by actual ground pickup; one graph is retained. The initial approach and exact-source C/inventory menu host entries are assisted. Menu row/option selection, throw, waits, walking, ascent and F5/F6 use native keys. Full generated-map/body knowledge assists route replanning. Authored production PaleStalker/Matriarch hearing Window10 is retained; no actor, stock, gear, goal or RNG edits. After throwing, walking starts immediately: a shared eight-wait budget gates only the next approach cell against the currently visible hunter's hearing radius, then gates the work cell before each shave. Pickup preparation is separate; work/retreat is bounded at32 paid actions, followed by one actual ascent action, with scheduler overshoots retained as failures.";
         const string WorkCanVerify = "Actual loose-Bone acquisition, one-unit throw with remaining-unit custody, finite shared-source work through the original dagger, generated retreat/ascent, and exact harvested-stock/Bone/dagger custody through in-session F5/F6. A native replay transfers a declared policy; it does not alone establish comparative usefulness.";
         const string WorkCannotVerify = "No uncoached discovery, full surface journey, matched-RNG counterfactual, general encounter frequency/balance, fresh-process Continue, human comprehension or enjoyment. Production load normalizes the saved graph and resets AI RNG. Hidden hunters are never treated as observed clearance. No retry or replacement site after refusal.";
         DesignLabWorkFixture workFixture;
@@ -74,7 +74,7 @@ namespace CavesOfOoo.Scenarios.Custom
             daggerId = WorkSite.dagger; var dagger = FindOwned(daggerId); var source = Zone;
             hunter = WorkEntity(source, WorkSite.hunter);
             Require(dagger?.BlueprintName == "Dagger" && hunter?.GetPart<HuntsBySoundPart>() != null
-                && source.GetReadOnlyEntities().Where(e => e.HasPart<HuntsBySoundPart>()).All(e => e.GetPart<HuntsBySoundPart>().Window == 1),
+                && source.GetReadOnlyEntities().Where(e => e.HasPart<HuntsBySoundPart>()).All(e => e.GetPart<HuntsBySoundPart>().Window == 10),
                 "original dagger and production hearing owners are present");
             var resource = WorkEntity(source, WorkSite.source); var resourceCell = source.GetEntityCell(resource);
             Require(resourceCell != null && resourceCell.X == workFixture.sourceAt.x && resourceCell.Y == workFixture.sourceAt.y,
@@ -127,7 +127,10 @@ namespace CavesOfOoo.Scenarios.Custom
                 }
                 RequireGroundPreview(landing.X, landing.Y); yield return Capture("work-04-native-bone-preview");
                 RequireWorkReady(); int throwTick = input.TurnManager.TickCount;
-                bool oldAiCapture = Diag.IsChannelEnabled("ai"); Diag.Entry[] clatterRecords;
+                var channels = (Dictionary<string, bool>)typeof(Diag).GetField("_channels", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+                var detailed = (HashSet<string>)typeof(Diag).GetField("_explicitDetailedChannels", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+                bool hadAi = channels.TryGetValue("ai", out bool oldAiCapture), oldDetailed = detailed.Contains("ai");
+                Diag.Entry[] clatterRecords;
                 Diag.SetChannel("ai", true);
                 try
                 {
@@ -137,7 +140,11 @@ namespace CavesOfOoo.Scenarios.Custom
                     Require(index >= 0, "throw clatter diagnostic boundary was not overwritten");
                     clatterRecords = records.Skip(index + 1).Where(r => r.Category == "ai" && r.Kind == "ClatterHeard").ToArray();
                 }
-                finally { Diag.SetChannel("ai", oldAiCapture); }
+                finally
+                {
+                    if (hadAi) channels["ai"] = oldAiCapture; else channels.Remove("ai");
+                    if (oldDetailed) detailed.Add("ai"); else detailed.Remove("ai");
+                }
                 var thrown = source.GetReadOnlyEntities().SingleOrDefault(e => e.BlueprintName == "Bone" && !prior.Contains(e.ID));
                 Require(thrown != null && source.GetEntityCell(thrown) == landing && Units(thrown) == 1, "actual thrown unit is at the recorded landing");
                 workThrownId = thrown.ID;
