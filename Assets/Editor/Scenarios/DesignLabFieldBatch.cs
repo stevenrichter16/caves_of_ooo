@@ -4,6 +4,7 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Scenarios;
 using CavesOfOoo.Scenarios.Custom;
+using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -26,12 +27,26 @@ namespace CavesOfOoo.Editor
         public static void Launch() => LaunchCore(false, false);
         [MenuItem("Caves Of Ooo/Scenarios/UI/Design Lab Generated Cave Witness")]
         public static void LaunchGeneratedCave() => LaunchCore(false, true);
+        [MenuItem("Caves Of Ooo/Scenarios/UI/Design Lab Generated Access Witness")]
+        public static void LaunchGeneratedAccess()
+        {
+            string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, ".."));
+            if (!System.IO.File.Exists(System.IO.Path.Combine(root, ".design-lab-verification")))
+                throw new InvalidOperationException("The access recipe is read only in a marked isolated verification project.");
+            string json = System.IO.File.ReadAllText(System.IO.Path.Combine(root, ".design-lab-access-fixture.json"));
+            var recipe = JsonConvert.DeserializeObject<DesignLabAccessFixture>(json);
+            if (recipe == null) throw new InvalidOperationException("The access recipe is empty.");
+            recipe.Validate();
+            LaunchCore(false, false, JsonConvert.SerializeObject(recipe));
+        }
+        [MenuItem("Caves Of Ooo/Scenarios/UI/Design Lab Generated Access Witness", true)]
+        private static bool CanLaunchGeneratedAccess() => !EditorApplication.isPlayingOrWillChangePlaymode;
         [MenuItem("Caves Of Ooo/Scenarios/UI/Design Lab Generated Cave Witness", true)]
         private static bool CanLaunchGeneratedCave() => !EditorApplication.isPlayingOrWillChangePlaymode;
         [MenuItem("Caves Of Ooo/Scenarios/UI/Design Lab Field Witness", true)]
         private static bool CanLaunch() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
-        private static void LaunchCore(bool exitEditor, bool generatedCave)
+        private static void LaunchCore(bool exitEditor, bool generatedCave, string accessFixture = null)
         {
             if (!System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "../.design-lab-verification")))
                 throw new InvalidOperationException("This witness requires an explicitly marked isolated verification project.");
@@ -50,8 +65,9 @@ namespace CavesOfOoo.Editor
             SessionState.SetString(Prefix + "oldStartScene", AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) ?? "");
             SessionState.SetInt(Prefix + "oldSeed", NativeAuditBootstrapSettings.RequestedSeed);
             SessionState.SetBool(Prefix + "oldBuildChoice", NativeAuditBootstrapSettings.AllowStartingBuildChoice);
-            SessionState.SetInt(Prefix + "seed", 64);
+            SessionState.SetInt(Prefix + "seed", accessFixture == null ? 64 : JsonConvert.DeserializeObject<DesignLabAccessFixture>(accessFixture).seed);
             SessionState.SetBool(Prefix + "generatedCave", generatedCave);
+            SessionState.SetString(Prefix + "accessFixture", accessFixture ?? "");
             SessionState.SetBool(Prefix + "active", true);
             SessionState.SetBool(Prefix + "restoreScenes", false);
             SessionState.SetBool(Prefix + "exitEditor", exitEditor);
@@ -79,7 +95,8 @@ namespace CavesOfOoo.Editor
         {
             GameBootstrap.OnAfterBootstrap -= Apply;
             new GameObject("Design Lab Field Witness").AddComponent<DesignLabFieldPlayer>()
-                .Initialize(new ScenarioContext(zone, factory, player, turns), SessionState.GetBool(Prefix + "generatedCave", false));
+                .Initialize(new ScenarioContext(zone, factory, player, turns), SessionState.GetBool(Prefix + "generatedCave", false),
+                    SessionState.GetString(Prefix + "accessFixture", ""));
         }
         private static void Poll()
         {

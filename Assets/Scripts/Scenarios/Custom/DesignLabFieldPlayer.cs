@@ -22,7 +22,7 @@ namespace CavesOfOoo.Scenarios.Custom
         readonly string runId = Guid.NewGuid().ToString("N");
         readonly List<string> checks = new List<string>(), screenshots = new List<string>();
         readonly List<object> observations = new List<object>();
-        int ExpectedChecks => generatedCaveTrial ? 8 : 15;
+        int ExpectedChecks => accessFixture != null ? 7 : generatedCaveTrial ? 8 : 15;
         bool generatedCaveTrial;
         InputHandler input; Keyboard keyboard, oldKeyboard; InputSettings settings, oldSettings;
         bool oldBackground, cleaned, errorsFinalized, chainComplete; int failures, errors; string fatal;
@@ -36,9 +36,15 @@ namespace CavesOfOoo.Scenarios.Custom
         Entity Player => input.PlayerEntity;
         string State => Field(input, "_inputState").ToString();
         string DirectoryPath => Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/Verification/DesignLab/evidence/FieldNative", runId));
-        public void Initialize(ScenarioContext context, bool generatedCave = false)
+        public void Initialize(ScenarioContext context, bool generatedCave = false, string accessRecipeJson = null)
         {
             generatedCaveTrial = generatedCave;
+            if (!string.IsNullOrEmpty(accessRecipeJson))
+            {
+                Require(File.Exists(Path.Combine(Application.dataPath, "../.design-lab-verification")), "marked isolated access witness");
+                accessFixture = JsonConvert.DeserializeObject<DesignLabAccessFixture>(accessRecipeJson);
+                Require(accessFixture != null, "access recipe supplied"); accessFixture.Validate();
+            }
             Require(!string.IsNullOrEmpty(SaveGameService.SaveRootOverride), "isolated save launcher");
             clock = System.Diagnostics.Stopwatch.StartNew(); oldSettings = InputSystem.settings; settings = Instantiate(oldSettings);
             settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -52,6 +58,7 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             yield return new WaitForSecondsRealtime(.8f); input = FindFirstObjectByType<InputHandler>(); Require(input != null, "ordinary bootstrap");
             Require(((BootMenuController)Field(input, "_bootMenuController")).IsActive, "new-game menu");
+            if (accessFixture != null) { yield return ResumeGeneratedAccess(); chainComplete = true; WriteReport(); yield break; }
             yield return Tap(Key.N); var build = (StartingBuildMenuController)Field(input, "_buildMenuController");
             Require(build.IsOpen, "build picker"); int classic = build.Model.Options.ToList().FindIndex(b => b.Id == "classic");
             Require(classic >= 0 && classic < 9, "Classic authored build"); yield return Tap((Key)Enum.Parse(typeof(Key), "Digit" + (classic + 1)));
@@ -370,9 +377,9 @@ namespace CavesOfOoo.Scenarios.Custom
             Directory.CreateDirectory(DirectoryPath); File.WriteAllText(Path.Combine(DirectoryPath, "report.json"), JsonConvert.SerializeObject(new {
                 runId, complete = Finished && errorsFinalized && Failures == 0 && checks.Count == ExpectedChecks && chainComplete,
                 failures = Failures, errors, fatal, seconds = clock?.Elapsed.TotalSeconds, checks, observations, screenshots,
-                fixture = generatedCaveTrial ? CaveFixture : "Ordinary N/Classic start, original dagger. Disclosed approach transfer to generated Overworld.2.6.0 stand then native walk/harvest/craft. No cord/bandage grant. Controlled oil12 and bleed50/1d1 applied; one selected local relocation after restored setup-only production trajectory probes, controlled corridor walls, six laid hush strips and authored PaleStalker with idle wandering disabled for sound geometry. Existing ground and original actors retained. Exact-owner menu host entry scripted; row selection/confirmation, throw aiming, waiting, movement and F5/F6 use native keys.",
-                canVerify = generatedCaveTrial ? CaveCanVerify : "Generated finite prerequisite acquisition after approach transfer, actual harvest/craft/cleanup costs and distinct conditions, original equipped weapon thrown through targeting, idle sound investigation creates a usable crossing through a previously blocked hush lane, exact saved source depletion/item identity/memory. Bare-step perception timing is observational, not guaranteed priority evidence.",
-                cannotVerify = generatedCaveTrial ? CaveCannotVerify : "No full starting-world journey, naturally encountered oil/hunter, human understanding/enjoyment, cave encounter balance or separate application restart. F6 is an in-session production graph reload. Native row host entry is assisted, not uncoached discovery."
+                fixture = accessFixture != null ? AccessFixtureDescription : generatedCaveTrial ? CaveFixture : "Ordinary N/Classic start, original dagger. Disclosed approach transfer to generated Overworld.2.6.0 stand then native walk/harvest/craft. No cord/bandage grant. Controlled oil12 and bleed50/1d1 applied; one selected local relocation after restored setup-only production trajectory probes, controlled corridor walls, six laid hush strips and authored PaleStalker with idle wandering disabled for sound geometry. Existing ground and original actors retained. Exact-owner menu host entry scripted; row selection/confirmation, throw aiming, waiting, movement and F5/F6 use native keys.",
+                canVerify = accessFixture != null ? AccessCanVerify : generatedCaveTrial ? CaveCanVerify : "Generated finite prerequisite acquisition after approach transfer, actual harvest/craft/cleanup costs and distinct conditions, original equipped weapon thrown through targeting, idle sound investigation creates a usable crossing through a previously blocked hush lane, exact saved source depletion/item identity/memory. Bare-step perception timing is observational, not guaranteed priority evidence.",
+                cannotVerify = accessFixture != null ? AccessCannotVerify : generatedCaveTrial ? CaveCannotVerify : "No full starting-world journey, naturally encountered oil/hunter, human understanding/enjoyment, cave encounter balance or separate application restart. F6 is an in-session production graph reload. Native row host entry is assisted, not uncoached discovery."
             }, Formatting.Indented));
         }
         void Cleanup()

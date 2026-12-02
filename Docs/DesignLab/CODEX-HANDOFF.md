@@ -151,8 +151,22 @@ point in the same generated pool, then verify actual native ascent. Root
 completed a 63.57-second native profile including the AI marker and an8/8
 generated-cave witness with zero errors. The profile has no matched baseline;
 its main-thread/GC spikes are unattributed. Profile-only clone edits are restored.
-The negative-comparison instrument/evidence is published separately from ongoing
-actual-obstruction/native-ascent work. Root retains exclusive ownership.
+The actual-obstruction follow-up also remains negative:103 startup checkpoints
+in the same six caves found no qualifying route obstruction. Both explicit
+cases are Inconclusive. Native seed64 easy-control replay passed7/7 per policy,
+zero errors: actual ascent plus F5/F6, direct6 actions/40HP keeps the dagger,
+throw7/40HP abandons it. See
+[obstruction/ascent evidence](evidence/2026-12-02-obstruction-access/README.md).
+The owner explicitly directs independent continuation when remote guidance is
+absent. Next is a census of existing noisy resource work and naturally acquired
+bone decoys in the same pool, including legal far landings; no more favorable
+stair-seed searches or unrelated mechanic expansion. The resource benefit is
+still a hypothesis. Keep existing hearing duration provisionally; the starter
+kit/deep-cave cohort does not establish global stealth balance.
+The existing hourly builder remains enabled, but its latest recorded attempt
+(scheduled15:36:58Z December2) failed without a newer result explaining why;
+its older output cannot explain that new failure. Manual development/native
+access is still working. Root retains exclusive ownership.
 Do not mark RG-3 or the flagship complete or assume ownership was released.
 
 Previous renderer checkpoint: DL-010's contextual guidance and

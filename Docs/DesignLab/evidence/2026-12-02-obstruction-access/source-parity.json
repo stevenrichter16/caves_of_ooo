@@ -1,0 +1,41 @@
+{
+  "recordedUtc": "2026-12-02T15:58:49.556212+00:00",
+  "files": [
+    {
+      "path": "Assets/Editor/Scenarios/DesignLabFieldBatch.cs",
+      "sha256": "e54c94e4190ea81195c3a34c1d2020a63e341d014cf491750d057db3173751e3",
+      "cloneSha256": "e54c94e4190ea81195c3a34c1d2020a63e341d014cf491750d057db3173751e3"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.cs",
+      "sha256": "4986978e652c9fc359b063f4c983e986ea906099fb80ea766ec38e4dc4d6ea95",
+      "cloneSha256": "4986978e652c9fc359b063f4c983e986ea906099fb80ea766ec38e4dc4d6ea95"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs",
+      "sha256": "ea7ce14d63157cb2d2ba264905b3f6a00e9c2f317054ad66ba4e1e6b1209e5ab",
+      "cloneSha256": "ea7ce14d63157cb2d2ba264905b3f6a00e9c2f317054ad66ba4e1e6b1209e5ab"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Access.cs.meta",
+      "sha256": "10e7d3c63a8173623a72433b49dc09d60f2a78f0fa6f425c7a7e99c39888b1e4",
+      "cloneSha256": "10e7d3c63a8173623a72433b49dc09d60f2a78f0fa6f425c7a7e99c39888b1e4"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.cs",
+      "sha256": "fe51d94e9df54d9687ab0766f35520f89c4705a3631a1072926bbcb6f6bda7fb",
+      "cloneSha256": "fe51d94e9df54d9687ab0766f35520f89c4705a3631a1072926bbcb6f6bda7fb"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.Obstruction.cs",
+      "sha256": "0f4431bd8a2a31acb857d9bf6d4653032636eefb5536c806f50910e2e2cc0e3f",
+      "cloneSha256": "0f4431bd8a2a31acb857d9bf6d4653032636eefb5536c806f50910e2e2cc0e3f"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.Obstruction.cs.meta",
+      "sha256": "3885beb72de0d2cce730da1c8ff0f3ed2e5ce7e3557c00bff3ec91699782ce84",
+      "cloneSha256": "3885beb72de0d2cce730da1c8ff0f3ed2e5ce7e3557c00bff3ec91699782ce84"
+    }
+  ],
+  "note": "Lab and native verification clone bytes match for five compiled scripts and two Unity metadata files, after the native compiler corrections and both completed witnesses. This is source parity, not an assertion that metadata itself is compiled."
+}

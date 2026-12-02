@@ -1,0 +1,359 @@
+{
+  "runId": "5cdb48c337d14a6da983076d0730e792",
+  "complete": true,
+  "failures": 0,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 5.2387935,
+  "checks": [
+    "PASS experimental_classic_checkpoint_resumed",
+    "PASS access_generated_geometry_preserved",
+    "PASS access_policy_keeps_or_commits_original_dagger",
+    "PASS access_native_route_reaches_generated_stair",
+    "PASS access_native_ascent_changes_zone",
+    "PASS access_original_weapon_custody_accounted",
+    "PASS access_saved_destination_and_custody"
+  ],
+  "observations": [
+    {
+      "phase": "access-checkpoint-import",
+      "recipe": {
+        "seed": 64,
+        "evidenceSource": "GeneratedActualObstructionRequiresProspectiveAccessBenefit",
+        "kind": "easy-control",
+        "zone": "Overworld.10.9.12",
+        "policy": "direct",
+        "hunterBlueprint": "PaleStalker",
+        "checkpointFile": "20261202T154950147-obstruction-seed64-easy-control.bin",
+        "checkpointSha256": "aeec3cf3fdeeb3b522c17d138bd7dceb419b9165a2058301367391e8cc3e0ee1",
+        "playerId": "1",
+        "daggerId": "2",
+        "hunterId": "2543",
+        "stairId": "2500",
+        "checkpointTick": 10,
+        "approachX": 27,
+        "approachY": 18,
+        "hunterX": 32,
+        "hunterY": 18,
+        "stairX": 22,
+        "stairY": 17,
+        "landingX": 29,
+        "landingY": 18,
+        "route": [
+          {
+            "x": 26,
+            "y": 19
+          },
+          {
+            "x": 25,
+            "y": 20
+          },
+          {
+            "x": 24,
+            "y": 19
+          },
+          {
+            "x": 23,
+            "y": 18
+          },
+          {
+            "x": 22,
+            "y": 17
+          }
+        ]
+      },
+      "bytes": 7655191,
+      "boundary": "Verified raw checkpoint wrapped as Quick gzip in owned audit root; no owner save or preference is imported. Native boot C performs production load normalization."
+    },
+    {
+      "phase": "access-frozen-recipe",
+      "recipe": {
+        "seed": 64,
+        "evidenceSource": "GeneratedActualObstructionRequiresProspectiveAccessBenefit",
+        "kind": "easy-control",
+        "zone": "Overworld.10.9.12",
+        "policy": "direct",
+        "hunterBlueprint": "PaleStalker",
+        "checkpointFile": "20261202T154950147-obstruction-seed64-easy-control.bin",
+        "checkpointSha256": "aeec3cf3fdeeb3b522c17d138bd7dceb419b9165a2058301367391e8cc3e0ee1",
+        "playerId": "1",
+        "daggerId": "2",
+        "hunterId": "2543",
+        "stairId": "2500",
+        "checkpointTick": 10,
+        "approachX": 27,
+        "approachY": 18,
+        "hunterX": 32,
+        "hunterY": 18,
+        "stairX": 22,
+        "stairY": 17,
+        "landingX": 29,
+        "landingY": 18,
+        "route": [
+          {
+            "x": 26,
+            "y": 19
+          },
+          {
+            "x": 25,
+            "y": 20
+          },
+          {
+            "x": 24,
+            "y": 19
+          },
+          {
+            "x": 23,
+            "y": 18
+          },
+          {
+            "x": 22,
+            "y": 17
+          }
+        ]
+      },
+      "configuration": "{\"BlueprintName\":\"PaleStalker\",\"speed\":115,\"Wanders\":true,\"WandersRandomly\":true,\"SightRadius\":10,\"FleeThreshold\":0.15,\"Window\":1}",
+      "sourceResidents": [
+        {
+          "id": "2540",
+          "blueprint": "ObsidianBrute",
+          "at": {
+            "Item1": 28,
+            "Item2": 17
+          },
+          "hp": 80,
+          "speed": 55,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "2541",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 10,
+            "Item2": 10
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "2542",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 61,
+            "Item2": 13
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "2543",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 32,
+            "Item2": 18
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        }
+      ],
+      "stairId": "2500",
+      "hunterId": "2543",
+      "originalDagger": "2",
+      "boundary": "Recipe comes from prior generated comparison; native execution does not search for a replacement encounter."
+    },
+    {
+      "name": "access-01-generated-approach",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[27,18],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":18},\"target\":null},\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\"]}"
+    },
+    {
+      "name": "access-04-policy-outcome",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[27,18],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":18},\"target\":null},\"effects\":[],\"messages\":[\"You equip dagger.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "walk",
+      "paidActions": 1,
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[26,19],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":19},\"target\":null},\"effects\":[],\"messages\":[\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "walk",
+      "paidActions": 2,
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[25,20],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":31,\"Item2\":19},\"target\":null},\"effects\":[],\"messages\":[\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "walk",
+      "paidActions": 3,
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[24,19],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":31,\"Item2\":20},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "walk",
+      "paidActions": 4,
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[23,18],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":20},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "walk",
+      "paidActions": 5,
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[22,17],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":20},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"The iron strongbox is locked.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "access-05-real-stair-before-ascent",
+      "state": "Normal",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.12\",\"player\":\"1\",\"position\":[22,17],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":32,\"Item2\":20},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute draws back for an obsidian maul southwest.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"The iron strongbox is locked.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "access-native-action",
+      "action": "ascend",
+      "paidActions": 6,
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.11\",\"player\":\"1\",\"position\":[40,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":null},\"effects\":[],\"messages\":[\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"The iron strongbox is locked.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "access-06-actual-destination",
+      "state": "Normal",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.11\",\"player\":\"1\",\"position\":[40,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"2543\",\"position\":{\"Item1\":-1,\"Item2\":-1},\"target\":null},\"effects\":[],\"messages\":[\"obsidian brute finishes an obsidian maul and pauses to recover.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"The iron strongbox is locked.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\"]}"
+    },
+    {
+      "phase": "access-outcome",
+      "recipe": {
+        "seed": 64,
+        "evidenceSource": "GeneratedActualObstructionRequiresProspectiveAccessBenefit",
+        "kind": "easy-control",
+        "zone": "Overworld.10.9.12",
+        "policy": "direct",
+        "hunterBlueprint": "PaleStalker",
+        "checkpointFile": "20261202T154950147-obstruction-seed64-easy-control.bin",
+        "checkpointSha256": "aeec3cf3fdeeb3b522c17d138bd7dceb419b9165a2058301367391e8cc3e0ee1",
+        "playerId": "1",
+        "daggerId": "2",
+        "hunterId": "2543",
+        "stairId": "2500",
+        "checkpointTick": 10,
+        "approachX": 27,
+        "approachY": 18,
+        "hunterX": 32,
+        "hunterY": 18,
+        "stairX": 22,
+        "stairY": 17,
+        "landingX": 29,
+        "landingY": 18,
+        "route": [
+          {
+            "x": 26,
+            "y": 19
+          },
+          {
+            "x": 25,
+            "y": 20
+          },
+          {
+            "x": 24,
+            "y": 19
+          },
+          {
+            "x": 23,
+            "y": 18
+          },
+          {
+            "x": 22,
+            "y": 17
+          }
+        ]
+      },
+      "actions": 6,
+      "waits": 0,
+      "beforeTick": 10,
+      "afterTick": 70,
+      "initialHp": 40,
+      "hp": 40,
+      "destination": "Overworld.10.9.11",
+      "custody": "player:2",
+      "sourceResidents": [
+        {
+          "id": "2540",
+          "blueprint": "ObsidianBrute",
+          "at": {
+            "Item1": 28,
+            "Item2": 17
+          },
+          "hp": 80,
+          "speed": 55,
+          "target": "1",
+          "goal": "KillGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "2541",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 9,
+            "Item2": 12
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "2542",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 60,
+            "Item2": 14
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "2543",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 32,
+            "Item2": 20
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        }
+      ],
+      "sourceHunter": "2543",
+      "limitation": "This run reaches the actual destination but does not itself compare alternative policies."
+    },
+    {
+      "name": "access-07-restored-destination-and-custody",
+      "state": "Normal",
+      "snapshot": "{\"tick\":70,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.10.9.11\",\"player\":\"1\",\"position\":[40,13],\"pack\":[{\"ID\":\"3\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"4\",\"BlueprintName\":\"DriedMeat\",\"count\":2},{\"ID\":\"9154\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"9155\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"9156\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"9157\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1}],\"equipped\":[{\"ID\":\"2\",\"BlueprintName\":\"Dagger\"}],\"hunter\":null,\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"The iron strongbox is locked.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Autosaved.\",\"Game loaded.\"]}"
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-01-generated-approach.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-04-policy-outcome.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-05-real-stair-before-ascent.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-06-actual-destination.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-07-restored-destination-and-custody.png"
+  ],
+  "fixture": "Frozen seed64/65 generated-objective checkpoint and report recipe, with original Classic dagger. The comparison harness selected the cave and placed the player at an assisted approach before normal scheduler startup; this run imports those exact checkpoint bytes under the isolated save root and presses native boot C. Production ApplyLoadedGame hooks run normally. Exact-owner inventory popup entry is assisted, then native aim/throw or direct walking and Shift+Comma ascent. This driver does not rewrite terrain, actors, hearing Window1, goals or RNG. The fixed route and candidate were selected with source/world access, not by a player. At most sixteen observed paid actions, including automatically skipped turns; a throw may wait twice only when the visible selected hunter blocks the next step. No recovery detour: a thrown weapon is deliberately left in the source zone and its custody is checked through same-process F5/F6.",
+  "canVerify": "Actual native stair ascent from the selected generated access problem, paid actions/ticks/HP, ordinary direct or throwing policy, and retained exact original dagger custody after leaving and in-session reload. Separate pressure/direct runs can transfer a qualified comparison to native input; each run alone does not establish comparative benefit.",
+  "cannotVerify": "No full journey, uncoached discovery, matched RNG counterfactual, exhaustive detour search, human comprehension/enjoyment, fresh-process Continue or general cave balance. This is an experimental checkpoint resume in the running editor, not a fresh native Classic playthrough. Production load normalization may differ from the comparison's narrative-free setup; any geometry/tick/identity mismatch or route refusal is retained instead of altering terrain or actors."
+}

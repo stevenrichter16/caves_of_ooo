@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     // An explicitly selected native experiment, not a guaranteed-green regression.
     // Geometry-assisted player placement is disclosed; generated owners are never
     // moved, replaced, pacified, given goals, or assigned different hearing/speed.
-    public sealed class DesignLabGeneratedDiversionTests : FiftyWorldFixture
+    public sealed partial class DesignLabGeneratedDiversionTests : FiftyWorldFixture
     {
         const int Budget = 16;
         static readonly (int x, int y)[] Directions =
@@ -290,7 +290,8 @@ namespace CavesOfOoo.Tests
             return null;
         }
 
-        Arm Replay(OverworldZoneManager manager, Candidate c, string daggerId, string policy)
+        Arm Replay(OverworldZoneManager manager, Candidate c, string daggerId, string policy,
+            List<(int x,int y)> directRouteOverride = null)
         {
             var result = new Arm { policy=policy }; int startTick=Clock.TickCount;
             var witness=new PaidTurnWitness();Actor.AddPart(witness);
@@ -311,7 +312,7 @@ namespace CavesOfOoo.Tests
             }
             if (result.stop == null && policy == "wait-two")
                 for (int n=0;n<2 && Ready();n++) Pay("wait");
-            var route = policy == "detour" ? c.detour : Route(Zone,ActorCellX(),ActorCellY(),c.sx,c.sy);
+            var route = policy == "detour" ? c.detour : directRouteOverride ?? Route(Zone,ActorCellX(),ActorCellY(),c.sx,c.sy);
             if (result.stop == null && route == null) result.stop="no-planned-route";
             if (result.stop == null) Walk(route,"access");
             result.reached=AtStair();
@@ -431,7 +432,7 @@ namespace CavesOfOoo.Tests
             var brain=hunter.GetPart<BrainPart>();string faction=FactionManager.GetFaction(hunter);
             return new{deathHandled=CombatSystem.IsDeathHandled(hunter),actionBlocked=hunter.GetPart<StatusEffectsPart>()?.IsActionBlocked()==true,
                 hostile=FactionManager.IsHostile(hunter,Actor),feeling=FactionManager.GetFeeling(hunter,Actor),faction,
-                playerReputation=PlayerReputation.Get(faction),factionLoaded=FactionManager.GetFactionData(faction)!=null,
+                playerReputation=PlayerReputation.Get(faction),factionLoaded=!string.IsNullOrEmpty(faction)&&FactionManager.GetFactionData(faction)!=null,
                 brainPresent=brain!=null,wanders=brain?.Wanders,wandersRandomly=brain?.WandersRandomly};
         }
         string GeneratedOwners(WorldZone zone)=>JsonConvert.SerializeObject(zone.GetReadOnlyEntities().Where(e=>e!=Actor).OrderBy(e=>e.ID,StringComparer.Ordinal)

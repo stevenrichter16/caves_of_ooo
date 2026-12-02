@@ -1,0 +1,217 @@
+{
+  "recordedUtc": "2026-12-02T15:58:49.556212+00:00",
+  "experiments": [
+    {
+      "seed": 64,
+      "case": {
+        "id": "25064",
+        "name": "GeneratedActualObstructionRequiresProspectiveAccessBenefit(64)",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedActualObstructionRequiresProspectiveAccessBenefit(64)",
+        "methodname": "GeneratedActualObstructionRequiresProspectiveAccessBenefit",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Runnable",
+        "seed": "150346446",
+        "result": "Inconclusive",
+        "start-time": "2026-12-02 15:49:50Z",
+        "end-time": "2026-12-02 15:50:04Z",
+        "duration": "14.293396",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "0",
+        "failed": "0",
+        "inconclusive": "1",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 15:49:50Z",
+        "end-time": "2026-12-02 15:50:04Z",
+        "duration": "14.3159939"
+      },
+      "reason": "No qualifying actual body obstruction in the bounded reserved caves; retain every startup rejection and easy comparison.",
+      "startups": 44,
+      "selectedKinds": [
+        "easy-control"
+      ],
+      "receipts": [
+        {
+          "file": "seed64.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-actual-obstruction-seed64-01.xml",
+          "rawBytes": 5251,
+          "rawSha256": "9bd636d84bc7782e633ef9b60fb15abce2595dcc88e5a7417b160bbee22952ee"
+        },
+        {
+          "file": "seed64.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T154950147-obstruction-seed64.json",
+          "rawBytes": 133621,
+          "rawSha256": "dac81a21e67f05be495578638f8acdd7f919045d6ce1d724947c2ec79eeb90d0"
+        },
+        {
+          "file": "20261202T154950147-obstruction-seed64-easy-control-direct.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T154950147-obstruction-seed64-easy-control-direct.recipe.json",
+          "rawBytes": 1424,
+          "rawSha256": "f74427f8e3103a1a35811f7f3ebee7b897ae40fdcc4c3502d8662c7e2666be4b"
+        },
+        {
+          "file": "20261202T154950147-obstruction-seed64-easy-control-throw.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T154950147-obstruction-seed64-easy-control-throw.recipe.json",
+          "rawBytes": 1423,
+          "rawSha256": "5a854e7fd5e7d4b564d75497ee0409c9bad7a647dd9231dd8367c0288562aeac"
+        },
+        {
+          "file": "20261202T154950147-obstruction-seed64-easy-control.bin.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T154950147-obstruction-seed64-easy-control.bin",
+          "rawBytes": 7655191,
+          "rawSha256": "aeec3cf3fdeeb3b522c17d138bd7dceb419b9165a2058301367391e8cc3e0ee1"
+        }
+      ]
+    },
+    {
+      "seed": 65,
+      "case": {
+        "id": "25065",
+        "name": "GeneratedActualObstructionRequiresProspectiveAccessBenefit(65)",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.GeneratedActualObstructionRequiresProspectiveAccessBenefit(65)",
+        "methodname": "GeneratedActualObstructionRequiresProspectiveAccessBenefit",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Runnable",
+        "seed": "2066604669",
+        "result": "Inconclusive",
+        "start-time": "2026-12-02 15:50:18Z",
+        "end-time": "2026-12-02 15:50:37Z",
+        "duration": "18.751474",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "0",
+        "failed": "0",
+        "inconclusive": "1",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 15:50:18Z",
+        "end-time": "2026-12-02 15:50:37Z",
+        "duration": "18.7669346"
+      },
+      "reason": "No qualifying actual body obstruction in the bounded reserved caves; retain every startup rejection and easy comparison.",
+      "startups": 59,
+      "selectedKinds": [
+        "easy-control"
+      ],
+      "receipts": [
+        {
+          "file": "seed65.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-actual-obstruction-seed65-01.xml",
+          "rawBytes": 5253,
+          "rawSha256": "5f8c098d129fd6ab3a9f459d18c925c8e292b164c67190c11de469559c34f68b"
+        },
+        {
+          "file": "seed65.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T155018448-obstruction-seed65.json",
+          "rawBytes": 159983,
+          "rawSha256": "42cc02b3c77fb19e1f2a96cb279ccb14f129457fd4608cbf5d044a7f6df27c33"
+        },
+        {
+          "file": "20261202T155018448-obstruction-seed65-easy-control-direct.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T155018448-obstruction-seed65-easy-control-direct.recipe.json",
+          "rawBytes": 1335,
+          "rawSha256": "3a2c6f8ac06f0ac1bc10e8dd3bb35c81b77d8b73005c7d57f16dfbe7e1c73a96"
+        },
+        {
+          "file": "20261202T155018448-obstruction-seed65-easy-control-throw.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T155018448-obstruction-seed65-easy-control-throw.recipe.json",
+          "rawBytes": 1334,
+          "rawSha256": "e4c8e49bfc9ed4e15c8b6072f6289befc1f596a776e3634a2a744467c028de92"
+        },
+        {
+          "file": "20261202T155018448-obstruction-seed65-easy-control.bin.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T155018448-obstruction-seed65-easy-control.bin",
+          "rawBytes": 7844920,
+          "rawSha256": "332d7289271f50ad1a170ea116c221a7a275e7bd11c853ea69ab7c64047fcc7b"
+        }
+      ]
+    }
+  ],
+  "native": [
+    {
+      "policy": "direct",
+      "runId": "5cdb48c337d14a6da983076d0730e792",
+      "report": "native-direct.json",
+      "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/report.json",
+      "seconds": 5.2387935,
+      "complete": true,
+      "checks": [
+        "PASS experimental_classic_checkpoint_resumed",
+        "PASS access_generated_geometry_preserved",
+        "PASS access_policy_keeps_or_commits_original_dagger",
+        "PASS access_native_route_reaches_generated_stair",
+        "PASS access_native_ascent_changes_zone",
+        "PASS access_original_weapon_custody_accounted",
+        "PASS access_saved_destination_and_custody"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "actions": 6,
+      "beforeTick": 10,
+      "afterTick": 70,
+      "hp": 40,
+      "destination": "Overworld.10.9.11",
+      "custody": "player:2",
+      "screenshots": [
+        {
+          "file": "native-direct-approach.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-01-generated-approach.png"
+        },
+        {
+          "file": "native-direct-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/5cdb48c337d14a6da983076d0730e792/access-06-actual-destination.png"
+        }
+      ]
+    },
+    {
+      "policy": "throw",
+      "runId": "23e799510df149838793d180dbb31ea2",
+      "report": "native-throw.json",
+      "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/23e799510df149838793d180dbb31ea2/report.json",
+      "seconds": 7.6877648999999995,
+      "complete": true,
+      "checks": [
+        "PASS experimental_classic_checkpoint_resumed",
+        "PASS access_generated_geometry_preserved",
+        "PASS access_policy_keeps_or_commits_original_dagger",
+        "PASS access_native_route_reaches_generated_stair",
+        "PASS access_native_ascent_changes_zone",
+        "PASS access_original_weapon_custody_accounted",
+        "PASS access_saved_destination_and_custody"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "actions": 7,
+      "beforeTick": 10,
+      "afterTick": 80,
+      "hp": 40,
+      "destination": "Overworld.10.9.11",
+      "custody": "ground:Overworld.10.9.12:29,18:2",
+      "screenshots": [
+        {
+          "file": "native-throw-approach.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/23e799510df149838793d180dbb31ea2/access-01-generated-approach.png"
+        },
+        {
+          "file": "native-throw-destination.png",
+          "source": "/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/23e799510df149838793d180dbb31ea2/access-06-actual-destination.png"
+        }
+      ]
+    }
+  ]
+}

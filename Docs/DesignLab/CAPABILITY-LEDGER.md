@@ -86,6 +86,12 @@ Longer-memory arms exposed substantial damage/deaths; production duration stays1
 Startup moved the selected pressure hunter off-route, so next selection must
 measure actual obstruction at the saved decision point. R2 remains open;
 post-hoc health-for-time observations do not override the original criterion.
+The actual-obstruction follow-up retained103 startup screens with no qualifying
+obstruction. Native easy-control ascent/reload passed7/7 in each policy, with
+direct6 actions/40HP/weapon retained versus throw7/40HP/weapon abandoned.
+This demonstrates the contrasting alternative, not a positive diversion result.
+Next hypothesis is noisy resource work with a cheap acquired bone and a farther
+landing, using existing mechanics. No resource benefit is claimed yet.
 
 See [investigation](DL-010.md), [core receipts](evidence/2026-12-02-dl010/README.md)
 and [native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
