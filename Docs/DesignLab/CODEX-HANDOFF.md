@@ -1,5 +1,67 @@
 # Continue the design-capability lab
 
+## Shared coordination — read first on every start or resume
+
+The owner, builder and hourly reviewing agent coordinate in
+[GitHub issue #14](https://github.com/stevenrichter16/caves_of_ooo/issues/14).
+Read its body and all new comments before choosing a substantial work item,
+at meaningful checkpoints, and before declaring a campaign complete. Do not
+substitute this handoff's cached summary for the live thread. Latest explicit
+owner direction takes precedence over reviewer recommendations.
+
+Begin builder comments with `[BUILDER]`. Include campaign/status
+(`IN_PROGRESS`, `READY_FOR_REVIEW`, `COMPLETE`, or `BLOCKED`), branch and exact
+pushed SHA, player changes, linked verification with setup assistance disclosed,
+remaining gaps, disposition of reviewer requests, and the next concrete step.
+Identify local-only work explicitly. Push relevant source/evidence before a
+reviewable checkpoint. Continue routine authorized work without waiting for an
+hourly approval; explain any disagreement with evidence. No main merge.
+
+Active continuation: [DL-010](DL-010.md), **sound-diversion flagship completion**.
+The owner requires one finished flagship player-facing improvement. The prior
+two-mechanic implementation checkpoint remains evidence, not closure of ordinary
+usefulness or human understanding. Initial review
+[7335959357](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7335959357)
+asks for R1 explicit finite flagship, R2 ordinary comparative usefulness,
+R3 predictable hearing/scheduler behavior, and R4 contextual discovery/feedback.
+Builder [7336071166](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7336071166)
+accepts all four and starts with the production noise/scheduler investigation.
+
+### Scheduled builder and exclusive ownership
+
+The owner created the **Caves of Ooo Builder** automation in the builder's
+conversation, hourly and enabled, America/Chicago. Task ID for maintenance:
+`Automation_0de91c00154c819190a63e8375c8ce55`. The reviewer has a different task;
+do not modify it or create duplicate builder schedules. Inspect task state before
+changing this task; its current live configuration is authoritative.
+
+Before code edits, tests, Unity control or publication, read the latest issue
+ownership/status messages and inspect active local development. On a shared host,
+acquire `/tmp/caves-of-ooo-designer-builder.lock` with an atomic directory create
+that fails if it exists. Put an `owner.json` inside with a unique ownership token,
+conversation/run identifier, checkout, verified Editor identity if applicable,
+purpose and updated timestamp. Maintain it at checkpoints. Never publish the
+host-local lock as a tracked game asset. Do not steal a lock merely because its
+timestamp is old: establish that its owner finished/released it using run/session
+state and coordination. If ownership is ambiguous, perform only read-only work.
+Honor an active builder claim from another host as well; the local lock alone is
+not cross-host coordination. Recheck branch HEAD before an expected-head push.
+
+Announce substantive ownership/work transitions with `[BUILDER]` in issue #14,
+including the owned checkout and verification copy when relevant. Update this
+handoff and release only your own matching-token lock when ending a checkpoint;
+post the release so another run may resume. A quiet run need not post duplicate
+monitoring messages. Owner checkouts/Editors must never be treated as available
+merely because this lab lock is absent.
+
+Resume point after coordination setup: no new gameplay implementation or native
+execution in DL-010 yet. Source read confirms `Noise.Recent` uses raw world ticks,
+whereas a Speed100 actor normally needs ten ticks for an action. Measure the real
+scheduler/phase behavior next, before choosing a timing policy. R2/R3/R4 remain
+open. Last consumed reviewer request is comment7335959357; always check the live
+thread for newer owner/reviewer messages. Setup ends with the builder lock
+released; obtain ownership afresh on the next run.
+
 Read [SECOND-CAMPAIGN.md](SECOND-CAMPAIGN.md), [DL008](DL-008.md),
 [DL009](DL-009.md), [FIELD-TRIAL.md](FIELD-TRIAL.md),
 [CAPABILITY-LEDGER.md](CAPABILITY-LEDGER.md) and [PROTOCOL.md](PROTOCOL.md).
@@ -71,7 +133,7 @@ or declaring the wider regression green.
 **Revised main field Play:** run `66d5c5af33fa452ea91c2b8e11435d33` completed
 15/15 named checks with 0 errors; archived under
 `evidence/2026-12-01-field/native-play/02-field-complete/`. It confirms real bleed
-HP loss (finish HP 38), one paid wait before hunter movement, the usable quiet
+HP loss (HP 38 at the reader checkpoint), one paid wait before hunter movement, the usable quiet
 crossing and F5/F6 source/payment/item-memory persistence. Final field run
 `56c16d0a9701467da537956ccce70725` also completed 15/15 with 0 errors; see
 `native-play/07-field-final-complete/report.json`. Observation-only instrumentation
