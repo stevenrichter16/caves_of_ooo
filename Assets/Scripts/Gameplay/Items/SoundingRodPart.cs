@@ -248,14 +248,14 @@ namespace CavesOfOoo.Core
             {
                 if (!tx.TryClaim(ParentEntity, actor, Command)) return Block(actor, "in-progress", "The rod is already in use.");
                 string reading = leads.Count == 0 ? "the stone answers, and there is nothing in reach that you have not already seen." : string.Join(" ", leads.ConvertAll(l => l.Sentence));
-                string beforeReading = LastReading; int beforeTick = LastTick; int noise = actor.GetIntProperty(Noise.Property, int.MinValue); var beforeLog = new List<string>(Log);
+                string beforeReading = LastReading; int beforeTick = LastTick; var noise = Noise.Capture(actor); var beforeLog = new List<string>(Log);
                 var (zx, zy, depth) = WorldMap.FromZoneID(zone.ZoneID); string where = "map (" + zx + "," + zy + ") depth " + depth + ", at (" + origin.X + "," + origin.Y + ")";
                 tx.Do(() =>
                 {
                     Noise.Mark(actor); LastReading = reading; LastTick = WorldClock.CurrentTick;
                     Log.Add(LastTick + "|" + where + "|" + reading); if (Log.Count > LogSize) Log.RemoveRange(0, Log.Count - LogSize);
                 },
-                () => { LastReading = beforeReading; LastTick = beforeTick; Log = beforeLog; if (noise == int.MinValue) actor.IntProperties.Remove(Noise.Property); else actor.IntProperties[Noise.Property] = noise; });
+                () => { LastReading = beforeReading; LastTick = beforeTick; Log = beforeLog; noise.Restore(actor); });
                 tx.AfterCommit(() =>
                 {
                     MessageLog.Add("You drive the rod into the floor and strike it. The stone rings.");

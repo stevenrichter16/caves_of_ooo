@@ -18,7 +18,7 @@ namespace CavesOfOoo.Core
 
         public bool TryPerceive(Entity other, Zone zone, out bool perceived)
         {
-            perceived = Noise.Recent(other, Window);
+            perceived = Noise.RecentAtCurrentCell(other, zone, Window);
             return true;
         }
 

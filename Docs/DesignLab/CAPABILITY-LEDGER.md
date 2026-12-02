@@ -80,6 +80,8 @@ costs, then conflicting attention signals across multiple creatures.
 
 See [investigation](DL-010.md), [core receipts](evidence/2026-12-02-dl010/README.md)
 and [native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
+The later [hearing-provenance receipts](evidence/2026-12-02-hearing-provenance/README.md)
+record the owner's explicit old-noise hazard and its bounded correction.
 The external review in issue #14 supplied the hearing suspicion and R1–R4.
 Root measured production timing across 480 controlled variants and implemented
 contextual guidance; this is assisted diagnosis and refinement, not an
@@ -109,11 +111,22 @@ independent discovery of the initial problem.
   compiled refresh-removal mutant fails two meaningful controls. The screenshot
   predates the final guard. Exact receipts remain separately indexed; counts
   overlap, and the logic checks do not establish frame-time performance.
+- **Demonstrated, UNITY-RUN:** emission provenance prevents a recent sound from
+  locating its maker after silent movement or cross-zone arrival. Native RED21
+  has 12 failures; first GREEN21 passes. Review expands to 35 cases; a compiled
+  spatial-qualification mutant fails 18, and restored final native selection
+  passes 649/649 with no skips. Saved origin, legacy fail-closed behavior, finite
+  last-observed-position pursuit, exact boundaries and sounding rollback are
+  covered. Same-cell quiet return is bounded location memory, not continuous
+  audibility. This is an owner-supplied hazard, with shared-context agent review;
+  counts overlap earlier hearing coverage.
 - **Still open / untested:** useful generated access and a preferred alternative
   (R2), ordinary-pressure hearing balance (R3), human understanding/enjoyment and
   target-device performance. The native witness uses scripted approach transfer
   and assisted menu entry; F5/F6 is an in-session reload, not fresh-process
-  Continue. No wider hearing change ships. Independent same-model source/frame
+  Continue. No wider hearing window ships; production remains `Window=1`.
+  The generated-objective instrument and ordinary-pressure policy comparison
+  remain ongoing. Independent same-model source/frame
   review has shared context; broader external review remains in the shared thread.
 
 Harder next test: useful diversion during a genuine generated access problem,

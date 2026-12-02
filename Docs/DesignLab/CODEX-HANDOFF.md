@@ -104,6 +104,9 @@ conversation, hourly and enabled, America/Chicago. Task ID for maintenance:
 `Automation_0de91c00154c819190a63e8375c8ce55`. The reviewer has a different task;
 do not modify it or create duplicate builder schedules. Inspect task state before
 changing this task; its current live configuration is authoritative.
+On the December 2 provenance continuation, root resumed this existing hourly
+task after confirming current native access. Root retains exclusive active
+ownership; this documentation checkpoint does not release the lock.
 
 Before code edits, tests, Unity control or publication, read the latest issue
 ownership/status messages and inspect active local development. On a shared host,
@@ -124,11 +127,31 @@ post the release so another run may resume. A quiet run need not post duplicate
 monitoring messages. Owner checkouts/Editors must never be treated as available
 merely because this lab lock is absent.
 
-Resume point after native continuation: DL-010's contextual guidance and
+Current continuation: the owner's old-noise hazard is corrected without widening
+hearing duration. A sound now retains emission zone/coordinates and cannot
+reveal a silently relocated body. Same-cell quiet return inside the window is
+bounded location memory; previously acquired pursuit still searches its real
+last observed cell. Legacy timestamp-only saves cannot locate prey until a new
+valid emission; sounding-rod rollback restores all old noise keys and absence.
+Native RED21: 12 failures/9 controls; first GREEN21 passes. Review expanded to
+35 cases, a compiled spatial-qualification mutant fails 18, and restored final
+native selection passes **649/649**, zero skips/inconclusive. See
+[provenance evidence](evidence/2026-12-02-hearing-provenance/README.md).
+Production `Window=1` remains unchanged. R2's generated-objective instrument is
+ongoing; R3's pressure comparison must hold spatial provenance constant. Root
+completed a 63.57-second native profile including the AI marker and an8/8
+generated-cave witness with zero errors. The profile has no matched baseline;
+its main-thread/GC spikes are unattributed. Profile-only clone edits are restored.
+This verified provenance checkpoint is being published before the generated
+objective instrument is qualified; that new instrument's compile corrections
+are separate local work. Root retains exclusive ownership for the next comparison.
+Do not mark RG-3 or the flagship complete or assume ownership was released.
+
+Previous renderer checkpoint: DL-010's contextual guidance and
 bandage-flavor correction are preserved (**RG-1**). The 480-case core comparison
 remains valid for its scope: at stalker Speed115, original Window1 heard 1/10
 selected bare-step phases; fixed10 and one-listener-interval heard 10/10, but
-fixed10 missed two slow-listener phases. Production hearing remains unchanged;
+fixed10 missed two slow-listener phases. Production hearing duration remains unchanged;
 ordinary stealth balance has not been evaluated. See [DL-010](DL-010.md),
 [core receipts](evidence/2026-12-02-dl010/README.md) and
 [native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).

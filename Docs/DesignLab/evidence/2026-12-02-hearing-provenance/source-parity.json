@@ -1,0 +1,36 @@
+{
+  "recordedUtc": "2026-12-02T15:24:12.326786+00:00",
+  "files": [
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/Noise.cs",
+      "sha256": "ee57616a89bdb0f52759db85b43889d08e75f721d2aba0dc1c239c21a35d45e8",
+      "cloneSha256": "ee57616a89bdb0f52759db85b43889d08e75f721d2aba0dc1c239c21a35d45e8"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs",
+      "sha256": "ee85b1c5f96e029f182857c4b872aa955cdb8d722b36cf90dd2cde239315d905",
+      "cloneSha256": "ee85b1c5f96e029f182857c4b872aa955cdb8d722b36cf90dd2cde239315d905"
+    },
+    {
+      "path": "Assets/Scripts/Gameplay/Items/SoundingRodPart.cs",
+      "sha256": "c5d5e5b4182850cbe2cd3b20c1e59973238fd3a882527878a94e8f14e49981bf",
+      "cloneSha256": "c5d5e5b4182850cbe2cd3b20c1e59973238fd3a882527878a94e8f14e49981bf"
+    },
+    {
+      "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabHearingProvenanceTests.cs",
+      "sha256": "e493a5dec0367e5efe4fae2a8553a0d7eb6564a5822880fcba7fa588472df26e",
+      "cloneSha256": "e493a5dec0367e5efe4fae2a8553a0d7eb6564a5822880fcba7fa588472df26e"
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs",
+      "sha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07",
+      "cloneSha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07"
+    },
+    {
+      "path": "Assets/Editor/PerformanceCaptureMenu.cs",
+      "sha256": "798537101ab5bbba60e7d88c4b16e142a99c6cb028d192a8667f6bb08d0ea405",
+      "cloneSha256": "798537101ab5bbba60e7d88c4b16e142a99c6cb028d192a8667f6bb08d0ea405"
+    }
+  ],
+  "note": "Profile-only wrapper and AI marker restored after completed run; production source unchanged."
+}
