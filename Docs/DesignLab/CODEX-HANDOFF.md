@@ -171,15 +171,26 @@ adjacent selection pass. Fresh seeds66/67, first three ordinary depth9 caves
 each, contain no sound hunters; both work comparisons are Inconclusive with no
 strategy arms. Preserve that availability failure. See
 [cold-site checkpoint](evidence/2026-12-02-cold-feeding/README.md).
-The next bounded extension includes effective tier5 at depth12–14, whose existing
-native pack already rolls two stalkers. It preserves encounter frequency and
-all other actors, refusing geometry initially within another listener's own
-hearing radius. Prospectively use the same seeds66/67, first three ordinary
-depth12 caves each; no rerolls. Acquire the bone outside hearing range, throw
-before approaching, and check the currently visible hunter against each next
-step and each noisy work action. The finite objective is real resource work and
-retreat compared with direct work and waiting. Generation correctness alone
-cannot establish usefulness; Classic40HP at depth12 remains an assisted cohort.
+The effective-tier5 extension at depth12–14 preserves existing native pack
+counts and every other actor, refusing approaches initially within another
+listener's own radius. Its focused native selection passes31/31. The same
+seeds66/67, first three ordinary depth12 caves each, contain3–4 sound hunters
+apiece but still produce no site; three have cold sources (10 source cells).
+Both comparisons remain Inconclusive with no strategy arms. A diagnostic rerun
+of those same six caves reaches no later hearing/flight/exit gate: floor-space
+and dry-path checks reject all templates first. The diagnostic source also
+passes31/31. See [deep fit receipts](evidence/2026-12-02-deep-cold-fit/README.md).
+Next is an intentional, bounded19×5 cold-gallery fallback at depth12 only.
+It may replace ordinary natural walls with their matching floor and add one
+new finite IceSheet and Bone; existing sources, stock and creature counts are
+preserved. This is an explicit resource/space addition, not an unchanged-stock
+claim. Require protected-content exclusions, a projected legal route to a real
+up-stair within18 moves, other-listener clearance and transactional placement.
+Replay the same six caves after the design change; do not substitute seeds.
+Acquire the bone outside hearing, throw before approaching, and check the visible
+hunter against each next step and noisy work action. The objective is real
+resource work and retreat compared with direct work and waiting. Generation
+correctness cannot establish usefulness; Classic40HP at depth12 is assisted.
 Keep hearing duration provisionally; consider stable authored Window10 against
 the unchanged1 and experimental listener interval only after ordinary pressure
 comparison. The starter/deep-cave cohort does not establish global balance.

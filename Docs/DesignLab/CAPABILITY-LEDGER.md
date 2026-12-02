@@ -99,6 +99,12 @@ no sound hunters: two explicit comparisons remain Inconclusive, with no strategy
 arms or resource benefit. The prospective next extension targets existing tier5
 packs rather than changing encounter weights; generation correctness is not a
 usefulness result. See [cold-site receipts](evidence/2026-12-02-cold-feeding/README.md).
+The bounded tier5 extension passes31 focused cases, but the six reserved
+depth12 caves still lack fitting sites. A same-pool diagnostic rerun identifies
+floor/path rejection before any hearing, throw or exit gate; no work arms ran.
+An intentional depth12 cold-gallery fallback is the next production content
+change, with one explicit finite resource addition. See
+[deep fit evidence](evidence/2026-12-02-deep-cold-fit/README.md).
 The actual-obstruction follow-up retained103 startup screens with no qualifying
 obstruction. Native easy-control ascent/reload passed7/7 in each policy, with
 direct6 actions/40HP/weapon retained versus throw7/40HP/weapon abandoned.

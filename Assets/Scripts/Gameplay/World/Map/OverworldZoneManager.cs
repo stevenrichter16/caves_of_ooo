@@ -641,7 +641,8 @@ namespace CavesOfOoo.Core
             // depth pressure. This optional site never adds a hunter roll.
             int populationTier = System.Math.Max(undergroundTier, zoneTier);
             if (layout?.IsOrdinaryColumn == true && layout.SurfaceBiome == BiomeType.Spread
-                && depth >= 6 && depth <= 11 && populationTier is 3 or 4)
+                && ((depth >= 6 && depth <= 11 && populationTier is 3 or 4)
+                    || (depth >= 12 && depth <= 14 && populationTier == 5)))
             {
                 var feeding = new ColdFeedingSiteBuilder(Factory);
                 population.RecordNativePlacement += feeding.RecordNativePlacement;

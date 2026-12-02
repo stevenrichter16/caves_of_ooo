@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         readonly EntityFactory factory;
         readonly List<Captured> captured=new List<Captured>();
         Entity placedBone;
+        Dictionary<string,int> rejections;
         static readonly (int x,int y)[] Directions={(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)};
         sealed class Captured
         {
@@ -64,7 +65,7 @@ namespace CavesOfOoo.Core
 
         public bool BuildZone(Zone zone,EntityFactory suppliedFactory,Random rng)
         {
-            Placement=null;
+            Placement=null;rejections=Diag.IsChannelEnabled("worldgen")?new Dictionary<string,int>():null;
             var candidates=captured.Where(c=>Current(c,zone)).OrderBy(c=>c.original.Y).ThenBy(c=>c.original.X)
                 .ThenBy(c=>c.owner.ID,StringComparer.Ordinal).ToArray();captured.Clear();
             if(zone==null||factory==null||suppliedFactory!=factory)return NoFit(zone,"wrong-zone-or-factory");
@@ -109,7 +110,9 @@ namespace CavesOfOoo.Core
                     plan.approach,plan.withdraw,plan.exit);LastReason="placed";
                 if(Diag.IsChannelEnabled("worldgen"))Diag.Record("worldgen","ColdFeedingSitePlaced",plan.hunter.owner,bone,
                     new{zone=zone.ZoneID,source=plan.source.ID,work=new{x=plan.work.X,y=plan.work.Y},staging=new{x=plan.bone.X,y=plan.bone.Y},
-                        perch=new{x=plan.perch.X,y=plan.perch.Y},landing=new{x=plan.landing.X,y=plan.landing.Y},reserved=additions.Count});
+                        perch=new{x=plan.perch.X,y=plan.perch.Y},landing=new{x=plan.landing.X,y=plan.landing.Y},reserved=additions.Count,
+                        otherLandingListeners=OtherSoundHuntersInRange(zone,plan.hunter.owner,plan.landing).Select(e=>e.ID).ToArray(),
+                        landingExclusivityGuaranteed=false});
                 return true;
             }
             finally
@@ -131,31 +134,35 @@ namespace CavesOfOoo.Core
             {
                 int px=-direction.y,py=direction.x;
                 var work=zone.GetCell(at.X+px*sourceSide,at.Y+py*sourceSide);
-                if(!KeyCell(zone,work,hunter.owner))continue;
+                if(!KeyCell(zone,work,hunter.owner)){Rejected("work-key");continue;}
                 foreach(int distance in new[]{6,7,5})foreach(int margin in new[]{13,12})foreach(int landingSide in new[]{-1,1})
                 {
                     int back=distance==5?6:5,forward=direction.x!=0&&direction.y!=0?margin-2:margin;
                     var bone=zone.GetCell(work.X-direction.x*back,work.Y-direction.y*back);
                     var perch=zone.GetCell(work.X+direction.x*distance,work.Y+direction.y*distance);
                     var landing=zone.GetCell(work.X+direction.x*forward+px*landingSide*2,work.Y+direction.y*forward+py*landingSide*2);
-                    if(!KeyCell(zone,bone,hunter.owner)||!KeyCell(zone,perch,hunter.owner)||!KeyCell(zone,landing,hunter.owner))continue;
-                    if(Distance(bone,perch)<=10||Distance(work,landing)<=10||Distance(bone,landing)>18||Distance(perch,landing)>8)continue;
+                    if(!KeyCell(zone,bone,hunter.owner)){Rejected("bone-key");continue;}
+                    if(!KeyCell(zone,perch,hunter.owner)){Rejected("perch-key");continue;}
+                    if(!KeyCell(zone,landing,hunter.owner)){Rejected("landing-key");continue;}
+                    if(Distance(bone,perch)<=10||Distance(work,landing)<=10||Distance(bone,landing)>18||Distance(perch,landing)>8){Rejected("distances");continue;}
                     var approach=StraightDry(zone,bone,work,hunter.owner);
                     var withdraw=StraightDry(zone,perch,landing,hunter.owner);
-                    if(approach==null||approach.Count>8||withdraw==null||withdraw.Count>8)continue;
+                    if(approach==null||approach.Count>8){Rejected("approach-dry");continue;}
+                    if(withdraw==null||withdraw.Count>8){Rejected("withdrawal-dry");continue;}
+                    if(!OtherSoundHuntersClear(zone,hunter.owner,bone,approach)){Rejected("other-hearing");continue;}
                     // The intended first withdrawal plus walk-in remains outside
                     // ten-cell hearing at every step, not merely at its endpoints.
                     bool outside=true;
                     for(int i=0;i<=approach.Count;i++)
                         if(Distance(i==0?bone:approach[i-1],withdraw[Math.Min(i,withdraw.Count-1)])<=10){outside=false;break;}
-                    if(!outside)continue;
+                    if(!outside){Rejected("timing-gap");continue;}
                     var protect=new HashSet<(int x,int y)>();
                     if(!ClearSegment(zone,bone,landing,hunter.owner,perch,protect)
                         ||!ClearSegment(zone,bone,perch,hunter.owner,null,protect)
                         ||!ClearSegment(zone,work,landing,hunter.owner,null,protect)
-                        ||!AIHelpers.HasLineOfSight(zone,work.X,work.Y,at.X,at.Y))continue;
+                        ||!AIHelpers.HasLineOfSight(zone,work.X,work.Y,at.X,at.Y)){Rejected("flight-sight");continue;}
                     var exit=ExitPath(zone,work,hunter.owner,perch);
-                    if(exit==null)continue;
+                    if(exit==null){Rejected("exit");continue;}
                     foreach(var cell in approach.Concat(withdraw).Concat(exit).Concat(new[]{work,bone,perch,landing}))protect.Add((cell.X,cell.Y));
                     var element=ScraperPart.RimeElement(source);
                     return new Plan{source=source,sourceCell=at,element=element,holder=ProofingSources.StockHolder(zone,source,element),hunter=hunter,work=work,bone=bone,perch=perch,landing=landing,
@@ -164,6 +171,22 @@ namespace CavesOfOoo.Core
             }
             return null;
         }
+        // Other listeners keep their actual position, hearing radius and AI. A
+        // clear worksite is insufficient if the carried-bone approach is heard.
+        // The landing can still draw several listeners; it grants no exclusivity.
+        static IEnumerable<Entity> OtherSoundHuntersInRange(Zone zone,Entity selected,Cell at)
+        {
+            foreach(var owner in zone.GetReadOnlyEntitiesWithPart<HuntsBySoundPart>())
+            {
+                if(owner==selected||owner.GetPart<HuntsBySoundPart>() is not { } sound
+                    ||sound.ParentEntity!=owner||owner.GetPart<BrainPart>() is not { } brain||brain.ParentEntity!=owner)continue;
+                foreach(var body in zone.GetOccupiedCells(owner))
+                    if(body!=null&&Distance(body,at)<=brain.SightRadius){yield return owner;break;}
+            }
+        }
+        static bool OtherSoundHuntersClear(Zone zone,Entity selected,Cell staging,IReadOnlyList<Cell> approach)
+            =>!OtherSoundHuntersInRange(zone,selected,staging).Any()
+                &&approach.All(cell=>!OtherSoundHuntersInRange(zone,selected,cell).Any());
         static int Distance(Cell a,Cell b)=>Math.Max(Math.Abs(a.X-b.X),Math.Abs(a.Y-b.Y));
         static bool Dry(Zone zone,Cell cell,Entity ignored)=>cell!=null&&!cell.IsInterior&&!cell.BlocksMovement(ignored)
             &&!zone.TileState.Has(cell.X,cell.Y)&&cell.Occupants.Any(e=>e.HasTag("Terrain"))
@@ -228,13 +251,17 @@ namespace CavesOfOoo.Core
             &&KeyCell(zone,p.work,p.hunter.owner)&&KeyCell(zone,p.bone,p.hunter.owner)
             &&KeyCell(zone,p.perch,p.hunter.owner)&&KeyCell(zone,p.landing,p.hunter.owner)
             &&p.approach.Concat(p.withdraw).Concat(p.exit).All(c=>Dry(zone,c,p.hunter.owner))
+            &&OtherSoundHuntersClear(zone,p.hunter.owner,p.bone,p.approach)
             &&ClearSegment(zone,p.bone,p.landing,p.hunter.owner,p.perch,new HashSet<(int,int)>())
             &&ClearSegment(zone,p.bone,p.perch,p.hunter.owner,null,new HashSet<(int,int)>())
             &&ClearSegment(zone,p.work,p.landing,p.hunter.owner,null,new HashSet<(int,int)>())
             &&AIHelpers.HasLineOfSight(zone,p.work.X,p.work.Y,p.sourceCell.X,p.sourceCell.Y);
+        void Rejected(string gate)
+        {if(rejections!=null){rejections.TryGetValue(gate,out int count);rejections[gate]=count+1;}}
         bool NoFit(Zone zone,string reason)
         {
-            LastReason=reason;if(Diag.IsChannelEnabled("worldgen"))Diag.Record("worldgen","ColdFeedingSiteSkipped",payload:new{zone=zone?.ZoneID,reason});
+            LastReason=reason;Rejected(reason);
+            if(Diag.IsChannelEnabled("worldgen"))Diag.Record("worldgen","ColdFeedingSiteSkipped",payload:new{zone=zone?.ZoneID,reason,rejections});
             return true;
         }
     }

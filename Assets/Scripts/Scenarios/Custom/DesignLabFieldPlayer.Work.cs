@@ -15,7 +15,7 @@ namespace CavesOfOoo.Scenarios.Custom
     [Serializable]
     public sealed class DesignLabWorkFixture
     {
-        public int seed, checkpointTick, playerX, playerY, boneQuantity;
+        public int seed, depth, tier, checkpointTick, playerX, playerY, boneQuantity;
         public string phase, checkpointFile, checkpointSha256, checkpointZone, playerId;
         public string strategy = "throw-wait-clear-work";
         public Site site;
@@ -28,7 +28,8 @@ namespace CavesOfOoo.Scenarios.Custom
         }
         public void Validate()
         {
-            if ((seed != 66 && seed != 67) || phase != "acquisition" || site == null || sourceAt == null
+            if ((seed != 66 && seed != 67) || ((depth != 9 || tier != 4) && (depth != 12 || tier != 5))
+                || phase != "acquisition" || site == null || sourceAt == null
                 || (strategy != "direct-work" && strategy != "wait-six-work" && strategy != "throw-wait-clear-work"))
                 throw new InvalidOperationException("Work witness needs a fresh reserved acquisition recipe and declared production strategy.");
             if (string.IsNullOrWhiteSpace(checkpointFile) || checkpointFile != Path.GetFileName(checkpointFile)
@@ -36,12 +37,12 @@ namespace CavesOfOoo.Scenarios.Custom
                 || checkpointSha256 == null || checkpointSha256.Length != 64 || checkpointSha256.Any(c => !Uri.IsHexDigit(c)))
                 throw new InvalidOperationException("Work checkpoint needs a clone-local basename and SHA256.");
             if (new[] { playerId, checkpointZone, site.zone, site.source, site.holder, site.reagent, site.hunter, site.bone, site.dagger, site.stair }.Any(string.IsNullOrWhiteSpace)
-                || checkpointZone != site.zone || WorldMap.FromZoneID(site.zone).z != 9 || checkpointTick < 0
+                || checkpointZone != site.zone || WorldMap.FromZoneID(site.zone).z != depth || checkpointTick < 0
                 || site.stock <= 0 || site.stock > SourceStockPart.MaxCapacity || site.boneUnits <= 0 || boneQuantity != site.boneUnits
                 || playerX != site.bx || playerY != site.by
                 || new[] { (playerX, playerY), (site.x, site.y), (site.sx, site.sy), (site.lx, site.ly), (sourceAt.x, sourceAt.y) }
                     .Any(p => p.Item1 < 0 || p.Item2 < 0 || p.Item1 >= Zone.Width || p.Item2 >= Zone.Height))
-                throw new InvalidOperationException("Work recipe must name exact generated owners and a bounded depth9 acquisition/stock objective.");
+                throw new InvalidOperationException("Work recipe must name exact generated owners and its declared depth/tier acquisition/stock objective.");
         }
     }
 
@@ -63,13 +64,13 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(Manager.WorldSeed == workFixture.seed && Player.ID == workFixture.playerId && Zone.ZoneID == workFixture.checkpointZone
                 && input.TurnManager.TickCount == workFixture.checkpointTick && At.X == workFixture.playerX && At.Y == workFixture.playerY,
                 "native resume retains exact scheduled acquisition identity, place and clock");
-            Require(ZoneTierPolicy.TierFor(Zone.ZoneID) == 4 && input.TurnManager.WaitingForInput && input.TurnManager.CurrentActor == Player,
-                "ordinary tier4 scheduler is ready before pickup");
+            Require(ZoneTierPolicy.TierFor(Zone.ZoneID) == workFixture.tier && input.TurnManager.WaitingForInput && input.TurnManager.CurrentActor == Player,
+                "declared cave tier and ordinary scheduler are ready before pickup");
             var sourceAddress = WorldMap.FromZoneID(Zone.ZoneID);
             var plan = UndergroundLayoutPlan.Select(Manager.WorldSeed, Zone.ZoneID,
                 Manager.WorldMap.GetBiome(sourceAddress.x, sourceAddress.y), Manager.WorldMap.GetPOI(sourceAddress.x, sourceAddress.y), Manager.Factory);
             Require(plan.IsOrdinaryColumn && plan.SurfaceBiome == BiomeType.Spread,
-                "loaded work site is an ordinary Spread cave in the reserved depth9 pool");
+                "loaded work site is an ordinary Spread cave at its reserved depth and tier");
             daggerId = WorkSite.dagger; var dagger = FindOwned(daggerId); var source = Zone;
             hunter = WorkEntity(source, WorkSite.hunter);
             Require(dagger?.BlueprintName == "Dagger" && hunter?.GetPart<HuntsBySoundPart>() != null

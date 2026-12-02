@@ -1,0 +1,114 @@
+{
+  "scope": "Five changed C# files at the two compiled source checkpoints. Diagnostic snapshots read from the verification clone, never the evolving gallery worktree. This is a bounded source manifest, not a whole-project identity claim.",
+  "sourceSets": [
+    {
+      "label": "first-tier5",
+      "appliesToRuns": [
+        "builder-focus-02",
+        "deep-seed66-01",
+        "deep-seed67-01"
+      ],
+      "files": [
+        {
+          "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+          "file": "source/first-tier5/ColdFeedingSiteBuilder.cs.gz",
+          "rawBytes": 17630,
+          "rawSha256": "422b953d05313d02c8d008bb10b7135da82d90adcb030b1031f6f609ef8bfc72",
+          "origin": "/tmp/coo-deep-cold-first-source/ColdFeedingSiteBuilder.cs.gz",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": false
+        },
+        {
+          "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+          "file": "source/first-tier5/OverworldZoneManager.cs.gz",
+          "rawBytes": 93244,
+          "rawSha256": "bde8cfbef5da3f3d3bcce639a15deec46201928189b66df8730b8300547a63f2",
+          "origin": "/tmp/coo-deep-cold-first-source/OverworldZoneManager.cs.gz",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+          "file": "source/first-tier5/DesignLabFieldPlayer.Work.cs.gz",
+          "rawBytes": 25249,
+          "rawSha256": "4b6fc85513a0c44e43aa69f5cceeebb6a9701d69577466af924bd681a2b235b0",
+          "origin": "/tmp/coo-deep-cold-first-source/DesignLabFieldPlayer.Work.cs.gz",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+          "file": "source/first-tier5/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+          "rawBytes": 32359,
+          "rawSha256": "385c2a24b79e733961b27d91d1b4e337c4049661e15d177d24c43d85b9fb86be",
+          "origin": "/tmp/coo-deep-cold-first-source/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": false
+        },
+        {
+          "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+          "file": "source/first-tier5/ColdFeedingSiteBuilderTests.cs.gz",
+          "rawBytes": 14893,
+          "rawSha256": "e18eaea8a44f14dd69d6189ea98b8c66ba170ef098c99a0a2cf5c3af3e78b8d3",
+          "origin": "/tmp/coo-deep-cold-first-source/ColdFeedingSiteBuilderTests.cs.gz",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        }
+      ]
+    },
+    {
+      "label": "diagnostic",
+      "appliesToRuns": [
+        "deep-diagnostic-01",
+        "builder-focus-03-diagnostic"
+      ],
+      "files": [
+        {
+          "path": "Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+          "file": "source/diagnostic/ColdFeedingSiteBuilder.cs.gz",
+          "rawBytes": 18307,
+          "rawSha256": "3dc10b5d6d3ae400e4cce1c77d77a14b38a87eabf4d8111e12d81ef0f8cbfa6e",
+          "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Generation/Builders/ColdFeedingSiteBuilder.cs",
+          "matchesRetainedFirstSource": false,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+          "file": "source/diagnostic/OverworldZoneManager.cs.gz",
+          "rawBytes": 93244,
+          "rawSha256": "bde8cfbef5da3f3d3bcce639a15deec46201928189b66df8730b8300547a63f2",
+          "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+          "file": "source/diagnostic/DesignLabFieldPlayer.Work.cs.gz",
+          "rawBytes": 25249,
+          "rawSha256": "4b6fc85513a0c44e43aa69f5cceeebb6a9701d69577466af924bd681a2b235b0",
+          "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Work.cs",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+          "file": "source/diagnostic/DesignLabGeneratedDiversionTests.ResourceWork.cs.gz",
+          "rawBytes": 33539,
+          "rawSha256": "48f14540143051b6ba7cbc3f3220be6b14be4e452b17b935205f2ac6ea3ea96e",
+          "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceWork.cs",
+          "matchesRetainedFirstSource": false,
+          "matchesCompiledCloneAtPackaging": true
+        },
+        {
+          "path": "Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+          "file": "source/diagnostic/ColdFeedingSiteBuilderTests.cs.gz",
+          "rawBytes": 14893,
+          "rawSha256": "e18eaea8a44f14dd69d6189ea98b8c66ba170ef098c99a0a2cf5c3af3e78b8d3",
+          "origin": "/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/Generation/ColdFeedingSiteBuilderTests.cs",
+          "matchesRetainedFirstSource": true,
+          "matchesCompiledCloneAtPackaging": true
+        }
+      ]
+    }
+  ]
+}

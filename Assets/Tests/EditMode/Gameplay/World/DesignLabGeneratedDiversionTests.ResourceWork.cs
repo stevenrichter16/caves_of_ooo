@@ -7,6 +7,7 @@ using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
+using CavesOfOoo.Diagnostics;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using WorldZone = CavesOfOoo.Core.Zone;
@@ -64,14 +65,25 @@ namespace CavesOfOoo.Tests
         [TestCase(66)]
         [TestCase(67)]
         [Explicit("DL-010 prospective generated cold-work comparison; absence of useful advantage stays inconclusive.")]
-        public void GeneratedColdWorkRequiresUsefulDiversion(int seed)
+        public void GeneratedColdWorkRequiresUsefulDiversion(int seed)=>RunGeneratedColdWork(seed,9,4);
+
+        [TestCase(66)]
+        [TestCase(67)]
+        [Explicit("DL-010 prospective depth12 native-pack extension; retain absent or negative usefulness.")]
+        public void GeneratedDeepColdWorkRequiresUsefulDiversion(int seed)=>RunGeneratedColdWork(seed,12,5);
+
+        void RunGeneratedColdWork(int seed,int depth,int tier)
         {
             string dir=Path.Combine(Path.GetTempPath(),"coo-dl010-generated-diversion");Directory.CreateDirectory(dir);
-            string stem=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")+"-cold-work-seed"+seed;
+            string stem=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")+"-cold-work-depth"+depth+"-seed"+seed;
             var screens=new List<object>();var comparisons=new List<object>();bool productionBenefit=false,experimentalBenefit=false;
             WorkSite site=null;
+            var channels=(Dictionary<string,bool>)typeof(Diag).GetField("_channels",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+            var detailed=(HashSet<string>)typeof(Diag).GetField("_explicitDetailedChannels",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+            bool hadWorldgen=channels.TryGetValue("worldgen",out bool oldWorldgen),oldDetailed=detailed.Contains("worldgen");
             try
             {
+                Diag.SetChannel("worldgen",true);
                 using var factions=new OrdinaryFactionScope();using var proofing=new CensusProofingScope();using var content=new HaulingContentScope();using var aftermath=new WorkAftermathScope();
                 content.Seed(seed);Factory=content.Factory;
                 CropSystem.Factory=SeedPart.Factory=HarvestablePart.Factory=MaterialReactionResolver.Factory=Factory;
@@ -82,16 +94,21 @@ namespace CavesOfOoo.Tests
                 var manager=OverworldZoneManager.CreateDetached(Factory,seed,true);
                 var origin=WorldMap.FromZoneID(WorldMap.StartingZoneID);
                 var addresses=(from y in Enumerable.Range(0,WorldMap.Height) from x in Enumerable.Range(0,WorldMap.Width)
-                    let id=WorldMap.ToZoneID(x,y,9)
+                    let id=WorldMap.ToZoneID(x,y,depth)
                     let plan=UndergroundLayoutPlan.Select(seed,id,manager.WorldMap.GetBiome(x,y),manager.WorldMap.GetPOI(x,y),Factory)
-                    where plan.IsOrdinaryColumn&&plan.SurfaceBiome==BiomeType.Spread&&ZoneTierPolicy.TierFor(id)==4
+                    where plan.IsOrdinaryColumn&&plan.SurfaceBiome==BiomeType.Spread&&ZoneTierPolicy.TierFor(id)==tier
                     orderby Math.Abs(x-origin.x)+Math.Abs(y-origin.y),y,x select id).Take(3).ToArray();
                 foreach(string id in addresses)
                 {
-                    Zone=manager.GetZone(id);manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;
+                    var priorTraces=Diag.Snapshot(Diag.BufferCapacity).Select(e=>e.TraceId).ToHashSet();
+                    Zone=manager.GetZone(id);
+                    var generation=Diag.Snapshot(Diag.BufferCapacity).Where(e=>!priorTraces.Contains(e.TraceId)&&e.Category=="worldgen"
+                        &&(e.Kind=="ColdFeedingSiteSkipped"||e.Kind=="ColdFeedingSitePlaced"))
+                        .Select(e=>new{e.TraceId,e.Kind,payload=JsonConvert.DeserializeObject(e.PayloadJson)}).ToArray();
+                    manager.SetActiveZone(Zone);SettlementRuntime.ActiveZone=Zone;
                     string before=CensusWorldSignature();var rejected=new Dictionary<string,int>();object census=null;
                     var selected=site==null?SelectWorkSite(dagger,rejected,out census):null;
-                    screens.Add(new{zone=id,residents=Roster(Zone),census,rejected,selected,notSearchedAfterFirst=site!=null});
+                    screens.Add(new{zone=id,generation,residents=Roster(Zone),census,rejected,selected,notSearchedAfterFirst=site!=null});
                     Assert.AreEqual(before,CensusWorldSignature(),"Read-only selection changes no generated owner or source.");
                     if(selected!=null)site=selected;
                 }
@@ -152,7 +169,9 @@ namespace CavesOfOoo.Tests
             }
             finally
             {
-                var report=new{seed,method="First observable generated opportunity in fixed nearest three ordinary Spread depth9/tier4 caves. Classic starter; assisted placement on an actual loose Bone outside the selected hunter's hearing radius; legal paid pickup under each hearing policy. " +
+                if(hadWorldgen)channels["worldgen"]=oldWorldgen;else channels.Remove("worldgen");
+                if(oldDetailed)detailed.Add("worldgen");else detailed.Remove("worldgen");
+                var report=new{seed,depth,tier,method="First observable generated opportunity in fixed nearest three ordinary Spread depth"+depth+"/tier"+tier+" caves. Classic starter; assisted placement on an actual loose Bone outside the selected hunter's hearing radius; legal paid pickup under each hearing policy. " +
                     "One normal startup checkpoint precedes all policies; initial automatic NPC actions occur under production hearing. No source, stock, NPC, goal, health or noise edits. No fallback after a selected site's startup/preparation fails. " +
                     "Each paid command mirrors native nonvisual aftermath after scheduling: crop and kitchen reconciliation, material entities, tile reactions/decay, clock notification and glare, using the shipped material/tile catalogs. Presentation, narrative bootstrap and autosave flushing are absent. " +
                     "Each strategy starts from the same policy-specific post-acquisition bytes, but Brain.Rng resets on production load: this is not a matched-random-futures causal experiment. " +
@@ -168,7 +187,7 @@ namespace CavesOfOoo.Tests
             void WriteCheckpoint(string phase,byte[] bytes)
             {
                 string file=stem+"-"+phase+".bin";File.WriteAllBytes(Path.Combine(dir,file),bytes);
-                var recipe=new{seed,phase,site,checkpointFile=file,checkpointSha256=CheckpointDigest(bytes),checkpointTick=Clock.TickCount,
+                var recipe=new{seed,depth,tier,phase,site,checkpointFile=file,checkpointSha256=CheckpointDigest(bytes),checkpointTick=Clock.TickCount,
                     checkpointZone=Zone.ZoneID,playerId=Actor.ID,playerX=ActorCellX(),playerY=ActorCellY(),
                     sourceAt=At(Zone,WorkEntity(site.source)),sourceVisible=Zone.GetEntityCell(WorkEntity(site.source))?.IsVisible,
                     hunter=WorkHunter(site),boneQuantity=PhysicalOwners(site.bone).Sum(e=>e.GetPart<StackerPart>()?.StackCount??1),boneCustody=Custody(site.bone),
@@ -271,10 +290,10 @@ namespace CavesOfOoo.Tests
                     arm.threw=result.ActionCommitted;
                     if(result.ActionCommitted)
                     {
-                        var heard=hunter.GetPart<HuntsBySoundPart>();
-                        arm.acceptedSelectedClatter=heard.SoundZoneID==Zone.ZoneID&&heard.SoundX==site.lx&&heard.SoundY==site.ly
-                            &&heard.SoundTick==Clock.TickCount&&heard.InvestigationRemaining>0;
-                        arm.steps.Add(new{action="clatter-before-scheduler",tick=Clock.TickCount,arm.acceptedSelectedClatter,hunter=WorkHunter(site)});
+                        arm.acceptedSelectedClatter=WorkAcceptedClatter(hunter,site);
+                        var listeners=Zone.GetReadOnlyEntities().Where(e=>e.HasPart<HuntsBySoundPart>()).Select(e=>new{e.ID,e.BlueprintName,
+                            at=At(Zone,e),accepted=WorkAcceptedClatter(e,site)}).ToArray();
+                        arm.steps.Add(new{action="clatter-before-scheduler",tick=Clock.TickCount,arm.acceptedSelectedClatter,hunter=WorkHunter(site),listeners});
                         thrownId=Zone.GetReadOnlyEntities().SingleOrDefault(e=>e.BlueprintName=="Bone"&&!previous.Contains(e.ID))?.ID;
                         WorkPay(arm,witness,site,"throw-bone");
                     }
@@ -316,6 +335,11 @@ namespace CavesOfOoo.Tests
         }
 
         Entity WorkEntity(string id)=>Zone.GetReadOnlyEntities().SingleOrDefault(e=>e.ID==id);
+        bool WorkAcceptedClatter(Entity hunter,WorkSite site)
+        {
+            var heard=hunter?.GetPart<HuntsBySoundPart>();return heard!=null&&heard.SoundZoneID==Zone.ZoneID&&heard.SoundX==site.lx&&heard.SoundY==site.ly
+                &&heard.SoundTick==Clock.TickCount&&heard.InvestigationRemaining>0;
+        }
         int WorkUnits(string blueprint)=>DensityLootTestScope.Gear(Actor).Where(e=>e.BlueprintName==blueprint).Sum(e=>e.GetPart<StackerPart>()?.StackCount??1);
         int WorkStock(WorkSite site)=>WorkEntity(site.holder)?.GetPart<SourceStockPart>()?.AvailableAt(Clock.TickCount)??site.stock;
         InventoryAction WorkRow(string sourceId,string daggerId)

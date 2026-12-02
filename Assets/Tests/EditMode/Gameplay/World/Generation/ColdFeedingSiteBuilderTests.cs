@@ -115,11 +115,58 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2,zone.GetReadOnlyEntities().Count(e=>e.BlueprintName=="PaleStalker"));
         }
 
+        [Test] public void DistantSecondNativePackMemberRetainsItsExactOwnerAndAi()
+        {
+            var other=Place("PaleStalker",22,5);var at=zone.GetEntityCell(other);var brain=other.GetPart<BrainPart>();
+            var hearing=other.GetPart<HuntsBySoundPart>();int count=zone.EntityCount,hp=other.GetStatValue("Hitpoints");
+            Capture();Capture(other);Build();Assert.NotNull(builder.Placement,builder.LastReason);
+            Assert.AreSame(hunter,builder.Placement.Hunter);Assert.AreSame(at,zone.GetEntityCell(other));
+            Assert.AreSame(brain,other.GetPart<BrainPart>());Assert.AreSame(hearing,other.GetPart<HuntsBySoundPart>());
+            Assert.AreEqual(hp,other.GetStatValue("Hitpoints"));Assert.Zero(brain.GoalCount);Assert.Null(brain.Target);
+            Assert.AreEqual(2,zone.GetReadOnlyEntities().Count(e=>e.BlueprintName=="PaleStalker"));Assert.AreEqual(count+1,zone.EntityCount);
+        }
+
+        [TestCase("PaleStalker",false)][TestCase("PaleStalker",true)][TestCase("PaleMatriarch",false)]
+        public void ASecondNearbyListenerRefusesTheSiteWithoutMovingEitherHunter(string blueprint,bool capturedToo)
+        {
+            // The native matriarch is outside the ordinary ten-cell radius of
+            // every adjacent work cell, but inside her actual sixteen cells.
+            var other=Place(blueprint,blueprint=="PaleMatriarch"?26:42,12);
+            if(capturedToo)Assert.True(zone.MoveEntity(hunter,40,15));
+            Capture();if(capturedToo)Capture(other);
+            if(blueprint=="PaleMatriarch")Assert.AreEqual(16,other.GetPart<BrainPart>().SightRadius);
+            var before=State();Build();Assert.Null(builder.Placement);CollectionAssert.AreEqual(before,State());
+            Assert.AreEqual("no-complete-geometry",builder.LastReason);
+        }
+
+        [Test] public void LandingMayAttractAnotherUnchangedListenerOutsideThePlayerApproach()
+        {
+            var other=Place("PaleStalker",56,9);var at=zone.GetEntityCell(other);Capture();Build();
+            var site=builder.Placement;Assert.NotNull(site,builder.LastReason);Assert.AreSame(at,zone.GetEntityCell(other));
+            int radius=other.GetPart<BrainPart>().SightRadius;
+            Assert.LessOrEqual(Distance(at,site.Landing),radius,"The landing need not be exclusive to the selected hunter.");
+            Assert.Greater(Distance(at,site.Staging),radius);Assert.True(site.Approach.All(c=>Distance(at,c)>radius));
+        }
+
+        [Test] public void AListenerNearOnlyTheMiddleOfTheApproachUsesItsActualRadius()
+        {
+            var other=Place("PaleStalker",37,12);var brain=other.GetPart<BrainPart>();brain.SightRadius=1;
+            var staging=zone.GetCell(35,11);var approach=Enumerable.Range(36,5).Select(x=>zone.GetCell(x,11)).ToArray();
+            Assert.Greater(Distance(zone.GetEntityCell(other),staging),brain.SightRadius);
+            Assert.Greater(Distance(zone.GetEntityCell(other),approach.Last()),brain.SightRadius);
+            var check=typeof(ColdFeedingSiteBuilder).GetMethod("OtherSoundHuntersClear",All);
+            var before=State();Assert.False((bool)check.Invoke(null,new object[]{zone,hunter,staging,approach}));
+            CollectionAssert.AreEqual(before,State(),"The exclusion is read-only, even for an uncaptured matching hunter.");
+            brain.SightRadius=0;Assert.True((bool)check.Invoke(null,new object[]{zone,hunter,staging,approach}),"No fixed ten-cell substitute for the listener's actual radius.");
+        }
+
         [TestCase(5,2,BiomeType.Spread,false)][TestCase(6,3,BiomeType.Spread,true)]
         [TestCase(8,3,BiomeType.Spread,true)][TestCase(9,4,BiomeType.Spread,true)]
-        [TestCase(11,4,BiomeType.Spread,true)][TestCase(12,4,BiomeType.Spread,false)]
+        [TestCase(11,4,BiomeType.Spread,true)][TestCase(12,4,BiomeType.Spread,true)]
+        [TestCase(12,5,BiomeType.Spread,true)][TestCase(14,5,BiomeType.Spread,true)]
+        [TestCase(12,6,BiomeType.Spread,false)][TestCase(11,5,BiomeType.Spread,false)][TestCase(15,5,BiomeType.Spread,false)]
         [TestCase(9,5,BiomeType.Spread,false)][TestCase(9,4,BiomeType.Sodden,false)]
-        public void PipelineUsesOnlyOrdinarySpreadTierThreeOrFourAtTheDeclaredDepths(int depth,int tier,BiomeType biome,bool expected)
+        public void PipelineUsesOnlyOrdinarySpreadMatchingTierAndDepthBands(int depth,int tier,BiomeType biome,bool expected)
         {
             var manager=OverworldZoneManager.CreateDetached(Factory,64,true);
             var layout=UndergroundLayoutPlan.Select(64,"Overworld.4.4."+depth,biome,null,Factory);Assert.True(layout.IsOrdinaryColumn);
