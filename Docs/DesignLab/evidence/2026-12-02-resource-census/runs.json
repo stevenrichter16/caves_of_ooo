@@ -1,0 +1,315 @@
+{
+  "recordedUtc": "2026-12-02T16:42:44.662896+00:00",
+  "runs": [
+    {
+      "label": "seed64",
+      "case": {
+        "id": "25067",
+        "name": "CensusGeneratedNoisyWorkAndExistingCheapClatter(64)",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.CensusGeneratedNoisyWorkAndExistingCheapClatter(64)",
+        "methodname": "CensusGeneratedNoisyWorkAndExistingCheapClatter",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Runnable",
+        "seed": "1915848710",
+        "result": "Passed",
+        "start-time": "2026-12-02 16:06:20Z",
+        "end-time": "2026-12-02 16:06:21Z",
+        "duration": "0.943223",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:06:20Z",
+        "end-time": "2026-12-02 16:06:21Z",
+        "duration": "0.9562973"
+      },
+      "sourceCells": 14,
+      "sourceDeposits": 5,
+      "enabledDaggerApproaches": 40,
+      "hunterOverlapApproaches": 24,
+      "carriedBoneProbes": 0,
+      "hasExportedHypothesis": false,
+      "interpretation": "Read-only census completed; no timed gameplay or usefulness claim.",
+      "receipts": [
+        {
+          "file": "seed64.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-resource-census-seed64-01.xml",
+          "rawBytes": 4437,
+          "rawSha256": "ff923ad8b84826bf2446a5d2450afe0727c2e7b4788abeedc635839fd53b06a5"
+        },
+        {
+          "file": "seed64.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T160621206-resource-census-seed64.json",
+          "rawBytes": 59233,
+          "rawSha256": "56912fc5893219aef9a55f34c5d05045ec5cf2d8de5bc953747a7109a00f1b43"
+        }
+      ]
+    },
+    {
+      "label": "seed65",
+      "case": {
+        "id": "25068",
+        "name": "CensusGeneratedNoisyWorkAndExistingCheapClatter(65)",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.CensusGeneratedNoisyWorkAndExistingCheapClatter(65)",
+        "methodname": "CensusGeneratedNoisyWorkAndExistingCheapClatter",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Runnable",
+        "seed": "1016695606",
+        "result": "Passed",
+        "start-time": "2026-12-02 16:06:34Z",
+        "end-time": "2026-12-02 16:06:35Z",
+        "duration": "0.560782",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:06:34Z",
+        "end-time": "2026-12-02 16:06:35Z",
+        "duration": "0.5738661"
+      },
+      "sourceCells": 11,
+      "sourceDeposits": 4,
+      "enabledDaggerApproaches": 30,
+      "hunterOverlapApproaches": 16,
+      "carriedBoneProbes": 0,
+      "hasExportedHypothesis": false,
+      "interpretation": "Read-only census completed; no timed gameplay or usefulness claim.",
+      "receipts": [
+        {
+          "file": "seed65.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-resource-census-seed65-01.xml",
+          "rawBytes": 4437,
+          "rawSha256": "667fb2235cd564817b9f9a214c95e84da74be0b7999a33b9cdaf0255486975a7"
+        },
+        {
+          "file": "seed65.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T160635092-resource-census-seed65.json",
+          "rawBytes": 49323,
+          "rawSha256": "8d07db9bf2958047ad375c71bd0d4e026d56e7346c497749f6b30bce6c6fbbba"
+        }
+      ]
+    },
+    {
+      "label": "cross01",
+      "case": {
+        "id": "25070",
+        "name": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.CensusCrossZoneCarryFromGeneratedBoneCache",
+        "methodname": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Explicit",
+        "seed": "1557234124",
+        "result": "Passed",
+        "start-time": "2026-12-02 16:15:05Z",
+        "end-time": "2026-12-02 16:15:06Z",
+        "duration": "1.162560",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:15:05Z",
+        "end-time": "2026-12-02 16:15:06Z",
+        "duration": "1.1908415"
+      },
+      "sourceCells": 14,
+      "sourceDeposits": 5,
+      "enabledDaggerApproaches": 40,
+      "hunterOverlapApproaches": 24,
+      "carriedBoneProbes": 40,
+      "hasExportedHypothesis": true,
+      "interpretation": "Rejected hidden-hunter geometry; exported tick0 graph is not a ready gameplay checkpoint.",
+      "receipts": [
+        {
+          "file": "cross01.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cross-zone-bone-census-01.xml",
+          "rawBytes": 4003,
+          "rawSha256": "f99a932db750a70cdbfd45462009c3e50dfee07a42fedd6bd606dd11f76d2485"
+        },
+        {
+          "file": "cross01.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161505245-cross-zone-bone-census-seed64.json",
+          "rawBytes": 72797,
+          "rawSha256": "78a53f5d67660a2b17e3615d1478942e499a86e8ec345b7de56671fddcb47eff"
+        },
+        {
+          "file": "cross01.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161505245-cross-zone-bone-census-seed64.recipe.json",
+          "rawBytes": 1763,
+          "rawSha256": "73ac4542e5d61688125fc68825d63dd581d294cc14194841685320ef3e47cf33"
+        },
+        {
+          "file": "cross01.bin.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161505245-cross-zone-bone-census-seed64.bin",
+          "rawBytes": 7653074,
+          "rawSha256": "225b11dce0a7147e7682ef2052cc88f33fe68d1c7994e28a162dd07889ceb445"
+        }
+      ]
+    },
+    {
+      "label": "cross02",
+      "case": {
+        "id": "25070",
+        "name": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.CensusCrossZoneCarryFromGeneratedBoneCache",
+        "methodname": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Explicit",
+        "seed": "196722767",
+        "result": "Passed",
+        "start-time": "2026-12-02 16:19:56Z",
+        "end-time": "2026-12-02 16:19:58Z",
+        "duration": "1.123422",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:19:56Z",
+        "end-time": "2026-12-02 16:19:58Z",
+        "duration": "1.1500592"
+      },
+      "sourceCells": 14,
+      "sourceDeposits": 5,
+      "enabledDaggerApproaches": 40,
+      "hunterOverlapApproaches": 24,
+      "carriedBoneProbes": 40,
+      "hasExportedHypothesis": true,
+      "interpretation": "Rejected hidden-hunter geometry; exported tick0 graph is not a ready gameplay checkpoint.",
+      "receipts": [
+        {
+          "file": "cross02.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cross-zone-bone-census-02.xml",
+          "rawBytes": 4002,
+          "rawSha256": "a26817bfeea511719c6fac9e87d7638053e86f08cd98a3a8c0f5b7abb0835cef"
+        },
+        {
+          "file": "cross02.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161957100-cross-zone-bone-census-seed64.json",
+          "rawBytes": 73250,
+          "rawSha256": "d28c735727cdf2e520d3eff6ada15998e0d85505a09f0ead688d23e47848f3a9"
+        },
+        {
+          "file": "cross02.recipe.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161957100-cross-zone-bone-census-seed64.recipe.json",
+          "rawBytes": 2135,
+          "rawSha256": "67a12ae536253715f333cf6fca3686a531891f976d286c29fcfe275a7fc87439"
+        },
+        {
+          "file": "cross02.bin.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T161957100-cross-zone-bone-census-seed64.bin",
+          "rawBytes": 7653076,
+          "rawSha256": "627bc9f715f6bf99055503645e4efee0f840c781334ab9e7767ff757dd464588"
+        }
+      ]
+    },
+    {
+      "label": "cross03",
+      "case": {
+        "id": "25070",
+        "name": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "fullname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests.CensusCrossZoneCarryFromGeneratedBoneCache",
+        "methodname": "CensusCrossZoneCarryFromGeneratedBoneCache",
+        "classname": "CavesOfOoo.Tests.DesignLabGeneratedDiversionTests",
+        "runstate": "Explicit",
+        "seed": "1363367896",
+        "result": "Passed",
+        "start-time": "2026-12-02 16:23:35Z",
+        "end-time": "2026-12-02 16:23:36Z",
+        "duration": "0.957464",
+        "asserts": "0"
+      },
+      "envelope": {
+        "id": "2",
+        "testcasecount": "1",
+        "result": "Passed",
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "inconclusive": "0",
+        "skipped": "0",
+        "asserts": "0",
+        "engine-version": "3.5.0.0",
+        "clr-version": "4.0.30319.42000",
+        "start-time": "2026-12-02 16:23:35Z",
+        "end-time": "2026-12-02 16:23:36Z",
+        "duration": "0.9799505"
+      },
+      "sourceCells": 14,
+      "sourceDeposits": 5,
+      "enabledDaggerApproaches": 40,
+      "hunterOverlapApproaches": 24,
+      "carriedBoneProbes": 40,
+      "hasExportedHypothesis": false,
+      "interpretation": "Corrected visible-hunter gate: no observable candidate in the same40 probes; no candidate export.",
+      "receipts": [
+        {
+          "file": "cross03.xml.gz",
+          "source": "/tmp/coo-design-verification-20261201/results/dl010-cross-zone-bone-census-03.xml",
+          "rawBytes": 3838,
+          "rawSha256": "fcd480b05dc34bc266b777b52b9d1c27eb89ab161137d1e5e9e2c19f12d77b6b"
+        },
+        {
+          "file": "cross03.json.gz",
+          "source": "/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-dl010-generated-diversion/20261202T162335119-cross-zone-bone-census-seed64.json",
+          "rawBytes": 71169,
+          "rawSha256": "57a17c6a272e1584c346c178a146dc6259d6be18bb74688dabd6212ce2cc9240"
+        }
+      ]
+    }
+  ],
+  "sourceSnapshots": [
+    {
+      "file": "source-earlier-same-zone.cs.gz",
+      "source": "/tmp/coo-resource-census-original-qualified.cs",
+      "rawBytes": 20761,
+      "rawSha256": "75c065c89322175b7bba3776679098575c3b6ff3ed0d8b73f8a503342bec493c",
+      "scope": "Exact retained earlier source bytes before the cross-zone extension; not asserted to be the exact compiled source of cross01 or cross02."
+    },
+    {
+      "file": "source-visibility-corrected.cs.gz",
+      "source": "/tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabGeneratedDiversionTests.ResourceCensus.cs",
+      "rawBytes": 32241,
+      "rawSha256": "86827e3b03b85e4e8b76f971ca17d037d885a2cc8c1d4d0ff6756c12021c5e81",
+      "scope": "Current visibility-corrected census source, byte-identical to the native verification clone; cross03 is the corrected read-only receipt."
+    }
+  ]
+}

@@ -158,15 +158,25 @@ zero errors: actual ascent plus F5/F6, direct6 actions/40HP keeps the dagger,
 throw7/40HP abandons it. See
 [obstruction/ascent evidence](evidence/2026-12-02-obstruction-access/README.md).
 The owner explicitly directs independent continuation when remote guidance is
-absent. Next is a census of existing noisy resource work and naturally acquired
-bone decoys in the same pool, including legal far landings; no more favorable
-stair-seed searches or unrelated mechanic expansion. The resource benefit is
-still a hypothesis. Keep existing hearing duration provisionally; the starter
-kit/deep-cave cohort does not establish global stealth balance.
-The existing hourly builder remains enabled, but its latest recorded attempt
-(scheduled15:36:58Z December2) failed without a newer result explaining why;
-its older output cannot explain that new failure. Manual development/native
-access is still working. Root retains exclusive ownership.
+absent. The same-pool resource census found25 source cells/9 deposits and70
+enabled dagger approaches, but no same-zone acquired-bone opportunity. The
+cross-zone carry forecast's first geometry had a hidden hunter; exports01/02
+are retained as rejected forecasts, not timed outcomes. After requiring visible
+hunters, census03 found no observable opportunity in40 probes. See
+[resource census](evidence/2026-12-02-resource-census/README.md).
+The next deliberate gameplay change connects existing cold deposits, exact
+freshly rolled stalkers and a loose bone in ordinary tier3/4 Spread caves.
+Predeclare fresh seeds66/67, first three ordinary depth9 caves each; preserve
+no-fit results. Acquire the bone outside hearing range and throw before the
+noisy approach, then compare real resource work and retreat against direct
+work and waiting. Generation correctness alone cannot establish usefulness.
+Keep hearing duration provisionally; consider stable authored Window10 against
+the unchanged1 and experimental listener interval only after ordinary pressure
+comparison. The starter/deep-cave cohort does not establish global balance.
+The existing hourly builder remains enabled. Its16:36:58Z December2 occurrence
+is recorded completed, with no detailed result available; the earlier failed
+occurrence is retained as history rather than attributed to an old output.
+Manual development/native access is working. Root retains exclusive ownership.
 Do not mark RG-3 or the flagship complete or assume ownership was released.
 
 Previous renderer checkpoint: DL-010's contextual guidance and

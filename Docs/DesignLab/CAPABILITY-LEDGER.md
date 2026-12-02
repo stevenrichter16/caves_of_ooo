@@ -86,6 +86,13 @@ Longer-memory arms exposed substantial damage/deaths; production duration stays1
 Startup moved the selected pressure hunter off-route, so next selection must
 measure actual obstruction at the saved decision point. R2 remains open;
 post-hoc health-for-time observations do not override the original criterion.
+The same-pool resource census subsequently found25 source cells/9 deposits,
+but no observable acquired-bone work opportunity. An initially promising
+cross-zone geometry had a hidden hunter and was rejected before any timed
+strategy outcomes. Visibility-qualified census03 retained all40 probes with
+no candidate. This motivates a deliberate production habitat/resource
+composition change with fresh holdouts66/67; it does not establish usefulness.
+See [resource census](evidence/2026-12-02-resource-census/README.md).
 The actual-obstruction follow-up retained103 startup screens with no qualifying
 obstruction. Native easy-control ascent/reload passed7/7 in each policy, with
 direct6 actions/40HP/weapon retained versus throw7/40HP/weapon abandoned.
