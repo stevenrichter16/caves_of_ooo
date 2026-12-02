@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.0463455">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.046346" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="53605" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.039246" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94750" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="53606" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.036305" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="53607" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.034868" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="24963" name="DesignLabCausalSeamTests" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:57Z" duration="3.024265" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24970" name="LastSavedVentUnitHasTwoExclusiveUses" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:55Z" duration="1.292612" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24968" name="LastSavedVentUnitHasTwoExclusiveUses(False)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(False)" methodname="LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1390828049" result="Passed" start-time="2026-12-02 01:29:54Z" end-time="2026-12-02 01:29:55Z" duration="0.772312" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 last=scale;initial=5;stock=0;stale=false;clue=true;tick=0
+]]></output>
+              </test-case>
+              <test-case id="24969" name="LastSavedVentUnitHasTwoExclusiveUses(True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(True)" methodname="LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="885025931" result="Passed" start-time="2026-12-02 01:29:55Z" end-time="2026-12-02 01:29:55Z" duration="0.514954" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 last=water;initial=5;stock=0;stale=false;clue=true;tick=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24967" name="SourceRemovalTimingControlsTheSavedTrace" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:29:55Z" end-time="2026-12-02 01:29:57Z" duration="1.729020" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24964" name="SourceRemovalTimingControlsTheSavedTrace(&quot;untouched&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;untouched&quot;,True)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1157715667" result="Passed" start-time="2026-12-02 01:29:55Z" end-time="2026-12-02 01:29:56Z" duration="0.591315" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=untouched;stain=True;saved=True;unrelatedOwners=2911
+]]></output>
+              </test-case>
+              <test-case id="24965" name="SourceRemovalTimingControlsTheSavedTrace(&quot;before&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;before&quot;,False)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1800001478" result="Passed" start-time="2026-12-02 01:29:56Z" end-time="2026-12-02 01:29:57Z" duration="0.584949" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=before;stain=False;saved=False;unrelatedOwners=2911
+]]></output>
+              </test-case>
+              <test-case id="24966" name="SourceRemovalTimingControlsTheSavedTrace(&quot;after&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;after&quot;,True)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="507557438" result="Passed" start-time="2026-12-02 01:29:57Z" end-time="2026-12-02 01:29:57Z" duration="0.548561" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=after;stain=True;saved=True;unrelatedOwners=2911
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

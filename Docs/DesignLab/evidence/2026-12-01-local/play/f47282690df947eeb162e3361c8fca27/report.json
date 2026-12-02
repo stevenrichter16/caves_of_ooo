@@ -1,0 +1,19 @@
+{
+  "runId": "f47282690df947eeb162e3361c8fca27",
+  "complete": false,
+  "failures": 2,
+  "errors": 0,
+  "fatal": "System.NullReferenceException: Object reference not set to an instance of an object\n  at CavesOfOoo.Scenarios.Custom.DesignLabNativePlayer.Snapshot () [0x00000] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabNativePlayer.cs:107 \n  at CavesOfOoo.Scenarios.Custom.DesignLabNativePlayer+<Capture>d__40.MoveNext () [0x0009e] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabNativePlayer.cs:119 \n  at CavesOfOoo.Scenarios.Custom.DesignLabNativePlayer+<RunSafely>d__41.MoveNext () [0x00057] in /private/tmp/coo-design-verification-20261201/clone/Assets/Scripts/Scenarios/Custom/DesignLabNativePlayer.cs:128 ",
+  "seconds": 2.0899799,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "FAIL precondition"
+  ],
+  "observations": [],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/f47282690df947eeb162e3361c8fca27/01-controlled-crafting-fixture.png"
+  ],
+  "fixture": "Ordinary N/Classic start. Controlled empty room, player repositioned; one salvage find, one timber, two cords and one clay spoil supplied beside a forge. Exact-owner popup host entry; row navigation and confirmation use native keys.",
+  "canVerify": "Four native-key processing selections, finite material consequences, one-action timing and six rendered captures.",
+  "cannotVerify": "Injected supplies do not establish ordinary acquisition, unaided discovery, difficulty, long-term enjoyment or novice comprehension. Save graph checks are in separate EditMode experiments."
+}

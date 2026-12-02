@@ -1,7 +1,10 @@
 # Development design laboratory
 
-Status: process established; initial source reconnaissance and one bounded
-development-tool experiment completed. Gameplay experiments have not yet been executed.
+Status: the local continuation has executed production actions, implemented a
+visible-station selection fix, and run core/native experiments. Start with
+[the local campaign record](LOCAL-CAMPAIGN.md) and its receipts; the initial
+cloud environment section below is historical, not the current blocker.
+
 
 ## Purpose and authority
 

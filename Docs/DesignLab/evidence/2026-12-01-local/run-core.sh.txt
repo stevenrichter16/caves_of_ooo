@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+cd /tmp/coo-design-lab-20261201
+export COO_REPO=/tmp/coo-design-lab-20261201
+export COO_QUIET=1
+export DOTNET_CLI_HOME=/tmp/coo-dotnet-cli
+export NUGET_PACKAGES=/Users/steven/.nuget/packages
+name="$1"
+out=/tmp/coo-design-verification-20261201/results
+test ! -e "$out/$name.xml"
+python3 Tools/EditModeRunner/patch.py
+dotnet build Tools/EditModeRunner/EditModeRunner.csproj --no-restore -nologo -v q -p:UseSharedCompilation=false -nodeReuse:false > "$out/$name-build.log" 2>&1
+dotnet Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "${2:-class =~ /DesignLab|MachineMaterialProcess|StationQueryParity/}" --result="$out/$name.xml" > "$out/$name.txt" 2>&1
+python3 Tools/CloneVerification/summarize.py "$out/$name.xml"

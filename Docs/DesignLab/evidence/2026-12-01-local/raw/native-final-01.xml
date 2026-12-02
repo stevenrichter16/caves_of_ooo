@@ -1,0 +1,1062 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="134" result="Passed" total="134" passed="134" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:51Z" duration="8.9871075">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:51Z" duration="8.987108" total="134" passed="134" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="53605" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:51Z" duration="8.979264" total="134" passed="134" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94750" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="53606" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:51Z" duration="8.976706" total="134" passed="134" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="53607" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:51Z" duration="8.973498" total="134" passed="134" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="24953" name="DesignLabActionExplorationTests" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:43Z" duration="1.421981" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24957" name="EnumerateActualProcessPrefixesWithinThreeSteps" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.327382" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24955" name="EnumerateActualProcessPrefixesWithinThreeSteps(&quot;forge&quot;)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps(&quot;forge&quot;)" methodname="EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="594689050" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.296696" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 node=;station=forge;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=ReleasedExtractionTool:dismantle,ReleasedExtractionTool:reclaim
+DL002 step=ReleasedExtractionTool:dismantle command=MaterialProcess|dismantle|2|71359d233b254debb4c7d3694394a8aa display=dismantle tool: 1 -> 1 cinderhook axe head + 1 rough field haft; old fastening spent (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=1
+DL002 node=ReleasedExtractionTool:dismantle;station=forge;mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|bbd5ca4df5a84bb280c16d702c65ce80 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 node=ReleasedExtractionTool:reclaim;station=forge;mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2;offers=RecoveredIronBlank:point
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|0a4ac17b222f4635b1c3e27e4d461d50 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|bf03da1063b04cd4909d59f7cf08b17b display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point;station=forge;mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2;offers=IronSpikeComponent:make_cargo_sled,IronSpikeComponent:make_discharge_rod,IronSpikeComponent:make_hand_sieve
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|44eae86d69a2471c8ef8d3ebf30c445a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|88e51f06fc904fc78e7b18824a4ff76a display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|05a7830e47ec4063aaa0900580086e16 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_cargo_sled;station=forge;mass=9;pack=CargoSled:1,DryClaySpoil:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a0aa23b8954d474b81d070555bb3b516 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|336de3f970a4490a85040b4584bef883 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_discharge_rod command=MaterialProcess|make_discharge_rod|2|cfc01552a8374a28a1628cc566b582fb display=make discharge rod: 1 iron spike + 1 knotflax cord -> 1 discharge rod; materials become one reusable tool (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_discharge_rod;station=forge;mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|41c6c0ce7b274c85a45de8c2399a800e display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|d0bdd88aac6245b997bd891d94f7c2ec display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|202e3d002972414e9f5a770c50d6c0fb display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_hand_sieve;station=forge;mass=7;pack=DryClaySpoil:1,HandSieve:1;offers=DryClaySpoil:screen_size_grades,DryClaySpoil:screen_size_grades_leave_grit
+DL002 explored=7;depth=3;endpoints=rod,sieve,sled
+]]></output>
+              </test-case>
+              <test-case id="24956" name="EnumerateActualProcessPrefixesWithinThreeSteps(&quot;none&quot;)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps(&quot;none&quot;)" methodname="EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="404998420" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.027901" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 node=;station=none;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=
+DL002 explored=1;depth=3;endpoints=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24962" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.153534" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24958" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,False)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,False)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="844883075" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.045735" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a5b61134e7ca47fbb013e225c4ec8402 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|200f5f0a54b6469e821e342d8e4be993 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|192856bc496e43cc95442f53149a0b00 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|88dc92d2e6274c94ba6d77259daf976a display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+]]></output>
+              </test-case>
+              <test-case id="24959" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,False)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,False)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="1351173162" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.038471" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|974eac1a09ed47228a8cc4cbcdb0b5d8 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|2f7eefaec6824c1fb044036f8be6e500 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|cb45b68d9a2b4d47bfecd70a21579195 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 downstream=fit-sled;command=FitCargoSled|11|dc81f28f8c964eabbc93d830232ca9df;declaredActions=4
+DL002 sled penalty=24->13;load=10,10;sled=10,10;route=legacy world event;movement=TryMove
+]]></output>
+              </test-case>
+              <test-case id="24960" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,True)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,True)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="893868135" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.033681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|50ffc886a6ba4e2196a871dd31517bb8 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|f2607f2660fe4f6f83d2aa4f3d4b7a01 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|ecebd333867d4f068d9ca797be37a0d0 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|41927744e7f645bca10e5c01b85240cd display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+]]></output>
+              </test-case>
+              <test-case id="24961" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,True)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,True)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="2048810182" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:42Z" duration="0.034793" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|9d318522e3484e5c88530cc43eb9e5e3 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|9222460534fd4841ac231f82d495f8dd display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|2e40906237cc4f458333e8dda81b25ca display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 downstream=fit-sled;command=FitCargoSled|11|b7d7929c2aef4fc3a40663e5d8915558;declaredActions=4
+DL002 sled penalty=24->13;load=10,10;sled=10,10;route=legacy world event;movement=TryMove
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="24954" name="NineSupplyCachesSelectTheLeastMassWithTwoDistinctToolChoices" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.NineSupplyCachesSelectTheLeastMassWithTwoDistinctToolChoices" methodname="NineSupplyCachesSelectTheLeastMassWithTwoDistinctToolChoices" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="439254443" result="Passed" start-time="2026-12-02 01:32:42Z" end-time="2026-12-02 01:32:43Z" duration="0.937530" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|435f67046ec747ba8bc1c842ad37028d display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=8;pack=DryClaySpoil:1,ReleasedExtractionTool:1 after=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|c386054229d143bfb4cab03b75a8b730 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=0;mass=8;goal=make_hand_sieve;feasible=False;final=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|95cd6119cd3c4193b4d6b30a0775e3b4 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=8;pack=DryClaySpoil:1,ReleasedExtractionTool:1 after=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|f8b5e6c00d9a4072b0af6ee921889a71 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=0;mass=8;goal=make_cargo_sled;feasible=False;final=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|810fea9b33bc4836af25351635c68324 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1 after=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|a1c54980466f4bc8b87b8f4c5f678092 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=1;mass=9;goal=make_hand_sieve;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|044c272fda4040ae901f820e5064b7a1 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1 after=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|5838a014d34b442fb29cf1933e56d7fb display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=1;mass=9;goal=make_cargo_sled;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|38ce618feb7547c0b8d5c4531603bd87 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|c60065d658a347ebbff376240a80269d display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=2;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|e38440113d5e44b8a65aecfa4cf61b95 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|c9b00d3735b04098b1054a1bd12258cf display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=2;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|35c8552d6523461a98778b32862b28d4 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|0146a35b3f954a1cba45e1fdf7afb27e display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=0;mass=9;goal=make_hand_sieve;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|ce3d8681c357479fba10d9779f5e764a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|45c7f63899ed4d17aec1f51c90eafda0 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=0;mass=9;goal=make_cargo_sled;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|5a249ab1c37b482a9c0010f960a0d352 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|fb3f51574293475789e23e72f80976d3 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=1;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|14a134fd27cc42e1a4f55a0004e89b6a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|43345eaf5e5e4d18977613926e9c8dc0 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=1;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|09cc71d5c2774764953d26b424f23985 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|35ea9e1769b64dd29696553f3f423601 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|5bc41ef3559345629ece3d7d99bf27bf display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL005 timber=1;cord=2;mass=11;goal=make_hand_sieve;feasible=True;final=mass=7;pack=DryClaySpoil:1,HandSieve:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|170a743fb5b441ae8992160f8a4e0fdc display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|fcdbf60ed64b4ea4a4e6420a9fd36dfe display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|bdf698e05c8a4c3b8d0039ba397510eb display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL005 timber=1;cord=2;mass=11;goal=make_cargo_sled;feasible=True;final=mass=9;pack=CargoSled:1,DryClaySpoil:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|3932a11a75d14ec48acbd9cc57614f3f display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|7d6af0dce2474736a6515380dda3eb2a display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=0;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|cc9c46872dd746cb9a51d26f0bd7b999 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|c4d2c15500094e0c9911e1ab432e88e2 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=0;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|4cf0db73782f4494bea45e8bafc28d71 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|eb2c63847c534433a2bc1dd73f986c33 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=1;mass=11;goal=make_hand_sieve;feasible=False;final=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|68abcf007666466e865d054bf77723aa display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|f27553372e5448f698c18e1723f50dc8 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=1;mass=11;goal=make_cargo_sled;feasible=False;final=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|8c8fe22275b445d6bb5cb761ab501c9e display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=12;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|66fe9c1e03204814a9446708947e0a0a display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|ccc1d51f8a66421e9ecdb2d40b3ee2dc display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 after=mass=8;pack=DryClaySpoil:1,HandSieve:1,SalvagedTimber:1 declaredActions=3
+DL005 timber=2;cord=2;mass=12;goal=make_hand_sieve;feasible=True;final=mass=8;pack=DryClaySpoil:1,HandSieve:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|3f7a0bdf60444af7b4f417a52faa891a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=12;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|cdf9824234624769a1d265f16634c7f2 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|ef33681379364b78a2963ee87b65fb2b display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 after=mass=10;pack=CargoSled:1,DryClaySpoil:1,SalvagedTimber:1 declaredActions=3
+DL005 timber=2;cord=2;mass=12;goal=make_cargo_sled;feasible=True;final=mass=10;pack=CargoSled:1,DryClaySpoil:1,SalvagedTimber:1
+DL005 selected=1,2;mass=11;candidates=9;goalReplays=18
+]]></output>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="24963" name="DesignLabCausalSeamTests" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 01:32:43Z" end-time="2026-12-02 01:32:46Z" duration="3.014097" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24970" name="LastSavedVentUnitHasTwoExclusiveUses" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:43Z" end-time="2026-12-02 01:32:45Z" duration="1.279244" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24968" name="LastSavedVentUnitHasTwoExclusiveUses(False)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(False)" methodname="LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1051080355" result="Passed" start-time="2026-12-02 01:32:43Z" end-time="2026-12-02 01:32:44Z" duration="0.688829" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 last=scale;initial=5;stock=0;stale=false;clue=true;tick=0
+]]></output>
+              </test-case>
+              <test-case id="24969" name="LastSavedVentUnitHasTwoExclusiveUses(True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(True)" methodname="LastSavedVentUnitHasTwoExclusiveUses" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="631705661" result="Passed" start-time="2026-12-02 01:32:44Z" end-time="2026-12-02 01:32:45Z" duration="0.589381" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 last=water;initial=5;stock=0;stale=false;clue=true;tick=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24967" name="SourceRemovalTimingControlsTheSavedTrace" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:32:45Z" end-time="2026-12-02 01:32:46Z" duration="1.733439" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24964" name="SourceRemovalTimingControlsTheSavedTrace(&quot;untouched&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;untouched&quot;,True)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1669334640" result="Passed" start-time="2026-12-02 01:32:45Z" end-time="2026-12-02 01:32:45Z" duration="0.535930" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=untouched;stain=True;saved=True;unrelatedOwners=2911
+]]></output>
+              </test-case>
+              <test-case id="24965" name="SourceRemovalTimingControlsTheSavedTrace(&quot;before&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;before&quot;,False)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1532726057" result="Passed" start-time="2026-12-02 01:32:45Z" end-time="2026-12-02 01:32:46Z" duration="0.600875" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=before;stain=False;saved=False;unrelatedOwners=2911
+]]></output>
+              </test-case>
+              <test-case id="24966" name="SourceRemovalTimingControlsTheSavedTrace(&quot;after&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(&quot;after&quot;,True)" methodname="SourceRemovalTimingControlsTheSavedTrace" classname="CavesOfOoo.Tests.DesignLabCausalSeamTests" runstate="Runnable" seed="1389037672" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.593347" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL006 removal=after;stain=True;saved=True;unrelatedOwners=2911
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="24971" name="DesignLabEmergencyChoiceTests" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:47Z" duration="0.344688" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24980" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:47Z" duration="0.270801" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24972" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,&quot;shock&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,&quot;shock&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1243645543" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.039757" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=water;recipient=self;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+]]></output>
+              </test-case>
+              <test-case id="24973" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,&quot;shock&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,&quot;shock&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="972704121" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.030185" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=clay;recipient=self;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+]]></output>
+              </test-case>
+              <test-case id="24974" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,&quot;shock&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,&quot;shock&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1604611982" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.028621" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=water;recipient=party;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+]]></output>
+              </test-case>
+              <test-case id="24975" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,&quot;shock&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,&quot;shock&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1907565919" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.033807" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=clay;recipient=party;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+]]></output>
+              </test-case>
+              <test-case id="24976" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,&quot;cold&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,&quot;cold&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="2005264765" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.043997" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=water;recipient=self;hazard=cold;predicted=0.6;observed=0.6;saved=0.6;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+]]></output>
+              </test-case>
+              <test-case id="24977" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,&quot;cold&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,&quot;cold&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1607826579" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:46Z" duration="0.030731" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=clay;recipient=self;hazard=cold;predicted=0.4;observed=0.4;saved=0.4;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+]]></output>
+              </test-case>
+              <test-case id="24978" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,&quot;cold&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,&quot;cold&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1005323889" result="Passed" start-time="2026-12-02 01:32:46Z" end-time="2026-12-02 01:32:47Z" duration="0.028812" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=water;recipient=party;hazard=cold;predicted=0.45;observed=0.45;saved=0.45;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+]]></output>
+              </test-case>
+              <test-case id="24979" name="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,&quot;cold&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,&quot;cold&quot;)" methodname="ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1345615412" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.031932" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 treatment=clay;recipient=party;hazard=cold;predicted=0.3;observed=0.3;saved=0.3;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24983" name="CleanupAndMedicalSupplyRemainDistinctChoices" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.067862" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24981" name="CleanupAndMedicalSupplyRemainDistinctChoices(&quot;oil&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(&quot;oil&quot;)" methodname="CleanupAndMedicalSupplyRemainDistinctChoices" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="277942209" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.032457" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 cleanup=oil;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=unsupported
+]]></output>
+              </test-case>
+              <test-case id="24982" name="CleanupAndMedicalSupplyRemainDistinctChoices(&quot;pitch&quot;)" fullname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices(&quot;pitch&quot;)" methodname="CleanupAndMedicalSupplyRemainDistinctChoices" classname="CavesOfOoo.Tests.DesignLabEmergencyChoiceTests" runstate="Runnable" seed="1020808633" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.029262" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[DL004 cleanup=pitch;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=unsupported
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="24984" name="DesignLabVisibleStationTests" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.411107" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24987" name="HiddenEarlierForgeDoesNotSuppressVisibleForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.059617" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24985" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="715369946" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.030109" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24986" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1514452273" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.029165" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24990" name="HiddenOnlyForgeDoesNotAuthorizeRecovery" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.124359" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24988" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="59963950" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.031763" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24989" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="632273338" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.091640" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="24993" name="SameIdReplacementCannotInheritSelectedStationQuote" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SameIdReplacementCannotInheritSelectedStationQuote" methodname="SameIdReplacementCannotInheritSelectedStationQuote" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="295759786" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.030237" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="24997" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.106464" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24994" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Warhammer&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Warhammer&quot;,True)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="112954410" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.044864" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24995" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Cudgel&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Cudgel&quot;,False)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1051399734" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.029805" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24996" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;PeatMalletHeadComponent&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;PeatMalletHeadComponent&quot;,False)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1321744679" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.031023" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="24991" name="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" methodname="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="764384858" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.029397" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="24992" name="UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" methodname="UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1900287507" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028957" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="24998" name="VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" methodname="VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="522810947" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.030843" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="28775" name="MachineMaterialProcessActionTests" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="55" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:49Z" duration="1.812106" total="55" passed="55" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="28839" name="AllSeparationPathsPreserveInstanceBehavior" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AllSeparationPathsPreserveInstanceBehavior" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.134924" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28835" name="AllSeparationPathsPreserveInstanceBehavior(False,False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AllSeparationPathsPreserveInstanceBehavior(False,False)" methodname="AllSeparationPathsPreserveInstanceBehavior" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="171917717" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028953" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28836" name="AllSeparationPathsPreserveInstanceBehavior(True,False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AllSeparationPathsPreserveInstanceBehavior(True,False)" methodname="AllSeparationPathsPreserveInstanceBehavior" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2024843365" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.026368" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28837" name="AllSeparationPathsPreserveInstanceBehavior(False,True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AllSeparationPathsPreserveInstanceBehavior(False,True)" methodname="AllSeparationPathsPreserveInstanceBehavior" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="847338606" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.037853" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28838" name="AllSeparationPathsPreserveInstanceBehavior(True,True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AllSeparationPathsPreserveInstanceBehavior(True,True)" methodname="AllSeparationPathsPreserveInstanceBehavior" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="841628177" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.041185" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28790" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.161372" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28785" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;anvil-moved&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;anvil-moved&quot;)" methodname="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="951601726" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.035341" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28786" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;anvil-denied&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;anvil-denied&quot;)" methodname="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="71009447" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028641" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28787" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-displaced&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-displaced&quot;)" methodname="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1113898746" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.032039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28788" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-changed&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-changed&quot;)" methodname="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1149446015" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28789" name="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-lost-grip&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool(&quot;hammer-lost-grip&quot;)" methodname="AnvilPointRefusesALateWorkChangeWithoutReplacingTheTool" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="214244853" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.036200" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28793" name="AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.120984" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28791" name="AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds(&quot;Cudgel&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds(&quot;Cudgel&quot;)" methodname="AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="845569182" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.064133" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28792" name="AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds(&quot;PeatMalletHeadComponent&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds(&quot;PeatMalletHeadComponent&quot;)" methodname="AnvilRefusesAnUnqualifiedHammerAndCannotReclaimRawFinds" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1893552596" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028922" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28828" name="ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.057336" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28826" name="ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint(False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint(False)" methodname="ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="822544827" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.028851" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28827" name="ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint(True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint(True)" methodname="ARegisteredBehaviorCanAttachToOneInputWithoutChangingItsBlueprint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1626098424" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:47Z" duration="0.027747" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28834" name="AStatePolicyCannotAuthorizeUnreviewedOutputCreationCallbacks" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.AStatePolicyCannotAuthorizeUnreviewedOutputCreationCallbacks" methodname="AStatePolicyCannotAuthorizeUnreviewedOutputCreationCallbacks" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="643295002" result="Passed" start-time="2026-12-02 01:32:47Z" end-time="2026-12-02 01:32:48Z" duration="0.027592" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28821" name="BeforeProcessCannotChangeTheQuotedProductTemplate" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.BeforeProcessCannotChangeTheQuotedProductTemplate" methodname="BeforeProcessCannotChangeTheQuotedProductTemplate" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1249154602" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027633" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28824" name="BlueprintAndProductCannotChangeTheirMetadataTogether" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.BlueprintAndProductCannotChangeTheirMetadataTogether" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.056661" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28822" name="BlueprintAndProductCannotChangeTheirMetadataTogether(&quot;properties&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.BlueprintAndProductCannotChangeTheirMetadataTogether(&quot;properties&quot;)" methodname="BlueprintAndProductCannotChangeTheirMetadataTogether" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2105936359" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027446" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28823" name="BlueprintAndProductCannotChangeTheirMetadataTogether(&quot;statistics&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.BlueprintAndProductCannotChangeTheirMetadataTogether(&quot;statistics&quot;)" methodname="BlueprintAndProductCannotChangeTheirMetadataTogether" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2053207115" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028570" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28814" name="CallbackCannotSplitAProtectedMergeRecipientThenKeepARefundedUnit" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.CallbackCannotSplitAProtectedMergeRecipientThenKeepARefundedUnit" methodname="CallbackCannotSplitAProtectedMergeRecipientThenKeepARefundedUnit" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1390055712" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028178" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28843" name="CompletionEffectsNeverFireForRolledBackWork" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.CompletionEffectsNeverFireForRolledBackWork" methodname="CompletionEffectsNeverFireForRolledBackWork" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1218993292" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.039429" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28779" name="DestructiveBranchCreatesFiniteStockAndExistingPackComponentOutsideTheForge" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.DestructiveBranchCreatesFiniteStockAndExistingPackComponentOutsideTheForge" methodname="DestructiveBranchCreatesFiniteStockAndExistingPackComponentOutsideTheForge" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1431425221" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.031515" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28797" name="LoadedAnvilOnlyGainsMissingLegacyCapability" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.LoadedAnvilOnlyGainsMissingLegacyCapability" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.054908" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28795" name="LoadedAnvilOnlyGainsMissingLegacyCapability(False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.LoadedAnvilOnlyGainsMissingLegacyCapability(False)" methodname="LoadedAnvilOnlyGainsMissingLegacyCapability" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="894196420" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027820" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28796" name="LoadedAnvilOnlyGainsMissingLegacyCapability(True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.LoadedAnvilOnlyGainsMissingLegacyCapability(True)" methodname="LoadedAnvilOnlyGainsMissingLegacyCapability" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="127631208" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.026323" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28820" name="MenuSelectionCannotExecuteAChangedQuote" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MenuSelectionCannotExecuteAChangedQuote" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.087470" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28817" name="MenuSelectionCannotExecuteAChangedQuote(&quot;recipe&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MenuSelectionCannotExecuteAChangedQuote(&quot;recipe&quot;)" methodname="MenuSelectionCannotExecuteAChangedQuote" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="461807767" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.026811" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28818" name="MenuSelectionCannotExecuteAChangedQuote(&quot;quantity&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MenuSelectionCannotExecuteAChangedQuote(&quot;quantity&quot;)" methodname="MenuSelectionCannotExecuteAChangedQuote" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="960939485" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028444" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28819" name="MenuSelectionCannotExecuteAChangedQuote(&quot;factory&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MenuSelectionCannotExecuteAChangedQuote(&quot;factory&quot;)" methodname="MenuSelectionCannotExecuteAChangedQuote" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="294799330" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.031534" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28802" name="MergedOutputConservesRecipientOnSuccessAndRollback" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MergedOutputConservesRecipientOnSuccessAndRollback" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.066243" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28800" name="MergedOutputConservesRecipientOnSuccessAndRollback(False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MergedOutputConservesRecipientOnSuccessAndRollback(False)" methodname="MergedOutputConservesRecipientOnSuccessAndRollback" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="603105202" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027888" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28801" name="MergedOutputConservesRecipientOnSuccessAndRollback(True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.MergedOutputConservesRecipientOnSuccessAndRollback(True)" methodname="MergedOutputConservesRecipientOnSuccessAndRollback" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1868116931" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.037681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28815" name="NestedProcessCannotSpendAnotherSourceWithinTheSameAction" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.NestedProcessCannotSpendAnotherSourceWithinTheSameAction" methodname="NestedProcessCannotSpendAnotherSourceWithinTheSameAction" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="409270566" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.087247" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28825" name="OrdinaryNonPlayerActorUsesTheSameRules" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OrdinaryNonPlayerActorUsesTheSameRules" methodname="OrdinaryNonPlayerActorUsesTheSameRules" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="633563771" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.032274" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28833" name="OrdinaryProcessingInputsRetainConvenientStackingAndSplitting" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OrdinaryProcessingInputsRetainConvenientStackingAndSplitting" methodname="OrdinaryProcessingInputsRetainConvenientStackingAndSplitting" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1674692499" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028513" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28813" name="OuterMutationRollsBackOnlyTheParticipatingGoods" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.276658" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28803" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;source-ground&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;source-ground&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1771600957" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028313" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28804" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-ground&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-ground&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="790028228" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28805" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-container&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-container&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="927055586" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027980" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28806" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-count&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-count&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="248682545" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027922" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28807" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-part&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-part&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1724315608" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028393" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28808" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-weight&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;output-weight&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1345619533" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027868" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28809" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;actor-move&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;actor-move&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="499912598" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.026264" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28810" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;forge-move&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;forge-move&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1964645805" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027068" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28811" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;forge-blueprint&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;forge-blueprint&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="589624132" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.027491" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28812" name="OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;recipe-reload&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.OuterMutationRollsBackOnlyTheParticipatingGoods(&quot;recipe-reload&quot;)" methodname="OuterMutationRollsBackOnlyTheParticipatingGoods" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2020637747" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.026238" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28799" name="PartialSourceStackConsumesExactlyOneAndRetainsItsOtherOptions" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PartialSourceStackConsumesExactlyOneAndRetainsItsOtherOptions" methodname="PartialSourceStackConsumesExactlyOneAndRetainsItsOtherOptions" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2045631376" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.028263" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28842" name="PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.061563" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28840" name="PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess(False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess(False)" methodname="PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="810353542" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.035395" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28841" name="PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess(True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess(True)" methodname="PerInstanceMachineBehaviorCanVetoOrObserveCommittedProcess" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="58732533" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.025316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28784" name="PhysicalAnvilAndSoundHammerGiveTheExistingPoint" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PhysicalAnvilAndSoundHammerGiveTheExistingPoint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:49Z" duration="0.177970" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28780" name="PhysicalAnvilAndSoundHammerGiveTheExistingPoint(False,False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PhysicalAnvilAndSoundHammerGiveTheExistingPoint(False,False)" methodname="PhysicalAnvilAndSoundHammerGiveTheExistingPoint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="540613475" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:48Z" duration="0.026746" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28781" name="PhysicalAnvilAndSoundHammerGiveTheExistingPoint(True,False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PhysicalAnvilAndSoundHammerGiveTheExistingPoint(True,False)" methodname="PhysicalAnvilAndSoundHammerGiveTheExistingPoint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2129052987" result="Passed" start-time="2026-12-02 01:32:48Z" end-time="2026-12-02 01:32:49Z" duration="0.042749" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28782" name="PhysicalAnvilAndSoundHammerGiveTheExistingPoint(False,True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PhysicalAnvilAndSoundHammerGiveTheExistingPoint(False,True)" methodname="PhysicalAnvilAndSoundHammerGiveTheExistingPoint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="2026441780" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.079077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28783" name="PhysicalAnvilAndSoundHammerGiveTheExistingPoint(True,True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PhysicalAnvilAndSoundHammerGiveTheExistingPoint(True,True)" methodname="PhysicalAnvilAndSoundHammerGiveTheExistingPoint" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1218404250" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.028656" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="28831" name="PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.055230" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28829" name="PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt(False)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt(False)" methodname="PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="489146161" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28830" name="PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt(True)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt(True)" methodname="PickingUpAnInstanceBehaviorDoesNotSpreadOrEraseIt" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1097602622" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027057" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28794" name="ReadyForgeRetainsTheOriginalPointChoice" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.ReadyForgeRetainsTheOriginalPointChoice" methodname="ReadyForgeRetainsTheOriginalPointChoice" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="832277938" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027581" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28778" name="SameRecoveryContractWorksOutsideItsAuthoredSite" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.SameRecoveryContractWorksOutsideItsAuthoredSite" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.057126" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28776" name="SameRecoveryContractWorksOutsideItsAuthoredSite(&quot;ordinary-random-zone&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.SameRecoveryContractWorksOutsideItsAuthoredSite(&quot;ordinary-random-zone&quot;)" methodname="SameRecoveryContractWorksOutsideItsAuthoredSite" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1671923543" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.028330" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28777" name="SameRecoveryContractWorksOutsideItsAuthoredSite(&quot;another-unrelated-place&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.SameRecoveryContractWorksOutsideItsAuthoredSite(&quot;another-unrelated-place&quot;)" methodname="SameRecoveryContractWorksOutsideItsAuthoredSite" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1626183703" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.028211" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28816" name="SavedSourceAndProductsRetainTheirFiniteProcessPermissions" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.SavedSourceAndProductsRetainTheirFiniteProcessPermissions" methodname="SavedSourceAndProductsRetainTheirFiniteProcessPermissions" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="291537255" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.029447" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28832" name="UnsafeInstanceBehaviorCannotBeImplicitlyClonedBySplitting" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.UnsafeInstanceBehaviorCannotBeImplicitlyClonedBySplitting" methodname="UnsafeInstanceBehaviorCannotBeImplicitlyClonedBySplitting" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="989544955" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.025876" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28798" name="UsesTheSamePointFromTheVisibleAnvilWorldMenu" fullname="CavesOfOoo.Tests.MachineMaterialProcessActionTests.UsesTheSamePointFromTheVisibleAnvilWorldMenu" methodname="UsesTheSamePointFromTheVisibleAnvilWorldMenu" classname="CavesOfOoo.Tests.MachineMaterialProcessActionTests" runstate="Runnable" seed="1638401254" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026830" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="28862" name="MachineMaterialProcessPlanTests" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.526355" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="28880" name="CapturedPreviewCannotAuthorizeChangedParticipants" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.363579" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28869" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;actor-move&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;actor-move&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="82609907" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027001" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28870" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-id&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-id&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="440974546" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026781" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28871" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-weight&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-weight&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1964860680" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026252" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28872" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-part&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-part&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="405096906" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.025339" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28873" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-drop&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;source-drop&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="636164356" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.025657" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28874" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;recipe-reload&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;recipe-reload&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1773404296" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.025608" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28875" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-move&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-move&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1924256427" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027673" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28876" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-replaced&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-replaced&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1235891439" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.046941" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28877" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-blueprint&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;forge-blueprint&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1084204443" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.070538" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28878" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;authorization&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;authorization&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1329726396" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027482" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28879" name="CapturedPreviewCannotAuthorizeChangedParticipants(&quot;factory-replaced&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.CapturedPreviewCannotAuthorizeChangedParticipants(&quot;factory-replaced&quot;)" methodname="CapturedPreviewCannotAuthorizeChangedParticipants" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="678572415" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.032780" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="28881" name="MissingProductInvalidatesPreviewBeforeAnyCreation" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.MissingProductInvalidatesPreviewBeforeAnyCreation" methodname="MissingProductInvalidatesPreviewBeforeAnyCreation" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1979412250" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026900" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28864" name="OrdinaryMetalItemDoesNotGainAnImplicitRecoveryManifest" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.OrdinaryMetalItemDoesNotGainAnImplicitRecoveryManifest" methodname="OrdinaryMetalItemDoesNotGainAnImplicitRecoveryManifest" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1233975079" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026995" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="28863" name="PurePlanQuotesExactSourceWithoutCreatingOrSpendingAnything" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.PurePlanQuotesExactSourceWithoutCreatingOrSpendingAnything" methodname="PurePlanQuotesExactSourceWithoutCreatingOrSpendingAnything" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1760623929" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.026656" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="28868" name="UnavailableStationProducesNoPlan" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.UnavailableStationProducesNoPlan" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.081078" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="28865" name="UnavailableStationProducesNoPlan(&quot;none&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.UnavailableStationProducesNoPlan(&quot;none&quot;)" methodname="UnavailableStationProducesNoPlan" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="1429747384" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027103" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28866" name="UnavailableStationProducesNoPlan(&quot;far&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.UnavailableStationProducesNoPlan(&quot;far&quot;)" methodname="UnavailableStationProducesNoPlan" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="444849591" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.027253" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="28867" name="UnavailableStationProducesNoPlan(&quot;hidden&quot;)" fullname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests.UnavailableStationProducesNoPlan(&quot;hidden&quot;)" methodname="UnavailableStationProducesNoPlan" classname="CavesOfOoo.Tests.MachineMaterialProcessPlanTests" runstate="Runnable" seed="749987680" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.025838" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="21325" name="StationQueryParityTests" fullname="CavesOfOoo.Tests.StationQueryParityTests" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:51Z" duration="1.402556" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="21335" name="ABareNamedBlueprintWithoutAProviderPartIsNotAStation" fullname="CavesOfOoo.Tests.StationQueryParityTests.ABareNamedBlueprintWithoutAProviderPartIsNotAStation" methodname="ABareNamedBlueprintWithoutAProviderPartIsNotAStation" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="71172854" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.039665" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21351" name="ACallbackThatFoulsTheStationRefusesTheCommit" fullname="CavesOfOoo.Tests.StationQueryParityTests.ACallbackThatFoulsTheStationRefusesTheCommit" methodname="ACallbackThatFoulsTheStationRefusesTheCommit" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="936689856" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.041040" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21350" name="ACallbackThatMovesTheStationAwayRefusesTheCommit" fullname="CavesOfOoo.Tests.StationQueryParityTests.ACallbackThatMovesTheStationAwayRefusesTheCommit" methodname="ACallbackThatMovesTheStationAwayRefusesTheCommit" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="457524774" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:49Z" duration="0.036474" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21328" name="ActorOnTheStationCellAndActorsOutsideTheZoneMatch" fullname="CavesOfOoo.Tests.StationQueryParityTests.ActorOnTheStationCellAndActorsOutsideTheZoneMatch" methodname="ActorOnTheStationCellAndActorsOutsideTheZoneMatch" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1172931137" result="Passed" start-time="2026-12-02 01:32:49Z" end-time="2026-12-02 01:32:50Z" duration="0.040289" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21333" name="AForgeIsNotAStillAndAStillIsNotAForge" fullname="CavesOfOoo.Tests.StationQueryParityTests.AForgeIsNotAStillAndAStillIsNotAForge" methodname="AForgeIsNotAStillAndAStillIsNotAForge" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1528569752" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.046377" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21353" name="AnAccessGuardRefusesTheBeginBeforeAnyClaimIsTaken" fullname="CavesOfOoo.Tests.StationQueryParityTests.AnAccessGuardRefusesTheBeginBeforeAnyClaimIsTaken" methodname="AnAccessGuardRefusesTheBeginBeforeAnyClaimIsTaken" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1568520820" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.038222" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21334" name="ANewKindIsFoundByCapabilityWithNoEditToTheScanners" fullname="CavesOfOoo.Tests.StationQueryParityTests.ANewKindIsFoundByCapabilityWithNoEditToTheScanners" methodname="ANewKindIsFoundByCapabilityWithNoEditToTheScanners" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="191612238" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.036621" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21346" name="AReadinessGuardPartCanVetoAndLiftingItRestoresReadiness" fullname="CavesOfOoo.Tests.StationQueryParityTests.AReadinessGuardPartCanVetoAndLiftingItRestoresReadiness" methodname="AReadinessGuardPartCanVetoAndLiftingItRestoresReadiness" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="251392160" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.050749" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21345" name="AReadyStationHasNoBlockCode" fullname="CavesOfOoo.Tests.StationQueryParityTests.AReadyStationHasNoBlockCode" methodname="AReadyStationHasNoBlockCode" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1008482703" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.090114" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21330" name="AStationInTwoCellsOfObjectsKeepsTheCellObjectOrder" fullname="CavesOfOoo.Tests.StationQueryParityTests.AStationInTwoCellsOfObjectsKeepsTheCellObjectOrder" methodname="AStationInTwoCellsOfObjectsKeepsTheCellObjectOrder" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1586546764" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.038629" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21349" name="BeginRetainsTheExactStationAndTheControlCommits" fullname="CavesOfOoo.Tests.StationQueryParityTests.BeginRetainsTheExactStationAndTheControlCommits" methodname="BeginRetainsTheExactStationAndTheControlCommits" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1720869685" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.040314" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21347" name="CollectIncludesUnreadyStationsWithTheirBlockCode" fullname="CavesOfOoo.Tests.StationQueryParityTests.CollectIncludesUnreadyStationsWithTheirBlockCode" methodname="CollectIncludesUnreadyStationsWithTheirBlockCode" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="166549809" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.037293" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21352" name="EveryRefusedBeginEmitsAStationRefusedDiagAndNoStationMeansNoReceipt" fullname="CavesOfOoo.Tests.StationQueryParityTests.EveryRefusedBeginEmitsAStationRefusedDiagAndNoStationMeansNoReceipt" methodname="EveryRefusedBeginEmitsAStationRefusedDiagAndNoStationMeansNoReceipt" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="408569155" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.039687" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21348" name="NoAccessGuardMeansAllowedAndAGuardDeniesBeforeAnyClaim" fullname="CavesOfOoo.Tests.StationQueryParityTests.NoAccessGuardMeansAllowedAndAGuardDeniesBeforeAnyClaim" methodname="NoAccessGuardMeansAllowedAndAGuardDeniesBeforeAnyClaim" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1891244280" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.038365" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21326" name="ReadinessNearAndResolveMatchTheLegacyCodeOverTheWholeTable" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessNearAndResolveMatchTheLegacyCodeOverTheWholeTable" methodname="ReadinessNearAndResolveMatchTheLegacyCodeOverTheWholeTable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="943381703" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.134282" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="21344" name="ReadinessReasonCodesAreStable" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:51Z" duration="0.397215" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="21336" name="ReadinessReasonCodesAreStable(&quot;faulted&quot;,&quot;faulted&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;faulted&quot;,&quot;faulted&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1442752403" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.050955" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21337" name="ReadinessReasonCodesAreStable(&quot;hauled&quot;,&quot;hauled&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;hauled&quot;,&quot;hauled&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1399183576" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.099589" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21338" name="ReadinessReasonCodesAreStable(&quot;harvested&quot;,&quot;harvested&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;harvested&quot;,&quot;harvested&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="606549591" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.041250" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21339" name="ReadinessReasonCodesAreStable(&quot;gone&quot;,&quot;destroyed&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;gone&quot;,&quot;destroyed&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1429224749" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.040585" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21340" name="ReadinessReasonCodesAreStable(&quot;hp0&quot;,&quot;destroyed&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;hp0&quot;,&quot;destroyed&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="691778318" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.041600" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21341" name="ReadinessReasonCodesAreStable(&quot;twoForgeParts&quot;,&quot;two-providers&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;twoForgeParts&quot;,&quot;two-providers&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1003540838" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.038732" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21342" name="ReadinessReasonCodesAreStable(&quot;noForgePart&quot;,&quot;no-provider&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;noForgePart&quot;,&quot;no-provider&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="898346423" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:50Z" duration="0.039390" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21343" name="ReadinessReasonCodesAreStable(&quot;rigBad&quot;,&quot;rig-payload&quot;)" fullname="CavesOfOoo.Tests.StationQueryParityTests.ReadinessReasonCodesAreStable(&quot;rigBad&quot;,&quot;rig-payload&quot;)" methodname="ReadinessReasonCodesAreStable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1837114988" result="Passed" start-time="2026-12-02 01:32:50Z" end-time="2026-12-02 01:32:51Z" duration="0.039964" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="21355" name="ShippedStationsAdvertiseTheirKinds" fullname="CavesOfOoo.Tests.StationQueryParityTests.ShippedStationsAdvertiseTheirKinds" methodname="ShippedStationsAdvertiseTheirKinds" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="556637568" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.039221" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21332" name="StillPresenceOnlyKeepsItsLegacyLeniency" fullname="CavesOfOoo.Tests.StationQueryParityTests.StillPresenceOnlyKeepsItsLegacyLeniency" methodname="StillPresenceOnlyKeepsItsLegacyLeniency" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="230361690" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.039276" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21331" name="StillPresenceOnlyMatchesTheLegacyScanOverTheTable" fullname="CavesOfOoo.Tests.StationQueryParityTests.StillPresenceOnlyMatchesTheLegacyScanOverTheTable" methodname="StillPresenceOnlyMatchesTheLegacyScanOverTheTable" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="1987181198" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.048227" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21354" name="TheLegacyScansAreForwardersWithNoLoopOfTheirOwn" fullname="CavesOfOoo.Tests.StationQueryParityTests.TheLegacyScansAreForwardersWithNoLoopOfTheirOwn" methodname="TheLegacyScansAreForwardersWithNoLoopOfTheirOwn" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="680127208" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.048382" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21327" name="TheTableIsNotVacuousBothOutcomesOccur" fullname="CavesOfOoo.Tests.StationQueryParityTests.TheTableIsNotVacuousBothOutcomesOccur" methodname="TheTableIsNotVacuousBothOutcomesOccur" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="407756720" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.041975" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21329" name="TwoAdjacentForgesResolveInTheLegacyScanOrder" fullname="CavesOfOoo.Tests.StationQueryParityTests.TwoAdjacentForgesResolveInTheLegacyScanOrder" methodname="TwoAdjacentForgesResolveInTheLegacyScanOrder" classname="CavesOfOoo.Tests.StationQueryParityTests" runstate="Runnable" seed="677706837" result="Passed" start-time="2026-12-02 01:32:51Z" end-time="2026-12-02 01:32:51Z" duration="0.037037" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

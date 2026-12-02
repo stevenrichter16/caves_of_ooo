@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-design-lab-20261201/Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="66" result="Failed" start-time="2026-12-01T23:53:10.3576840Z" end-time="2026-12-01T23:53:11.0479870Z" duration="0.690281" total="11" passed="7" failed="4" inconclusive="0" skipped="0" warnings="0" asserts="285" random-seed="1483705789">
+  <command-line><![CDATA[/private/tmp/coo-design-lab-20261201/Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "class =~ /DesignLab/" --result=/tmp/coo-design-verification-20261201/results/dl002-red-01.xml]]></command-line>
+  <filter>
+    <class re="1">DesignLab</class>
+  </filter>
+  <test-suite type="Assembly" id="1086" name="EditModeRunner.dll" fullname="/private/tmp/coo-design-lab-20261201/Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-12-01T23:53:10.3576840Z" end-time="2026-12-01T23:53:11.0479870Z" duration="0.690281" total="11" passed="7" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="285">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-design-lab-20261201" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-design-lab-20261201" />
+    </settings>
+    <properties>
+      <property name="_PID" value="76947" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1087" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-12-01T23:53:10.3592990Z" end-time="2026-12-01T23:53:11.0479850Z" duration="0.688677" total="11" passed="7" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="285">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1088" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-12-01T23:53:10.3594030Z" end-time="2026-12-01T23:53:11.0479830Z" duration="0.688571" total="11" passed="7" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="285">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1069" name="DesignLabActionExplorationTests" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-01T23:53:10.3597370Z" end-time="2026-12-01T23:53:10.8913650Z" duration="0.531621" total="6" passed="4" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="236">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="ParameterizedMethod" id="1072" name="EnumerateActualProcessPrefixesWithinThreeSteps" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01T23:53:10.3606640Z" end-time="2026-12-01T23:53:10.7349490Z" duration="0.374280" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="118">
+            <test-case id="1070" name="EnumerateActualProcessPrefixesWithinThreeSteps(&quot;forge&quot;)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps(&quot;forge&quot;)" methodname="EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="782261320" result="Passed" start-time="2026-12-01T23:53:10.3607380Z" end-time="2026-12-01T23:53:10.6992800Z" duration="0.338564" asserts="105">
+              <output><![CDATA[DL002 node=;station=forge;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=ReleasedExtractionTool:dismantle,ReleasedExtractionTool:reclaim
+DL002 step=ReleasedExtractionTool:dismantle command=MaterialProcess|dismantle|2|14cb3c20462941459c6810364342bbba display=dismantle tool: 1 -> 1 cinderhook axe head + 1 rough field haft; old fastening spent (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=1
+DL002 node=ReleasedExtractionTool:dismantle;station=forge;mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|541d77eca81745c78c891f4fbba23e67 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 node=ReleasedExtractionTool:reclaim;station=forge;mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2;offers=RecoveredIronBlank:point
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|160e7837a4b748248ae82297989c362e display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|43fd88bbb5d241f385d77d792837afde display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point;station=forge;mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2;offers=IronSpikeComponent:make_cargo_sled,IronSpikeComponent:make_discharge_rod,IronSpikeComponent:make_hand_sieve
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|3d30e03d5307431fb5b0856efc12d924 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|7f68e95c3d974ce3b84233cbc90f0b1e display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|47f141903aac480b903a1ab3e2513252 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_cargo_sled;station=forge;mass=9;pack=CargoSled:1,DryClaySpoil:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|e732f427f3fb4a47a8bcd38987f7a70b display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|cdc4488c27aa4008a1725824d64d2027 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_discharge_rod command=MaterialProcess|make_discharge_rod|2|d1f9b66deb234cc6b8a605327c402ed3 display=make discharge rod: 1 iron spike + 1 knotflax cord -> 1 discharge rod; materials become one reusable tool (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_discharge_rod;station=forge;mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|5294af3b8b9a425c84016913be55d01a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|2b18b550824748ea8b207cd98f444723 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|e20f452f22184847a570777f9e7efe2b display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_hand_sieve;station=forge;mass=7;pack=DryClaySpoil:1,HandSieve:1;offers=DryClaySpoil:screen_size_grades,DryClaySpoil:screen_size_grades_leave_grit
+DL002 explored=7;depth=3;endpoints=sieve,sled
+]]></output>
+            </test-case>
+            <test-case id="1071" name="EnumerateActualProcessPrefixesWithinThreeSteps(&quot;none&quot;)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps(&quot;none&quot;)" methodname="EnumerateActualProcessPrefixesWithinThreeSteps" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="266964597" result="Passed" start-time="2026-12-01T23:53:10.6999510Z" end-time="2026-12-01T23:53:10.7345600Z" duration="0.034609" asserts="13">
+              <output><![CDATA[DL002 node=;station=none;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=
+DL002 explored=1;depth=3;endpoints=
+]]></output>
+            </test-case>
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1077" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-01T23:53:10.7351610Z" end-time="2026-12-01T23:53:10.8912860Z" duration="0.156124" total="4" passed="2" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="118">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1073" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,False)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,False)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="1606446867" result="Passed" start-time="2026-12-01T23:53:10.7351850Z" end-time="2026-12-01T23:53:10.7751530Z" duration="0.039967" asserts="29">
+              <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|553b60ff672245dca286a3826119a208 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|fcdd8f03a46349238c6d7e2cadda6eb3 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|c9a2247a50c34897879e635993699242 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|11114914a9db4c1e8946a7fb82780565 display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+]]></output>
+            </test-case>
+            <test-case id="1074" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,False)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,False)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="687235983" result="Failed" start-time="2026-12-01T23:53:10.7751790Z" end-time="2026-12-01T23:53:10.8270510Z" duration="0.051872" asserts="30">
+              <failure>
+                <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabActionExplorationTests.Trial.UseSled() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 71
+   at CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Boolean sled, Boolean overweight) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 124
+   at InvokeStub_DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|ccabfa13962f4eabb69a290ff0aae2bc display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|36dfb0f8afed447991449ded7261abac display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|626a9408317c434f9dc8df6f2d03e3e3 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+]]></output>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabActionExplorationTests.Trial.UseSled() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 71
+   at CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Boolean sled, Boolean overweight) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 124
+   at InvokeStub_DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1075" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,True)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,True)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="1096930876" result="Passed" start-time="2026-12-01T23:53:10.8271150Z" end-time="2026-12-01T23:53:10.8582880Z" duration="0.031172" asserts="29">
+              <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|3c6a1b313a7d4c50927e40d9f36e034d display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|ab297b628d6445b598e62ad9180b944c display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|6e21bf10e3a34c49b9e5d47987ca6c20 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|8cdabfd64685414eb4e8829fb9c0deb1 display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+]]></output>
+            </test-case>
+            <test-case id="1076" name="FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,True)" fullname="CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,True)" methodname="FiniteStockSupportsDifferentActualUsesAfterSavingPoint" classname="CavesOfOoo.Tests.DesignLabActionExplorationTests" runstate="Runnable" seed="337628155" result="Failed" start-time="2026-12-01T23:53:10.8583480Z" end-time="2026-12-01T23:53:10.8912250Z" duration="0.032876" asserts="30">
+              <failure>
+                <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabActionExplorationTests.Trial.UseSled() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 71
+   at CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Boolean sled, Boolean overweight) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 124
+   at InvokeStub_DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a7c9f237aa8f4873b4124dda2c812bff display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|35eed2c91a474f9c945ab9ad74719a93 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|386a659ff4994942bfbf88f7a884c359 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+]]></output>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabActionExplorationTests.Trial.UseSled() in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 71
+   at CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Boolean sled, Boolean overweight) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs:line 124
+   at InvokeStub_DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+        </test-suite>
+        <test-suite type="TestFixture" id="1078" name="DesignLabVisibleStationTests" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-12-01T23:53:10.8917020Z" end-time="2026-12-01T23:53:11.0479790Z" duration="0.156274" total="5" passed="3" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="49">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="ParameterizedMethod" id="1081" name="HiddenEarlierForgeDoesNotSuppressVisibleForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-01T23:53:10.8917690Z" end-time="2026-12-01T23:53:10.9539870Z" duration="0.062218" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="18">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1079" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="869686021" result="Failed" start-time="2026-12-01T23:53:10.8917890Z" end-time="2026-12-01T23:53:10.9231000Z" duration="0.031310" asserts="9">
+              <failure>
+                <message><![CDATA[  Visible ready forge must still offer recovery.
+  Expected: not null
+  But was:  null
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Boolean unexplored) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs:line 28
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Visible ready forge must still offer recovery.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Boolean unexplored) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs:line 28
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1080" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1154316907" result="Failed" start-time="2026-12-01T23:53:10.9231280Z" end-time="2026-12-01T23:53:10.9539350Z" duration="0.030806" asserts="9">
+              <failure>
+                <message><![CDATA[  Visible ready forge must still offer recovery.
+  Expected: not null
+  But was:  null
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Boolean unexplored) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs:line 28
+   at InvokeStub_DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Visible ready forge must still offer recovery.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Boolean unexplored) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs:line 28
+   at InvokeStub_DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1084" name="HiddenOnlyForgeDoesNotAuthorizeRecovery" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01T23:53:10.9540140Z" end-time="2026-12-01T23:53:11.0168360Z" duration="0.062822" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="18">
+            <test-case id="1082" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="483462336" result="Passed" start-time="2026-12-01T23:53:10.9540420Z" end-time="2026-12-01T23:53:10.9887990Z" duration="0.034756" asserts="9" />
+            <test-case id="1083" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1404383532" result="Passed" start-time="2026-12-01T23:53:10.9888160Z" end-time="2026-12-01T23:53:11.0167960Z" duration="0.027980" asserts="9" />
+          </test-suite>
+          <test-case id="1085" name="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" methodname="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="617419613" result="Passed" start-time="2026-12-01T23:53:11.0168680Z" end-time="2026-12-01T23:53:11.0479530Z" duration="0.031085" asserts="13" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

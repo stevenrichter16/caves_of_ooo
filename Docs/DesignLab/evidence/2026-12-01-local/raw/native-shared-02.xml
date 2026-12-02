@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="49" result="Failed(Child)" total="49" passed="44" failed="5" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="37.082801">
+  <test-suite type="TestSuite" id="53633" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="43967" result="Failed" site="Child" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="37.082801" total="49" passed="44" failed="5" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="53605" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="43967" result="Failed" site="Child" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="37.078857" total="49" passed="44" failed="5" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94750" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="53606" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="43967" result="Failed" site="Child" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="37.075552" total="49" passed="44" failed="5" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="53607" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="43967" result="Failed" site="Child" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="37.073789" total="49" passed="44" failed="5" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="24984" name="DesignLabVisibleStationTests" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.358266" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="24987" name="HiddenEarlierForgeDoesNotSuppressVisibleForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.082445" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24985" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(False)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1871135158" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.053543" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24986" name="HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(True)" methodname="HiddenEarlierForgeDoesNotSuppressVisibleForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="94594351" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.028504" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="24990" name="HiddenOnlyForgeDoesNotAuthorizeRecovery" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.055291" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24988" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(False)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1158339071" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.027577" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24989" name="HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(True)" methodname="HiddenOnlyForgeDoesNotAuthorizeRecovery" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="715626584" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.027011" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="24993" name="SameIdReplacementCannotInheritSelectedStationQuote" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SameIdReplacementCannotInheritSelectedStationQuote" methodname="SameIdReplacementCannotInheritSelectedStationQuote" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="654835805" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.027656" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="24997" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.109892" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="24994" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Warhammer&quot;,True)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Warhammer&quot;,True)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1098639564" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.049869" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24995" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Cudgel&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;Cudgel&quot;,False)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1618972359" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.030066" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="24996" name="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;PeatMalletHeadComponent&quot;,False)" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(&quot;PeatMalletHeadComponent&quot;,False)" methodname="SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1860408942" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.029160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="24991" name="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" methodname="SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1017799424" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.026002" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="24992" name="UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" methodname="UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="1377279106" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.027106" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="24998" name="VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" fullname="CavesOfOoo.Tests.DesignLabVisibleStationTests.VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" methodname="VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge" classname="CavesOfOoo.Tests.DesignLabVisibleStationTests" runstate="Runnable" seed="209992130" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:33Z" duration="0.028835" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="34985" name="SeasonalSeedFrameTests" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="38" result="Failed" site="Child" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:31:10Z" duration="36.698092" total="38" passed="33" failed="5" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="35001" name="AnEarlyCordOfferCannotSpendTheStandAfterPhaseChanges" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AnEarlyCordOfferCannotSpendTheStandAfterPhaseChanges" methodname="AnEarlyCordOfferCannotSpendTheStandAfterPhaseChanges" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="2007340403" result="Passed" start-time="2026-12-02 01:30:33Z" end-time="2026-12-02 01:30:34Z" duration="1.064576" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+]]></output>
+            </test-case>
+            <test-case id="35002" name="AnUnsafeCordTemplateCannotPublishOutputOrSpendTheSeasonalStand" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AnUnsafeCordTemplateCannotPublishOutputOrSpendTheSeasonalStand" methodname="AnUnsafeCordTemplateCannotPublishOutputOrSpendTheSeasonalStand" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1483250961" result="Passed" start-time="2026-12-02 01:30:34Z" end-time="2026-12-02 01:30:36Z" duration="1.180249" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="35014" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02 01:30:36Z" end-time="2026-12-02 01:30:36Z" duration="0.750649" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="35012" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(False)" methodname="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="817585335" result="Failed" label="Error" start-time="2026-12-02 01:30:36Z" end-time="2026-12-02 01:30:36Z" duration="0.424840" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+                  <stack-trace><![CDATA[  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00011] in <2a8fff6ff3e54cfa88259e180adc29eb>:0 
+  at CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment (System.Boolean duringCallback) [0x00027] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/WeatherOpportunityTests.cs:1192 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 ]]></stack-trace>
+                </failure>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35013" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(True)" methodname="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1034244488" result="Failed" label="Error" start-time="2026-12-02 01:30:36Z" end-time="2026-12-02 01:30:36Z" duration="0.319622" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+                  <stack-trace><![CDATA[  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00011] in <2a8fff6ff3e54cfa88259e180adc29eb>:0 
+  at CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment (System.Boolean duringCallback) [0x00027] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/WeatherOpportunityTests.cs:1192 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 ]]></stack-trace>
+                </failure>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="35025" name="AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" methodname="AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1475828932" result="Failed" label="Error" start-time="2026-12-02 01:30:36Z" end-time="2026-12-02 01:30:37Z" duration="0.317043" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+                <stack-trace><![CDATA[  at System.Linq.Enumerable.Single[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00070] in <2a8fff6ff3e54cfa88259e180adc29eb>:0 
+  at CavesOfOoo.Tests.SeasonalSeedFrameTests.AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction () [0x0000a] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/WeatherOpportunityTests.cs:1368 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 ]]></stack-trace>
+              </failure>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35027" name="AStunnedActorCannotGatherThroughDirectDispatch" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AStunnedActorCannotGatherThroughDirectDispatch" methodname="AStunnedActorCannotGatherThroughDirectDispatch" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1537664982" result="Failed" label="Error" start-time="2026-12-02 01:30:37Z" end-time="2026-12-02 01:30:37Z" duration="0.319706" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+                <stack-trace><![CDATA[  at System.Linq.Enumerable.Single[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00070] in <2a8fff6ff3e54cfa88259e180adc29eb>:0 
+  at CavesOfOoo.Tests.SeasonalSeedFrameTests.AStunnedActorCannotGatherThroughDirectDispatch () [0x0000a] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/WeatherOpportunityTests.cs:1397 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <032c206a1674455bacfc3546f1de5ef3>:0 ]]></stack-trace>
+              </failure>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35023" name="BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" methodname="BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1878961739" result="Failed" start-time="2026-12-02 01:30:37Z" end-time="2026-12-02 01:30:38Z" duration="0.590571" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Expected: property Length equal to 2
+  But was:  0
+]]></message>
+                <stack-trace><![CDATA[at CavesOfOoo.Tests.SeasonalSeedFrameTests.BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance () [0x00065] in /private/tmp/coo-design-verification-20261201/clone/Assets/Tests/EditMode/Gameplay/World/WeatherOpportunityTests.cs:1340
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="34986" name="CarriedSieveCleansOneGatheredBundleWithNeitherFrameNorChaff" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.CarriedSieveCleansOneGatheredBundleWithNeitherFrameNorChaff" methodname="CarriedSieveCleansOneGatheredBundleWithNeitherFrameNorChaff" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="152491161" result="Passed" start-time="2026-12-02 01:30:38Z" end-time="2026-12-02 01:30:38Z" duration="0.031106" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="35000" name="EarlyKnotflaxOffersOneCordWithARealCutterAndSpendsTheStand" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.EarlyKnotflaxOffersOneCordWithARealCutterAndSpendsTheStand" methodname="EarlyKnotflaxOffersOneCordWithARealCutterAndSpendsTheStand" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="888422815" result="Passed" start-time="2026-12-02 01:30:38Z" end-time="2026-12-02 01:30:39Z" duration="1.155801" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35007" name="FairDrySeedFrameCuePreservesRainPriorityAndSharedBudget" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.FairDrySeedFrameCuePreservesRainPriorityAndSharedBudget" methodname="FairDrySeedFrameCuePreservesRainPriorityAndSharedBudget" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="464486099" result="Passed" start-time="2026-12-02 01:30:39Z" end-time="2026-12-02 01:30:40Z" duration="1.084355" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35006" name="FairDrySeedFrameCueTracksLocalDrynessAndExactVisibleWork" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.FairDrySeedFrameCueTracksLocalDrynessAndExactVisibleWork" methodname="FairDrySeedFrameCueTracksLocalDrynessAndExactVisibleWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1820426934" result="Passed" start-time="2026-12-02 01:30:40Z" end-time="2026-12-02 01:30:41Z" duration="1.191878" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="35030" name="FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:30:41Z" end-time="2026-12-02 01:30:43Z" duration="2.202422" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="35028" name="FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack(False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack(False)" methodname="FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1668833244" result="Passed" start-time="2026-12-02 01:30:41Z" end-time="2026-12-02 01:30:42Z" duration="1.118964" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35029" name="FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack(True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack(True)" methodname="FatalNotificationCannotDuplicateTheSourceOrReturnStockToADeadPack" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="633283576" result="Passed" start-time="2026-12-02 01:30:42Z" end-time="2026-12-02 01:30:43Z" duration="1.079844" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="35024" name="MissingBundleLeavesPreviouslyWorkingBedsAndRainFrames" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.MissingBundleLeavesPreviouslyWorkingBedsAndRainFrames" methodname="MissingBundleLeavesPreviouslyWorkingBedsAndRainFrames" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1999838933" result="Passed" start-time="2026-12-02 01:30:43Z" end-time="2026-12-02 01:30:44Z" duration="1.036685" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="34987" name="OldSieveQuoteCannotSwitchToASpareSieve" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OldSieveQuoteCannotSwitchToASpareSieve" methodname="OldSieveQuoteCannotSwitchToASpareSieve" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="584651978" result="Passed" start-time="2026-12-02 01:30:44Z" end-time="2026-12-02 01:30:44Z" duration="0.029567" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="35022" name="OneActuallyGeneratedSeasonalBundleCanBecomeAPlantedSeedAfterTheSeason" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OneActuallyGeneratedSeasonalBundleCanBecomeAPlantedSeedAfterTheSeason" methodname="OneActuallyGeneratedSeasonalBundleCanBecomeAPlantedSeedAfterTheSeason" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="941608013" result="Passed" start-time="2026-12-02 01:30:44Z" end-time="2026-12-02 01:30:46Z" duration="1.177001" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="35011" name="OnlyFairDryWorkRetainsOnePoundOfChaff" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OnlyFairDryWorkRetainsOnePoundOfChaff" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 01:30:46Z" end-time="2026-12-02 01:30:49Z" duration="3.260887" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="35008" name="OnlyFairDryWorkRetainsOnePoundOfChaff(False,False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OnlyFairDryWorkRetainsOnePoundOfChaff(False,False)" methodname="OnlyFairDryWorkRetainsOnePoundOfChaff" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1229192566" result="Passed" start-time="2026-12-02 01:30:46Z" end-time="2026-12-02 01:30:47Z" duration="1.096640" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35009" name="OnlyFairDryWorkRetainsOnePoundOfChaff(False,True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OnlyFairDryWorkRetainsOnePoundOfChaff(False,True)" methodname="OnlyFairDryWorkRetainsOnePoundOfChaff" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1630005173" result="Passed" start-time="2026-12-02 01:30:47Z" end-time="2026-12-02 01:30:48Z" duration="1.081208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35010" name="OnlyFairDryWorkRetainsOnePoundOfChaff(True,False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.OnlyFairDryWorkRetainsOnePoundOfChaff(True,False)" methodname="OnlyFairDryWorkRetainsOnePoundOfChaff" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="678247424" result="Passed" start-time="2026-12-02 01:30:48Z" end-time="2026-12-02 01:30:49Z" duration="1.080210" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="35021" name="RetainedChaffKeepsItsIdentityOnLoadAndFeedsAnOrdinaryFire" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.RetainedChaffKeepsItsIdentityOnLoadAndFeedsAnOrdinaryFire" methodname="RetainedChaffKeepsItsIdentityOnLoadAndFeedsAnOrdinaryFire" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1047394" result="Passed" start-time="2026-12-02 01:30:49Z" end-time="2026-12-02 01:30:50Z" duration="1.190311" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35026" name="SelectedFrameLossDoesNotSwitchTheQuoteToTheOtherFrame" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.SelectedFrameLossDoesNotSwitchTheQuoteToTheOtherFrame" methodname="SelectedFrameLossDoesNotSwitchTheQuoteToTheOtherFrame" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1223925247" result="Passed" start-time="2026-12-02 01:30:50Z" end-time="2026-12-02 01:30:51Z" duration="1.075691" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="34991" name="ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:30:51Z" end-time="2026-12-02 01:30:53Z" duration="2.171628" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="34989" name="ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools(False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools(False)" methodname="ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1040668461" result="Passed" start-time="2026-12-02 01:30:51Z" end-time="2026-12-02 01:30:52Z" duration="1.100423" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="34990" name="ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools(True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools(True)" methodname="ShelteredBellowsWinnowKeepsTheSelectedOutputAndTools" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1576291748" result="Passed" start-time="2026-12-02 01:30:52Z" end-time="2026-12-02 01:30:53Z" duration="1.068142" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="34996" name="ShelteredBellowsWinnowRefusesAChangedQuote" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAChangedQuote" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 01:30:53Z" end-time="2026-12-02 01:30:58Z" duration="4.648320" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="34992" name="ShelteredBellowsWinnowRefusesAChangedQuote(&quot;wet&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAChangedQuote(&quot;wet&quot;)" methodname="ShelteredBellowsWinnowRefusesAChangedQuote" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="2106850612" result="Passed" start-time="2026-12-02 01:30:53Z" end-time="2026-12-02 01:30:54Z" duration="1.084187" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="34993" name="ShelteredBellowsWinnowRefusesAChangedQuote(&quot;outdoors&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAChangedQuote(&quot;outdoors&quot;)" methodname="ShelteredBellowsWinnowRefusesAChangedQuote" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1484344129" result="Passed" start-time="2026-12-02 01:30:54Z" end-time="2026-12-02 01:30:55Z" duration="1.083051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="34994" name="ShelteredBellowsWinnowRefusesAChangedQuote(&quot;bellows&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAChangedQuote(&quot;bellows&quot;)" methodname="ShelteredBellowsWinnowRefusesAChangedQuote" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="690863984" result="Passed" start-time="2026-12-02 01:30:55Z" end-time="2026-12-02 01:30:57Z" duration="1.157460" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="34995" name="ShelteredBellowsWinnowRefusesAChangedQuote(&quot;sieve&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAChangedQuote(&quot;sieve&quot;)" methodname="ShelteredBellowsWinnowRefusesAChangedQuote" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="161714581" result="Passed" start-time="2026-12-02 01:30:57Z" end-time="2026-12-02 01:30:58Z" duration="1.321361" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="34998" name="ShelteredBellowsWinnowRefusesAnUnsafeChaffTemplateBeforePayment" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRefusesAnUnsafeChaffTemplateBeforePayment" methodname="ShelteredBellowsWinnowRefusesAnUnsafeChaffTemplateBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="105376592" result="Passed" start-time="2026-12-02 01:30:58Z" end-time="2026-12-02 01:30:59Z" duration="1.076808" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="34988" name="ShelteredBellowsWinnowRequiresBothToolsAndDryShelter" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowRequiresBothToolsAndDryShelter" methodname="ShelteredBellowsWinnowRequiresBothToolsAndDryShelter" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="638260601" result="Passed" start-time="2026-12-02 01:30:59Z" end-time="2026-12-02 01:31:00Z" duration="1.089888" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="34997" name="ShelteredBellowsWinnowSelectsDistinctToolsWhenTheFirstSieveAlsoMovesAir" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ShelteredBellowsWinnowSelectsDistinctToolsWhenTheFirstSieveAlsoMovesAir" methodname="ShelteredBellowsWinnowSelectsDistinctToolsWhenTheFirstSieveAlsoMovesAir" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="905400168" result="Passed" start-time="2026-12-02 01:31:00Z" end-time="2026-12-02 01:31:01Z" duration="1.105289" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="35020" name="UnavailableBonusLeavesTheOrdinarySeedWork" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 01:31:01Z" end-time="2026-12-02 01:31:07Z" duration="5.672228" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="35015" name="UnavailableBonusLeavesTheOrdinarySeedWork(&quot;missing&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork(&quot;missing&quot;)" methodname="UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="2108041868" result="Passed" start-time="2026-12-02 01:31:01Z" end-time="2026-12-02 01:31:02Z" duration="1.164014" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35016" name="UnavailableBonusLeavesTheOrdinarySeedWork(&quot;weight&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork(&quot;weight&quot;)" methodname="UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1089839918" result="Passed" start-time="2026-12-02 01:31:02Z" end-time="2026-12-02 01:31:03Z" duration="1.097030" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35017" name="UnavailableBonusLeavesTheOrdinarySeedWork(&quot;reagent&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork(&quot;reagent&quot;)" methodname="UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1540482245" result="Passed" start-time="2026-12-02 01:31:03Z" end-time="2026-12-02 01:31:05Z" duration="1.142884" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35018" name="UnavailableBonusLeavesTheOrdinarySeedWork(&quot;carried&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork(&quot;carried&quot;)" methodname="UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="435694076" result="Passed" start-time="2026-12-02 01:31:05Z" end-time="2026-12-02 01:31:06Z" duration="1.163676" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35019" name="UnavailableBonusLeavesTheOrdinarySeedWork(&quot;seed weight&quot;)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableBonusLeavesTheOrdinarySeedWork(&quot;seed weight&quot;)" methodname="UnavailableBonusLeavesTheOrdinarySeedWork" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="262499510" result="Passed" start-time="2026-12-02 01:31:06Z" end-time="2026-12-02 01:31:07Z" duration="1.100518" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="35005" name="UnavailableCutterReceiptLeavesTheExactEarlyStand" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableCutterReceiptLeavesTheExactEarlyStand" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:31:07Z" end-time="2026-12-02 01:31:09Z" duration="2.189211" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="35003" name="UnavailableCutterReceiptLeavesTheExactEarlyStand(False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableCutterReceiptLeavesTheExactEarlyStand(False)" methodname="UnavailableCutterReceiptLeavesTheExactEarlyStand" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1479104346" result="Passed" start-time="2026-12-02 01:31:07Z" end-time="2026-12-02 01:31:08Z" duration="1.112489" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35004" name="UnavailableCutterReceiptLeavesTheExactEarlyStand(True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.UnavailableCutterReceiptLeavesTheExactEarlyStand(True)" methodname="UnavailableCutterReceiptLeavesTheExactEarlyStand" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="9813326" result="Passed" start-time="2026-12-02 01:31:08Z" end-time="2026-12-02 01:31:09Z" duration="1.073114" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="34999" name="ValidFairFrameStillWinsAnOrdinaryQuoteWhenSieveIsCarried" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.ValidFairFrameStillWinsAnOrdinaryQuoteWhenSieveIsCarried" methodname="ValidFairFrameStillWinsAnOrdinaryQuoteWhenSieveIsCarried" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="288681925" result="Passed" start-time="2026-12-02 01:31:09Z" end-time="2026-12-02 01:31:10Z" duration="1.081603" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,140 +1,85 @@
-# Continue the development design lab in local Codex
+# Continue the design-capability lab
 
-## User goal
+Read this first, then [LOCAL-CAMPAIGN.md](LOCAL-CAMPAIGN.md),
+[CAPABILITY-LEDGER.md](CAPABILITY-LEDGER.md), [PROTOCOL.md](PROTOCOL.md) and the
+[receipt index](evidence/2026-12-01-local/README.md). This supersedes the initial
+cloud handoff; its DL-000 history remains in INITIAL-FINDINGS.md.
 
-Discover and demonstrate the upper practical limits of the development agent's
-game-design and development abilities using the existing Unity game. The owner
-approved the entire proposed investigation: interaction discovery, mechanical
-abstraction, computational/evolutionary design, causal world generation, player
-understanding, tool invention, creative transfer and simplification. The agent
-should formalize the process, then actually execute it systematically.
+## Authority and checkout
 
-There is no request to add an LLM to the finished game. Do not replace execution
-with another long design essay or redefine the project around a benchmark.
+Continue `lab/designer-capability-2026-12-01` in
+`stevenrichter16/caves_of_ooo`. The owner authorized systematic development-time
+design investigation, implementation, isolated verification and reviewed lab
+commits/pushes. No main merge, runtime LLM, graphics revival or parked
+capstan/culture work. Preserve persistent-RPG identity, shared rules, finite
+resources, optional opportunities, custody and saved state.
 
-## Branch and baseline
+Local source is the complete checkout `/tmp/coo-design-lab-20261201`, based on
+lab commit `386283b77a18dc2a5eac2ab0fc6aa323ccb7bdb4`. The separate verification
+project is `/tmp/coo-design-verification-20261201/clone`. These temporary paths
+may disappear: the branch contains source, receipts and reproduction commands.
+Verify branch HEAD/status before continuing. Never sync a sparse checkout.
 
-- Repository: `https://github.com/stevenrichter16/caves_of_ooo`.
-- Continue branch: `lab/designer-capability-2026-12-01`.
-- Branch started from main commit `608e2b088bd088307d8af740f754f91ae8248304`.
-- That baseline is titled `Verify the cold-ground pour choice and its saved ice in Mac play`.
-- The cloud checkout was isolated. No game code, native saves, art or user Editor
-  state was changed. The only existing-file change is the headless runner's
-  exit-status propagation. New documents and five controlled tooling tests are
-  on the lab branch.
+The owner's `/Users/steven/caves-of-ooo` was dirty and open in Unity. Do not
+switch it or compile/test there. CloneVerification must receive `COO_MAIN` set
+to the full lab checkout, not its default main path. Unity version 6000.3.4f1;
+.NET SDK 10.0.105/runtime 10.0.5. Core stub/hash patches are not Unity seed parity.
 
-Fetch the branch and inspect status, worktrees and running Unity processes.
-Use an isolated complete checkout/worktree for this branch. Preserve all
-pre-existing changes and saves. Do not switch an actively open project to the
-lab branch or blindly sync a partial/sparse checkout into a verification clone.
-The old cloud checkout is sparse and unsuitable as a full Unity project.
+## Completed bounded work
 
-The repository records the usual Mac project at
-`/Users/steven/caves-of-ooo`, Unity at
-`/Applications/Unity/Hub/Editor/6000.3.4f1/Unity.app/Contents/MacOS/Unity`, and
-verification clones under `/Users/steven/coo-verification`. Verify current
-locations and instance state; these paths were read from the repo, not checked
-on the Mac during this session.
+- DL-002 actual action exploration plus saved sieve/sled downstream uses. Repair:
+  hidden earlier station no longer suppresses a later visible ready provider.
+  Original-code native mutation fails four meaningful station cases.
+- DL-003 shared selection helper versus intentionally duplicated comparator:
+  identical 49 case names/results (44 pass, 5 seasonal failures), one loop retained.
+- DL-004 emergency choices and save graphs; preserve two wrong ally-cold
+  forecasts caused by omitted innate resistance. No effect rules changed.
+- DL-005 nine caches/eighteen replays; original cache is minimal among qualifiers.
+- DL-006 three causal source-removal orders plus two saved last-unit actions;
+  native 5/5, core seed vent absent before interventions.
+- DL-007 local primary Qud reference read; fresh mutable-readiness quote controls
+  pass. Audit transfer only, not a mechanics port or Qud execution.
+- Native controlled Play: second run 8/8, errors 0, six captures, four real-key
+  selections and 40 ticks. Failed first recorder run preserved. Save root/prefs
+  restored and scene restoration finished. Supplies/room and popup entry scripted.
 
-## Read in this order
+Final selected native receipt 136/136; core 131/131. Full suite not run. Five
+Seasonal tests fail during generation in combined runs, but the identical five
+pass in isolation. This remains an unresolved sequence/state issue; don't call
+the combined Seasonal suite green or assert a proven cause. No human testing.
 
-1. `Docs/DesignLab/README.md`.
-2. Current top of `CLAUDE.md` and applicable normative sections.
-3. `Docs/PROJECT-IDENTITY.md` and `Docs/SYSTEMS-DESIGN-PRINCIPLES.md`.
-4. `Docs/DesignLab/PROTOCOL.md` and `EXPERIMENT-TEMPLATE.md`.
-5. `Docs/DesignLab/INITIAL-FINDINGS.md` and `CAPABILITY-LEDGER.md`.
-6. `Tools/CloneVerification/README.md`, `env.sh`, and
-   `Tools/EditModeRunner/README.md`.
+## Environment recovery and rerun
 
-Latest project directions take precedence over historical diary entries in
-CLAUDE.md. Current session authority is to perform the lab on its branch.
-Persistent RPG identity, optional environmental opportunities, finite resources,
-custody, saved state and shared Parts/events remain central. Preserve protected
-lore and existing art. Do not revive cancelled graphics or parked projects.
+Shell batch startup was blocked before compilation by licensing IPC/UPM sockets.
+Root opened the prepared clone through Unity Hub, connected its configured MCP
+bridge and pinned `clone@1d0eb21d566095a0`. Verify current instance/project each
+session; don't reuse a hash blindly. No permission bypass was necessary.
+The user Editor and clone share a macOS app bundle, so UI selection by app name
+alone does not prove which project is being controlled.
 
-## What actually happened
+`Tools/DesignLab/README.md` describes the marker-only native result callback and
+Play launcher. Full XML must be fresh/nonempty with expected case names. A
+stalled compilation required reopening only the verified clone. Check actual
+compile success and new methods/source before executing; queued refresh status
+can be stale. The clone-only MCP bootstrap/result helper are not shipping files.
+Native Play requires `.design-lab-verification`; its save-isolation watchdog and
+cleanup must complete before another run. Never sync during a running test.
 
-Completed: branch creation; selected source reconnaissance; formal protocol;
-initial campaign and evidence ledger; a reproduced and fixed shell-tool fault.
+## Next unresolved experiments
 
-DL-000: `Tools/EditModeRunner/run.sh` previously returned its final summary
-grep's status, masking worker failures. Controlled tests showed worker exit 1
-and 70 both became 0. Capturing and returning the worker status made all five
-contract cases pass. An independent reviewer reran them and checked shell
-syntax. Evidence is in `Docs/DesignLab/evidence/`.
+1. Diagnose the Seasonal fixture order/state dependence with a minimal existing-
+   tests-only reproduction, pinned registry state and isolated process baseline.
+   Do not change gameplay to hide a fixture failure.
+2. Exercise ordinary acquisition/travel and downstream rod use without supplied
+   stock. Freeze prediction and controls before testing; existing narrow source
+   evidence is not ordinary-world acceptance.
+3. Observe actual uncoached human prediction/discovery/reuse before assessing
+   comprehension or enjoyment. Automated demographic roleplay is not a substitute.
+4. Escalate creative/experiential design and evolutionary search only with a
+   useful authored question, frozen objective and distinct comparable candidates.
+   DL-001 remains deferred until a second material earns the abstraction.
+5. Profile only when a concrete target-device/menu performance question is posed.
 
-Not done: production C# compilation/tests, native Unity tests, gameplay
-experiments, screenshots, save/load playtests, performance measurement or human
-playtesting. The only executed experiment was the shell contract test.
-
-Both cloud Unity MCP endpoints returned 404. The owner offered to reconnect
-them, then asked whether to hand the work to Codex. A local session with the
-installed engine and clone infrastructure was recommended. The cloud environment
-had no .NET SDK/Unity; downloading the .NET installer timed out. Do not report
-these infrastructure failures as limits of design ability.
-
-## Immediate next work
-
-1. Record the local model, reasoning settings, tools, branch HEAD and dirty
-   state. Confirm actual Unity/SDK availability and the correct project.
-2. Rerun the five lightweight tooling tests:
-
-   ```sh
-   python3 -m unittest discover -s Tools/DesignLab -p 'test_*.py' -v
-   ```
-
-3. Establish a targeted native/core baseline for the chosen gameplay experiment.
-   Never use the owner's open Editor for automated tests. Use an idle isolated
-   verification clone. Crucially, `Tools/CloneVerification/env.sh` defaults
-   `COO_MAIN` to the usual main checkout: override `COO_MAIN` to the **full lab
-   worktree** so the clone receives this branch. Verify all copied source inputs.
-   Use unique output names and inspect compiler logs and fresh case receipts.
-4. Start with DL-002: explore actual alternative uses of one recovered tool or
-   a bounded supply set. Use `FiftyWorldFixture` and production menus/commands.
-   Read `GeneralScreeningTests`, `MachineMaterialProcessActionTests`,
-   `MaterialProcesses.json`, `MaterialProcessPlan`/`Service` and
-   `PackRecipeCatalog`. The first instrument must add real reachable action
-   traces and context-sensitive comparisons beyond existing recipe lists.
-5. Freeze a small question, competing approaches, predictions, costs, input
-   states and success/failure criteria before implementation. Test different
-   resource/station/carrying conditions. Validate a few traces by hand before
-   expanding search. A small exploration can be complete within its stated
-   bounds; do not claim exhaustive game coverage.
-6. Select one useful design improvement from evidence. Follow repository
-   RED→GREEN, counter-check, adversarial/mutation, independent-review and
-   living-document requirements. Preserve failed hypotheses and scope changes.
-   DL-001's material capability is a candidate only after a second useful
-   substrate earns the abstraction.
-7. Have a separate reviewer choose fresh cases. Check ordinary action feedback,
-   saved state and an actual downstream use. Then attempt simplification. Do
-   not credit existing recently shipped features as novel results.
-8. Complete an open discovery round and extend into the other protocol domains.
-   Escalate where success is reproducible; classify blocked or failed attempts
-   honestly. Human comprehension/enjoyment requires real observations.
-9. Update the ledger and push bounded reviewed work to the lab branch. Keep the
-   branch reviewable; merging to main is a separate action.
-
-## Evidence gates that remain important
-
-The runner fix only preserves process status. A zero exit does not establish
-the intended tests ran. Inspect fresh nonempty XML, expected case identities,
-compiler success, excluded files, skips and inconclusives. `select_tests.py
---all` intentionally removes files that do not compile outside Unity; do not
-use its survivors as evidence that the complete native suite passed.
-
-The headless runner patches copied string hashes and uses Unity stubs; its seeds
-and serialization behavior can differ. Native verification remains separate.
-MCP availability alone does not guarantee correct project routing or current
-assemblies. Native play requires the actual lab source and preserved user state.
-
-## Suggested opening instruction
-
-Continue the authorized development-design lab on
-`lab/designer-capability-2026-12-01`. Read this handoff and the linked protocol,
-verify the local project and isolated test environment, then execute the next
-bounded experiments against real game actions. Record predictions before
-changes, independently review evidence, test fresh cases and simplify successful
-designs. Continue through the protocol instead of stopping at planning. Preserve
-the persistent RPG's shared-rule design, ordinary alternatives, finite resources
-and saved state. Keep each claim within what was actually executed. No runtime
-LLM, incidental main merge, or new graphics program.
+Each continuation preserves failures, assigns independent review, checks fresh
+cases, attempts simplification and updates the ledger. Reviewed lab work is a
+bounded lower limit on demonstrated capability, not an overall self-rating.

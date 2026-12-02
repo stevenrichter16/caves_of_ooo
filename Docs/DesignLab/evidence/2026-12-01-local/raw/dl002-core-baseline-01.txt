@@ -1,0 +1,31 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-design-lab-20261201/Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-01 23:50:12Z
+    End time: 2026-12-01 23:50:12Z
+    Duration: 0.038 seconds
+
+Test Filters
+    Where: class =~ /MachineMaterialProcessActionTests/
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 55, Passed: 55, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-01 23:50:12Z
+    End time: 2026-12-01 23:50:14Z
+    Duration: 1.518 seconds
+
+Results (nunit3) saved as /tmp/coo-design-verification-20261201/results/dl002-core-baseline-01.xml

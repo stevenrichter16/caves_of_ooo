@@ -1,0 +1,207 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/coo-design-lab-20261201/Tools/EditModeRunner/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-02 01:11:00Z
+    End time: 2026-12-02 01:11:00Z
+    Duration: 0.048 seconds
+
+Test Filters
+    Where: class =~ /DesignLab|MachineMaterialProcess|StationQueryParity/
+
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps("forge")
+DL002 node=;station=forge;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=ReleasedExtractionTool:dismantle,ReleasedExtractionTool:reclaim
+DL002 step=ReleasedExtractionTool:dismantle command=MaterialProcess|dismantle|2|10fcbf5901cc44ec9701095b0b6b4a7d display=dismantle tool: 1 -> 1 cinderhook axe head + 1 rough field haft; old fastening spent (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=1
+DL002 node=ReleasedExtractionTool:dismantle;station=forge;mass=10;pack=CinderhookAxeHeadComponent:1,DryClaySpoil:1,FieldHaftComponent:1,KnotflaxCord:2,SalvagedTimber:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|faa5882c0ea44ba5b8c636c85deba6ed display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 node=ReleasedExtractionTool:reclaim;station=forge;mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2;offers=RecoveredIronBlank:point
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a7bb9a1b9bca47bcbfc3e17b255bec34 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|62b4b078f6ca4fe5b055109db9011175 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point;station=forge;mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2;offers=IronSpikeComponent:make_cargo_sled,IronSpikeComponent:make_discharge_rod,IronSpikeComponent:make_hand_sieve
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|350fadae391e47e68d45ef68ca5ad92f display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|7e34935ae5e8438c8069eb4960162540 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|fae0caa1f7f749e8bed1f8ccd00d2c87 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_cargo_sled;station=forge;mass=9;pack=CargoSled:1,DryClaySpoil:1;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|dc944f7e382742e5955269399be1535f display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|aeeed467345f430d95e5d91de5ff66fa display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_discharge_rod command=MaterialProcess|make_discharge_rod|2|0ebac41e2b5648048d0afb7fa679cb04 display=make discharge rod: 1 iron spike + 1 knotflax cord -> 1 discharge rod; materials become one reusable tool (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_discharge_rod;station=forge;mass=8;pack=DischargeRod:1,DryClaySpoil:1,KnotflaxCord:1,SalvagedTimber:2;offers=
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|1d155be0f5594f56a8f40036f77a52f4 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|96aa13a8fbd24d88a6ce98ba647a22fa display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|2ac479e986bd4c10bfd5454f6e8a6d48 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 node=ReleasedExtractionTool:reclaim/RecoveredIronBlank:point/IronSpikeComponent:make_hand_sieve;station=forge;mass=7;pack=DryClaySpoil:1,HandSieve:1;offers=DryClaySpoil:screen_size_grades,DryClaySpoil:screen_size_grades_leave_grit
+DL002 explored=7;depth=3;endpoints=rod,sieve,sled
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.EnumerateActualProcessPrefixesWithinThreeSteps("none")
+DL002 node=;station=none;mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1;offers=
+DL002 explored=1;depth=3;endpoints=
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,False)
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a64eb70bde3e44baabadab2ba771902a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|cce493bc13a0427bb845f93d2d0572da display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|78a34746f88241aebb3c300a8095028c display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|dcc2045006874b4e9b337e11bae34bcb display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,False)
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|eda602f2539348ec937961ed68cd762e display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|69d2a6871bee4dbb8a3ba67ffb63aa52 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|9a6da60d59f44689b9016d6cc2364bde display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 downstream=fit-sled;command=FitCargoSled|11|6c9aebcce01747da802de613b031933e;declaredActions=4
+DL002 sled penalty=24->13;load=10,10;sled=10,10;route=legacy world event;movement=TryMove
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(False,True)
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|040fbecf172e4aa48a40a4349688763f display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|dc0dc48e08e6481797d533ff40dd9ec5 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|1cd02426dece42ebbe74a95fe9586734 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL002 step=DryClaySpoil:screen_size_grades command=MaterialProcess|screen_size_grades|10|4be6183aaa3143f484d182a34ef411cf display=screen and pack both (3 lb, 1 action) before=mass=7;pack=DryClaySpoil:1,HandSieve:1 after=mass=7;pack=CoarseGrit:1,FireClay:2,HandSieve:1 declaredActions=4
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.FiniteStockSupportsDifferentActualUsesAfterSavingPoint(True,True)
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|50a7081491054ea0b1f9cce126f51022 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|dd2362e6aabc455396e74e48681d2b0b display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|77ea4b7c35024ee08b6a2237ba239c69 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL002 downstream=fit-sled;command=FitCargoSled|11|b431565b862e4140bf8654c8338107e8;declaredActions=4
+DL002 sled penalty=24->13;load=10,10;sled=10,10;route=legacy world event;movement=TryMove
+=> CavesOfOoo.Tests.DesignLabActionExplorationTests.NineSupplyCachesSelectTheLeastMassWithTwoDistinctToolChoices
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|d3c12d2e19da49209042ce65dfc3a13a display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=8;pack=DryClaySpoil:1,ReleasedExtractionTool:1 after=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|148b66a2ef1b4e44a7e432d177725fdc display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=0;mass=8;goal=make_hand_sieve;feasible=False;final=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|cd3d610c61c94f93814efbecb9daeeba display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=8;pack=DryClaySpoil:1,ReleasedExtractionTool:1 after=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|575f66504a4f4d4fb752b382d0e27d93 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=7;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=0;mass=8;goal=make_cargo_sled;feasible=False;final=mass=7;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|9c8c33345ba14980aa9e94e5060053ab display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1 after=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|813e3688391744c294e1148b5adcb7d7 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=1;mass=9;goal=make_hand_sieve;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|ceb15013c10043d6baf83e57492b7d25 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1 after=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|931a1964da5743d7969ea5969c2aee08 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=1;mass=9;goal=make_cargo_sled;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|fb87364eeecf43c1b20eb4d1ffcf1849 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|70c59386e4dc41fe93a24878f678ff1b display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=2;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|7cdaa77b74194daebdb451ca914a9a34 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|c42b74a8389f497f9470e288b12e54c7 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1 declaredActions=2
+DL005 timber=0;cord=2;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|35d20c5aaf2d4400a6ca0d7de274e3ec display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|ede8248f93dd45d0a92752c864514906 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=0;mass=9;goal=make_hand_sieve;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|a70416d5b92042a293226349c8636782 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=9;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|bcca6c3b66c840719416e3efd30c1f14 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=8;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=0;mass=9;goal=make_cargo_sled;feasible=False;final=mass=8;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|9de849bdb73e4be8a0e6a1d0d4bc5678 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|e5f9a1a5e8c54771bf479fcd83417881 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=1;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|91735b30ab8041889a6e03da3c42e09d display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|91fa2858f1854344b1318ee8b42f9d38 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2 declaredActions=2
+DL005 timber=1;cord=1;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:2
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|700a339e64c84fc689edaa93ae708698 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|08baf25cb9604558af805d9f7c822621 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|0add5e888c8e4f238dc4f51d95030b00 display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=7;pack=DryClaySpoil:1,HandSieve:1 declaredActions=3
+DL005 timber=1;cord=2;mass=11;goal=make_hand_sieve;feasible=True;final=mass=7;pack=DryClaySpoil:1,HandSieve:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|de6599156d374590b40a21aebbe97730 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:1 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|81d228239ba344b383aa023c66d16138 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|1e2c2a14bb6540d2b0c75a64f3d91a82 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:2 after=mass=9;pack=CargoSled:1,DryClaySpoil:1 declaredActions=3
+DL005 timber=1;cord=2;mass=11;goal=make_cargo_sled;feasible=True;final=mass=9;pack=CargoSled:1,DryClaySpoil:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|70d41ed455d74184990fd4a35330737e display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|412f4f76fed74cfbbab6e630ed4d8b5d display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=0;mass=10;goal=make_hand_sieve;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|9ff63f7d766d4704a9e1b5d54284a788 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=10;pack=DryClaySpoil:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|5fed373a8eed4421a8d63946d3e1d8f5 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=9;pack=DryClaySpoil:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=0;mass=10;goal=make_cargo_sled;feasible=False;final=mass=9;pack=DryClaySpoil:1,IronSpikeComponent:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|d7a041f1e3cf4ed48cf3c3722db5b1c5 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|ae2899b08e3a43a39c3ca9ab99658a9b display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=1;mass=11;goal=make_hand_sieve;feasible=False;final=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|81fd8a04090a4118a3b50891056a4022 display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:1,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|b4f3e14e4f28487e821ff3252c27d27d display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=10;pack=DryClaySpoil:1,KnotflaxCord:1,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3 declaredActions=2
+DL005 timber=2;cord=1;mass=11;goal=make_cargo_sled;feasible=False;final=mass=10;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:1,SalvagedTimber:3
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|699e9bfc71f84f819eb88f07a6fd625b display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=12;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|08a7c07bba544d9e96d464931bfde1e0 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 declaredActions=2
+DL002 step=IronSpikeComponent:make_hand_sieve command=MaterialProcess|make_hand_sieve|2|b18407a47ed346269c4f606d416a4d3e display=make hand sieve: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 hand sieve; materials become one reusable sieve (1 action, pack) before=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 after=mass=8;pack=DryClaySpoil:1,HandSieve:1,SalvagedTimber:1 declaredActions=3
+DL005 timber=2;cord=2;mass=12;goal=make_hand_sieve;feasible=True;final=mass=8;pack=DryClaySpoil:1,HandSieve:1,SalvagedTimber:1
+DL002 step=ReleasedExtractionTool:reclaim command=MaterialProcess|reclaim|2|7fb98ec8b6ca48e987dac787f1eb94ab display=reclaim iron and timber: 1 -> 1 recovered iron blank + 1 salvaged timber; shaped workmanship and old fastening lost (1 action, pack) before=mass=12;pack=DryClaySpoil:1,KnotflaxCord:2,ReleasedExtractionTool:1,SalvagedTimber:2 after=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 declaredActions=1
+DL002 step=RecoveredIronBlank:point command=MaterialProcess|point|2|973bfd8920c74b58a465688a1be5b271 display=dress iron point: 1 -> 1 iron spike (1 action, pack) before=mass=11;pack=DryClaySpoil:1,KnotflaxCord:2,RecoveredIronBlank:1,SalvagedTimber:3 after=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 declaredActions=2
+DL002 step=IronSpikeComponent:make_cargo_sled command=MaterialProcess|make_cargo_sled|2|50a42f8b9b2c4f80b34f03df24097332 display=make cargo sled: 1 iron spike + 2 salvaged timber + 2 knotflax cord -> 1 cargo sled; materials become one reusable local hauling sled (1 action, pack) before=mass=11;pack=DryClaySpoil:1,IronSpikeComponent:1,KnotflaxCord:2,SalvagedTimber:3 after=mass=10;pack=CargoSled:1,DryClaySpoil:1,SalvagedTimber:1 declaredActions=3
+DL005 timber=2;cord=2;mass=12;goal=make_cargo_sled;feasible=True;final=mass=10;pack=CargoSled:1,DryClaySpoil:1,SalvagedTimber:1
+DL005 selected=1,2;mass=11;candidates=9;goalReplays=18
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,"shock")
+DL004 treatment=water;recipient=self;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,"shock")
+DL004 treatment=clay;recipient=self;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,"shock")
+DL004 treatment=water;recipient=party;hazard=shock;predicted=2;observed=2;saved=2;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,"shock")
+DL004 treatment=clay;recipient=party;hazard=shock;predicted=1;observed=1;saved=1;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,False,"cold")
+DL004 treatment=water;recipient=self;hazard=cold;predicted=0.6;observed=0.6;saved=0.6;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,False,"cold")
+DL004 treatment=clay;recipient=self;hazard=cold;predicted=0.4;observed=0.4;saved=0.4;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|1|10|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(False,True,"cold")
+DL004 treatment=water;recipient=party;hazard=cold;predicted=0.45;observed=0.45000002;saved=0.45000002;water=0;clay=1;route=DrenchCreature|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.ChosenDousingChangesTheFollowingHazardAndKeepsTheOtherSupply(True,True,"cold")
+DL004 treatment=clay;recipient=party;hazard=cold;predicted=0.3;observed=0.3;saved=0.3;water=1;clay=0;route=SmotherFire|fifty-world-tests|10|10|2|11|10|1
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices("oil")
+DL004 cleanup=oil;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=unsupported
+=> CavesOfOoo.Tests.DesignLabEmergencyChoiceTests.CleanupAndMedicalSupplyRemainDistinctChoices("pitch")
+DL004 cleanup=pitch;removed=20;pith=0;bandage=1;burning=retained;poison=retained;bandageCleanup=unsupported
+
+Errors, Failures and Warnings
+
+1) Error : CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(False)
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.Enter(HaulingContentScope scope) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 25
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(Boolean condense) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 51
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+
+2) Error : CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(True)
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.Enter(HaulingContentScope scope) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 25
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(Boolean condense) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 51
+   at InvokeStub_DesignLabCausalSeamTests.LastSavedVentUnitHasTwoExclusiveUses(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+3) Error : CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace("untouched",True)
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.Enter(HaulingContentScope scope) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 25
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(String timing, Boolean expected) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 36
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+
+4) Error : CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace("before",False)
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.Enter(HaulingContentScope scope) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 25
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(String timing, Boolean expected) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 36
+   at InvokeStub_DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+5) Error : CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace("after",True)
+System.InvalidOperationException : Sequence contains no matching element
+   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.Enter(HaulingContentScope scope) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 25
+   at CavesOfOoo.Tests.DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(String timing, Boolean expected) in /tmp/coo-design-lab-20261201/Assets/Tests/EditMode/Gameplay/World/DesignLabCausalSeamTests.cs:line 36
+   at InvokeStub_DesignLabCausalSeamTests.SourceRemovalTimingControlsTheSavedTrace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/coo-design-lab-20261201
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 134, Passed: 129, Failed: 5, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 0, Errors: 5, Invalid: 0
+  Start time: 2026-12-02 01:11:00Z
+    End time: 2026-12-02 01:11:04Z
+    Duration: 4.066 seconds
+
+Results (nunit3) saved as /tmp/coo-design-verification-20261201/results/dl006-causal-01.xml

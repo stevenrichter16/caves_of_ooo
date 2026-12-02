@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.673215">
+  <test-suite type="TestSuite" id="53633" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.673215" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="53605" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.662343" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94750" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="53606" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.653604" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="53607" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="43967" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.643765" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="34985" name="SeasonalSeedFrameTests" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:04Z" duration="5.609247" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="35014" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:34:00Z" duration="2.299997" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="35012" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(False)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(False)" methodname="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1509149102" result="Passed" start-time="2026-12-02 01:33:58Z" end-time="2026-12-02 01:33:59Z" duration="1.199199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+              <test-case id="35013" name="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(True)" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(True)" methodname="AQuotedChaffBonusExpiresWhenRainStartsBeforePayment" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1332531192" result="Passed" start-time="2026-12-02 01:33:59Z" end-time="2026-12-02 01:34:00Z" duration="1.100261" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="35025" name="AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" methodname="AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1297759956" result="Passed" start-time="2026-12-02 01:34:00Z" end-time="2026-12-02 01:34:02Z" duration="1.099655" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35027" name="AStunnedActorCannotGatherThroughDirectDispatch" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.AStunnedActorCannotGatherThroughDirectDispatch" methodname="AStunnedActorCannotGatherThroughDirectDispatch" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="2106735957" result="Passed" start-time="2026-12-02 01:34:02Z" end-time="2026-12-02 01:34:03Z" duration="1.116358" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+]]></output>
+            </test-case>
+            <test-case id="35023" name="BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" fullname="CavesOfOoo.Tests.SeasonalSeedFrameTests.BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" methodname="BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance" classname="CavesOfOoo.Tests.SeasonalSeedFrameTests" runstate="Runnable" seed="1714186021" result="Passed" start-time="2026-12-02 01:34:03Z" end-time="2026-12-02 01:34:04Z" duration="1.091934" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[LootTableRegistry] Unknown loot table 'BasketT1'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'BasketT3'
+[LootTableRegistry] Unknown loot table 'HollowLogT3'
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

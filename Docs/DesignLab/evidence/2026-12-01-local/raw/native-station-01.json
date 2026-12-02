@@ -1,0 +1,142 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "5198d9a462c446cea022c480d093299f",
+      "status": "succeeded",
+      "mode": "EditMode",
+      "started_unix_ms": 1796173714131,
+      "finished_unix_ms": 1796173726027,
+      "last_update_unix_ms": 1796173726027,
+      "progress": {
+        "completed": 11,
+        "total": 11,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": 1796173725701,
+        "last_finished_test_full_name": "CavesOfOoo.Tests.DesignLabVisibleStationTests.VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge",
+        "last_finished_unix_ms": 1796173725729,
+        "stuck_suspected": false,
+        "editor_is_focused": false,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "EditMode",
+        "summary": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 1.6428852,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "HiddenEarlierForgeDoesNotSuppressVisibleForge(False)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(False)",
+            "state": "Passed",
+            "durationSeconds": 0.0993342,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "HiddenEarlierForgeDoesNotSuppressVisibleForge(True)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenEarlierForgeDoesNotSuppressVisibleForge(True)",
+            "state": "Passed",
+            "durationSeconds": 0.0284203,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "HiddenOnlyForgeDoesNotAuthorizeRecovery(False)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(False)",
+            "state": "Passed",
+            "durationSeconds": 0.029674,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "HiddenOnlyForgeDoesNotAuthorizeRecovery(True)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.HiddenOnlyForgeDoesNotAuthorizeRecovery(True)",
+            "state": "Passed",
+            "durationSeconds": 0.0268599,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "SameIdReplacementCannotInheritSelectedStationQuote",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.SameIdReplacementCannotInheritSelectedStationQuote",
+            "state": "Passed",
+            "durationSeconds": 0.0302756,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"Warhammer\",True)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"Warhammer\",True)",
+            "state": "Passed",
+            "durationSeconds": 0.1042785,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"Cudgel\",False)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"Cudgel\",False)",
+            "state": "Passed",
+            "durationSeconds": 0.0279941,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"PeatMalletHeadComponent\",False)",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.SavedBlankTransfersToAnvilButAnvilDoesNotBecomeAForge(\"PeatMalletHeadComponent\",False)",
+            "state": "Passed",
+            "durationSeconds": 0.0285921,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.SelectedForgeDoesNotSilentlySwitchWhenItBecomesHidden",
+            "state": "Passed",
+            "durationSeconds": 0.0269945,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.UnreadyAndHiddenProvidersDoNotObscureTheThirdVisibleProvider",
+            "state": "Passed",
+            "durationSeconds": 0.0277615,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          },
+          {
+            "name": "VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge",
+            "fullName": "CavesOfOoo.Tests.DesignLabVisibleStationTests.VisibilityLostInLateCallbackRollsBackWithoutSwitchingToAnotherForge",
+            "state": "Passed",
+            "durationSeconds": 0.0274416,
+            "message": null,
+            "stackTrace": null,
+            "output": ""
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "runId": "cde4030d73ba4e79ae0b1367bc3a0cf6",
+  "complete": true,
+  "failures": 0,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 5.8947382,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "PASS reclaim_spends_one_action",
+    "PASS point_spends_one_action",
+    "PASS make_hand_sieve_spends_one_action",
+    "PASS screen_size_grades_spends_one_action",
+    "PASS finite_inputs_consumed",
+    "PASS screening_retains_tool_and_produces_two_grades",
+    "PASS four_actions"
+  ],
+  "observations": [
+    {
+      "name": "01-controlled-crafting-fixture",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4509\",\"count\":1},{\"ID\":\"4510\",\"count\":1},{\"ID\":\"4511\",\"count\":2},{\"ID\":\"4512\",\"count\":1}],\"effects\":[]}"
+    },
+    {
+      "name": "menu-reclaim",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4509\",\"count\":1},{\"ID\":\"4510\",\"count\":1},{\"ID\":\"4511\",\"count\":2},{\"ID\":\"4512\",\"count\":1}],\"effects\":[]}"
+    },
+    {
+      "name": "menu-point",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4510\",\"count\":2},{\"ID\":\"4511\",\"count\":2},{\"ID\":\"4512\",\"count\":1},{\"ID\":\"4514\",\"count\":1}],\"effects\":[]}"
+    },
+    {
+      "name": "menu-make_hand_sieve",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4510\",\"count\":2},{\"ID\":\"4511\",\"count\":2},{\"ID\":\"4512\",\"count\":1},{\"ID\":\"4516\",\"count\":1}],\"effects\":[]}"
+    },
+    {
+      "name": "menu-screen_size_grades",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":40,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4512\",\"count\":1},{\"ID\":\"4517\",\"count\":null}],\"effects\":[]}"
+    },
+    {
+      "name": "06-screened-clay-result",
+      "state": "Normal",
+      "snapshot": "{\"tick\":50,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.10.0\",\"player\":\"2707\",\"pack\":[{\"ID\":\"4517\",\"count\":null},{\"ID\":\"4518\",\"count\":2},{\"ID\":\"4520\",\"count\":1}],\"effects\":[]}"
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/01-controlled-crafting-fixture.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/menu-reclaim.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/menu-point.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/menu-make_hand_sieve.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/menu-screen_size_grades.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/Native/cde4030d73ba4e79ae0b1367bc3a0cf6/06-screened-clay-result.png"
+  ],
+  "fixture": "Ordinary N/Classic start. Controlled empty room, player repositioned; one salvage find, one timber, two cords and one clay spoil supplied beside a forge. Exact-owner popup host entry; row navigation and confirmation use native keys.",
+  "canVerify": "Four native-key processing selections, finite material consequences, one-action timing and six rendered captures.",
+  "cannotVerify": "Injected supplies do not establish ordinary acquisition, unaided discovery, difficulty, long-term enjoyment or novice comprehension. Save graph checks are in separate EditMode experiments."
+}

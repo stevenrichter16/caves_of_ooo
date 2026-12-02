@@ -1,0 +1,12 @@
+<Project><ItemGroup>
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/FiftyWorldFixture.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/MachineMaterialProcessActionTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/MachineMaterialProcessPlanTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/TestSupport/PartRoundTripHelper.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabActionExplorationTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabVisibleStationTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DesignLabEmergencyChoiceTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Stations/StationQueryParityTests.cs" />
+  <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/SpreadHaulingSourceTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DensityLootCensusTests.cs" />
+</ItemGroup></Project>

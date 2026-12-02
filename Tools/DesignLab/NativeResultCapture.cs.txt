@@ -1,0 +1,35 @@
+// Copy into the marked verification clone's Assets/Editor/DesignLabLocal.
+// Before a run set SessionState string DesignLab.ResultPath to a NEW XML path.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.TestTools.TestRunner.Api;
+using UnityEngine;
+[InitializeOnLoad]
+static class DesignLabNativeResultCapture
+{
+    static TestRunnerApi api;
+    static DesignLabNativeResultCapture()
+    {
+        if (!File.Exists(Path.Combine(Application.dataPath, "../.design-lab-verification"))) return;
+        EditorApplication.delayCall += () => {
+            api = ScriptableObject.CreateInstance<TestRunnerApi>();
+            api.RegisterCallbacks(new Capture());
+        };
+    }
+    sealed class Capture : ICallbacks
+    {
+        public void RunStarted(ITestAdaptor test) { }
+        public void TestStarted(ITestAdaptor test) { }
+        public void TestFinished(ITestResultAdaptor result) { }
+        public void RunFinished(ITestResultAdaptor result)
+        {
+            string path = SessionState.GetString("DesignLab.ResultPath", "");
+            if (string.IsNullOrEmpty(path)) return;
+            SessionState.EraseString("DesignLab.ResultPath");
+            if (File.Exists(path)) throw new IOException("Refusing to overwrite native receipt: " + path);
+            TestRunnerApi.SaveResultToFile(result, path);
+            Debug.Log("DesignLab native receipt=" + path);
+        }
+    }
+}

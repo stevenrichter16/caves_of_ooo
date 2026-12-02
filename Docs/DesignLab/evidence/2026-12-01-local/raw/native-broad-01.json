@@ -1,0 +1,52 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "43bc6f0d03fe4ba8832787c759068aa0",
+      "status": "failed",
+      "mode": "EditMode",
+      "started_unix_ms": 1796173779804,
+      "finished_unix_ms": 1796173839341,
+      "last_update_unix_ms": 1796173839341,
+      "progress": {
+        "completed": 155,
+        "total": 155,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": 1796173839133,
+        "last_finished_test_full_name": "CavesOfOoo.Tests.StationQueryParityTests.TwoAdjacentForgesResolveInTheLegacyScanOrder",
+        "last_finished_unix_ms": 1796173839175,
+        "stuck_suspected": false,
+        "editor_is_focused": false,
+        "blocked_reason": null,
+        "failures_so_far": [
+          {
+            "full_name": "CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(False)",
+            "message": "System.InvalidOperationException : Sequence contains no matching element"
+          },
+          {
+            "full_name": "CavesOfOoo.Tests.SeasonalSeedFrameTests.AQuotedChaffBonusExpiresWhenRainStartsBeforePayment(True)",
+            "message": "System.InvalidOperationException : Sequence contains no matching element"
+          },
+          {
+            "full_name": "CavesOfOoo.Tests.SeasonalSeedFrameTests.AReadyStandCannotBeGatheredByAStaleOutOfSeasonAction",
+            "message": "System.InvalidOperationException : Sequence contains no matching element"
+          },
+          {
+            "full_name": "CavesOfOoo.Tests.SeasonalSeedFrameTests.AStunnedActorCannotGatherThroughDirectDispatch",
+            "message": "System.InvalidOperationException : Sequence contains no matching element"
+          },
+          {
+            "full_name": "CavesOfOoo.Tests.SeasonalSeedFrameTests.BothOriginalRainFramesCanOfferTheNewWorkWithoutBorrowingRainAllowance",
+            "message": "  Expected: property Length equal to 2\n  But was:  0\n"
+          }
+        ],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": null
+    },
+    "hint": null
+  }
+}

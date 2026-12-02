@@ -76,7 +76,7 @@ namespace CavesOfOoo.Core
             bool canUseSieve = !shelteredWinnow && stock == null && SeedFramePart.IsKnotflaxWork(definition);
             var station = shelteredWinnow ? (work as ShelteredWinnowWorkReceipt)?.AirTool
                 : canUseSieve ? VisibleSeedFrame(actor, zone)
-                : kind == null ? work?.Tool : StationQuery.Resolve(actor, zone, kind);
+                : kind == null ? work?.Tool : FirstVisibleStation(actor, zone, kind);
             if (station == null && canUseSieve)
             {
                 work = MaterialScreeningWorkReceipt.Resolve(actor, source, zone);
@@ -131,11 +131,16 @@ namespace CavesOfOoo.Core
         static bool VisibleStation(Entity actor,Entity station,Zone zone,string kind)
             => StationQuery.Near(actor,station,zone,kind) && zone.GetEntityCell(station) is Cell cell && cell.IsVisible && cell.Explored;
         internal static Entity VisibleSeedFrame(Entity actor, Zone zone)
+            => FirstVisibleStation(actor, zone, SeedFramePart.Kind);
+
+        // Filter before selecting: an unseen earlier provider must not hide a
+        // later usable station. The plan still retains that exact station.
+        static Entity FirstVisibleStation(Entity actor, Zone zone, string kind)
         {
             var candidates = new List<StationCandidate>();
-            StationQuery.Collect(actor, zone, SeedFramePart.Kind, candidates);
+            StationQuery.Collect(actor, zone, kind, candidates);
             return candidates.FirstOrDefault(candidate => candidate.Ready
-                && VisibleStation(actor, candidate.Station, zone, SeedFramePart.Kind)).Station;
+                && VisibleStation(actor, candidate.Station, zone, kind)).Station;
         }
         internal bool ContextCurrent()
             => ForgePart.Factory==Factory && (sizeStock==null?MaterialProcessRegistry.Get(Definition.Id)==Definition
