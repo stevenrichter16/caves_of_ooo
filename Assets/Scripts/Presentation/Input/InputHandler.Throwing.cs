@@ -155,6 +155,19 @@ namespace CavesOfOoo.Rendering
                 return signature;
             }
         }
+        // World paint may update FOV after input has built the preview. Rebuild
+        // through the exact throwing controller before submitting that frame.
+        internal bool RefreshThrowPreviewAfterWorldPaint(ZoneRenderer renderer, WorldCursorState cursor, Zone zone, Entity player)
+        {
+            if (renderer != ZoneRenderer || cursor != _worldCursorState || cursor?.Active != true
+                || cursor.Mode != WorldCursorMode.ThrowTarget || _inputState != InputState.ThrowTargeting
+                || _pendingThrowTarget == null || zone != CurrentZone || player != PlayerEntity
+                || _throwSelectionActor != player || _throwSelectionZone != zone
+                || !HandlingService.CanThrow(player, _pendingThrowTarget.Item, out _)) return false;
+            RefreshThrowPreview(true);
+            return _inputState == InputState.ThrowTargeting && cursor.Active && cursor.ThrowPreview != null;
+        }
+
         void RefreshThrowPreview(bool force=false)
         {
             if(_pendingThrowTarget==null || CurrentZone==null || !_worldCursorState.Active || _worldCursorState.Mode!=WorldCursorMode.ThrowTarget)return;

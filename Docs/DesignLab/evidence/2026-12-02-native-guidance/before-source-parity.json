@@ -1,0 +1,33 @@
+{
+  "commit": "ba9c39eecd70f09c9f3261a8b0f3e8f022a7c590",
+  "files": {
+    "Assets/Scripts/Gameplay/Items/ClatteringPart.cs": {
+      "sha256": "ba3884ba56f73e2ab10b447b4e30c82c892a22fa70b662e54adf7b100e411f30",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Gameplay/AI/Behaviors/HuntsBySoundPart.cs": {
+      "sha256": "a0a707f68f7930e2efe217756bd1cfc83221fc561cab3ac09da6b76ceec1d1d9",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Gameplay/Look/ThrowPreview.cs": {
+      "sha256": "835d06893c591476343e6786097e5c9df2e473264a720f0ae4b9f13452517caf",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Gameplay/Items/ItemTacticalUseDescription.cs": {
+      "sha256": "019106a9595a6b923cb718cbc8345015d4a912c3084ec66ff08f86b0b83cda23",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Gameplay/Entities/ExaminablePart.cs": {
+      "sha256": "04bd2c3c938bc64a1ea0628a27c91282cdbf5a4e89849c2452bb1880f734966c",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs": {
+      "sha256": "19fa5d42f15827851e731d21437f922b72bc4afe8e7ba7c9d17ca9f84dd02fbd",
+      "matchesNative": true
+    },
+    "Assets/Scripts/Presentation/Input/InputHandler.Throwing.cs": {
+      "sha256": "52303a99d541fecfa2cc6f87b7112cbcc3a40ae29400756486ea65e6c36e3453",
+      "matchesNative": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "recordedUtc": "2026-12-02T14:20:16.018558+00:00",
+  "files": [
+    {
+      "path": "Assets/Scripts/Presentation/Input/InputHandler.Throwing.cs",
+      "sourceSha256": "6b2fa1620bdd4c3ce416d60863122a0696b891ce157606c03907418374cb73e8",
+      "cloneSha256": "6b2fa1620bdd4c3ce416d60863122a0696b891ce157606c03907418374cb73e8",
+      "matches": true
+    },
+    {
+      "path": "Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs",
+      "sourceSha256": "95c38d721ae1bfe01cdeed1e8abe740217410960c5dcc3374611063bbb0e579b",
+      "cloneSha256": "95c38d721ae1bfe01cdeed1e8abe740217410960c5dcc3374611063bbb0e579b",
+      "matches": true
+    },
+    {
+      "path": "Assets/Tests/EditMode/Presentation/Rendering/LookFocusRefreshTests.cs",
+      "sourceSha256": "952dca0bc4e0334ca2f382530fa494573eca67c96c089e116a01fff613792bca",
+      "cloneSha256": "952dca0bc4e0334ca2f382530fa494573eca67c96c089e116a01fff613792bca",
+      "matches": true
+    },
+    {
+      "path": "Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs",
+      "sourceSha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07",
+      "cloneSha256": "86f100fa9f9d13b57dedbc4da2c649ce75fa389d2856e57b8a9da63de0279b07",
+      "matches": true
+    }
+  ],
+  "note": "Final production/test source exact; clone-only profile wrapper restored after completed run. Profile patch archived separately."
+}

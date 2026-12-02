@@ -1998,13 +1998,45 @@ namespace CavesOfOoo.Rendering
         private void RefreshLookSnapshotAfterWorldPaint(bool relevantWorldChange)
         {
             // Explicit standalone snapshots remain supported by their existing callers.
-            // An attached world cursor, however, must still own this exact Look context.
+            // An attached world cursor must still own this exact actor and zone.
             if (_worldCursorState == null)
                 return;
 
-            if (!_worldCursorState.Active || _worldCursorState.Mode != WorldCursorMode.Look
+            if (!_worldCursorState.Active
                 || CurrentZone == null || !ReferenceEquals(_worldCursorState.Zone, CurrentZone)
                 || PlayerEntity == null || !ReferenceEquals(_cursorPlayer, PlayerEntity))
+            {
+                if (_currentLookSnapshot != null) ClearLookSnapshot();
+                return;
+            }
+
+            if (_worldCursorState.Mode == WorldCursorMode.ThrowTarget)
+            {
+                // Throwing owns a conditional preview, including unseen routes.
+                // Ordinary Look refresh must neither erase it nor inspect its fog.
+                if (_worldCursorState.ThrowPreview == null)
+                {
+                    if (_currentLookSnapshot != null) ClearLookSnapshot();
+                    return;
+                }
+                // A failed refresh has already withdrawn its disclosure. Input
+                // or a world change will retry; quiet frames need no rebuild.
+                if (_currentLookSnapshot == null && !relevantWorldChange)
+                    return;
+                var aim = CurrentZone.GetCell(_worldCursorState.X, _worldCursorState.Y);
+                bool stale = _currentLookSnapshot == null || aim == null
+                    || !ReferenceEquals(_currentLookSnapshot.Cell, aim)
+                    || _currentLookSnapshot.X != _worldCursorState.X || _currentLookSnapshot.Y != _worldCursorState.Y;
+                if ((relevantWorldChange || stale)
+                    && (_affordanceInput == null || !_affordanceInput.RefreshThrowPreviewAfterWorldPaint(
+                        this, _worldCursorState, CurrentZone, PlayerEntity)))
+                {
+                    if (_currentLookSnapshot != null) ClearLookSnapshot();
+                }
+                return;
+            }
+
+            if (_worldCursorState.Mode != WorldCursorMode.Look)
             {
                 if (_currentLookSnapshot != null) ClearLookSnapshot();
                 return;

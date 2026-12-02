@@ -76,9 +76,10 @@ and human understanding/enjoyment remain untested. Next tests should increase
 one dimension at a time: uncoached discovery, several seeds and real travel
 costs, then conflicting attention signals across multiple creatures.
 
-## DL-010 manual continuation — core-qualified checkpoint
+## DL-010 continuation — core and bounded native checkpoint
 
-See [investigation](DL-010.md) and [receipts](evidence/2026-12-02-dl010/README.md).
+See [investigation](DL-010.md), [core receipts](evidence/2026-12-02-dl010/README.md)
+and [native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
 The external review in issue #14 supplied the hearing suspicion and R1–R4.
 Root measured production timing across 480 controlled variants and implemented
 contextual guidance; this is assisted diagnosis and refinement, not an
@@ -96,10 +97,24 @@ independent discovery of the initial problem.
 - **Recurring weakness:** test fixture and selection assumptions still cost
   iterations (wrong accessor, duplicate rather than emptied Stacker, missing
   native fixture dependencies). Raw failures and corrected comparisons remain.
-- **Blocked / untested:** native instance selection was rejected; no native
-  current-source execution, rendered readability, ordinary comparative benefit,
-  human understanding/enjoyment or performance claim. No wider hearing change
-  ships. Independent review of this revision remains for the shared thread.
+- **Demonstrated, UNITY-RUN / assisted PLAY-OBSERVED:** permitted native access
+  was restored; 637 selected baseline cases passed. A green model witness still
+  hid a real presentation failure: world paint erased the throw snapshot before
+  sidebar submission. Renderer/input repair is checked at the actual tilemap
+  (RED25: 3 fail; intermediate GREEN89: 89 pass). The unchanged generated witness
+  passes 8/8, and its native after frame visibly contains cost, landing, clatter,
+  prey priority and recovery. Independent review also found redundant redraws
+  after an unowned preview clear; corrected RED and an idempotent guard address
+  that quiet-path risk. Final selected native 91/91 passes with no skips; a
+  compiled refresh-removal mutant fails two meaningful controls. The screenshot
+  predates the final guard. Exact receipts remain separately indexed; counts
+  overlap, and the logic checks do not establish frame-time performance.
+- **Still open / untested:** useful generated access and a preferred alternative
+  (R2), ordinary-pressure hearing balance (R3), human understanding/enjoyment and
+  target-device performance. The native witness uses scripted approach transfer
+  and assisted menu entry; F5/F6 is an in-session reload, not fresh-process
+  Continue. No wider hearing change ships. Independent same-model source/frame
+  review has shared context; broader external review remains in the shared thread.
 
 Harder next test: useful diversion during a genuine generated access problem,
 with another approach preferred elsewhere; observe the listener-interval

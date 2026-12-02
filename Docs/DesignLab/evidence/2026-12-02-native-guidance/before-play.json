@@ -1,0 +1,616 @@
+{
+  "runId": "2c4bcb6f176b4bc4aa9beb53c7e80113",
+  "complete": true,
+  "failures": 0,
+  "errors": 0,
+  "fatal": null,
+  "seconds": 11.1254613,
+  "checks": [
+    "PASS ordinary_classic_start",
+    "PASS cave_generated_untouched_hunter",
+    "PASS native_dagger_guidance_readable",
+    "PASS native_hunter_guidance_readable",
+    "PASS cave_no_throw_baseline_observed",
+    "PASS cave_throw_committed_same_dagger",
+    "PASS cave_recovery_result_accounted",
+    "PASS cave_saved_graph_retains_exact_weapon"
+  ],
+  "observations": [
+    {
+      "phase": "generated-cave-screen",
+      "zone": "Overworld.11.9.12",
+      "tier": 5,
+      "residents": [
+        {
+          "id": "5755",
+          "blueprint": "PaleCurator",
+          "at": {
+            "Item1": 38,
+            "Item2": 17
+          },
+          "hp": 30,
+          "speed": 100,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5808",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 31,
+            "Item2": 4
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5809",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 2,
+            "Item2": 18
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5810",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 25,
+            "Item2": 18
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        },
+        {
+          "id": "5811",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 24,
+            "Item2": 15
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        },
+        {
+          "id": "5812",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 58,
+            "Item2": 3
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        }
+      ],
+      "candidates": [
+        "5812",
+        "5811",
+        "5810"
+      ],
+      "upStairs": 3
+    },
+    {
+      "phase": "generated-cave-selection",
+      "zone": "Overworld.11.9.12",
+      "hunterId": "5812",
+      "hunterAt": {
+        "Item1": 58,
+        "Item2": 3
+      },
+      "approach": [
+        58,
+        7
+      ],
+      "landing": [
+        58,
+        9
+      ],
+      "configuration": "{\"BlueprintName\":\"PaleStalker\",\"speed\":115,\"Wanders\":true,\"WandersRandomly\":true,\"SightRadius\":10,\"FleeThreshold\":0.15,\"Window\":1}",
+      "residents": [
+        {
+          "id": "5755",
+          "blueprint": "PaleCurator",
+          "at": {
+            "Item1": 38,
+            "Item2": 17
+          },
+          "hp": 30,
+          "speed": 100,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5808",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 31,
+            "Item2": 4
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5809",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 2,
+            "Item2": 18
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5810",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 25,
+            "Item2": 18
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        },
+        {
+          "id": "5811",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 24,
+            "Item2": 15
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        },
+        {
+          "id": "5812",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 58,
+            "Item2": 3
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": null,
+          "soundHunter": true
+        }
+      ],
+      "boundary": "Selection is assisted. All generated terrain and creatures are retained unchanged; only the player is transferred."
+    },
+    {
+      "name": "cave-01-generated-approach",
+      "state": "Normal",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "reader-dagger-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"You equip dagger.\",\"You begin as Classic.\",\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\"]}"
+    },
+    {
+      "name": "reader-dagger-clatter-0-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"You begin as Classic.\",\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\"]}"
+    },
+    {
+      "name": "reader-dagger-clatter-1-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"You begin as Classic.\",\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\"]}"
+    },
+    {
+      "phase": "reader-dagger-clatter",
+      "text": "CURRENT STATE  This equipment is sound.  HOW TO USE  Keep one sound tool carried or equipped. In your pack, choose the prepared material, then its cutting action. Beside a natural pool of brine, acid or mire, choose Skim in the pool's interact menu. A sound blade can lift loose crust. Beside a visible frost vent or ice sheet, choose Shave to take one rime flake for cold-proofing.  Examples: 1 cured harness-leather offcut -> 1 leather binding 1 knotflax cord + 1 leather binding -> 1 guard lashing 1 knotflax cord + 2 spurgrass spine -> 1 serrated edge kit Throwing: Throw onto clear ground: its clatter can draw an idle sound-hunter toward the landing. Audible living prey takes priority. The item stays on the ground for recovery; the throw costs one action. No crafting materials are needed for throwing. Needs: compatible prepared stock and the exact extra inputs shown in the material's preview. Cost and limits: Each preparation spends its materials and one action; the tool is kept. The material preview states the output and discarded trimming. Flexible workshop stock and purchased components remain useful alternatives. Right now: choose a prepared material in your pack to see its cutting actions and exact requirements.  USE & MECHANICS  Damage: 1d4 per penetration. Hit bonus: +0. Penetration bonus: +1. Penetration uses Strength modifier (cap 3). Attributes: Piercing. Equip slots: Hand. On damaging hits, independent attempts (targets may resist):   10%: Confused - staggers unpredictably for 2 turns.  Type: Melee Weapons Material: Steel Composition: Metal Weight: 4 lb each A short blade with a close-fitting grip. The point has been kept sharp.",
+      "evidence": "Actually visited overview/details pages via native keys. This establishes a displayed clue, not human comprehension."
+    },
+    {
+      "name": "reader-hunter-menu",
+      "state": "WorldActionMenuOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"You begin as Classic.\",\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\"]}"
+    },
+    {
+      "name": "reader-hunter-hearing-0-0",
+      "state": "AnnouncementOpen",
+      "snapshot": "{\"tick\":10,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":3},\"target\":null},\"effects\":[],\"messages\":[\"Initial checkpoint saved.\",\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\"]}"
+    },
+    {
+      "phase": "reader-hunter-hearing",
+      "text": "CURRENT STATE  Hunts by sound. A clattering thrown object can draw it away while it has no audible prey.  Long, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.  Type: Creature Material: Flesh",
+      "evidence": "Actually visited overview/details pages via native keys. This establishes a displayed clue, not human comprehension."
+    },
+    {
+      "phase": "generated-cave-no-throw-observation",
+      "beforeTick": 10,
+      "afterTick": 20,
+      "before": {
+        "Item1": 58,
+        "Item2": 3
+      },
+      "after": {
+        "Item1": 57,
+        "Item2": 4
+      },
+      "target": null,
+      "goal": "WanderRandomlyGoal",
+      "energy": 150,
+      "configuration": "{\"BlueprintName\":\"PaleStalker\",\"speed\":115,\"Wanders\":true,\"WandersRandomly\":true,\"SightRadius\":10,\"FleeThreshold\":0.15,\"Window\":1}",
+      "residents": [
+        {
+          "id": "5755",
+          "blueprint": "PaleCurator",
+          "at": {
+            "Item1": 38,
+            "Item2": 17
+          },
+          "hp": 30,
+          "speed": 100,
+          "target": null,
+          "goal": null,
+          "soundHunter": false
+        },
+        {
+          "id": "5808",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 32,
+            "Item2": 4
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5809",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 1,
+            "Item2": 19
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5810",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 26,
+            "Item2": 18
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5811",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 24,
+            "Item2": 16
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5812",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 57,
+            "Item2": 4
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        }
+      ],
+      "caveat": "One ordinary wait, not an RNG-matched counterfactual. Natural wandering is retained."
+    },
+    {
+      "name": "cave-02-natural-idle-after-wait",
+      "state": "Normal",
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":57,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "cave-03-original-weapon-menu",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":57,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed warden turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "native-ground-preview",
+      "cursor": [
+        58,
+        9
+      ],
+      "intent": "Ground",
+      "rest": [
+        58,
+        9
+      ],
+      "description": "Ground / 1 item / 1 action. First contact: ground; rests at [58,9]. Clatter: can draw idle sound-hunters toward the landing. Audible prey takes priority. Recover the item afterward.",
+      "boundary": "Ground mode selected with native Tab; preview state is read only."
+    },
+    {
+      "name": "cave-04-visible-empty-ground-aim",
+      "state": "ThrowTargeting",
+      "snapshot": "{\"tick\":20,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":57,\"Item2\":4},\"target\":null},\"effects\":[],\"messages\":[\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"bloomed hound turns toward the open ground.\",\"Autosaved.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw dagger - choose a target (range 17).\"]}"
+    },
+    {
+      "phase": "generated-cave-clatter-outcome",
+      "heard": true,
+      "waits": 0,
+      "beforeTick": 20,
+      "afterTick": 30,
+      "before": {
+        "Item1": 57,
+        "Item2": 4
+      },
+      "after": {
+        "Item1": 58,
+        "Item2": 5
+      },
+      "sound": "{\"zone\":\"Overworld.11.9.12\",\"x\":58,\"y\":9,\"tick\":20,\"remaining\":7}",
+      "target": null,
+      "hp": 40,
+      "item": "2714",
+      "itemAt": {
+        "Item1": 58,
+        "Item2": 9
+      },
+      "configuration": "{\"BlueprintName\":\"PaleStalker\",\"speed\":115,\"Wanders\":true,\"WandersRandomly\":true,\"SightRadius\":10,\"FleeThreshold\":0.15,\"Window\":1}",
+      "residents": [
+        {
+          "id": "5755",
+          "blueprint": "PaleCurator",
+          "at": {
+            "Item1": 38,
+            "Item2": 17
+          },
+          "hp": 30,
+          "speed": 100,
+          "target": null,
+          "goal": "WaitGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5808",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 33,
+            "Item2": 4
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5809",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 2,
+            "Item2": 18
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5810",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 25,
+            "Item2": 19
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5811",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 25,
+            "Item2": 17
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5812",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 58,
+            "Item2": 5
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "BoredGoal",
+          "soundHunter": true
+        }
+      ],
+      "interpretation": "Displacement is observed alongside the accepted landing memory; comparison with earlier wandering is nonmatched. Natural pack or living-prey responses may make it unhelpful."
+    },
+    {
+      "name": "cave-05-generated-response-and-weapon-cost",
+      "state": "Normal",
+      "snapshot": "{\"tick\":30,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,7],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":5},\"target\":null},\"effects\":[],\"messages\":[\"Autosaved.\",\"Examined dagger.\",\"You see a pale stalker.\\nHunts by sound. A clattering thrown object can draw it away while it has no audible prey.\\n\\nLong, hairless and eyeless, the colour of a root that has never seen light. Its head turns toward sounds before its body does. The catacomb Wardens say the only defence is to stand still and let it decide you are a stone.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw dagger - choose a target (range 17).\",\"You throw dagger.\",\"pale stalker turns toward the clatter.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "phase": "generated-cave-recovery-attempt",
+      "recoveryOutcome": "recovered-original-dagger",
+      "recovered": true,
+      "steps": 2,
+      "beforeTick": 30,
+      "afterTick": 60,
+      "hpBeforeRecovery": 40,
+      "hpAfterRecovery": 40,
+      "hunterAt": {
+        "Item1": 58,
+        "Item2": 8
+      },
+      "target": null,
+      "residents": [
+        {
+          "id": "5755",
+          "blueprint": "PaleCurator",
+          "at": {
+            "Item1": 38,
+            "Item2": 17
+          },
+          "hp": 30,
+          "speed": 100,
+          "target": null,
+          "goal": "WaitGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5808",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 37,
+            "Item2": 4
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5809",
+          "blueprint": "BloomedHound",
+          "at": {
+            "Item1": 2,
+            "Item2": 18
+          },
+          "hp": 34,
+          "speed": 125,
+          "target": null,
+          "goal": "BloomGoal",
+          "soundHunter": false
+        },
+        {
+          "id": "5810",
+          "blueprint": "PaleMatriarch",
+          "at": {
+            "Item1": 26,
+            "Item2": 18
+          },
+          "hp": 85,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5811",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 26,
+            "Item2": 16
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "WanderRandomlyGoal",
+          "soundHunter": true
+        },
+        {
+          "id": "5812",
+          "blueprint": "PaleStalker",
+          "at": {
+            "Item1": 58,
+            "Item2": 8
+          },
+          "hp": 50,
+          "speed": 115,
+          "target": null,
+          "goal": "BoredGoal",
+          "soundHunter": true
+        }
+      ],
+      "cost": "At most two ordinary movement actions then one native pickup; abandoned unsafe routes leave the exact weapon behind."
+    },
+    {
+      "name": "cave-06-recovery-outcome",
+      "state": "Normal",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,9],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":8},\"target\":null},\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw dagger - choose a target (range 17).\",\"You throw dagger.\",\"pale stalker turns toward the clatter.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You pick up dagger.\",\"You equip dagger.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "cave-07-actual-recovered-inventory",
+      "state": "InventoryOpen",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,9],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":8},\"target\":null},\"effects\":[],\"messages\":[\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Throw dagger - choose a target (range 17).\",\"You throw dagger.\",\"pale stalker turns toward the clatter.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You pick up dagger.\",\"You equip dagger.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\"]}"
+    },
+    {
+      "name": "cave-08-restored-exact-custody",
+      "state": "Normal",
+      "snapshot": "{\"tick\":60,\"energy\":1000,\"hp\":40,\"drams\":50,\"zone\":\"Overworld.11.9.12\",\"player\":\"2709\",\"position\":[58,9],\"pack\":[{\"ID\":\"2710\",\"BlueprintName\":\"GodRecipeBook\",\"count\":1},{\"ID\":\"2711\",\"BlueprintName\":\"WateringGrimoire\",\"count\":1},{\"ID\":\"2712\",\"BlueprintName\":\"CandyCarrotSeed\",\"count\":4},{\"ID\":\"2713\",\"BlueprintName\":\"EmberwheatSeed\",\"count\":2},{\"ID\":\"2715\",\"BlueprintName\":\"HealingTonic\",\"count\":2},{\"ID\":\"2716\",\"BlueprintName\":\"DriedMeat\",\"count\":2}],\"equipped\":[{\"ID\":\"2714\",\"BlueprintName\":\"Dagger\"}],\"hunter\":{\"ID\":\"5812\",\"position\":{\"Item1\":58,\"Item2\":8},\"target\":null},\"effects\":[],\"messages\":[\"Throw dagger - choose a target (range 17).\",\"You throw dagger.\",\"pale stalker turns toward the clatter.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"You pick up dagger.\",\"You equip dagger.\",\"ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ\",\"Game loaded.\"]}"
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-01-generated-approach.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/reader-dagger-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/reader-dagger-clatter-0-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/reader-dagger-clatter-1-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/reader-hunter-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/reader-hunter-hearing-0-0.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-02-natural-idle-after-wait.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-03-original-weapon-menu.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-04-visible-empty-ground-aim.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-05-generated-response-and-weapon-cost.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-06-recovery-outcome.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-07-actual-recovered-inventory.png",
+    "/private/tmp/coo-design-verification-20261201/clone/Docs/Verification/DesignLab/evidence/FieldNative/2c4bcb6f176b4bc4aa9beb53c7e80113/cave-08-restored-exact-custody.png"
+  ],
+  "fixture": "Ordinary N/Classic seed64 start and original equipped dagger. At most three nearest ordinary Spread depth12 tier5 caves inspected in fixed distance/y/x order: natural apex/pack habitat, after retained failed depth6 acquisition. One disclosed approach transfer beside an actual generated sound-hunter; terrain, all creature goals, wandering, speed115, hearing window1, inventories and RNG are not edited. Other creatures remain within hearing distance; only approaches with a hostile within three cells are excluded. One no-throw wait is a nonmatched baseline. Exact-owner reader/inventory host entry is scripted; native keys read, aim, throw, wait, walk, pick up, F5 and F6. Recovery may be abandoned when the current route becomes unsafe; no supplied light, hush strips or replacements.",
+  "canVerify": "A real generated creature's response to an ordinary starter weapon, paid reaction latency and attempted retrieval under actual scheduler/terrain, visible guides, exact weapon custody across F5/F6. A failed/unsafe retrieval is retained as a cost, not converted to a pass for recovery.",
+  "cannotVerify": "No full surface-to-cave journey, exhaustive seed coverage, matched RNG counterfactual, human comprehension/enjoyment or general cave balance. The no-throw and throw observations differ in time and RNG state. Source selection sees the generated world and is not a player's discovery process."
+}

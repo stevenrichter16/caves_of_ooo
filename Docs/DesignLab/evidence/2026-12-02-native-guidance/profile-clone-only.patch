@@ -1,0 +1,25 @@
+--- a/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs
++++ b/Assets/Scripts/Scenarios/Custom/DesignLabFieldPlayer.Caves.cs
+@@ -54,6 +54,12 @@
+             { Require(n < 30, "bounded native cave throw aim"); yield return Tap(cursor.X < soundX ? Key.RightArrow : cursor.X > soundX ? Key.LeftArrow : cursor.Y < soundY ? Key.DownArrow : Key.UpArrow); }
+             RequireGroundPreview(soundX, soundY);
+             yield return Capture("cave-04-visible-empty-ground-aim");
++#if UNITY_EDITOR
++            UnityEditor.EditorApplication.ExecuteMenuItem("Caves Of Ooo/Diagnostics/Start Manual Gameplay Profile");
++            yield return new UnityEngine.WaitForSecondsRealtime(30f);
++            yield return Tap(Key.RightArrow); yield return Tap(Key.LeftArrow);
++            yield return new UnityEngine.WaitForSecondsRealtime(30f);
++#endif
+             int throwTick = input.TurnManager.TickCount; var beforeThrow = Zone.GetEntityPosition(hunter);
+             yield return Tap(Key.Enter); yield return Settled();
+             var ground = Zone.GetReadOnlyEntities().SingleOrDefault(e => e.ID == daggerId);
+@@ -104,6 +110,9 @@
+             if (recovered) { yield return Tap(Key.I); yield return Capture("cave-07-actual-recovered-inventory"); yield return Tap(Key.Escape); yield return Settled(); }
+             var oldHunter = hunter; string memory = SoundSnapshot(); int hpSaved = Player.GetStatValue("Hitpoints");
+             yield return SaveReload("cave-08-restored-exact-custody");
++#if UNITY_EDITOR
++            UnityEditor.EditorApplication.ExecuteMenuItem("Caves Of Ooo/Diagnostics/Stop Manual Gameplay Profile");
++#endif
+             Check("cave_saved_graph_retains_exact_weapon", hunter != oldHunter && hunter.ID == hunterId && CaveConfiguration() == initialConfiguration
+                 && SoundSnapshot() == memory && Player.GetStatValue("Hitpoints") == hpSaved
+                 && (FindOwned(daggerId) != null) == recovered

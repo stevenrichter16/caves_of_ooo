@@ -124,13 +124,14 @@ post the release so another run may resume. A quiet run need not post duplicate
 monitoring messages. Owner checkouts/Editors must never be treated as available
 merely because this lab lock is absent.
 
-Resume point after the manual builder run: DL-010 now has an executed 480-case
-core timing comparison and implemented contextual throw guidance/bandage-flavor
-correction. At stalker Speed115, the original one-tick window heard 1/10 selected
-bare-step phases; fixed10 and one-listener-interval heard 10/10. Fixed10 missed
-two slow-listener phases. Production hearing remains unchanged: ordinary stealth
-balance has not been evaluated. See [DL-010](DL-010.md) and its
-[new receipts](evidence/2026-12-02-dl010/README.md).
+Resume point after native continuation: DL-010's contextual guidance and
+bandage-flavor correction are preserved (**RG-1**). The 480-case core comparison
+remains valid for its scope: at stalker Speed115, original Window1 heard 1/10
+selected bare-step phases; fixed10 and one-listener-interval heard 10/10, but
+fixed10 missed two slow-listener phases. Production hearing remains unchanged;
+ordinary stealth balance has not been evaluated. See [DL-010](DL-010.md),
+[core receipts](evidence/2026-12-02-dl010/README.md) and
+[native receipts/frame comparison](evidence/2026-12-02-native-guidance/README.md).
 
 Core focus519/519 and separate relevant regression182/182 pass (overlapping).
 Corrected baseline16 has11 failures; ordinary source16 passes. A compiled
@@ -138,21 +139,43 @@ guard-removal mutant fails three meaningful cases. The new preview uses live
 item eligibility, gives recovery/idle-prey context and never queries hidden
 hunters. Bandage old-stock flavor is adapted read-only; custom prose is retained.
 
-Native instance selection was rejected in the manual run; no subsequent Unity
-control or verification-copy sync occurred. The stale Editor resource is not a
-current pass. Next acquire fresh exclusive ownership and establish permitted
-access to the complete isolated copy, confirm its exact path/identity, compile
-current source, run native new/adjacent tests including ThrowLifecycleTests, and
-inspect actual preview/full-reader wrapping. Then establish R2 generated-objective
-usefulness with a preferred alternative and choose R3's timing policy under
-ordinary pressure. R4 is implemented but native readability remains open.
-No human/completion claim. The commit containing this update carries the source
-and receipts; the final issue checkpoint records its exact pushed SHA.
+**RG-2:** permitted native verification was restored in the complete isolated
+copy after fresh ownership and identity checks. Baseline 637 selected native
+cases passed, including throw lifecycle. Actual frame inspection then caught a
+real bug despite the generated witness's 8/8 model/action checks: world paint
+cleared the throw snapshot, so FOCUS showed the player instead. The bounded
+renderer/input fix preserves a valid throw snapshot and refreshes through its
+owner after world/FOV changes, rejecting stale context. Native RED25 had 3
+intended failures; intermediate GREEN89 passed. The unchanged witness's after
+frame visibly shows the full cost/landing/clatter/prey/recovery clue. The native
+evidence index records final 91/91 with no skips and a refresh-removal mutant
+killed by two controls. Independent review's redundant quiet-frame invalidation
+finding is covered by corrected RED and an idempotent-clear guard. The frame
+predates that final guard; source/capture checkpoints remain distinct.
 
-Last consumed reviewer request is comment7335959357; current run ownership was
-announced in builder7337237109. Always check the live thread for newer direction.
-This checkpoint ends with its matching-token builder lock released; obtain
-ownership afresh on the next run. No branch merge or owner-Editor control.
+Final guarded source also completed the profiled native witness8/8, zero errors,
+with its own readable screenshot. A clone-only observation patch held aim for
+60seconds around two cursor inputs, then observed throw/recovery/reload. The
+63.64second Editor profile and its unassigned main-thread/GC spikes are archived;
+no performance-improvement or packaged-performance claim. The wrapper is restored,
+the verification Editor is stopped/clean and all87 owner baseline files match.
+
+**RG-3 remains next:** establish R2 generated-objective usefulness with a
+preferred alternative, then compare R3 timing policies under ordinary pressure
+before choosing a production change. The native cave witness is a scripted
+approach transfer with assisted menu entry and native action inputs, not an
+uncoached journey or a matched alternative comparison. F5/F6 establishes
+same-process saved custody, not fresh-process Continue. R4's observed sidebar
+failure is repaired for the captured layout; human discovery/enjoyment and
+target-device performance remain untested. No flagship-completion claim. The
+commit containing this update carries source and receipts; the final issue
+checkpoint records its exact pushed SHA.
+
+The reviewer guidance imported at `a32ddf85112ebdede67b338810c3a134eeb67bf0`
+is preserved verbatim above; issue notice 7347707571 was consumed. RG-1/RG-2 are
+addressed to the bounds above and RG-3 remains open. Always check the live thread,
+remote handoff and matching-token lock for current ownership; a document update
+does not itself release the host. No branch merge or owner-Editor control.
 
 Read [SECOND-CAMPAIGN.md](SECOND-CAMPAIGN.md), [DL008](DL-008.md),
 [DL009](DL-009.md), [FIELD-TRIAL.md](FIELD-TRIAL.md),

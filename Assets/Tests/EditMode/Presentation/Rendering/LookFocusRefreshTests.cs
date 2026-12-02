@@ -226,6 +226,143 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Dagger")] [TestCase("Bone")]
+        public void ThrowPreviewSurvivesWorldPaintAndIsActuallySubmittedToTheSidebar(string blueprint)
+        {
+            using (var f = new Fixture())
+            {
+                var item = f.BeginThrow(blueprint);
+                var preview = f.Snapshot;
+                Assert.AreEqual(WorldCursorMode.ThrowTarget, f.Cursor.Mode);
+                Assert.True(preview.DetailLines.Any(line => line.Contains("Clatter:")));
+                int tick = f.Turns.TickCount, energy = f.Turns.GetEnergy(f.Player);
+                f.Frame();
+                Assert.AreSame(preview, f.Snapshot, "LateUpdate must not replace an owned throw preview with player focus.");
+                Assert.True(ContainsText(f.Sidebar, "Throw:"), "Check the submitted glyphs, not only the cursor model.");
+                Assert.True(ContainsText(f.Sidebar, "Clatter:"), "The contextual clue must reach the rendered sidebar.");
+                Assert.True(ContainsText(f.Sidebar, "1 action"));
+                Assert.False(ContainsText(f.Sidebar, "[11,10] BEFORE"));
+                f.Frame();
+                Assert.AreSame(preview, f.Snapshot, "Quiet frames preserve the same preview.");
+                Assert.AreEqual(tick, f.Turns.TickCount);
+                Assert.AreEqual(energy, f.Turns.GetEnergy(f.Player));
+                Assert.Contains(item, f.Player.GetPart<InventoryPart>().Objects);
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void AnUnownedThrowPreviewSurvivesOnlyUnchangedWorldPaint(bool dirty)
+        {
+            using (var f = new Fixture())
+            {
+                f.BeginThrow("Dagger");
+                var preview = f.Snapshot;
+                f.Renderer.ClearAffordanceInput(f.Input);
+                if (dirty) f.Renderer.MarkCellDirty(f.Cursor.X, f.Cursor.Y, "ThrowFixture.Unowned");
+                f.Frame();
+                if (dirty)
+                {
+                    Assert.IsNull(f.Snapshot, "Without its owner, a stale preview cannot be rebuilt safely.");
+                    Assert.False(ContainsText(f.Sidebar, "Clatter:"));
+                }
+                else
+                {
+                    Assert.AreSame(preview, f.Snapshot);
+                    Assert.True(ContainsText(f.Sidebar, "Clatter:"));
+                }
+                var frame = (PerformanceFrameSnapshot)typeof(PerformanceDiagnostics).GetField("CurrentFrame", S).GetValue(null);
+                f.Frame();
+                Assert.Zero(frame.SidebarRenderCount,
+                    "The first unchanged frame must not redraw the sidebar after a failed refresh.");
+                f.Frame();
+                Assert.Zero(frame.SidebarRenderCount,
+                    "Unchanged frames must not repeatedly invalidate the sidebar after a failed refresh.");
+            }
+        }
+
+        [TestCase("inactive")] [TestCase("wrong-player")]
+        [TestCase("wrong-zone")] [TestCase("no-preview")]
+        public void ThrowPreviewIsClearedWhenItsCursorContextNoLongerOwnsIt(string fault)
+        {
+            using (var f = new Fixture())
+            {
+                f.BeginThrow("Dagger");
+                Assert.NotNull(f.Snapshot);
+                if (fault == "inactive") f.Cursor.Deactivate();
+                else if (fault == "wrong-player") f.Renderer.SetWorldCursorState(f.Cursor, f.Target);
+                else if (fault == "wrong-zone")
+                {
+                    var preview = f.Cursor.ThrowPreview;
+                    f.Cursor.Activate(WorldCursorMode.ThrowTarget, new Zone(f.Zone.ZoneID), 14, 10, 10, 10);
+                    f.Cursor.SetThrowPreview(true, false, preview);
+                }
+                else f.Cursor.SetThrowPreview(true, false, null);
+                f.Frame();
+                Assert.IsNull(f.Snapshot);
+                Assert.False(ContainsText(f.Sidebar, "Clatter:"));
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void ThrowPreviewCannotKeepTheOldAimOrAReplacedCanonicalCell(bool replaceCell)
+        {
+            using (var f = new Fixture())
+            {
+                f.BeginThrow("Dagger");
+                var old = f.Snapshot;
+                if (replaceCell) f.Zone.Cells[14, 10] = new Cell(14, 10, f.Zone) { Explored = true, IsVisible = true };
+                else f.Cursor.MoveBy(1, 0);
+                f.Frame();
+                Assert.AreNotSame(old, f.Snapshot, "An old aim cannot regain authority through a valid cursor of a different context.");
+                if (f.Snapshot != null)
+                {
+                    Assert.AreEqual((f.Cursor.X, f.Cursor.Y), (f.Snapshot.X, f.Snapshot.Y));
+                    Assert.AreSame(f.Zone.GetCell(f.Cursor.X, f.Cursor.Y), f.Snapshot.Cell);
+                }
+                if (!replaceCell) Assert.False(ContainsText(f.Sidebar, "at [14,10]"));
+            }
+        }
+
+        [Test]
+        public void AnUncertainThrowPreviewRetainsItsCostAndClueWithoutInspectingFog()
+        {
+            using (var f = new Fixture())
+            {
+                f.BeginThrow("Dagger");
+                f.Zone.GetCell(14, 10).IsVisible = false;
+                f.Zone.GetCell(14, 10).Explored = false;
+                Call(f.Input, "RefreshThrowPreview", true);
+                var preview = f.Snapshot;
+                Assert.True(f.Cursor.ThrowPreview.Trace.Uncertain);
+                f.Frame();
+                Assert.AreSame(preview, f.Snapshot, "A conditional aiming preview is valid even though ordinary Look cannot disclose the destination.");
+                Assert.True(ContainsText(f.Sidebar, "uncertain"));
+                Assert.True(ContainsText(f.Sidebar, "Clatter:"));
+                Assert.True(ContainsText(f.Sidebar, "1 action"));
+            }
+        }
+
+        [Test]
+        public void WorldPaintCannotKeepANowHiddenTargetInTheThrowSidebar()
+        {
+            using (var f = new Fixture())
+            {
+                f.BeginThrow("Dagger");
+                f.Cursor.SetPosition(11, 10);
+                Call(f.Input, "RefreshThrowPreview", true);
+                Assert.True(f.Snapshot.DetailLines.Any(line => line.Contains("BEFORE")), "The initial preview actually discloses the target.");
+                f.Renderer.FovRadius = 2;
+                Assert.True(f.Zone.MoveEntity(f.Player, 30, 10));
+                Assert.True(f.Cell.IsVisible, "Pre-paint visibility is deliberately stale.");
+                f.Renderer.MarkDirty("ThrowFixture.FovMove");
+                f.Frame();
+                Assert.False(f.Cell.IsVisible);
+                Assert.False(ContainsText(f.Sidebar, "BEFORE"));
+                Assert.True(f.Snapshot == null || !f.Snapshot.DetailLines.Any(line => line.Contains("BEFORE")),
+                    "Refresh through the current throwing rules or clear the obsolete disclosure.");
+            }
+        }
+
         static object Get(object owner, string name) => owner.GetType().GetField(name, I).GetValue(owner);
         static void Set(object owner, string name, object value) => owner.GetType().GetField(name, I).SetValue(owner, value);
         static object Call(object owner, string name, params object[] args)
@@ -313,6 +450,20 @@ namespace CavesOfOoo.Tests
             static Tilemap CreateTilemap(GameObject parent, string name)
             { var child = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer)); child.transform.SetParent(parent.transform, false); return child.GetComponent<Tilemap>(); }
             public void Frame() => Call(Renderer, "LateUpdate");
+            public Entity BeginThrow(string blueprint)
+            {
+                Call(Input, "ExitLookMode");
+                Renderer.SetAffordanceInput(Input);
+                var item = content.Factory.CreateEntity(blueprint);
+                Assert.NotNull(item);
+                Assert.True(Player.GetPart<InventoryPart>().AddObject(item));
+                var origin = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
+                Assert.True((bool)Call(Input, "BeginThrowTargeting", item, Enum.Parse(origin, "Inventory"), 14, 10, false));
+                Assert.NotNull(Cursor.ThrowPreview);
+                Assert.NotNull(Snapshot);
+                Assert.AreEqual((14, 10), (Snapshot.X, Snapshot.Y));
+                return item;
+            }
             public void Harvest(bool refuse)
             {
                 var state = typeof(InputHandler).GetField("_worldActionMenuReturnState", I); state.SetValue(Input, Enum.Parse(state.FieldType, "LookMode"));
