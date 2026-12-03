@@ -37,7 +37,9 @@ namespace CavesOfOoo.Scenarios.Custom
                         .All(route => HasYardCapture("yard-" + route + "-cache-recovered"));
             }
         }
-        string _yardBoardId;
+        string _yardBoardId, _yardActiveRoute;
+        bool _yardTravelerFell;
+        int _yardRouteTick;
         int _yardSide;
 
         public void InitializeDispatchReading(ScenarioContext context,string mode)
@@ -227,28 +229,28 @@ namespace CavesOfOoo.Scenarios.Custom
                 if(path==null || path.Count==0)path=PathTo(goal,bounds,0);
                 var adjacent=Threats(Zone).Where(e=>SpatialQuery.Distance(Zone,Player,e)==1)
                     .OrderBy(e=>e.GetStatValue("Hitpoints")).FirstOrDefault();
-                if(adjacent!=null)
+                if(adjacent!=null && Player.GetStatValue("Hitpoints")<=20 && Packed("HealingTonic")>0)
                 {
-                    if(Player.GetStatValue("Hitpoints")<=20 && Packed("HealingTonic")>0)
-                    {
-                        var tonic=Player.GetPart<InventoryPart>().Objects.First(e=>e.BlueprintName=="HealingTonic");
-                        yield return Paid(ItemAction(tonic,"ApplyTonic"),"local","yard-defensive-tonic");
-                    }
-                    else
-                    {
-                        var to=SpatialQuery.ClosestCell(Zone,adjacent,At.X,At.Y);
-                        int before=adjacent.GetStatValue("Hitpoints");
-                        yield return Paid(Tap(Direction(to.X-At.X,to.Y-At.Y)),"local","yard-defend-at-melee-range");
-                        _observations.Add(new {phase="yard-adjacent-defense",target=adjacent.ID,adjacent.BlueprintName,before,after=adjacent.GetStatValue("Hitpoints"),tick=Tick});
-                    }
+                    var tonic=Player.GetPart<InventoryPart>().Objects.First(e=>e.BlueprintName=="HealingTonic");
+                    yield return Paid(ItemAction(tonic,"ApplyTonic"),"local","yard-defensive-tonic");
                     continue;
                 }
-                if(path==null || path.Count==0)
+                if(path!=null && path.Count>0)
                 {
-                    RouteDiagnostic("yard physical route",goal);
-                    Require(false,"a real walkable path remains to the chosen yard position");
+                    yield return YardMove(Zone.GetCell(path[0].x,path[0].y));
+                    continue;
                 }
-                yield return YardMove(Zone.GetCell(path[0].x,path[0].y));
+                if(adjacent!=null)
+                {
+                    var to=SpatialQuery.ClosestCell(Zone,adjacent,At.X,At.Y);
+                    int before=adjacent.GetStatValue("Hitpoints");
+                    yield return Paid(Tap(Direction(to.X-At.X,to.Y-At.Y)),"local","yard-defend-at-melee-range");
+                    _observations.Add(new {phase="yard-adjacent-defense",reason="both the cautious and physically open paths were blocked",
+                        target=adjacent.ID,adjacent.BlueprintName,before,after=adjacent.GetStatValue("Hitpoints"),tick=Tick});
+                    continue;
+                }
+                RouteDiagnostic("yard physical route",goal);
+                Require(false,"a real walkable path remains to the chosen yard position");
             }
             Require(false,"bounded movement and close defense on this yard route");
         }
@@ -276,8 +278,26 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return YardMove(first);yield return YardMove(second);
             yield return WorldAction(beam,HandlingPart.ReleaseCommand);yield return CloseNormal();
             Require(!DragSystem.IsDragging(Player) && Zone.GetEntityCell(beam)==first,"two ordinary service pulls leave the gate unblocked");
-            yield return YardWalk(c=>c==TrapYardCell(-4,-1));yield return YardWalk(c=>c==TrapYardCell(-4,0));
-            yield return YardMove(gate);
+            yield return YardWalk(c=>c==gate,c=>YardOutside(c)||c==gate);
+        }
+
+        IEnumerator YardRecordDeath(Entity traveler,Cell origin,string action,string marker,int beforeEnergy,int beforeTick,int speed)
+        {
+            var rows=Window(marker);
+            int endEnergy=_input.TurnManager.GetEnergy(traveler);
+            bool clockVerified=DensityCampaignNativeEvidence.TryClock(rows,marker,traveler.ID,"local",beforeEnergy,endEnergy,Tick-beforeTick,speed,out var receipt);
+            var harm=rows.Where(e=>e.Category=="damage" && e.Kind=="DamageDealt" && e.TargetId==traveler.ID).ToArray();
+            var last=harm.LastOrDefault();
+            _localInputs++;
+            if(clockVerified) _completedTurns+=receipt.CompletedTurns;
+            _windows.Add(new {label=action,kind="local",marker,beforeEnergy,afterEnergy=endEnergy,beforeTick,afterTick=Tick,clockVerified,receipt,rows});
+            _observations.Add(new {phase="yard-traveler-fell",route=_yardActiveRoute,action,zone=Zone.ZoneID,traveler=traveler.ID,
+                originX=origin?.X,originY=origin?.Y,startTick=_yardRouteTick,tick=Tick,elapsed=Tick-_yardRouteTick,
+                hp=traveler.GetStatValue("Hitpoints"),checkpoint=_checkpointHash,trigger=_trapOwnerId,
+                lethalSource=last.ActorId,lethalDamage=last.PayloadJson,damage=harm,clockVerified,cacheRecoveryPreviouslyVerified=_yardResults.ContainsKey(_yardActiveRoute)});
+            Check(_yardActiveRoute+"_traveler_fell",false);
+            yield return Capture("yard-"+_yardActiveRoute+"-traveler-fell");
+            _yardTravelerFell=true;
         }
 
         IEnumerable<Diag.Entry> YardRows(int start)
@@ -288,6 +308,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator YardTakeRoute(string state,bool service,bool informed)
         {
             string label=state+"_"+(service?"service":"front");
+            _yardActiveRoute=label; _yardRouteTick=Tick;
             int startTick=Tick, startInputs=_localInputs, startHp=Player.GetStatValue("Hitpoints"), startWindow=_windows.Count;
             var cache=TrapYardCache;var goods=cache.GetPart<ContainerPart>().Contents.ToArray();
             var amounts=goods.GroupBy(i=>i.BlueprintName).ToDictionary(g=>g.Key,g=>g.Sum(Units));
@@ -308,7 +329,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 {
                     _allowedMarker=TrapOwner;
                     Require(Safe(Zone,plate,0),"wicket physically admits this body independently of all other hazards");
-                    yield return YardMove(plate);
+                    yield return YardWalk(c=>c==plate,c=>YardOutside(c)||c==plate);
                 }
                 finally {_allowedMarker=old;}
             }
@@ -353,6 +374,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 _observations.Add(new {phase="yard-wrong-read-recovery",label,before=afterHp,after=Player.GetStatValue("Hitpoints"),
                     tonics=Packed("HealingTonic"),custody});
             }
+            _yardActiveRoute=null;
         }
     }
 }
