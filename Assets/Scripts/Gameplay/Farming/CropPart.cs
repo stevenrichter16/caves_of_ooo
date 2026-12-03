@@ -271,7 +271,7 @@ namespace CavesOfOoo.Core
             if (SupportsRootedPicking && GrowthStage == 2)
             {
                 string watering = TicksPerStage <= CropWateringService.MoisturePerUnit && CultivatedSoilPart.IsCultivated(zone, cell)
-                    ? " One watering with clean water is enough for a new crop, even if you travel."
+                    ? " Water these roots once and they can fruit again while you travel."
                     : " The roots will ripen again while the soil stays moist, even if you travel.";
                 return $"Growth: ripe. Pick one and leave the roots for another crop in {TicksPerStage} moist rounds."
                     + watering + " Uproot now for the whole yield and seed to plant elsewhere.";

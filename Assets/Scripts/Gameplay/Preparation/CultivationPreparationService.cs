@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
                 if (item.BlueprintName == "InertSludge" && PreparationActions.Carried(actor, item))
                     actions.AddAction("CompostCrop" + item.ID, "compost: 1 sludge, -25% time (once)", "CompostCrop|" + PreparationActions.Escaped(item), '\0', 17);
             if (crop.GrowthStage == 2 && crop.SeedYieldCount > 0 && !string.IsNullOrEmpty(crop.SeedYieldBlueprint))
-                actions.AddAction("HarvestCropSeeds", "harvest: 3x seeds, no produce", "HarvestCropSeeds", '\0', 16);
+                actions.AddAction("HarvestCropSeeds", crop.SupportsRootedPicking ? "uproot for 3x seed, no produce" : "harvest: 3x seeds, no produce", "HarvestCropSeeds", '\0', 16);
             if (crop.GrowthStage >= 0 && crop.GrowthStage < 2)
                 for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
                 {

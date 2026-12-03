@@ -1,0 +1,47 @@
+{
+  "baseline": "8cedd088c188108cc0daaab956fedd89bfb0ca86",
+  "implementation": "75e26b65daa7f0f888de1a783db19b8d0da611b3",
+  "unity": "6000.3.4f1",
+  "verification_project": "/private/tmp/coo-design-verification-20261201/clone",
+  "play_restoration": {
+    "scene": "Assets/Scenes/Main/SampleScene.unity",
+    "dirty": false,
+    "playing": false,
+    "native_save_isolation_active": false,
+    "save_override": null,
+    "last_slot_pref_hash_before_and_after": "9d9a4164b8b84f63820bbb9d110b608e"
+  },
+  "final_source_sha256": {
+    "Assets/Editor/Scenarios/SpreadDiscoveryNativeBatch.cs": "df785a796394f37200c87ec6d8b13cf68b852d03d47f34dd5860306854c78b68",
+    "Assets/Resources/Content/Blueprints/Objects.json": "26e72f6edb3b165ed004caa535ca5884f8bac48649bd298924cebdb0ac277b5c",
+    "Assets/Resources/Content/Data/Farming/BiomeCrops.json": "c101cc69cce935230f31869eea3c40a61b50598ed99a6d593502ffe08c5853cd",
+    "Assets/Scripts/Gameplay/Farming/BiomeCropCatalog.cs": "a0084044fb51b6534e8d163717772e106a78a3076846812bc06706cdaa2d5d9c",
+    "Assets/Scripts/Gameplay/Farming/CropPart.cs": "0cb2730d619c8cfe837a6120395fac0769a838789665c2d00750efd863751d46",
+    "Assets/Scripts/Gameplay/Farming/CropSystem.cs": "d97b90568c829c9f87d7963d99bd547ad3f8f94240c7d9b834e62f9ea84724c8",
+    "Assets/Scripts/Gameplay/Farming/CropYieldService.cs": "af7043a9634fa89fa50fa00466987b6860f85efbee6deb2b24b86e58393f324c",
+    "Assets/Scripts/Gameplay/Items/WaterVesselService.cs": "a4998d82cdee0a47f673e6175c9a24ea4b23d1cb562fdbe8ec99b1cd117c654c",
+    "Assets/Scripts/Gameplay/Preparation/CultivationPreparationService.cs": "4c615a06b3d9628ef022f4caab4b0b37b3f9e051e4df38a1ea34ae5d29a507a5",
+    "Assets/Scripts/Gameplay/World/Generation/Builders/ReferenceGladeBuilder.cs": "fa2e25004311137fb00594fbff7d3aa6c9cbcdf5eccea7d1203fda45aace9501",
+    "Assets/Scripts/Gameplay/World/WorldResourceActions.cs": "3811edd1442c659a51950434d675f7df2bb51375090bf95f5e556e8e373b4369",
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.VineHarvest.cs": "b0fdf4b30342b6239eb9d3abdc8c36f8d60428a354302834a3ded7d0a79d5e05",
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.VineHarvest.cs.meta": "26e990782c705624bfb7241e65c50040df5501ce0f44820c4781aa94851070fd",
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.cs": "0e1dcb331d63f84cd242f17d5c38b130c569797610c3290c38c6c90bdb35b357",
+    "Assets/Tests/EditMode/Gameplay/Farming/DesignLabStandingHarvestTests.cs": "50bb61e60c62fac02153acc830d4ef696fe463bcd16ddd3157a6b145da21534d",
+    "Assets/Tests/EditMode/Gameplay/Farming/DesignLabStandingHarvestTests.cs.meta": "f84938115a5396284d357030b85e56805a5ce87ab3d4258eb74056d207354748",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabVineJourneyTests.cs": "d62bdc3292342d8a389e701fa38362cf850ab2b3429c29e476b3541d85a80f50",
+    "Assets/Tests/EditMode/Gameplay/World/DesignLabVineJourneyTests.cs.meta": "bda20b4ec429def84d9fd9de23566ef878348dc43d5c8b0efc6961b574dc699f"
+  },
+  "receipt_sha256": {
+    "cellar-return.json.gz": "8cc0794ae2c6be33ff45fb761489359a3ea161161a5460ef7b1e00e4a39b19df",
+    "core-journeys.xml.gz": "795918fb0d24df38c207f3f3a90c96e606d078275bec8d459356e7b50e3ae873",
+    "core-receipts.tar.gz": "6f1f3395ef4db7b11853e75c2d67e13b928927d5e0bdbba9901a9bb23da5e029",
+    "fieldwork-water-menu-1.png": "18334bc0482489cce0f354061bc55599ab487a6462f24276c4438cc8cc1eb2f2",
+    "north-bank-partial.json.gz": "6c5ca3e7720ea55f7ea4d32422916adeac1e7a03ea722fb8e4e9d8e060070411",
+    "unity-regressions-01.xml.gz": "7fda30bac56f048c5d51c13532f91ab5db905a26289e62e489ad38421d1c329b",
+    "unity-transfer-final-01.xml.gz": "b65d6546d36ab882e0bb97ec9113dec4378e6ec78cb4d55a45d4fbf6c2d486f5",
+    "vine-01-ripe-reader-page-0.png": "ad290193229ea3da0e871858f975ece9549834b175a59b75aae88148544c40c1",
+    "vine-03-pick-choice.png": "d3313f75d1f091ec89cca5dab45c0b3e53a317b7e6000caee6df78d983971bb3",
+    "vine-05-return-ripe.png": "f9da42cc55499dd4da51606abc4b64e3cdae58c016c2f98c73659609135aad43",
+    "vine-06-final-harvest.png": "26fbdad6c654eabe387442285c228d15093dd82ed429e076aa658cccbec3209c"
+  }
+}

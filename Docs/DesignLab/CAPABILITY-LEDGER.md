@@ -6,6 +6,16 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-011 · Planning a return harvest
+
+| Question | Evidence and limits |
+|---|---|
+| Can an early resource choice change a later useful outcome? | One fresh Unity keyboard run chose between two harvests at a saved bed, watered roots using the actual first shell, retrieved cellar clay, and returned for a second shell and seed. It passed 11 checks across 153 paid local actions. A northern-bank recorder timed out after eight checks and yielded no return outcome. |
+| Does the preferred choice change with the player's purpose? | Matched production-command journeys retained roots or replanted across 280 ticks and a full session reload. Only watered roots were ripe on return. A cut grain bed instead favored portable seed. A claspbean comparison favored whole harvest to treat two bleeding party members immediately. Its seed, injuries and companion were assisted. |
+| What did design-time observation change? | Comparing the existing one-dose water capacity with actual stage lengths identified a return benefit. A late refusal erased independently supplied water in the first implementation. A separate agent found ambiguity on the rendered reader and two misleading action messages, then inspected revised frames. These agents share code/context. No human comprehension test, long-term economy test or independent reviewer Unity rerun is claimed. |
+
+[Design decisions, failed predictions and next challenge](DL-011.md) · [Verification and raw evidence](evidence/2026-12-02-return-harvest/README.md)
+
 ## Second campaign — current checkpoint
 
 See [campaign](SECOND-CAMPAIGN.md), [DL008](DL-008.md), [DL009](DL-009.md),

@@ -72,8 +72,11 @@ as new builder gameplay or trigger another review of themselves.
 
 ## Current campaign · DL-011
 
-[DL-011](DL-011.md) registers the return-harvest experiment, candidates, predictions and player-facing completion criteria. This supersedes the historical DL-010 work selection below. The owner confirmed takeover from the interrupted local-only builder. New campaign source is the complete worktree `/tmp/coo-dl011`, based on published `8cedd088c`. Twelve unpublished local-only follow-ups through `e319a328c` remain preserved separately in `/tmp/coo-design-lab-20261201`. Do not publish them as part of this campaign. Verification uses the marked `/tmp/coo-design-verification-20261201/clone`. Check the host lock and issue #14 every time. The old ChatGPT builder was confirmed disabled or deleted by the owner. The active hourly desktop heartbeat is now `caves-of-ooo-builder` in the local campaign chat; the ID in the historical scheduling section below is retired.
+**COMPLETE within the registered scope.** [Campaign, directions and alternatives](DL-011.md) · [Unity, core and screen evidence](evidence/2026-12-02-return-harvest/README.md). The return-harvest experiment supplies one finished player choice. A seed-64 keyboard journey completed 11/11 checks with no errors. The native regression selection passed 389/389. The separate final native comparative fixture passed 3/3, including the two-patient claspbean transfer. The northern-bank recording ended before return. Human enjoyment, independent reviewer replay and generalized balance remain open.
 
+The implementation checkpoint is `75e26b65daa7f0f888de1a783db19b8d0da611b3`. Issue #14 carries the exact subsequent completion commit and ownership release. The current complete worktree is `/tmp/coo-dl011`, based on published `8cedd088c`. It pushes to `lab/designer-capability-2026-12-01`. The owner confirmed transfer from the interrupted local-only builder. Its 12 unpublished follow-ups through `e319a328c` remain in `/tmp/coo-design-lab-20261201`. Its sound-arrival allocation attribution and earlier parked waterskin disclosure remain separate. Verification uses the marked `/tmp/coo-design-verification-20261201/clone`. Check the host lock and the issue before any new work.
+
+The owner confirmed the old ChatGPT builder was disabled or deleted. The replacement active hourly desktop heartbeat is `caves-of-ooo-builder` in the local campaign chat. The task ID below is historical. Continue by checking for new owner or reviewer direction. A proposed higher challenge is to test whether players can read and plan around independent actors competing for the same resource over successive visits.
 
 ## Shared coordination — read first on every start or resume
 
@@ -92,7 +95,7 @@ Identify local-only work explicitly. Push relevant source/evidence before a
 reviewable checkpoint. Continue routine authorized work without waiting for an
 hourly approval; explain any disagreement with evidence. No main merge.
 
-Active continuation: [DL-010](DL-010.md), **sound-diversion flagship completion**.
+Historical continuation: [DL-010](DL-010.md), **sound-diversion flagship completion**.
 The owner requires one finished flagship player-facing improvement. The prior
 two-mechanic implementation checkpoint remains evidence, not closure of ordinary
 usefulness or human understanding. Initial review
@@ -102,7 +105,7 @@ R3 predictable hearing/scheduler behavior, and R4 contextual discovery/feedback.
 Builder [7336071166](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7336071166)
 accepts all four and starts with the production noise/scheduler investigation.
 
-### Scheduled builder and exclusive ownership
+### Historical scheduled builder and continuing exclusive ownership protocol
 
 The owner created the **Caves of Ooo Builder** automation in the builder's
 conversation, hourly and enabled, America/Chicago. Task ID for maintenance:

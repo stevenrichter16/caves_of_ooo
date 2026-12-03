@@ -1,7 +1,10 @@
 # Development design laboratory
 
-Current campaign: [field improvisation and creature attention](SECOND-CAMPAIGN.md),
-continuing lab baseline `b5f58389cf1c773697bff704eb7796f2b0123434`. Two new
+[DL-011 · A harvest to come back to](DL-011.md) compares picking one fruit from a standing vine with uprooting the full crop for seed. The [handoff](CODEX-HANDOFF.md) gives current branch, ownership and continuation details. [DL-010](DL-010.md) retains the earlier sound-diversion results and their limits.
+
+## Earlier field campaign
+
+[Field improvisation and creature attention](SECOND-CAMPAIGN.md) continued from lab baseline `b5f58389cf1c773697bff704eb7796f2b0123434`. Two new
 player-facing rules are implemented: [bandage body cleanup](DL-008.md) and
 [thrown-object clatter investigations](DL-009.md). The first expands an existing
 resource choice; the second connects real thrown equipment to sound-hunter
@@ -22,7 +25,7 @@ existing-action experiments and the visible-station selection fix. Its accepted
 receipts are not rerun counts or acceptance for this campaign. The original
 cloud-environment section below likewise records history, not a current blocker.
 
-## Current verification checkpoint
+## Historical field verification checkpoint
 
 - DL008 core: 111 passed, including 45 new absorption cases; meaningful RED and
   a compiled fixed 20 mutant are retained.

@@ -84,7 +84,7 @@ namespace CavesOfOoo.Core
                     transaction.AfterCommit(() => audio?.Publish());
                     transaction.AfterCommit(() => LiquidVesselService.PublishCommittedPoolDraw(zone, source, pool, sourceCell));
                     transaction.AfterCommit(() => Diag.Record("event", "WaterskinFilled", actor, vessel, new { source = source.BlueprintName, amount, remaining = before + amount }));
-                    transaction.AfterCommit(() => MessageLog.Add("You fill the waterskin. (" + (before + amount) + "/" + capacity + " drinks)"));
+                    transaction.AfterCommit(() => MessageLog.Add("You fill the " + vessel.GetDisplayName() + ". (" + (before + amount) + "/" + capacity + " drinks)"));
                 }
                 else
                 {
