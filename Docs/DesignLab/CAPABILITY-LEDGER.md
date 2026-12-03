@@ -11,10 +11,11 @@ added together. No result below establishes an upper limit on capability.
 | Design question | What the comparison measured |
 | --- | --- |
 | Can a resident's memory change what help is available? | The patient remembers the traveler whose treatment improved his condition. With a spent book, the returning healer can receive one of his saleable vials. The scribe still has his own use for the last one and can sell it to pay for its replacement. |
+| What did ordinary play change? | Starting at full health with two tonics and five drams, both branches returned with a used Rime book and one dram. The healer kept the Mending manual and accepted spare ink. The traveler who held both doses sold Mending to buy a vial for 23. The saved gift survived reloading and the refilled book worked in combat. |
 | What does the earlier choice cost? | In the controlled wounded pair a poor traveler could heal themselves and sell their plate for the next cast, or heal the scribe, keep their plate and go on with less health. Money on hand let a third traveler keep the plate and heal themselves. The dry-book refusal and later protective cast were observed in each arm. |
 | What broke the initial interpretation? | The first implementation accepted an immediate trip up to the atlas and back over the same counter. A regression now requires the original healer to reach different ground. Another check bought the very last vial at its usual price and prompted a more accurate explanation of the reserve. |
 
-The campaign tests identity, a remembered action and a later practical favor under conditions that leave a real alternative open. The fixture supplies a wound, a dry-book situation and controlled starting finances. Human discovery and the value players assign to helping Kesset remain open. [Campaign](DL-014.md) · [Controlled returns](evidence/2026-12-03-sill-scribe/controlled.md)
+The campaign tests identity, a remembered action and a later practical favor under conditions that leave a real alternative open. The fixture supplies a wound, a dry-book situation and controlled starting finances. The keyboard route starts from an earned save. Human discovery and the value players assign to helping Kesset remain open. [Campaign](DL-014.md) · [Both keyboard returns](evidence/2026-12-03-sill-scribe/README.md) · [Controlled returns](evidence/2026-12-03-sill-scribe/controlled.md)
 
 ## DL-013 · A return from the peat works
 

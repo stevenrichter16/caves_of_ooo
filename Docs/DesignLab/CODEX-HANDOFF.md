@@ -63,7 +63,9 @@ the twelve earlier unpublished commits. Reviewer work stays outside Unity.
 
 ## Current campaign · DL-014
 
-**IN_PROGRESS.** The owner approved the personal commitments campaign. The first registered comparison follows the named scribe at Sill and the traveler who spent medicine on him. On a later visit a used spellbook creates a reason to ask for one of the scribe’s own supplies. The independent alternatives are keeping the medicine, ordinary ink trade and independently made ink. Source checkout `/tmp/coo-dl014`. [Registration and alternatives](DL-014.md)
+**READY_FOR_REVIEW.** The builder completed the registered personal commitment at tested source `25801d1911e003cca2e33356dfe0a4c30e980349`. Kesset remembers which traveler treated him, gives one spare ink vial on a later visit and keeps his last bottle available for sale. From the same earned checkpoint both travelers returned with one dram and a 9/10 book. One sold a Mending manual for an ordinary refill. The healer kept the manual, received a saved finite vial and used the refilled book against a sari-snake. The separate dry-book comparison tested whether the later spell could be cast at all.
+
+All 321 selected Unity EditMode cases passed. Two guided keyboard comparisons each passed nine of nine, using 228 and 250 local inputs. The starting wound was earned in an earlier disposable native session. The scripted traveler had access to positions and stock. Human discovery and the frequency of this choice across seeds remain open. Source checkout `/tmp/coo-dl014`. [Campaign and next design question](DL-014.md) · [Keyboard record, tradeoffs and replay](evidence/2026-12-03-sill-scribe/README.md) · [Controlled outcomes and counterexamples](evidence/2026-12-03-sill-scribe/controlled.md)
 
 ## Previous campaign · DL-013
 
@@ -71,7 +73,7 @@ the twelve earlier unpublished commits. Reviewer work stays outside Unity.
 
 The final Unity selection recorded 681 passes, one explicit skip, three inconclusive allocation checks and zero failures. The earlier missing Works art case also failed on the unmodified campaign baseline. Independent human discovery, fresh-process continuation and long-term demand for a second dressing remain open. The tested source is `bf38365aba62c197566de6f5ceb5d5f13c8b2e22` from `/tmp/coo-dl013`. The verified Editor returned to the clean original scene and restored its save settings. [Verification scope and replay](evidence/2026-12-02-timber-road/README.md#unity-regression-and-replay)
 
-The builder wakes every 20 minutes. It finishes, verifies and publishes work already underway before checking GitHub for instructions. It acts on guidance directly about the current expedition or the submission under review. Issue #14 records revisions and ownership.
+The builder wakes every 20 minutes. It finishes, verifies and publishes work already underway before checking GitHub for instructions. It acts on guidance directly about the active campaign or the submission under review. Issue #14 records revisions and ownership.
 
 ## Previous campaign · DL-012
 
