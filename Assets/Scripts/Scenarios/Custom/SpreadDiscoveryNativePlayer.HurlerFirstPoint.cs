@@ -160,26 +160,32 @@ namespace CavesOfOoo.Scenarios.Custom
             return inv.Objects.Concat(inv.EquippedItems.Values).Distinct().Where(i=>i.BlueprintName==bp && Owns(Player,i)).Sum(Units);
         }
 
-        IEnumerator HurlerLoadEarnedSource()
+        IEnumerator LoadArchivedHurler(string milestone,string saveHash,string metadataHash)
         {
             const string game="fac7506565a94a85ae3c5137df5f8833";
-            const string sha="f91e4c3ea669831396e2135a80b41cd6d47f947b31661d1f11f102e841c44a2d";
             string project=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,".."));
             Require(File.Exists(Path.Combine(project,".design-lab-verification")) && !string.IsNullOrEmpty(_ownedRoot)
                 && SaveGameService.SaveRootOverride==_ownedRoot && SaveGameService.FlushPendingSaves(),"marked clone and its active isolated save root");
-            string source=Path.Combine(project,"Docs/DesignLab/evidence/2026-12-03-earned-hurler/first-point-at-source");
-            Require(HashFile(source+".sav.gz")==sha && HashFile(source+".json")=="591abe5d0e017c7b72b9fa43cca68bfb3b97c17073003c57655eef36f332b736",
-                "exact previously earned binary and metadata");
-            string dir=Path.Combine(_ownedRoot,game);Directory.CreateDirectory(dir);
-            File.Copy(source+".sav.gz",Path.Combine(dir,"Quick.sav.gz"),true);File.Copy(source+".json",Path.Combine(dir,"Quick.json"),true);
+            string source=Path.Combine(project,"Docs/DesignLab/evidence/2026-12-03-earned-hurler",milestone);
+            Require(HashFile(source+".sav.gz")==saveHash && HashFile(source+".json")==metadataHash,"exact previously earned binary and metadata");
+            string dir=Path.Combine(_ownedRoot,game);
+            Directory.CreateDirectory(dir);
+            File.Copy(source+".sav.gz",Path.Combine(dir,"Quick.sav.gz"),true);
+            File.Copy(source+".json",Path.Combine(dir,"Quick.json"),true);
             SaveGameService.SetActiveGameID(game);
             yield return Reload(Player);
+            _observations.Add(new{phase="hurler-authenticated-continuation",source,game,sha=saveHash,tick=Tick,zone=Zone.ZoneID,gear=Gear(Player),stats=Stats(Player)});
+        }
+
+        IEnumerator HurlerLoadEarnedSource()
+        {
+            yield return LoadArchivedHurler("first-point-at-source","f91e4c3ea669831396e2135a80b41cd6d47f947b31661d1f11f102e841c44a2d",
+                "591abe5d0e017c7b72b9fa43cca68bfb3b97c17073003c57655eef36f332b736");
             _hurlerSourceBanked=true;
             var skills=Player.GetPart<SkillsPart>();
             Check("hurler_earned_source_restored",Manager.WorldSeed==29 && Zone.ZoneID==GleanersCellarBuilder.ZoneID && Tick==2960
                 && Player.GetStatValue("Level")==2 && Player.GetStatValue("SP")==1 && Player.GetPart<ConnectedSpreadProgressPart>()?.Awards==15
                 && Player.GetProperty(StartingBuildService.PropertyName)=="hurler" && skills.HasSkill("ThrowingSkill") && !skills.HasSkill(DrivingChild) && !skills.HasSkill(SplashChild));
-            _observations.Add(new{phase="hurler-authenticated-continuation",source,game,sha,tick=Tick,zone=Zone.ZoneID,gear=Gear(Player),stats=Stats(Player)});
             yield return NaturalLeaveCellar();
         }
 

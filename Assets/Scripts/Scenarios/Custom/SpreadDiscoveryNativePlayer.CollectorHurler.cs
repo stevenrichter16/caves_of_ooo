@@ -18,13 +18,14 @@ namespace CavesOfOoo.Scenarios.Custom
         const string CollectorHurlerIntent="Enter the seed 29 candidate across its west edge. Compare standing aside and intercepting the original hostile with ordinary starting daggers from the same earned arrival.";
         const string CollectorHurlerLimits="Single source-guided route with full-map pathfinding. Throws require a disclosed target and clear known trajectory. The paid arrival already runs local AI. Reload restores the decision, not the future combat rolls. The scout buys no skill and leaves the bird’s salvage alone.";
         static readonly string[] CollectorPassiveChecks={"ordinary_start","collector_fresh_hurler","collector_west_entry","collector_scout_outcome","collector_scout_restored"};
-        string[] CollectorHurlerChecks=>_collectorHasOriginal ? CollectorPassiveChecks.Concat(new[]{"collector_active_same_arrival","collector_active_attack","collector_active_saved"}).ToArray() : CollectorPassiveChecks;
-        bool CollectorHurlerEvidence=>HasYardCapture("collector-west-arrival") && HasYardCapture("collector-scout-outcome") && HasYardCapture("collector-scout-restored")
+        string[] CollectorHurlerChecks=>CollectorFieldRun ? CollectorFieldChecks : _collectorHasOriginal ? CollectorPassiveChecks.Concat(new[]{"collector_active_same_arrival","collector_active_attack","collector_active_saved"}).ToArray() : CollectorPassiveChecks;
+        bool CollectorHurlerEvidence=>CollectorFieldRun ? CollectorFieldEvidence : HasYardCapture("collector-west-arrival") && HasYardCapture("collector-scout-outcome") && HasYardCapture("collector-scout-restored")
             && (!_collectorHasOriginal || HasYardCapture("collector-active-outcome") && HasYardCapture("collector-active-restored"));
 
-        public void InitializeCollectorHurler(ScenarioContext context)
+        public void InitializeCollectorHurler(ScenarioContext context,string fieldArm=null)
         {
             _collectorHurler=true;
+            _collectorFieldArm=fieldArm;
             _openingExpectedSeed=29;
             foreach(var channel in new[]{"ai","worldgen"})
             {
@@ -190,13 +191,8 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return Capture("collector-active-restored");
         }
 
-        IEnumerator CollectorHurlerJourney()
+        IEnumerator ApproachCollectorWest()
         {
-            int startTick=Tick,startLocal=_localInputs,startMap=_mapSteps;
-            string skills=WetHurlerSkills(),playerId=Player.ID;
-            Check("collector_fresh_hurler",Manager.WorldSeed==29 && Player.GetStatValue("SP")==0
-                && Player.GetProperty(StartingBuildService.PropertyName)=="hurler" && StartingBuildService.PrimaryHandWeapon(Player)?.BlueprintName=="Dagger"
-                && !Player.GetPart<SkillsPart>().HasSkill("Throwing_DrivingThrow") && !Player.GetPart<SkillsPart>().HasSkill("Throwing_FocusedSplash"));
             yield return TravelSurface(CollectorHurlerNeighbor);
             Require(!Manager.CachedZones.ContainsKey(CollectorHurlerTarget),"collector site has not been visited before the boundary approach");
             int edge=Zone.Width-1;
@@ -206,6 +202,18 @@ namespace CavesOfOoo.Scenarios.Custom
                 .Select(y=>Zone.GetCell(edge,y)).FirstOrDefault(c=>PathTo(at=>at==c)!=null);
             Require(stand!=null,"walkable approach to the eastern border of the neighboring surface near row 14");
             yield return DistrictWalk(stand,170);
+        }
+
+        IEnumerator CollectorHurlerJourney()
+        {
+            if(CollectorFieldRun){yield return CollectorFieldJourney();yield break;}
+            int startTick=Tick,startLocal=_localInputs,startMap=_mapSteps;
+            string skills=WetHurlerSkills(),playerId=Player.ID;
+            Check("collector_fresh_hurler",Manager.WorldSeed==29 && Player.GetStatValue("SP")==0
+                && Player.GetProperty(StartingBuildService.PropertyName)=="hurler" && StartingBuildService.PrimaryHandWeapon(Player)?.BlueprintName=="Dagger"
+                && !Player.GetPart<SkillsPart>().HasSkill("Throwing_DrivingThrow") && !Player.GetPart<SkillsPart>().HasSkill("Throwing_FocusedSplash"));
+            yield return ApproachCollectorWest();
+            int edge=Zone.Width-1;
             var beforeCross=Zone.GetEntityPosition(Player);
             int crossingWindow=_windows.Count;
             yield return Paid(Tap(Direction(1,0)),"local","collector-west-boundary-entry");
