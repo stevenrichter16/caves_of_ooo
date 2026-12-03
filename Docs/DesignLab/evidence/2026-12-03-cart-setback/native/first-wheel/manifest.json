@@ -1,0 +1,291 @@
+{
+  "run": "2da233460aa04ac996c2184cb5027642",
+  "mode": "ordinary-cart-wheel",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "wheel_bought",
+    "wheel_cold",
+    "wheel_trim",
+    "wheel_clean_release",
+    "wheel_matched_replay",
+    "wheel_doused",
+    "wheel_unpaid_return",
+    "wheel_doused_replay",
+    "wheel_loss_release",
+    "wheel_stock",
+    "wheel_settled_return"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 40201,
+    "sha256": "320c6f5fa46bde47ccb1705059ad9b6903bdf7c0441db535b938bf80499d7b95",
+    "originalBytes": 745753,
+    "originalSha256": "2d15bf0f56f163a316cd2cc75a5a4215e386c1e336cd583bd82d1b52e272310c"
+  },
+  "screenshots": [
+    {
+      "file": "wheel-cold-reader-page-0.png",
+      "bytes": 256580,
+      "sha256": "38c9d96470dbc6760a73f4d49dd78db8fabace6c2c46d0f40fd198344bc91917",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-fastened.png",
+      "bytes": 218896,
+      "sha256": "82fe8ac6da9504594596010e8e59a254d900a5b64e53fc06abae39ee7f6f77c3",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-cold.png",
+      "bytes": 161283,
+      "sha256": "52f95f6bb38549f800f7690b64a46d2fd80b13449450adc6ebd7eb2ba28f2309",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-cut-choice.png",
+      "bytes": 218432,
+      "sha256": "05bb469067506757169309fd8d1dbd7b75ec102256e0fa244062b391766de8ca",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-trim.png",
+      "bytes": 160637,
+      "sha256": "46a23131aea57b41418e8f452afb7f7db28f732e8a7814f7fca34a960a456bda",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-clean-choice.png",
+      "bytes": 218830,
+      "sha256": "af9f9eee8d5d51a8894c3d686ca3a044dd00bd03bea685a9a9efdec0dcc8a2b7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-clean-spent.png",
+      "bytes": 203683,
+      "sha256": "6c2077a60558c848fd4654060b8a8a41879e74e805b3b49a5ac9b2f2d34d8f7f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-clean-finished.png",
+      "bytes": 160638,
+      "sha256": "c423be6c9a6c8614f339b73718eade3f66eb2666cc96d5d52158da6d2b933cf8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-ignite.png",
+      "bytes": 218213,
+      "sha256": "89164e5b876bb69350c1a553854071dd7ab6af364ce208cc2294f7afab6a6e6f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-burning-refusal.png",
+      "bytes": 224879,
+      "sha256": "8c3f60db67c81b330f8699caa955b3af398807197ba9d1169ecef6bb874f4bab",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-douse-choice.png",
+      "bytes": 216467,
+      "sha256": "c604c3279c0c23aa1a48b9c704a224eb534d7fb3cb9fad31f5f588f077533a3f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-doused.png",
+      "bytes": 161853,
+      "sha256": "654f58c7455b01763f0e2a98529ac2df255c84dacaf540bdf3c036e1953c115e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-unopened-return.png",
+      "bytes": 160044,
+      "sha256": "4030e690e5330d7d0c9dc5bf247ea6e373efb42049e4b47783c393dac797d719",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-loss-choice.png",
+      "bytes": 222553,
+      "sha256": "59a69ee0d68228607d79605dea1a9acb4de6cf0479d5749e0383086c8611843d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-open-box-reader-page-0.png",
+      "bytes": 210608,
+      "sha256": "3753a8af3969ec51a4aa6608cbffa28a1f554f914f5245b59be2812e60cd1f09",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-original-stock.png",
+      "bytes": 208699,
+      "sha256": "b9388da5766789fc5acf75a109cc11cf670169ac8e81540b4360058a123c7ab7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-recovered.png",
+      "bytes": 161324,
+      "sha256": "f681be039736bbd7a73da58b2c8584f9db8a05a7847ce721e7d232456cadd476",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-final-spent.png",
+      "bytes": 202007,
+      "sha256": "515ba12c278721ee866ef04817e1251dadc906d67d56586dd0d319908fb26f86",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-final-reader-page-0.png",
+      "bytes": 245652,
+      "sha256": "e4b3b89c9a961f946e571b6e561a56adbd79f977102b1ff58dcaa11f03a078a9",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "wheel-final.png",
+      "bytes": 160943,
+      "sha256": "7ff64d67cc119f35b24e5cce77371068df0e56a505831418399505df48907c04",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-wheel-clean-finished.sav.gz",
+        "bytes": 341517,
+        "sha256": "90457017095a8c21725918ab035188a21bc4a886afca0ddedab5b5dc816e9e29"
+      },
+      "metadata": {
+        "file": "campaign-wheel-clean-finished.json",
+        "bytes": 411,
+        "sha256": "fef184248f046d2319c5c6e35fb44f4a7ee9c4c5173d24777166afc46ebbcac2"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2390,
+      "hp": "26/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-cold.sav.gz",
+        "bytes": 340841,
+        "sha256": "e98afe445e52a304c116ae2c3ee2e208264bbce41501662a9c5c148fba14e9da"
+      },
+      "metadata": {
+        "file": "campaign-wheel-cold.json",
+        "bytes": 411,
+        "sha256": "9eeef275880e3b6e1970325e03aad1c9e1dd492e7d1f71c79111c298a2853a10"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2360,
+      "hp": "40/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-doused.sav.gz",
+        "bytes": 341658,
+        "sha256": "fb401cce4ecbf4e62acf5409755ce0bdf17afd1acf24f3c1c7a71dc56d545d21"
+      },
+      "metadata": {
+        "file": "campaign-wheel-doused.json",
+        "bytes": 411,
+        "sha256": "1308c64f55ff1f6e1839a96836186cdfe2e61afb6fb9d4c98f2de69d190ebb18"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2380,
+      "hp": "30/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-final.sav.gz",
+        "bytes": 343466,
+        "sha256": "5fe3eddb648007c752661d62621dcea03695b9b51feb0c4c7202b202a9101b29"
+      },
+      "metadata": {
+        "file": "campaign-wheel-final.json",
+        "bytes": 411,
+        "sha256": "1891784b991dc81939eba5acac697e886d60631662fb553ea231e1ab5b6eb9f3"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2510,
+      "hp": "23/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-recovered.sav.gz",
+        "bytes": 341936,
+        "sha256": "cbe3189640147fc2b7ff2b6b7928c1d4d9cccc3c663afdaf9be002c525306861"
+      },
+      "metadata": {
+        "file": "campaign-wheel-recovered.json",
+        "bytes": 411,
+        "sha256": "ae34721b291f82f62b1d82c8d8b359d9833511c9718c4fcfe860184f547b55ba"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2410,
+      "hp": "33/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-trim.sav.gz",
+        "bytes": 341346,
+        "sha256": "e02a8078dd0d204f9eeedff286969882e516d8f0dc4215b826e723ae2bfed280"
+      },
+      "metadata": {
+        "file": "campaign-wheel-trim.json",
+        "bytes": 411,
+        "sha256": "d5eb6827e932016035ca482a9930037c343572990f15410786a523d1e360119f"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2370,
+      "hp": "35/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-wheel-unopened-return.sav.gz",
+        "bytes": 343110,
+        "sha256": "f5569400f1342c3a26e23e968ad5defde2002fb6f372455fcfee1606a7694400"
+      },
+      "metadata": {
+        "file": "campaign-wheel-unopened-return.json",
+        "bytes": 411,
+        "sha256": "8f947c73afba799833f2fd4fe1258c946490f0a9c5b00b9577b618fcc5e264f1"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2490,
+      "hp": "22/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "wheel-save-pair"
+    }
+  ]
+}

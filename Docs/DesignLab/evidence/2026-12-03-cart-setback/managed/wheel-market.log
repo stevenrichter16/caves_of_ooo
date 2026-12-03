@@ -1,0 +1,11 @@
+start c6079358f8fc4e4d83fd8416612932e3 t2510 Overworld.10.11.0 (63, 3) hp=23 zoneActors=2135 cash=47
+walk Overworld.10.11.0 63,3 -> (63, 0) steps=4
+border North -> Overworld.10.10.0 (63, 24)
+walk Overworld.10.10.0 63,24 -> (58, 15) steps=14
+from (58, 15) to (57, 15), quote offerStockID=9851 stock=2 qty=1 accepted=True price=10 refused=
+trade actual True,  player=47->37 smith=300->310 stock=9851x1. pack: WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x1,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,GodRecipeBook#10254x1,Dagger#2703x1,CuredLeatherOffcut#bb7d20a69d6f40c49b54b0312563f814x1
+offcut rows cut_binding MaterialProcess|cut_binding|2703|4084580f9fbe4769a43f999f626b2742 cut leather binding: 1 -> 1 leather binding; torn margins discarded; usable cutting tool required (1 action, pack) ;Examine Examine examine 
+cut True, end=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x1,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,GodRecipeBook#10254x1,Dagger#2703x1,LeatherBindingComponent#12427x1. Route locomotion 18 ordinary legal floor steps + one direct physical north border, current HP 23. Scheduler NPC turns and input clock excluded.
+walk Overworld.10.10.0 58,15 -> (50, 13) steps=20
+medicine seller=10181 BP=Elder at=(49, 14) source=10182 count=2 quote=34 refusal= has=37
+paid for second item=True reason= final wallet=3 pack=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x1,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,GodRecipeBook#10254x1,Dagger#2703x1,LeatherBindingComponent#12427x1,HealingTonic#335b8e277bac4dd68c11fbb358d96f4cx1 total floor steps=38

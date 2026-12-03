@@ -1,0 +1,31 @@
+{
+  "run": "17786af6f296426baffcf6e608a49483",
+  "mode": "ordinary-cart-wheel",
+  "complete": false,
+  "failures": 1,
+  "unexpectedErrors": 0,
+  "passed": [
+    "wheel_bought"
+  ],
+  "unmet": [
+    "wheel_cold",
+    "wheel_trim",
+    "wheel_clean_release",
+    "wheel_matched_replay",
+    "wheel_doused",
+    "wheel_unpaid_return",
+    "wheel_doused_replay",
+    "wheel_loss_release",
+    "wheel_stock",
+    "wheel_settled_return"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 2241,
+    "sha256": "b5edd35a97f74c9c8264bb30646684877956acbb778a342c6df061d8ababd4c2",
+    "originalBytes": 20041,
+    "originalSha256": "ea7b0a063b482b36bbd20b6b5875c6f7768fa9339a77ce047d8d8e1c73b8990f"
+  },
+  "screenshots": [],
+  "saves": []
+}

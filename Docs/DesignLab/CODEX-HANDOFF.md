@@ -69,7 +69,9 @@ work stays outside Unity.
 
 ## Current campaign · DL-018
 
-**IN_PROGRESS.** The ordinary cart comparison reproduced the loss and the available retreat, food and trade alternatives. The registered follow-through uses the fallen wheel and the strongbox directly beneath it. Compare trimming, leaving the burned cart, and releasing the wheel after the original leather is gone. [Campaign and prediction](DL-018.md)
+**READY_FOR_REVIEW.** A clean cut saved the binding and freed the wheel. After a fire destroyed the harness, one traveler returned to find the original strongbox still locked. The matched traveler dropped the wheel, took the original coins and tonic, and returned to a burned cart and an empty box. The registered comparison includes the cost of retreating, staying and buying a substitute. [Playable branches and evidence](evidence/2026-12-03-cart-setback/native/wheel-choices.md) · [Campaign](DL-018.md)
+
+The builder has standing owner approval to act on relevant proposed lab items. Finish the current work before reading new guidance. Push each substantive checkpoint to the lab branch, verify its remote commit, and record it on issue #14.
 
 ## DL-017 · Accepted within its registered scope
 

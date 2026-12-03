@@ -27,6 +27,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchCartWheel() => LaunchSharedSite("cart-wheel");
         public static void LaunchCartControl() => LaunchSharedSite("cart-control");
         public static void LaunchCartSetback() => LaunchSharedSite("cart-setback");
         public static void LaunchCartFallback() => LaunchSharedSite("cart-fallback");
@@ -280,6 +281,10 @@ namespace CavesOfOoo.Editor
                     StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
                         "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
                         "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "cart-wheel")
+                    StageArchivedCheckpoint("2026-12-03-cart-setback/bought",
+                        "d996c77d33daba52f75829a2afbe913d068967c58b883a79a87a9967219e7298",
+                        "52b4c52fa1573ca7856c084408af5df2de5c52c16917bc98059aee04dac0f5d7");
                 else if (sharedSite == "cart-setback")
                     StageArchivedCheckpoint("2026-12-03-cart-setback/cold",
                         "c1a1ea0bbdbbcb47f8de5d35b7161e2aa4cc1b15fd9251112767e579e3290413",
@@ -311,7 +316,8 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "cart-control") driver.InitializeCartControl(new ScenarioContext(zone, factory, player, turns));
+            if (sharedSite == "cart-wheel") driver.InitializeCartWheel(new ScenarioContext(zone, factory, player, turns));
+            else if (sharedSite == "cart-control") driver.InitializeCartControl(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "cart-setback" || sharedSite == "cart-fallback")
                 driver.InitializeCartSetback(new ScenarioContext(zone, factory, player, turns), sharedSite == "cart-fallback");
             else if (sharedSite == "bridge-freight-live-cost") driver.InitializeFreightLiveCost(new ScenarioContext(zone, factory, player, turns));

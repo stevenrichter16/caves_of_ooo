@@ -7,7 +7,7 @@ using CavesOfOoo.Data;
 namespace CavesOfOoo.Core
 {
     /// <summary>One loose strip of a fallen cart's cured harness, lost when the cart catches fire.</summary>
-    public sealed class CartHarnessPart : Part, IDescribeState, IInventoryActionReceiptOwner
+    public sealed partial class CartHarnessPart : Part, IDescribeState, IInventoryActionReceiptOwner
     {
         internal const string Site = "Overworld.10.11.0";
         internal const string Cart = "OverturnedCart";
@@ -24,7 +24,9 @@ namespace CavesOfOoo.Core
             if (zone.ZoneID != Site || MaterialProcessTemplate.Capture(factory, Product, true) == null) return;
             var carts = placed.Where(owner => OwnerReady(owner, zone)).ToArray();
             if (carts.Length != 1 || zone.GetReadOnlyEntitiesWithPart<CartHarnessPart>().Count != 0) return;
-            carts[0].AddPart(new CartHarnessPart());
+            var harness = new CartHarnessPart();
+            carts[0].AddPart(harness);
+            harness.BindWheel(zone, placed);
         }
 
         static bool OwnerReady(Entity owner, Zone zone) => owner?.BlueprintName == Cart
@@ -50,10 +52,11 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             if (!Current(context.Zone ?? ParentEntity?.SpatialZone)) return null;
-            if (Cut) return "A cut end remains where the loose leather strip was trimmed.";
-            return Unburned()
+            string strap = Cut ? "A cut end remains where the loose leather strip was trimmed." : Unburned()
                 ? "A loose strap of cured leather hangs from the snapped shaft. A sound cutting blade can trim one offcut."
                 : "The harness has burned through.";
+            string wheel = DescribeWheel(context);
+            return wheel == null ? strap : strap + " " + wheel;
         }
 
         public override void OnAfterLoad(SaveReader reader)
@@ -62,7 +65,7 @@ namespace CavesOfOoo.Core
         }
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CartHarnessPart>() == this
-            && command?.StartsWith(Action, StringComparison.Ordinal) == true;
+            && (command?.StartsWith(Action, StringComparison.Ordinal) == true || command?.StartsWith(WheelPrefix, StringComparison.Ordinal) == true);
 
         public override bool HandleEvent(GameEvent e)
         {
@@ -91,6 +94,8 @@ namespace CavesOfOoo.Core
 
         IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
         {
+            var wheel = WheelChoice(actor, zone);
+            if (wheel != null) yield return wheel;
             if (!Current(zone) || Cut || !Unburned() || !RouteWorkMenu.ActorReady(actor, zone) || TurnManager.Active == null) yield break;
             var cart = ParentEntity;
             var origin = zone.GetEntityCell(actor);
