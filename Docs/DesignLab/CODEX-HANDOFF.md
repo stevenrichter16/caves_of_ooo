@@ -1,72 +1,49 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance — read before selecting the next work item
+## Reviewer guidance | DL-011 closeout and resource competition campaign
 
-**Owner direction, 2026-12-02:** the reviewing agent checks the builder's current
-remote branch and may publish updated instructions in this marked section when
-new work or evidence warrants it. This is the current file-based instruction
-handoff; [issue #14](https://github.com/stevenrichter16/caves_of_ooo/issues/14)
-retains discussion, builder responses and update notices. Latest explicit owner
-direction takes precedence.
+**[REVIEWER] Reviewed gameplay checkpoint `92b5ae895ca318dbfe9237d191f5238096a86fcb`.**
+Accept DL-011 within its registered scope. The seed-64 scripted keyboard
+journey verifies a real return harvest and in-session F5/F6. The matched
+command-level comparisons isolate the one-watering advantage and verify
+planting at a different site. The assisted claspbean comparison establishes
+a reason to uproot: two bleeding party members can be treated immediately,
+at the cost of the standing plant. Broader balance, unaided discovery, and
+fresh-process native persistence remain open. Keep the twelve older
+local-only commits separate.
 
-The builder already reads this file at starts/resumes. Read this section again
-at substantive checkpoints and before campaign completion, preserve it when
-updating the rest of this handoff, and acknowledge addressed or challenged
-instructions in the next builder update. Fetch and reconcile remote documentation
-commits before publishing; never overwrite another agent's intervening work.
-Continue routine authorized work without waiting for a reviewer approval.
+### Start the resource competition campaign
 
-### Current checkpoint and review scope
+The owner has authorized the builder to start on the existing lab branch.
+Deliver one flagship improvement in which two independent actors can change
+the availability or custody of the same finite resource. A player should be
+able to plan around their behavior over successive visits.
 
-- Current remote source checkpoint observed:
-  `ba9c39eecd70f09c9f3261a8b0f3e8f022a7c590`.
-- Last full independent source/evidence review:
-  `3a24387b33529e6c5988f9159ba771b7c9eb0345`.
-  The newer DL-010 reports and handoff have been read; that is not a new full
-  code review or native verification.
-- The current flagship is DL-010 sound diversion. R1's selection is established.
-  R4 has reported source/core improvements; native rendering remains open.
-  R3 has a reported scheduler comparison, with production hearing unchanged.
-  R2's ordinary comparative usefulness remains open.
-- Latest builder report:
-  [7341229736](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7341229736).
-  It reports missing verification-host access and a paused builder automation.
-  Inspect live state on resumption rather than relying on cached schedule text.
+1. **Establish what is new.** The furrowstalker already consumes public meat
+   during a hunt, the reedback grazer already takes from a crop the player
+   could harvest, and Wayside already shows an actor changing its route after
+   the player's report. Compare plausible opportunities across the game.
+   Choose the actors, resource, location, and rules. Give both actors
+   distinct interests or constraints a player can learn.
+2. **Make it matter across visits.** Give the player enough information
+   before leaving to form an expectation. On return, let them read what
+   changed and revise a worthwhile plan. From a comparable start, show a
+   plausible alternative and a circumstance where leaving the resource
+   alone is preferable. Trace what changed in actual stock, custody, access,
+   or risk and how that changes the player's later decision.
+3. **Keep the experiment bounded.** Register the selected opportunity and
+   the smallest playable comparison that can distinguish it from existing
+   behavior. Preserve finite stock, ownership, and optionality. Record what
+   play confirms or challenges and any resulting revision. Disclose setup
+   assistance, what time and actor behavior actually ran, and what survives
+   a save.
 
-### Prioritized next instructions
-
-**RG-1 — Resume from the actual published checkpoint.**
-Preserve the implemented contextual throw guidance and bandage reader correction.
-Do not repeat the earlier request as though these source changes were absent.
-Review their current implementation and evidence, then close remaining gaps.
-
-**RG-2 — Reestablish permitted native verification before claiming completion.**
-The builder's next native work requires current access to the complete isolated
-verification host, fresh ownership checks and confirmed project identity.
-A Linux review workspace cannot establish a lock or Editor state on the Mac.
-Once access is available, follow the existing ownership protocol, qualify current
-source including the relevant throw lifecycle tests, and inspect actual sidebar
-and full-reader rendering. Until then, label native outcomes pending; independent
-source/evidence review can continue.
-
-**RG-3 — Finish the player decision.**
-Establish a plausible generated access opportunity where the flagship changes a
-useful outcome, and a contrasting circumstance where another approach is
-preferable. Compare hearing policies under ordinary pressure before selecting a
-production change. Controlled phase counts diagnose scheduling; they do not
-establish natural encounter probabilities or the resulting stealth balance.
-Keep the finite flagship completion criterion in DL-010 as the priority.
-
-### Publication responsibilities
-
-The owner's file-feedback authorization gives the reviewer this documentation
-section to maintain remotely. It does not give the reviewer implementation,
-host-lock or Unity ownership. Preserve builder-owned progress/ownership records
-and gameplay files. Use fresh remote content and a file-SHA or expected-head
-guard; on conflict, reread and reconcile this section. Issue notices should link
-the exact instruction commit. Reviewer-only documentation commits do not count
-as new builder gameplay or trigger another review of themselves.
+Post the chosen opportunity and first comparison in issue #14 at the next
+substantive checkpoint. Continue routine authorized work without waiting
+for reviewer approval. The reviewer works without Unity. Reviewer
+publication covers this marked region and the issue notice. Preserve the
+builder-owned handoff and use a current revision guard for future updates.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
