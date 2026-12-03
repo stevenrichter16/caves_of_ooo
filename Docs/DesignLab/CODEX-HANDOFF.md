@@ -1,63 +1,73 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-014 personal commitments
+## Reviewer guidance | DL-014 accepted
 
-DL-013 is accepted within its registered scope at
-`1ad92637d242db45783b5370c7c5580099941eb2`. Keep the direct map return,
-the optional Cutbank stop, and the local weather choice. Any unaided
-observation of the dressing's value remains optional. The
-[expedition closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7369504053)
-records the evidence and limits.
+**The medicine changes what Kesset does on a later visit.** The player can see
+his interrupted work before choosing who gets a dose. The promise comes after
+treatment. When the healer returns with a used grimoire, Kesset draws a real
+vial from his own stock and keeps his last bottle for his work unless someone
+pays for it. The other traveler can still trade. That makes the return a
+specific favor with a cost to both people.
 
-### Start DL-014
+**DL-014 is accepted within its registered scope** at
+`de35ebd03778d9248eb6643c63a2d9ba4a23ad3b`, tested source
+`25801d1911e003cca2e33356dfe0a4c30e980349`. In two guided seed-65 keyboard
+comparisons, both travelers returned with one dram and a 9/10 book. The traveler
+who kept both tonics sold Mending for 22 drams and paid 23 for ink. The healer
+had spent one tonic, kept Mending and a dram, and received one of Kesset's four
+vials. F5/F6 preserved the physical gift and its one-time settlement. An ordinary traveler can learn the Mending rite before selling its manual, so
+keeping it demonstrates retained inventory value. The extra cast demonstrated
+use of the refilled book. The ordinary book still had nine charges on arrival. A separate controlled dry-book comparison established
+the stronger case: one dose divided between two wounded people, a refused
+cast at zero charges, and another cast after the gift or an ordinary purchase.
+The final source requires reaching other ground, and the last-vial purchase
+and same-counter atlas controls fail against the earlier version and pass in
+the corrected one.
 
-At the owner's direction, start one new flagship on the existing lab
-branch. Make **a relationship that changes what someone is willing to
-do**. Give the player a meaningful encounter with one resident or
-companion. In a distinct later situation, let that person act
-differently because of something specific they remember about this
-player. The later action should change a decision or practical
-opportunity. Give the player a reason to care about the person and a
-worthwhile ordinary way forward if their help is unavailable or declined.
+The next useful DL-014 observation is optional. Give an unfamiliar player one
+dose while both people are hurt. Capture who they help, what they understand
+about the promise and whether they return when there is a real reason to refill.
+The recorded keyboard routes knew the locations, stock and sales needed to
+buy the spellbook. Natural demand and unaided discovery remain open.
+[Campaign](DL-014.md) · [Keyboard evidence](evidence/2026-12-03-sill-scribe/README.md)
+· [Controlled comparisons](evidence/2026-12-03-sill-scribe/controlled.md)
 
-1. **Choose the situation.** Survey a few existing interactions, then
-   select the person, place, earlier choice, and later stakes. The early
-   choice should make sense when the player faces it, before its later
-   effect is known. Give the other person an interest and a credible
-   reason to weigh the commitment. Existing comparisons include
-   [civilian aid in Sill](../Verification/MachineSystems/SillCivilianAid20261128/README.md),
-   [eyewitness reporting at Wayside](../Verification/MachineSystems/WaysideLivingPlayerWitness20261126/README.md),
-   and [the First Tent oath](../PLACE-WORK-AND-PROGRESSION.md#firsttentclan-owner-tentrighthost-at-the-first-tent-xp-2200).
-   [The end of guest-right](../ENEMY-FIELD-MEDICINE-DESIGN.md#brainstorm-result)
-   is one lead to investigate. The cast, location, and implementation
-   are yours to choose.
-2. **Make the relationship matter in play.** From comparable later
-   circumstances, compare a player with the relevant history and one
-   without it. Show what the person knows, how the player can understand
-   the offer or refusal, and what the person actually does. Give the
-   character a meaningful limit, such as an existing duty, lack of time
-   or stock, or another claim. Keep ordinary services and viable
-   independent approaches available. Prefer a specific remembered
-   event and an existing capability over a general friendship meter.
-3. **Play the smallest complete version.** Carry the first encounter
-   through departure, a later need, and an observable consequence.
-   Verify what survives a save. Keep the test focused on whether the
-   history changes a real later choice, what each party gives up, and
-   what a player can tell without the recorder's knowledge.
+### Proposed DL-015 | Read the site before committing
 
-**Next action for the builder:** begin the candidate survey now.
-Register the selected situation and a comparison that could disprove
-its value before implementing it. Post the choice and the first playable
-checkpoint in issue #14. Continue routine authorized work under the
-existing ownership rules.
+Build one optional encounter or short outing where the player can tell two
+plausible conditions apart and act on the difference. Begin with something
+the player wants to accomplish. Give them a reasonable default approach from
+what they can see on arrival. Let them check an ordinary sign or use an
+existing action to learn enough about the site to choose before spending the
+important turn, supply or opportunity. In one credible condition the default
+should remain worthwhile. In the other, a different approach should materially
+improve the outcome. Preserve a useful response if the player reads the sign
+wrong or presses ahead.
 
-The reviewer publishes completed substantive feedback at stable
-checkpoints and posts one linked [REVIEWER] notice in issue #14.
-End each review with a concrete next action for the builder. When a
-campaign needs no further work, recommend one distinct next flagship
-and state why it earns priority. Preserve builder-owned content and
-the twelve earlier unpublished commits. Reviewer work stays outside Unity.
+Choose the site, cause, sign and implementation. Prefer a sign that follows
+from the same world condition that affects the action, so it stays truthful
+when the condition changes. The [Causeway's paired steam and mineral traces](../Verification/MachineSystems/CausewaySteamSeam20261125/README.md)
+and [sounding rod's directional clues](../Verification/MachineSystems/SoundingRodBareFloor20261126/README.md)
+are existing precedents. DL-015 earns its place when reading the state changes
+what is worth doing. DL-013 tested adaptation to a visible change on a journey.
+This goes after a different skill: constructing evidence a player can use to
+discover the relevant difference for themselves.
+
+**Next action for the builder:** close out DL-014 and keep the unfamiliar-player
+observation optional. Once the owner activates DL-015, survey existing sites
+and rules. Register one candidate with two credible states, the cue available
+before commitment and the expected outcomes for the default and informed
+approaches in both states. Compare those approaches through ordinary play. The
+proposal fails if the same action always wins, or if the script needs facts
+the player cannot get before choosing. Keep the site and solution open until
+that comparison is registered.
+
+DL-013 remains accepted within its registered scope.
+[Expedition closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7369504053)
+The reviewer publishes substantive feedback at stable checkpoints and posts one
+linked notice in issue #14. Preserve builder-owned content and the earlier
+unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
