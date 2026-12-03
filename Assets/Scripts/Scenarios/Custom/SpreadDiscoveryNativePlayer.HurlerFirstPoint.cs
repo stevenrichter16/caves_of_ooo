@@ -13,9 +13,9 @@ namespace CavesOfOoo.Scenarios.Custom
         const string DrivingChild="Throwing_DrivingThrow", SplashChild="Throwing_FocusedSplash";
         const string HurlerPointIntent="Earn one unspent point as the original seed 29 Hurler, look for a lawful heavy throwable, save on arrival at the wet crossing and compare both one-point purchases in the native Field Manual.";
         const string HurlerPointLimits="Guided finite-source progression and a matched F5/F6 purchase comparison. Stock is inspected in visited locations only. An offered skill, successful purchase, and an available item do not by themselves establish a tactical payoff.";
-        static readonly string[] FreshHurlerPointChecks = {"ordinary_start","hurler_starts_uninvested","throwing_natural_finite_sources","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_point_restored","hurler_bought_splash"};
-        string[] HurlerPointChecks=>_hurlerEarned ? new[]{"ordinary_start","hurler_earned_source_restored","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_point_restored","hurler_bought_splash"} : FreshHurlerPointChecks;
-        bool HurlerPointEvidence => new[]{"hurler-unspent-point","opening-skill-"+DrivingChild,"hurler-driving-owned","opening-skill-"+SplashChild,"hurler-splash-owned"}.All(HasYardCapture);
+        static readonly string[] FreshHurlerPointChecks = {"ordinary_start","hurler_starts_uninvested","throwing_natural_finite_sources","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_driving_persists","hurler_point_restored","hurler_bought_splash","hurler_splash_persists"};
+        string[] HurlerPointChecks=>_hurlerEarned ? new[]{"ordinary_start","hurler_earned_source_restored","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_driving_persists","hurler_point_restored","hurler_bought_splash","hurler_splash_persists"} : FreshHurlerPointChecks;
+        bool HurlerPointEvidence => new[]{"hurler-unspent-point","hurler-review-"+DrivingChild,"hurler-owned-"+DrivingChild,"hurler-driving-restored","hurler-review-"+SplashChild,"hurler-owned-"+SplashChild,"hurler-splash-restored"}.All(HasYardCapture);
 
         public void InitializeWetHurlerFirstPoint(ScenarioContext context,bool earned=false)
         {
@@ -333,7 +333,24 @@ namespace CavesOfOoo.Scenarios.Custom
             _observations.Add(new{phase="hurler-paid-child",wanted,alternative,cost=1,sp=Player.GetStatValue("SP"),tick,skills=WetHurlerSkills(),
                 heavy=HurlerHeavyPack().Select(i=>new{i.ID,i.BlueprintName,weight=HandlingService.GetWeight(i)}).ToArray(),
                 remainingTonics=Packed("HealingTonic"),checkpoint=_checkpointHash});
-            yield return Capture("hurler-"+label+"-owned");
+            string forkHash=_checkpointHash,forkCopy=_cutbankComparisonSave;
+            string gear=Gear(Player),skillState=OpeningSkillState(),walletStock=WetHurlerPack();
+            int purse=TradeSystem.GetDrams(Player),tonics=Packed("HealingTonic");
+            var slots=Player.GetPart<ActivatedAbilitiesPart>().SlotAssignments.ToArray();
+            var savedPlayer=Player;
+            yield return HurlerRetainSource(label+"-owned");
+            string purchasedHash=_checkpointHash;
+            yield return Reload(savedPlayer);
+            var loaded=Player.GetPart<SkillsPart>();
+            bool persisted=!ReferenceEquals(Player,savedPlayer) && loaded.HasSkill(wanted) && !loaded.HasSkill(alternative)
+                && loaded.GetSkill(wanted).Rank==1 && Player.GetStatValue("SP")==0 && Gear(Player)==gear && WetHurlerPack()==walletStock
+                && TradeSystem.GetDrams(Player)==purse && Packed("HealingTonic")==tonics && Tick==tick && Energy==energy
+                && OpeningSkillState()==skillState && Player.GetPart<ActivatedAbilitiesPart>().SlotAssignments.SequenceEqual(slots);
+            Check("hurler_"+label+"_persists",persisted);
+            _observations.Add(new{phase="hurler-child-reloaded",label,wanted,alternative,persisted,checkpoint=purchasedHash,decisionCheckpoint=forkHash,
+                tick,energy,purse,tonics,banked=Player.GetStatValue("SP"),heavy=HurlerHeavyPack().Select(i=>new{i.ID,i.BlueprintName}).ToArray(),slots});
+            yield return Capture("hurler-"+label+"-restored");
+            _cutbankComparisonSave=forkCopy; _checkpointHash=forkHash;
         }
     }
 }
