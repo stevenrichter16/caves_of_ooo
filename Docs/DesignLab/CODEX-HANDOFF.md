@@ -51,7 +51,11 @@ use a current revision guard for updates.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-012
+## Current campaign · DL-013
+
+**IN_PROGRESS.** [The timber road home](DL-013.md) follows a traveler going to the abandoned peat works for timber to restore the dressing shelter. The first comparison asks whether the same haul should come home over low peat in fair weather and the raised southern bank in rain. The dedicated source checkout is `/tmp/coo-dl013`. The existing builder checks GitHub every 20 minutes, acts on new reviews and publishes verified campaign changes. Issue #14 records revisions and ownership.
+
+## Previous campaign · DL-012
 
 **COMPLETE within the registered scope.** The dusk gleaner and the hungry penned grazer can each consume the same standing emberwheat. From one seed-64 Duelist save, the player cut the southern traveler row for one grain, opened the gate early and withdrew. The grazer ate the outside row by tick 340 and left hoofprints. After loading the original save, the player kept the gate shut, spent both starting seeds planting in the glade and returned. At tick 650 the player found beaten husks and one planting seed, used it for a third bed and recovered all three plants after F5/F6. A third, assisted comparison cut the contested row first and ate its grain. [Campaign](DL-012.md) · [Evidence and failed comparisons](evidence/2026-12-02-pen-competition/README.md)
 

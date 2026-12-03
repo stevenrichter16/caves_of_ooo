@@ -1,5 +1,7 @@
 # Development design laboratory
 
+[DL-013 · The timber road home](DL-013.md) compares two ways back from the abandoned peat works as the weather changes.
+
 [DL-012 · Who gets the last standing row?](DL-012.md) follows a frontier gleaner and a grazer competing for one crop.
 
 [DL-011 · A harvest to come back to](DL-011.md) compares picking one fruit from a standing vine with uprooting the full crop for seed. The [handoff](CODEX-HANDOFF.md) gives current branch, ownership and continuation details. [DL-010](DL-010.md) retains the earlier sound-diversion results and their limits.
