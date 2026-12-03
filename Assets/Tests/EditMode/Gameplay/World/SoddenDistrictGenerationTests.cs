@@ -144,9 +144,16 @@ namespace CavesOfOoo.Tests
                 var zone=new Zone(id);var builder=new SoddenDistrictBuilder(seed);
                 Assert.IsTrue(builder.BuildZone(zone,factory,new Random(5)),id);Assert.IsTrue(builder.ValidateFinal(zone));
                 Assert.AreEqual(Zone.Width*Zone.Height,zone.GetAllEntities().Count(e=>e.HasTag("Terrain")&&(e.BlueprintName=="Grass"||e.BlueprintName=="StoneFloor")));
-                foreach(var e in zone.GetAllEntities().Where(e=>e.BlueprintName=="MirePool"))
-                {Assert.AreEqual("bog-mire",e.GetPart<LiquidPoolPart>().LiquidId);Assert.IsNotNull(e.GetPart<TileStateSourcePart>());
-                    var wetCell=zone.GetEntityCell(e);Assert.IsTrue(zone.TileState.HasCoating(wetCell.X,wetCell.Y,"water"));}
+                foreach (var pool in zone.GetAllEntities().Where(e => e.BlueprintName == "MirePool"))
+                {
+                    Assert.AreEqual("bog-mire", pool.GetPart<LiquidPoolPart>().LiquidId);
+                    Assert.AreEqual("water", pool.GetPart<TileStateSourcePart>().Coating);
+                    // With the world's liquid definitions loaded, aqueous mire retains its
+                    // own coating. A blueprint-only fixture uses the source's water fallback.
+                    string coating = LiquidRegistry.Get("bog-mire")?.GroundReactionFamily == "water" ? "bog-mire" : "water";
+                    var cell = zone.GetEntityCell(pool);
+                    Assert.True(zone.TileState.HasCoating(cell.X, cell.Y, coating), $"Expected {coating} at {cell.X},{cell.Y} in {id}");
+                }
                 Assert.AreEqual(1,zone.GetAllEntities().Count(e=>e.BlueprintName=="SoddenRouteNotice"));
                 if(id==SoddenDistrictPlan.StopZoneID)
                 {

@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
         public Action<Zone,Entity> ConfigureStop;
         readonly int seed;
         readonly bool includeCutbankTrack;
+        readonly bool includeSpurCrop;
         Func<bool> finalProof;
         HashSet<Entity> finalOwners;
         HashSet<(int x,int y)> finalReservations;
@@ -30,10 +31,11 @@ namespace CavesOfOoo.Core
             "PeatMalletHeadComponent","GroundwireScreen","OakHaftComponent","LeatherBindingComponent"};
         static readonly string[] worksStock={"LeatherBoots","Buckler","KnotflaxCord","KnotflaxCord",
             "PeatMalletHeadComponent","GroundwireScreen","OakHaftComponent","LeatherBindingComponent"};
-        public SoddenDistrictBuilder(int seed, bool includeCutbankTrack = false)
+        public SoddenDistrictBuilder(int seed, bool includeCutbankTrack = false, bool includeSpurCrop = false)
         {
             this.seed = seed;
             this.includeCutbankTrack = includeCutbankTrack;
+            this.includeSpurCrop = includeCutbankTrack && includeSpurCrop;
         }
 
         /// <summary>Require the complete finite circuit content before selecting
@@ -50,7 +52,7 @@ namespace CavesOfOoo.Core
         {
             if(zone==null||rng==null||!SoddenDistrictPlan.IsSupportedZone(zone.ZoneID)||zone.EntityCount!=0
                 ||SourceZone!=null||!SupportsContent(factory))return Reject(zone,"invalid-empty-source-or-content");
-            var plan=SoddenDistrictPlan.Create(zone.ZoneID,seed,zone.ZoneID==SoddenDistrictPlan.WorksZoneID && FieldWorkRigRules.ContentAvailable(factory),zone.ZoneID==SoddenDistrictPlan.WorksZoneID && OilStrainingPart.ContentAvailable(factory),includeCutbankTrack);
+            var plan=SoddenDistrictPlan.Create(zone.ZoneID,seed,zone.ZoneID==SoddenDistrictPlan.WorksZoneID && FieldWorkRigRules.ContentAvailable(factory),zone.ZoneID==SoddenDistrictPlan.WorksZoneID && OilStrainingPart.ContentAvailable(factory),includeCutbankTrack,includeSpurCrop);
             var priorReservations=new HashSet<(int x,int y)>(zone.GenReservedCells);
             var staged=new List<(Entity owner,int x,int y)>();var added=new List<Entity>();
             var created=new Dictionary<Entity,(string id,string blueprint)>();var ids=new HashSet<string>(StringComparer.Ordinal);
@@ -90,6 +92,7 @@ namespace CavesOfOoo.Core
                     var owner=Make(bp);string role=plan.RoleAt(x,y);
                     if(role!=null)owner.Properties[RoleKey]=role;
                     if(role=="notice" || role=="east-notice")DescribeNotice(owner,zone.ZoneID);
+                    if (includeSpurCrop && role == "bench") owner.SetTag(SoddenDistrict.SpurCropGuide);
                     if(role=="keeper")owner.GetPart<RenderPart>().DisplayName="shelter peat-cutter";
                     if(role=="keeper"||role=="frog")
                     {
@@ -102,7 +105,13 @@ namespace CavesOfOoo.Core
                     if(bp=="SumpsieveCrop")
                     {
                         var crop=owner.GetPart<CropPart>();if(crop==null)throw new InvalidOperationException("missing-crop");
-                        crop.GrowthStage=role=="ripe-sumpsieve"?2:0;crop.TicksInStage=0;crop.MoistureTicks=0;
+                        crop.GrowthStage = role switch
+                        {
+                            "ripe-sumpsieve" => 2,
+                            "spur-sumpsieve" => 1,
+                            _ => 0
+                        };
+                        crop.TicksInStage=0;crop.MoistureTicks=0;
                         owner.GetPart<RenderPart>().RenderString=crop.GlyphForStage(crop.GrowthStage).ToString();
                         owner.GetPart<RenderPart>().ColorString=crop.ColorForStage(crop.GrowthStage);
                     }
@@ -263,13 +272,21 @@ namespace CavesOfOoo.Core
             {
                 notice.SetTag(SoddenDistrict.LowTrackNotice);
                 text.Text = "The low track starts just south of the straight mire crossing. A firm spur halfway leads to the free high south bank. "
+                    + (includeSpurCrop ? "Water the sumpsieve there on your way east. Gather its ripe pads on your return for dressings with works cord.\n\n" : "")
                     + "When the north post is staffed, ask before crossing its boards. Shelter west, timber works east.\n\n"
                     + "The straight crossing is wet. Leather boots cannot protect you from mire. Heating it can release poisonous marsh gas. "
                     + "Striking the bandfrog can poison you.";
             }
+            else if (includeSpurCrop && id == SoddenDistrictPlan.WorksZoneID)
+                text.Text = "Hauling timber alone? The world map takes you straight to the dressing shelter two stretches west. "
+                    + "If you watered the sumpsieve on the Cutbank spur, allow about 24 moist rounds for it to ripen. "
+                    + "Take knotflax cord from the locker and gather ripe pads on the way back for Sella's dressings.\n\n"
+                    + "Cut timber with a sound hatchet. " + text.Text;
             else
                 text.Text = "Bring a sound hatchet in your pack or hand to cut timber at the works. At Cutbank the low peat track is firm in fair weather. "
-                    + "If rain holds, the high south bank is quicker.\n\n" + text.Text;
+                    + "If rain holds, the high south bank is quicker."
+                    + (includeSpurCrop ? " Water sumpsieve on the halfway spur going east. Gather its ripe pads going west for a dressing with works cord." : "")
+                    + "\n\n" + text.Text;
         }
         static bool Reject(Zone zone,string reason)
         {Diag.Record("worldgen","SoddenDistrictRejected",payload:new{zoneId=zone?.ZoneID,reason});return false;}

@@ -80,7 +80,11 @@ namespace CavesOfOoo.Tests
                 foreach(string id in SoddenDistrictGenerationTests.Sites)
                 {
                     var zone=m.GetZone(id);Assert.NotNull(zone,id);
-                    Assert.AreEqual(id==SoddenDistrictPlan.StopZoneID?2:0,zone.GetReadOnlyEntities().Count(e=>e.HasPart<CropPart>()));
+                    var cropRoles = zone.GetReadOnlyEntities().Where(e => e.HasPart<CropPart>())
+                        .Select(e => e.GetProperty(SoddenDistrictBuilder.RoleKey));
+                    string[] expected = id == SoddenDistrictPlan.StopZoneID ? new[] { "ripe-sumpsieve", "dry-sumpsieve" }
+                        : id == SoddenDistrictPlan.CrossingZoneID ? new[] { "spur-sumpsieve" } : Array.Empty<string>();
+                    CollectionAssert.AreEquivalent(expected, cropRoles, id);
                 }
             }
         }

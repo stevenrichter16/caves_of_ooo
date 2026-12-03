@@ -51,7 +51,10 @@ namespace CavesOfOoo.Core
             guide.How.Add("Press C beside it and choose Prepare dressing while the keeper is available.");
             guide.How.Add("One dressing treats ordinary poison and bleeding together in one action.");
             guide.Needs.Add(Price);
-            if (broken) guide.How.Add("Look for timber two stretches east at the abandoned cutting works, beyond the cutbank.");
+            if (broken) guide.How.Add(ParentEntity.HasTag(SoddenDistrict.SpurCropGuide)
+                && WorldLocationContext.For(context.Zone)?.Exploration?.Version >= SoddenDistrict.SpurCropVersion
+                ? "Take a sound hatchet for timber at the abandoned works, two stretches east. Water the sumpsieve on the halfway spur in Cutbank. Gather its ripe pads on your way back to go with the works cord."
+                : "Look for timber two stretches east at the abandoned cutting works, beyond the cutbank.");
             else guide.WhyNot = "The dressing service is unavailable.";
             guide.Notes.Add("A sumpsieve pad alone treats ordinary or gas poison. Make a bandage from one knotflax cord to stop bleeding. You can carry either treatment with you.");
             guide.Notes.Add("Treat wounds and fungal infection with separate remedies.");

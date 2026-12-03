@@ -20,17 +20,20 @@ namespace CavesOfOoo.Core
         readonly bool[,] interior=new bool[Zone.Width,Zone.Height];
         readonly int variation;
         readonly bool includeCutbankTrack;
+        readonly bool includeSpurCrop;
 
         public static bool IsSupportedZone(string id)=>id==StopZoneID||id==CrossingZoneID||id==WorksZoneID;
-        public static SoddenDistrictPlan Create(string id,int seed,bool includeFieldWorkRig=false,bool includeOilStrainer=false,bool includeCutbankTrack=false)
+        public static SoddenDistrictPlan Create(string id,int seed,bool includeFieldWorkRig=false,bool includeOilStrainer=false,
+            bool includeCutbankTrack=false,bool includeSpurCrop=false)
         {
             if(!IsSupportedZone(id))throw new ArgumentException("Sodden district plans require an exact circuit surface address.",nameof(id));
-            return new SoddenDistrictPlan(id,seed,includeFieldWorkRig,includeOilStrainer,includeCutbankTrack);
+            return new SoddenDistrictPlan(id,seed,includeFieldWorkRig,includeOilStrainer,includeCutbankTrack,includeSpurCrop);
         }
-        SoddenDistrictPlan(string id,int seed,bool includeFieldWorkRig,bool includeOilStrainer,bool includeCutbankTrack)
+        SoddenDistrictPlan(string id,int seed,bool includeFieldWorkRig,bool includeOilStrainer,bool includeCutbankTrack,bool includeSpurCrop)
         {
             ZoneID=id;variation=(int)(unchecked((uint)seed)%5u);
             this.includeCutbankTrack = includeCutbankTrack;
+            this.includeSpurCrop = includeSpurCrop;
             Title=id==StopZoneID?"the dressing shelter":id==CrossingZoneID?"the cutbank crossing":"the abandoned peat works";
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)ground[x,y]="Grass";
             if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
@@ -76,6 +79,7 @@ namespace CavesOfOoo.Core
                     for (int y = 13; y <= 17; y++)
                         if (IsLowTrack(x, y)) Lane(x, y, x, y);
                 Lane(40, 18, 40, 19); // firm climb from the halfway point to the high bank
+                if (includeSpurCrop) Put("SumpsieveCrop", 40, 19, "spur-sumpsieve");
                 Put("SoddenRouteNotice", 61, 11, "east-notice");
             }
         }

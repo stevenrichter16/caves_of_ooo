@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
-    public sealed class DesignLabCutbankReturnTests : FiftyWorldFixture
+    public sealed partial class DesignLabCutbankReturnTests : FiftyWorldFixture
     {
         const int Seed = 64;
         const string Role = "SoddenDistrict.Role";
@@ -153,6 +153,7 @@ namespace CavesOfOoo.Tests
             Load(GenerateHaul(32));
             Assert.AreEqual(32, manager.Exploration.Version);
             Assert.False(Zone.Cells.Cast<Cell>().Any(Low));
+            Assert.False(Zone.GetReadOnlyEntities().Any(e => e.BlueprintName == "SumpsieveCrop"));
             Assert.True(Junction.Objects.Any(e => e.BlueprintName == "MirePool"));
             int stableBankTicks = 0;
             foreach (bool wet in new[] { false, true })
@@ -274,6 +275,7 @@ namespace CavesOfOoo.Tests
         {
             Clock.EndTurn(Actor, Zone);
             Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+            CropTime.ReconcileZone(Zone, Clock.TickCount);
         }
 
         bool Safe(Cell c) => !c.BlocksMovement(Actor) && !c.IsWall()

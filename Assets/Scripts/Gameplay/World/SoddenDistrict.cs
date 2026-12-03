@@ -9,7 +9,9 @@ namespace CavesOfOoo.Core
     {
         public const int FirstVersion=14;
         private const int CutbankTrackVersion = 33;
+        internal const int SpurCropVersion = 34;
         internal const string LowTrackNotice = "CutbankTrackNotice";
+        internal const string SpurCropGuide = "CutbankSpurCropGuide";
         public static bool Retain(string id)=>SoddenDistrictPlan.IsSupportedZone(id);
 
         // Visited sites keep their original saved notices. Correct only their stock route directions at read time.
@@ -76,7 +78,8 @@ namespace CavesOfOoo.Core
             internal Attempt(OverworldZoneManager owner,string zoneID)
             {
                 manager=owner;plan=owner.Exploration;map=owner.WorldMap;id=zoneID;
-                Builder=new SoddenDistrictBuilder(owner.WorldSeed, plan.Version >= CutbankTrackVersion){ConfigureStop=Configure};
+                Builder=new SoddenDistrictBuilder(owner.WorldSeed, plan.Version >= CutbankTrackVersion,
+                    plan.Version >= SpurCropVersion){ConfigureStop=Configure};
             }
             void Configure(Zone zone,Entity worker)
             {

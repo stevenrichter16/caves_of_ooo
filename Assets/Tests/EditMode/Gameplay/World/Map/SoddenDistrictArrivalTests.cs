@@ -13,7 +13,13 @@ namespace CavesOfOoo.Tests
             {
                 scope.Seed(64);var manager=OverworldZoneManager.CreateDetached(scope.Factory,64,true);
                 var target=manager.GetZone(SoddenDistrictPlan.CrossingZoneID);Assert.NotNull(target);
-                if(mode=="removed-notice")target.RemoveEntity(target.GetReadOnlyEntities().Single(e=>e.BlueprintName=="SoddenRouteNotice"));
+                if (mode == "removed-notice")
+                {
+                    var westernNotice = target.GetCell(18, 11).Objects.Single(e => e.BlueprintName == "SoddenRouteNotice"
+                        && e.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice");
+                    Assert.True(target.RemoveEntity(westernNotice));
+                    Assert.True(target.GetCell(61, 11).Objects.Any(e => e.GetProperty(SoddenDistrictBuilder.RoleKey) == "east-notice"));
+                }
                 if(mode=="legacy")SoddenDistrictIntegrationTests.Version(manager,13);
                 var map=new Zone(WorldMap.WorldMapZoneID);var marker=new Entity{ID="sodden-map-cell"};
                 marker.AddPart(new WorldMapCellPart{WorldX=16,WorldY=7});map.AddEntity(marker,40,12);

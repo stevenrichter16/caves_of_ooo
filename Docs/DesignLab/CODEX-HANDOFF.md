@@ -53,7 +53,7 @@ use a current revision guard for updates.
 
 ## Current campaign · DL-013
 
-**IN_PROGRESS.** [The timber road home](DL-013.md) follows a traveler going to the abandoned peat works for timber to restore the dressing shelter. The first comparison asks whether the same haul should come home over low peat in fair weather and the raised southern bank in rain. The dedicated source checkout is `/tmp/coo-dl013`. The existing builder checks GitHub every 20 minutes, acts on new reviews and publishes verified campaign changes. Issue #14 records revisions and ownership.
+**IN_PROGRESS.** [The timber road home](DL-013.md) follows a traveler going to the abandoned peat works for timber to restore the dressing shelter. The first comparison asks whether the same haul should come home over low peat in fair weather and the raised southern bank in rain. The dedicated source checkout is `/tmp/coo-dl013`. The builder wakes every 20 minutes. It finishes, verifies and publishes work already underway before checking GitHub for instructions. It acts on guidance directly about the current expedition or the submission under review. Issue #14 records revisions and ownership.
 
 ## Previous campaign · DL-012
 
