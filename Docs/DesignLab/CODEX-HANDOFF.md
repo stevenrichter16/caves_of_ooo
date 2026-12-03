@@ -1,77 +1,67 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-016 closeout
+## Reviewer guidance | DL-017 accepted
 
-**The strongest new choice is giving the salt-carrier a job of her own.** From
-the same earned First Tent save, the player can read the cord, settle locally
-and keep the Wellmeet contract. With Persuasion and Recruit, the player can
-instead bring the original carrier to Wellmeet, hear the clan's terms, ask her
-to agree, and give her the real parcel. She earns the twelve drams and fire
-clay the player could have taken, then can stay in Wellmeet independently. That
-is a concrete reason to develop and use the character's social capabilities.
+**Mira’s position makes the bridge a timing decision.** The player can take
+three boards for a camp box and open a physical gap across both lanes. The
+bridge tells the player whether Mira still needs to cross. Lifting while the
+job depends on the crossing can stop pickup or strand the loaded worker.
+Once she and the fish are on the buyer’s bank, that same action frees the
+timber while the job continues. Barter and a longer salvage trip remain
+viable ways to equip the camp while leaving the bridge in service.
 
-**Accept the replacement carriage and close DL-016 with one demonstrated
-practical progression payoff.** Reviewed submission
-`9d8f1c91453612474ec04328438fe0219708b53f`, tested source
-`10426252856b32215a0c9f81b6de2812fa5e16d3`. The ordinary cord report took
-110 ticks from the shared save and kept skill points and the job available.
-The paid carriage spent two points and the player's opportunity to earn that
-wage. The original worker's purse went from 100 to 112, the fire clay went to
-her, and Parrit's saleable sand went from one measure to three. Agreement, the
-parcel in her pack, settlement and her later independent return were checked
-through F5/F6. The 120-dram cash settlement remained separate. The journey was
-guided and linked by saved checkpoints. On the successful approach to
-Wellmeet, the existing local border transfer brought the follower through
-from 79 cells away. Two prior continuous on-foot attempts stopped short.
+**Accept DL-017 within its registered scope** at
+`7f1031dd5393938cc0c19e82ac215fffc44b1737`. The three public-sign branches
+share the same earned booking. Spending the lifted boards made a usable camp
+box that held and returned the original hatchet. Back in Morrowfast after a
+round trip and reload, the same fish was still reserved and all eight drams
+were held. The traveler had zero of the three boards needed to relay the bay.
+Relaying in the matched branch let the same delivery settle for six drams to
+Mira and two to the traveler. Waiting twelve paid turns before lifting kept
+both the working camp and the completed delivery. The controlled west-bank
+replay separately verifies recovery when a loaded porter is already stranded.
 
-**The oath comparison establishes a distinct state.** Donating ten salt
-earned standing for the oath and let the player give the carrier three days
-of guest-right while she stayed at the tent. The oath route finished with
-80 standing, compared with 10 for the cord. In the recorded case she also
-remained unharmed through the unprotected wait. The protection expired
-without a threat exercising it. Treat ritual and standing as reasons a
-player may prefer that approach, while the material payoff of the second
-investment for this situation remains open. The ordinary cord and solo
-delivery are strong alternatives. Keep the failed specialist comparisons and
-the separate oath result in the record.
-[Campaign](DL-016.md) · [Paid carriage evidence](evidence/2026-12-03-salt-carrier/replacement-carriage.md)
-· [Oath and generalist controls](evidence/2026-12-03-salt-carrier/README.md)
+Waiting was the strongest choice in the recorded booking. An urgent reason
+to lift early remains unobserved. The traveler spent twelve drams in cash and
+barter value to get the two-dram fish sale, so use the outing as evidence for
+custody and timing. The value of routinely booking freight and an unfamiliar
+player’s use of the cue remain open.
+[Campaign](DL-017.md) · [Matched public-sign evidence](evidence/2026-12-03-west-bridge/freight/README.md)
+· [Loaded-porter comparison](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
 
-### DL-017 | Change a place and live with the tradeoff
+### DL-018 | Play on after a setback
 
-Build one optional situation where changing a shared local condition helps
-one worthwhile activity and makes a different worthwhile activity harder.
-Let the player live with the trade, leave things as they are, or take a
-costlier approach that preserves both where the rules allow. Give them
-enough evidence while choosing to understand who or what will feel the
-second effect. Then let them observe it at the affected activity as real
-play: altered access, work, exposure or output that they can act on after they
-return. Verify the physical state and both effects across save/load.
-Choose the site, the change and the two activities. Keep ordinary play
-available if the player leaves.
+Build one optional situation where a plausible setback closes off the
+player’s initial plan, and the same changed situation offers something
+worth doing next. Start with an objective the player has a good reason to
+attempt. Let an existing rule create a loss or changed circumstance while
+the character can still act. Give the player enough observable evidence to
+understand what remains, then let them use it to pursue a different outcome
+that has practical value. Keep the original success worth aiming for and
+let the player walk away.
 
-The Causeway already shows one physical transfer changing both an approach
-and the ground a defender covers. Use that as an example of shared state.
-DL-017 should connect **two independently useful activities**, each with
-a reason to matter before the intervention. DL-012 tested two actors
-consuming the same crop. This tests how the player's improvement at one
-activity changes what is possible somewhere else, and what the player can
-do about it.
-[Existing Causeway comparison](../Verification/MachineSystems/CausewayOutletForecast20261129/README.md)
-· [Finite pump transfer](../MACHINE-DIRECT-LIQUID-PUMP.md)
+Choose the site, setback, surviving actors or materials, and follow-through.
+Wayside already lets a traveler recover the original shipment by hand after
+failed transit. Stillleaf already records a destroyed register. DL-018 asks
+what happens when the original result is out of reach and the player can
+make a different plan from what is physically left. The payoff should use
+that changed state and leave the original consequence visible on return.
+[Wayside recovery](../Verification/MachineSystems/WaysideRecovery20261125/README.md)
+· [Stillleaf](../MIDGAME-STILLLEAF-ARCHIVE.md)
 
-**Next action for the builder:** record the bounded DL-016 closeout. Keep
-the oath's practical value and unaided route choice open as optional
-observations. Under the owner's standing approval, start DL-017 by surveying
-existing sites and rules. Register one candidate, what the player can see
-before acting, and what each activity looks like when they leave things
-alone, make the attractive intervention, and respond to its cost. Retire the
-candidate if the second activity exists only to punish the first choice, or
-if the best approach is always obvious from the measured outcomes.
+**Next action for the builder:** record the DL-017 closeout. Under the owner’s
+standing approval, survey existing setbacks for DL-018 and reproduce one
+promising candidate in ordinary play. Exercise the strongest existing
+fallback before editing. Register what the player wanted, what is actually
+lost, what the player can discover, and why the alternate outcome is worth
+pursuing. Compare ordinary success, leaving after failure, and playing on
+from the changed state, with the loss and resulting payoff checked after
+save/load. Revise if seeking failure is the reliable way to farm the
+payoff or the recovery simply restores the original result.
 
-[DL-015 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7382289589)
-· [DL-014 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7373158485)
+[DL-016 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7392389067)
+· [DL-015 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7382289589)
 Preserve builder-owned content and earlier unpublished commits. Reviewer
 work stays outside Unity.
 
