@@ -37,7 +37,7 @@ namespace CavesOfOoo.Scenarios.Custom
         // The main journey calls this first beside the genuinely retrieved cellar
         // book while its original hostile guard is still alive. A later call uses
         // the same spell after useful travel and earned re-inking.
-        IEnumerator ConnectedRimeCastOnHostile()
+        IEnumerator ConnectedRimeCastOnHostile(string witness = null)
         {
             var book = Player.GetPart<InventoryPart>().Objects.SingleOrDefault(e => e.ID == _connectedBookId);
             Require(book?.BlueprintName == "ShatteredRimeGrimoire" && Owns(Player, book), "actual earned rite book remains carried");
@@ -51,7 +51,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     && Tick == tick && Energy == energy && book.GetPart<GrimoireChargePart>().Charges == charges,
                     "native reading teaches the earned rite without granting ink, SP or a turn");
             }
-            if (_connectedRimeCasts == 0) Check("connected_book_learned", skills.HasSkill("Rites_ShatteredRime") && Owns(Player, book));
+            if (_connectedRimeCasts == 0 && witness == null) Check("connected_book_learned", skills.HasSkill("Rites_ShatteredRime") && Owns(Player, book));
             var abilities = Player.GetPart<ActivatedAbilitiesPart>();
             var ability = abilities?.AbilityList.SingleOrDefault(a => a.Command == "CommandShatteredRime");
             Require(ability != null && ability.CooldownRemaining == 0, "real rite ready after useful journey actions; no cooldown editing or waiting loop");
@@ -77,14 +77,18 @@ namespace CavesOfOoo.Scenarios.Custom
                         == pair.Value - (pair.Key == source.ParentEntity ? 1 : 0));
                     _connectedRimeCasts++;
                     if (_connectedRimeCasts == 1) _connectedInkBookId = source.ParentEntity.ID;
-                    Check(_connectedRimeCasts == 1 ? "connected_first_lawful_rite" : "connected_second_lawful_rite",
-                        debit && Zone == zone && At == origin && ability.CooldownRemaining > 0
-                        && Window(marker).Any(e => e.Category == "spell" && e.Kind == "RiteCast" && e.ActorId == Player.ID));
+                    bool resolved = debit && Zone == zone && At == origin && ability.CooldownRemaining > 0
+                        && Window(marker).Any(e => e.Category == "spell" && e.Kind == "RiteCast" && e.ActorId == Player.ID);
+                    if (witness == null)
+                        Check(_connectedRimeCasts == 1 ? "connected_first_lawful_rite" : "connected_second_lawful_rite", resolved);
+                    else
+                        Require(resolved && targets.Any(t => CombatSystem.IsDeathHandled(t)
+                            || t.GetStatValue("Hitpoints") < victims.Single(v => v.id == t.ID).hp),"ordinary rite debits the book and harms a real hostile");
                     _observations.Add(new { phase = "connected-native-rite", cast = _connectedRimeCasts,
                         learnedBook = book.ID, actualInkSupplier = source.ParentEntity.ID, supplierBlueprint = source.ParentEntity.BlueprintName,
                         before = inkBefore[source.ParentEntity], after = source.Charges, victims,
                         notes = "All initial cone targets were actual hostile creatures; empty cones cannot consume ink. No creature was created or made hostile for this audit." });
-                    yield return Capture("connected-rime-" + _connectedRimeCasts); yield break;
+                    yield return Capture(witness ?? ("connected-rime-" + _connectedRimeCasts)); yield break;
                 }
                 var threats = Threats(Zone);
                 Require(threats.Length > 0, "actual living hostile still exists for the bounded rite approach");

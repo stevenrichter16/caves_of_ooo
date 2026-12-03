@@ -27,6 +27,37 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchSillScribeScout() => LaunchSillScribe(true);
+        public static void LaunchSillScribeComparison() => LaunchSillScribe(false);
+
+        static void LaunchSillScribe(bool scout)
+        {
+            string root = System.IO.Path.GetDirectoryName(Application.dataPath);
+            if (!System.IO.File.Exists(System.IO.Path.Combine(root, ".design-lab-verification")))
+                throw new InvalidOperationException("Use a marked Design Lab verification project.");
+            LaunchCore(false, seed:65, connectedBuild:"duelist", sillScribe:scout ? "scout" : "compare");
+        }
+
+        static void StageEarnedSillCheckpoint()
+        {
+            const string game = "c6079358f8fc4e4d83fd8416612932e3";
+            string source = System.IO.Path.Combine(Application.dataPath, "../Docs/DesignLab/evidence/2026-12-03-sill-scribe/earned-start");
+            string destination = System.IO.Path.Combine(SaveGameService.SaveRootOverride, game);
+            System.IO.Directory.CreateDirectory(destination);
+            void Stage(string name, string expected)
+            {
+                byte[] bytes = System.IO.File.ReadAllBytes(System.IO.Path.Combine(source, name));
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                string actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+                if (actual != expected) throw new InvalidOperationException("Earned Sill checkpoint hash differs for " + name);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(destination, name), bytes);
+            }
+            Stage("Quick.sav.gz", "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361");
+            Stage("Quick.json", "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+            PlayerPrefs.SetString(SaveGameService.LastGameIDPrefsKey, game);
+            PlayerPrefs.Save();
+        }
+
         public static void LaunchCutbankReturn()
         {
             string root = System.IO.Path.GetDirectoryName(Application.dataPath);
@@ -95,7 +126,7 @@ namespace CavesOfOoo.Editor
 
         public static void LaunchOpening(string build, int seed,string approach="bypass") => LaunchCore(false,seed:seed,connectedBuild:build,opening:true,openingApproach:approach);
 
-        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false)
+        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play before launching the Spread discovery audit.");
@@ -117,6 +148,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetString(Prefix + "openingApproach", openingApproach);
             SessionState.SetBool(Prefix + "fieldwork", fieldwork);
             SessionState.SetBool(Prefix + "vineHarvest", vineHarvest);
+            SessionState.SetString(Prefix + "sillScribe", sillScribe ?? "");
             SessionState.SetBool(Prefix + "cutbankReturn", cutbankReturn);
             SessionState.SetBool(Prefix + "penCompetition", penCompetition);
             SessionState.SetBool(Prefix + "predatorDiversion", predatorDiversion);
@@ -141,6 +173,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetFloat(Prefix + "deadline", (float)EditorApplication.timeSinceStartup + (string.IsNullOrEmpty(connectedBuild)?660:1260));
             try
             {
+                if (sillScribe != null) StageEarnedSillCheckpoint();
                 Subscribe();
                 EditorSceneManager.OpenScene("Assets/Scenes/Main/SampleScene.unity");
                 EditorSceneManager.playModeStartScene=AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main/SampleScene.unity");
@@ -161,7 +194,10 @@ namespace CavesOfOoo.Editor
         {
             GameBootstrap.OnAfterBootstrap -= Apply;
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
-            if (SessionState.GetBool(Prefix + "cutbankReturn", false))
+            string sill = SessionState.GetString(Prefix + "sillScribe", "");
+            if (sill.Length != 0)
+                driver.InitializeSillScribe(new ScenarioContext(zone, factory, player, turns), sill == "scout");
+            else if (SessionState.GetBool(Prefix + "cutbankReturn", false))
                 driver.InitializeCutbankReturn(new ScenarioContext(zone, factory, player, turns));
             else if (SessionState.GetBool(Prefix + "penCompetition", false))
                 driver.InitializePenCompetition(new ScenarioContext(zone, factory, player, turns));
