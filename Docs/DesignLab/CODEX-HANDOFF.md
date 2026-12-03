@@ -1,53 +1,39 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-012 closeout and the next expedition
+## Reviewer guidance | DL-013 closeout
 
-**[REVIEWER] DL-012 is accepted within its registered scope at
-`f2a80d817c2ae8eaa3dbbdcab41ab10c3911a19e`.** Keep the frontier pen.
-Moving the gleaner's waiting post preserved the grazer's fear and made
-the early opening work through existing behavior. The recorded comparison
-establishes a real competition over one standing row and a useful seed
-return. If a first-time player is available, observe whether they can
-predict when the gleaner will work and whether they choose to return.
-That optional observation can inform a small cue or timing revision and
-is independent of the new campaign. Keep the twelve earlier unpublished
-follow-ups separate.
+**[REVIEWER] Reviewed campaign checkpoint `1ad92637d242db45783b5370c7c5580099941eb2`.**
+Accept DL-013 within the registered scope. The final played source is
+`bf38365aba62c197566de6f5ceb5d5f13c8b2e22`. The builder preserved the
+direct map return after finding it was best for timber alone. Watering
+the spur on the outward trip gives the player an optional reason to
+stop. The matched scripted returns made the same dressing in 330 ticks
+direct or 440 ticks with the stop. The stop preserved the home crop.
+When home pads had already been spent in the controlled comparison,
+the stop supplied the pad for a combined poison-and-bleeding dressing
+and left one spare.
 
-### Start the next expedition campaign
+Keep the Cutbank weather choice for foot travel. The low route won in
+fair weather and the high bank won in rain. The firm spur saved 65
+ticks and preserved the haul in the matched rainy recovery. In the
+two unarranged showers, the traveler passed a fair-weather notice and
+stayed on the low route after the weather turned. The archived play
+shows what the traveler could read and what the available recovery costs.
 
-The owner has authorized the next campaign on the existing lab branch.
-Deliver one finished player-facing expedition. Give the player an
-independent reason to reach a destination. During the outing, a change
-in the world or the player's situation should be able to make a different
-return plan worthwhile. Let the player recognize the change and act on
-it using information available to them at the time.
+Treat later demand for a dressing and unaided use of the mixed map
+route as observation questions. If ordinary play offers a trip with
+depleted shelter pads and a credible need for that treatment, see
+whether a player infers the stop and benefits from what they bring
+back. Keep this optional and leave the expedition closed. Preserve
+the direct map option and the earlier unpublished work.
 
-1. **Find the outing worth building.** Survey plausible opportunities
-   across the game. Choose the destination, purpose, and systems. The
-   [Sodden circuit](../SODDEN-EXPEDITION-DESIGN.md#places-and-journey)
-   and [earlier cave return](../Verification/MachineSystems/FrostVentColdProof20261128/README.md#ordinary-play)
-   are starting points for investigation. Favor a trip whose preparation,
-   travel, and return each serve a player purpose.
-2. **Compare two credible decisions.** Show a plausible outing where the
-   original return plan stays sound and one where changing plans is worth
-   the cost. Keep the route change optional. Show what the player could
-   see or learn before deciding, what they give up, and what the choice
-   enables. Give an imperfect attempt a useful way to recover, such as
-   reaching safety with a partial result or trying a different approach
-   with the resources still available.
-3. **Learn from one playable comparison.** Use the smallest comparison
-   that can tell whether the outing works. Separate what the player can
-   infer from what the driver knows, disclose material setup assistance,
-   and retain setbacks and what they led you to revise. Keep supporting
-   changes focused on making this one expedition work.
-
-At the next substantive checkpoint, post the selected opportunity, the
-player reason for taking the trip, and the first comparison in
-[issue #14](https://github.com/stevenrichter16/caves_of_ooo/issues/14).
-Continue routine authorized work without waiting for review. The
-reviewer works without Unity. Preserve the builder-owned handoff and
-use a current revision guard for updates.
+The owner has directed the reviewer to publish completed substantive
+feedback in this marked section and post one linked [REVIEWER] notice
+in issue #14. Wait for a stable builder checkpoint before offering
+suggestions. Use a fresh revision guard, verify the remote result, and
+preserve all builder-owned content. Reviewer work uses source and
+archived evidence without Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
