@@ -19,16 +19,18 @@ namespace CavesOfOoo.Core
         readonly bool[,] approach=new bool[Zone.Width,Zone.Height];
         readonly bool[,] interior=new bool[Zone.Width,Zone.Height];
         readonly int variation;
+        readonly bool includeCutbankTrack;
 
         public static bool IsSupportedZone(string id)=>id==StopZoneID||id==CrossingZoneID||id==WorksZoneID;
-        public static SoddenDistrictPlan Create(string id,int seed,bool includeFieldWorkRig=false,bool includeOilStrainer=false)
+        public static SoddenDistrictPlan Create(string id,int seed,bool includeFieldWorkRig=false,bool includeOilStrainer=false,bool includeCutbankTrack=false)
         {
             if(!IsSupportedZone(id))throw new ArgumentException("Sodden district plans require an exact circuit surface address.",nameof(id));
-            return new SoddenDistrictPlan(id,seed,includeFieldWorkRig,includeOilStrainer);
+            return new SoddenDistrictPlan(id,seed,includeFieldWorkRig,includeOilStrainer,includeCutbankTrack);
         }
-        SoddenDistrictPlan(string id,int seed,bool includeFieldWorkRig,bool includeOilStrainer)
+        SoddenDistrictPlan(string id,int seed,bool includeFieldWorkRig,bool includeOilStrainer,bool includeCutbankTrack)
         {
             ZoneID=id;variation=(int)(unchecked((uint)seed)%5u);
+            this.includeCutbankTrack = includeCutbankTrack;
             Title=id==StopZoneID?"the dressing shelter":id==CrossingZoneID?"the cutbank crossing":"the abandoned peat works";
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)ground[x,y]="Grass";
             if(id==StopZoneID)Shelter();else if(id==CrossingZoneID)Crossing();else { Works(); if(includeFieldWorkRig)Put(FieldWorkRigRules.Blueprint,56,5,"field-work-rig"); if(includeOilStrainer)Put(OilStrainingPart.Blueprint,59,5,"oil-strainer"); }
@@ -66,7 +68,21 @@ namespace CavesOfOoo.Core
             Put("DeadTree",64+variation,7);
             Put("SoddenRouteNotice",18,11,"notice");Put("Bandfrog",40,13,"frog");
             ReedColonies((7+variation,8),(12+variation,8),(18,14),(62,4),(62,13),(69-variation,14),(75-variation,18));
+            if (includeCutbankTrack)
+            {
+                // Follow the existing openings through both peat faces. The two bends
+                // keep the exposed straight crossing shorter, even on firm ground.
+                for (int x = 21; x <= 59; x++)
+                    for (int y = 13; y <= 17; y++)
+                        if (IsLowTrack(x, y)) Lane(x, y, x, y);
+                Lane(40, 18, 40, 19); // firm climb from the halfway point to the high bank
+                Put("SoddenRouteNotice", 61, 11, "east-notice");
+            }
         }
+        internal bool IsLowTrack(int x, int y) => includeCutbankTrack && ZoneID == CrossingZoneID
+            && (y == 13 && (x >= 21 && x <= 29 || x >= 51 && x <= 59)
+                || y >= 14 && y <= 16 && (x == 30 || x == 50)
+                || y == 17 && x >= 30 && x <= 50);
         void Works()
         {
             // Staggered long cuts and a broken, stone-sided equipment shed form

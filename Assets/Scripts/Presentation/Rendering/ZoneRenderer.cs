@@ -891,11 +891,20 @@ namespace CavesOfOoo.Rendering
             bool posy = zone?.ZoneID == BiomeCropPlacement.PosyOutskirts;
             bool gleaners = zone?.ZoneID == GleanersDistrict.SurfaceID;
             bool brineRim = zone?.ZoneID == BrineRimStockPart.Site;
-            if (!allotment && !posy && !gleaners && !brineRim && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
+            bool cutbank = zone?.ZoneID == SoddenDistrictPlan.CrossingZoneID;
+            if (!allotment && !posy && !gleaners && !brineRim && !cutbank && zone?.ZoneID != SpreadExplorationWorksites.NorthWorksZoneID) return;
             int tick = WorldClock.CurrentTick;
             int previousTick = _fieldOpportunityPaintTick;
             if (tick == previousTick) return;
             _fieldOpportunityPaintTick = tick;
+            if (cutbank)
+            {
+                if (previousTick < 0 || previousTick / RegionalWeather.WindowTicks != tick / RegionalWeather.WindowTicks)
+                    foreach (var owner in zone.GetReadOnlyEntitiesWithPart<WalkingFootingPart>())
+                        if (owner.GetPart<WalkingFootingPart>().RainOnly && zone.GetEntityCell(owner) is { Explored: true, IsVisible: true } cell)
+                            MarkCellDirty(cell, "Cutbank peat after weather change");
+                return;
+            }
             if (brineRim)
             {
                 foreach (var owner in zone.GetReadOnlyEntitiesWithPart<BrineRimStockPart>())

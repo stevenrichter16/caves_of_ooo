@@ -8,6 +8,8 @@ namespace CavesOfOoo.Core
     public static class SoddenDistrict
     {
         public const int FirstVersion=14;
+        private const int CutbankTrackVersion = 33;
+        internal const string LowTrackNotice = "CutbankTrackNotice";
         public static bool Retain(string id)=>SoddenDistrictPlan.IsSupportedZone(id);
 
         // Visited sites keep their original saved notices. Correct only their stock route directions at read time.
@@ -18,6 +20,16 @@ namespace CavesOfOoo.Core
                 return text;
 
             var cell = zone.GetEntityPosition(owner);
+            if (owner.BlueprintName == "SoddenRouteNotice" && owner.HasTag(LowTrackNotice)
+                && (cell == (18, 11) && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice"
+                    || cell == (61, 11) && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "east-notice"))
+            {
+                var weather = RegionalWeather.Current(zone, WorldClock.CurrentTick, RegionalWeather.PolicyVersion);
+                string now = !weather.Valid ? null : weather.Raining
+                    ? "Rain is softening the low peat track. If it holds, the high south bank is the quicker dry crossing."
+                    : "Fair weather. While the low peat track stays firm, it saves time over the high south bank.";
+                return now == null ? text : now + "\n\n" + text;
+            }
             if (owner.BlueprintName == "SoddenRouteNotice" && cell == (18, 11)
                 && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice")
             {
@@ -64,7 +76,7 @@ namespace CavesOfOoo.Core
             internal Attempt(OverworldZoneManager owner,string zoneID)
             {
                 manager=owner;plan=owner.Exploration;map=owner.WorldMap;id=zoneID;
-                Builder=new SoddenDistrictBuilder(owner.WorldSeed){ConfigureStop=Configure};
+                Builder=new SoddenDistrictBuilder(owner.WorldSeed, plan.Version >= CutbankTrackVersion){ConfigureStop=Configure};
             }
             void Configure(Zone zone,Entity worker)
             {

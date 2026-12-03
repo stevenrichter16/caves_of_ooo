@@ -20,6 +20,7 @@ namespace CavesOfOoo.Core
         /// Called once before the packet's final receipt is captured.</summary>
         public Action<Zone,Entity> ConfigureStop;
         readonly int seed;
+        readonly bool includeCutbankTrack;
         Func<bool> finalProof;
         HashSet<Entity> finalOwners;
         HashSet<(int x,int y)> finalReservations;
@@ -29,7 +30,11 @@ namespace CavesOfOoo.Core
             "PeatMalletHeadComponent","GroundwireScreen","OakHaftComponent","LeatherBindingComponent"};
         static readonly string[] worksStock={"LeatherBoots","Buckler","KnotflaxCord","KnotflaxCord",
             "PeatMalletHeadComponent","GroundwireScreen","OakHaftComponent","LeatherBindingComponent"};
-        public SoddenDistrictBuilder(int seed){this.seed=seed;}
+        public SoddenDistrictBuilder(int seed, bool includeCutbankTrack = false)
+        {
+            this.seed = seed;
+            this.includeCutbankTrack = includeCutbankTrack;
+        }
 
         /// <summary>Require the complete finite circuit content before selecting
         /// a bespoke pipeline. Missing packs must retain the ordinary wilderness.</summary>
@@ -45,7 +50,7 @@ namespace CavesOfOoo.Core
         {
             if(zone==null||rng==null||!SoddenDistrictPlan.IsSupportedZone(zone.ZoneID)||zone.EntityCount!=0
                 ||SourceZone!=null||!SupportsContent(factory))return Reject(zone,"invalid-empty-source-or-content");
-            var plan=SoddenDistrictPlan.Create(zone.ZoneID,seed,zone.ZoneID==SoddenDistrictPlan.WorksZoneID && FieldWorkRigRules.ContentAvailable(factory),zone.ZoneID==SoddenDistrictPlan.WorksZoneID && OilStrainingPart.ContentAvailable(factory));
+            var plan=SoddenDistrictPlan.Create(zone.ZoneID,seed,zone.ZoneID==SoddenDistrictPlan.WorksZoneID && FieldWorkRigRules.ContentAvailable(factory),zone.ZoneID==SoddenDistrictPlan.WorksZoneID && OilStrainingPart.ContentAvailable(factory),includeCutbankTrack);
             var priorReservations=new HashSet<(int x,int y)>(zone.GenReservedCells);
             var staged=new List<(Entity owner,int x,int y)>();var added=new List<Entity>();
             var created=new Dictionary<Entity,(string id,string blueprint)>();var ids=new HashSet<string>(StringComparer.Ordinal);
@@ -66,21 +71,25 @@ namespace CavesOfOoo.Core
                 {
                     var floor=Make(plan.GroundAt(x,y));
                     if(plan.ObjectAt(x,y)=="SumpsieveCrop"){floor.SetTag("Plantable");floor.AddPart(new CultivatedSoilPart());}
-                    if (plan.IsSoftFooting(x, y))
+                    bool lowTrack = plan.IsLowTrack(x, y);
+                    if (lowTrack || plan.IsSoftFooting(x, y))
                     {
-                        floor.AddPart(new WalkingFootingPart { ExtraStepEnergy = TurnManager.ActionThreshold / 2 });
-                        floor.GetPart<RenderPart>().DisplayName = "soft peat";
+                        floor.AddPart(new WalkingFootingPart { ExtraStepEnergy = TurnManager.ActionThreshold / 2, RainOnly = lowTrack });
+                        if (lowTrack) floor.Properties[RoleKey] = "low-track";
+                        floor.GetPart<RenderPart>().DisplayName = lowTrack ? "low peat track" : "soft peat";
                         floor.GetPart<RenderPart>().ColorString = "&y";
                         var reader = floor.GetPart<ExaminablePart>();
                         if (reader == null) { reader = new ExaminablePart(); floor.AddPart(reader); }
-                        reader.Description = "Your boots sink into the soft peat. Crossing takes longer. The track and duckboards to the north are firm.";
+                        reader.Description = lowTrack
+                            ? "Peat cutters wore this path through the mire. Halfway across, a short spur climbs south to the high bank."
+                            : "Your boots sink into the soft peat. Crossing takes longer. The track and duckboards to the north are firm.";
                     }
                     if(!Valid(floor,plan.GroundAt(x,y)))throw new InvalidOperationException("invalid-ground");
                     staged.Add((floor,x,y));detachedProofs.Add(SpreadGenerationReceipt.CaptureDetachedState(floor));
                     string bp=plan.ObjectAt(x,y);if(bp==null)continue;
                     var owner=Make(bp);string role=plan.RoleAt(x,y);
                     if(role!=null)owner.Properties[RoleKey]=role;
-                    if(role=="notice")DescribeNotice(owner,zone.ZoneID);
+                    if(role=="notice" || role=="east-notice")DescribeNotice(owner,zone.ZoneID);
                     if(role=="keeper")owner.GetPart<RenderPart>().DisplayName="shelter peat-cutter";
                     if(role=="keeper"||role=="frog")
                     {
@@ -240,7 +249,7 @@ namespace CavesOfOoo.Core
             }
             return true;
         }
-        static void DescribeNotice(Entity notice,string id)
+        void DescribeNotice(Entity notice,string id)
         {
             var text=notice.GetPart<ExaminablePart>();if(text==null){text=new ExaminablePart();notice.AddPart(text);}
             notice.GetPart<RenderPart>().DisplayName=id==SoddenDistrictPlan.StopZoneID?"dressing shelter route notice":id==SoddenDistrictPlan.CrossingZoneID?"cutbank crossing route notice":"abandoned works tally";
@@ -249,6 +258,18 @@ namespace CavesOfOoo.Core
                 :id==SoddenDistrictPlan.CrossingZoneID
                 ?"The dressing shelter is west; the abandoned works are east. A scarlet-banded frog rests beside the direct mire crossing; striking its caustic skin can poison you. Raised boards turn north around the cut; the southern bank also stays dry. Both detours are longer. Heating mire can release poisonous marsh gas. Leather boots are armor, not protection from the mire."
                 :"The works are abandoned. The broken frame still holds four sound lengths of timber; take it apart once. Two lengths will brace the dressing bench two stretches west, beyond the cutbank crossing. Boots, a buckler and two knotflax cords remain in the equipment locker. Its peat mallet head can stun a foe but deals little damage and struggles against armor. An oak haft and leather binding complete an assembly kit. A groundwire screen offers 50 electric resistance while held in one hand; it provides no physical armor and cannot protect you from mire or marsh gas. The dry work lane stays clear of the far copse, where a maw-toad waits.";
+            if (!includeCutbankTrack) return;
+            if (id == SoddenDistrictPlan.CrossingZoneID)
+            {
+                notice.SetTag(SoddenDistrict.LowTrackNotice);
+                text.Text = "The low track starts just south of the straight mire crossing. A firm spur halfway leads to the free high south bank. "
+                    + "When the north post is staffed, ask before crossing its boards. Shelter west, timber works east.\n\n"
+                    + "The straight crossing is wet. Leather boots cannot protect you from mire. Heating it can release poisonous marsh gas. "
+                    + "Striking the bandfrog can poison you.";
+            }
+            else
+                text.Text = "Bring a sound hatchet in your pack or hand to cut timber at the works. At Cutbank the low peat track is firm in fair weather. "
+                    + "If rain holds, the high south bank is quicker.\n\n" + text.Text;
         }
         static bool Reject(Zone zone,string reason)
         {Diag.Record("worldgen","SoddenDistrictRejected",payload:new{zoneId=zone?.ZoneID,reason});return false;}
