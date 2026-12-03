@@ -1,0 +1,286 @@
+{
+  "archivedFiles": {
+    "bay-gap.png": {
+      "bytes": 174727,
+      "sha256": "0c510fc47edffb4a26c73054b5353efc9b90faaf637b5c9c4040f97c2b24ea73"
+    },
+    "bay-lift-offer.png": {
+      "bytes": 249461,
+      "sha256": "88c52d8fa603c8aa4bfbffe8a3778cd0aabcb122e72c57aa0c08aa2d8e4ecbb0"
+    },
+    "bay-native-completed.json.gz": {
+      "bytes": 18060,
+      "sha256": "29df5f6d7fa5741d4b264b7ca365270d251c34c347314b601d0fde5cb77546df"
+    },
+    "bay-relay-offer.png": {
+      "bytes": 222559,
+      "sha256": "b8922acf613cbbc1f51556741f3b22e0c610f07d49c02cca0ca510856ea1ab84"
+    },
+    "bay-restored-crossing.png": {
+      "bytes": 173648,
+      "sha256": "ab130b68fff11bfb6cfcbaa5713322fdd6394ee92e7f68e4805e1841d772bea5"
+    },
+    "bay-returned-gap.png": {
+      "bytes": 170088,
+      "sha256": "094b227be21a83ee52b61638ed8f4d9d1486f9437e4944869d65a69fcea1f7f7"
+    },
+    "campaign-west-bridge-bay-cache.json": {
+      "bytes": 407,
+      "sha256": "e4897b50934ddbf94adf6af54f70b6a83aac9456d914ebfd1a640e10afa77159"
+    },
+    "campaign-west-bridge-bay-cache.sav.gz": {
+      "bytes": 987420,
+      "sha256": "048ea257b616b4933a363aee9b47246280c747ad3d5f49f83ec1a20383741bad"
+    },
+    "campaign-west-bridge-camp-and-gap.json": {
+      "bytes": 407,
+      "sha256": "ea94fef4efcab0575c2cc0184f3804173470ea142e8b56c9d85c3efea4141c28"
+    },
+    "campaign-west-bridge-camp-and-gap.sav.gz": {
+      "bytes": 987260,
+      "sha256": "6da61c914c63c3ffdb4e3a37bb42933502e042b170d8326383fe6c14c75c1441"
+    },
+    "campaign-west-bridge-open-bay.json": {
+      "bytes": 407,
+      "sha256": "dacd3ff19784d038c438a2393f1e27781abe102981799b9912e5bf92e1527b9f"
+    },
+    "campaign-west-bridge-open-bay.sav.gz": {
+      "bytes": 937212,
+      "sha256": "85cc0b530fee80abe269f6185ca5eae73a1b07386b46e9c384cbe27a1719d753"
+    },
+    "campaign-west-bridge-relaid.json": {
+      "bytes": 407,
+      "sha256": "17b5a9b7f5d36cd310b328f7ab049d4d7738b7f71dae90e6c26befd3864af10b"
+    },
+    "campaign-west-bridge-relaid.sav.gz": {
+      "bytes": 936876,
+      "sha256": "bee7dae351ab0fb05f96f7a8b3c4296c527343ea5e48e754305b0be1b9f5c867"
+    },
+    "west-bridge-bay-camp-return.png": {
+      "bytes": 171271,
+      "sha256": "7f0b2334362962aadf9866850fe5b4085470f8804dd0ac8ab96b0cf0fe903f9d"
+    }
+  },
+  "assemblyAtArchive": {
+    "bytes": 13547008,
+    "relativeToClone": "Library/ScriptAssemblies/CavesOfOoo.dll",
+    "sha256": "331873ac9c03451f30ebbad31c97e91804a08a05199dcc12ddacf8adc3bc868c"
+  },
+  "checkpointPairs": [
+    {
+      "archived": true,
+      "files": {
+        "campaign-west-bridge-open-bay.json": {
+          "bytes": 407,
+          "sha256": "dacd3ff19784d038c438a2393f1e27781abe102981799b9912e5bf92e1527b9f"
+        },
+        "campaign-west-bridge-open-bay.sav.gz": {
+          "bytes": 937212,
+          "sha256": "85cc0b530fee80abe269f6185ca5eae73a1b07386b46e9c384cbe27a1719d753"
+        }
+      },
+      "stage": "open-bay",
+      "tick": 8930,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "archived": true,
+      "files": {
+        "campaign-west-bridge-relaid.json": {
+          "bytes": 407,
+          "sha256": "17b5a9b7f5d36cd310b328f7ab049d4d7738b7f71dae90e6c26befd3864af10b"
+        },
+        "campaign-west-bridge-relaid.sav.gz": {
+          "bytes": 936876,
+          "sha256": "bee7dae351ab0fb05f96f7a8b3c4296c527343ea5e48e754305b0be1b9f5c867"
+        }
+      },
+      "stage": "relaid",
+      "tick": 8950,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "archived": false,
+      "files": {
+        "campaign-west-bridge-bay-packed.json": {
+          "bytes": 407,
+          "sha256": "65af64ed7476d78388b245b52cedf9397fb291d1e85566d574b02fdf7ce4f687"
+        },
+        "campaign-west-bridge-bay-packed.sav.gz": {
+          "bytes": 937308,
+          "sha256": "6a1e6bb638885694af3ff3f0ff7a4cca413a42883d2bb4f1af46268a531fa805"
+        }
+      },
+      "stage": "bay-packed",
+      "tick": 8940,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "archived": true,
+      "files": {
+        "campaign-west-bridge-bay-cache.json": {
+          "bytes": 407,
+          "sha256": "e4897b50934ddbf94adf6af54f70b6a83aac9456d914ebfd1a640e10afa77159"
+        },
+        "campaign-west-bridge-bay-cache.sav.gz": {
+          "bytes": 987420,
+          "sha256": "048ea257b616b4933a363aee9b47246280c747ad3d5f49f83ec1a20383741bad"
+        }
+      },
+      "stage": "bay-cache",
+      "tick": 9070,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "archived": false,
+      "files": {
+        "campaign-west-bridge-bay-return.json": {
+          "bytes": 407,
+          "sha256": "396581e55517cbbe12f0d7392fe43a40f12598292c9d12250fab56e0e8ca1a1d"
+        },
+        "campaign-west-bridge-bay-return.sav.gz": {
+          "bytes": 987587,
+          "sha256": "b3f197dff5cfd256f624a58fc8b77641f5bdd0b4959ba3bb65638ca4dc39ce3b"
+        }
+      },
+      "stage": "bay-return",
+      "tick": 9080,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "archived": true,
+      "files": {
+        "campaign-west-bridge-camp-and-gap.json": {
+          "bytes": 407,
+          "sha256": "ea94fef4efcab0575c2cc0184f3804173470ea142e8b56c9d85c3efea4141c28"
+        },
+        "campaign-west-bridge-camp-and-gap.sav.gz": {
+          "bytes": 987260,
+          "sha256": "6da61c914c63c3ffdb4e3a37bb42933502e042b170d8326383fe6c14c75c1441"
+        }
+      },
+      "stage": "camp-and-gap",
+      "tick": 9260,
+      "zone": "Overworld.3.6.0"
+    }
+  ],
+  "checksPassed": 10,
+  "checksRequired": 10,
+  "complete": true,
+  "mode": "ordinary-bridge-bay",
+  "reportRaw": {
+    "bytes": 387401,
+    "sha256": "e5ddd8ef589a9c0eb5c81595a3b1ca83ea45d15a4f6ed9a824ce9f037b1bcca0"
+  },
+  "run": "bf3cae66375d43448129c1257aa3c066",
+  "screenshots": [
+    {
+      "archived": true,
+      "bytes": 249461,
+      "filename": "bay-lift-offer.png",
+      "height": 1173,
+      "sha256": "88c52d8fa603c8aa4bfbffe8a3778cd0aabcb122e72c57aa0c08aa2d8e4ecbb0",
+      "width": 2311
+    },
+    {
+      "archived": true,
+      "bytes": 174727,
+      "filename": "bay-gap.png",
+      "height": 1173,
+      "sha256": "0c510fc47edffb4a26c73054b5353efc9b90faaf637b5c9c4040f97c2b24ea73",
+      "width": 2311
+    },
+    {
+      "archived": true,
+      "bytes": 222559,
+      "filename": "bay-relay-offer.png",
+      "height": 1173,
+      "sha256": "b8922acf613cbbc1f51556741f3b22e0c610f07d49c02cca0ca510856ea1ab84",
+      "width": 2311
+    },
+    {
+      "archived": true,
+      "bytes": 173648,
+      "filename": "bay-restored-crossing.png",
+      "height": 1173,
+      "sha256": "ab130b68fff11bfb6cfcbaa5713322fdd6394ee92e7f68e4805e1841d772bea5",
+      "width": 2311
+    },
+    {
+      "archived": true,
+      "bytes": 171271,
+      "filename": "west-bridge-bay-camp-return.png",
+      "height": 1173,
+      "sha256": "7f0b2334362962aadf9866850fe5b4085470f8804dd0ac8ab96b0cf0fe903f9d",
+      "width": 2311
+    },
+    {
+      "archived": true,
+      "bytes": 170088,
+      "filename": "bay-returned-gap.png",
+      "height": 1173,
+      "sha256": "094b227be21a83ee52b61638ed8f4d9d1486f9437e4944869d65a69fcea1f7f7",
+      "width": 2311
+    }
+  ],
+  "sourceFilesAtArchive": {
+    "Assets/Editor/Scenarios/SpreadDiscoveryNativeBatch.cs": {
+      "checkout": "45d9e90dcd4fde84b04f33b2691d10ac5973620001f26d45e1b6f02e1f291479",
+      "clone": "45d9e90dcd4fde84b04f33b2691d10ac5973620001f26d45e1b6f02e1f291479"
+    },
+    "Assets/Resources/SceneArt/Morrowfast/MorrowfastScene.shader": {
+      "checkout": "fc873fc22e14ede37bda9770e0a798253ccf05aaad9acd0835819b3a5fd3c9ad",
+      "clone": "fc873fc22e14ede37bda9770e0a798253ccf05aaad9acd0835819b3a5fd3c9ad"
+    },
+    "Assets/Scripts/Gameplay/World/MorrowfastBridgeBay.cs": {
+      "checkout": "43044acdd96d9ac5170ebf943548c4e8842cd718a38d8be311f8181a090306ae",
+      "clone": "43044acdd96d9ac5170ebf943548c4e8842cd718a38d8be311f8181a090306ae"
+    },
+    "Assets/Scripts/Gameplay/World/MorrowfastPropPart.cs": {
+      "checkout": "9f0ffa0b5a2e2c5480d4462824e2dd97051218f7676d19f2b05ba3d28b7bd69a",
+      "clone": "9f0ffa0b5a2e2c5480d4462824e2dd97051218f7676d19f2b05ba3d28b7bd69a"
+    },
+    "Assets/Scripts/Gameplay/World/MorrowfastSceneRuntime.cs": {
+      "checkout": "d846169c0b9e86464a888d4839a09f46332167c42fe719d704074df2a6cbd785",
+      "clone": "d846169c0b9e86464a888d4839a09f46332167c42fe719d704074df2a6cbd785"
+    },
+    "Assets/Scripts/Presentation/Rendering/FlatPixelFallbackCatalog.cs": {
+      "checkout": "1c91660c219f58ced974ffcda18a192b3eba230d8051d2b3af5510e6c7151506",
+      "clone": "1c91660c219f58ced974ffcda18a192b3eba230d8051d2b3af5510e6c7151506"
+    },
+    "Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs": {
+      "checkout": "268f05bab98609aa2750533e1605b8f9cf2625e863d8963c75917cfa24d60d29",
+      "clone": "268f05bab98609aa2750533e1605b8f9cf2625e863d8963c75917cfa24d60d29"
+    },
+    "Assets/Scripts/Presentation/Rendering/FlatPixelMorrowfastRiverCatalog.cs": {
+      "checkout": "da8f510f9381d148070226ea944584c8955524a4aec4e2545f9a670e6692f217",
+      "clone": "da8f510f9381d148070226ea944584c8955524a4aec4e2545f9a670e6692f217"
+    },
+    "Assets/Scripts/Presentation/Rendering/MorrowfastScenePresenter.cs": {
+      "checkout": "c40aa5ddaf0a2e3323550afc49a125a6208f9433e25ae204ac3346852310683c",
+      "clone": "c40aa5ddaf0a2e3323550afc49a125a6208f9433e25ae204ac3346852310683c"
+    },
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.WestBridge.cs": {
+      "checkout": "d5109fa0d907dd5ac2a7fe745a6e34a6ef27cd1450fccee2fe64dde89916f522",
+      "clone": "d5109fa0d907dd5ac2a7fe745a6e34a6ef27cd1450fccee2fe64dde89916f522"
+    },
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.WestBridgeBay.cs": {
+      "checkout": "8aab63f68d54f7ed4532539162bf388deaaf8e1a841101f53994a294db34a1f4",
+      "clone": "8aab63f68d54f7ed4532539162bf388deaaf8e1a841101f53994a294db34a1f4"
+    },
+    "Assets/Scripts/Scenarios/Custom/SpreadDiscoveryNativePlayer.cs": {
+      "checkout": "b9b2a65adfa859450152eb9fb31981f4eea35566e1a6f11484ab9ebb414ecb6f",
+      "clone": "b9b2a65adfa859450152eb9fb31981f4eea35566e1a6f11484ab9ebb414ecb6f"
+    }
+  },
+  "sourcePair": {
+    "bay-source/Quick.json": {
+      "bytes": 407,
+      "sha256": "01a09ac3bf6b9bd828149e04e4b6b8212015d3122da69599d28ea520af963738"
+    },
+    "bay-source/Quick.sav.gz": {
+      "bytes": 936300,
+      "sha256": "19e398513552fb00dea24024c30ee5a5c712629904cd287af61b656f5abf22ae"
+    }
+  }
+}

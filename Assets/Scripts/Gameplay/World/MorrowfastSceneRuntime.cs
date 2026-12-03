@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
             {
                 var owner=FindOwner(zone,o.id);
                 if(o.kind=="bridge")
-                {if(!opaqueOnly&&!BridgeAtAnchor(zone,o,owner))return s.ParentEntity;continue;}
+                {if(!opaqueOnly&&!BridgeSupports(cell,o,owner))return s.ParentEntity;continue;}
                 if(owner==null||owner==ignoring)continue;
                 if(o.kind=="door"){if(!s.DoorIsOpen(o.id))return owner;continue;}
                 if(opaqueOnly||!o.blocksMovement)continue;
@@ -85,6 +85,24 @@ namespace CavesOfOoo.Core
                 && owner.ID == OwnerPrefix + spec.id
                 && zone.GetEntityPosition(owner) == (spec.anchorX, spec.anchorY);
 
+        private static bool BridgeSupports(Cell cell, MorrowfastSceneDefinition.OwnerSpec spec, Entity owner)
+            => BridgeAtAnchor(cell.ParentZone, spec, owner)
+                && !(spec.id == "western-footbridge" && cell.X == spec.anchorX
+                    && (cell.Y == spec.anchorY || cell.Y == spec.anchorY - 1)
+                    && owner.GetPart<MorrowfastPropPart>().MiddleBayLifted);
+
+        // The retained owner still handles repairs from either bank. Its intact
+        // bridge icon must not cover the visible river at its physical anchor.
+        internal static bool ShowsLiftedWestBay(Zone zone, Entity owner)
+        {
+            if (owner?.GetPart<MorrowfastPropPart>() is not { MiddleBayLifted: true, ComponentId: "western-footbridge" }
+                || FindOwner(zone, "western-footbridge") != owner) return false;
+            var spec = MorrowfastSceneDefinition.Load()?.FindOwner("western-footbridge");
+            return spec != null && BridgeAtAnchor(zone, spec, owner)
+                && CellStatusReadout.IsDisclosedCell(zone, zone.GetEntityCell(owner))
+                && owner.GetPart<RenderPart>()?.Visible == true;
+        }
+
         internal static Entity BridgeDeckAt(Cell cell)
         {
             var zone = cell?.ParentZone;
@@ -95,7 +113,7 @@ namespace CavesOfOoo.Core
             {
                 if (spec.kind != "bridge") continue;
                 var bridge = FindOwner(zone, spec.id);
-                if (BridgeAtAnchor(zone, spec, bridge)) return bridge;
+                if (BridgeSupports(cell, spec, bridge)) return bridge;
             }
             return null;
         }

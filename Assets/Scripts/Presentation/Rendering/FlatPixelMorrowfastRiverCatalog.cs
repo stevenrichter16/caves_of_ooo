@@ -86,7 +86,7 @@ namespace CavesOfOoo.Rendering
             foreach (var p in bridge.bridgeSupport) if (p.x == x && p.y == y) return true;
             return false;
         }
-        bool DisclosedSupport(Zone zone, int x, int y) => Support(x, y) && WaterOwner(zone, x, y, out _);
+        bool DisclosedSupport(Zone zone, int x, int y) => Support(x, y) && WaterOwner(zone, x, y, out _) && MorrowfastSceneRuntime.BridgeDeckAt(zone.GetCell(x, y)) != null;
 
         public Tile Bridge(Zone zone, int x, int y)
         {

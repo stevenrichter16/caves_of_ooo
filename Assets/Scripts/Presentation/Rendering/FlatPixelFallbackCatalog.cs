@@ -111,7 +111,8 @@ namespace CavesOfOoo.Rendering
             foreach (Entity candidate in cell.Occupants)
             {
                 if (!CurrentOwner(zone, cell, candidate, out RenderPart render)
-                    || remembered && !CanRemember(candidate, render)) continue;
+                    || remembered && !CanRemember(candidate, render)
+                    || !remembered && candidate.BlueprintName == "MorrowfastSceneProp" && MorrowfastSceneRuntime.ShowsLiftedWestBay(zone, candidate)) continue;
                 if (render.RenderLayer >= topLayer)
                 {
                     owner = candidate;

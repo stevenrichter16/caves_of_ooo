@@ -29,6 +29,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
         public static void LaunchAllotmentRain() => LaunchSharedSite("allotment");
         public static void LaunchWestBridge() => LaunchSharedSite("west-bridge");
+        public static void LaunchBridgeBay() => LaunchSharedSite("bridge-bay");
 
         static void LaunchSharedSite(string site)
         {
@@ -290,7 +291,8 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "west-bridge") driver.InitializeWestBridge(new ScenarioContext(zone, factory, player, turns));
+            if (sharedSite == "bridge-bay") driver.InitializeBridgeBay(new ScenarioContext(zone, factory, player, turns));
+            else if (sharedSite == "west-bridge") driver.InitializeWestBridge(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "allotment") driver.InitializeAllotmentRain(new ScenarioContext(zone, factory, player, turns));
             else if (Enum.TryParse(SessionState.GetString(Prefix + "saltTrial", ""), true, out SpreadDiscoveryNativePlayer.WellmeetTrial trial) && trial != SpreadDiscoveryNativePlayer.WellmeetTrial.None)
                 driver.InitializeWellmeetTrial(new ScenarioContext(zone, factory, player, turns), trial);

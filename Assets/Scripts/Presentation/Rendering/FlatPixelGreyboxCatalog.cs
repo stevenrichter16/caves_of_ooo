@@ -665,6 +665,18 @@ namespace CavesOfOoo.Rendering
             => cell != null && cell.ParentZone == zone && zone.GetCell(cell.X, cell.Y) == cell
                 && owner.SpatialZone == zone && zone.GetEntityCell(owner) == cell && cell.Objects.Contains(owner);
 
+        private bool TryGetRemainingBridgeSprite(Zone zone, Entity bridge, int x, int y, out Sprite sprite)
+        {
+            sprite = null;
+            var cell = zone.GetEntityCell(bridge);
+            if (cell == null || cell != zone.GetCell(x, y)) return false;
+            var catalog = SettlementGroundArtFor(zone);
+            var approach = catalog?.MorrowfastBridge(zone, cell.X - 1, cell.Y)
+                ?? catalog?.MorrowfastBridge(zone, cell.X + 1, cell.Y);
+            sprite = approach?.sprite;
+            return sprite != null;
+        }
+
         /// <summary>Borrow the exact subject's current sprite without selecting a
         /// cell occupant. This is semantic artwork only; the caller must authorize
         /// its world/inventory document and presentation context first.</summary>
@@ -675,6 +687,8 @@ namespace CavesOfOoo.Rendering
             if (_disposed || owner == null) return false;
             var render = owner.GetPart<RenderPart>();
             if (render == null || render.ParentEntity != owner || !render.Visible) return false;
+            if (owner.BlueprintName == "MorrowfastSceneProp" && MorrowfastSceneRuntime.ShowsLiftedWestBay(owner.SpatialZone, owner))
+                return TryGetRemainingBridgeSprite(owner.SpatialZone, owner, x, y, out sprite);
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(owner))
             {
                 if (_openingArt.TryResolvePortableCrop(owner, out var cropTile))
@@ -1809,6 +1823,8 @@ namespace CavesOfOoo.Rendering
                 sprite = boardTile.sprite;
                 return sprite != null;
             }
+            if (subject?.BlueprintName == "MorrowfastSceneProp" && MorrowfastSceneRuntime.ShowsLiftedWestBay(zone, subject))
+                return TryGetRemainingBridgeSprite(zone, subject, x, y, out sprite);
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(subject))
             {
                 if (_openingArt.TryResolvePortableCrop(subject, out var cropTile))

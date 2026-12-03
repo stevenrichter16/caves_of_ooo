@@ -8,7 +8,7 @@ added together. No result below establishes an upper limit on capability.
 
 ## DL-017 · Changing one site affects two activities (in progress)
 
-A generated-field comparison retired the wider Morrowfast catch-cloth before implementation. The existing well could fill a twelve-measure flask after one repair, and an ordinary keyboard traveler collected three while growing two sprigs. In the next comparison the same camp box could be made by bartering in town or walking to free timber. The consequences for a working camp or a delivery under live travel remain open. [Campaign](DL-017.md) · [Allotment replay](evidence/2026-12-03-allotment-rain/native-field.md) · [Bridge alternatives](evidence/2026-12-03-west-bridge/baseline-control.md)
+The earlier allotment comparison retired the wider catch-cloth after the traveler collected water and raised a harvest together. At the west bridge, lifting three boards let the earned traveler build a working camp box in four paid actions. Keeping the original route open took 27 actions with barter or 70 on a field trip that cost 27 HP. In separate saved cargo situations the same physical gap held up a real paid job on the west bank. Relaying released its original cargo and wages. Waiting four worker actions before lifting preserved delivery and the timber. The link has been observed in guided camp play and matched production freight replays. A single guided booking on the timber traveler and unaided discovery remain open. [Campaign](DL-017.md) · [Camp, bridge and alternatives](evidence/2026-12-03-west-bridge/bridge-bay.md) · [Freight custody](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
 
 ## DL-016 · Comparing earned investments (accepted within the demonstrated scope)
 

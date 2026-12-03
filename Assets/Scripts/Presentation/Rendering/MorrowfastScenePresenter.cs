@@ -22,6 +22,7 @@ namespace CavesOfOoo.Rendering
             public Color32[] Pixels;
             public Vector2 SourcePosition;
             public float SourceDepth,VisibleFog;
+            public RectInt BridgeGap;
             public Entity Owner;
             public bool Ground,Transient;
         }
@@ -209,7 +210,16 @@ namespace CavesOfOoo.Rendering
                     view.VisibleFog=structureFog;
                 view.Sprite.enabled=shown;
                 view.Sprite.transform.position=new Vector3(view.SourcePosition.x+dx,view.SourcePosition.y-dy,view.SourceDepth-dy*.001f);
-                properties.Clear();properties.SetVector("_OwnerFog",new Vector4(view.Ground?0:1,view.VisibleFog,0,0));view.Sprite.SetPropertyBlock(properties);
+                properties.Clear();
+                properties.SetVector("_OwnerFog",new Vector4(view.Ground?0:1,view.VisibleFog,0,0));
+                view.BridgeGap = default;
+                if (view.Spec.kind == "bridge" && MorrowfastSceneRuntime.ShowsLiftedWestBay(CurrentZone, view.Owner))
+                {
+                    view.BridgeGap = new RectInt(authored.x, authored.y - 1, 1, 2);
+                    properties.SetVector("_BridgeGap", new Vector4(view.BridgeGap.xMin, Zone.Height - view.BridgeGap.yMax,
+                        view.BridgeGap.xMax, Zone.Height - view.BridgeGap.yMin));
+                }
+                view.Sprite.SetPropertyBlock(properties);
             }
         }
         private static byte FogByte(Cell cell,float remembered)=>cell==null||!cell.Explored?(byte)0:cell.IsVisible?(byte)255:(byte)Mathf.RoundToInt(remembered*255);
@@ -223,6 +233,7 @@ namespace CavesOfOoo.Rendering
             foreach(var view in views)
             {
                 if(!view.Sprite.enabled||view.Owner==null||view.Layer.role=="interior")continue;
+                if(view.BridgeGap.Contains(new Vector2Int(Mathf.FloorToInt(point.x), Zone.Height-1-Mathf.FloorToInt(point.y))))continue;
                 Vector2 pixel=(point-(Vector2)view.Sprite.transform.position)*PixelsPerCell;
                 int width=view.Layer.bounds[2],height=view.Layer.bounds[3];
                 if(pixel.x<0||pixel.y<0||pixel.x>=width||pixel.y>=height)continue;

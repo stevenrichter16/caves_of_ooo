@@ -1,10 +1,16 @@
 namespace CavesOfOoo.Core
 {
-    public sealed class MorrowfastPropPart : Part
+    public sealed class MorrowfastPropPart : Part, IDescribeQuickWorldState, IInventoryActionReceiptOwner
     {
         public override string Name=>"MorrowfastProp";
         public const string ClearCommand="ClearMorrowfastProp",RoofCommand="ToggleMorrowfastRoof";
         public string ComponentId="";
+        public bool MiddleBayLifted;
+        private bool BayWorkInProgress => ComponentId == "western-footbridge" && MaterialProcessService.IsProtected(ParentEntity);
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 40;
+        public string DescribeState(DescribeContext context) => MorrowfastBridgeBay.Describe(this, context);
+        public bool OwnsInventoryReceipt(string command) => MorrowfastBridgeBay.IsCommand(command);
         private MorrowfastSceneDefinition.OwnerSpec Spec=>MorrowfastSceneDefinition.Load()?.FindOwner(ComponentId);
         private bool Clearable=>Spec!=null&&Spec.mutable&&Spec.kind!="npc"&&Spec.kind!="creature"&&Spec.kind!="door"&&Spec.kind!="roof"&&Spec.kind!="building-shell";
         private const string ServingInStove = "The stove is holding a serving for a guest.";
@@ -14,6 +20,7 @@ namespace CavesOfOoo.Core
             if(e.ID=="GetInventoryActions")
             {
                 var a=e.GetParameter<InventoryActionList>("Actions");
+                MorrowfastBridgeBay.AddActions(this, e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone, a);
                 if (Clearable)
                 {
                     if (HoldsGuestServing) a?.AddDisabled("Clear", "remove component", "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
@@ -24,6 +31,12 @@ namespace CavesOfOoo.Core
             else if(e.ID=="InventoryAction")
             {
                 string cmd=e.GetStringParameter("Command");var actor=e.GetParameter<Entity>("Actor");var zone=e.GetParameter<Zone>("Zone");
+                if (MorrowfastBridgeBay.IsCommand(cmd))
+                {
+                    if (!MorrowfastBridgeBay.Perform(this, actor, zone, cmd, e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
+                    e.Handled=true; return false;
+                }
+                if(cmd==ClearCommand && BayWorkInProgress) return true;
                 if(cmd==ClearCommand){TryRemove(actor,zone);e.Handled=true;return false;}
                 if(cmd==RoofCommand){TrySetRoofLifted(actor,zone,!MorrowfastSceneRuntime.IsRoofLifted(zone,ComponentId));e.Handled=true;return false;}
             }
@@ -32,7 +45,7 @@ namespace CavesOfOoo.Core
         private bool Authorized(Entity actor,Zone zone)=>MorrowfastSceneRuntime.IsValidActor(actor,zone)&&ParentEntity!=null&&MorrowfastSceneRuntime.FindOwner(zone,ComponentId)==ParentEntity&&MorrowfastSceneRuntime.WithinOwnerReach(actor,ParentEntity,zone);
         public bool TryRemove(Entity actor,Zone zone)
         {
-            if(!Clearable||!Authorized(actor,zone))return false;
+            if(!Clearable||!Authorized(actor,zone)||BayWorkInProgress)return false;
             var o=Spec;var at=zone.GetEntityPosition(ParentEntity);
             if(at!=(o.anchorX,o.anchorY)&&o.kind!="stool")return false;
             if (HoldsGuestServing) { MessageLog.Add(ServingInStove); return false; }
