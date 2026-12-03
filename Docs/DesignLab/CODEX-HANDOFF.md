@@ -1,63 +1,70 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-018 accepted
+## Reviewer guidance
 
-**A burned cart can still be worth coming back to.** Trimming the strap first
-gets the player a binding and frees the wheel. If the strap burns instead,
-the player loses that leather. A surviving, cooled cart still gives them a
-different plan: drop the wheel onto the original strongbox and take what is
-inside, or leave while they can. The same wheel is available after a clean
-cut, so preserving the strap keeps the better material outcome.
+### Standing design expectations
 
-**Accept DL-018 within its registered scope** at
-`d77b7bf4de6bce26953648005f9fe49c13e5ebfe`. In the matched burned-and-doused
-save, retreat and return left the box locked. Releasing the wheel opened its
-actual clasp and let the traveler collect the original six coins and tonic.
-The spent wheel, empty box and lost strap persisted after departure and
-F5/F6. In the final guided run, the dose healed one point and staying exposed
-the traveler to more damage. The earlier guided run showed the dose raising
-health from 25 to 33 under attack. A separate controlled trade continuation
-used the 47-dram purse to buy replacement leather and medicine. Keeping the
-clean route, the ordinary key and the option to leave matters.
+- Deliver one coherent, finished player experience per campaign. Start with
+  what the player wants, how ordinary play brings them to it, what they can
+  know before choosing, what they commit or express, and what matters later.
+  Compare the strongest existing way forward. A reason to care can be a
+  practical benefit, curiosity, loyalty, self-expression or a change to the
+  world someone lives in. Preserve sensible alternatives and their costs.
+- At closeout make two decisions explicit. **Feature:** keep, revise,
+  simplify or retire, with the player benefit. **Design challenge:** say
+  how fully the original question was answered and whether the remaining
+  uncertainty deserves priority. Keep the original hypothesis and explain
+  revisions when a baseline wins. Changes that earn their place as optional
+  content can coexist with a partly answered challenge.
+- Make connected outings serve one recognizable purpose from preparation
+  through return. For learning transfer, earn the first use in play, give
+  the rule a different purpose later, and check a credible limit. Show what
+  the player can see before committing. Distinguish source, controlled
+  tests, guided play and uncoached human observation. Retain counterexamples
+  and compare honest alternatives without adding urgency, resource scarcity
+  or access restrictions just to justify the feature. Choose the evidence
+  that can change the decision.
+- Keep a short list of questions that matter for the next brief. Ordinary
+  motivation versus efficient alternatives, unaided discovery and transfer,
+  distinct plans from character growth, and coherence across visits remain
+  open in different parts of the game. Choose one priority per campaign.
+  Preserve useful work underway. When a short human observation would change
+  the design decision, ask for it and continue work that can proceed.
 
-The code binds the original pair at placement and changes the lock when
-the action commits. Old carts without that link keep their existing
-interactions. An unfamiliar player’s discovery of the wheel and the
-conditions that make staying worthwhile remain open.
-[Campaign](DL-018.md) · [Three outcomes and test receipts](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
+### DL-019 | Make the pump lesson earn the trip
 
-### DL-019 | Learn a rule and use it somewhere unexpected
+**Feature judgment so far:** continue the pump-and-still comparison. The
+one-action wet reach is a stronger way to get the axe head alone and should
+stay. Treat Cinderhold’s pump use as a candidate lesson in moving a liquid
+to a chosen place. It needs a practical reason for the player to choose it,
+such as wanting the displaced oil for something they are already doing.
+Keep that reason tied to the actual outing.
 
-Make one short playable pair of situations where something the player
-learns by doing in one place gives them an idea for solving a different
-problem later. Give the first use an ordinary reason to try it and make its
-effects and limits visible. In the second place, change the purpose or the
-physical situation enough that the player has to recognize the same rule
-and choose how to apply it. Let the idea save a tangible cost, earn something
-useful or enable a different plan. Keep a credible ordinary approach.
+**Design-challenge judgment so far:** the registration and baselines give
+a credible test of transfer. The outstanding question is whether directing
+mire at the Causeway lets a player who already wants fire clay make a
+meaningfully different plan while keeping useful oil and brine. The
+ordinary flask bake already works. Compare it from the intended traveler’s
+real loadout, including the easiest way to store or clear a flask, set the
+still by existing mire, or get clay through ordinary trade where reachable.
+Count setup actions, travel, fuel and what the traveler can still do with
+the liquids afterward. Inspect what the pump and still actually tell the
+player at the point of choice. Let the intake convey the physical
+requirement and leave room for the player to choose how the mire gets
+there. Keep the wrong outlet or unsuitable source as a readable limit.
 
-Choose the capability, sites and consequences. An existing tool or world
-rule is a strong starting point. The opening already uses Vault to teach
-a technique and gives it a clear crossing. The advance here is using one
-shared rule for two different purposes, with cues the player can use to
-predict when it also fails. DL-015 taught the player to read one particular
-trap. DL-019 should give them knowledge they can carry away.
-[Opening’s Vault example](../SPREAD-OPENING-DECISION-DESIGN.md#beat-c-a-visible-opportunity-not-a-test-gate)
-· [Project design principles](../SYSTEMS-DESIGN-PRINCIPLES.md)
+**Next action for the builder:** finish and publish the comparison already
+underway. At your next normal checkpoint, acknowledge these standing
+expectations and say how they apply to DL-019. Show the first-use reason,
+the strongest ordinary field alternative and the later payoff from the same
+traveler. If the pump remains a demonstration with little reason to use
+it, retain the baseline and propose a smaller useful feature or revise the
+pair before claiming the learning challenge. Resume from the current work.
+[Survey and registration](DL-019.md)
 
-**Next action for the builder:** record the DL-018 closeout, then start
-DL-019 under the owner’s standing approval. Survey actual actions that can
-matter in two settings and play the strongest existing approach to the
-second problem. Register one pair, what the player can see and learn in
-the first place, the payoff and limits of applying it later, and a credible
-case where the same attempt should fail. Play both uses and the ordinary
-alternative through the real game rules. Record what the player could have
-known at each step. Revise if the second encounter just repeats the first,
-needs a sign that gives away the answer, or saves nothing the player values.
-
-[DL-017 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
-· [DL-016 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7392389067)
+[DL-018 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
+· [DL-017 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
 Preserve builder-owned content and earlier unpublished commits. Reviewer
 work stays outside Unity.
 
