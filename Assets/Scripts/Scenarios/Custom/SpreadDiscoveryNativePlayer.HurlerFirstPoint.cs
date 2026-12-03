@@ -9,16 +9,17 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
-        bool _wetHurlerFirstPoint, _hurlerSourceBanked, _hurlerMoistureCovered, _hurlerFirstPointFell;
+        bool _hurlerEarned, _wetHurlerFirstPoint, _hurlerSourceBanked, _hurlerMoistureCovered, _hurlerFirstPointFell;
         const string DrivingChild="Throwing_DrivingThrow", SplashChild="Throwing_FocusedSplash";
         const string HurlerPointIntent="Earn one unspent point as the original seed 29 Hurler, look for a lawful heavy throwable, save on arrival at the wet crossing and compare both one-point purchases in the native Field Manual.";
         const string HurlerPointLimits="Guided finite-source progression and a matched F5/F6 purchase comparison. Stock is inspected in visited locations only. An offered skill, successful purchase, and an available item do not by themselves establish a tactical payoff.";
-        static readonly string[] HurlerPointChecks = {"ordinary_start","hurler_starts_uninvested","throwing_natural_finite_sources","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_point_restored","hurler_bought_splash"};
+        static readonly string[] FreshHurlerPointChecks = {"ordinary_start","hurler_starts_uninvested","throwing_natural_finite_sources","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_point_restored","hurler_bought_splash"};
+        string[] HurlerPointChecks=>_hurlerEarned ? new[]{"ordinary_start","hurler_earned_source_restored","hurler_first_point","hurler_unspent_fork","hurler_bought_driving","hurler_point_restored","hurler_bought_splash"} : FreshHurlerPointChecks;
         bool HurlerPointEvidence => new[]{"hurler-unspent-point","opening-skill-"+DrivingChild,"hurler-driving-owned","opening-skill-"+SplashChild,"hurler-splash-owned"}.All(HasYardCapture);
 
-        public void InitializeWetHurlerFirstPoint(ScenarioContext context)
+        public void InitializeWetHurlerFirstPoint(ScenarioContext context,bool earned=false)
         {
-            _wetHurlerFirstPoint=true;
+            _wetHurlerFirstPoint=true; _hurlerEarned=earned;
             _openingExpectedSeed=29;
             _throwingNaturalSeed=29; // Geometry of the existing real cellar walk.
             Initialize(context,connectedBuild:"hurler");
@@ -153,6 +154,73 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(goal(At),"the finite Hurler errand reached its actual destination");
         }
 
+        int HurlerOwnedUnits(string bp)
+        {
+            var inv=Player.GetPart<InventoryPart>();
+            return inv.Objects.Concat(inv.EquippedItems.Values).Distinct().Where(i=>i.BlueprintName==bp && Owns(Player,i)).Sum(Units);
+        }
+
+        IEnumerator HurlerLoadEarnedSource()
+        {
+            const string game="fac7506565a94a85ae3c5137df5f8833";
+            const string sha="f91e4c3ea669831396e2135a80b41cd6d47f947b31661d1f11f102e841c44a2d";
+            string project=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,".."));
+            Require(File.Exists(Path.Combine(project,".design-lab-verification")) && !string.IsNullOrEmpty(_ownedRoot)
+                && SaveGameService.SaveRootOverride==_ownedRoot && SaveGameService.FlushPendingSaves(),"marked clone and its active isolated save root");
+            string source=Path.Combine(project,"Docs/DesignLab/evidence/2026-12-03-earned-hurler/first-point-at-source");
+            Require(HashFile(source+".sav.gz")==sha && HashFile(source+".json")=="591abe5d0e017c7b72b9fa43cca68bfb3b97c17073003c57655eef36f332b736",
+                "exact previously earned binary and metadata");
+            string dir=Path.Combine(_ownedRoot,game);Directory.CreateDirectory(dir);
+            File.Copy(source+".sav.gz",Path.Combine(dir,"Quick.sav.gz"),true);File.Copy(source+".json",Path.Combine(dir,"Quick.json"),true);
+            SaveGameService.SetActiveGameID(game);
+            yield return Reload(Player);
+            _hurlerSourceBanked=true;
+            var skills=Player.GetPart<SkillsPart>();
+            Check("hurler_earned_source_restored",Manager.WorldSeed==29 && Zone.ZoneID==GleanersCellarBuilder.ZoneID && Tick==2960
+                && Player.GetStatValue("Level")==2 && Player.GetStatValue("SP")==1 && Player.GetPart<ConnectedSpreadProgressPart>()?.Awards==15
+                && Player.GetProperty(StartingBuildService.PropertyName)=="hurler" && skills.HasSkill("ThrowingSkill") && !skills.HasSkill(DrivingChild) && !skills.HasSkill(SplashChild));
+            _observations.Add(new{phase="hurler-authenticated-continuation",source,game,sha,tick=Tick,zone=Zone.ZoneID,gear=Gear(Player),stats=Stats(Player)});
+            yield return NaturalLeaveCellar();
+        }
+
+        IEnumerator HurlerBuyMedicine()
+        {
+            if(Packed("HealingTonic")>0)yield break;
+            foreach(string town in new[]{"Overworld.12.12.0",WorldMap.StartingZoneID,"Overworld.13.7.0"})
+            {
+                yield return TravelSurface(town);
+                var merchants=Zone.GetReadOnlyEntities().Where(e=>e.HasPart<TraderPart>() && e.HasPart<ConversationPart>());
+                double performance=TradeSystem.GetTradePerformance(Player);
+                var singles=merchants.SelectMany(s=>TradeSystem.GetTraderStock(s).Where(i=>i.BlueprintName=="HealingTonic" && Units(i)==1)
+                    .Select(i=>new{seller=s,item=i,price=TradeSystem.GetBuyPrice(i,performance,s)}))
+                    .OrderBy(o=>o.price).ThenBy(o=>SpatialQuery.Distance(Zone,Player,o.seller)).ToArray();
+                _observations.Add(new{phase="hurler-medicine-counter",town,purse=TradeSystem.GetDrams(Player),offers=singles.Select(o=>new
+                    {vendor=o.seller.ID,o.seller.BlueprintName,stock=o.item.ID,o.price,at=Zone.GetEntityPosition(o.seller).ToString()}).ToArray()});
+                foreach(var offer in singles)
+                {
+                    if(SpatialQuery.Distance(Zone,Player,offer.seller)>1 && PathTo(c=>SpatialQuery.DistanceToCell(Zone,offer.seller,c.X,c.Y)<=1)==null)continue;
+                    int missing=offer.price-TradeSystem.GetDrams(Player);
+                    if(missing>0)
+                    {
+                        var sale=Player.GetPart<InventoryPart>().Objects.Where(i=>Owns(Player,i) && new[]{"Buckler","DitchkeepersFootwork","WateringGrimoire"}.Contains(i.BlueprintName))
+                            .Select(i=>new{item=i,value=TradeSystem.GetSellPrice(i,performance,offer.seller)})
+                            .Where(o=>o.value>=missing && o.value<=TradeSystem.GetDrams(offer.seller)).OrderBy(o=>o.value).FirstOrDefault();
+                        if(sale==null)continue;
+                        yield return SillTrade(offer.seller,sale.item,false,"hurler-raise-medicine-price");
+                        _observations.Add(new{phase="hurler-funded-dose",town,seller=offer.seller.ID,sold=sale.item.ID,sale.item.BlueprintName,sale.value});
+                    }
+                    int purse=TradeSystem.GetDrams(Player);
+                    yield return SillTrade(offer.seller,offer.item,true,"hurler-purchase-medicine");
+                    Require(Packed("HealingTonic")==1 && Owns(Player,offer.item) && offer.item.GetPart<TonicPart>()?.HasThrowablePayload()==true
+                        && TradeSystem.GetDrams(Player)==purse-offer.price,"the paid original single healing payload is now carried");
+                    _observations.Add(new{phase="hurler-purchased-medicine",town,seller=offer.seller.ID,sellerKind=offer.seller.BlueprintName,stock=offer.item.ID,
+                        price=offer.price,before=purse,after=TradeSystem.GetDrams(Player),tick=Tick});
+                    yield break;
+                }
+            }
+            Require(false,"an actual affordable single healing tonic at the visited counters");
+        }
+
         IEnumerator HurlerFindHeavy()
         {
             if(HurlerHeavyPack().Length>0)yield break;
@@ -172,14 +240,15 @@ namespace CavesOfOoo.Scenarios.Custom
                     && InventorySystem.GetTakeableItemsAtFeet(Player,Zone).Contains(cudgel);
                 if(stillHere)
                 {
-                    int purse=TradeSystem.GetDrams(Player),count=Packed("Cudgel"),hp=Player.GetStatValue("Hitpoints");
+                    int purse=TradeSystem.GetDrams(Player),count=HurlerOwnedUnits("Cudgel"),hp=Player.GetStatValue("Hitpoints");
                     yield return Capture("hurler-loose-cudgel");
                     yield return Paid(MendleafPickupBottle(cudgel),"local","hurler-recover-loose-cudgel");
                     Require(Owns(Player,cudgel) && CountGraphId(cudgel.ID)==1 && Zone.GetEntityCell(cudgel)==null
-                        && Packed("Cudgel")==count+1 && TradeSystem.GetDrams(Player)==purse && HurlerHeavy(cudgel),
+                        && HurlerOwnedUnits("Cudgel")==count+1 && TradeSystem.GetDrams(Player)==purse && HurlerHeavy(cudgel),
                         "the normal ground pickup moved the same loose qualifying cudgel into the Hurler's pack");
                     _observations.Add(new{phase="hurler-heavy-acquired",source="loose floor item",town=cudgelZone,x=floor.X,y=floor.Y,
                         actualItem=cudgel.ID,cudgel.BlueprintName,weight=HandlingService.GetWeight(cudgel),price=0,
+                        equipped=cudgel.GetPart<PhysicsPart>().Equipped==Player,packCount=Packed("Cudgel"),totalOwned=HurlerOwnedUnits("Cudgel"),
                         walletBefore=purse,walletAfter=TradeSystem.GetDrams(Player),hpBeforePickup=hp,hpAfterPickup=Player.GetStatValue("Hitpoints"),
                         tripTicks=Tick-tripTick,tripPaidActions=NaturalActions-tripActions});
                     yield break;
@@ -212,10 +281,14 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             var starter=Player.GetPart<SkillsPart>();
             string originSkills=WetHurlerSkills();
-            Check("hurler_starts_uninvested",Player.GetStatValue("SP")==0 && Player.GetStatValue("Level")==1 &&
-                starter.HasSkill("ThrowingSkill") && starter.HasSkill("Throwing_MeasuredThrow") && starter.HasSkill("Throwing_RecoveringStep")
-                && !starter.HasSkill(DrivingChild) && !starter.HasSkill(SplashChild));
-            yield return ThrowingNaturalEarnPoint();
+            if(_hurlerEarned) yield return HurlerLoadEarnedSource();
+            else
+            {
+                Check("hurler_starts_uninvested",Player.GetStatValue("SP")==0 && Player.GetStatValue("Level")==1 &&
+                    starter.HasSkill("ThrowingSkill") && starter.HasSkill("Throwing_MeasuredThrow") && starter.HasSkill("Throwing_RecoveringStep")
+                    && !starter.HasSkill(DrivingChild) && !starter.HasSkill(SplashChild));
+                yield return ThrowingNaturalEarnPoint();
+            }
             int firstPoint=Player.GetStatValue("SP");
             var progress=Player.GetPart<ConnectedSpreadProgressPart>();
             Check("hurler_first_point",firstPoint==1 && Player.GetStatValue("Level")==2 && progress?.Awards==15 && !Player.GetPart<SkillsPart>().HasSkill(DrivingChild) && !Player.GetPart<SkillsPart>().HasSkill(SplashChild));
@@ -223,6 +296,7 @@ namespace CavesOfOoo.Scenarios.Custom
             _observations.Add(new{phase="hurler-earned-point",tick=Tick,level=Player.GetStatValue("Level"),experience=Player.GetStatValue("Experience"),
                 sp=firstPoint,awards=progress?.Awards,paid=NaturalActions,gear=Gear(Player),sources=_connectedGrainIds,crate=_connectedCrateId,dryCrop=_connectedDryId});
             yield return HurlerFindHeavy();
+            yield return HurlerBuyMedicine();
             yield return TravelSurface("Overworld.13.12.0");
             var skills=Player.GetPart<SkillsPart>();
             int tick=Tick,energy=Energy,purse=TradeSystem.GetDrams(Player);
