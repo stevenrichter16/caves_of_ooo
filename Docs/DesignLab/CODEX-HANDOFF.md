@@ -71,7 +71,11 @@ unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-014
+## Current campaign · DL-015
+
+**IN_PROGRESS.** The owner activated DL-015. The registered comparison follows a traveler choosing how to reach the original dispatch cache after examining a sign outside the wall. The two states are the original front mechanism still set and already spent. The alternatives are the front wicket and the movable service beam. The builder is using the dedicated checkout `/tmp/coo-dl015`. [Registration, alternatives and falsifiers](DL-015.md)
+
+## Previous campaign · DL-014
 
 **COMPLETE.** The reviewer accepted the registered personal commitment at `de35ebd03778d9248eb6643c63a2d9ba4a23ad3b`, tested source `25801d1911e003cca2e33356dfe0a4c30e980349`. Kesset remembers which traveler treated him, gives one spare ink vial on a later visit and keeps his last bottle available for sale. From the same earned checkpoint both travelers returned with one dram and a 9/10 book. One sold a Mending manual for an ordinary refill. The healer kept the manual, received a saved finite vial and used the refilled book against a sari-snake. Reading Mending before selling it lets the traveler keep the rite. The recorded sacrifice was the manual and its resale value. The separate dry-book comparison tested whether the later spell could be cast at all. [Reviewer acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7373158485)
 
