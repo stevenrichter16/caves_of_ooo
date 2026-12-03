@@ -44,7 +44,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     var preview=ThrowPreview.Build(Zone,Player,tonic,intent,range,focused,false);
                     if(preview.Trace.Uncertain || preview.Trace.BurstCell==null || !CollectorMedicineTouches(preview,bird))continue;
                     var owners=preview.Splash.SelectMany(c=>c.Occupants.Where(e=>ThrowTrajectory.IsKnownOwner(c,e)))
-                        .Concat(new[]{preview.Trace.HitEntity}).Where(e=>e!=null && e!=Player && e!=bird && e.HasTag("Creature") && !WetHurlerDead(e)).Distinct();
+                        .Concat(new[]{preview.Trace.HitEntity}).Where(e=>e!=null && e!=bird && e.HasTag("Creature") && !WetHurlerDead(e)).Distinct();
                     var shot=new CollectorMedicineAim{Cursor=cell,Ground=ground,Preview=preview,
                         Enemy=CollectorMedicineTouches(preview,guard)?1:0,Incidental=owners.Count(),
                         Offset=AIHelpers.ChebyshevDistance(x,y,patient.X,patient.Y)};
@@ -136,14 +136,19 @@ namespace CavesOfOoo.Scenarios.Custom
                 }
                 if(delivered && postDeposit>=3){reason="three paid post-deposit observations completed";break;}
                 int desired=Math.Max(2,Math.Min(7,HandlingService.GetThrowRange(Player,medicine)-2));
+                bool NeedAngle=seen && wounded && !thrown;
                 bool Near(Cell c)=>SpatialQuery.DistanceToCell(Zone,bird,c.X,c.Y)<=desired;
-                var route=!thrown && seen && !Near(At) ? PathTo(Near,c=>c!=Zone.GetEntityCell(home) && c!=Zone.GetEntityCell(tool)) : null;
-                if(route!=null && route.Count>0 && !delivered)
+                bool NextPosition(Cell c)=>Near(c) && (!NeedAngle || c!=At && c.IsVisible && c.Explored &&
+                    SpatialQuery.DistanceToCell(Zone,bird,c.X,c.Y)<SpatialQuery.Distance(Zone,Player,bird)
+                    && AIHelpers.HasLineOfSight(Zone,c.X,c.Y,b.X,b.Y));
+                var route=!thrown && seen && (!Near(At) || NeedAngle) ? PathTo(NextPosition,c=>c!=Zone.GetEntityCell(home) && c!=Zone.GetEntityCell(tool)) : null;
+                if(route!=null && route.Count>0 && (!delivered || NeedAngle))
                 {
                     var step=route[0];
                     yield return Paid(Tap(Direction(step.x-At.X,step.y-At.Y)),"local",label+"-approach");
                     Require(WetHurlerDead(Player) || At==Zone.GetCell(step.x,step.y),"the actual approach moved through an open square");
                     moves++;
+                    if(delivered)postDeposit++;
                 }
                 else
                 {
