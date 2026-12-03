@@ -533,6 +533,14 @@ namespace CavesOfOoo.Core
                 && (vessel.GetPart<StackerPart>() is not { } stack || stack.ParentEntity == vessel && stack.StackCount == 1)
                 && LiquidRegistry.IsInitialized;
 
+        // A camp still can work this finite surface stock from its own cell.
+        internal static bool IsSurfaceBakeSource(Zone zone, Entity source, Cell stillCell)
+            => source?.BlueprintName == PoolBlueprint && !SecondExplorationActions.Special(source)
+                && source.GetPart<LiquidPoolPart>() is { LiquidId: LiquidSettlingPart.Feed } pool
+                && WorldResourceActions.DisclosedGroundOccupant(source, zone, zone.GetEntityCell(source))
+                && RetiringSource(source, zone)
+                && ValidSource(zone, null, source, pool, null, requireVolume: false, stance: stillCell) == null;
+
         private static bool RetiringSource(Entity source, Zone zone)
             => source?.BlueprintName == PoolBlueprint && WorldResourceActions.Ground(source, zone)
                 && source.GetPart<PhysicsPart>() is { Solid: false, Takeable: false } && !source.HasTag("Solid")

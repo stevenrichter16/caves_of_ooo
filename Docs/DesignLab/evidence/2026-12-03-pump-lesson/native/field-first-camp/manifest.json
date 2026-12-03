@@ -1,0 +1,114 @@
+{
+  "run": "fa350ae755b74c8096b39181851ad36c",
+  "mode": "ordinary-pump-field",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "field_source",
+    "field_oil_tray",
+    "field_oil_carried",
+    "field_oil_return"
+  ],
+  "unmet": [
+    "field_common",
+    "field_flask_firing",
+    "field_flask_restored",
+    "field_wrong_outlet",
+    "field_still_moved",
+    "field_cold",
+    "field_surface_firing",
+    "field_saved"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 65860,
+    "sha256": "89d1164ead8348112428d5fca51e872ac496a53d42230aa9259f4aea37bbfa48",
+    "originalBytes": 1705893,
+    "originalSha256": "f40ca0641a033cb54f92dbba692db348cfe9d0a523ada74d4c0757d4b3ecece6"
+  },
+  "screenshots": [
+    {
+      "file": "field-source.png",
+      "bytes": 189677,
+      "sha256": "d9870acfca8ff31ab4a8b3cda0b37e481450711047c2c8cda954dadcdcca1475",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-provision-HealingTonic.png",
+      "bytes": 210102,
+      "sha256": "c8caf0cca57eb65bc17dd0e57b1afa8aae1a719b4933b8b06add72fed563d496",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-provision-DriedMeat.png",
+      "bytes": 219666,
+      "sha256": "c1e8d2e7828fa6a34a2e8cc185d48dad45e3f47b09fae776fb5af271c284978d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-workshop-tray-reader-page-0.png",
+      "bytes": 244364,
+      "sha256": "1fc6b4457e970cd392e1a43bb5166f33c2c9063cb68c91379dbcbc4a4420c799",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-oil-tray.png",
+      "bytes": 239596,
+      "sha256": "283c4ed3f454eda53e53e3097648dcab384602c086b7d16a167c47264ee16903",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-oil-fitting.png",
+      "bytes": 192802,
+      "sha256": "482421dd261c4fca96f743965196372ff3c64b11e879b387bb2a5cee49d0f9a2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-oil-outlet.png",
+      "bytes": 233916,
+      "sha256": "970aa33eaf134732c082065e414eac591ea4b57eb7518941afd5ec84e31eac3a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-oil-carried.png",
+      "bytes": 163808,
+      "sha256": "aa01106efba4eb186280811acb2caba6d80444dd1d9b2dc3f059c5a5d63fe164",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-oil-causeway.png",
+      "bytes": 190698,
+      "sha256": "26bffa4cc601cc3be5c20a2319bf500acf3e606f20b7d2d25e0fefaca9959baf",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-pump-oil-carried.sav.gz",
+        "bytes": 577881,
+        "sha256": "abd909f9d8ac0644ab505e03c68fe6f6a5bf1cb0b2186bdb1b0bca2c581a1bad"
+      },
+      "metadata": {
+        "file": "campaign-pump-oil-carried.json",
+        "bytes": 407,
+        "sha256": "d7d1d06216fc0fd28e7cf6a187cbfda2fb6be0c6b67c451a33201a1475c451c4"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6180,
+      "hp": "33/41",
+      "zone": "Overworld.6.6.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    }
+  ]
+}

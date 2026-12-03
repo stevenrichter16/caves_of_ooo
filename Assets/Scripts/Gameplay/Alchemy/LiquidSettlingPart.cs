@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
     /// <para>Fire is coupled, not assumed: the batch burns <see cref="FuelPerBatch"/> from a burning fire within <see cref="FireReach"/> of the still that can spare it, and refuses up front
     /// with the numbers otherwise.</para>
     /// </summary>
-    public sealed class LiquidSettlingPart : Part, IDescribeState, IDescribeUse, IInventoryActionReceiptOwner
+    public sealed partial class LiquidSettlingPart : Part, IDescribeState, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "LiquidSettling";
         public bool OwnsInventoryReceipt(string command) => BrineDistillation.IsCommand(command);
@@ -62,7 +62,7 @@ namespace CavesOfOoo.Core
                     if (!BrineDistillation.TryAct(who, this, e.GetParameter<Zone>("Zone") ?? who?.SpatialZone ?? SettlementRuntime.ActiveZone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
                     e.Handled = true; return false;
                 }
-                bool one = command != null && command.StartsWith(Command, StringComparison.Ordinal), all = command != null && command.StartsWith(AllCommand, StringComparison.Ordinal), bake = command != null && command.StartsWith(BakeCommand, StringComparison.Ordinal);
+                bool one = command != null && command.StartsWith(Command, StringComparison.Ordinal), all = command != null && command.StartsWith(AllCommand, StringComparison.Ordinal), bake = IsBakeCommand(command);
                 if (!one && !all && !bake) return true;
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone ?? SettlementRuntime.ActiveZone; var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
                 if (bake ? TryBake(actor, zone, command, tx) : all ? TrySettleAll(actor, zone, command, tx) : TrySettle(actor, zone, command, tx)) { e.Handled = true; return false; }
@@ -213,6 +213,13 @@ namespace CavesOfOoo.Core
         public int Order => 50;
         public string DescribeState(DescribeContext context)
         {
+            string flasks = DescribeFlasks(context);
+            string surface = DescribeSurface(context);
+            return string.IsNullOrEmpty(surface) ? flasks : string.IsNullOrEmpty(flasks) ? surface : flasks + "\n" + surface;
+        }
+
+        string DescribeFlasks(DescribeContext context)
+        {
             var actor = context.Viewer; var zone = context.Zone ?? ParentEntity?.SpatialZone;
             if (actor == null || zone == null || !Standing || zone.GetEntityCell(ParentEntity) == null) return null;
             var flasks = CarriedMire(actor);
@@ -256,6 +263,8 @@ namespace CavesOfOoo.Core
             }
             guide.Choices.Add($"Settle at least {Ratio} mire in one flask into water or oil.");
             guide.Choices.Add($"Bake {ClayRatio} mire from one flask into 1 measure of fire clay.");
+            if (ParentEntity.BlueprintName == "CampStill")
+                guide.Notes.Add("The still can also draw from a surface puddle touching one of its four sides.");
             guide.Choices.Add($"Distil {BrineDistillation.Feed} brine from one flask into a separate empty flask.");
             guide.Needs.Add($"For liquid work, use a lit fire within {FireReach} cells of the still. A steam vent or ash bed within the same reach also works for settling.");
             guide.Limits.Add("Settling uses all the mire in the flask. Baking leaves any extra mire.");
@@ -269,6 +278,7 @@ namespace CavesOfOoo.Core
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)
         {
             if (actions == null || actor == null || zone == null || !Standing || !WorldResourceActions.ActorCurrent(actor, zone) || zone.GetEntityCell(ParentEntity) == null) return;
+            AddSurfaceRows(actor, zone, actions);
             var flasks = CarriedMire(actor);
             if (flasks.Length == 0) return;   // the zone scan for a fire is only worth doing for a player who carries mire
             var heat = SettlingHeat(zone);
@@ -358,40 +368,58 @@ namespace CavesOfOoo.Core
 
         internal static bool OwnsBakeReceipt(Entity owner, string command) => owner!=null
             && owner.GetPart<LiquidSettlingPart>()?.ParentEntity==owner && command!=null
-            && command.StartsWith(BakeCommand,StringComparison.Ordinal);
+            && IsBakeCommand(command);
+
+        static bool IsBakeCommand(string command) => command != null && (command.StartsWith(BakeCommand, StringComparison.Ordinal)
+            || command.StartsWith(SurfaceBakeCommand, StringComparison.Ordinal));
 
         bool TryBake(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
-            string[] f=command.Split('|');
-            if(f.Length is not (3 or 4) || !int.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out int volume))
-                return Reject(actor,"malformed_selection","That is not a batch you can bake.");
             var owner=ParentEntity;var pack=actor?.GetPart<InventoryPart>();
             if(zone==null || actor==null || pack==null || AlchemyStillPart.Factory==null
                 || !WorldResourceActions.Nearby(actor,owner,zone) || owner.GetPart<LiquidSettlingPart>()!=this || !Standing)
                 return Reject(actor,"actor_unavailable","You cannot work the still right now.");
-            var matches=pack.Objects.Where(o=>o?.ID==f[1]).ToArray();
-            var flask=matches.Length==1?matches[0]:null;var vessel=flask?.GetPart<LiquidVesselPart>();
-            if(!WorldResourceActions.Carried(actor,flask) || vessel?.ParentEntity!=flask || vessel.LiquidId!=Feed
-                || vessel.Volume!=volume || !BakeVolume(vessel, volume))
-                return Reject(actor,"stale_selection","The flask is not as it was, or has too little mire.");
-            var plan = f.Length == 4 ? owner.GetPart<FieldPickupPlanPart>() : null;
+
+            BakeFeed feed;
+            string destination = null;
+            var offer = BakingHeat(zone, FindNaturalHeat(zone));
+            if (command.StartsWith(SurfaceBakeCommand, StringComparison.Ordinal))
+            {
+                feed = SurfaceFeeds(actor, zone).FirstOrDefault(source => source.Command(offer.Fire) == command);
+                if (feed == null || feed.Volume < ClayRatio)
+                    return Reject(actor, "stale_selection", "The selected surface mire or fire has changed.");
+            }
+            else
+            {
+                string[] fields = command.Split('|');
+                if (fields.Length is not (3 or 4) || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out int quoted))
+                    return Reject(actor, "malformed_selection", "That is not a batch you can bake.");
+                if (fields.Length == 4) destination = fields[3];
+                var matches = pack.Objects.Where(item => item?.ID == fields[1]).ToArray();
+                var flask = matches.Length == 1 ? matches[0] : null;
+                var vessel = flask?.GetPart<LiquidVesselPart>();
+                if (!WorldResourceActions.Carried(actor, flask) || vessel == null || vessel.ParentEntity != flask
+                    || vessel.LiquidId != Feed || vessel.Volume != quoted || !BakeVolume(vessel, quoted))
+                    return Reject(actor, "stale_selection", "The flask is not as it was, or has too little mire.");
+                feed = new FlaskBakeFeed(actor, flask, vessel);
+            }
+            var plan = destination == null ? null : owner.GetPart<FieldPickupPlanPart>();
             var storage = BakingStorage(actor, zone, plan);
-            if (f.Length == 4 && (storage == null || BakingDestination(plan) != f[3]))
+            if (destination != null && (storage == null || BakingDestination(plan) != destination))
                 return Reject(actor, "changed_storage", "The linked pickup box changed. Check the still again.");
             string room = storage == null ? BakingRoom(pack) : BoxBakingRoom(storage);
-            var offer = BakingHeat(zone, FindNaturalHeat(zone));
             if (offer.Reason != null) return Reject(actor, offer.Code, offer.Reason);
             if (room != null) return Reject(actor, "no_room", room);
             var fire = offer.Fire;
             var factory=AlchemyStillPart.Factory;var fuel=fire.GetPart<FuelPart>();var heat=fire.GetPart<ThermalPart>();
             float fuelBefore=fuel.FuelMass,temperature=heat.Temperature,maxFuel=fuel.MaxFuel;
             float paidFuel=fuelBefore-ClayFuel;
-            int capacity=vessel.Capacity,left=volume-ClayRatio;
+            int volume=feed.Volume,left=volume-ClayRatio;
             var actorCell=zone.GetEntityCell(actor);var ownerCell=zone.GetEntityCell(owner);var fireCell=zone.GetEntityCell(fire);
-            var actorPhysics=actor.GetPart<PhysicsPart>();var flaskPhysics=flask.GetPart<PhysicsPart>();
+            var actorPhysics=actor.GetPart<PhysicsPart>();
             var ownerPhysics=owner.GetPart<PhysicsPart>();var firePhysics=fire.GetPart<PhysicsPart>();
-            var flaskParts=flask.Parts.ToArray();var ownerParts=owner.Parts.ToArray();var fireParts=fire.Parts.ToArray();
-            string actorId=actor.ID,ownerId=owner.ID,flaskId=flask.ID,fireId=fire.ID;
+            var ownerParts=owner.Parts.ToArray();var fireParts=fire.Parts.ToArray();
+            string actorId=actor.ID,ownerId=owner.ID,fireId=fire.ID;
             bool Current(int units,float mass)
             {
                 var camp=fire.GetPart<CampfirePart>();
@@ -403,10 +431,7 @@ namespace CavesOfOoo.Core
                     && owner.ID==ownerId && Standing && WorldResourceActions.Ground(owner,zone) && zone.GetEntityCell(owner)==ownerCell
                     && SpatialQuery.Distance(zone,actor,owner)<=1 && owner.GetPart<PhysicsPart>()==ownerPhysics
                     && owner.Parts.SequenceEqual(ownerParts) && ownerParts.All(p=>p.ParentEntity==owner)
-                    && flask.ID==flaskId && WorldResourceActions.Carried(actor,flask) && flask.GetPart<PhysicsPart>()==flaskPhysics
-                    && flask.GetPart<LiquidVesselPart>()==vessel && vessel.ParentEntity==flask && vessel.Capacity==capacity
-                    && vessel.Volume==units && vessel.LiquidId==(units==0?"":Feed)
-                    && flask.Parts.SequenceEqual(flaskParts) && flaskParts.All(p=>p.ParentEntity==flask)
+                    && feed.Current(units)
                     && fire.ID==fireId && WorldResourceActions.Ground(fire,zone) && zone.GetEntityCell(fire)==fireCell
                     && fire.GetPart<PhysicsPart>()==firePhysics && fire.GetPart<FuelPart>()==fuel && fuel.ParentEntity==fire
                     && fire.GetPart<ThermalPart>()==heat && heat.ParentEntity==fire && heat.Temperature==temperature
@@ -418,13 +443,13 @@ namespace CavesOfOoo.Core
                     && Math.Max(Math.Abs(fireCell.X-ownerCell.X),Math.Abs(fireCell.Y-ownerCell.Y))<=FireReach
                     && (storage == null || owner.GetPart<FieldPickupPlanPart>() == plan
                         && plan.TryGetStillPickupLayout(actor, zone, out _) && plan.Storage == storage.Box
-                        && BakingDestination(plan) == f[3] && storage.Current());
+                        && BakingDestination(plan) == destination && storage.Current());
             }
             if(!Current(volume,fuelBefore))return Reject(actor,"invalid_inputs","The still's inputs are not ready.");
             bool own=tx==null;tx??=new InventoryTransaction();
             try
             {
-                if(!tx.TryClaimAction(actor) || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(flask,actor,command)
+                if(!tx.TryClaimAction(actor) || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(feed.Owner,actor,command)
                     || !tx.TryClaim(owner,actor,command) || !tx.TryClaim(fire,actor,command)
                     || storage != null && !tx.TryClaim(storage.Box, actor, command))
                     return Reject(actor,"in_progress","The still is already being worked.");
@@ -437,12 +462,9 @@ namespace CavesOfOoo.Core
                     || productPhysics.InInventory!=null || productPhysics.Equipped!=null || productStack?.ParentEntity!=clay || productStack.StackCount!=1
                     || pack.Objects.Any(e=>e==clay||e?.ID==clay.ID) || zone.GetReadOnlyEntities().Any(e=>e.ID==clay.ID))
                     return Reject(actor,"state_changed","The still's inputs or prepared clay changed before payment.");
-                tx.Do(()=>{vessel.Volume=left;vessel.LiquidId=left==0?"":Feed;fuel.FuelMass=paidFuel;},()=>
+                tx.Do(()=>{feed.Debit(left);fuel.FuelMass=paidFuel;},()=>
                 {
-                    if(flask.GetPart<LiquidVesselPart>()==vessel && vessel.ParentEntity==flask
-                        && (vessel.LiquidId==Feed || vessel.Volume==0 && string.IsNullOrEmpty(vessel.LiquidId)))
-                    {vessel.Volume=WaterQuantityUndo.Restore(vessel.Volume,-ClayRatio,vessel.Capacity);if(vessel.Volume>0)vessel.LiquidId=Feed;}
-                    else Diag.Record("liquid","BakeFeedUndoIdentityChanged",actor,flask);
+                    feed.Refund();
                     if(fire.GetPart<FuelPart>()==fuel && fuel.ParentEntity==fire && WorldResourceActions.Finite(fuel.FuelMass)
                         && WorldResourceActions.Finite(fuel.MaxFuel) && fuel.MaxFuel>=0)
                     {
@@ -462,10 +484,11 @@ namespace CavesOfOoo.Core
                 tx.BeforeCommit(()=>Current(left,paidFuel)&&output.Current());
                 tx.AfterCommit(()=>
                 {
+                    feed.Publish();
                     string result = storage == null
                         ? "You boil the water off " + ClayRatio + " mire at the fire and bake what is left: one fire clay."
                         : "You bake one fire clay and leave it in the " + storage.Box.GetDisplayName() + ".";
-                    MessageLog.Add(result + (left > 0 ? " " + left + " mire stays in the flask." : ""));
+                    MessageLog.Add(result + (left > 0 ? " " + left + " mire stays in the " + feed.Location + "." : ""));
                     Diag.Record("liquid","Baked",actor,owner,new{from=Feed,units=ClayRatio,yield=1,fuel=ClayFuel,left});
                 });
                 if(own)tx.Commit();return true;
