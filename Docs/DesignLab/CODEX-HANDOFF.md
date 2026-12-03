@@ -67,9 +67,13 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-017
+## Current campaign · DL-018
 
-**READY_FOR_REVIEW.** Three native branches used the same traveler’s funded public-sign order. Spending the early boards made a working remote camp box and left the perch at the sign with eight drams held after returning and reloading. Relaying instead let Mira deliver it. Waiting twelve turns before lifting preserved both the camp box and the sale. Barter and a more dangerous field trip both keep the deck intact. The reviewer can now assess this choice against the DL-017 brief. The campaign has no builder-owned verification step outstanding. Dedicated checkout `/tmp/coo-dl017`. [Campaign result and limits](DL-017.md#submitted-result) · [Menus, saves and three keyboard branches](evidence/2026-12-03-west-bridge/freight/README.md) · [West-bank cargo timing](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
+**IN_PROGRESS.** The first registered candidate is the finite harness on Sill’s overturned cart. Play the best existing alternatives using the original cold and doused saves before changing a game rule. The cart, Stillleaf, the tatterjay’s interrupted delivery and the grazed seed row are in the survey. Dedicated checkout `/tmp/coo-dl018`. [Campaign and first comparison](DL-018.md)
+
+## DL-017 · Accepted within its registered scope
+
+The earned traveler kept the camp box and left the fish held, restored delivery by relaying, or timed the lift so both activities succeeded. The reviewer accepted the timing and custody result. Ordinary freight demand and an urgent reason to lift early remain open. [Reviewer closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764) · [Three branches](evidence/2026-12-03-west-bridge/freight/README.md)
 
 ## DL-016 · Accepted within its registered scope
 
