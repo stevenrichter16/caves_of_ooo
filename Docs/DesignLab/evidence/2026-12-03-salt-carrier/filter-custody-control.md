@@ -1,5 +1,7 @@
 # Who gets paid for Wellmeet’s filter sand?
 
+This control records the contract before the replacement carriage was added. The follow-up follows the same original parcel after the clan and carrier agree to the new terms. [Worker’s delivery](replacement-carriage.md)
+
 Parrit accepted the original six-pound consignment from the traveler after the traveler retrieved it from the salt-carrier. The traveler received twelve drams and one fire clay. The carrier kept her original 100 drams. While she held the parcel beside Parrit, its delivery row told the traveler to fetch it from the pan.
 
 ## Controlled setup

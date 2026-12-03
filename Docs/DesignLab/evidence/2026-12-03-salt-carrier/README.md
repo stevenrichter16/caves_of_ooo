@@ -1,5 +1,7 @@
 # The salt-carrier at the First Tent
 
+The comparison follows the same carrier from the poles to three possible futures. The local cord and oath are recorded below. The Wellmeet records cover her move, the existing parcel job, and the job she can now choose and get paid for. [Original delivery and payee](filter-delivery-field.md) · [Playable replacement carriage](replacement-carriage.md)
+
 Two guided trips started from the same archived Cinderhold Duelist with 42 HP, five drams and two unspent points. Both reached the authored First Tent and found its two living hosts. The traveler knew the settlement coordinates. Neither trip changed the rules of the concern. [Original save and inventory](../2026-12-03-waterworks/README.md)
 
 | Field trip | What happened |

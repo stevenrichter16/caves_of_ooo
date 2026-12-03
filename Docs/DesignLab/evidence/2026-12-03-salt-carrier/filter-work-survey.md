@@ -1,6 +1,6 @@
 # The filter-sand job on the salt-carrier’s road
 
-The seed-65 Working fork can lead to a real contract at Wellmeet. The game already lets a recruited companion carry its parcel. Today the traveler must take the parcel back to earn the payment.
+At the time of this survey the seed-65 Working fork led to an existing contract at Wellmeet. A recruited companion could carry the parcel, and only the traveler could claim its payment. The later replacement agreement gave the original carrier a way to take the work herself. [Subsequent paid field journey](replacement-carriage.md)
 
 ## What the F5 contains
 

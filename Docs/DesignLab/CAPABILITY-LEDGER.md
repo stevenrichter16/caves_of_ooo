@@ -6,7 +6,7 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## DL-016 · Comparing earned investments (in progress)
+## DL-016 · Comparing earned investments (submitted for review)
 
 Two matched replays overturned the initial collector design. An ordinary throw of the same cudgel preserved the healthy courier where the specialized throw lost it. From the same saved wound, targeting an ordinary tonic one cell diagonally from the bird reproduced the selective seven-point heal. The earned purchases and field use were genuine. The encounter offered a weak reason to choose either skill. [Matched field replays](evidence/2026-12-03-collector-field/README.md)
 
@@ -21,6 +21,8 @@ The same seed produced two different First Tent openings. The earlier Cinderhold
 From that shared save, the traveler harvested eleven salt and gave ten to the clan, earning the standing to swear the oath. Guest-right protected the carrier for three days and expired with her at 20 HP. The camp produced no observed threat to her. Buying Persuasion and Recruit instead let the same carrier accompany the traveler across three local borders. A paid diagonal at the third border cost three HP. After an exact rewind, ordering her to step aside and continuing through the vipers exhausted both healing tonics. The party stopped with 11/43 HP for the traveler and 20/20 for the carrier, still together on reload. Neither escort established what an independent carrier can do after a move to Wellmeet. [Oath and expiration](evidence/2026-12-03-salt-carrier/oath-field.md) · [Northern road and paired saves](evidence/2026-12-03-salt-carrier/README.md#the-northern-border)
 
 The same recruit ultimately reached Wellmeet through a reciprocal local border crossing and remained there independently after ordinary dismissal, departure and reload. From the saved party, she carried the original parcel to within one cell of Parrit. He could only pay after the player retrieved it. The untrained solo delivery kept all 43 HP and both tonics. The existing job therefore supports physical transport but gives the wage and clay to the player. [Native solo and companion deliveries](evidence/2026-12-03-salt-carrier/filter-delivery-field.md) · [Dismissal and return](evidence/2026-12-03-salt-carrier/README.md#bringing-the-carrier-into-wellmeet-and-saying-goodbye)
+
+The completed replacement carriage gave the recruiter a practical use for that journey. From the same saved party, the traveler secured the clan’s terms, asked the carrier, brought her to the real southern parcel and returned with it in her pack. She delivered it at Parrit’s counter, received twelve drams and clay herself, and remembered it after dismissal and reload. The clan released its claim on her. The traveler gave up the cash and material from the generalist’s job. The thirteen native checks include consent, cargo ownership, stock, payout, reporting and the later conversation. The cord was faster and kept the job open. The oath left her at the tent under temporary guest-right. [Matched investments and costs](DL-016.md#playable-result--three-outcomes-for-the-same-traveler) · [Paid field journey](evidence/2026-12-03-salt-carrier/replacement-carriage.md)
 
 ## DL-015 · Reading the dispatch yard
 
