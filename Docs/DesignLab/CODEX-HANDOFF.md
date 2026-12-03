@@ -47,7 +47,11 @@ builder-owned handoff and use a current revision guard for future updates.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-011
+## Current campaign · DL-012
+
+**IN_PROGRESS.** [Who gets the last standing row?](DL-012.md) registers the seed gleaner and the penned grazer as competing users of one real ripe row. The three matched choices are leaving it for portable seed, opening the gate and withdrawing, or taking edible grain now. The dedicated source checkout is `/tmp/coo-dl012`. The 11 baseline Unity cases precede the new mechanic. See issue #14 for exact published revisions and current ownership.
+
+## Previous campaign · DL-011
 
 **COMPLETE within the registered scope.** [Campaign, directions and alternatives](DL-011.md) · [Unity, core and screen evidence](evidence/2026-12-02-return-harvest/README.md). The return-harvest experiment supplies one finished player choice. A seed-64 keyboard journey completed 11/11 checks with no errors. The native regression selection passed 389/389. The separate final native comparative fixture passed 3/3, including the two-patient claspbean transfer. The northern-bank recording ended before return. Human enjoyment, independent reviewer replay and generalized balance remain open.
 

@@ -1,0 +1,134 @@
+{
+  "job_id": "0566b9e1e61f47948f902595fc070bae",
+  "status": "succeeded",
+  "mode": "EditMode",
+  "started_unix_ms": 1796265642588,
+  "finished_unix_ms": 1796265653530,
+  "last_update_unix_ms": 1796265653530,
+  "progress": {
+    "completed": 11,
+    "total": 11,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": 1796265653194,
+    "last_finished_test_full_name": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.UnavailableDistantReserveCannotConfigureOrConsume(\"sealed\")",
+    "last_finished_unix_ms": 1796265653198,
+    "stuck_suspected": false,
+    "editor_is_focused": false,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "EditMode",
+    "summary": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 1.1069042,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "CurrentDistantReserveIdentityStillGatesTheActualFeed(\"removed\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.CurrentDistantReserveIdentityStillGatesTheActualFeed(\"removed\")",
+        "state": "Passed",
+        "durationSeconds": 0.0507403,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CurrentDistantReserveIdentityStillGatesTheActualFeed(\"spent\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.CurrentDistantReserveIdentityStillGatesTheActualFeed(\"spent\")",
+        "state": "Passed",
+        "durationSeconds": 0.0054655,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CurrentDistantReserveIdentityStillGatesTheActualFeed(\"moved\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.CurrentDistantReserveIdentityStillGatesTheActualFeed(\"moved\")",
+        "state": "Passed",
+        "durationSeconds": 0.0051481,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "DirectConfigurationKeepsTheActualMealApproachBounded",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.DirectConfigurationKeepsTheActualMealApproachBounded",
+        "state": "Passed",
+        "durationSeconds": 0.0057306,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LateSealedDistantReserveInvalidatesAcceptedGeometry",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.LateSealedDistantReserveInvalidatesAcceptedGeometry",
+        "state": "Passed",
+        "durationSeconds": 0.0097216,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "ReservedPlayerSupplyMayRemainFarFromTheSingleActualMeal(16)",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.ReservedPlayerSupplyMayRemainFarFromTheSingleActualMeal(16)",
+        "state": "Passed",
+        "durationSeconds": 0.0144166,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "ReservedPlayerSupplyMayRemainFarFromTheSingleActualMeal(60)",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.ReservedPlayerSupplyMayRemainFarFromTheSingleActualMeal(60)",
+        "state": "Passed",
+        "durationSeconds": 0.0095681,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SavedDistantReserveStillPermitsOnlyOnePaidMeal",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.SavedDistantReserveStillPermitsOnlyOnePaidMeal",
+        "state": "Passed",
+        "durationSeconds": 0.0609378,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "UnavailableDistantReserveCannotConfigureOrConsume(\"removed\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.UnavailableDistantReserveCannotConfigureOrConsume(\"removed\")",
+        "state": "Passed",
+        "durationSeconds": 0.0040731,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "UnavailableDistantReserveCannotConfigureOrConsume(\"spent\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.UnavailableDistantReserveCannotConfigureOrConsume(\"spent\")",
+        "state": "Passed",
+        "durationSeconds": 0.0037135,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "UnavailableDistantReserveCannotConfigureOrConsume(\"sealed\")",
+        "fullName": "CavesOfOoo.Tests.SpreadGrazerReserveDistanceTests.UnavailableDistantReserveCannotConfigureOrConsume(\"sealed\")",
+        "state": "Passed",
+        "durationSeconds": 0.003653,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      }
+    ]
+  }
+}
