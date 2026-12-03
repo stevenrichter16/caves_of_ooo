@@ -5,17 +5,19 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Stages a complete physical crop yield, then removes its exact
-    /// parent in the same transaction. No output is silently packed or lost to
-    /// inventory capacity. The next ordinary pickup owns that separate action.</summary>
+    internal enum CropHarvestMode { Full, Gather, Seeds, Pick }
+
+    /// <summary>Publishes physical crop yields and changes the exact plant in
+    /// the same transaction. Only full packing explicitly transfers products.</summary>
     internal static class CropYieldService
     {
         internal const int MaximumYieldUnits = 32;
 
-        internal static bool TryRelease(CropPart crop, Zone zone, Entity actor = null, InventoryTransaction transaction = null, bool gather = false, bool seedsOnly = false)
+        internal static bool TryRelease(CropPart crop, Zone zone, Entity actor = null, InventoryTransaction transaction = null, CropHarvestMode mode = CropHarvestMode.Full)
         {
+            bool gather = mode == CropHarvestMode.Gather;
             if (gather && actor?.GetPart<InventoryPart>() == null) return false;
-            var source = new Source(crop, zone, actor, seedsOnly);
+            var source = new Source(crop, zone, actor, mode);
             if (!source.Current() || !source.ValidRecipe()) return Reject(crop, actor, "invalid-source-or-yield");
             var workAudio = WorldAudioWork.Crop(actor, crop, zone);
             var gathering = LocalGatheringClaims.CaptureHarvest(actor, source.Owner, zone);
@@ -81,9 +83,14 @@ namespace CavesOfOoo.Core
                     if (!source.Current() || !zone.AddEntity(product, source.Cell.X, source.Cell.Y))
                     { restore(); return Reject(crop, actor, "yield-placement"); }
                 }
-                if (!source.Current() || !zone.RemoveEntity(source.Owner))
-                { restore(); return Reject(crop, actor, "source-changed"); }
-                removed = true;
+                if (!source.Current()) { restore(); return Reject(crop, actor, "source-changed"); }
+                if (mode == CropHarvestMode.Pick)
+                    BeginRegrowth(crop, zone, transaction);
+                else
+                {
+                    if (!zone.RemoveEntity(source.Owner)) { restore(); return Reject(crop, actor, "source-changed"); }
+                    removed = true;
+                }
                 LocalGatheringClaims.RecordHarvest(gathering, products, transaction);
                 int packed = 0;
                 if (gather)
@@ -107,7 +114,8 @@ namespace CavesOfOoo.Core
                     MessageLog.Add(actor == null
                         ? "The " + source.Owner.GetDisplayName() + " is ready — its harvest lies on the ground."
                         : gather ? "You gather " + source.Owner.GetDisplayName() + ": " + packed + " packed, " + (products.Count - packed) + " left here."
-                        : seedsOnly ? "You harvest " + source.Owner.GetDisplayName() + " for seed. No produce is gathered."
+                        : mode == CropHarvestMode.Pick ? "You pick one " + products[0].GetDisplayName() + ". It lies here. The roots will grow another crop while the soil is moist."
+                        : mode == CropHarvestMode.Seeds ? "You harvest " + source.Owner.GetDisplayName() + " for seed. No produce is gathered."
                         : "You harvest " + source.Owner.GetDisplayName() + ". The produce and saved seed lie here to pick up.");
                     if (Diag.IsChannelEnabled("crop")) Diag.Record("crop", actor == null ? "CropMatured" : "CropHarvested",
                         actor: actor, target: source.Owner, payload: new { yieldBlueprint = source.YieldBlueprint,
@@ -119,6 +127,49 @@ namespace CavesOfOoo.Core
                 return true;
             }
             finally { if (own) transaction.Rollback(); }
+        }
+
+        private static void BeginRegrowth(CropPart crop, Zone zone, InventoryTransaction transaction)
+        {
+            var owner = crop.ParentEntity;
+            var render = owner.GetPart<RenderPart>();
+            int stage = crop.GrowthStage, progress = crop.TicksInStage;
+            int wetRemainder = crop.GrowthWetTickRemainder, moisture = crop.MoistureTicks;
+            int originalTick = crop.LastGrowthWorldTick;
+            string glyph = render.RenderString, color = render.ColorString, background = render.BackgroundColor;
+            char sprout = crop.GlyphForStage(1);
+            string sproutColor = crop.ColorForStage(1);
+            transaction.Do(null, () =>
+            {
+                // Undo only this pick. Water or render changes made by a
+                // later observer still belong to the plant after a refusal.
+                if (crop.GrowthStage == 1)
+                {
+                    crop.GrowthStage = stage;
+                    crop.TicksInStage = progress;
+                    if (sprout != '\0' && render.RenderString == sprout.ToString()) render.RenderString = glyph;
+                    if (sproutColor != null && render.ColorString == sproutColor) render.ColorString = color;
+                }
+                if (wetRemainder > 0 && crop.LastGrowthWorldTick == originalTick)
+                {
+                    if (crop.MoistureTicks == moisture - 1) crop.MoistureTicks = moisture;
+                    if (crop.MoistureTicks > 0 && crop.GrowthWetTickRemainder == 0)
+                        crop.GrowthWetTickRemainder = wetRemainder;
+                    if (moisture == 1 && crop.MoistureTicks == 1 && render.BackgroundColor == "")
+                        render.BackgroundColor = background;
+                }
+            });
+            crop.GrowthStage = 1;
+            crop.TicksInStage = 0;
+            // The shared wet remainder belongs to the ripe interval. Retire a
+            // partially spent moisture unit, losing at most nine wet ticks.
+            // The new growth stage gets neither retroactive growth nor free water.
+            if (wetRemainder > 0)
+            {
+                crop.GrowthWetTickRemainder = 0;
+                if (--crop.MoistureTicks == 0) render.BackgroundColor = "";
+            }
+            CropSystem.PaintStage(zone, owner, crop);
         }
 
         internal static bool Fresh(Entity entity, string blueprint)
@@ -153,20 +204,25 @@ namespace CavesOfOoo.Core
             readonly Entity actor;
             readonly string id;
             readonly int stage, progress, moisture;
-            readonly bool harvest, seedsOnly;
+            readonly bool harvest;
+            readonly CropHarvestMode mode;
+            readonly int timingVersion, growthTick, wetRemainder, stageLength;
             readonly int originalYieldCount, originalSeedCount;
-            internal Source(CropPart crop, Zone zone, Entity actor, bool seedsOnly)
+            internal Source(CropPart crop, Zone zone, Entity actor, CropHarvestMode mode)
             {
-                this.crop = crop; this.zone = zone; this.actor = actor; this.seedsOnly = seedsOnly;
+                this.crop = crop; this.zone = zone; this.actor = actor; this.mode = mode;
                 Owner = crop?.ParentEntity; Cell = zone?.GetEntityCell(Owner); Index = Cell?.Objects.IndexOf(Owner) ?? -1;
                 physics = Owner?.GetPart<PhysicsPart>(); id = Owner?.ID; Blueprint = Owner?.BlueprintName;
-                YieldBlueprint = crop?.YieldBlueprint; originalYieldCount = crop?.YieldCount ?? 0; YieldCount = seedsOnly ? 0 : originalYieldCount;
+                YieldBlueprint = crop?.YieldBlueprint; originalYieldCount = crop?.YieldCount ?? 0; YieldCount = mode == CropHarvestMode.Seeds ? 0 : mode == CropHarvestMode.Pick ? 1 : originalYieldCount;
                 harvest = crop?.HarvestAtMaturity == true;
                 SeedBlueprint = harvest ? crop.SeedYieldBlueprint : ""; originalSeedCount = harvest ? crop.SeedYieldCount : 0;
-                SeedCount = seedsOnly ? (int)Math.Min(int.MaxValue, (long)originalSeedCount * 3) : originalSeedCount;
+                SeedCount = mode == CropHarvestMode.Seeds ? (int)Math.Min(int.MaxValue, (long)originalSeedCount * 3)
+                    : mode == CropHarvestMode.Pick ? 0 : originalSeedCount;
+                timingVersion = crop?.GrowthTimingVersion ?? 0; growthTick = crop?.LastGrowthWorldTick ?? -1;
+                wetRemainder = crop?.GrowthWetTickRemainder ?? 0; stageLength = crop?.TicksPerStage ?? 0;
                 stage = crop?.GrowthStage ?? -1; progress = crop?.TicksInStage ?? -1; moisture = crop?.MoistureTicks ?? -1;
             }
-            internal bool ValidRecipe() => (seedsOnly ? harvest && actor != null && SeedCount > 0 : YieldCount > 0) && YieldCount <= MaximumYieldUnits
+            internal bool ValidRecipe() => (mode == CropHarvestMode.Seeds ? harvest && actor != null && SeedCount > 0 : YieldCount > 0) && YieldCount <= MaximumYieldUnits
                 && SeedCount >= 0 && SeedCount <= MaximumYieldUnits - YieldCount
                 && !string.IsNullOrEmpty(YieldBlueprint) && (SeedCount == 0 || !string.IsNullOrEmpty(SeedBlueprint));
             internal bool Current()
@@ -181,6 +237,10 @@ namespace CavesOfOoo.Core
                     || physics == null || Owner.GetPart<PhysicsPart>() != physics || physics.ParentEntity != Owner
                     || physics.Takeable || physics.Solid || physics.InInventory != null || physics.Equipped != null
                     || BarrenGroundRules.IsBarren(Cell)) return false;
+                if (mode == CropHarvestMode.Pick)
+                    return crop.CanPick(actor, zone) && timingVersion == crop.GrowthTimingVersion
+                        && growthTick == crop.LastGrowthWorldTick && growthTick == WorldClock.CurrentTick
+                        && wetRemainder == crop.GrowthWetTickRemainder && stageLength == crop.TicksPerStage;
                 if (actor == null) return !harvest && stage >= 1;
                 var actorCell = zone.GetEntityCell(actor);
                 return harvest && stage == 2 && ReferenceEquals(SettlementRuntime.ActiveZone, zone)

@@ -130,7 +130,7 @@ namespace CavesOfOoo.Core
                     payload: new { stage = crop.GrowthStage, cropBlueprint = entity.BlueprintName });
         }
 
-        private static void PaintStage(Zone zone, Entity entity, CropPart crop)
+        internal static void PaintStage(Zone zone, Entity entity, CropPart crop)
         {
             var render = entity.GetPart<RenderPart>();
             if (render != null)

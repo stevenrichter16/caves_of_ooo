@@ -90,7 +90,7 @@ namespace CavesOfOoo.Core
                             if(!SpreadExplorationPassage.ValidGate(e,false,true))return Reject(zone,"invalid-fieldwork-wicket");
                             e.Properties[FieldworkRoleKey]="wicket";
                             render.DisplayName="garden wicket";
-                            e.GetPart<ExaminablePart>().Text+=" A drawgourd bed lies north of this shelter wall. Its ripe shell carries water; keep its seed for the prepared bed. A loose pallet in the supply cellar can provide timber if dismantled. The path around the west end stays open.";
+                            e.GetPart<ExaminablePart>().Text+=" A drawgourd bed lies north of this shelter wall. Pick one shell to carry water and leave the vine growing, or uproot it for a shell and seed. A loose pallet in the supply cellar can provide timber if dismantled. The path around the west end stays open.";
                         }
                         if(p.X==46&&p.Y==4&&p.Blueprint=="Grass")
                         {
@@ -107,7 +107,7 @@ namespace CavesOfOoo.Core
                             e.Properties[FieldworkRoleKey]="garden";
                         }
                         if(p.Blueprint=="Signpost"&&p.X==43)
-                            e.GetPart<ExaminablePart>().Text+=" A drawgourd bed grows north of the shelter wall. Its ripe shell carries water; keep its seed for the same prepared bed. The buckled wicket needs two salvaged timber, or walk around the west end. A loose pallet in the cellar can supply timber if you dismantle it. Fill a carried water vessel beside fresh water, then tend an adjacent unripe crop on prepared soil.";
+                            e.GetPart<ExaminablePart>().Text+=" A drawgourd bed grows north of the shelter wall. Pick one shell to carry water and leave the vine growing, or uproot it for a shell and seed. The buckled wicket needs two salvaged timber, or walk around the west end. A loose pallet in the cellar can supply timber if you dismantle it. Fill a carried water vessel beside fresh water, then tend an adjacent unripe crop on prepared soil.";
                     }
                     staged.Add(e);
                 }

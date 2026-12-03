@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             if (tx == null || !Current(actor, crop, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || !CropTime.Reconcile(crop, zone, WorldClock.CurrentTick) || !Current(actor, crop, zone))
                 return PreparationActions.Reject(actor, crop.ParentEntity, command, "crop_unavailable");
-            if (command == "HarvestCropSeeds") return CropYieldService.TryRelease(crop, zone, actor, tx, seedsOnly: true);
+            if (command == "HarvestCropSeeds") return CropYieldService.TryRelease(crop, zone, actor, tx, CropHarvestMode.Seeds);
             if (command.StartsWith("CompostCrop|", StringComparison.Ordinal))
                 return Compost(actor, crop, zone, WorldResourceActions.ExactCarried(actor, command.Substring(12)), tx, command);
             var parts = command.Split('|');

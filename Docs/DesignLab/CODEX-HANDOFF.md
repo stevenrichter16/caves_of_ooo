@@ -72,7 +72,7 @@ as new builder gameplay or trigger another review of themselves.
 
 ## Current campaign · DL-011
 
-[DL-011](DL-011.md) registers the return-harvest experiment, candidates, predictions and player-facing completion criteria. This supersedes the historical DL-010 work selection below. The owner confirmed takeover from the interrupted local-only builder. New campaign source is the complete worktree `/tmp/coo-dl011`, based on published `8cedd088c`. Twelve unpublished local-only follow-ups through `e319a328c` remain preserved separately in `/tmp/coo-design-lab-20261201`. Do not publish them as part of this campaign. Verification uses the marked `/tmp/coo-design-verification-20261201/clone`. Check the host lock and issue #14 every time.
+[DL-011](DL-011.md) registers the return-harvest experiment, candidates, predictions and player-facing completion criteria. This supersedes the historical DL-010 work selection below. The owner confirmed takeover from the interrupted local-only builder. New campaign source is the complete worktree `/tmp/coo-dl011`, based on published `8cedd088c`. Twelve unpublished local-only follow-ups through `e319a328c` remain preserved separately in `/tmp/coo-design-lab-20261201`. Do not publish them as part of this campaign. Verification uses the marked `/tmp/coo-design-verification-20261201/clone`. Check the host lock and issue #14 every time. The old ChatGPT builder was confirmed disabled or deleted by the owner. The active hourly desktop heartbeat is now `caves-of-ooo-builder` in the local campaign chat; the ID in the historical scheduling section below is retired.
 
 
 ## Shared coordination — read first on every start or resume

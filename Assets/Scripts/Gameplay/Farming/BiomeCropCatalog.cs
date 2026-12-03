@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
         public string ModelStem { get; }
         public int TicksPerStage { get; }
         public int YieldCount { get; }
+        public bool RegrowsAfterPicking { get; }
         public string StageGlyphsRaw { get; }
         public string StageColorsRaw { get; }
         internal BiomeCropDefinition(BiomeCropRow row, BiomeType biome)
@@ -28,6 +29,7 @@ namespace CavesOfOoo.Core
             Id=row.Id; Biome=biome; CropBlueprint=row.CropBlueprint; SeedBlueprint=row.SeedBlueprint;
             YieldBlueprint=row.YieldBlueprint; DisplayName=row.DisplayName; UseText=row.UseText;
             UtilityKind=row.UtilityKind; ModelStem=row.ModelStem; TicksPerStage=row.TicksPerStage;
+            RegrowsAfterPicking=row.RegrowsAfterPicking;
             YieldCount=row.YieldCount; StageGlyphsRaw=row.StageGlyphsRaw; StageColorsRaw=row.StageColorsRaw;
         }
     }
@@ -36,6 +38,7 @@ namespace CavesOfOoo.Core
         public string Id, Biome, CropBlueprint, SeedBlueprint, YieldBlueprint, DisplayName, UseText,
             UtilityKind, ModelStem, StageGlyphsRaw, StageColorsRaw;
         public int TicksPerStage, YieldCount;
+        public bool RegrowsAfterPicking;
     }
     [Serializable] internal sealed class BiomeCropFile { public BiomeCropRow[] Species; }
 

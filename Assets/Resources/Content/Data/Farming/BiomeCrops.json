@@ -2,6 +2,7 @@
   "Species": [
     {
       "Id": "Claspbean",
+      "RegrowsAfterPicking": true,
       "Biome": "Spread",
       "CropBlueprint": "ClaspbeanCrop",
       "SeedBlueprint": "ClaspbeanSeed",
@@ -17,6 +18,7 @@
     },
     {
       "Id": "Pitchpod",
+      "RegrowsAfterPicking": true,
       "Biome": "Spread",
       "CropBlueprint": "PitchpodCrop",
       "SeedBlueprint": "PitchpodSeed",
@@ -32,6 +34,7 @@
     },
     {
       "Id": "Drawgourd",
+      "RegrowsAfterPicking": true,
       "Biome": "Spread",
       "CropBlueprint": "DrawgourdCrop",
       "SeedBlueprint": "DrawgourdSeed",

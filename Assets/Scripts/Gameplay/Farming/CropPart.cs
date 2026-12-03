@@ -90,6 +90,30 @@ namespace CavesOfOoo.Core
         /// <summary>Saved once-only preparation; compost changes stage length, never time or moisture.</summary>
         public bool Composted;
 
+        internal const string PickCommand = "PickRipeProduce";
+
+        // Species rules come from content, so previously saved plants and freshly
+        // planted seeds share the same capability. Keep custom yield recipes intact.
+        internal bool SupportsRootedPicking
+        {
+            get
+            {
+                if (!HarvestAtMaturity || YieldCount <= 0 || SeedYieldCount <= 0
+                    || YieldCount > CropYieldService.MaximumYieldUnits - SeedYieldCount) return false;
+                var species = BiomeCropCatalog.ByBlueprint(ParentEntity?.BlueprintName);
+                return species?.RegrowsAfterPicking == true && species.CropBlueprint == ParentEntity.BlueprintName
+                    && species.YieldBlueprint == YieldBlueprint && species.SeedBlueprint == SeedYieldBlueprint;
+            }
+        }
+
+        internal bool CanPick(Entity actor, Zone zone)
+        {
+            return GrowthStage == 2 && SupportsRootedPicking && zone == SettlementRuntime.ActiveZone
+                && CropTime.IsCurrentOwner(this, zone) && WorldResourceActions.Nearby(actor, ParentEntity, zone)
+                && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
+                && zone.GetEntityCell(ParentEntity).IsVisible && ParentEntity.GetPart<RenderPart>()?.Visible == true;
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
@@ -105,10 +129,14 @@ namespace CavesOfOoo.Core
                         LocalGatheringClaims.WarningFor(queryingActor, ParentEntity, queryingZone) != null ? "clear young crop (Nella's tied reserve; no yield)" : "clear young crop (no yield)", "ClearCrop", '\0', 18);
                 if (HarvestAtMaturity && GrowthStage == 2)
                 {
-                    bool claimed = LocalGatheringClaims.WarningFor(e.GetParameter<Entity>("Actor"), ParentEntity,
-                        e.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone) != null;
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("Harvest", claimed ? "harvest (Nella's tied reserve)" : "harvest", "HarvestCultivatedCrop", 'h', 20);
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("GatherCrop", claimed ? "gather into pack (Nella's tied reserve)" : "gather into pack", "GatherCrop", '\0', 19);
+                    string warning = LocalGatheringClaims.WarningFor(queryingActor, ParentEntity, queryingZone) == null
+                        ? "" : " (Nella's tied reserve)";
+                    var actions = e.GetParameter<InventoryActionList>("Actions");
+                    bool rooted = SupportsRootedPicking;
+                    actions?.AddAction("Harvest", (rooted ? "uproot for produce and seed" : "harvest") + warning, "HarvestCultivatedCrop", 'h', 20);
+                    actions?.AddAction("GatherCrop", (rooted ? "uproot and gather into pack" : "gather into pack") + warning, "GatherCrop", '\0', 19);
+                    if (CanPick(queryingActor, queryingZone))
+                        actions?.AddAction(PickCommand, "pick one and leave the roots" + warning, PickCommand, '\0', 21);
                 }
                 return true;
             }
@@ -128,13 +156,16 @@ namespace CavesOfOoo.Core
                     e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
                 e.Handled = true; return false;
             }
-            if (e.ID != "InventoryAction" || (e.GetStringParameter("Command") != "HarvestCultivatedCrop" && e.GetStringParameter("Command") != "GatherCrop")) return true;
+            if (e.ID != "InventoryAction") return true;
+            string command = e.GetStringParameter("Command");
+            if (command != "HarvestCultivatedCrop" && command != "GatherCrop" && command != PickCommand) return true;
             var actor = e.GetParameter<Entity>("Actor");
             if (actor == null) return true;
             var zone = e.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone;
-            if (TurnManager.Active != null && !CropTime.Reconcile(this, zone, WorldClock.CurrentTick)) return true;
-            if (!CropYieldService.TryRelease(this, zone,
-                actor, e.GetParameter<InventoryTransaction>("InventoryTransaction"), e.GetStringParameter("Command") == "GatherCrop")) return true;
+            if (command == PickCommand && !CanPick(actor, zone)) return true;
+            if ((command == PickCommand || TurnManager.Active != null) && !CropTime.Reconcile(this, zone, WorldClock.CurrentTick)) return true;
+            var mode = command == PickCommand ? CropHarvestMode.Pick : command == "GatherCrop" ? CropHarvestMode.Gather : CropHarvestMode.Full;
+            if (!CropYieldService.TryRelease(this, zone, actor, e.GetParameter<InventoryTransaction>("InventoryTransaction"), mode)) return true;
             e.Handled = true;
             return false;
         }
@@ -237,12 +268,21 @@ namespace CavesOfOoo.Core
                 || physics == null || physics.ParentEntity != owner
                 || physics.InInventory != null || physics.Equipped != null)
                 return null;
+            if (SupportsRootedPicking && GrowthStage == 2)
+            {
+                string watering = TicksPerStage <= CropWateringService.MoisturePerUnit && CultivatedSoilPart.IsCultivated(zone, cell)
+                    ? " One watering with clean water is enough for a new crop, even if you travel."
+                    : " The roots will ripen again while the soil stays moist, even if you travel.";
+                return $"Growth: ripe. Pick one and leave the roots for another crop in {TicksPerStage} moist rounds."
+                    + watering + " Uproot now for the whole yield and seed to plant elsewhere.";
+            }
             if (HarvestAtMaturity && GrowthStage == 2)
                 return "Growth: ripe. Harvest this crop by hand; its produce and saved seed remain here to pick up. The prepared bed can be planted again.";
             return "Growth: " + (GrowthStage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (MoistureTicks > 0 ? "moist; growth continues." : "dry; growth is paused.")
                 + " Conjure Rain nearby to water this crop, or use a carried vessel of clean water on a prepared bed. "
-                + (HarvestAtMaturity ? "At maturity, Harvest by hand; produce and saved seed remain here to pick up."
+                + (SupportsRootedPicking ? "When ripe, pick one and keep the plant growing here, or uproot it for produce and seed."
+                    : HarvestAtMaturity ? "At maturity, Harvest by hand; produce and saved seed remain here to pick up."
                     : "At maturity, produce falls here to pick up.")
                 + " Growth follows passing world time while the soil is moist." + CropRain.Examine(this, zone, cell);
         }
