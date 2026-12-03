@@ -1,0 +1,88 @@
+{
+  "title": "Seed 65 Duelist before either Hydromancy purchase",
+  "source": {
+    "gameId": "c6079358f8fc4e4d83fd8416612932e3",
+    "stampUtc": "2026-11-27T19:19:46.5663490Z",
+    "save": "source/Quick.sav.gz",
+    "saveFileSha256": "e811dc32ec8c2309a5c769d3d5e0febde97778cab75dc92d5de0b3147e0ceec3",
+    "uncompressedSha256": "7e81e53b9610f322a4d747a88d0c614ff35376401fdcc4f7186cbf2dea56b67d",
+    "metadata": "source/Quick.json",
+    "metadataSha256": "ce21f7c193ce0fb2085031ab12df85f944553314ce76fe5fdd32254cfdafc2ae",
+    "nativeComparison": "purchases/native-report.json.gz",
+    "nativePhase": "hydro-source",
+    "method": "Decoded the archived F5 entity tokens, parent references and cached cell tables. Independently loaded its uncompressed bytes through GameSessionState.Load and SaveReader in an isolated managed process with the shipped Objects.json and Factions.json. Read containers, material eligibility and TradeSystem quotes without taking a turn or writing a save. Cross-checked carried and equipped identities against the recorded native hydro-source observation.",
+    "saveFormat": 8,
+    "explorationVersion": 31
+  },
+  "traveler": {
+    "id": "2699", "zone": "Overworld.6.6.0", "xy": [39, 11],
+    "tick": 7300, "level": 3, "skillPoints": 2, "hp": [42, 42], "drams": 5,
+    "packColumns": ["id", "blueprint", "units"],
+    "archivedPack": [
+      ["2700", "WateringGrimoire", 1], ["2701", "CandyCarrotSeed", 4],
+      ["2702", "EmberwheatSeed", 2], ["2707", "DriedMeat", 2],
+      ["9873", "LiquidFlask", 1], ["10241", "SilverSand", 1], ["10242", "LiquidFlask", 1],
+      ["15127", "KnotflaxCord", 1], ["15129", "PeatMalletHeadComponent", 1], ["15138", "CampStill", 1],
+      ["23316", "SumpsievePad", 2], ["23318", "SumpsieveSeed", 1], ["28404", "ChoirIron", 2],
+      ["5af19e50c1904d1bae18f0978a67e61a", "Torch", 1]
+    ],
+    "equipped": [["2703", "Dagger", 1], ["2704", "Buckler", 1], ["2705", "Cloak", 1]],
+    "nativeLoadAddition": ["28405", "GodRecipeBook", 1],
+    "additionSource": "The native hydro-source pack includes the recipe book. Its blueprint and ID are absent from the archived binary. GameBootstrap calls RecipeBookPart.GrantStarter on loading an older game."
+  },
+  "flasks": {
+    "columns": ["id", "liquidId", "volume", "capacity", "conductivity"],
+    "rows": [["9873", "water", 1, 12, 100], ["10242", "brine", 12, 12, 100]],
+    "floorRule": "The floor conductivity threshold is 50. Both liquids meet it, and brine also has water as GroundReactionFamily. The ordinary Pour one command spends one unit on an eligible square. LiquidVesselService writes a four-turn coating on ordinary ground."
+  },
+  "cachedSources": [
+    {
+      "place": "Sill", "zone": "Overworld.10.10.0", "xy": [23, 14], "ownerId": "10173", "blueprint": "WoodenBarrel",
+      "locked": false, "allowsCleanAccess": true, "ownedTag": false,
+      "contents": [["10174", "GoldCoin", 5], ["10179", "Hatchet", 1], ["10180", "LightningTonic", 1]],
+      "details": "The restored hatchet has CuttingTool.WoodStock and no BrokenEffect. The ordinary container command credits five drams per coin. The stack is worth 25 drams. Individual item rows can be selected with Enter."
+    },
+    {
+      "place": "Peat Works", "zone": "Overworld.17.7.0", "xy": [61, 6], "ownerId": "13286", "blueprint": "SoddenWorksLocker",
+      "locked": false, "allowsCleanAccess": true, "ownedTag": false,
+      "contents": [["15125", "LeatherBoots", 1], ["15126", "Buckler", 1], ["15130", "GroundwireScreen", 1], ["15131", "OakHaftComponent", 1], ["15132", "LeatherBindingComponent", 1], ["15133", "FilterHood", 1], ["15134", "AcidworkerApron", 1]],
+      "details": "The locker describes abandoned supplies available for taking. The exact oak haft passed MaterialProcessTemplate.Capture(factory, OakHaftComponent).Snapshot, the sound-component check used by the Tine repair."
+    },
+    {
+      "place": "Peat Works", "zone": "Overworld.17.7.0", "xy": [27, 16], "ownerId": "14187", "blueprint": "SoddenWorksSalvage",
+      "display": "collapsed drying frame", "harvested": false,
+      "yieldBlueprint": "SalvagedTimber", "yieldMin": 4, "yieldMax": 4, "yieldChancePercent": 100,
+      "details": "This is uncut stock. The ordinary Harvest action requires a sound hatchet in pack or hand. The shape_haft recipe uses one prepared SalvagedTimber for one FieldHaftComponent."
+    },
+    {
+      "place": "Sumphold", "zone": "Overworld.15.6.0", "xy": [65, 19], "ownerId": "23282", "blueprint": "Crate",
+      "locked": false, "allowsCleanAccess": true, "ownedTag": false,
+      "contents": [["23283", "SalvagedTimber", 2]],
+      "details": "The public cargo description explicitly offers the spare boards to anyone. The ordinary container holds the two-unit stack, and PublicCargoStorage also offers take one board."
+    }
+  ],
+  "quotes": {
+    "tick": 7300, "tradePerformance": 0.42, "factionPriceModifier": 0.95, "placePriceModifier": 1.0,
+    "basis": "Existing GetTraderStock rows at their saved positions. Whole is the ordinary price for the entire current stack. Per unit is the GetBuyPrice count=1 quote, not a promise of a split-stack cash sale. Nonactive-zone amounts were evaluated against the retained stock, without entering those towns or refreshing them.",
+    "sellerColumns": ["id", "display", "zone", "x", "y"],
+    "sellers": [
+      ["25614", "Brinna Lowbank, weaponsmith", "Overworld.6.6.0", 55, 7],
+      ["9842", "Yevven Ternfold, weaponsmith", "Overworld.10.10.0", 32, 5],
+      ["10038", "Kesset Reedfall, tinker", "Overworld.10.10.0", 47, 20],
+      ["23186", "Kesset Rillpost, innkeeper", "Overworld.15.6.0", 13, 4],
+      ["23167", "Ostrel Rillpost, warden", "Overworld.15.6.0", 63, 7]
+    ],
+    "buyColumns": ["sellerId", "itemId", "blueprint", "units", "wholeDrams", "oneUnitDrams"],
+    "selectedBuyRows": [
+      ["25614", "25619", "Hatchet", 1, 28, 28], ["25614", "25622", "OakHaftComponent", 2, 37, 19],
+      ["25614", "25747", "SalvagedTimber", 1, 7, 7], ["9842", "9846", "Hatchet", 1, 28, 28],
+      ["9842", "12605", "Hatchet", 1, 28, 28], ["9842", "9849", "OakHaftComponent", 1, 19, 19],
+      ["10038", "10040", "OakHaftComponent", 1, 19, 19], ["23186", "23230", "OakHaftComponent", 1, 19, 19],
+      ["23167", "23221", "OakHaftComponent", 1, 19, 19]
+    ],
+    "sellTo": "25614", "sellerPurseDrams": 300,
+    "sellColumns": ["carriedItemId", "wholeStackQuotedDrams"],
+    "archivedPackSellQuotes": [["2700", 13], ["2701", 5], ["2702", 4], ["2707", 6], ["9873", 3], ["10241", 1], ["10242", 3], ["15127", 1], ["15129", 10], ["15138", 48], ["23316", 2], ["23318", 1], ["28404", 15], ["5af19e50c1904d1bae18f0978a67e61a", 1]]
+  },
+  "scope": "This starting census records physical custody, present stock and computed quotes. Walking, purchases, collection, shaping, repair, fish restocking and using a flask on a particular circuit require separate play evidence."
+}

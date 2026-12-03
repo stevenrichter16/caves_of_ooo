@@ -1,0 +1,22 @@
+# From Peat Works to Tine’s fishing weir
+
+The seed-65 Duelist repaired Tine’s fouled weir by hand and kept both earned skill points. On a later visit, two merchants stocked four perch apiece, up from zero before the repair. The traveler retained the original hatchet, one length of salvaged timber and five drams. A melee hit during the repair reduced health from 42/42 to 41/42. The final F5/F6 preserved the repair and both merchant stacks. Native run `c0293ac4514345cf9a8d4d99d3357311` passed all 10 checks with zero failures or unexpected errors on revision `f18d19703de43294b1a1d1be651fb5f8ff5b316f`. [Full native report](field-run.json.gz) · [Final save](campaign-cutbank-tine-weir-field.sav.gz) · [Final metadata](campaign-cutbank-tine-weir-field.json)
+
+## The paid trip
+
+| Location | Tick | What the traveler did |
+| --- | ---: | --- |
+| Cinderhold (6,6) | 7300 | Departed with 42/42 HP, five drams and two unspent skill points. |
+| Sill (10,10) | 7560 | Took only the original sound hatchet, item 10179, from barrel 10173. Five coins and a lightning tonic stayed in the barrel. |
+| Peat Works (17,7) | 7930 | Selected the original oak haft, item 15131, from locker 13286. Its other stock stayed in place. [Locker screen](peat-haft-locker-before-take.png) |
+| Peat Works | 8260 | Used the hatchet to dismantle the original frame and packed all four timber lengths. The traveler still had 42/42 HP after 74 local actions and 11 atlas steps from Cinderhold. [Field save](campaign-peat-field.sav.gz) · [Field metadata](campaign-peat-field.json) |
+| Tine (13,7) | 8390–8410 | The weir asked for two timber lengths, two stakes and a hatchet. The oak haft supplied one stake. The traveler shaped one length into a rough field haft, then spent both hafts and two more lengths on the repair. Each operation cost one turn. [Initial repair quote](tine-weir-hand-quote.png) · [Reader beside the repaired weir](tine-weir-final-state.png) |
+| Neighboring ground (14,7), then Tine | 8450–8500 | After leaving and re-entering Tine, the traveler saw the same weir from four cells away. An adjacent hostile stopped the approach. The field record identifies eight perch as merchandise in two real merchant inventories. The player did not buy or catch them. [Return view](tine-weir-return-view.png) |
+
+The live trip took **86 paid local actions and 17 atlas steps over 1,200 ticks**. The report’s total of 87 local actions includes a separate one-turn flask trial at Cinderhold. In that trial, pouring one brine east reduced the original flask from 12 measures to 11, left the separate clean-water measure intact and made the previously dry tile conductive. F6 restored tick 7300, the original flask volumes and the dry tile before departure. Browsing the menus, reading the quote and saving/loading used no player turns. [Unspent checkpoint](campaign-peat-unspent.sav.gz) · [Checkpoint metadata](campaign-peat-unspent.json) · [Native action windows](field-run.json.gz)
+
+## Scope and earlier attempts
+
+The driver knew the site addresses, container locations and item identities and used the local map to choose a safe approach. The original worksite had already been visited in this campaign. The close-up reader was captured beside the weir immediately after repair. On the return, the distant view established visibility and the saved merchant inventories established stock. This one route measures a generalist’s access, supplies and costs. Together with the controlled crossing results, it led to retirement of the proposed service door. [Original traveler and spell purchases](../README.md)
+
+Two earlier native attempts remain in the archive. The first transferred the Sill hatchet, then the recorder incorrectly expected closing the still-open pickup ledger to be free. The corrected driver counts the one native withdrawal turn at ledger close. The same initial attempt also exposed the starter recipe book receiving a new identity when the older save was loaded again. The driver banked a current-format instance of the traveler after the normal load-time grant, preserving even that book’s identity on the flask replay. The second completed the repair and return, then tried to open an adjacent-only menu from four cells away. The corrected driver recorded the actual view, distance, hostile interruption and saved stock without sending that input. [First recorder failure](initial-recorder-failure.json.gz) · [Return-reader failure](return-reader-failure.json.gz)

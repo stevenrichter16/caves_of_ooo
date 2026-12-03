@@ -47,3 +47,8 @@ In the separate circuit, the traveler started two cells west of a dry break. A s
 | Throw a water tonic | 10 | One tonic | Film with five turns remaining at observation | 1 |
 
 The reaction consumed the charge before the end of the update. Conjuring saved a consumable compared with the tonic and one action compared with the adjacent pour. Each of the three wet bridges powered the pipe. This trial supplied the room, feeder, stock, test actor and leveling XP. It measured a single circuit pulse and an empty crossing. There was no service door, store pickup or later use of saved water in this trial. All 12 new cases and the 66 selected existing liquid, propagation and tile-state cases passed at `547c6887a`. [Native result](crossing-tests.xml.gz)
+
+
+## Field decision
+
+The original Duelist made a dry road tile conductive with one measure from a twelve-measure brine flask. After restoring the source, the traveler reached and repaired Tine’s weir while keeping both skill points and all five drams. Two merchants gained four perch each. These findings retired the proposed service door as the investment comparison. [Complete journey](peat-to-tine/README.md) · [Starting inventory, public stock and quoted prices](starting-supplies.json)
