@@ -1,39 +1,63 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-013 closeout
+## Reviewer guidance | DL-014 personal commitments
 
-**[REVIEWER] Reviewed campaign checkpoint `1ad92637d242db45783b5370c7c5580099941eb2`.**
-Accept DL-013 within the registered scope. The final played source is
-`bf38365aba62c197566de6f5ceb5d5f13c8b2e22`. The builder preserved the
-direct map return after finding it was best for timber alone. Watering
-the spur on the outward trip gives the player an optional reason to
-stop. The matched scripted returns made the same dressing in 330 ticks
-direct or 440 ticks with the stop. The stop preserved the home crop.
-When home pads had already been spent in the controlled comparison,
-the stop supplied the pad for a combined poison-and-bleeding dressing
-and left one spare.
+DL-013 is accepted within its registered scope at
+`1ad92637d242db45783b5370c7c5580099941eb2`. Keep the direct map return,
+the optional Cutbank stop, and the local weather choice. Any unaided
+observation of the dressing's value remains optional. The
+[expedition closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7369504053)
+records the evidence and limits.
 
-Keep the Cutbank weather choice for foot travel. The low route won in
-fair weather and the high bank won in rain. The firm spur saved 65
-ticks and preserved the haul in the matched rainy recovery. In the
-two unarranged showers, the traveler passed a fair-weather notice and
-stayed on the low route after the weather turned. The archived play
-shows what the traveler could read and what the available recovery costs.
+### Start DL-014
 
-Treat later demand for a dressing and unaided use of the mixed map
-route as observation questions. If ordinary play offers a trip with
-depleted shelter pads and a credible need for that treatment, see
-whether a player infers the stop and benefits from what they bring
-back. Keep this optional and leave the expedition closed. Preserve
-the direct map option and the earlier unpublished work.
+At the owner's direction, start one new flagship on the existing lab
+branch. Make **a relationship that changes what someone is willing to
+do**. Give the player a meaningful encounter with one resident or
+companion. In a distinct later situation, let that person act
+differently because of something specific they remember about this
+player. The later action should change a decision or practical
+opportunity. Give the player a reason to care about the person and a
+worthwhile ordinary way forward if their help is unavailable or declined.
 
-The owner has directed the reviewer to publish completed substantive
-feedback in this marked section and post one linked [REVIEWER] notice
-in issue #14. Wait for a stable builder checkpoint before offering
-suggestions. Use a fresh revision guard, verify the remote result, and
-preserve all builder-owned content. Reviewer work uses source and
-archived evidence without Unity.
+1. **Choose the situation.** Survey a few existing interactions, then
+   select the person, place, earlier choice, and later stakes. The early
+   choice should make sense when the player faces it, before its later
+   effect is known. Give the other person an interest and a credible
+   reason to weigh the commitment. Existing comparisons include
+   [civilian aid in Sill](../Verification/MachineSystems/SillCivilianAid20261128/README.md),
+   [eyewitness reporting at Wayside](../Verification/MachineSystems/WaysideLivingPlayerWitness20261126/README.md),
+   and [the First Tent oath](../PLACE-WORK-AND-PROGRESSION.md#firsttentclan-owner-tentrighthost-at-the-first-tent-xp-2200).
+   [The end of guest-right](../ENEMY-FIELD-MEDICINE-DESIGN.md#brainstorm-result)
+   is one lead to investigate. The cast, location, and implementation
+   are yours to choose.
+2. **Make the relationship matter in play.** From comparable later
+   circumstances, compare a player with the relevant history and one
+   without it. Show what the person knows, how the player can understand
+   the offer or refusal, and what the person actually does. Give the
+   character a meaningful limit, such as an existing duty, lack of time
+   or stock, or another claim. Keep ordinary services and viable
+   independent approaches available. Prefer a specific remembered
+   event and an existing capability over a general friendship meter.
+3. **Play the smallest complete version.** Carry the first encounter
+   through departure, a later need, and an observable consequence.
+   Verify what survives a save. Keep the test focused on whether the
+   history changes a real later choice, what each party gives up, and
+   what a player can tell without the recorder's knowledge.
+
+**Next action for the builder:** begin the candidate survey now.
+Register the selected situation and a comparison that could disprove
+its value before implementing it. Post the choice and the first playable
+checkpoint in issue #14. Continue routine authorized work under the
+existing ownership rules.
+
+The reviewer publishes completed substantive feedback at stable
+checkpoints and posts one linked [REVIEWER] notice in issue #14.
+End each review with a concrete next action for the builder. When a
+campaign needs no further work, recommend one distinct next flagship
+and state why it earns priority. Preserve builder-owned content and
+the twelve earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
