@@ -49,6 +49,46 @@ namespace CavesOfOoo.Scenarios.Custom
             WriteReport();
         }
 
+        // Replay a real item cost before the generalist leaves Cinderhold.
+        // F6 then restores the original cargo and clock for the registered journey.
+        IEnumerator PeatCarriedFlaskControl()
+        {
+            var actor = Player;
+            var inventory = actor.GetPart<InventoryPart>();
+            var brine = inventory.Objects.Single(e => e.ID == "10242");
+            var clean = inventory.Objects.Single(e => e.ID == "9873");
+            var vessel = brine.GetPart<LiquidVesselPart>();
+            var water = clean.GetPart<LiquidVesselPart>();
+            string holdings = HydroHoldings();
+            int before = vessel.Volume, tick = Tick;
+            Require(vessel.LiquidId == "brine" && before == 12 && water.LiquidId == "water" && water.Volume == 1,
+                "actual earlier traveler has twelve brine measures and a separate single clean-water measure");
+            var offer = InventorySystem.GetActions(actor, brine).FirstOrDefault(row => row.Name == "PourOneLiquid"
+                && !row.IsDisabled && row.TargetCells?.Count == 1 && !TilePropagationSystem.IsConductive(Zone, row.TargetCells[0].x, row.TargetCells[0].y)
+                && Zone.GetCell(row.TargetCells[0].x, row.TargetCells[0].y).Occupants.All(e => e.HasTag("Terrain") && !e.HasPart<LiquidPoolPart>())
+                && !Zone.TileState.Has(row.TargetCells[0].x, row.TargetCells[0].y));
+            Require(offer != null, "one ordinary pour onto a dry empty tile beside the traveler");
+            var target = offer.TargetCells[0];
+            yield return Paid(ItemAction(brine, offer.Command), "local", "peat-one-real-brine-on-dry-road");
+            var pool = Zone.GetCell(target.x, target.y).Objects.SingleOrDefault(e => e.BlueprintName == LiquidVesselService.PoolBlueprint);
+            var liquid = pool?.GetPart<LiquidPoolPart>();
+            bool conductive = TilePropagationSystem.IsConductive(Zone, target.x, target.y);
+            bool paid = vessel.Volume == before - 1 && water.Volume == 1 && liquid?.LiquidId == "brine" && liquid.Volume == 1 && Tick > tick;
+            _observations.Add(new { phase="peat-real-flask", action=offer.Display, brine=brine.ID, volumeBefore=before,
+                volumeAfter=vessel.Volume, clean=clean.ID, cleanVolume=water.Volume, pool=pool?.ID, liquid=liquid?.LiquidId,
+                units=liquid?.Volume, conductiveBefore=false, conductiveAfter=conductive, target.x, target.y, tickBefore=tick, tickAfter=Tick });
+            Check("peat_flask_paid_control", paid);
+            Require(paid, "actual paid unit reaches the ground from the original flask");
+            yield return Capture("peat-one-brine-on-road");
+            yield return Reload(actor);
+            var restored = Player.GetPart<InventoryPart>().Objects.Single(e => e.ID == brine.ID).GetPart<LiquidVesselPart>();
+            Check("peat_flask_control_restored", !ReferenceEquals(actor, Player) && HydroHoldings() == holdings
+                && restored.LiquidId == "brine" && restored.Volume == before && HashFile(SaveFile()) == HydroSourceHash
+                && !TilePropagationSystem.IsConductive(Zone, target.x, target.y));
+            Require(restored.Volume == before && Tick == tick, "travel starts from the original full flask and clock");
+            WriteReport();
+        }
+
         IEnumerator HydroCrossingJourney()
         {
             yield return LoadArchivedCampaignSave("Docs/DesignLab/evidence/2026-12-03-waterworks/source", "Quick", HydroGame, HydroSourceHash, HydroMetaHash);
