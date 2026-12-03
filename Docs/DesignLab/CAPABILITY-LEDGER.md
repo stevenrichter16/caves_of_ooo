@@ -6,6 +6,12 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-016 · Comparing earned investments (in progress)
+
+Two matched replays overturned the initial collector design. An ordinary throw of the same cudgel preserved the healthy courier where the specialized throw lost it. From the same saved wound, targeting an ordinary tonic one cell diagonally from the bird reproduced the selective seven-point heal. The earned purchases and field use were genuine. The encounter offered a weak reason to choose either skill. [Matched field replays](evidence/2026-12-03-collector-field/README.md)
+
+A second ordinary traveler acquired either water spell from the same earned two points. In controlled geometry the drying spell saved one action over a safe dry bypass with a live feeder. Ordinary water from a flask or a thrown tonic conducted the same pulse as a conjured pool. A later valuable use for saved stock or genuinely different access to a common destination remains to be demonstrated through play. Builder agents contributed the native purchase recorder, physical comparison and candidate survey. [Purchase record and 12 controlled comparisons](evidence/2026-12-03-waterworks/README.md)
+
 ## DL-015 · Reading the dispatch yard
 
 A physical sign now lets a traveler infer what happened around a corner and decide whether to spend health, time or medicine reaching the same stock. The registered comparison used one objective, two genuine conditions and both actions in each condition. The original wall, two entrances, local wildlife and finite goods already existed. A new connection between one plate and one wall carried the evidence through discharge, jamming, removal, fog and save/load. [Registration and design](DL-015.md)
