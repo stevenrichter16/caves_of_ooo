@@ -8,7 +8,7 @@ added together. No result below establishes an upper limit on capability.
 
 ## DL-017 · Changing one site affects two activities (in progress)
 
-A generated-field comparison retired the wider Morrowfast catch-cloth before implementation. Seven steps, a harvest, a repair and a fill produced twelve clean water from a renewing well. The next registered comparison measures local timber alternatives against an actual freight crossing and a separate camp use. [Campaign](DL-017.md) · [Allotment control](evidence/2026-12-03-allotment-rain/baseline-control.md)
+A generated-field comparison retired the wider Morrowfast catch-cloth before implementation. The existing well could fill a twelve-measure flask after one repair, and an ordinary keyboard traveler collected three while growing two sprigs. In the next comparison the same camp box could be made by bartering in town or walking to free timber. The consequences for a working camp or a delivery under live travel remain open. [Campaign](DL-017.md) · [Allotment replay](evidence/2026-12-03-allotment-rain/native-field.md) · [Bridge alternatives](evidence/2026-12-03-west-bridge/baseline-control.md)
 
 ## DL-016 · Comparing earned investments (accepted within the demonstrated scope)
 

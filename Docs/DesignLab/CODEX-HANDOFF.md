@@ -79,7 +79,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-017
 
-**IN PROGRESS.** The wider allotment catch-cloth was retired after an ordinary well repair filled the same flask to twelve. The west-bridge comparison asks whether salvaged deck timber could be worth a lost delivery route. Price the existing town stock, time the neighboring free supply, and exercise the real camp and porter jobs before implementing salvage. Dedicated checkout `/tmp/coo-dl017`. [Registration](DL-017.md#registering-the-west-bridge-comparison) · [Allotment control](evidence/2026-12-03-allotment-rain/baseline-control.md)
+**IN PROGRESS.** The wider allotment catch-cloth was retired. A keyboard replay produced three clean water and a ripe harvest together. The bridge comparison found two ways to craft a camp box while keeping the bridge open. Barter took 26 local steps and cost goods and cash. Free timber took 66 local steps and two border crossings. Next, make the comparison with actual travel, wildlife and a camp use to see what those costs change for the traveler or a real delivery. Dedicated checkout `/tmp/coo-dl017`. [Camp and bridge alternatives](DL-017.md#what-it-costs-to-keep-the-bridge) · [Allotment play and saves](evidence/2026-12-03-allotment-rain/native-field.md)
 
 ## DL-016 · Accepted within its registered scope
 

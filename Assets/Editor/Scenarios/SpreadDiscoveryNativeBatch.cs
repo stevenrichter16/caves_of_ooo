@@ -27,6 +27,12 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchAllotmentRain()
+        {
+            if (!System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "..", ".design-lab-verification")))
+                throw new InvalidOperationException("Use a marked Design Lab verification project.");
+            LaunchCore(false, seed:65, connectedBuild:"duelist", allotmentRain:true);
+        }
         public static void LaunchSaltCarrierScout() => LaunchSaltTrial("cord");
         public static void LaunchSaltCarrierPrepared() => LaunchSaltTrial("prepared");
         public static void LaunchSaltCarrierEscort() => LaunchSaltTrial("escort");
@@ -199,7 +205,7 @@ namespace CavesOfOoo.Editor
 
         public static void LaunchOpening(string build, int seed,string approach="bypass") => LaunchCore(false,seed:seed,connectedBuild:build,opening:true,openingApproach:approach);
 
-        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false,bool wetHurlerFirstPoint=false,bool hurlerEarned=false,bool collectorHurler=false,string collectorFieldArm=null,bool hydroCrossing=false,bool peatHaft=false,bool acidRecovery=false,string saltTrial=null)
+        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false,bool wetHurlerFirstPoint=false,bool hurlerEarned=false,bool collectorHurler=false,string collectorFieldArm=null,bool hydroCrossing=false,bool peatHaft=false,bool acidRecovery=false,string saltTrial=null,bool allotmentRain=false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play before launching the Spread discovery audit.");
@@ -226,6 +232,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetBool(Prefix + "hurlerEarned",hurlerEarned);
             SessionState.SetBool(Prefix + "collectorHurler",collectorHurler);
             SessionState.SetString(Prefix + "saltTrial",saltTrial ?? "");
+            SessionState.SetBool(Prefix + "allotmentRain", allotmentRain);
             SessionState.SetBool(Prefix + "acidRecovery",acidRecovery);
             SessionState.SetBool(Prefix + "peatHaft",peatHaft);
             SessionState.SetBool(Prefix + "hydroCrossing",hydroCrossing);
@@ -279,7 +286,8 @@ namespace CavesOfOoo.Editor
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
-            if (Enum.TryParse(SessionState.GetString(Prefix + "saltTrial", ""), true, out SpreadDiscoveryNativePlayer.WellmeetTrial trial) && trial != SpreadDiscoveryNativePlayer.WellmeetTrial.None)
+            if (SessionState.GetBool(Prefix + "allotmentRain", false)) driver.InitializeAllotmentRain(new ScenarioContext(zone, factory, player, turns));
+            else if (Enum.TryParse(SessionState.GetString(Prefix + "saltTrial", ""), true, out SpreadDiscoveryNativePlayer.WellmeetTrial trial) && trial != SpreadDiscoveryNativePlayer.WellmeetTrial.None)
                 driver.InitializeWellmeetTrial(new ScenarioContext(zone, factory, player, turns), trial);
             else if(SessionState.GetString(Prefix + "saltTrial","")=="oath") driver.InitializeSaltOath(new ScenarioContext(zone,factory,player,turns));
             else if(SessionState.GetString(Prefix + "saltTrial","")=="escort-reentry") driver.InitializeSaltEscort(new ScenarioContext(zone,factory,player,turns),true,true);
