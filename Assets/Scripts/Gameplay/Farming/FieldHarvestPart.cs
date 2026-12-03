@@ -38,12 +38,12 @@ namespace CavesOfOoo.Core
         // It creates no yield, healing, inventory changes, or player action.
         internal void ConsumeByGrazer()
         {
-            SetStubble();
+            SetStubble("Hoofprints run between the cropped stalks. The grazer ate the grain here.");
             var row = ParentEntity.SpatialZone?.GetEntityCell(ParentEntity);
             if (row != null) ZoneRenderHooks.MarkCellDirty(row.X, row.Y, "FieldGrazed");
         }
 
-        internal void SetStubble()
+        internal void SetStubble(string description = "Cut emberwheat stubble in an old field strip. The grain has already been gathered.")
         {
             Harvested = true;
             var render = ParentEntity.GetPart<RenderPart>();
@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
                 render.ColorString = "&w";
             }
             var examine = ParentEntity.GetPart<ExaminablePart>();
-            if (examine != null) examine.Text = "Cut emberwheat stubble in an old field strip. The grain has already been gathered.";
+            if (examine != null) examine.Text = description;
         }
 
         private bool Reject(Entity actor, string reason)

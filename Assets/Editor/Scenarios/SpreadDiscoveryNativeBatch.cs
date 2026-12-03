@@ -27,6 +27,13 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchPenCompetition()
+        {
+            string root = System.IO.Path.GetDirectoryName(Application.dataPath);
+            if (!System.IO.File.Exists(System.IO.Path.Combine(root, ".design-lab-verification")))
+                throw new InvalidOperationException("Use a marked Design Lab verification project.");
+            LaunchCore(false, connectedBuild:"duelist", penCompetition:true);
+        }
         public static void LaunchVineHarvest()
         {
             string root = System.IO.Path.GetDirectoryName(Application.dataPath);
@@ -81,7 +88,7 @@ namespace CavesOfOoo.Editor
 
         public static void LaunchOpening(string build, int seed,string approach="bypass") => LaunchCore(false,seed:seed,connectedBuild:build,opening:true,openingApproach:approach);
 
-        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false)
+        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play before launching the Spread discovery audit.");
@@ -103,6 +110,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetString(Prefix + "openingApproach", openingApproach);
             SessionState.SetBool(Prefix + "fieldwork", fieldwork);
             SessionState.SetBool(Prefix + "vineHarvest", vineHarvest);
+            SessionState.SetBool(Prefix + "penCompetition", penCompetition);
             SessionState.SetBool(Prefix + "predatorDiversion", predatorDiversion);
             SessionState.SetBool(Prefix + "trapJamming", trapJamming);
             SessionState.SetBool(Prefix + "soddenDistrict", soddenDistrict);
@@ -145,7 +153,9 @@ namespace CavesOfOoo.Editor
         {
             GameBootstrap.OnAfterBootstrap -= Apply;
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
-            if (SessionState.GetBool(Prefix + "vineHarvest", false))
+            if (SessionState.GetBool(Prefix + "penCompetition", false))
+                driver.InitializePenCompetition(new ScenarioContext(zone, factory, player, turns));
+            else if (SessionState.GetBool(Prefix + "vineHarvest", false))
                 driver.InitializeVineHarvest(new ScenarioContext(zone, factory, player, turns));
             else if (SessionState.GetBool(Prefix + "opening", false))
                 driver.InitializeOpening(new ScenarioContext(zone, factory, player, turns),SessionState.GetString(Prefix + "connectedBuild", "duelist"),SessionState.GetInt(Prefix + "seed",0),SessionState.GetString(Prefix + "openingApproach","bypass"));

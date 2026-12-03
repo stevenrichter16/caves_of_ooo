@@ -1,0 +1,11 @@
+--- Assets/Scripts/Gameplay/AI/PenSeedGleanerPart.cs
++++ Assets/Scripts/Gameplay/AI/PenSeedGleanerPart.cs
+@@ -92,7 +92,7 @@
+         {
+             field = row?.GetPart<FieldHarvestPart>();
+             return row?.BlueprintName == "RipeCropRow" && field?.ParentEntity == row && field != null
+-                && WorldResourceActions.Ground(row, zone) && !SecondExplorationActions.Special(row)
++                && WorldResourceActions.Ground(row, zone)
+                 && !row.HasPart<SpatialFootprintPart>() && !row.HasTag("Creature")
+                 && row.GetPart<PhysicsPart>() is { Takeable: false, Solid: false }
+                 && row.GetPart<RenderPart>()?.ParentEntity == row && row.GetPart<ExaminablePart>()?.ParentEntity == row
