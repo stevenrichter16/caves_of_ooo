@@ -1,0 +1,71 @@
+{
+  "question": "Can this unspent Duelist recover something useful on an ordinary trip in which a rinseable acid coat and a later electrical hit both matter?",
+  "finding": "The cached Brine Camp has useful equipment and genuine acid, but the camp and crate are reachable on dry ground and no indigenous electrical attacker or power source was found. None of the inspected cold floors paired the two hazards. These results support scouting the generalist route first.",
+  "source": {
+    "path": "source/Quick.sav.gz",
+    "sha256": "e811dc32ec8c2309a5c769d3d5e0febde97778cab75dc92d5de0b3147e0ceec3",
+    "uncompressedSha256": "7e81e53b9610f322a4d747a88d0c614ff35376401fdcc4f7186cbf2dea56b67d",
+    "gameId": "c6079358f8fc4e4d83fd8416612932e3",
+    "seed": 65, "explorationVersion": 31, "tick": 7300, "travelerId": "2699",
+    "method": "Checked original serialized custody and local cell references, then loaded the F5 into an isolated managed process with production GameSessionState.Load and the shipped blueprint catalog. Inspected saved tile state, sources, actors and stock without taking an action or saving."
+  },
+  "cachedGraphs": {
+    "zoneSuffixes": ["11.10.0","2.6.0","10.10.0","15.8.0","17.7.0","16.8.0","15.7.0","15.6.0","6.6.0","5.6.0"],
+    "zonePrefix": "Overworld.", "additionalGraph": "WorldMap",
+    "scope": "Every cell of those eleven graphs was checked for a current charge and acid tile coating. All ten local entity graphs were checked for natural acid pools, positive TileStateSource.Charge, VaultSentinel, MarlbackStormbinder, and ThunderHammer.",
+    "positiveChargeCells": 0, "positivePersistentChargeSources": 0,
+    "placedStormbinders": 0, "placedVaultSentinels": 0, "thunderHammers": 0,
+    "acidCoatingCells": 3,
+    "onlyNaturalAcidPools": {"zone": "Overworld.15.8.0", "columns": ["id","x","y","liquid","volume"], "rows": [["12553",22,4,"acid",60],["12552",22,5,"acid",60],["12551",22,6,"acid",60]]},
+    "separateSupplies": "At Sill (10,10), barrel 10173 holds LightningTonic 10180. At the Peat Works (17,7) the cutters' locker holds original oak haft 15131 and acidworker apron 15134. The Works has no named acid pool, active charge or listed electrical attacker."
+  },
+  "brineCamp": {
+    "zone": "Overworld.15.8.0",
+    "recoverable": [
+      {"id":"12566","kind":"Crate","xy":[2,8],"ownedTag":false,"locked":false,"contents":[["12567","GoldCoin",10],["12577","LeatherBindingComponent",1],["12578","LeatherArmor",1],["12579","PoisonGasGrenade",1]]},
+      {"id":"12537","kind":"WovenBasket","xy":[15,11],"ownedTag":false,"locked":false,"contents":[["12538","DriedMeat",1],["12539","Torch",1],["12540","GoldCoin",2]]},
+      {"id":"12532","kind":"WovenBasket","xy":[14,9],"ownedTag":false,"locked":false,"contents":[["12533","DriedMeat",1]]}
+    ],
+    "service": [["12530","Bed",12,9],["12535","Campfire",13,11],["12536","Bedroll",14,11]],
+    "dryAccess": {
+      "method": "Eight-direction static breadth-first search over current Zone.CanPlaceFootprint cells for this traveler, excluding occupied liquid pools and sources with coating or positive charge. The destination is an adjacent interaction stance. Approach lengths exclude the pickup and possible later NPC movement.",
+      "examples": [
+        {"from":[14,11],"toStance":[3,7],"for":"12566","steps":11},
+        {"from":[0,8],"toStance":[1,7],"for":"12566","steps":1},
+        {"from":[14,11],"toStance":[14,11],"for":"12537","steps":0}
+      ]
+    },
+    "priorOrdinaryControl": "At tick 6590 on an earlier branch, the player stood on the bedroll at (14,11) and skimmed neighboring MirePool 11339 at (14,12). That pool contains bog-mire; its acid crust is a reagent. The body rinse tests for the literal liquid ID acid. See Docs/Verification/MachineSystems/AcidBrineField20261128/observations.json."
+  },
+  "coldProjection": {
+    "method": "Generated depths 1 through 6 under each of three actual surface stairs on a disposable copy of the original manager. Used the shipped blueprint and loot catalogs and a managed zone-string hash calibrated to native generation. Results describe this offline projection; cold terrain, current combat behavior and stock remain unverified by native play.",
+    "surfaceStairs": [["Overworld.15.8.0","12529",15,21],["Overworld.10.10.0","9484",71,3],["Overworld.16.8.0","17788",48,8]],
+    "localFloorsInspected": 18,
+    "floorsWithAcidOrLiveElectricalSource": [
+      {"zone":"Overworld.15.8.6","acidCells":[[75,11]],"electricalActor":null,"nearbyStock":"StrongBox (67,19) includes a StoneskinTonic."},
+      {"zone":"Overworld.16.8.4","acidCells":[[43,15],[43,14],[44,14],[44,15]],"electricalActor":null,"nearbyStock":"Crate (22,12) includes a SteelBladeComponent."},
+      {"zone":"Overworld.10.10.3","acidCells":[],"electricalActor":["MarlbackStormbinder",65,9],"nearbyStock":"StrongBox (66,3) includes a SerratedEdgeComponent."},
+      {"zone":"Overworld.10.10.5","acidCells":[],"electricalActor":["MarlbackStormbinder",68,13],"nearbyStock":"BoneCache (55,1) contains MendleafSprig."}
+    ],
+    "otherItems": "A boxed ThunderHammer at (25,22) in 16.8.3 and a boxed AcidTonic at (76,22) in 10.10.4 are recoverable goods. Neither is an independent attack.",
+    "qualifyingFloors": 0,
+    "generationRules": "HazardTerrainBuilder can roll acid underground and on Sodden surface terrain. UndergroundTier can roll a Stormbinder from tier two, independently. The Reliquary stamp can include a Sentinel, IronKey and sealed chest at tier four; the stamp itself places no acid. These tables permit further searches without guaranteeing a combined encounter."
+  },
+  "mechanicalLimits": {
+    "wash": "AcidRinseActions accepts a positive, current LiquidCoveredEffect with LiquidId acid. AcidicEffect from corrosion, a bog-mire coat, and carried acid crust do not satisfy it. The action spends two clean water in the same vessel and removes up to 20 acid. The archived traveler has one clean water and twelve brine in separate flasks.",
+    "dose": "Original strength 16 and toughness 14 cap one ordinary pool entry at 30, even at volume 60. A newly applied effect can remain at the first post-entry decision. Acid has 20 fluidity and 15 evaporativity, so a later eligible bearer EndTurn subtracts 35 at normal temperature. The damage saved by rinsing or waiting must be measured on this traveler. The earlier 85-acid trial used a different actor.",
+    "shock": "A conductive surface is not itself a source of charge. Wetness above 0.2 or an adequately conductive body coating amplifies a fresh ElectrifiedEffect. A setup-preferring Stormbinder chooses Quench on dry targets and Arc Bolt on soaked targets; it can undo drying before shocking. The Sentinel's authored combat spell is Arc Bolt.",
+    "scope": "The survey measured no native journey, new contested recovery, HP advantage or mandatory exposure. Other sites, dynamic combat, deliberate player-supplied shocks and future trips are outside the bounded result."
+  },
+  "rules": [
+    "Assets/Scripts/Gameplay/Items/AcidRinseActions.cs",
+    "Assets/Scripts/Gameplay/Materials/LiquidPoolPart.cs",
+    "Assets/Scripts/Gameplay/Materials/LiquidCoveredEffect.cs",
+    "Assets/Resources/Content/Data/LiquidDefinitions/acid.json",
+    "Assets/Scripts/Gameplay/Effects/Concrete/ElectrifiedEffect.cs",
+    "Assets/Scripts/Gameplay/AI/CombatTacticsPart.cs",
+    "Assets/Scripts/Gameplay/World/Generation/Builders/HazardTerrainBuilder.cs",
+    "Assets/Scripts/Gameplay/World/Generation/Builders/LandmarkBuilder.cs",
+    "Assets/Scripts/Data/Tables/PopulationTable.cs"
+  ]
+}
