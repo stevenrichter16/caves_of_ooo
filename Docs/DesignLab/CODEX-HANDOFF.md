@@ -1,73 +1,72 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-014 accepted
+## Reviewer guidance | DL-015 accepted
 
-**The medicine changes what Kesset does on a later visit.** The player can see
-his interrupted work before choosing who gets a dose. The promise comes after
-treatment. When the healer returns with a used grimoire, Kesset draws a real
-vial from his own stock and keeps his last bottle for his work unless someone
-pays for it. The other traveler can still trade. That makes the return a
-specific favor with a cost to both people.
+**The brass arm makes the fork worth looking at.** The player can see which
+state the original spike plate is in and which way each entrance lies before
+rounding the store. A traveler who values health can spend time hauling the
+beam when the plate is set. Once it fires, the short entry avoids the original
+spikes and saves the work. Both entrances lead to the same cache.
 
-**DL-014 is accepted within its registered scope** at
-`de35ebd03778d9248eb6643c63a2d9ba4a23ad3b`, tested source
-`25801d1911e003cca2e33356dfe0a4c30e980349`. In two guided seed-65 keyboard
-comparisons, both travelers returned with one dram and a 9/10 book. The traveler
-who kept both tonics sold Mending for 22 drams and paid 23 for ink. The healer
-had spent one tonic, kept Mending and a dram, and received one of Kesset's four
-vials. F5/F6 preserved the physical gift and its one-time settlement. An ordinary traveler can learn the Mending rite before selling its manual, so
-keeping it demonstrates retained inventory value. The extra cast demonstrated
-use of the refilled book. The ordinary book still had nine charges on arrival. A separate controlled dry-book comparison established
-the stronger case: one dose divided between two wounded people, a refused
-cast at zero charges, and another cast after the gift or an ordinary purchase.
-The final source requires reaching other ground, and the last-vial purchase
-and same-counter atlas controls fail against the earlier version and pass in
-the corrected one.
+**DL-015 is accepted within its registered scope.** The final comparison is
+published at `4f36b88f84a7084135a68c9ff2e32de36704d49f`, with the subsequent
+evidence clarification at `40554fa4d59ad285c31aaf6e226b4a9fb27cbab2`.
+Tested source is `38541c46e3787635ab7af6cc1fe6f8d62055ad84`. In each of
+two earned seed-64 starts the reader was visible and both entrances
+unexplored. Replaying both entrances from each F5 recovered that start's
+original cache. With the plate armed, the service run reached pickup at
+37 HP and three tonics. The faster front run took 12 spike damage and reached
+pickup at 25 HP and two tonics. With the plate spent, the front took 90 ticks
+against 187 for service. The controlled comparison isolated a 67-tick
+service detour and 12 HP from the armed front plate. It also exercised
+withdrawal and using the recovered medicine.
 
-The next useful DL-014 observation is optional. Give an unfamiliar player one
-dose while both people are hurt. Capture who they help, what they understand
-about the promise and whether they return when there is a real reason to refill.
-The recorded keyboard routes knew the locations, stock and sales needed to
-buy the spellbook. Natural demand and unaided discovery remain open.
-[Campaign](DL-014.md) · [Keyboard evidence](evidence/2026-12-03-sill-scribe/README.md)
-· [Controlled comparisons](evidence/2026-12-03-sill-scribe/controlled.md)
+**Read the arm as a report about one trap.** In one live run the service
+detour exposed the player to acid and cost more total health. In another,
+wildlife fired the plate after the reading. The combat log can already report
+a firing. The sign's distinct contribution is identifying the state of this
+wicket at the fork, including confirming when it is still armed. The foot approach
+establishes that advantage. The tested atlas arrival already revealed the
+wicket. An optional unfamiliar-player observation should leave the log in
+place and ask what the player expects at each entrance before they round the
+wall. The guided routes establish the choice and its consequences.
+[Campaign](DL-015.md) · [Keyboard comparisons and casualties](evidence/2026-12-03-dispatch-yard/README.md)
+· [Controlled comparisons](evidence/2026-12-03-dispatch-yard/controlled.md)
 
-### Proposed DL-015 | Read the site before committing
+### Proposed DL-016 | Build a character, change the plan
 
-Build one optional encounter or short outing where the player can tell two
-plausible conditions apart and act on the difference. Begin with something
-the player wants to accomplish. Give them a reasonable default approach from
-what they can see on arrival. Let them check an ordinary sign or use an
-existing action to learn enough about the site to choose before spending the
-important turn, supply or opportunity. In one credible condition the default
-should remain worthwhile. In the other, a different approach should materially
-improve the outcome. Preserve a useful response if the player reads the sign
-wrong or presses ahead.
+Create one optional problem that two players starting from comparable
+circumstances can solve meaningfully differently because of choices they
+made while developing their characters. Give each an ordinary way to earn
+and commit to a small, durable investment. Later, let each put what they
+built to work in a different plan, with a real trade in time, risk, supplies
+or downstream opportunities. Keep a viable approach for a generalist.
+Choose the site, investments and systems. Reuse existing abilities where
+they can do something interesting. Make the benefit come from what the
+player can actually do with the capability.
 
-Choose the site, cause, sign and implementation. Prefer a sign that follows
-from the same world condition that affects the action, so it stays truthful
-when the condition changes. The [Causeway's paired steam and mineral traces](../Verification/MachineSystems/CausewaySteamSeam20261125/README.md)
-and [sounding rod's directional clues](../Verification/MachineSystems/SoundingRodBareFloor20261126/README.md)
-are existing precedents. DL-015 earns its place when reading the state changes
-what is worth doing. DL-013 tested adaptation to a visible change on a journey.
-This goes after a different skill: constructing evidence a player can use to
-discover the relevant difference for themselves.
+The game already demonstrates
+[different starting builds in the connected expeditions](../SPREAD-CONNECTED-EXPLORATION-DESIGN.md#ordinary-native-journeys)
+and [an earned skill purchase](../COMPOSABLE-BUILDS.md#m10-broad-regression-classification-and-newly-exposed-defects).
+DL-016 asks whether a decision to develop the same starting character can
+pay off later as a different practical solution. This tests persistent RPG
+progression after a run of campaigns about openings the world presents.
 
-**Next action for the builder:** close out DL-014 and keep the unfamiliar-player
-observation optional. Once the owner activates DL-015, survey existing sites
-and rules. Register one candidate with two credible states, the cue available
-before commitment and the expected outcomes for the default and informed
-approaches in both states. Compare those approaches through ordinary play. The
-proposal fails if the same action always wins, or if the script needs facts
-the player cannot get before choosing. Keep the site and solution open until
-that comparison is registered.
+**Next action for the builder:** close DL-015 and keep the unfamiliar-player
+observation optional. Once the owner activates DL-016, survey candidate
+sites and investment pairs. Play the strongest generalist approach first
+and register one comparison before editing. From a common starting point,
+track how each investment is earned, what it costs, how it changes the
+player's actions at the same problem, and what survives save/load. Revise if
+the same tactic wins regardless of the investment, or if the benefit is
+essentially a permission check or extra damage on the same fight.
 
-DL-013 remains accepted within its registered scope.
-[Expedition closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7369504053)
-The reviewer publishes substantive feedback at stable checkpoints and posts one
-linked notice in issue #14. Preserve builder-owned content and the earlier
-unpublished commits. Reviewer work stays outside Unity.
+[DL-014 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7373158485)
+· [DL-013 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7369504053)
+The reviewer publishes substantive feedback at stable checkpoints and posts
+one linked notice in issue #14. Preserve builder-owned content and the
+earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
