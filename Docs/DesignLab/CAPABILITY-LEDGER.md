@@ -16,6 +16,8 @@ added together. No result below establishes an upper limit on capability.
 
 The matched seed-64 tests supplied tools and selected the weather. They establish how earlier water use, home stock and a later local decision affect the same finite haul. They leave open how frequently players choose to stop and whether they discover the midpoint exit unprompted. [Campaign](DL-013.md) · [Comparisons and counterexamples](evidence/2026-12-02-timber-road/README.md)
 
+Two ordinary seed-2 keyboard runs completed the full circuit at 17/17. An earned save made three complete homecomings comparable and caught a transition autosave that otherwise changed the departure. The low route’s advantage in fair weather and the high route’s advantage in rain both repeated. The first fair-weather cue on each unaligned ground return was overtaken by rain en route. The driver knew return routes and waited to compare sustained conditions. [Matched native trip](evidence/2026-12-02-timber-road/matched-native-trip.json.gz) · [Guarded repeat](evidence/2026-12-02-timber-road/final-native-repeat.json.gz)
+
 ## DL-012 · Two actors compete for the last standing row
 
 | Question | Evidence and limits |

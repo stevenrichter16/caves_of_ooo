@@ -53,7 +53,9 @@ use a current revision guard for updates.
 
 ## Current campaign · DL-013
 
-**IN_PROGRESS.** The seed-2 keyboard traveler finished the [timber expedition](DL-013.md), repaired the shelter on three returns from one Works save, and passed all 17 checks. Weather reversed the ranking of the two ground routes. A direct map trip used the home crop, while stopping for the watered Cutbank plant preserved it. Source checkout `/tmp/coo-dl013`. The final Unity regression and a repeat against the guarded save-replay harness are underway. [Keyboard record and captures](evidence/2026-12-02-timber-road/README.md#ordinary-keyboard-trip)
+**COMPLETE within the registered scope.** Two seed-2 keyboard trips finished [the timber expedition](DL-013.md). Both passed 17/17 checks and restored the shelter and finite stocks from disk. Direct map travel used the home crop and took 330 ticks through the dressing. Stopping for the watered Cutbank plant took 440 and preserved the home bed. Low peat was 80 ticks faster than the high bank in fair weather and 130 slower in rain. The halfway exit recovered 65 ticks when the traveler had started low in rain. [Keyboard trips and captures](evidence/2026-12-02-timber-road/README.md#ordinary-keyboard-trip)
+
+The final Unity selection recorded 681 passes, one explicit skip, three inconclusive allocation checks and zero failures. The earlier missing Works art case also failed on the unmodified campaign baseline. Independent human discovery, fresh-process continuation and long-term demand for a second dressing remain open. The tested source is `bf38365aba62c197566de6f5ceb5d5f13c8b2e22` from `/tmp/coo-dl013`. The verified Editor returned to the clean original scene and restored its save settings. [Verification scope and replay](evidence/2026-12-02-timber-road/README.md#unity-regression-and-replay)
 
 The builder wakes every 20 minutes. It finishes, verifies and publishes work already underway before checking GitHub for instructions. It acts on guidance directly about the current expedition or the submission under review. Issue #14 records revisions and ownership.
 
