@@ -1,0 +1,11 @@
+# The earned skills at the collector
+
+All three seed-29 travelers left the original skill decision at tick 3750 with 24/42 HP, a weight-8 cudgel, four daggers, one purchased healing tonic and two drams. Driving Throw and Focused Splash each cost one previously earned point. The Broad traveler kept the point. Each traveled four atlas steps and made 42 paid local inputs to reach the western edge of (13,8) at tick 4250. The original bird had 8 HP, its pursuer had 15, and its hatchet still lay on the ground. The drivers could inspect the map and aiming preview. [Original travelers and acquisition costs](../2026-12-03-earned-hurler/README.md#both-purchases-from-one-earned-save)
+
+| Traveler | Action in the field | Bird and hatchet | Supplies at the observation endpoint |
+| --- | --- | --- | --- |
+| Driving Throw | The cudgel hit for 9, pushing the surviving marlback from (16,19) to (17,20). Its distance from the bird increased from 5 to 6. | Six waits later, the unharmed bird deposited its own hatchet. Both animals were alive at deposit. | Cudgel on the original impact square, tonic retained. |
+| Focused Splash | While carrying the hatchet, the injured bird received 3 HP from the purchased tonic and returned to 8/8. The 15-HP guard received no dose. | The living bird deposited the hatchet. It died during observation after delivery. | Cudgel retained, tonic spent. |
+| Unspent point, Broad | The bird went from full health to dead before the traveler saw a wound they could treat. | The original hatchet fell at (14,15). | Cudgel and tonic both retained. |
+
+Each trip passed six verification checks with zero unexpected errors at source `b5ecb228d`. F5/F6 preserved its actual ending. These are separate outings from the earned fork. In particular, the Broad traveler had no opportunity to make the same shot as the Focused traveler. Nor does the physical run establish that the extra cell of displacement saved the bird. It ended on the deposit turn. The next controls compare an ordinary throw of the same cudgel and an ordinary tonic from the same injury. [Driving receipt](driving-field.json.gz) · [Focused receipt](focused-field.json.gz) · [Broad receipt](broad-field.json.gz) · [Driving aim](driving-aim.png) · [Focused aim](focused-aim.png) · [Driving arrival F5](driving-arrival.sav.gz) · [Metadata](driving-arrival.json)
