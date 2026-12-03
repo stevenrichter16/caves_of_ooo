@@ -95,7 +95,14 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return DistrictWalk(Zone.GetCell(28,19),120);
             yield return Paid(Tap(Key.LeftShift,Key.Period),"local","throwing-natural-cellar-down");
             Require(Zone.ZoneID == GleanersCellarBuilder.ZoneID, "actual cellar reached");
-            if(first)
+            if(first && _wetHurlerFirstPoint)
+            {
+                var dry=DistrictOwner(Zone,GleanersCellarBuilder.RoleKey,"sootroot-dry");
+                Require(dry.GetPart<CropPart>().GrowthStage==0 && dry.GetPart<CropPart>().MoistureTicks==0,"original unwatered source crop");
+                yield return ConnectedWater(dry);
+                yield return DistrictApproach(DistrictOwner(Zone,GleanersCellarBuilder.RoleKey,"supplies"),160);
+            }
+            else if(first)
             {
                 int storeX=62+(int)(unchecked((uint)_throwingNaturalSeed)%3u)*2;
                 foreach(var p in new[]{(40,5),(45,5),(46,4),(46,2),(50,2),(50,5),(storeX,5),(storeX-1,6)})
@@ -110,7 +117,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator NaturalLeaveCellar()
         {
             Require(Zone.ZoneID == GleanersCellarBuilder.ZoneID, "actual cellar departure");
-            if(_wetHurlerFirstPoint && Player.GetPart<ConnectedSpreadProgressPart>()?.Awards==15)
+            if(_wetHurlerFirstPoint)
                 yield return DistrictWalk(Zone.GetEntityCell(DistrictOwner(Zone,GleanersCellarBuilder.RoleKey,"stairs")),160);
             else foreach(var p in new[]{(50,5),(50,2),(46,2),(46,4),(45,5),(40,5),(40,12)})
                 yield return DistrictWalk(Zone.GetCell(p.Item1,NaturalSide(p.Item2)),110);
@@ -130,8 +137,13 @@ namespace CavesOfOoo.Scenarios.Custom
             Check("throwing_natural_finite_sources", DistrictClay()==2 && crate.GetPart<ContainerPart>().Contents.Count==0
                 && contents.All(e=>Owns(Player,e)));
             var dry=DistrictOwner(Zone,GleanersCellarBuilder.RoleKey,"sootroot-dry"); _connectedDryId=dry.ID;
-            Require(dry.GetPart<CropPart>().GrowthStage==0 && dry.GetPart<CropPart>().MoistureTicks==0,"original dry crop");
-            yield return ConnectedWater(dry); yield return NaturalLeaveCellar();
+            if(_wetHurlerFirstPoint)yield return HurlerFinishWatering(dry);
+            else
+            {
+                Require(dry.GetPart<CropPart>().GrowthStage==0 && dry.GetPart<CropPart>().MoistureTicks==0,"original dry crop");
+                yield return ConnectedWater(dry);
+            }
+            yield return NaturalLeaveCellar();
             yield return TravelSurface(KitchenBatchPart.KitchenZoneID);
             var pan=Zone.GetReadOnlyEntities().Single(e=>e.BlueprintName=="ConnectedBatchPan"); _connectedPanId=pan.ID;
             yield return DistrictApproach(pan,160);
@@ -152,10 +164,16 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return DistrictApproach(pan,160);int purse=TradeSystem.GetDrams(Player);
             yield return Paid(WorldAction(pan,KitchenBatchPart.StartCommand),"local","throwing-natural-paid-commission");
             Require(pan.GetPart<KitchenBatchPart>().State=="Working"&&TradeSystem.GetDrams(Player)==purse-2,"real paid commission");
-            yield return TravelSurface(GleanersDistrict.SurfaceID);yield return NaturalEnterCellar(false);
-            if(ConnectedDry.GetPart<CropPart>().GrowthStage<2)yield return ConnectedWater(ConnectedDry);
-            yield return NaturalLeaveCellar();yield return TravelSurface(KitchenBatchPart.KitchenZoneID);
+            if(_wetHurlerFirstPoint)yield return HurlerRetainSource("commission-paid");
+            if(!_wetHurlerFirstPoint || !_hurlerMoistureCovered)
+            {
+                yield return TravelSurface(GleanersDistrict.SurfaceID);yield return NaturalEnterCellar(false);
+                if(ConnectedDry.GetPart<CropPart>().GrowthStage<2)yield return ConnectedWater(ConnectedDry);
+                yield return NaturalLeaveCellar();yield return TravelSurface(KitchenBatchPart.KitchenZoneID);
+            }
             var batch=ConnectedPan.GetPart<KitchenBatchPart>();yield return DistrictApproach(batch.Pickup,160);
+            if(_wetHurlerFirstPoint)
+                for(int i=0;i<35 && batch.State=="Working";i++)yield return Paid(Tap(Key.Period),"local","hurler-await-paid-kitchen-order");
             Require(batch.State=="Ready"&&batch.Output!=null,"ordinary travel completed meal, no time injected");
             var meal=batch.Output;yield return Paid(TakeSole(batch.Pickup,meal.ID),"local","throwing-natural-meal-collected");
             Require(Owns(Player,meal),"actual commissioned meal retained");

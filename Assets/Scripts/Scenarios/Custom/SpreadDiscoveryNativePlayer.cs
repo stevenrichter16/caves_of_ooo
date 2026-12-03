@@ -452,7 +452,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int walkingCost = _cutbankReturn && label=="ground-step" ? _cutbankStepSurcharge : 0;
             var actor=Player;int before=Energy,tick=Tick,speed=Player.GetStatValue("Speed",100);string marker=Mark(label),combat=null;if(_guard!=null&&_fighting){Diag.Record("scenario",ReferenceGladeCombatEvidence.MarkerKind,Player,_guard);combat=Diag.Snapshot(1).Single().TraceId;}
             var yardOrigin=_yardActiveRoute!=null ? At : null;
-            bool wetRoute=_wetHurler && kind=="local" && label.StartsWith("wet-hurler-",StringComparison.Ordinal);
+            bool wetRoute=kind=="local" && (_wetHurlerFirstPoint || _wetHurler && label.StartsWith("wet-hurler-",StringComparison.Ordinal));
             yield return wetRoute ? WetHurlerUntilDeath(action,actor) : action;
             // Measured preparation deliberately leaves a paid, live follow-up
             // cursor. Do not let generic modal cleanup cancel that selection.
@@ -467,6 +467,14 @@ namespace CavesOfOoo.Scenarios.Custom
             if(wetRoute && WetHurlerDead(actor))
             {
                 WetHurlerFatalWindow(actor,label,marker,before,tick,speed);
+                if(_wetHurlerFirstPoint)
+                {
+                    _observations.Add(new{phase="hurler-first-point-traveler-fell",action=label,zone=Zone.ZoneID,tick=Tick,lastCheckpoint=_checkpointHash,
+                        harm=Window(marker).Where(e=>e.Category=="damage" && e.Kind=="DamageDealt" && e.TargetId==actor.ID).ToArray()});
+                    Check("hurler_traveler_fell",false);
+                    yield return Capture("hurler-first-point-fell");
+                    _hurlerFirstPointFell=true;
+                }
                 yield break;
             }
             if(_yardActiveRoute!=null && actor.GetStatValue("Hitpoints")<=0)
@@ -655,7 +663,7 @@ namespace CavesOfOoo.Scenarios.Custom
             if(_started)
             {
                 bool deathScreenLoad=_wetHurlerLoadingDeath && keys.Length==1 && keys[0]==Key.L && WetHurlerDead(Player);
-                Require(deathScreenLoad || Player.GetStatValue("Hitpoints")>(_throwingNatural||_wetHurler?0:10)&&!CombatSystem.IsDeathHandled(Player),"ordinary HP safety stop");
+                Require(deathScreenLoad || Player.GetStatValue("Hitpoints")>(_throwingNatural||_wetHurler||_wetHurlerFirstPoint?0:10)&&!CombatSystem.IsDeathHandled(Player),"ordinary HP safety stop");
             }
             _keys.Add(new{sequence=_keys.Count,keys=string.Join(",",keys.Select(k=>k.ToString())),state=_input==null?"bootstrap":State,tick=_input?.TurnManager?.TickCount??0});WriteReport();
             _keyboard.MakeCurrent();InputSystem.QueueStateEvent(_keyboard,new KeyboardState(keys));yield return null;InputSystem.QueueStateEvent(_keyboard,new KeyboardState());yield return null;yield return new WaitForSecondsRealtime(.13f);
@@ -676,7 +684,7 @@ namespace CavesOfOoo.Scenarios.Custom
             var stack=new Stack<IEnumerator>();stack.Push(routine);
             try
             {
-                while(stack.Count>0 && !_yardTravelerFell)
+                while(stack.Count>0 && !_yardTravelerFell && !_hurlerFirstPointFell)
                 {
                     bool moved=false;object next=null;Exception error=null;
                     try{moved=stack.Peek().MoveNext();if(moved)next=stack.Peek().Current;}catch(Exception e){error=e;}
