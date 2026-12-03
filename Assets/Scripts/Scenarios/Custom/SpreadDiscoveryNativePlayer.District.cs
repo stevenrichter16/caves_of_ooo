@@ -181,13 +181,13 @@ namespace CavesOfOoo.Scenarios.Custom
         static Entity DistrictOwner(Zone zone,string key,string role)=>zone.GetReadOnlyEntities().Single(e=>e.GetProperty(key)==role);
         int DistrictClay()=>Player.GetPart<InventoryPart>().Objects.Where(e=>e.BlueprintName=="FireClay"&&Owns(Player,e)).Sum(Units);
 
-        IEnumerator DistrictTakeCache(Entity crate,Entity[] expected)
+        IEnumerator DistrictTakeCache(Entity crate,Entity[] expected,string capture="district-09-native-cache-contents")
         {
             yield return WorldAction(crate,"OpenContainer");Require(State=="PickupOpen","native district container popup");
             var rows=(List<Entity>)Field(_input.PickupUI,"_items");
             Require(ReferenceEquals(Field(_input.PickupUI,"_sourceContainer"),crate)
                 &&rows.Count==expected.Length&&expected.All(e=>rows.Contains(e)),"exact real district cache rows");
-            yield return Capture("district-09-native-cache-contents");yield return Tap(Key.Tab);yield return CloseNormal();
+            yield return Capture(capture);yield return Tap(Key.Tab);yield return CloseNormal();
         }
 
         IEnumerator DistrictWalk(Cell target,int budget)=>DistrictReach(c=>c==target,budget);
