@@ -41,15 +41,27 @@ namespace CavesOfOoo.Core
             MessageLog.Add($"{ParentEntity.GetDisplayName()} says, \"I'll remember your medicine. Bring a used grimoire next time you're in Sill. If I've a spare ink vial, it's yours.\"");
         }
 
-        // Normal activation follows physical movement. Loading a graph or opening a
-        // cached destination for inspection never counts as a departure.
+        // A visit elsewhere begins when the donor reaches another local map.
+        // Merely viewing the atlas, loading or inspecting a cached zone does not count.
         internal static void RecordSillDeparture(Zone previous, Zone next, OverworldZoneManager manager)
         {
-            var scribe = FindSillScribe(previous, manager);
+            if (manager.ActiveZone != next || !manager.CachedZones.TryGetValue(SillCourtComposition.ZoneID, out var sill)
+                || !manager.CachedZones.TryGetValue(next.ZoneID, out var at) || at != next) return;
+            bool viaAtlas = WorldMap.IsWorldMapZoneID(previous.ZoneID);
+            if (!viaAtlas && previous != sill) return;
+            var arrivals = next.GetEntitiesWithTag("Player");
+            bool FromSill(Entity traveler) => !viaAtlas
+                || traveler.GetPart<WorldMapPart>() is { HasSavedSurface: true, LastZoneIDOnSurface: SillCourtComposition.ZoneID };
+            if (!arrivals.Any(FromSill)) return;
+            var scribe = FindSillScribe(sill, manager);
             string healer = scribe?.GetProperty(HealerKey);
-            if (string.IsNullOrEmpty(healer) || scribe.GetIntProperty(FavorKey) != 0 || manager.ActiveZone != next) return;
-            var donors = next.GetEntitiesWithTag("Player").Where(e => e.ID == healer && WorldResourceActions.Ground(e, next)).Take(2).ToArray();
-            if (donors.Length == 1 && !previous.GetReadOnlyEntities().Any(e => e.ID == healer))
+            if (string.IsNullOrEmpty(healer) || scribe.GetIntProperty(FavorKey) != 0) return;
+            var location = WorldMap.FromZoneID(next.ZoneID);
+            if (!manager.WorldMap.InBounds(location.x, location.y) || location.z < 0
+                || WorldMap.ToZoneID(location.x, location.y, location.z) == sill.ZoneID) return;
+            if (arrivals.Count(e => e.ID == healer && FromSill(e) && WorldResourceActions.Ground(e, next)) == 1
+                && !sill.GetEntitiesWithTag("Player").Any(e => e.ID == healer)
+                && (!viaAtlas || !previous.GetEntitiesWithTag("Player").Any(e => e.ID == healer)))
                 scribe.IntProperties[FavorKey] = Departed;
         }
 
@@ -70,7 +82,7 @@ namespace CavesOfOoo.Core
             return ParentEntity.GetIntProperty(FavorKey) switch
             {
                 Given => "Remembers the medicine you brought and the bottle of ink you received.",
-                Departed => "Remembers your medicine. With a partly spent grimoire you can ask for one spare ink vial. The last bottle is for the ledger.",
+                Departed => "Remembers your medicine. Show a partly spent grimoire to ask for a spare ink vial. The scribe sells the last bottle to pay for its replacement.",
                 _ => "Remembers your medicine. Bring a partly spent grimoire on your next visit to Sill for a spare ink vial."
             };
         }
@@ -118,7 +130,7 @@ namespace CavesOfOoo.Core
             if (Units(stock) < 2)
             {
                 string reason = stock.Length == 0 ? "I remember your medicine. I'm out of writing ink."
-                    : "I owe you for your medicine, but I need my last bottle for the ledger.";
+                    : "I can't give away my last bottle. I'll sell it to pay for its replacement.";
                 actions.AddDisabled(InkFavor, "ask for a spare ink vial", "no-spare-ink", reason, priority: 25);
                 return;
             }

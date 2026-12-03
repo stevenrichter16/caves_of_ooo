@@ -116,6 +116,60 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OpeningTheAtlasOverSillDoesNotEarnASecondVisitButAnotherGroundStopDoes()
+        {
+            WoundedDeparture();
+            Treat(Pack.Objects.Single(e => e.ID == doseID));
+            Assert.AreEqual(1, Ink.Charges, "The traveler already has a used book on the first visit.");
+            var counter = Zone.GetEntityPosition(Actor);
+            Enter(WorldMapTraversal.Ascend(Actor, Zone, manager));
+            Load(Save("over-sill"));
+            Enter(WorldMapTraversal.Descend(Actor, Zone, manager));
+            Assert.AreEqual(Sill, Zone.ZoneID);
+            Assert.AreEqual(counter, Zone.GetEntityPosition(Actor));
+            Assert.AreEqual(2, InkStock(Scribe));
+            Assert.Zero(Vials);
+            Assert.False(Actions(Scribe).Any(row => row.Name == "AcceptScribeInk"),
+                "Checking the map and returning to the same counter must not mature the promise.");
+            LeaveAndUseLastCharge();
+            Load(Save("at-neighbor"));
+            ReturnToScribe();
+            Assert.AreEqual(1, Offers.Length, "Travel to another ground location qualifies across a save.");
+            TestContext.WriteLine($"Over Sill and back to {counter}: no offer; visited neighboring ground, returned: one offer, stock {InkStock(Scribe)}.");
+        }
+
+        [Test]
+        public void OneBottleCanStillBeBoughtAtTheCounterWhileTheHealersGiftIsOnHold()
+        {
+            WoundedDeparture();
+            Treat(Pack.Objects.Single(e => e.ID == doseID));
+            LeaveAndUseLastCharge(); ReturnToScribe();
+            var deal = OneVialDeal();
+            int firstPrice = deal.TakeValue;
+            int opening = firstPrice * 3;
+            TradeSystem.SetDrams(Actor, opening); // Separately funded full-price alternative.
+            Assert.True(Barter.TryDeal(deal, out string reason), reason);
+            Assert.AreEqual(1, InkStock(Scribe));
+            Assert.AreEqual(1, Vials);
+            var last = ForSale();
+            int lastPrice = TradeSystem.GetBuyPrice(last, TradeSystem.GetTradePerformance(Actor), Scribe);
+            var limit = Actions(Scribe).Single(row => row.Name == "AcceptScribeInk" && row.IsDisabled);
+            // Record the actual paid sale before evaluating the reader's account of the last bottle.
+            Assert.True(TradeSystem.BuyFromTrader(Actor, Scribe, last, out reason), reason);
+            Assert.AreEqual(opening - firstPrice - lastPrice, TradeSystem.GetDrams(Actor));
+            Assert.Zero(InkStock(Scribe)); Assert.AreEqual(2, Vials);
+            Load(Save("paid-for-last-bottle"));
+            var purchased = Pack.Objects.Single(item => item.BlueprintName == "InkVial");
+            Assert.True(TradeSystem.SellToTrader(Actor, Scribe, purchased));
+            Assert.AreEqual(2, InkStock(Scribe)); Assert.Zero(Vials);
+            Assert.AreEqual(1, Offers.Length, "Paying the normal retail prices did not consume the personal favor.");
+            TestContext.WriteLine($"Each paid vial cost {firstPrice}/{lastPrice}; the last sold at its ordinary quote. Gift refusal: {limit.DisabledReason}");
+            StringAssert.Contains("last bottle", limit.DisabledReason);
+            StringAssert.Contains("give", limit.DisabledReason);
+            StringAssert.Contains("sell", limit.DisabledReason);
+        }
+
+        [Test]
         public void ClaimNeedsAReturnARealSpareAndAPresentBookAndCanOnlySettleOnce()
         {
             WoundedDeparture();

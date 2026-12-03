@@ -6,6 +6,16 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-014 · The scribe’s last bottle
+
+| Design question | What the comparison measured |
+| --- | --- |
+| Can a resident's memory change what help is available? | The patient remembers the traveler whose treatment improved his condition. With a spent book, the returning healer can receive one of his saleable vials. The scribe still has his own use for the last one and can sell it to pay for its replacement. |
+| What does the earlier choice cost? | In the controlled wounded pair a poor traveler could heal themselves and sell their plate for the next cast, or heal the scribe, keep their plate and go on with less health. Money on hand let a third traveler keep the plate and heal themselves. The dry-book refusal and later protective cast were observed in each arm. |
+| What broke the initial interpretation? | The first implementation accepted an immediate trip up to the atlas and back over the same counter. A regression now requires the original healer to reach different ground. Another check bought the very last vial at its usual price and prompted a more accurate explanation of the reserve. |
+
+The campaign tests identity, a remembered action and a later practical favor under conditions that leave a real alternative open. The fixture supplies a wound, a dry-book situation and controlled starting finances. Human discovery and the value players assign to helping Kesset remain open. [Campaign](DL-014.md) · [Controlled returns](evidence/2026-12-03-sill-scribe/controlled.md)
+
 ## DL-013 · A return from the peat works
 
 | Design question | What the expedition demonstrated |

@@ -76,8 +76,9 @@ namespace CavesOfOoo.Core
         {
             var previous = ActiveZone;
             ActiveZone = next;
-            if (previous?.ZoneID == SillCourtComposition.ZoneID && next != null && next.ZoneID != previous.ZoneID
-                && this is OverworldZoneManager manager)
+            if (previous != null && next != null && next.ZoneID != SillCourtComposition.ZoneID
+                && (previous.ZoneID == SillCourtComposition.ZoneID || WorldMap.IsWorldMapZoneID(previous.ZoneID))
+                && WorldMap.IsOverworldZoneID(next.ZoneID) && this is OverworldZoneManager manager)
                 CivilianAidPart.RecordSillDeparture(previous, next, manager);
         }
 
