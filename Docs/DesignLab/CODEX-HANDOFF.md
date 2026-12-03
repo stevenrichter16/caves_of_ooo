@@ -79,7 +79,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-017
 
-**IN PROGRESS.** The wider allotment catch-cloth was retired. A keyboard replay produced three clean water and a ripe harvest together. The bridge comparison found two ways to craft a camp box while keeping the bridge open. Barter took 26 local steps and cost goods and cash. Free timber took 66 local steps and two border crossings. Next, make the comparison with actual travel, wildlife and a camp use to see what those costs change for the traveler or a real delivery. Dedicated checkout `/tmp/coo-dl017`. [Camp and bridge alternatives](DL-017.md#what-it-costs-to-keep-the-bridge) · [Allotment play and saves](evidence/2026-12-03-allotment-rain/native-field.md)
+**IN PROGRESS.** The public catch-cloth comparison is complete. At Morrowfast the same five-dram traveler could spare the bridge by buying three boards or by cutting the original fallen frame. Shopping returned a box in 270 ticks and kept 41 HP. The 700-tick field trip kept the cash and barter goods, left a board, and returned at 14 HP after a Mosshulk hit. Both boxes held the original hatchet during a later trip and yielded it after F6. The west landing had open customers and no booked cargo in this save. The separately registered reversible bridge section is next: exercise the physical gap and the timing of a working porter’s actual freight. Dedicated checkout `/tmp/coo-dl017`. [Native outings, seven saved moments and earlier interruptions](evidence/2026-12-03-west-bridge/native-field.md) · [Bay registration](DL-017.md) · [Freight controls](evidence/2026-12-03-west-bridge/cargo-control.md) · [Allotment comparison](evidence/2026-12-03-allotment-rain/native-field.md)
 
 ## DL-016 · Accepted within its registered scope
 
