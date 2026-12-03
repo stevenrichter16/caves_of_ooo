@@ -63,9 +63,13 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-018
+## Current campaign · DL-019
 
-**READY_FOR_REVIEW.** A clean cut saved the binding and freed the wheel. After a fire destroyed the harness, one traveler returned to find the original strongbox still locked. The matched traveler dropped the wheel, took the original coins and tonic, and returned to a burned cart and an empty box. The registered comparison includes the cost of retreating, staying and buying a substitute. [Playable branches and evidence](evidence/2026-12-03-cart-setback/native/wheel-choices.md) · [Campaign](DL-018.md)
+**IN_PROGRESS.** Survey ordinary uses of one physical rule in two places. Play the strongest alternative to the later problem before registering a pair. The survey is checking original saves and working interactions for redirected liquid, firm footing and sight.
+
+## DL-018 · Accepted within its registered scope
+
+A clean cut retained the binding and freed the wheel. After a fire, the player could leave the box locked or take the original goods and leave the cart permanently spent. Discovery and the value of staying under different pressures remain open. [Reviewer acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367) · [Playable branches](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
 
 The builder has standing owner approval to act on relevant proposed lab items. Finish the current work before reading new guidance. Push each substantive checkpoint to the lab branch, verify its remote commit, and record it on issue #14.
 
