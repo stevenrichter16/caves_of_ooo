@@ -30,6 +30,9 @@ namespace CavesOfOoo.Editor
         public static void LaunchAllotmentRain() => LaunchSharedSite("allotment");
         public static void LaunchWestBridge() => LaunchSharedSite("west-bridge");
         public static void LaunchBridgeBay() => LaunchSharedSite("bridge-bay");
+        public static void LaunchBridgeFreightSupply() => LaunchSharedSite("bridge-freight-supply");
+        public static void LaunchBridgeFreight() => LaunchSharedSite("bridge-freight");
+        public static void LaunchBridgeFreightFromPacked() => LaunchSharedSite("bridge-freight-packed");
 
         static void LaunchSharedSite(string site)
         {
@@ -291,7 +294,14 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "bridge-bay") driver.InitializeBridgeBay(new ScenarioContext(zone, factory, player, turns));
+            if (sharedSite == "bridge-freight-packed")
+                driver.InitializeBridgeFreightFromPacked(new ScenarioContext(zone, factory, player, turns),
+                    "Docs/DesignLab/evidence/2026-12-03-west-bridge/freight",
+                    "ac3d0b55f0017fde1dfddef1276cd3bc7a7dc861b1bbefebc0dde8e9756a4d17",
+                    "b59ae72d70177c3c1096f94cc1a5ec37ff58d5fd0a72aecba0f8305865dad56c");
+            else if (sharedSite == "bridge-freight") driver.InitializeBridgeFreight(new ScenarioContext(zone, factory, player, turns));
+            else if (sharedSite == "bridge-freight-supply") driver.InitializeBridgeFreight(new ScenarioContext(zone, factory, player, turns), supplyOnly: true);
+            else if (sharedSite == "bridge-bay") driver.InitializeBridgeBay(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "west-bridge") driver.InitializeWestBridge(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "allotment") driver.InitializeAllotmentRain(new ScenarioContext(zone, factory, player, turns));
             else if (Enum.TryParse(SessionState.GetString(Prefix + "saltTrial", ""), true, out SpreadDiscoveryNativePlayer.WellmeetTrial trial) && trial != SpreadDiscoveryNativePlayer.WellmeetTrial.None)

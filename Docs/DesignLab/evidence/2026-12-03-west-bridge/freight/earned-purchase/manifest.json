@@ -1,0 +1,180 @@
+{
+  "acquiredFishId": "0ed6f45487c1465bb03e6b1e38226312",
+  "artifacts": {
+    "freight/campaign-west-bridge-freight-packed-fish.json": {
+      "bytes": 409,
+      "sha256": "b59ae72d70177c3c1096f94cc1a5ec37ff58d5fd0a72aecba0f8305865dad56c"
+    },
+    "freight/campaign-west-bridge-freight-packed-fish.sav.gz": {
+      "bytes": 937456,
+      "sha256": "ac3d0b55f0017fde1dfddef1276cd3bc7a7dc861b1bbefebc0dde8e9756a4d17"
+    },
+    "freight/earned-purchase/campaign-west-bridge-freight-packed-fish.json": {
+      "bytes": 409,
+      "sha256": "b59ae72d70177c3c1096f94cc1a5ec37ff58d5fd0a72aecba0f8305865dad56c"
+    },
+    "freight/earned-purchase/campaign-west-bridge-freight-packed-fish.sav.gz": {
+      "bytes": 937456,
+      "sha256": "ac3d0b55f0017fde1dfddef1276cd3bc7a7dc861b1bbefebc0dde8e9756a4d17"
+    },
+    "freight/earned-purchase/freight-fish-packed.png": {
+      "bytes": 161659,
+      "sha256": "4c2055112c702e02ef9bc682d8c9792a0a3f0c34e1b689b9cf9ec65953502de9"
+    },
+    "freight/earned-purchase/freight-fish-quote.png": {
+      "bytes": 287427,
+      "sha256": "b47b39c636ba471bce8e7ad7a5193029dbf93869fd0b291e6b15b195af12adc3"
+    },
+    "freight/earned-purchase/report.json.gz": {
+      "bytes": 19285,
+      "sha256": "c5c26434a1b0fb57ed5fb2ee4f2ab3b4d370bdf4c038190b7a319e048a5a3a64"
+    }
+  },
+  "canonicalResumePair": "freight/campaign-west-bridge-freight-packed-fish",
+  "captures": [
+    {
+      "archived": false,
+      "bytes": 334319,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "name": "opening-00-build-picker.png",
+      "sha256": "f6c6d124c8f5d6ab31e21e739fe65cd20c6bd836b3f04108559e4c4ab6a6da5c"
+    },
+    {
+      "archived": true,
+      "bytes": 287427,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "name": "freight-fish-quote.png",
+      "sha256": "b47b39c636ba471bce8e7ad7a5193029dbf93869fd0b291e6b15b195af12adc3"
+    },
+    {
+      "archived": true,
+      "bytes": 161659,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "name": "freight-fish-packed.png",
+      "sha256": "4c2055112c702e02ef9bc682d8c9792a0a3f0c34e1b689b9cf9ec65953502de9"
+    }
+  ],
+  "checkpointPairs": [
+    {
+      "binary": "campaign-west-bridge-freight-packed-fish.sav.gz",
+      "binaryHash": "ac3d0b55f0017fde1dfddef1276cd3bc7a7dc861b1bbefebc0dde8e9756a4d17",
+      "hp": "41/42",
+      "metadata": "campaign-west-bridge-freight-packed-fish.json",
+      "metadataHash": "b59ae72d70177c3c1096f94cc1a5ec37ff58d5fd0a72aecba0f8305865dad56c",
+      "stage": "freight-packed-fish",
+      "tick": 9370,
+      "zone": "Overworld.13.7.0"
+    }
+  ],
+  "checksPassed": [
+    "ordinary_start",
+    "freight_original",
+    "freight_bought",
+    "freight_packed_reload"
+  ],
+  "checksRequired": [
+    "ordinary_start",
+    "freight_original",
+    "freight_bought",
+    "freight_packed_reload"
+  ],
+  "complete": true,
+  "fatal": null,
+  "freightObservations": [
+    {
+      "asking": 12,
+      "at": "(61, 18)",
+      "cash": 5,
+      "chosenGood": "28404",
+      "credit": 7,
+      "debit": 5,
+      "good": "ChoirIron",
+      "phase": "freight-native-price",
+      "quantity": 1,
+      "refusal": null,
+      "seller": "31041",
+      "shelf": 4,
+      "stop": null,
+      "tender": "Drams",
+      "tick": 9370,
+      "till": 500,
+      "wholeStack": "33374"
+    },
+    {
+      "actualStatus": null,
+      "merchantAfter": 505,
+      "newFish": "0ed6f45487c1465bb03e6b1e38226312",
+      "paidUnits": 1,
+      "phase": "freight-native-purchase",
+      "playerAfter": 0,
+      "purchased": true,
+      "seller": "31041",
+      "shelfAfter": 3,
+      "tick": 9370
+    },
+    {
+      "at": "(61, 17)",
+      "availablePay": null,
+      "boxes": 0,
+      "buyer": null,
+      "buyerAt": null,
+      "buyerPurse": null,
+      "cargo": null,
+      "fare": null,
+      "fishPacked": 1,
+      "held": null,
+      "hp": 41,
+      "id": null,
+      "landing": null,
+      "lifted": null,
+      "localInputs": 27,
+      "mapInputs": 10,
+      "note": null,
+      "orderPhase": null,
+      "owner": null,
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": null,
+      "sign": null,
+      "stage": "authenticated F6 with the newly purchased fish",
+      "stop": null,
+      "tick": 9370,
+      "timber": 1,
+      "weight": 59,
+      "worker": null,
+      "workerAt": null,
+      "workerPurse": null,
+      "workerVisible": false,
+      "world": 9370,
+      "zone": "Overworld.13.7.0"
+    }
+  ],
+  "game": "c6079358f8fc4e4d83fd8416612932e3",
+  "label": "earned-purchase",
+  "mode": "ordinary-bridge-freight-supply",
+  "reportRaw": {
+    "bytes": 483757,
+    "sha256": "0b82b7d5a779fa5029e2cd6da709ac49bf8dca4a27dd825f0d6df6df9dfc99c3"
+  },
+  "runId": "1c4af609a98f4a658a09b53758ad862b",
+  "sourcePair": {
+    "binaryHash": "19e398513552fb00dea24024c30ee5a5c712629904cd287af61b656f5abf22ae",
+    "game": "c6079358f8fc4e4d83fd8416612932e3",
+    "metadataHash": "01a09ac3bf6b9bd828149e04e4b6b8212015d3122da69599d28ea520af963738",
+    "observedLoad": true,
+    "relativeToEvidence": "bay-source/Quick",
+    "tick": 8900,
+    "zone": "Overworld.3.6.0"
+  },
+  "unexpectedErrors": 0
+}

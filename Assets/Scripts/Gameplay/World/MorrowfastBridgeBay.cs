@@ -70,24 +70,27 @@ namespace CavesOfOoo.Core
 
         static string VisibleLoad(MorrowfastPropPart bridge, Zone zone, Entity viewer)
         {
-            var counter = zone.GetCell(22, 14).Objects.FirstOrDefault(e => e.ID == WestBankProduceOrderPart.PostID);
-            var order = counter?.GetPart<WestBankProduceOrderPart>();
+            var order = WestBankProduceOrderPart.AtCounter(zone);
+            var counter = order?.ParentEntity;
             var worker = order?.Courier;
             var here = worker == null ? null : zone.GetEntityCell(worker);
-            if (worker?.ID != WestBankProduceCourierPart.CourierId || worker.GetPart<WestBankProduceCourierPart>()?.Counter != counter
-                || !WorldResourceActions.DisclosedGroundOccupant(worker, zone, here)) return null;
+            if (worker?.ID != WestBankProduceCourierPart.CourierId || worker.GetPart<WestBankProduceCourierPart>()?.Counter != counter) return null;
+            bool workerVisible = WorldResourceActions.DisclosedGroundOccupant(worker, zone, here);
             var pickup = worker.GetPart<MerchantPickupCarrierPart>()?.Buyer?.GetPart<MerchantPickupPart>();
+            if (pickup?.Phase == MerchantPickupPhase.Collecting
+                && pickup.DescribeReservedBridgePickup(viewer, worker, zone, MiddleX, workerVisible) is string reserved) return reserved;
+            if (!workerVisible) return null;
             bool fish = pickup?.Phase == MerchantPickupPhase.Carrying && pickup.Worker == worker && pickup.Seller == viewer;
             bool bulb = order.PendingSeller == viewer && order.HasWorkFor(worker);
             var cargo = fish ? pickup.Cargo : bulb ? order.PendingCrop : null;
             if (!WorldResourceActions.Carried(worker, cargo, false)) return null;
             string side = here.X < MiddleX ? "west of" : here.X > MiddleX ? "east of" : "on";
             int held = fish ? pickup.Escrow : order.Budget;
-            var destination = zone.GetEntityCell(fish ? pickup.ParentEntity : counter);
+            int destinationX = fish ? pickup.BridgeDeliveryX(zone) : zone.GetEntityPosition(counter).x;
             string timing = "";
-            if (destination != null && here.X != MiddleX && destination.X != MiddleX)
+            if (here.X != MiddleX && destinationX != MiddleX)
             {
-                bool across = Math.Sign(here.X - MiddleX) == Math.Sign(destination.X - MiddleX);
+                bool across = Math.Sign(here.X - MiddleX) == Math.Sign(destinationX - MiddleX);
                 timing = across ? " She has reached the buyer’s side." : bridge.MiddleBayLifted
                     ? " She still needs the middle bay to cross." : " Lifting now would break her crossing.";
             }
@@ -177,6 +180,49 @@ namespace CavesOfOoo.Core
                 if (needed == 0) return true;
             }
             return false;
+        }
+    }
+
+    public sealed partial class MerchantPickupPart
+    {
+        // When the buyer is out of sight the only known destination is the booked public stall.
+        internal int BridgeDeliveryX(Zone zone)
+        {
+            var current = zone.GetEntityCell(Buyer);
+            return WorldResourceActions.DisclosedGroundOccupant(Buyer, zone, current)
+                ? current.X : MorrowfastSceneRuntime.GetAuthoredAnchor("southern-food-vendor").x;
+        }
+
+        // Use the same physical custody and two reservation marks the porter validates on pickup.
+        internal string DescribeReservedBridgePickup(Entity viewer, Entity carrier, Zone zone, int middleX, bool workerVisible)
+        {
+            if (Seller != viewer || Worker != carrier || !CurrentZone(zone) || !BuyerCurrent(zone) || !CarrierCurrent(zone)
+                || MorrowfastSceneRuntime.FindOwner(zone, "southern-food-vendor") != Buyer
+                || MaterialBlueprint != FishTrapPart.FishBlueprint || !Pending(zone)) return null;
+            var source = zone.GetEntityCell(Box);
+            if (!WorldResourceActions.DisclosedGroundOccupant(Box, zone, source)
+                || WorldResourceActions.ExactGround(zone, Box.ID) != Box) return null;
+            bool sign = Box == LoadingPost;
+            if (sign && Box.ID != "morrowfast-west-bridge-loading-point") return null;
+            string sourceName = sign ? "at the public loading sign" : "in your camp box";
+            string amount = Units == 1 ? CargoName() : Units + " " + CargoName();
+            string custody = $"Your {amount} {(Units == 1 ? "is" : "are")} reserved {sourceName}.";
+            string held = $"The order holds {DramAmount(Escrow)}.";
+            if (!workerVisible) return custody + " " + held;
+            int approach = Math.Sign(zone.GetEntityCell(carrier).X - middleX);
+            int pickup = Math.Sign(LandingX - middleX);
+            int delivery = Math.Sign(BridgeDeliveryX(zone) - middleX);
+            bool crossToCollect = approach != 0 && pickup != 0 && approach != pickup;
+            bool crossToDeliver = delivery != 0 && pickup != 0 && pickup != delivery;
+            string route;
+            if (approach == 0 || pickup == 0)
+                route = "Mira needs the middle bay clear for pickup" + (crossToDeliver ? " and must cross after pickup to reach the delivery counter." : ".");
+            else if (crossToCollect)
+                route = crossToDeliver ? "Mira must cross to collect and cross back for delivery." : "Mira must cross to collect the fish.";
+            else
+                route = crossToDeliver ? "Mira is on the pickup bank but must cross after pickup for delivery."
+                    : "Mira is already on the pickup bank." + (delivery == pickup ? " The booked counter is on that bank." : "");
+            return $"{custody} {route} {held}";
         }
     }
 }
