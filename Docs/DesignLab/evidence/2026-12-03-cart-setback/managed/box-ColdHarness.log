@@ -1,0 +1,37 @@
+t=2470 traveler=2699 at=(61, 2) HP=27 cash=17 box=12338 at=(62, 3) parts=Render,Physics,Examinable,Lock,Container lock=True key=iron container.Locked=False aggregate=True destructible=False keyInPack= stock=GoldCoin#12339x6,HealingTonic#12345x1
+actual Examine: iron strongbox
+Type: Object
+
+Description
+Iron plates enclose a compact box. The lid meets a close-set lock plate.
+start menu Unlock Unlock unlock ;Examine Examine examine 
+local med/key records, including inventories and containers:
+located Overworld.10.10.0 (7, 17) pack WellKeeper#10054 HealingTonic#10058x1 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (7, 17) pack WellKeeper#10054 Antidote#10059x1 sale-one=68 refusal=cannot_afford
+located Overworld.10.10.0 (10, 13) pack Apothecary#9932 HealingTonic#9933x2 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (10, 13) pack Apothecary#9932 Antidote#9935x1 sale-one=68 refusal=cannot_afford
+located Overworld.10.10.0 (13, 8) pack Tinker#10038 HealingTonic#10117x1 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (14, 4) pack Merchant#10015 HealingTonic#10016x4 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (14, 4) pack Merchant#10015 Antidote#10025x1 sale-one=68 refusal=cannot_afford
+located Overworld.10.10.0 (14, 20) pack Villager#10186 HealingTonic#10190x1 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (26, 4) pack Quartermaster#10028 HealingTonic#10030x1 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (34, 3) pack Villager#10088 HealingTonic#10092x1 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (54, 11) pack Elder#10181 HealingTonic#10182x2 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (58, 13) pack Villager#10085 HealingTonic#10087x2 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (67, 8) pack Merchant#10192 HealingTonic#10193x2 sale-one=34 refusal=cannot_afford
+located Overworld.10.10.0 (72, 10) pack Elder#10009 HealingTonic#10010x2 sale-one=34 refusal=cannot_afford
+located Overworld.10.11.0 (61, 2) container Sack#12333 BleedTonic#12335x1 sale-one=--
+located Overworld.10.11.0 (62, 3) container StrongBox#12338 HealingTonic#12345x1 sale-one=--
+subject description Iron plates enclose a compact box. The lid meets a close-set lock plate.
+try open row if present/normal Unlock True now.locked=True current=The iron strongbox is locked. menu=Unlock Unlock unlock ;Examine Examine examine 
+try open actual command True locked=True current=The iron strongbox is locked.
+bump box False traveler=(61, 2) locked=True current=The iron strongbox is locked.
+break submitted False present=True lock=True menu=Unlock Unlock unlock ;Examine Examine examine 
+retrieve real tonic False current=The iron strongbox is locked. tonicInPack=False
+retrieve actual cash False wallet=17 current=The iron strongbox is locked. stock=GoldCoin#12339x6,HealingTonic#12345x1
+underfoot Sack rows=Open OpenContainer open ;Examine Examine examine  takeBleed=True bleed owned=True description=A red cut-mark runs across the label. The dose is sealed beneath a close-fitting stopper. dose rows=Drink ApplyTonic drink ;Throw Throw throw ;Examine Examine examine 
+original effects=PoisonedEffect duration=3
+carried food menu=Eat Eat eat ;Throw Throw throw ;Examine Examine examine 
+paid carried food Eat handled=True qty 2->1 hp 27->33 effects=PoisonedEffect duration=3 message=You eat dried meat.
+paid carried food Eat handled=True qty 1->0 hp 33->40 effects=PoisonedEffect duration=3 message=You eat dried meat.
+labels: red=Bleeding duration=12, blue=4d6+4  gold cash on release by ordinary rule 6x5=30

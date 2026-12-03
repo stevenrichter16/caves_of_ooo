@@ -1,0 +1,10 @@
+start c6079358f8fc4e4d83fd8416612932e3 t2490 Overworld.10.11.0 (61, 2) hp=15 zoneActors=2135 cash=17
+local corpse actions Take take;Examine examine
+cart structural HP=10 actions=Break break;Examine examine
+walk Overworld.10.11.0 61,2 -> (61, 0) steps=2
+border North -> Overworld.10.10.0 (61, 24)
+walk Overworld.10.10.0 61,24 -> (58, 15) steps=14
+from (58, 15) to (57, 15), quote offerStockID=9851 stock=2 qty=1 accepted=True price=10 refused=
+trade actual True,  player=17->7 smith=300->310 stock=9851x1. pack: WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x2,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,Dagger#2703x1,CuredLeatherOffcut#71287febaf354533a7abc830dd4c9a81x1
+offcut rows cut_binding MaterialProcess|cut_binding|2703|47c9ede317fd471190521cd589f162f1 cut leather binding: 1 -> 1 leather binding; torn margins discarded; usable cutting tool required (1 action, pack) ;Examine Examine examine 
+cut True, end=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x2,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,Dagger#2703x1,LeatherBindingComponent#12403x1. Route locomotion 16 ordinary legal floor steps + one direct physical north border, current HP 15. Scheduler NPC turns and input clock excluded.

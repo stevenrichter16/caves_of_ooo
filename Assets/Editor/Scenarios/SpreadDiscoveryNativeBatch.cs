@@ -27,6 +27,9 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchCartControl() => LaunchSharedSite("cart-control");
+        public static void LaunchCartSetback() => LaunchSharedSite("cart-setback");
+        public static void LaunchCartFallback() => LaunchSharedSite("cart-fallback");
         public static void LaunchAllotmentRain() => LaunchSharedSite("allotment");
         public static void LaunchWestBridge() => LaunchSharedSite("west-bridge");
         public static void LaunchBridgeBay() => LaunchSharedSite("bridge-bay");
@@ -125,10 +128,12 @@ namespace CavesOfOoo.Editor
             LaunchCore(false, seed:65, connectedBuild:"duelist", sillScribe:scout ? "scout" : "compare");
         }
 
-        static void StageEarnedSillCheckpoint()
+        static void StageArchivedCheckpoint(string folder, string binaryHash, string metadataHash)
         {
             const string game = "c6079358f8fc4e4d83fd8416612932e3";
-            string source = System.IO.Path.Combine(Application.dataPath, "../Docs/DesignLab/evidence/2026-12-03-sill-scribe/earned-start");
+            string source = System.IO.Path.Combine(Application.dataPath, "../Docs/DesignLab/evidence", folder);
+            if (string.IsNullOrEmpty(SaveGameService.SaveRootOverride))
+                throw new InvalidOperationException("An isolated native save root is required.");
             string destination = System.IO.Path.Combine(SaveGameService.SaveRootOverride, game);
             System.IO.Directory.CreateDirectory(destination);
             void Stage(string name, string expected)
@@ -136,11 +141,11 @@ namespace CavesOfOoo.Editor
                 byte[] bytes = System.IO.File.ReadAllBytes(System.IO.Path.Combine(source, name));
                 using var sha = System.Security.Cryptography.SHA256.Create();
                 string actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
-                if (actual != expected) throw new InvalidOperationException("Earned Sill checkpoint hash differs for " + name);
+                if (actual != expected) throw new InvalidOperationException("Archived checkpoint hash differs for " + folder + "/" + name);
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(destination, name), bytes);
             }
-            Stage("Quick.sav.gz", "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361");
-            Stage("Quick.json", "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+            Stage("Quick.sav.gz", binaryHash);
+            Stage("Quick.json", metadataHash);
             PlayerPrefs.SetString(SaveGameService.LastGameIDPrefsKey, game);
             PlayerPrefs.Save();
         }
@@ -271,7 +276,18 @@ namespace CavesOfOoo.Editor
             SessionState.SetFloat(Prefix + "deadline", (float)EditorApplication.timeSinceStartup + (string.IsNullOrEmpty(connectedBuild)?660:1260));
             try
             {
-                if (sillScribe != null) StageEarnedSillCheckpoint();
+                if (sillScribe != null)
+                    StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
+                        "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
+                        "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "cart-setback")
+                    StageArchivedCheckpoint("2026-12-03-cart-setback/cold",
+                        "c1a1ea0bbdbbcb47f8de5d35b7161e2aa4cc1b15fd9251112767e579e3290413",
+                        "2b30355ecdb19f5ea329f17f3df9bcb7d2fec506a5f42524f6472b0b2c774c05");
+                else if (sharedSite == "cart-fallback" || sharedSite == "cart-control")
+                    StageArchivedCheckpoint("2026-12-03-cart-setback/doused",
+                        "fbbde976b8d66adcffe21b591b464479a7fc936a485bb5702630f7a036c411a9",
+                        "58d6b0b6c20ebecb28509d5da085c75b181095a6c6860640e5c82269b72b2220");
                 Subscribe();
                 EditorSceneManager.OpenScene("Assets/Scenes/Main/SampleScene.unity");
                 EditorSceneManager.playModeStartScene=AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main/SampleScene.unity");
@@ -295,7 +311,10 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "bridge-freight-live-cost") driver.InitializeFreightLiveCost(new ScenarioContext(zone, factory, player, turns));
+            if (sharedSite == "cart-control") driver.InitializeCartControl(new ScenarioContext(zone, factory, player, turns));
+            else if (sharedSite == "cart-setback" || sharedSite == "cart-fallback")
+                driver.InitializeCartSetback(new ScenarioContext(zone, factory, player, turns), sharedSite == "cart-fallback");
+            else if (sharedSite == "bridge-freight-live-cost") driver.InitializeFreightLiveCost(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "bridge-freight-packed")
                 driver.InitializeBridgeFreightFromPacked(new ScenarioContext(zone, factory, player, turns),
                     "Docs/DesignLab/evidence/2026-12-03-west-bridge/freight",

@@ -69,7 +69,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-018
 
-**IN_PROGRESS.** The first registered candidate is the finite harness on Sill’s overturned cart. Play the best existing alternatives using the original cold and doused saves before changing a game rule. The cart, Stillleaf, the tatterjay’s interrupted delivery and the grazed seed row are in the survey. Dedicated checkout `/tmp/coo-dl018`. [Campaign and first comparison](DL-018.md)
+**IN_PROGRESS.** The ordinary cart comparison reproduced the loss and the available retreat, food and trade alternatives. The registered follow-through uses the fallen wheel and the strongbox directly beneath it. Compare trimming, leaving the burned cart, and releasing the wheel after the original leather is gone. [Campaign and prediction](DL-018.md)
 
 ## DL-017 · Accepted within its registered scope
 

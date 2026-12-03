@@ -1,0 +1,80 @@
+{
+  "run": "a3713c44a6b645b18a55d9d621e6d33b",
+  "mode": "ordinary-cart-setback",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "cart_authenticated_start",
+    "cart_trim_banked"
+  ],
+  "unmet": [
+    "cart_trim_fire_outcome",
+    "cart_cold_replay",
+    "cart_burned_harness",
+    "cart_fire_recovery_outcome"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 8259,
+    "sha256": "77c841fac7df83cd3ab282c3a9cd521b06ebb68d10b3024e88cf0543a66dea6c",
+    "originalBytes": 90752,
+    "originalSha256": "af3da6558b8af4ce928346a7a2ac5c42ec9d8b9a9fd8afdaa20fcb55d5beb74f"
+  },
+  "screenshots": [
+    {
+      "file": "cart-cut-choice.png",
+      "bytes": 218621,
+      "sha256": "b8144ba9aa89bc008db203fc19d7cb29d3e31e0f5d0d49e5251a9893e63475e7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-saved.png",
+      "bytes": 164255,
+      "sha256": "aaf0ec49ceead03e5dd90128510920eeb7553814914152e5c2a873f36e42b56d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-ignition.png",
+      "bytes": 202975,
+      "sha256": "9ecdf25f515cc954c48171ad02ac5adccf4af2e03b209e4c8a220a768d0f773f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-cook.png",
+      "bytes": 216753,
+      "sha256": "82a744595a9b87512aa3a669af1e95551d68cbd543b165ea4deb05e255b418d9",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-douse.png",
+      "bytes": 207214,
+      "sha256": "62636b2423b2668bf463fa881c3398ea13bb4c276f8003e503422788f2f3700b",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-cart-trim-saved.sav.gz",
+        "bytes": 343116,
+        "sha256": "2b30f2437845b4c484f8d3df0b60c8ecfe6674623bfc15b3d1e3e44e0a804626"
+      },
+      "metadata": {
+        "file": "campaign-cart-trim-saved.json",
+        "bytes": 411,
+        "sha256": "2f457e404a2d7f92696bd70a34a63b4218cf51856c5711d6bfafc327434eb1e1"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2480,
+      "hp": "23/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "cart-f5-f6"
+    }
+  ]
+}

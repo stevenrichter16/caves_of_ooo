@@ -1,0 +1,96 @@
+{
+  "run": "3116a98d84b24dd88a42f20f215a72a7",
+  "mode": "ordinary-cart-control",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "cart_control_original",
+    "cart_control_locked_box",
+    "cart_control_immediate_retreat",
+    "cart_control_replayed",
+    "cart_control_food_response",
+    "cart_control_field_retreat"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 12267,
+    "sha256": "e5fe910be2b39ac128388659b9f53462f46726e0c7e82de5866483459bad1e0c",
+    "originalBytes": 170467,
+    "originalSha256": "c46227df1bd778e1a4e3e402f17215ae5882b1bbc0cba3673ee8cbc88b12e666"
+  },
+  "screenshots": [
+    {
+      "file": "cart-control-strongbox.png",
+      "bytes": 185626,
+      "sha256": "e9f8aea715b9983a4fb6c62a05d7f288841783918166316671b1793b9b1620e3",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-control-lock-result.png",
+      "bytes": 162182,
+      "sha256": "20103983dceef652ea475c05b9ae2814819908b1da6af0f8d2f5488892e20964",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-control-before-town-meals.png",
+      "bytes": 177003,
+      "sha256": "f3d39df7e876e2a3008c55b88e0db470bfa72adb59c8790276d92ea367e694c0",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-control-retreat-first.png",
+      "bytes": 175019,
+      "sha256": "fe5aa8ff6e9a034a7779b8d0c94ef3778285fc71dabd9e59659566150df2b2d7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-control-eat-first.png",
+      "bytes": 176609,
+      "sha256": "b49924b504e59ea3a4f6c94b74a729d6c6b0120581506fae9845e7542013e1db",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-cart-control-eat-first.sav.gz",
+        "bytes": 345767,
+        "sha256": "4374135a7301e70d68d6102a9ea73ca734c40f05bda8376553db423b9b5696c6"
+      },
+      "metadata": {
+        "file": "campaign-cart-control-eat-first.json",
+        "bytes": 410,
+        "sha256": "7bca5695d08e1ce194099c0e5651a0906d39e3bc413337b8fef526b6e85799a7"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2550,
+      "hp": "5/40",
+      "zone": "Overworld.10.10.0",
+      "nativeReceipt": "cart-f5-f6"
+    },
+    {
+      "binary": {
+        "file": "campaign-cart-control-retreat-first.sav.gz",
+        "bytes": 346015,
+        "sha256": "57682c6f63b7f3e4c8d87a790feeec6d81ac1575ca1513d44581a0d7dafc4da9"
+      },
+      "metadata": {
+        "file": "campaign-cart-control-retreat-first.json",
+        "bytes": 411,
+        "sha256": "e817ea51b2f347f8602f0ced5bcc5dd5fd484e2dd3674fe459fe2ef6deb4265c"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2550,
+      "hp": "24/40",
+      "zone": "Overworld.10.10.0",
+      "nativeReceipt": "cart-f5-f6"
+    }
+  ]
+}

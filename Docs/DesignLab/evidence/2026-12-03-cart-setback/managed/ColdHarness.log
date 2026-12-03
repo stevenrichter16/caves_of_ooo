@@ -1,0 +1,184 @@
+START c6079358f8fc4e4d83fd8416612932e3 seed=65 tick=2470 zone=Overworld.10.11.0 at=(61, 2) hp=27/40 cash=17 pack=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,DriedMeat#2707x2,LiquidFlask#9873x1,WellMaintenanceManual#10242x1,RawMeat#9881x1,Torch#6d2d1603259d400e9e8f1af372764e49x1 equipped=Dagger#2703x1,Buckler#2704x1,Cloak#2705x1 cache=Overworld.11.10.0,WorldMap,Overworld.2.6.0,Overworld.10.10.0,Overworld.10.11.0
+NEAR CreatureCorpse#12402 (57, 4) components=Render,Physics,Examinable,Commerce,Material contents=- Cut= charred=
+NEAR Mace#12396 (57, 4) components=Render,Physics,Examinable,Stacker,Equippable,Handling,MeleeWeapon,Commerce,Material,Thermal,Composition,Repairable contents=- Cut= charred=
+NEAR VenomGland#12397 (57, 4) components=Render,Physics,Examinable,Stacker,Commerce,Reagent contents=- Cut= charred=
+NEAR SariSnake#urqu:-1:s1 (59, 2) components=Render,Physics,Examinable,Body,Armor,Inventory,Brain,GivesRep,DamageFlash,Corpse,Material,Thermal,MeleeWeapon contents=- Cut= charred=
+NEAR Hedge#12358 (59, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR Viper#12388 (60, 2) components=Render,Physics,Examinable,Body,Armor,Inventory,Brain,GivesRep,DamageFlash,Corpse,Material,Thermal contents=- Cut= charred=
+NEAR SariSnake#urqu:-1:s0 (60, 3) components=Render,Physics,Examinable,Body,Armor,Inventory,Brain,GivesRep,DamageFlash,Corpse,Material,Thermal,MeleeWeapon contents=- Cut= charred=
+NEAR Hedge#12359 (60, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR Sack#12333 (61, 2) components=Render,Physics,Examinable,Container contents=SparkRoot#12334x1,BleedTonic#12335x1 Cut= charred=
+NEAR Player#2699 (61, 2) components=StatusEffects,Render,Physics,Examinable,Body,Armor,Inventory,Brain,GivesRep,DamageFlash,Corpse,Material,Thermal,ActivatedAbilities,Skills,LightSource,ShortBladesSkill,ShortBlades_Puncture,ShortBlades_Bloodletter,ShortBlades_Rejoinder,ShortBlades_Shank,ShortBlades_Flurry,WorldMap,WorldMapTravelCost contents=- Cut= charred=
+NEAR Hedge#12360 (61, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR OverturnedCart#12336 (62, 2) components=Render,Physics,Examinable,Destructible,Material,Thermal,CartHarness contents=- Cut=False charred=False
+NEAR StrongBox#12338 (62, 3) components=Render,Physics,Examinable,Lock,Container contents=GoldCoin#12339x6,HealingTonic#12345x1 Cut= charred=
+NEAR Hedge#12361 (62, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR WaysiteNoteCarriage1#12337 (63, 2) components=Render,Physics,Examinable,Stacker,Commerce,ReadableDocument contents=- Cut= charred=
+NEAR Hedge#12362 (64, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR Hedge#12363 (65, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+NEAR Hedge#12364 (66, 8) components=Render,Physics,Examinable,Destructible,Material,Thermal contents=- Cut= charred=
+ZONE Overworld.11.10.0
+TRADER Overworld.11.10.0 (36, 16) Warden#2077 avail=
+TRADER Overworld.11.10.0 (39, 20) Villager#2083 avail=
+ZONE WorldMap
+ZONE Overworld.2.6.0
+HARVEST Overworld.2.6.0 (3, 8) Tree#5451 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (4, 9) Tree#5539 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (4, 16) Tree#6189 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (5, 10) Tree#5627 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (5, 12) Tree#5805 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (5, 14) Tree#5996 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (6, 12) Tree#5807 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (6, 13) Tree#5902 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (6, 14) Tree#5998 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (6, 21) Tree#6718 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (7, 8) Tree#5457 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (8, 12) Tree#5810 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (9, 11) Tree#5724 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (9, 14) Tree#6002 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (10, 15) Tree#6100 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (19, 22) Tree#6845 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (23, 10) Tree#5650 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (23, 15) Tree#6120 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (24, 11) Tree#5740 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (25, 12) Tree#5828 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (25, 16) Tree#6222 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (26, 10) Tree#5655 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (26, 22) Tree#6855 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (27, 9) Tree#5567 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (27, 10) Tree#5657 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (27, 17) Tree#6324 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (28, 17) Tree#6326 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (29, 2) Tree#4898 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (29, 4) Tree#5116 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (29, 19) Tree#6544 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (29, 21) Tree#6755 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (29, 22) Tree#6861 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (32, 18) Tree#6437 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (32, 19) Tree#6548 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (32, 21) Tree#6759 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (48, 18) Tree#6455 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (49, 18) Tree#6457 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (50, 20) Tree#6675 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (51, 17) Tree#6353 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (52, 15) Tree#6153 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (53, 21) Tree#6782 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (53, 22) Tree#6888 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (56, 21) Tree#6786 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (56, 22) Tree#6892 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (57, 15) Tree#6161 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (57, 17) Tree#6363 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (59, 19) HollowLog#7165 yields=SalvagedTimber
+CONTAINER Overworld.2.6.0 (59, 19) HollowLog#7165 IronSpikeComponent#7167x1 locked=False
+HARVEST Overworld.2.6.0 (60, 2) Tree#4944 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (60, 14) Tree#6059 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (63, 12) Tree#5872 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (63, 13) Tree#5963 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (65, 14) RepairCordBundle#7189 yields=KnotflaxCord
+HARVEST Overworld.2.6.0 (66, 11) RepairTimberPile#7188 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (66, 13) Tree#5969 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (66, 14) Tree#6069 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (70, 13) Tree#5977 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (70, 14) Tree#6075 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (72, 14) Tree#6079 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (73, 9) Tree#5614 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (74, 5) Tree#5267 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (77, 3) Tree#5081 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (77, 7) Tree#5444 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (77, 8) Tree#5531 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (77, 13) Tree#5987 yields=SalvagedTimber
+HARVEST Overworld.2.6.0 (77, 14) Tree#6086 yields=SalvagedTimber
+ZONE Overworld.10.10.0
+TRADER Overworld.10.10.0 (7, 17) WellKeeper#10054 avail=
+TRADER Overworld.10.10.0 (10, 13) Apothecary#9932 avail=
+TRADER Overworld.10.10.0 (11, 19) Villager#10097 avail=LeatherCap#10100x1
+OFFER Overworld.10.10.0 (11, 19) Villager#10097 LeatherCap#10100 quantity=1 takes=True price=19 refusal=cannot_afford
+TRADER Overworld.10.10.0 (12, 5) Villager#10103 avail=
+TRADER Overworld.10.10.0 (13, 8) Tinker#10038 avail=IronSpikeComponent#10039x1,LeatherArmor#10119x1
+OFFER Overworld.10.10.0 (13, 8) Tinker#10038 IronSpikeComponent#10039 quantity=1 takes=True price=19 refusal=cannot_afford
+OFFER Overworld.10.10.0 (13, 8) Tinker#10038 LeatherArmor#10119 quantity=1 takes=True price=68 refusal=cannot_afford
+TRADER Overworld.10.10.0 (14, 4) Merchant#10015 avail=LeatherArmor#10018x1
+OFFER Overworld.10.10.0 (14, 4) Merchant#10015 LeatherArmor#10018 quantity=1 takes=True price=68 refusal=cannot_afford
+TRADER Overworld.10.10.0 (14, 20) Villager#10186 avail=LeatherCap#10191x1
+OFFER Overworld.10.10.0 (14, 20) Villager#10186 LeatherCap#10191 quantity=1 takes=True price=19 refusal=cannot_afford
+TRADER Overworld.10.10.0 (18, 10) Arcanist#9956 avail=
+TRADER Overworld.10.10.0 (23, 3) Scribe#10202 avail=
+TRADER Overworld.10.10.0 (26, 4) Quartermaster#10028 avail=LeatherArmor#10115x1
+OFFER Overworld.10.10.0 (26, 4) Quartermaster#10028 LeatherArmor#10115 quantity=1 takes=True price=68 refusal=cannot_afford
+TRADER Overworld.10.10.0 (27, 15) Scribe#10070 avail=
+TRADER Overworld.10.10.0 (34, 3) Villager#10088 avail=
+TRADER Overworld.10.10.0 (51, 11) Farmer#10062 avail=
+TRADER Overworld.10.10.0 (53, 1) Armorer#9911 avail=LeatherArmor#9912x1,LeatherCap#9913x1,LeatherBoots#9914x1
+OFFER Overworld.10.10.0 (53, 1) Armorer#9911 LeatherArmor#9912 quantity=1 takes=True price=68 refusal=cannot_afford
+OFFER Overworld.10.10.0 (53, 1) Armorer#9911 LeatherCap#9913 quantity=1 takes=True price=19 refusal=cannot_afford
+OFFER Overworld.10.10.0 (53, 1) Armorer#9911 LeatherBoots#9914 quantity=1 takes=True price=28 refusal=cannot_afford
+TRADER Overworld.10.10.0 (54, 11) Elder#10181 avail=
+TRADER Overworld.10.10.0 (57, 15) Weaponsmith#9842 avail=LeatherBindingComponent#9850x1,CuredLeatherOffcut#9851x2
+OFFER Overworld.10.10.0 (57, 15) Weaponsmith#9842 LeatherBindingComponent#9850 quantity=1 takes=True price=19 refusal=cannot_afford
+OFFER Overworld.10.10.0 (57, 15) Weaponsmith#9842 CuredLeatherOffcut#9851 quantity=2 takes=True price=10 refusal=
+TRADER Overworld.10.10.0 (58, 13) Villager#10085 avail=
+TRADER Overworld.10.10.0 (60, 16) Provisioner#9872 avail=
+TRADER Overworld.10.10.0 (66, 7) Villager#10093 avail=LeatherArmor#10158x1
+OFFER Overworld.10.10.0 (66, 7) Villager#10093 LeatherArmor#10158 quantity=1 takes=True price=68 refusal=cannot_afford
+TRADER Overworld.10.10.0 (67, 8) Merchant#10192 avail=
+TRADER Overworld.10.10.0 (68, 9) Warden#10045 avail=
+TRADER Overworld.10.10.0 (72, 10) Elder#10009 avail=LeatherArmor#10108x1
+OFFER Overworld.10.10.0 (72, 10) Elder#10009 LeatherArmor#10108 quantity=1 takes=True price=68 refusal=cannot_afford
+TRADER Overworld.10.10.0 (72, 12) Innkeeper#10079 avail=
+ZONE Overworld.10.11.0
+HARVEST Overworld.10.11.0 (2, 2) Tree#10417 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (2, 7) Tree#10847 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (3, 5) Tree#10677 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (4, 2) Tree#10420 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (4, 3) Tree#10507 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (4, 5) Tree#10679 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (7, 5) Tree#10683 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (7, 8) Tree#10936 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (9, 6) Tree#10770 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (10, 3) Tree#10514 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (12, 2) Tree#10430 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (12, 3) Tree#10517 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (12, 5) Tree#10689 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (12, 7) Tree#10858 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (13, 6) Tree#10775 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (14, 2) Tree#10434 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (14, 4) Tree#10604 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (14, 7) Tree#10861 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (15, 2) Tree#10436 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (15, 20) Tree#12365 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (20, 4) Tree#10613 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (21, 3) Tree#10528 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (22, 3) Tree#10530 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (22, 5) Tree#10701 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (32, 15) Tree#12368 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (32, 16) Tree#12367 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (32, 17) Tree#12369 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (56, 21) Tree#12059 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (57, 20) Tree#11974 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (58, 18) Tree#11800 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (59, 20) Tree#11977 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (60, 20) Tree#11979 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (60, 22) Tree#12147 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (62, 18) Tree#11805 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (62, 20) Tree#11982 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (63, 19) Tree#11892 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (65, 22) Tree#12154 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (66, 16) Tree#11638 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (66, 19) Tree#11896 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (66, 22) Tree#12156 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (67, 16) Tree#11640 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (67, 19) Tree#11898 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (68, 16) Tree#11642 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (68, 20) Tree#11989 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (69, 17) Tree#11729 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (69, 21) Tree#12074 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (70, 22) Tree#12161 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (71, 16) Tree#11646 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (71, 18) Tree#11816 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (72, 16) Tree#11648 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (72, 18) Tree#11818 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (74, 21) Tree#12080 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (75, 19) Tree#11909 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (76, 18) Tree#11823 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (76, 19) Tree#11911 yields=SalvagedTimber
+HARVEST Overworld.10.11.0 (76, 20) Tree#11998 yields=SalvagedTimber

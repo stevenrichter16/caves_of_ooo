@@ -1,0 +1,63 @@
+{
+  "run": "64a9609814014efb8bde64f7b44bf37e",
+  "mode": "ordinary-cart-fallback",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "cart_authenticated_start",
+    "cart_post_loss_reader",
+    "cart_replacement_search",
+    "cart_recovery_outcome"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 30268,
+    "sha256": "8e69ebc1d12acd821df3092c018598bd005149d9dd58a4a969d07a117b390b3c",
+    "originalBytes": 740919,
+    "originalSha256": "c056978d860dcffa6a29cf85770102bcc74c38d57c45351ca6118994e4de4899"
+  },
+  "screenshots": [
+    {
+      "file": "cart-doused-reader-page-0.png",
+      "bytes": 235674,
+      "sha256": "c9ef0043d9a8b515a89e3898c099278d1136258aea4b79417591a85618f9d23e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-sill-actual-trade.png",
+      "bytes": 267539,
+      "sha256": "659ef247eb9e0d1903711181f6bbd51fb9ae2fb5d5be7fce96c6e5953bde050b",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-replacement-outcome.png",
+      "bytes": 155624,
+      "sha256": "a061eee6406df40f2b6fc0f4799f615e12478cfd8641aa95785507dc053e9943",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-cart-replacement-outcome.sav.gz",
+        "bytes": 347433,
+        "sha256": "24a21edc9af48e4d8e4aafd992370ab7a384ba34c36317690da21d2c1af32597"
+      },
+      "metadata": {
+        "file": "campaign-cart-replacement-outcome.json",
+        "bytes": 411,
+        "sha256": "2c2e3e29ba49a07c351f9f40634c531f4f7086856a2e11e6a355e2391bd3b5e7"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2840,
+      "hp": "10/40",
+      "zone": "Overworld.10.10.0",
+      "nativeReceipt": "cart-f5-f6"
+    }
+  ]
+}

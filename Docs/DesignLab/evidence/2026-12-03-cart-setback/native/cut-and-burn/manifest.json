@@ -1,0 +1,114 @@
+{
+  "run": "f2a5cc9cf87b4171be0b423d450d0f40",
+  "mode": "ordinary-cart-setback",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "cart_authenticated_start",
+    "cart_trim_banked",
+    "cart_trim_fire_outcome",
+    "cart_cold_replay",
+    "cart_burned_harness",
+    "cart_fire_recovery_outcome"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 11427,
+    "sha256": "d9433955a9750db437471328e4604e04ae1005de59139227fcc7fa63ff66ccd6",
+    "originalBytes": 153437,
+    "originalSha256": "c2ec612b77d7cf1dc8b1704c0208822940311536730446af2260af94c95e55e0"
+  },
+  "screenshots": [
+    {
+      "file": "cart-cut-choice.png",
+      "bytes": 218621,
+      "sha256": "b8144ba9aa89bc008db203fc19d7cb29d3e31e0f5d0d49e5251a9893e63475e7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-saved.png",
+      "bytes": 162839,
+      "sha256": "0334513d4b2b450d2e44f05550e9d8a02d6c604bf85e9af842ea2c5822d3c6d6",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-ignition.png",
+      "bytes": 204997,
+      "sha256": "a498d5f382739463e9291dfb4190d7afdbdadc73ca93d444e804fec977b0ee6d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-cook.png",
+      "bytes": 216671,
+      "sha256": "1155d2a985b5ece2da1b8c4d13ccf7795ea9aed48f62dbe9df8a5ef1264446ba",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-trim-fire-outcome.png",
+      "bytes": 179295,
+      "sha256": "67fb2a07a522da7f9704bf10ea35188060fbecf7796a9e8620cbc02ddfc1966f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-burn-ignition.png",
+      "bytes": 218478,
+      "sha256": "6ccee7bac7881fd2470172fdf9174710b12d17d5b17e21d08a37bf4cd91f52b9",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-loss-reader-page-0.png",
+      "bytes": 230853,
+      "sha256": "8cabf2a8d4fa7e393973876517a7ee04aa7a708e4b7d988c70a509bd525bd564",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-burn-cook.png",
+      "bytes": 217007,
+      "sha256": "14a2c22701f2cbb0e1ac9d73389aac1b70eaee3c9ba89fc04138de1a19d257c9",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-burn-douse.png",
+      "bytes": 210039,
+      "sha256": "69b7e1da620028030a80b9c84432e8672fe1932423869d004fd5e1d09896be76",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "cart-burn-fire-outcome.png",
+      "bytes": 179063,
+      "sha256": "d7217a6e847e00f1ace48bfc9c2077d6dcc9a4f67c767b57a95d3d2dfae0c940",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-cart-trim-saved.sav.gz",
+        "bytes": 343178,
+        "sha256": "e203b6d43877234a7fff3b90fa9e57a915672806a978a5e0e9ebcd52ad3033f6"
+      },
+      "metadata": {
+        "file": "campaign-cart-trim-saved.json",
+        "bytes": 411,
+        "sha256": "93be856d23cabb3f9430f3bdaf7c0de9284cc5e9d8839754497747ebf0b47794"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 2480,
+      "hp": "19/40",
+      "zone": "Overworld.10.11.0",
+      "nativeReceipt": "cart-f5-f6"
+    }
+  ]
+}
