@@ -6,6 +6,12 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-015 · Reading the dispatch yard
+
+A physical sign now lets a traveler infer what happened around a corner and decide whether to spend health, time or medicine reaching the same stock. The registered comparison used one objective, two genuine conditions and both actions in each condition. The original wall, two entrances, local wildlife and finite goods already existed. A new connection between one plate and one wall carried the evidence through discharge, jamming, removal, fog and save/load. [Registration and design](DL-015.md)
+
+The controlled four-way comparison isolated the 12-HP original spike from the 67-tick service detour. Ordinary keyboard travel supplied both conditions at the same southern corner before its wicket was explored. Live wildlife could outweigh that trade, or spend the mechanism between the reading and the crossing. The archive retains those reversals alongside the successful routes. The traveler knew the controls and the site, and the combat log supplied another clue. The procedure measures actionable information and consequences. Unaided discovery and the player’s willingness to take the longer route remain open. Builder subagents contributed the implementation, scenario and adversarial checks. The separate reviewer supplied the design question. [Game records](evidence/2026-12-03-dispatch-yard/README.md) · [Controlled counterexamples](evidence/2026-12-03-dispatch-yard/controlled.md)
+
 ## DL-014 · The scribe’s last bottle
 
 | Design question | What the comparison measured |

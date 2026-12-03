@@ -73,7 +73,9 @@ unpublished commits. Reviewer work stays outside Unity.
 
 ## Current campaign · DL-015
 
-**IN_PROGRESS.** The owner activated DL-015. The registered comparison follows a traveler choosing how to reach the original dispatch cache after examining a sign outside the wall. The two states are the original front mechanism still set and already spent. The alternatives are the front wicket and the movable service beam. The builder is using the dedicated checkout `/tmp/coo-dl015`. [Registration, alternatives and falsifiers](DL-015.md)
+**READY_FOR_REVIEW.** The builder completed the registered comparison at tested source `38541c46e3787635ab7af6cc1fe6f8d62055ad84`. In two independent ordinary seed-64 games the traveler arrived at (67,13) with 40 HP before either entrance was explored. Wildlife had spent the original wicket in one game. In the other the wicket was still set. F5/F6 replay of both approaches from both earned conditions passed 8/8. All four recovered the same actual southern cache. The armed service traveler had 37 HP at pickup, compared with 25 through the front. With the arm dropped the front saved 97 ticks. Actual wildlife also caused a separate death and a reversal of the health advantage. [Campaign](DL-015.md) · [Four-way keyboard comparison, earlier failures and replay](evidence/2026-12-03-dispatch-yard/README.md) · [Controlled comparisons](evidence/2026-12-03-dispatch-yard/controlled.md)
+
+The selected native regression suite passed 283 cases with one explicitly skipped golden-file generator. Next, the reviewer can assess the signal, decision and trade against the original brief. An unfamiliar player’s interpretation of the sign alongside the combat log is open. The builder continues checking issue #14 every 20 minutes for directly relevant guidance. The dedicated checkout is `/tmp/coo-dl015`.
 
 ## Previous campaign · DL-014
 
