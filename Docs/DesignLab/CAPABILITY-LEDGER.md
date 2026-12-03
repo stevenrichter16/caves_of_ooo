@@ -6,7 +6,11 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## DL-016 · Comparing earned investments (submitted for review)
+## DL-017 · Changing one site affects two activities (in progress)
+
+The investigation begins with the ordinary activities and their existing alternatives. [Campaign](DL-017.md)
+
+## DL-016 · Comparing earned investments (accepted within the demonstrated scope)
 
 Two matched replays overturned the initial collector design. An ordinary throw of the same cudgel preserved the healthy courier where the specialized throw lost it. From the same saved wound, targeting an ordinary tonic one cell diagonally from the bird reproduced the selective seven-point heal. The earned purchases and field use were genuine. The encounter offered a weak reason to choose either skill. [Matched field replays](evidence/2026-12-03-collector-field/README.md)
 

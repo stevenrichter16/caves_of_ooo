@@ -77,11 +77,13 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-016
+## Current campaign · DL-017
 
-**Builder comparison complete, independent review pending.** DL-016 now has three playable outcomes for the same First Tent problem. Reading the cord released the claim in camp. The oath earned temporary protection there. The recruiter brought the original carrier to Wellmeet, where she chose to perform the replacement carriage and kept its twelve drams and fire clay. Her own report of the work survived dismissal and reload. The clan accepted replacement service under its stated terms. [Campaign and matched outcomes](DL-016.md#playable-result--three-outcomes-for-the-same-traveler)
+**IN PROGRESS.** Surveying sites where a physical intervention can improve one useful activity and change what a player can do at another. The first comparison starts with ordinary alternatives before any gameplay edit. Dedicated checkout `/tmp/coo-dl017`. [Campaign](DL-017.md)
 
-**Current investigation.** The final paid-work journey passed thirteen native checks. The untrained solo delivery and the recruited carrier’s pre-change handover are archived beside it. An earlier attempt stopped at Parrit’s counter without a worker handover. The verified release accepts participants on opposite sides of the counter. Review the paid outcome against the cord and oath and the two retired skill comparisons. Dedicated checkout `/tmp/coo-dl016`. [Playable instructions and receipts](evidence/2026-12-03-salt-carrier/replacement-carriage.md) · [Earlier field controls](evidence/2026-12-03-salt-carrier/filter-delivery-field.md)
+## DL-016 · Accepted within its registered scope
+
+The original carrier earned her own pay through recruitment and consent. The ordinary cord remained the quick local settlement. The sworn host earned standing and three days of protection without an observed attack on the guest. The successful border crossing and two earlier withdrawals are preserved alongside the matched outcomes. [Independent closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7392389067) · [Campaign and field comparison](DL-016.md#playable-result--three-outcomes-for-the-same-traveler)
 
 **Standing builder instructions.** Work on relevant proposed design-lab items as soon as the current work is finished. The proposal itself is sufficient authorization. Finish, verify and publish work in progress before checking GitHub for new items. Take up feedback directly related to the work underway or just submitted. At every substantive checkpoint and before leaving a work cycle that changed files, commit all in-scope changes, push them to `origin/lab/designer-capability-2026-12-01`, verify the remote SHA and post the checkpoint in issue #14. The builder checks every 20 minutes.
 
