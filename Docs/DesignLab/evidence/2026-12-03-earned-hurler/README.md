@@ -13,3 +13,14 @@ The archived game uses native save version 8. The compressed first-point save ha
 A continuation loaded the authenticated native save from tick 2960. It picked up the original cudgel. While the pickup cost zero drams, the traveler lost 5 HP on the pickup turn. At (12,12), the Marrowstye elder paid 5 drams for the recovered Ditchkeeper’s Footwork manual. That raised the purse from 48 to 53. The original, single healing tonic cost 51 drams, leaving 2. At tick 3740 the traveler carried the tonic, wore the cudgel in a weapon slot, had 22 HP and one unspent point, and could buy either skill for that point. [Continuation record](first-stocked-fork.json.gz) · [Medicine purchase](buying-medicine.png) · [Stocked fork F5](first-stocked-fork.sav.gz) · [Native metadata](first-stocked-fork.json)
 
 The Field Manual confirmed Driving Throw. The driver then rejected the new hotbar assignment because it compared the slots with the time before the purchase. Driving Throw is active and can take an empty slot. The comparison stopped before recording a Focused Splash purchase. This first continuation used source `cae0a5177`.
+
+## Both purchases from one earned save
+
+A second continuation from the original tick-2960 F5 reached the decision at tick 3750. It again recovered the weight-8 cudgel and sold the manual for 5 drams to buy a tonic for 51. The common traveler had 24/42 HP, 2 drams, one equipped cudgel, one healing tonic and one point. The archived unspent F5 has SHA-256 `dce28fefb6c382746b32b47332b60e2071a6aeff7c316b60ee9efd30b428a8a9`. [Unspent F5](unspent-first-point.sav.gz) · [Native metadata](unspent-first-point.json)
+
+| Field Manual purchase | What changed for the traveler | Restored game |
+| --- | --- | --- |
+| Driving Throw | Spent 1 SP. The new active ability filled the fourth hotbar slot. Focused Splash remained unlearned. | [Driving F5](driving-owned.sav.gz) · [Metadata](driving-owned.json) · [Purchase screen](driving-review.png) |
+| Focused Splash | Reloaded the same unspent point and spent it on the passive. The hotbar retained its original assignments. Driving Throw remained unlearned. | [Focused F5](splash-owned.sav.gz) · [Metadata](splash-owned.json) · [Purchase screen](focused-review.png) |
+
+Each branch passed its own F5/F6 check for learned skills, hotbar assignments, exact gear, tonic, purse, time and energy. Both ended at the same tick with zero SP. The final native continuation used 69 local inputs and five atlas steps. All nine checks passed with zero unexpected errors at source `498060011`. These saves demonstrate earned, durable alternatives. A distinct tactical payoff for each at the collector still needs field evidence. [Complete paired purchase receipt](paired-purchases.json.gz)
