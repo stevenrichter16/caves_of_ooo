@@ -8,25 +8,61 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
-        bool _saltDelivery, _saltRendezvous;
+        public enum WellmeetTrial { None, Delivery, Rendezvous, Cargo }
+        WellmeetTrial _wellmeetTrial;
+        bool _saltRendezvous => _wellmeetTrial == WellmeetTrial.Rendezvous;
 
-        public void InitializeSaltDelivery(ScenarioContext context, bool rendezvous = false)
+        public void InitializeWellmeetTrial(ScenarioContext context, WellmeetTrial trial)
         {
-            _saltDelivery = !rendezvous;
-            _saltRendezvous = rendezvous;
-            _saltEscortNorth = rendezvous;
-            _saltEscortReentry = rendezvous;
+            _wellmeetTrial = trial;
+            _saltEscortNorth = _saltEscortReentry = trial == WellmeetTrial.Rendezvous || trial == WellmeetTrial.Cargo;
             _openingExpectedSeed = 65;
             Initialize(context, connectedBuild: "duelist");
         }
 
-        bool SaltTrialActive => _saltCarrier || _saltEscort || _saltOath || _saltDelivery || _saltRendezvous;
-        string SaltTrialMode => "ordinary-first-tent-" + (_saltRendezvous ? "rendezvous" : _saltDelivery ? "delivery" : _saltEscortReentry ? "escort-reentry" : _saltEscortNorth ? "escort-north" : _saltEscort ? "escort" : _saltOath ? "oath" : "cord");
-        string[] SaltTrialChecks => _saltRendezvous ? SaltRendezvousChecks : _saltDelivery ? SaltDeliveryChecks : _saltEscortReentry ? SaltResumeChecks : _saltEscort ? SaltEscortChecks : _saltOath ? SaltOathChecks : SaltCarrierChecks;
-        bool SaltTrialEvidence => _saltRendezvous ? SaltRendezvousEvidence : _saltDelivery ? SaltDeliveryEvidence : _saltEscortReentry ? SaltResumeEvidence : _saltEscort ? SaltEscortEvidence : _saltOath ? SaltOathEvidence : SaltCarrierEvidence;
-        string SaltTrialIntent => _saltRendezvous ? "Test whether a returning traveler can meet the original recruit at the last border, reach Wellmeet together and speak to her after ordinary dismissal." : _saltDelivery ? "Take the filter-sand job at Wellmeet and return with the original parcel. Check payment, stock and the state after revisiting and reloading." : _saltEscortReentry ? "Load the northern escort at the blocked corner, walk back to another crossing and track the same carrier at Wellmeet." : _saltEscort ? SaltEscortIntent : _saltOath ? SaltOathIntent : SaltCarrierIntent;
-        string SaltTrialLimits => _saltRendezvous ? "Begins at the saved third border. The route uses known atlas coordinates and local edge geometry. Only observed party transfers and later interactions are counted." : _saltDelivery ? "One guided solo trip from the saved First Tent decision. Destination and source coordinates are known. The recorded results describe this traveler and this playthrough." : _saltEscort ? SaltEscortLimits : _saltOath ? SaltOathLimits : SaltCarrierLimits;
-        IEnumerator SaltTrialJourney() => _saltRendezvous ? SaltRendezvousJourney() : _saltDelivery ? SaltDeliveryJourney() : _saltEscort ? SaltEscortJourney() : _saltOath ? SaltOathJourney() : SaltCarrierJourney();
+        bool SaltTrialActive => _saltCarrier || _saltEscort || _saltOath || _wellmeetTrial != WellmeetTrial.None;
+
+        string SaltTrialMode => "ordinary-first-tent-" + (_wellmeetTrial switch {
+            WellmeetTrial.Delivery => "delivery",
+            WellmeetTrial.Rendezvous => "rendezvous",
+            WellmeetTrial.Cargo => "cargo",
+            _ => _saltEscortReentry ? "escort-reentry" : _saltEscortNorth ? "escort-north" : _saltEscort ? "escort" : _saltOath ? "oath" : "cord"
+        });
+
+        string[] SaltTrialChecks => _wellmeetTrial switch {
+            WellmeetTrial.Delivery => SaltDeliveryChecks,
+            WellmeetTrial.Rendezvous => SaltRendezvousChecks,
+            WellmeetTrial.Cargo => SaltCargoChecks,
+            _ => _saltEscortReentry ? SaltResumeChecks : _saltEscort ? SaltEscortChecks : _saltOath ? SaltOathChecks : SaltCarrierChecks
+        };
+
+        bool SaltTrialEvidence => _wellmeetTrial switch {
+            WellmeetTrial.Delivery => SaltDeliveryEvidence,
+            WellmeetTrial.Rendezvous => SaltRendezvousEvidence,
+            WellmeetTrial.Cargo => SaltCargoEvidence,
+            _ => _saltEscortReentry ? SaltResumeEvidence : _saltEscort ? SaltEscortEvidence : _saltOath ? SaltOathEvidence : SaltCarrierEvidence
+        };
+
+        string SaltTrialIntent => _wellmeetTrial switch {
+            WellmeetTrial.Delivery => "Take the filter-sand job at Wellmeet and return with the original parcel. Check payment, stock and the state after revisiting and reloading.",
+            WellmeetTrial.Rendezvous => "Meet the original recruit at the last border, reach Wellmeet together and speak to her after ordinary dismissal.",
+            WellmeetTrial.Cargo => "Bring the original parcel to Parrit in the recruited carrier’s pack. Check who can deliver, who gets paid and what survives a reload.",
+            _ => _saltEscortReentry ? "Load the northern escort at the saved corner. Test ordinary movement and a companion order, then continue toward Wellmeet." : _saltEscort ? SaltEscortIntent : _saltOath ? SaltOathIntent : SaltCarrierIntent
+        };
+
+        string SaltTrialLimits => _wellmeetTrial switch {
+            WellmeetTrial.Delivery => "One guided solo trip from the saved First Tent decision. Destination and source coordinates are known.",
+            WellmeetTrial.Rendezvous => "Begins at the saved third border. The route uses known atlas coordinates and local edge geometry.",
+            WellmeetTrial.Cargo => "Begins with the original carrier recruited and present in Wellmeet. The route uses known local border geometry and parcel coordinates.",
+            _ => _saltEscort ? SaltEscortLimits : _saltOath ? SaltOathLimits : SaltCarrierLimits
+        };
+
+        IEnumerator SaltTrialJourney() => _wellmeetTrial switch {
+            WellmeetTrial.Delivery => SaltDeliveryJourney(),
+            WellmeetTrial.Rendezvous => SaltRendezvousJourney(),
+            WellmeetTrial.Cargo => SaltCargoJourney(),
+            _ => _saltEscort ? SaltEscortJourney() : _saltOath ? SaltOathJourney() : SaltCarrierJourney()
+        };
 
         // Both investment runs take their two hashes from the baseline's raw
         // native receipt. Its completed F5/F6 verifies the living guest and quest.
