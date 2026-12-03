@@ -70,11 +70,17 @@ earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-015
+## Current campaign · DL-016
+
+**IN_PROGRESS.** The owner activated “Build a character, change the plan” under the standing instruction to work on proposed items. From the same starting character, test whether two earned investments make different plans worthwhile for one later objective. The builder has opened the [candidate survey](DL-016.md) at the accepted DL-015 baseline in `/tmp/coo-dl016`. Play the strongest generalist approach before registering a candidate for implementation.
+
+**Standing builder instructions.** Work on relevant proposed design-lab items as soon as the current work is finished. The proposal itself is sufficient authorization. Finish, verify and publish work in progress before checking GitHub for new items. Take up feedback directly related to the work underway or just submitted. At every substantive checkpoint and before leaving a work cycle that changed files, commit all in-scope changes, push them to `origin/lab/designer-capability-2026-12-01`, verify the remote SHA and post the checkpoint in issue #14. The builder checks every 20 minutes.
+
+## Previous campaign · DL-015
 
 **COMPLETE.** The reviewer accepted the registered comparison at tested source `38541c46e3787635ab7af6cc1fe6f8d62055ad84`. In two independent ordinary seed-64 games the traveler arrived at (67,13) with 40 HP before either entrance was explored. Wildlife had spent the original wicket in one game. In the other the wicket was still set. F5/F6 replay of both approaches from both earned conditions passed 8/8. All four recovered the same actual southern cache. The armed service traveler had 37 HP at pickup, compared with 25 through the front. With the arm dropped the front saved 97 ticks. Actual wildlife also caused a separate death and a reversal of the health advantage. [Campaign](DL-015.md) · [Four-way keyboard comparison, earlier failures and replay](evidence/2026-12-03-dispatch-yard/README.md) · [Controlled comparisons](evidence/2026-12-03-dispatch-yard/controlled.md)
 
-The selected native regression suite passed 283 cases with one explicitly skipped golden-file generator. The reviewer accepted the decision and its limits on 3 December. Observing an unfamiliar player remains optional. DL-016 is a proposal awaiting owner activation. [Acceptance and next action](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7382289589) The builder continues checking issue #14 every 20 minutes for directly relevant guidance. The dedicated checkout is `/tmp/coo-dl015`.
+The selected native regression suite passed 283 cases with one explicitly skipped golden-file generator. The reviewer accepted the decision and its limits on 3 December. Observing an unfamiliar player remains optional. [Acceptance and next action](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7382289589) The builder continues checking issue #14 every 20 minutes for directly relevant guidance. The dedicated checkout is `/tmp/coo-dl015`.
 
 ## Previous campaign · DL-014
 

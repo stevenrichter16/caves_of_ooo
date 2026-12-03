@@ -1,5 +1,7 @@
 # Development design laboratory
 
+[DL-016 · Build a character, change the plan](DL-016.md) is active. The candidate survey tests what an uninvested traveler can already do before comparing two earned skills.
+
 [DL-015 · Reading the dispatch yard](DL-015.md) lets the traveler read the original front mechanism before choosing an entrance. Both naturally earned conditions and all four keyboard routes are [recorded here](evidence/2026-12-03-dispatch-yard/README.md).
 
 [DL-014 · The scribe’s last bottle](DL-014.md) tests whether a resident remembers who treated him and will share a scarce supply on a later visit.
