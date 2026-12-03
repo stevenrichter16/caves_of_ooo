@@ -28,7 +28,9 @@ namespace CavesOfOoo.Editor
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
         public static void LaunchSaltCarrierScout() => LaunchSaltTrial("cord");
+        public static void LaunchSaltCarrierPrepared() => LaunchSaltTrial("prepared");
         public static void LaunchSaltCarrierEscort() => LaunchSaltTrial("escort");
+        public static void LaunchSaltCarrierOath() => LaunchSaltTrial("oath");
         static void LaunchSaltTrial(string trial)
         {
             if (!System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath,"..",".design-lab-verification")))
@@ -271,7 +273,9 @@ namespace CavesOfOoo.Editor
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
-            if(SessionState.GetString(Prefix + "saltTrial","")=="escort") driver.InitializeSaltEscort(new ScenarioContext(zone,factory,player,turns));
+            if(SessionState.GetString(Prefix + "saltTrial","")=="oath") driver.InitializeSaltOath(new ScenarioContext(zone,factory,player,turns));
+            else if(SessionState.GetString(Prefix + "saltTrial","")=="escort") driver.InitializeSaltEscort(new ScenarioContext(zone,factory,player,turns));
+            else if(SessionState.GetString(Prefix + "saltTrial","")=="prepared") driver.InitializeSaltCarrier(new ScenarioContext(zone,factory,player,turns),true);
             else if(SessionState.GetString(Prefix + "saltTrial","")=="cord") driver.InitializeSaltCarrier(new ScenarioContext(zone,factory,player,turns));
             else if(SessionState.GetBool(Prefix + "acidRecovery",false)) driver.InitializeAcidRecovery(new ScenarioContext(zone,factory,player,turns));
             else if(SessionState.GetBool(Prefix + "peatHaft",false)) driver.InitializePeatHaft(new ScenarioContext(zone,factory,player,turns));

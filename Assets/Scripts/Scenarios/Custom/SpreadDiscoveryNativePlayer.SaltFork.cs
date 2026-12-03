@@ -8,6 +8,14 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
+        bool SaltTrialActive => _saltCarrier || _saltEscort || _saltOath;
+        string SaltTrialMode => "ordinary-first-tent-" + (_saltEscort ? "escort" : _saltOath ? "oath" : "cord");
+        string[] SaltTrialChecks => _saltEscort ? SaltEscortChecks : _saltOath ? SaltOathChecks : SaltCarrierChecks;
+        bool SaltTrialEvidence => _saltEscort ? SaltEscortEvidence : _saltOath ? SaltOathEvidence : SaltCarrierEvidence;
+        string SaltTrialIntent => _saltEscort ? SaltEscortIntent : _saltOath ? SaltOathIntent : SaltCarrierIntent;
+        string SaltTrialLimits => _saltEscort ? SaltEscortLimits : _saltOath ? SaltOathLimits : SaltCarrierLimits;
+        IEnumerator SaltTrialJourney() => _saltEscort ? SaltEscortJourney() : _saltOath ? SaltOathJourney() : SaltCarrierJourney();
+
         // Both investment runs take their two hashes from the baseline's raw
         // native receipt. Its completed F5/F6 verifies the living guest and quest.
         IEnumerator LoadSaltCarrierFork()
@@ -26,7 +34,11 @@ namespace CavesOfOoo.Scenarios.Custom
             const string milestone = "campaign-salt-working";
             Require((string)fork["binary"] == milestone + ".sav.gz" && (string)fork["metadata"] == milestone + ".json",
                 "the shared branch takes both files from the same native save");
-            yield return LoadArchivedCampaignSave(directory, milestone, HydroGame, (string)fork["hash"], (string)fork["metadataHash"]);
+            string meta = Path.Combine(UnityEngine.Application.dataPath, "..", directory, milestone + ".json");
+            Require(HashFile(meta) == (string)fork["metadataHash"], "verified native metadata for the working fork");
+            string game = (string)JObject.Parse(File.ReadAllText(meta))["GameID"];
+            Require(System.Guid.TryParseExact(game, "N", out _) && game.Length == 32, "canonical campaign identifier");
+            yield return LoadArchivedCampaignSave(directory, milestone, game, (string)fork["hash"], (string)fork["metadataHash"]);
         }
     }
 }

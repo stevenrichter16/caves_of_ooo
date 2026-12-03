@@ -17,9 +17,9 @@ namespace CavesOfOoo.Scenarios.Custom
         const string SaltConcern = "firsttent.clan", SaltGuestId = "concernguest:firsttent.clan:host";
         const string SaltDocument = "firsttent-cord", SaltTown = FirstTentCompositionPlan.ZoneID;
         const string SaltCarrierIntent = "Accept the host’s concern, meet the original carrier on a return visit, read the first oath and report back. Revisit and reload to see who remains at the First Tent.";
-        const string SaltCarrierLimits = "One archived, unspent seed-65 Duelist. Known settlement coordinates, residents and full local pathfinding assist the trip. The cord branch measures public reading and a local reward. It does not escort or recruit the carrier.";
+        const string SaltCarrierLimits = "A seed-65 Duelist with banked points. Each report records its starting character and route. Known settlement coordinates, residents and full local pathfinding assist the trip. The cord branch measures public reading and a local reward. It does not escort or recruit the carrier.";
         static readonly string[] SaltCarrierChecks = { "ordinary_start", "salt_source", "salt_accepted", "salt_working_fork", "salt_dawn_replay", "salt_cord_read", "salt_claim_reported", "salt_return_persisted" };
-        bool _saltCarrier;
+        bool _saltCarrier, _saltPrepareAtLedger;
         bool SaltCarrierEvidence => new[] { "salt-host-pitch", "salt-working-fork", "salt-oath-page-0", "salt-report", "salt-return-restored" }.All(HasYardCapture);
         string _saltHostId;
         Entity SaltHost => Zone.GetReadOnlyEntities().FirstOrDefault(e => e.ID == _saltHostId);
@@ -28,9 +28,10 @@ namespace CavesOfOoo.Scenarios.Custom
         int SaltFact(string key) => NarrativeStatePart.Current?.GetFact(key) ?? 0;
         bool SaltCondition(string outcome) => SettlementManager.Current?.HasCondition(SaltTown, "FirstTent." + outcome) == true;
 
-        public void InitializeSaltCarrier(ScenarioContext context)
+        public void InitializeSaltCarrier(ScenarioContext context, bool prepared = false)
         {
             _saltCarrier = true;
+            _saltPrepareAtLedger = prepared;
             _openingExpectedSeed = 65;
             Initialize(context, connectedBuild: "duelist");
         }
@@ -184,12 +185,23 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator SaltCarrierJourney()
         {
-            yield return LoadArchivedCampaignSave("Docs/DesignLab/evidence/2026-12-03-waterworks/source", "Quick", HydroGame, HydroSourceHash, HydroMetaHash);
-            bool source = HashFile(SaveFile()) == HydroSourceHash && Manager.WorldSeed == 65 && Zone.ZoneID == CinderholdCompositionPlan.ZoneID
-                && Tick == 7300 && Player.GetProperty(StartingBuildService.PropertyName) == "duelist" && Player.GetStatValue("Hitpoints") == 42
-                && Player.GetStatValue("SP") == 2 && TradeSystem.GetDrams(Player) == 5;
-            Check("salt_source", source);
-            Require(source, "authenticated unspent Cinderhold Duelist");
+            if (_saltPrepareAtLedger)
+            {
+                yield return SaltEarnUnspentPoints();
+                bool earned = _saltPrepared && Manager.WorldSeed == 65 && Player.GetStatValue("SP") >= 2 &&
+                    Player.GetStatValue("Ego") >= 16 && SaltFact(UrquPressure.StoryFact) == 0;
+                Check("salt_source", earned);
+                Require(earned, "ordinarily earned available points before visiting Sill or the First Tent");
+            }
+            else
+            {
+                yield return LoadArchivedCampaignSave("Docs/DesignLab/evidence/2026-12-03-waterworks/source", "Quick", HydroGame, HydroSourceHash, HydroMetaHash);
+                bool source = HashFile(SaveFile()) == HydroSourceHash && Manager.WorldSeed == 65 && Zone.ZoneID == CinderholdCompositionPlan.ZoneID
+                    && Tick == 7300 && Player.GetProperty(StartingBuildService.PropertyName) == "duelist" && Player.GetStatValue("Hitpoints") == 42
+                    && Player.GetStatValue("SP") == 2 && TradeSystem.GetDrams(Player) == 5;
+                Check("salt_source", source);
+                Require(source, "authenticated unspent Cinderhold Duelist");
+            }
             SaltObserve("departure");
             yield return TravelSurface(SaltTown);
             yield return SaltOpenHost("pitch");

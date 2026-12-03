@@ -1,0 +1,17 @@
+# Earning the oath before settling the carrier’s claim
+
+The archived seed-65 Duelist has zero Tent-Right standing and no PaleSalt. The Salt Master at the First Tent or Wellmeet accepts one carried PaleSalt for five standing. “More where that came from” returns to the same offer. At 50 standing, a **different person**, a Tent-Right host, can administer the oath. Swearing grants Extend the Cloth and ten additional standing without spending a skill point. Ten paid units suffice from zero. The common save and the actual balance should be checked again before starting the native branch. [Source save](../2026-12-03-waterworks/source/Quick.sav.gz) · [Salt Master and host dialogue](../../../../Assets/Resources/Content/Conversations/FriendlyNPCs.json) · [Mineral payment](../../../../Assets/Scripts/Gameplay/AI/WantsMineralPart.cs) · [Oath requirements](../../../../Assets/Scripts/Gameplay/Factions/TentRightOath.cs)
+
+The scouting coordinates below come from cold generation in an isolated managed copy of that archive. Each original vein there offered one to two PaleSalt at 100% before harvest. A fresh matched traveler can use the addresses as leads and check the veins and remaining stock on arrival. The traveler needs one unit for every five points still required for 50 standing, rounding up. The First Tent itself has a settlement profile and no projected veins. The traveler can visit pans while the carrier’s concern stays open. The western pans have scorpions and the 2,16 pan also has bandits. A change of route can cost fewer turns or less health than forcing a harvest. [Saltpan placement](../../../../Assets/Scripts/Gameplay/World/Generation/BeatingCompositionPlan.cs) · [Ordinary harvest from the same seed on a separate journey](../../../Verification/Live16x24/Fixtures/beating-final-harvest65/README.md)
+
+| Surface | Projected local positions of original veins |
+| --- | --- |
+| 5,18, one atlas step south of the First Tent | (43,4), (16,17) |
+| 3,16 | (60,4), (31,5), (21,17) |
+| 2,16 | (60,9), (74,10), (29,21) |
+| 8,17, one atlas step south of Wellmeet | (68,3), (18,4) |
+| 8,18, alternate | (75,5), (46,19) |
+
+The first four pans have ten projected owners between them. An earlier native seed-65 traveler also obtained a real unit from a vein at (31,13) in the 15,13 pan. The archived traveler’s only previously cached physical PaleSalt was one unit held by the Sill arcanist. The native journey must pay for its actual harvests, walking, waits and trades. No fixed journey duration follows from these coordinates. [Previous packaged play](../../../Verification/Live16x24/Fixtures/packaged-beating-brine65/README.md)
+
+Other ordinary work can reduce the mineral bill. Gantry’s posted-manifest approach grants five standing when reported. Reading the tare-book at Tally and reporting *Short Weight* at Wellmeet grants four standing and two actual PaleSalt, worth ten more upon delivery to a Salt Master. These approaches use separate concerns. The First Tent’s own cord resolves the carrier’s claim and its report grants ten standing, making it unsuitable for preparing the matched oath branch. Random hunted-wayfarer claims require an already sworn host. [Gantry work](../../../../Assets/Resources/Content/Data/Concerns/Gantry.json) · [Wellmeet work](../../../../Assets/Resources/Content/Data/Concerns/Wellmeet.json) · [Carrier outcomes](../../../../Assets/Resources/Content/Data/Concerns/FirstTent.json) · [Claim eligibility](../../../../Assets/Scripts/Gameplay/World/ClothClaims.cs)

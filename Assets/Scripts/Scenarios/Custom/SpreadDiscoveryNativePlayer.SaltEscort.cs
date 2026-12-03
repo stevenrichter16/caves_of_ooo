@@ -162,8 +162,9 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             yield return LoadSaltCarrierFork();
             var guest = EscortGuest;
+            int startingPoints = Player.GetStatValue("SP");
             bool common = Manager.WorldSeed == 65 && Zone.ZoneID == FirstTentCompositionPlan.ZoneID && EscortCanonical(guest)
-                && !EscortMember(guest) && Player.GetStatValue("Ego") == 18 && Player.GetStatValue("SP") == 2
+                && !EscortMember(guest) && Player.GetStatValue("Ego") >= 16 && startingPoints >= 2
                 && !Player.GetPart<SkillsPart>().HasSkill("PersuasionSkill")
                 && ConcernConversation.StateOf(ConcernRegistry.Get(SaltConcern), null, Player) == ConcernConversation.State.Working;
             Check("salt_escort_common_guest", common);
@@ -173,7 +174,7 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return EscortPurchase("PersuasionSkill", 1);
             yield return EscortPurchase("Persuasion_Recruit", 1);
             yield return EscortPurchase("Persuasion_Dismiss", 0);
-            Check("salt_escort_learned", Player.GetStatValue("SP") == 0 && Player.GetPart<SkillsPart>().HasSkill("Persuasion_Dismiss"));
+            Check("salt_escort_learned", Player.GetStatValue("SP") == startingPoints - 2 && Player.GetPart<SkillsPart>().HasSkill("Persuasion_Dismiss"));
             var recruit = Player.GetPart<ActivatedAbilitiesPart>().AbilityList.Single(a => a.Command == "CommandRecruit");
             for (int attempt = 1; attempt <= 3 && _saltEscortStop == null && !EscortMember(guest); attempt++)
             {
@@ -222,7 +223,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int endingTick = Tick;
             yield return Reload(formerPlayer);
             bool stable = Player != formerPlayer && Zone.ZoneID == before && Tick == endingTick && EscortGuest?.ID == localId
-                && EscortMember(EscortGuest) == member && Player.GetStatValue("SP") == 0;
+                && EscortMember(EscortGuest) == member && Player.GetStatValue("SP") == startingPoints - 2;
             Check("salt_escort_outcome_saved", stable);
             Require(stable, "ordinary F5/F6 preserves observed end of this outing");
             EscortRecord("freshly loaded outcome");
