@@ -27,12 +27,14 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
-        public static void LaunchWetCrossingHurlerBaseline()
+        public static void LaunchWetCrossingHurlerFirstPoint() => LaunchWetHurlerVerification(true);
+        public static void LaunchWetCrossingHurlerBaseline() => LaunchWetHurlerVerification(false);
+        static void LaunchWetHurlerVerification(bool firstPoint)
         {
             string root=System.IO.Path.GetDirectoryName(Application.dataPath);
             if (!System.IO.File.Exists(System.IO.Path.Combine(root,".design-lab-verification")))
                 throw new InvalidOperationException("Use a marked Design Lab verification project.");
-            LaunchCore(false,seed:29,connectedBuild:"hurler",wetHurler:true);
+            LaunchCore(false,seed:29,connectedBuild:"hurler",wetHurler:!firstPoint,wetHurlerFirstPoint:firstPoint);
         }
 
         public static void LaunchDispatchReadingScout() => LaunchDispatchReading("scout");
@@ -145,7 +147,7 @@ namespace CavesOfOoo.Editor
 
         public static void LaunchOpening(string build, int seed,string approach="bypass") => LaunchCore(false,seed:seed,connectedBuild:build,opening:true,openingApproach:approach);
 
-        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false)
+        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false,bool wetHurlerFirstPoint=false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play before launching the Spread discovery audit.");
@@ -168,6 +170,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetBool(Prefix + "fieldwork", fieldwork);
             SessionState.SetBool(Prefix + "vineHarvest", vineHarvest);
             SessionState.SetBool(Prefix + "wetHurler",wetHurler);
+            SessionState.SetBool(Prefix + "wetHurlerFirstPoint",wetHurlerFirstPoint);
             SessionState.SetString(Prefix + "dispatchReading", dispatchReading ?? "");
             SessionState.SetString(Prefix + "sillScribe", sillScribe ?? "");
             SessionState.SetBool(Prefix + "cutbankReturn", cutbankReturn);
@@ -217,7 +220,8 @@ namespace CavesOfOoo.Editor
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
-            if(SessionState.GetBool(Prefix + "wetHurler",false)) driver.InitializeWetHurler(new ScenarioContext(zone,factory,player,turns));
+            if(SessionState.GetBool(Prefix + "wetHurlerFirstPoint",false)) driver.InitializeWetHurlerFirstPoint(new ScenarioContext(zone,factory,player,turns));
+            else if(SessionState.GetBool(Prefix + "wetHurler",false)) driver.InitializeWetHurler(new ScenarioContext(zone,factory,player,turns));
             else if(yard.Length!=0) driver.InitializeDispatchReading(new ScenarioContext(zone, factory, player, turns),yard);
             else if (sill.Length != 0)
                 driver.InitializeSillScribe(new ScenarioContext(zone, factory, player, turns), sill == "scout");

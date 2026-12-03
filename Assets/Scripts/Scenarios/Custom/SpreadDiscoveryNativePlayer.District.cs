@@ -194,6 +194,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator DistrictApproach(Entity target,int budget)=>DistrictReach(c=>SpatialQuery.DistanceToCell(Zone,target,c.X,c.Y)<=1,budget);
         IEnumerator DistrictReach(Func<Cell,bool> goal,int budget)
         {
+            if(_wetHurlerFirstPoint) { yield return HurlerProgressWalk(goal,budget); yield break; }
             int clearanceWaits=0;
             for(int i=0;i<budget;i++)
             {
