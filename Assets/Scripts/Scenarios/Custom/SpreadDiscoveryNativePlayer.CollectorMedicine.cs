@@ -9,6 +9,48 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
+        public sealed class CollectorMedicineFork
+        {
+            public string SavePath,MetadataPath,Hash,Graph,Phase;
+            public string BirdId,GuardId,HomeId,ToolId,MedicineId,PlayerId,ZoneId;
+            public int Tick,Energy,X,Y,BirdHp,GuardHp,PlayerHp,Purse,Units,JobActions;
+        }
+        public CollectorMedicineFork CollectorFocusedWoundedFork { get; private set; }
+        public CollectorMedicineFork CollectorBroadWoundedFork { get; private set; }
+
+        bool CollectorWoundMatches(CollectorMedicineFork fork,Entity bird,Entity guard,Entity home,Entity tool,Entity medicine)
+        {
+            var role=bird.GetPart<SpreadCollectorPart>();
+            return fork!=null && fork.ZoneId==Zone.ZoneID && Tick==fork.Tick && Energy==fork.Energy && At.X==fork.X && At.Y==fork.Y
+                && fork.PlayerId==Player.ID && fork.BirdId==bird.ID && fork.GuardId==guard.ID && fork.HomeId==home.ID && fork.ToolId==tool.ID
+                && fork.MedicineId==medicine?.ID && Owns(Player,medicine) && Packed("HealingTonic")==fork.Units
+                && bird.GetStatValue("Hitpoints")==fork.BirdHp && guard.GetStatValue("Hitpoints")==fork.GuardHp
+                && Player.GetStatValue("Hitpoints")==fork.PlayerHp && TradeSystem.GetDrams(Player)==fork.Purse
+                && role.Phase.ToString()==fork.Phase && role.Actions==fork.JobActions && CollectorSnapshot(bird.ID,tool.ID,home.ID)==fork.Graph;
+        }
+
+        IEnumerator CollectorRetainWound(string policy,bool focused,Entity bird,Entity guard,Entity home,Entity tool,Entity medicine)
+        {
+            var role=bird.GetPart<SpreadCollectorPart>();
+            var fork=new CollectorMedicineFork{ZoneId=Zone.ZoneID,PlayerId=Player.ID,BirdId=bird.ID,GuardId=guard.ID,HomeId=home.ID,
+                ToolId=tool.ID,MedicineId=medicine.ID,Tick=Tick,Energy=Energy,X=At.X,Y=At.Y,BirdHp=bird.GetStatValue("Hitpoints"),
+                GuardHp=guard.GetStatValue("Hitpoints"),PlayerHp=Player.GetStatValue("Hitpoints"),Purse=TradeSystem.GetDrams(Player),
+                Units=Packed("HealingTonic"),Phase=role.Phase.ToString(),JobActions=role.Actions,Graph=CollectorSnapshot(bird.ID,tool.ID,home.ID)};
+            string outerCopy=_cutbankComparisonSave,outerHash=_checkpointHash;
+            try
+            {
+                yield return HurlerRetainSource("collector-"+policy+"-wounded-before-dose");
+                fork.SavePath=_cutbankComparisonSave;fork.Hash=_checkpointHash;
+                fork.MetadataPath=System.IO.Path.ChangeExtension(System.IO.Path.ChangeExtension(fork.SavePath,null),".json");
+                Require(System.IO.File.Exists(fork.MetadataPath) && HashFile(fork.SavePath)==fork.Hash
+                    && CollectorWoundMatches(fork,bird,guard,home,tool,medicine),"F5 preserved the same still-injured bird, untouched dose and job");
+                if(focused)CollectorFocusedWoundedFork=fork;else CollectorBroadWoundedFork=fork;
+                _observations.Add(new{phase="collector-wounded-medicine-fork",policy,focused,fork});
+                WriteReport();
+            }
+            finally{_cutbankComparisonSave=outerCopy;_checkpointHash=outerHash;}
+        }
+
         sealed class CollectorMedicineAim
         {
             public Cell Cursor;
@@ -60,14 +102,18 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator CollectorMedicineTrial(Entity bird,Entity guard,Entity home,Entity tool,bool focused)
         {
-            string arm=focused?"focused":"broad",label="collector-"+arm+"-medicine";
-            string check="collector_"+arm+"_medicine_trial";
+            string arm=focused?"focused":"broad";
             var role=bird?.GetPart<SpreadCollectorPart>();
-            Require(role!=null && home!=null && tool!=null && role.Home==home && role.Target==tool && guard!=null
-                && At.X==0 && At.Y==14,"the paired collector trial begins at its western entry with the actual bird, guard, tool and home");
+            Require(role!=null && home!=null && tool!=null && role.Home==home && role.Target==tool && guard!=null,
+                "the medical trial has the actual bird, guard, tool and home");
             var medicine=Player.GetPart<InventoryPart>().Objects.SingleOrDefault(i=>i.BlueprintName=="HealingTonic" && Owns(Player,i));
             Require(medicine!=null && Units(medicine)==1 && medicine.GetPart<TonicPart>()?.HasThrowablePayload()==true
-                && ThrowingRules.CanFocus(Player,medicine)==focused,"the arm uses its one real paid healing tonic and actual learned capability");
+                && (!focused || ThrowingRules.CanFocus(Player,medicine)),"the arm uses its one real paid healing tonic and actual learned capability");
+            bool sameWound=!focused && ThrowingRules.CanFocus(Player,medicine) && CollectorWoundMatches(CollectorFocusedWoundedFork,bird,guard,home,tool,medicine);
+            Require(sameWound || At.X==0 && At.Y==14,"the trial begins at the original western entry or its exact authenticated wound");
+            string policy=sameWound?"same-wound-broad":arm;
+            string label="collector-"+policy+"-medicine";
+            string check=sameWound?"collector_same_wound_broad_medicine_trial":"collector_"+arm+"_medicine_trial";
             string itemId=medicine.ID,skills=WetHurlerSkills();
             int beforeUnits=Packed("HealingTonic"),startTick=Tick,local=_localInputs,window=_windows.Count;
             int patientStart=bird.GetStatValue("Hitpoints"),guardStart=guard.GetStatValue("Hitpoints"),playerStart=Player.GetStatValue("Hitpoints");
@@ -95,6 +141,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     if(shot!=null)
                     {
                         legalTurns++;
+                        yield return CollectorRetainWound(policy,focused,bird,guard,home,tool,medicine);
                         yield return ItemAction(medicine,"throw");
                         Require(State=="ThrowTargeting","the ordinary healing tonic opens the native throw cursor");
                         var pending=Field(_input,"_pendingThrowTarget");
@@ -116,7 +163,7 @@ namespace CavesOfOoo.Scenarios.Custom
                         int hpBefore=bird.GetStatValue("Hitpoints"),enemyBefore=guard.GetStatValue("Hitpoints");
                         int serial=MessageLog.NextSerialValue,throwWindow=_windows.Count;
                         string phase=role.Phase.ToString();
-                        _observations.Add(new{phase="collector-medicine-preview",arm,medicine=itemId,tick=Tick,sourceUnits=Units(medicine),
+                        _observations.Add(new{phase="collector-medicine-preview",arm,policy,sameWound,medicine=itemId,tick=Tick,sourceUnits=Units(medicine),
                             range=HandlingService.GetThrowRange(Player,medicine),x=cursor.X,y=cursor.Y,cursor.ThrowGroundAim,cursor.ThrowFocused,
                             visible.Description,target=bird.ID,enemy=guard.ID,hpBefore,enemyBefore,during=phase,afterDeposit=delivered,
                             firstContact=visible.Trace.HitEntity?.ID,burst=visible.Trace.BurstCell.ToString(),
@@ -127,7 +174,7 @@ namespace CavesOfOoo.Scenarios.Custom
                         var doses=YardRows(throwWindow).Where(e=>e.Category=="event" && e.Kind=="TonicApplied" && e.ActorId==Player.ID
                             && Newtonsoft.Json.Linq.JObject.Parse(e.PayloadJson)["item"]?.ToString()==itemId).ToArray();
                         applied=doses.Any(e=>e.TargetId==bird.ID);guardDosed=doses.Any(e=>e.TargetId==guard.ID);
-                        _observations.Add(new{phase="collector-native-medicine",arm,tick=Tick,itemId,beforeUnits,afterUnits=Packed("HealingTonic"),
+                        _observations.Add(new{phase="collector-native-medicine",arm,policy,sameWound,tick=Tick,itemId,beforeUnits,afterUnits=Packed("HealingTonic"),
                             hpBefore,birdAfter=bird.GetStatValue("Hitpoints"),enemyBefore,enemyAfter=guard.GetStatValue("Hitpoints"),applied,guardDosed,
                             healthMessages=MessageLog.GetRecentEntries(128).Where(e=>e.Serial>=serial && e.Text.Contains(" heals ")).Select(e=>e.Text).ToArray(),
                             doses,jobBefore=phase,jobAfter=role.Phase.ToString(),afterDeposit=delivered,holder=CollectorHolder(tool.ID,home.ID)});
@@ -160,7 +207,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int finalUnits=Packed("HealingTonic");
             bool conserved=thrown ? finalUnits==beforeUnits-1 && !Owns(Player,medicine) && CountGraphId(itemId)==0
                 : finalUnits==beforeUnits && Owns(Player,medicine) && CountGraphId(itemId)==1;
-            _observations.Add(new{phase="collector-medicine-outcome",arm,reason,thrown,opportunity=legalTurns>0,woundedTurns,legalTurns,applied,guardDosed,
+            _observations.Add(new{phase="collector-medicine-outcome",arm,policy,sameWound,reason,thrown,opportunity=legalTurns>0,woundedTurns,legalTurns,applied,guardDosed,
                 boughtSource=itemId,beforeUnits,finalUnits,conserved,startTick,endTick=Tick,paid=_localInputs-local,moves,waits,postDeposit,
                 playerStart,playerEnd=Player.GetStatValue("Hitpoints"),bird=bird.ID,patientStart,patientEnd=bird.GetStatValue("Hitpoints"),birdDead=WetHurlerDead(bird),
                 guard=guard.ID,guardStart,guardEnd=guard.GetStatValue("Hitpoints"),guardDead=WetHurlerDead(guard),trip=role.Phase.ToString(),

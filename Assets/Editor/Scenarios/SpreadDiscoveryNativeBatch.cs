@@ -30,6 +30,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchCollectorHurlerScout() => LaunchCollectorHurler(null);
         public static void LaunchCollectorDriving() => LaunchCollectorHurler("driving");
         public static void LaunchCollectorFocused() => LaunchCollectorHurler("focused");
+        public static void LaunchCollectorCudgel() => LaunchCollectorHurler("cudgel");
         public static void LaunchCollectorBroad() => LaunchCollectorHurler("broad");
         static void LaunchCollectorHurler(string fieldArm)
         {

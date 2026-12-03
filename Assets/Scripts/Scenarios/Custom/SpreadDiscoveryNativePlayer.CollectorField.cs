@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using System.IO;
 using CavesOfOoo.Core;
 using CavesOfOoo.Skills;
 
@@ -12,14 +13,26 @@ namespace CavesOfOoo.Scenarios.Custom
         bool CollectorFieldRun => !string.IsNullOrEmpty(_collectorFieldArm);
         const string CollectorFieldIntent = "Travel from the original earned Hurler save and test an intervention at the living collector with the traveler's actual supplies.";
         const string CollectorFieldLimits = "A guided keyboard trip with known geography. The three archived builds share a common decision and stock. Wildlife rolls, identities of later-generated actors, and the opportunity to intervene can differ.";
-        string[] CollectorFieldChecks => new[]{"ordinary_start","collector_earned_departure","collector_west_entry","collector_original_job",
-            _collectorFieldArm=="driving" ? "collector_driving_trial" : "collector_"+_collectorFieldArm+"_medicine_trial","collector_field_restored"};
-        bool CollectorFieldEvidence => HasYardCapture("collector-field-arrival") && HasYardCapture("collector-field-outcome") && HasYardCapture("collector-field-restored");
+        bool _collectorCompared;
+        string[] CollectorFieldChecks
+        {
+            get
+            {
+                string trial=_collectorFieldArm=="driving" || _collectorFieldArm=="cudgel" ? "collector_"+_collectorFieldArm+"_trial"
+                    : "collector_"+_collectorFieldArm+"_medicine_trial";
+                var checks=new[]{"ordinary_start","collector_earned_departure","collector_west_entry","collector_original_job",trial,"collector_field_restored"};
+                return _collectorCompared ? checks.Concat(new[]{"collector_control_start",
+                    _collectorFieldArm=="driving" ? "collector_cudgel_trial" : "collector_same_wound_broad_medicine_trial","collector_control_restored"}).ToArray() : checks;
+            }
+        }
+        bool CollectorFieldEvidence => HasYardCapture("collector-field-arrival") && HasYardCapture("collector-field-outcome") && HasYardCapture("collector-field-restored")
+            && (!_collectorCompared || HasYardCapture("collector-control-outcome") && HasYardCapture("collector-control-restored"));
 
         IEnumerator CollectorFieldJourney()
         {
             bool driving=_collectorFieldArm=="driving", focused=_collectorFieldArm=="focused";
-            Require(driving || focused || _collectorFieldArm=="broad","known collector policy");
+            bool ordinaryCudgel=_collectorFieldArm=="cudgel";
+            Require(driving || focused || ordinaryCudgel || _collectorFieldArm=="broad","known collector policy");
             if(driving)
                 yield return LoadArchivedHurler("driving-owned","737b04aea91eed9f69b4eb42d5fa7c4eb63d964ab366e854d26ba9f23a940ea7","c9e4504357fcc8600ca46a099ed1894d4dca911b8ef4d7aafe3f891ebb8d3cb6");
             else if(focused)
@@ -57,8 +70,45 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(originals,"observed collector, its own hatchet and crate, and original live marlback");
             string birdId=bird.ID, homeId=job.Home.ID, toolId=job.Target.ID,guardId=guard.ID;
             yield return HurlerRetainSource("field-"+_collectorFieldArm+"-arrival");
-            if(driving) yield return CollectorDrivingTrial(bird,guard,job.Home,job.Target);
+            string arrivalFile=_cutbankComparisonSave,arrivalHash=_checkpointHash;
+            string arrivalGraph=CollectorSnapshot(birdId,toolId,homeId),arrivalGuard=WetHurlerGuardState(new[]{guardId});
+            string arrivalGear=Gear(Player),arrivalStats=Stats(Player),arrivalSkills=WetHurlerSkills();
+            int arrivalTick=Tick,arrivalEnergy=Energy;
+            if(driving || ordinaryCudgel)yield return CollectorDrivingTrial(bird,guard,job.Home,job.Target,driving);
             else yield return CollectorMedicineTrial(bird,guard,job.Home,job.Target,focused);
+            yield return RecordCollectorFieldEnding(_collectorFieldArm,bird,guard,job,cudgel,crossingWindow,false);
+            if(WetHurlerDead(Player) || !(driving || focused && CollectorFocusedWoundedFork!=null))yield break;
+
+            var wound=CollectorFocusedWoundedFork;
+            string file=driving ? arrivalFile : wound.SavePath;
+            string hash=driving ? arrivalHash : wound.Hash;
+            string metadata=Path.ChangeExtension(Path.ChangeExtension(file,null),".json");
+            Require(SaveGameService.FlushPendingSaves() && HashFile(file)==hash && File.Exists(metadata),"the archived field decision and its native metadata exist");
+            File.Copy(metadata,Path.ChangeExtension(Path.ChangeExtension(SaveFile(),null),".json"),true);
+            _cutbankComparisonSave=file;_checkpointHash=hash;
+            yield return CutbankReloadComparison();
+            bird=Owner(birdId);guard=Owner(guardId);job=bird?.GetPart<SpreadCollectorPart>();
+            cudgel=HurlerHeavyPack().Single(e=>e.ID==cudgel.ID);
+            bottle=Player.GetPart<InventoryPart>().Objects.Single(e=>e.ID==bottle.ID);
+            bool matched=HashFile(SaveFile())==hash && job?.Home?.ID==homeId && job.Target?.ID==toolId && guard!=null
+                && Gear(Player)==arrivalGear && WetHurlerSkills()==arrivalSkills;
+            if(driving)
+                matched=matched && Tick==arrivalTick && Energy==arrivalEnergy && Stats(Player)==arrivalStats
+                    && CollectorSnapshot(birdId,toolId,homeId)==arrivalGraph && WetHurlerGuardState(new[]{guardId})==arrivalGuard;
+            else matched=matched && CollectorWoundMatches(wound,bird,guard,job.Home,job.Target,bottle);
+            _collectorCompared=true;
+            Check("collector_control_start",matched);
+            Require(matched,"restored original field decision, actors, tool and gear");
+            int controlWindow=_windows.Count;
+            if(driving)yield return CollectorDrivingTrial(bird,guard,job.Home,job.Target,false);
+            else yield return CollectorMedicineTrial(bird,guard,job.Home,job.Target,false);
+            yield return RecordCollectorFieldEnding(driving?"matched-cudgel":"same-wound-broad",bird,guard,job,cudgel,controlWindow,true);
+        }
+
+        IEnumerator RecordCollectorFieldEnding(string arm,Entity bird,Entity guard,SpreadCollectorPart job,Entity cudgel,int crossingWindow,bool control)
+        {
+            string birdId=bird.ID,homeId=job.Home.ID,toolId=job.Target.ID,guardId=guard.ID;
+            string prefix=control?"collector-control":"collector-field";
             int saved=Tick;
             string stock=CollectorSnapshot(birdId,toolId,homeId),gear=Gear(Player),stats=Stats(Player),skillSet=WetHurlerSkills();
             string GuardPosition()
@@ -69,18 +119,18 @@ namespace CavesOfOoo.Scenarios.Custom
             string guardState=GuardPosition();
             bool alive=!WetHurlerDead(bird),delivered=job.Home.GetPart<ContainerPart>().Contents.Any(e=>e.ID==toolId && e.GetPart<PhysicsPart>()?.InInventory==job.Home);
             string reason=WetHurlerDead(Player)?"traveler died":alive?(delivered?"living delivery":"bird alive without delivery"):"bird died";
-            _observations.Add(new{phase="collector-field-outcome",arm=_collectorFieldArm,reason,tick=Tick,playerHp=Player.GetStatValue("Hitpoints"),
+            _observations.Add(new{phase=prefix+"-outcome",arm,reason,tick=Tick,playerHp=Player.GetStatValue("Hitpoints"),
                 birdHp=bird.GetStatValue("Hitpoints"),guardHp=guard.GetStatValue("Hitpoints"),alive,delivered,job=job.Phase.ToString(),
                 stock,guardState,remainingMedicine=Packed("HealingTonic"),cudgelOwned=Owns(Player,cudgel),cudgelAt=Zone.GetEntityCell(cudgel)?.ToString(),
                 actors=CollectorActors(),events=YardRows(crossingWindow).Where(e=>e.Category=="damage" || e.Kind=="CollectorProgress").ToArray()});
-            yield return Capture("collector-field-outcome");
+            yield return Capture(prefix+"-outcome");
             if(WetHurlerDead(Player))yield break;
-            yield return HurlerRetainSource("field-"+_collectorFieldArm+"-outcome");
+            yield return HurlerRetainSource("field-"+arm+"-outcome");
             var prior=Player;
             yield return Reload(prior);
-            Check("collector_field_restored",!ReferenceEquals(prior,Player) && Tick==saved && HashFile(SaveFile())==_checkpointHash
+            Check(control?"collector_control_restored":"collector_field_restored",!ReferenceEquals(prior,Player) && Tick==saved && HashFile(SaveFile())==_checkpointHash
                 && CollectorSnapshot(birdId,toolId,homeId)==stock && GuardPosition()==guardState && Gear(Player)==gear && Stats(Player)==stats && WetHurlerSkills()==skillSet);
-            yield return Capture("collector-field-restored");
+            yield return Capture(prefix+"-restored");
         }
     }
 }
