@@ -578,7 +578,7 @@ namespace CavesOfOoo.Scenarios.Custom
             throw new InvalidOperationException("Finite native return exceeded "+budget+" keys.");
         }
 
-        private List<(int x,int y)> PathTo(Func<Cell,bool> goal, Func<Cell,bool> admit=null, int clearance=ThreatClearance)
+        private List<(int x,int y)> PathTo(Func<Cell,bool> goal, Func<Cell,bool> admit=null, int clearance=ThreatClearance, bool requireOpenShoulder=true)
         {
             var zone=Zone;var start=At;var threats=Threats(zone);var seen=new bool[Zone.Width,Zone.Height];var safe=new sbyte[Zone.Width,Zone.Height];
             var parent=new (int x,int y)[Zone.Width,Zone.Height];var queue=new Queue<(int x,int y)>();queue.Enqueue((start.X,start.Y));seen[start.X,start.Y]=true;
@@ -591,9 +591,9 @@ namespace CavesOfOoo.Scenarios.Custom
                 foreach(var d in Steps)
                 {
                     int x=at.x+d.x,y=at.y+d.y;if(!zone.InBounds(x,y)||seen[x,y]||!Allowed(x,y))continue;
-                    // Same native diagonal corner rule: at least one orthogonal
-                    // route must physically admit the same body.
-                    if(d.x!=0&&d.y!=0&&!zone.CanPlaceFootprint(Player,at.x+d.x,at.y)&&!zone.CanPlaceFootprint(Player,at.x,at.y+d.y))continue;
+                    // Earlier guided routes left an open shoulder for a diagonal.
+                    // Ordinary movement can also enter an empty diagonal between two occupied cells.
+                    if(requireOpenShoulder&&d.x!=0&&d.y!=0&&!zone.CanPlaceFootprint(Player,at.x+d.x,at.y)&&!zone.CanPlaceFootprint(Player,at.x,at.y+d.y))continue;
                     seen[x,y]=true;parent[x,y]=at;queue.Enqueue((x,y));
                 }
             }

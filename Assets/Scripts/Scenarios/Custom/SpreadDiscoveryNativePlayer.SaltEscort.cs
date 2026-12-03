@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
@@ -11,17 +12,20 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
-        bool _saltEscort, _saltEscortNorth, _escortDismissUnverified;
+        bool _saltEscort, _saltEscortNorth, _saltEscortReentry, _escortDismissUnverified;
         int _escortTonicsUsed;
         string _saltEscortStop;
         const string SaltEscortIntent = "From the original open First Tent concern, buy Persuasion and Recruit, invite the salt-carrier, and escort her on foot to Wellmeet. Observe ordinary Dismiss and a return visit.";
         const string SaltEscortLimits = "The archived working concern and route are guided. Failed rolls, wildlife, absent arrivals and a lost carrier can end the journey. Dismissal only demonstrates the location, party membership and dialogue actually observed.";
         static readonly string[] SaltEscortChecks = { "ordinary_start", "salt_escort_common_guest", "salt_escort_learned", "salt_escort_observed_outcome", "salt_escort_outcome_saved" };
         bool SaltEscortEvidence => new[] { "salt-escort-working", "salt-escort-purchase-Persuasion_Recruit", "salt-escort-outcome" }.All(HasYardCapture);
-        public void InitializeSaltEscort(ScenarioContext context, bool northFirst = false)
+        static readonly string[] SaltResumeChecks = { "ordinary_start", "salt_escort_resumed_corner", "salt_escort_diagonal_fork_restored", "salt_escort_reentry_observed", "salt_escort_observed_outcome", "salt_escort_outcome_saved" };
+        bool SaltResumeEvidence => new[] { "salt-escort-resumed-corner", "salt-escort-ordinary-diagonal", "salt-escort-reentry", "salt-escort-outcome" }.All(HasYardCapture);
+        public void InitializeSaltEscort(ScenarioContext context, bool northFirst = false, bool reentry = false)
         {
             _saltEscort = true;
-            _saltEscortNorth = northFirst;
+            _saltEscortNorth = northFirst || reentry;
+            _saltEscortReentry = reentry;
             _openingExpectedSeed = 65;
             Initialize(context, connectedBuild:"duelist");
         }
@@ -42,7 +46,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     recruitedBy = entity.GetEffect<RecruitedEffect>()?.Recruiter?.ID, staying = CompanionOrders.IsStaying(entity),
                     canonical = EscortCanonical(entity), member = members.Contains(entity)
                 })).ToArray();
-            _observations.Add(new { phase = "salt-escort", action, northFirst = _saltEscortNorth, tonicsUsed = _escortTonicsUsed, tonics = Packed("HealingTonic"),
+            _observations.Add(new { phase = "salt-escort", action, northFirst = _saltEscortNorth, reentry = _saltEscortReentry, tonicsUsed = _escortTonicsUsed, tonics = Packed("HealingTonic"),
                 bleeding = Player.GetEffect<BleedingEffect>()?.Duration ?? 0, stop = _saltEscortStop, zone = Zone.ZoneID,
                 tick = Tick, x = At?.X, y = At?.Y, hp = Player.GetStatValue("Hitpoints"), sp = Player.GetStatValue("SP"),
                 purse = TradeSystem.GetDrams(Player), party = members.Select(e => e.ID).ToArray(),
@@ -129,7 +133,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 }
                 if (At == null || Player.GetStatValue("Hitpoints") <= 12) { _saltEscortStop = "traveler injured during " + purpose; yield break; }
                 if (arrived(At)) yield break;
-                var route = PathTo(arrived, clearance:0);
+                var route = PathTo(arrived, clearance:0, requireOpenShoulder:!_saltEscortReentry);
                 if (route == null || route.Count == 0) { _saltEscortStop = "no safe walking route to " + purpose; yield break; }
                 var next = route[0];
                 if (_saltEscortNorth)
@@ -141,7 +145,7 @@ namespace CavesOfOoo.Scenarios.Custom
                         for (int margin = 2; margin >= 1; margin--)
                         {
                             if (!EscortHasClearNeighbor(margin, threats)) continue;
-                            var detour = PathTo(arrived, clearance:margin);
+                            var detour = PathTo(arrived, clearance:margin, requireOpenShoulder:!_saltEscortReentry);
                             if (detour == null || detour.Count == 0 || detour.Count > route.Count + 24) continue;
                             next = detour[0]; clearance = margin; break;
                         }
@@ -236,18 +240,22 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return Capture(_saltEscortStop == null ? "salt-escort-dismissed" : "salt-escort-dismissal-unresolved");
         }
 
-        IEnumerator EscortBoundary(int dx, int dy)
+        IEnumerator EscortBoundary(int dx, int dy, int[] entryRows = null)
         {
             var source = Zone;
             string target = WorldMap.GetAdjacentZoneID(source.ZoneID, dx, dy);
-            yield return EscortWalk(c => dx != 0 ? c.X == (dx > 0 ? Zone.Width - 1 : 0) : c.Y == (dy > 0 ? Zone.Height - 1 : 0),
+            yield return EscortWalk(c => dx != 0 ? c.X == (dx > 0 ? Zone.Width - 1 : 0) && (entryRows == null || entryRows.Contains(c.Y)) : c.Y == (dy > 0 ? Zone.Height - 1 : 0),
                 125, "border-" + target, true);
             if (_saltEscortStop != null) yield break;
             var original = EscortGuest;
+            int fromX = At.X, fromY = At.Y;
             yield return Paid(Tap(Direction(dx,dy)), "local", "salt-escort-cross-" + target);
             if (Zone.ZoneID != target) _saltEscortStop = "boundary refused from " + source.ZoneID + " toward " + target;
             else if (EscortGuest != original || !EscortMember(original) || source.GetEntityCell(original) != null)
                 _saltEscortStop = "traveler crossed without the same living recruited carrier";
+            _observations.Add(new { phase = "salt-border-footing", from = source.ZoneID, to = Zone.ZoneID, fromX, fromY,
+                x = At.X, y = At.Y, openNeighbors = EscortOpenNeighbors(Zone, At.X, At.Y),
+                enteredWithOriginal = EscortGuest == original && EscortMember(original), chosenRows = entryRows });
             EscortRecord("border " + source.ZoneID + " to " + target);
         }
 
@@ -274,8 +282,152 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return CloseNormal();
         }
 
+        int EscortOpenNeighbors(Zone zone, int x, int y) => Steps.Count(d => zone.InBounds(x + d.x, y + d.y)
+            && zone.CanPlaceFootprint(Player, x + d.x, y + d.y) && Safe(zone, zone.GetCell(x + d.x, y + d.y), 0));
+
+        // Examine only terrain the earlier party has already visited. The next step in the actual world
+        // chooses the landing independently, and the border receipt records any displaced arrival.
+        int[] EscortMidband(string destination)
+        {
+            var band = Enumerable.Range(8, 9).ToArray();
+            if (!Manager.CachedZones.TryGetValue(destination, out var cached)) return band;
+            var openings = band.Select(y => new { y, passable = Safe(cached, cached.GetCell(0, y), 0) && cached.CanPlaceFootprint(Player, 0, y),
+                openNeighbors = EscortOpenNeighbors(cached, 0, y), interior = Enumerable.Range(-1, 3).Any(dy =>
+                    cached.CanPlaceFootprint(Player, 1, y + dy) && Safe(cached, cached.GetCell(1, y + dy), 0)) }).ToArray();
+            _observations.Add(new { phase = "salt-cached-east-entries", from = Zone.ZoneID, destination, openings });
+            return openings.Where(o => o.passable && o.interior && o.openNeighbors >= 3).Select(o => o.y).ToArray();
+        }
+
+        object EscortCornerActors()
+        {
+            var actors = Zone.GetReadOnlyEntities().Where(e => e == Player || e.ID == SaltGuestId || e.ID == "19287")
+                .OrderBy(e => e.ID, StringComparer.Ordinal).Select(e => new {
+                    e.ID, e.BlueprintName, hp = e.GetStatValue("Hitpoints"), xy = Zone.GetEntityPosition(e).ToString(),
+                    target = e.GetPart<BrainPart>()?.Target?.ID, leader = e.GetPart<BrainPart>()?.PartyLeader?.ID,
+                    recruitedBy = e.GetEffect<RecruitedEffect>()?.Recruiter?.ID, bleeding = e.GetEffect<BleedingEffect>()?.Duration ?? 0 }).ToArray();
+            return new { actors, zone = Zone.ZoneID, tick = Tick, clock = WorldClock.CurrentTick, energy = Energy,
+                skills = Player.GetStatValue("SP"), tonics = Packed("HealingTonic"), gear = Gear(Player), party = EscortMember(EscortGuest) };
+        }
+
+        IEnumerator EscortDiagonalControl()
+        {
+            var previous = Player;
+            var before = EscortCornerActors();
+            string binary = HashFile(SaveFile()), meta = HashFile(HydroMetadataPath(SaveFile()));
+            string shape = Newtonsoft.Json.JsonConvert.SerializeObject(before);
+            var landing = Zone.GetCell(1, 23);
+            var footing = landing.Occupants.Select(e => new { e.ID, e.BlueprintName }).ToArray();
+            int tick = Tick, energy = Energy, speed = Player.GetStatValue("Speed", 100);
+            const string label = "salt-escort-ordinary-up-right-control";
+            string marker = Mark(label);
+            // A single ordinary directional input. The two orthogonal squares and the follower remain untouched.
+            yield return Tap(Direction(1, -1));
+            yield return CloseNormal();
+            var rows = Window(marker);
+            bool paid = tick != Tick || energy != Energy;
+            if (paid)
+            {
+                Require(DensityCampaignNativeEvidence.TryClock(rows, marker, previous.ID, "local", energy, Energy, Tick - tick, speed, out var receipt),
+                    "one genuine ordinary movement cost on the diagonal replay");
+                _localInputs++; _completedTurns += receipt.CompletedTurns; _pureClock += receipt.PureClock;
+                _windows.Add(new { label, kind = "local", marker, beforeEnergy = energy, afterEnergy = Energy,
+                    beforeTick = tick, afterTick = Tick, receipt, rows });
+            }
+            _observations.Add(new { phase = "salt-ordinary-diagonal-control", key = Direction(1,-1).ToString(), desired = new[] {1, 23},
+                reached = At.X == 1 && At.Y == 23, paid, before, after = EscortCornerActors(), footing,
+                engagement = rows.Where(e => e.Category == "damage" || e.Category == "combat" || e.Kind.IndexOf("bump", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Select(e => new { e.Kind, e.ActorId, e.TargetId, e.PayloadJson }).ToArray(), recent = MessageLog.GetRecent(8) });
+            yield return Capture("salt-escort-ordinary-diagonal");
+            yield return LoadNorthernEscortCheckpoint();
+            bool restored = Player != previous && HashFile(SaveFile()) == binary && HashFile(HydroMetadataPath(SaveFile())) == meta
+                && shape == Newtonsoft.Json.JsonConvert.SerializeObject(EscortCornerActors());
+            _observations.Add(new { phase = "salt-ordinary-diagonal-rewind", binary, metadata = meta, restored, actual = EscortCornerActors() });
+            Check("salt_escort_diagonal_fork_restored", restored);
+            Require(restored, "the same northern binary and metadata restore traveler, carrier, viper and their holdings before Step Aside");
+        }
+
+        IEnumerator EscortContinueFromCorner()
+        {
+            yield return LoadNorthernEscortCheckpoint();
+            var guest = EscortGuest;
+            int expectedPoints = Player.GetStatValue("SP");
+            var skills = Player.GetPart<SkillsPart>();
+            bool exact = Manager.WorldSeed == 65 && Tick == 2560 && Zone.ZoneID == WorldMap.ToZoneID(7, 16, 0) && At.X == 0 && At.Y == 24
+                && Player.ID == "2705" && Player.GetStatValue("Hitpoints") == 39 && Player.GetStat("Hitpoints").Max == 43
+                && expectedPoints == 1 && Packed("HealingTonic") == 2 && EscortCanonical(guest) && EscortMember(guest)
+                && Zone.GetEntityPosition(guest) == (0, 23) && guest.GetStatValue("Hitpoints") == 20 && CountGraphId(SaltGuestId) == 1
+                && skills.HasSkill("Persuasion_Recruit") && skills.HasSkill("Persuasion_Dismiss") && SaltState == ConcernConversation.State.Working;
+            Check("salt_escort_resumed_corner", exact); Require(exact, "same third-border F5, the original injured traveler and her recruited carrier");
+            EscortRecord("continued from previous third border");
+            yield return Capture("salt-escort-resumed-corner");
+            yield return EscortDiagonalControl();
+            guest = EscortGuest;
+            var corner = Zone;
+            var viper = Zone.GetReadOnlyEntities().SingleOrDefault(e => e.ID == "19287" && e.BlueprintName == "Viper");
+            int menuTick = Tick, menuEnergy = Energy;
+            yield return OpenWorldOwnerMenu(guest);
+            var menu = (List<InventoryAction>)Field(_input.WorldActionMenuUI, "_actions");
+            var aside = menu.FirstOrDefault(row => row.Command == CompanionManagementActions.StepAsideCommand);
+            var coil = viper == null ? null : Zone.GetEntityCell(viper);
+            _observations.Add(new { phase = "salt-corner-step-aside", guest = guest.ID, menuOwner = _input.WorldActionMenuUI.SelectedTarget?.ID,
+                offered = aside != null, enabled = aside != null && !aside.IsDisabled, reason = aside?.DisabledCode, display = aside?.Display,
+                viper = viper?.ID, viperHealth = viper?.GetStatValue("Hitpoints"), viperX = coil?.X, viperY = coil?.Y,
+                viperTarget = viper?.GetPart<BrainPart>()?.Target?.ID, distance = viper == null ? -1 : SpatialQuery.Distance(Zone, Player, viper),
+                immediateThreats = SaltNearbyThreats(), tick = Tick });
+            yield return Capture("salt-escort-corner-orders");
+            Require(Tick == menuTick && Energy == menuEnergy, "checking actual follower orders did not advance the corner encounter");
+            var middleRows = EscortMidband(WellmeetCompositionPlan.ZoneID);
+            bool tappedAside = aside != null && !aside.IsDisabled, throughCorner = false;
+            if (tappedAside)
+            {
+                var before = Zone.GetEntityPosition(guest);
+                yield return Paid(MenuAction(CompanionManagementActions.StepAsideCommand), "local", "salt-escort-companion-step-aside");
+                var path = PathTo(c => c.X == Zone.Width - 1 && middleRows.Contains(c.Y), clearance:0, requireOpenShoulder:false);
+                _observations.Add(new { phase = "salt-corner-after-order", guest = guest.ID, before = before.ToString(),
+                    after = Zone.GetEntityPosition(guest).ToString(), hp = Player.GetStatValue("Hitpoints"), carrierHp = guest.GetStatValue("Hitpoints"),
+                    viperHp = viper?.GetStatValue("Hitpoints"), threats = SaltNearbyThreats(), resultingPath = path?.Count, tick = Tick });
+                if (path != null && path.Count > 0 && EscortMember(guest) && Player.GetStatValue("Hitpoints") > 12)
+                {
+                    var next = path[0];
+                    if (Safe(Zone, Zone.GetCell(next.x, next.y), 0) && Zone.CanPlaceFootprint(Player, next.x, next.y))
+                    {
+                        yield return Paid(Tap(Direction(next.x - At.X, next.y - At.Y)), "local", "salt-escort-use-opened-corner");
+                        throughCorner = At.X == next.x && At.Y == next.y && Zone == corner && EscortMember(guest);
+                    }
+                }
+            }
+            else yield return CloseNormal();
+            if (!EscortMember(guest) || Player.GetStatValue("Hitpoints") <= 12)
+                _saltEscortStop = "carrier separated or traveler too injured at the corner";
+            if (!throughCorner && _saltEscortStop == null)
+            {
+                EscortRecord("corner still obstructed; withdraw west for a middle entrance");
+                yield return EscortBoundary(-1, 0);
+                if (_saltEscortStop == null)
+                {
+                    var rows = EscortMidband(corner.ZoneID);
+                    if (rows.Length == 0) _saltEscortStop = "no open mid-band entrances on the cached eastern side";
+                    else yield return EscortBoundary(1, 0, rows);
+                }
+            }
+            bool alternate = !throughCorner && _saltEscortStop == null && Zone == corner && At.X == 0 && At.Y >= 8 && At.Y <= 16
+                && EscortOpenNeighbors(Zone, At.X, At.Y) >= 2 && EscortGuest == guest && EscortMember(guest);
+            if (!throughCorner && !alternate && _saltEscortStop == null) _saltEscortStop = "returned across the border but landed outside the open middle band";
+            _observations.Add(new { phase = "salt-corner-route-result", tappedAside, walkedOut = throughCorner, westThenMidband = alternate, stop = _saltEscortStop, tick = Tick });
+            EscortRecord(throughCorner ? "walked out of same corner after the companion order" : alternate ? "same pair back on an open middle entrance" : _saltEscortStop);
+            Check("salt_escort_reentry_observed", throughCorner || alternate || !string.IsNullOrEmpty(_saltEscortStop));
+            yield return Capture("salt-escort-reentry");
+            if (_saltEscortStop == null && (throughCorner || alternate))
+            {
+                if (middleRows.Length == 0) _saltEscortStop = "no open middle entrance into Wellmeet";
+                else yield return EscortBoundary(1, 0, middleRows);
+            }
+            yield return EscortFinish(guest, expectedPoints);
+        }
+
         IEnumerator SaltEscortJourney()
         {
+            if (_saltEscortReentry) { yield return EscortContinueFromCorner(); yield break; }
             yield return LoadSaltCarrierFork();
             var guest = EscortGuest;
             int startingPoints = Player.GetStatValue("SP");
@@ -311,6 +463,28 @@ namespace CavesOfOoo.Scenarios.Custom
                     if (_saltEscortStop != null) break;
                 }
             }
+            yield return EscortFinish(guest, startingPoints - 2);
+        }
+
+        IEnumerator EscortSpeakToReturnedCarrier(Entity guest)
+        {
+            yield return EscortApproach(guest, "returned carrier conversation");
+            if (_saltEscortStop != null) { EscortRecord("returning to speak: " + _saltEscortStop); yield break; }
+            var rows = WorldInteractionSystem.GatherCellActions(guest, Zone.GetEntityCell(guest), Player);
+            bool offered = rows.Any(a => a.Command == "Chat" && !a.IsDisabled);
+            if (offered) yield return WorldAction(guest, "Chat");
+            bool open = offered && ConversationManager.IsActive && ConversationManager.Speaker == guest && ConversationManager.Listener == Player;
+            if (open && (bool)Field(_input.DialogueUI, "_revealing")) yield return Tap(Key.Enter);
+            _observations.Add(new { phase = "salt-escort-returned-carrier-conversation", guest = guest.ID, position = Zone.GetEntityPosition(guest).ToString(),
+                offered, open, commands = rows.Select(r => new { r.Display, r.Command, r.IsDisabled }).ToArray(),
+                node = open ? ConversationManager.CurrentNode?.ID : null, text = open ? ConversationManager.CurrentText : null,
+                choices = open ? ConversationManager.VisibleChoices.Select(c => c.Text).ToArray() : Array.Empty<string>() });
+            yield return Capture("salt-escort-carrier-on-return");
+            yield return CloseNormal();
+        }
+
+        IEnumerator EscortFinish(Entity guest, int expectedPoints)
+        {
             if (_saltEscortStop == null)
             {
                 Require(Zone.ZoneID == WellmeetCompositionPlan.ZoneID && EscortMember(EscortGuest), "arrived with original carrier");
@@ -333,12 +507,16 @@ namespace CavesOfOoo.Scenarios.Custom
                     yield return TravelSurface(WellmeetCompositionPlan.ZoneID);
                     EscortRecord("return after ordinary dismissal");
                     if (!EscortCanonical(EscortGuest)) _saltEscortStop = "original carrier absent after returning to Wellmeet";
-                    else yield return EscortVisitHost("host-after-return", false);
+                    else
+                    {
+                        if (_saltEscortReentry) yield return EscortSpeakToReturnedCarrier(EscortGuest);
+                        if (_saltEscortStop == null) yield return EscortVisitHost("host-after-return", false);
+                    }
                 }
             }
             EscortRecord(_saltEscortStop ?? "ordinary dismissal and return complete");
             Check("salt_escort_observed_outcome", !_escortDismissUnverified && (_saltEscortStop != null || EscortCanonical(EscortGuest) && !EscortMember(EscortGuest)));
-            yield return SaltBank(_saltEscortNorth ? "escort-north-outcome" : "escort-outcome");
+            yield return SaltBank(_saltEscortReentry ? "escort-reentry-outcome" : _saltEscortNorth ? "escort-north-outcome" : "escort-outcome");
             var formerPlayer = Player;
             string before = Zone.ZoneID, localId = EscortGuest?.ID;
             bool member = EscortMember(EscortGuest);
@@ -346,7 +524,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int endingTonics = Packed("HealingTonic"), guestHp = EscortGuest?.GetStatValue("Hitpoints") ?? 0;
             yield return Reload(formerPlayer);
             bool stable = Player != formerPlayer && Zone.ZoneID == before && Tick == endingTick && EscortGuest?.ID == localId
-                && EscortMember(EscortGuest) == member && Player.GetStatValue("SP") == startingPoints - 2
+                && EscortMember(EscortGuest) == member && Player.GetStatValue("SP") == expectedPoints
                 && Player.GetStatValue("Hitpoints") == endingHp && (Player.GetEffect<BleedingEffect>()?.Duration ?? 0) == endingBleed
                 && Packed("HealingTonic") == endingTonics && (EscortGuest?.GetStatValue("Hitpoints") ?? 0) == guestHp;
             Check("salt_escort_outcome_saved", stable);
