@@ -11,7 +11,8 @@ namespace CavesOfOoo.Rendering
     {
         Ground, Road, Wall, Player, Actor, Vegetation, Rubble,
         CropSeed, CropSprout, CropRipe, CropSpent, Prop, DamagedProp,
-        LooseItem, WaterSource, EmptyWaterSource, Unknown
+        LooseItem, WaterSource, EmptyWaterSource, Unknown,
+        WicketArmRaised, WicketArmDropped, WicketArmWedged, WicketArmLoose
     }
 
     public enum FlatPixelGreyboxGround { Ground, Road, DrySoil, WetSoil, Water, StoneFloor }
@@ -1011,7 +1012,9 @@ namespace CavesOfOoo.Rendering
             {
                 int left = i % AtlasColumns * FrameWidth, bottom = i / AtlasColumns * FrameHeight;
                 for (int y = 0; y < FrameHeight; y++) for (int x = 0; x < FrameWidth; x++)
-                    if (Filled((FlatPixelGreyboxKind)i, x, y))
+                    if (i >= (int)FlatPixelGreyboxKind.WicketArmRaised)
+                        pixels[(bottom + y) * width + left + x] = WicketBoardPixel((FlatPixelGreyboxKind)i, x, y);
+                    else if (Filled((FlatPixelGreyboxKind)i, x, y))
                         pixels[(bottom + y) * width + left + x] = new Color32(255, 255, 255, 255);
             }
             _atlas = new Texture2D(width, height, TextureFormat.RGBA32, false)
@@ -1036,6 +1039,40 @@ namespace CavesOfOoo.Rendering
                 _sprites[i] = sprite;
                 _tiles[i] = tile;
             }
+        }
+
+        // The brass arm changes silhouette on the same dark, bevelled yard board.
+        // Texture coordinates run up from the foot of the sign.
+        private static Color32 WicketBoardPixel(FlatPixelGreyboxKind kind, int x, int y)
+        {
+            if (x < 1 || x > 14 || y < 3 || y > 20) return default;
+            if (x == 1 || x == 14 || y == 3 || y == 20) return new Color32(44, 36, 32, 255);
+            if (y == 19 || x == 2) return new Color32(175, 141, 94, 255);
+            if (x == 13 || y == 4) return new Color32(102, 78, 56, 255);
+            bool arm = kind switch
+            {
+                FlatPixelGreyboxKind.WicketArmRaised => x >= 4 && x <= 6 && y >= 8 && y <= 17,
+                FlatPixelGreyboxKind.WicketArmDropped => x >= 4 && x <= 11 && y >= 7 && y <= 9,
+                FlatPixelGreyboxKind.WicketArmWedged => x >= 4 && x <= 11 && (y == 9 || y == 10 || y == 13 || y == 14),
+                _ => x >= 4 && x <= 10 && (y == 17 - x || y == 18 - x) && x != 7
+            };
+            if (x == 5 && y == 8) return new Color32(250, 237, 175, 255);
+            if (arm) return new Color32(238, 186, 87, 255);
+            return y == 12 ? new Color32(50, 57, 53, 255) : new Color32(61, 70, 64, 255);
+        }
+
+        private Tile WicketBoardTile(Zone zone, Entity owner)
+        {
+            if (owner?.BlueprintName != "StoneWall" || owner.GetPart<DispatchWicketIndicatorPart>() is not { } board)
+                return null;
+            return board.Appearance(zone).Glyph switch
+            {
+                "|" => _tiles[(int)FlatPixelGreyboxKind.WicketArmRaised],
+                "_" => _tiles[(int)FlatPixelGreyboxKind.WicketArmDropped],
+                "=" => _tiles[(int)FlatPixelGreyboxKind.WicketArmWedged],
+                "?" => _tiles[(int)FlatPixelGreyboxKind.WicketArmLoose],
+                _ => null
+            };
         }
 
         private static bool Filled(FlatPixelGreyboxKind kind, int x, int y)
@@ -1583,7 +1620,13 @@ namespace CavesOfOoo.Rendering
                     && ((!local && _openingArt.TryResolvePortableLongSword(owner, out art))
                         || (local || FlatPixelActorMotionCatalog.IsPortableActor(owner))
                             && _openingArt.TryResolve(owner, x, y, out art));
-            if (!fallback.Remembered && (FieldOpportunityAppearance.IsDormantNorthLichen(zone, owner)
+            if (!fallback.Remembered && WicketBoardTile(zone, owner) is Tile boardTile)
+            {
+                foreground = boardTile;
+                foregroundColor = Color.white;
+                native = true;
+            }
+            else if (!fallback.Remembered && (FieldOpportunityAppearance.IsDormantNorthLichen(zone, owner)
                 || beatingGroundOwner && owner.HasPart<BrineRimStockPart>()
                     && FieldOpportunityAppearance.TryGet(zone, owner, out _, out _)))
             {
@@ -1759,6 +1802,13 @@ namespace CavesOfOoo.Rendering
         {
             sprite = null; tint = Color.white;
             if (_disposed || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)) return false;
+            if (subject?.BlueprintName == "StoneWall" && subject.HasPart<DispatchWicketIndicatorPart>())
+            {
+                if (zone.GetCell(x, y) != zone.GetEntityCell(subject) || WicketBoardTile(zone, subject) is not Tile boardTile)
+                    return false;
+                sprite = boardTile.sprite;
+                return sprite != null;
+            }
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(subject))
             {
                 if (_openingArt.TryResolvePortableCrop(subject, out var cropTile))

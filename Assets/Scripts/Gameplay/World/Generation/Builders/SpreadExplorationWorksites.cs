@@ -20,11 +20,11 @@ namespace CavesOfOoo.Core
    =>TryPlaceWithSeasonalForage(zone,factory,terrain,population,containers,family,authority,out owners,out final,opening,null);
   internal static bool TryPlaceWithSeasonalForage(Zone zone,EntityFactory factory,SpreadCompositionBuilder terrain,
    PopulationBuilder population,ContainerBuilder containers,SpreadExplorationFamily family,Func<bool> authority,
-   out Entity[] owners,out Func<bool> final,bool opening,string seasonalWorld)
-   =>TryPlaceCore(zone,factory,terrain,population,containers,family,authority,true,out owners,out final,opening,seasonalWorld);
+   out Entity[] owners,out Func<bool> final,bool opening,string seasonalWorld,bool wicketIndicator=false)
+   =>TryPlaceCore(zone,factory,terrain,population,containers,family,authority,true,out owners,out final,opening,seasonalWorld,wicketIndicator);
   static bool TryPlaceCore(Zone zone,EntityFactory factory,SpreadCompositionBuilder terrain,
    PopulationBuilder population,ContainerBuilder containers,SpreadExplorationFamily family,Func<bool> authority,bool allowDrying,
-   out Entity[] owners,out Func<bool> final,bool opening,string seasonalWorld)
+   out Entity[] owners,out Func<bool> final,bool opening,string seasonalWorld,bool wicketIndicator)
   {
    owners=null;final=null;
    bool alembic=family==SpreadExplorationFamily.FieldAlembic,forge=family==SpreadExplorationFamily.TemperingShelter,store=family==SpreadExplorationFamily.TrappersStore;
@@ -95,7 +95,7 @@ namespace CavesOfOoo.Core
    if(!authority()||!Sources()||!initial()||!all.SetEquals(zone.GetReadOnlyEntities()))return false;
    // No enriched shape fits. Only this pre-staging branch can retry the old packet;
    // failed factory/ownership transactions below never consume another attempt.
-   if(positions.Length==0)return drying&&TryPlaceCore(zone,factory,terrain,population,containers,family,authority,false,out owners,out final,opening,seasonalWorld);
+   if(positions.Length==0)return drying&&TryPlaceCore(zone,factory,terrain,population,containers,family,authority,false,out owners,out final,opening,seasonalWorld,wicketIndicator);
    // Optional ground follows the accepted service layout; never move a service,
    // forage source or defender to make room for decoration. Keep the original grass.
    int yardStart=specs.Count;
@@ -246,6 +246,22 @@ namespace CavesOfOoo.Core
     }
    }
    catch(Exception){return false;}
+   // The line uses one of the original opaque walls. When its outside stance is
+   // unavailable, the earlier yard and all of its stock still install unchanged.
+   DispatchWicketIndicatorPart indicator=null;
+   if(store&&wicketIndicator)
+   {
+    var exterior=ReachStore(before,new HashSet<(int x,int y)>(positions),Arrival,true);
+    foreach(int side in new[]{-1,1})
+    {
+     var stand=At(origin,(1,side*3),rotation);
+     if(!before.In(stand.x,stand.y)||!exterior[stand.x,stand.y])continue;
+     int wall=specs.FindIndex(s=>s.role=="broken-wall"&&s.x==1&&s.y==side*2);
+     int front=specs.FindIndex(s=>s.role=="trap");
+     indicator=DispatchWicketIndicatorPart.Install(zone.ZoneID,staged[wall],positions[wall],staged[front],positions[front],rotation);
+     break;
+    }
+   }
    if(!StockCapacity()||!goodsProofs.All(p=>p())||goods.Any(e=>container.Contents.Any(old=>old.ID==e.ID))||!RoleShape()||!StoreShape()||!DryingShape()||!GroundPayloadShape()||!UniqueGraph(zone,staged.Concat(goods))||!authority()||!Sources()||!initial()||!all.SetEquals(zone.GetReadOnlyEntities())||!SupplyShape())return false;
    if(!actors.TryConsume()||(store&&!stock.TryConsume()))return false;
    var detached=replaced.ToDictionary(e=>e,actors.CaptureDetachedOwnerState);
@@ -273,7 +289,7 @@ namespace CavesOfOoo.Core
      stockAdded=true;supplied=SpreadGenerationReceipt.CaptureFinalState(zone,new[]{cache});placedProof[cache]=supplied;
     }
     var finalPacket=SpreadGenerationReceipt.CaptureFinalState(zone,packet);
-    bool Final()=>authority()&&Provenance()&&RoleShape()&&StoreShape()&&DryingShape()&&SupplyShape()&&SeasonalShape()&&actors.MatchesOwnedState(new HashSet<Entity>(replaced))
+    bool Final()=>authority()&&Provenance()&&(indicator==null||indicator.OriginallySet(zone))&&RoleShape()&&StoreShape()&&DryingShape()&&SupplyShape()&&SeasonalShape()&&actors.MatchesOwnedState(new HashSet<Entity>(replaced))
      &&(!store||(opening?supplied?.Invoke()==true&&otherStock():stock.MatchesOwnedState()))&&finalPacket()&&detached.Values.All(p=>p())
      &&GroundShape()&&Fits(zone,new SpreadWildernessSituationBuilder.Geometry(zone,new HashSet<Entity>(packet)),before,positions,specs,pair,store,drying,retainedThreats,origin,rotation,plan);
     if(!Final()||!Others())return false;owners=packet;final=Final;success=true;return true;

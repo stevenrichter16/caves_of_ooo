@@ -1,0 +1,38 @@
+{
+  "baseline": "908360dab239826c773f26c32566c00beb7f7357",
+  "scope": "Controlled Unity geometry search with eight-neighbor movement. For each reachable candidate square the existing radius-16 game FieldOfView must leave the front square invisible. This is a path-existence check on a static generated graph, separate from the ordinary Play run with active wildlife.",
+  "origin": [
+    40,
+    12
+  ],
+  "results": [
+    {
+      "seed": 64,
+      "zone": "Overworld.11.11.0",
+      "walks": 27,
+      "everSawFront": false,
+      "squaresExamined": 1317
+    },
+    {
+      "seed": 64,
+      "zone": "Overworld.9.12.0",
+      "walks": 22,
+      "everSawFront": false,
+      "squaresExamined": 912
+    },
+    {
+      "seed": 1729,
+      "zone": "Overworld.11.11.0",
+      "walks": 22,
+      "everSawFront": false,
+      "squaresExamined": 933
+    },
+    {
+      "seed": 65,
+      "zone": "Overworld.11.11.0",
+      "walks": 33,
+      "everSawFront": false,
+      "squaresExamined": 1228
+    }
+  ]
+}

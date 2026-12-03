@@ -238,6 +238,7 @@ namespace CavesOfOoo.Core
                     new { blueprint = owner.BlueprintName, material, materialId = id, quantity = 1, zoneId = zone.ZoneID });
                 var cell = zone.GetEntityCell(owner);
                 if (cell != null) ZoneRenderHooks.MarkCellDirty(cell.X, cell.Y, "Trap.Jammed");
+                DispatchWicketIndicatorPart.LinkedIndicator(owner, zone, cell)?.MarkDirty(zone);
                 // AfterInventoryAction observers may independently move or replace
                 // the owner. The paid receipt remains true, but never animate a
                 // different, detached or relocated mechanism as this interaction.

@@ -80,10 +80,17 @@ namespace CavesOfOoo.Core
             if (zone == null)
                 return true;
 
+            var line = this is SpikeTrapTriggerPart && ConsumeOnTrigger && cell.Occupants.Contains(actor)
+                ? DispatchWicketIndicatorPart.LinkedIndicator(ParentEntity, zone, cell) : null;
             OnTrigger(actor, zone);
 
             if (ConsumeOnTrigger)
-                zone.RemoveEntity(ParentEntity);
+            {
+                // Damage callbacks may independently remove or move the mechanism.
+                bool released = line != null && zone.GetEntityCell(ParentEntity) == cell
+                    && DispatchWicketIndicatorPart.LinkedIndicator(ParentEntity, zone, cell) == line;
+                if (zone.RemoveEntity(ParentEntity) && released) line.RecordFiring(zone);
+            }
 
             return true;
         }

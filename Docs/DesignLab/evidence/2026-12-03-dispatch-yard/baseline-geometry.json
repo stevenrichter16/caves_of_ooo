@@ -1,0 +1,112 @@
+{
+  "baseline": "908360dab239826c773f26c32566c00beb7f7357",
+  "scope": "Pristine Unity EditMode, generated using the native test content scope and OverworldZoneManager.CreateDetached. FieldOfView.Compute radius 16 from the common arrival and from the proposed vantage. Geometry diagnostic only. No character traveled; generators can reject some assigned locations. Positions refer to the proposed board on an ordinary, pre-feature StoneWall.",
+  "seeds": [
+    {
+      "seed": 64,
+      "zone": "Overworld.10.1.0",
+      "front": "Cell(55,5) [3 objects]",
+      "beam": "Cell(49,5) [3 objects]",
+      "boardX": 53,
+      "boardY": 3,
+      "viewerX": 53,
+      "viewerY": 2,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": false,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 64,
+      "zone": "Overworld.11.11.0",
+      "front": "Cell(69,16) [2 objects]",
+      "beam": "Cell(63,16) [2 objects]",
+      "boardX": 67,
+      "boardY": 14,
+      "viewerX": 67,
+      "viewerY": 13,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": false,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 64,
+      "zone": "Overworld.9.12.0",
+      "front": "Cell(54,5) [2 objects]",
+      "beam": "Cell(48,5) [2 objects]",
+      "boardX": 52,
+      "boardY": 3,
+      "viewerX": 52,
+      "viewerY": 2,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": false,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 64,
+      "zone": "Overworld.9.4.0",
+      "missing": true
+    },
+    {
+      "seed": 1729,
+      "zone": "Overworld.11.11.0",
+      "front": "Cell(55,5) [2 objects]",
+      "beam": "Cell(49,5) [3 objects]",
+      "boardX": 53,
+      "boardY": 3,
+      "viewerX": 53,
+      "viewerY": 2,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": false,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 2,
+      "zone": "Overworld.11.11.0",
+      "front": "Cell(29,6) [3 objects]",
+      "beam": "Cell(23,6) [3 objects]",
+      "boardX": 27,
+      "boardY": 4,
+      "viewerX": 27,
+      "viewerY": 3,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": true,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 65,
+      "zone": "Overworld.11.11.0",
+      "front": "Cell(19,16) [2 objects]",
+      "beam": "Cell(13,16) [2 objects]",
+      "boardX": 17,
+      "boardY": 14,
+      "viewerX": 17,
+      "viewerY": 13,
+      "standClear": true,
+      "readable": true,
+      "frontInView": false,
+      "beamInView": false,
+      "startSees": false,
+      "wall": "Grass,StoneWall"
+    },
+    {
+      "seed": 65,
+      "zone": "Overworld.9.4.0",
+      "missing": true
+    }
+  ]
+}

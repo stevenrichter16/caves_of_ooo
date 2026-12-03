@@ -17,9 +17,10 @@ namespace CavesOfOoo.Rendering
         {
             glyph = default;
             color = null;
-            if (owner?.BlueprintName is not (RainClaySeamSite.Source or RainClaySeamSite.BarkSource or SeasonalSeedSite.Stand
+            if ((owner?.BlueprintName is not (RainClaySeamSite.Source or RainClaySeamSite.BarkSource or SeasonalSeedSite.Stand
                     or BiomeCropPlacement.EarlyPitchpod or SillSettlingPocket.Deposit or DryBranchSite.Blueprint
-                    or "FrostLichenPatch" or "CampAwning" or "CampSettlingTray" or BrineRimStockPart.Ground or CartHarnessPart.Cart) || owner.SpatialZone != zone
+                    or "FrostLichenPatch" or "CampAwning" or "CampSettlingTray" or BrineRimStockPart.Ground or CartHarnessPart.Cart)
+                    && (owner?.BlueprintName != "StoneWall" || !owner.HasPart<DispatchWicketIndicatorPart>())) || owner?.SpatialZone != zone
                 || zone?.GetEntityCell(owner) is not { Explored: true, IsVisible: true })
                 return false;
 
@@ -37,6 +38,7 @@ namespace CavesOfOoo.Rendering
                 _ when owner.BlueprintName == "CampSettlingTray" && owner.GetPart<SettlingTrayPart>() is { } tray => tray.Appearance(zone),
                 _ when owner.BlueprintName == BrineRimStockPart.Ground && owner.GetPart<BrineRimStockPart>() is { } rim => rim.Appearance(zone),
                 _ when owner.BlueprintName == CartHarnessPart.Cart && owner.GetPart<CartHarnessPart>() is { } harness => harness.Appearance(zone),
+                _ when owner.GetPart<DispatchWicketIndicatorPart>() is { } indicator => indicator.Appearance(zone),
                 _ => default
             };
             if (symbol?.Length != 1 || !AsciiWorldRenderPolicy.IsPrintableGlyph(symbol[0])

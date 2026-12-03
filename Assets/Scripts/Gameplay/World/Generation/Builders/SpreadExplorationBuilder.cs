@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
    var original=SpreadGenerationReceipt.CaptureFinalState(z,owners);
    string seasonalWorld = plan.Version >= 31 && z.ZoneID == "Overworld.11.9.0" ? plan.WorldKey : null;
    if(SpreadExplorationWorksites.TryPlaceWithSeasonalForage(z,f,terrain,population,containers,entry.Family,()=>Current(z,f,entry),
-    out var packet,out var final,plan.Version>=17,seasonalWorld))
+    out var packet,out var final,plan.Version>=17,seasonalWorld,plan.Version>=35))
     return Commit(z,f,entry,packet,final);
    if(!Current(z,f,entry)||!original()||!owners.SetEquals(z.GetReadOnlyEntities()))return false;
    return Refuse(z,entry,"no-safe-worksite-or-exact-source");
