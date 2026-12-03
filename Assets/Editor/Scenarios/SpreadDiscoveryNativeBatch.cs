@@ -32,6 +32,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchBridgeBay() => LaunchSharedSite("bridge-bay");
         public static void LaunchBridgeFreightSupply() => LaunchSharedSite("bridge-freight-supply");
         public static void LaunchBridgeFreight() => LaunchSharedSite("bridge-freight");
+        public static void LaunchFreightLiveCost() => LaunchSharedSite("bridge-freight-live-cost");
         public static void LaunchBridgeFreightFromPacked() => LaunchSharedSite("bridge-freight-packed");
 
         static void LaunchSharedSite(string site)
@@ -294,7 +295,8 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "bridge-freight-packed")
+            if (sharedSite == "bridge-freight-live-cost") driver.InitializeFreightLiveCost(new ScenarioContext(zone, factory, player, turns));
+            else if (sharedSite == "bridge-freight-packed")
                 driver.InitializeBridgeFreightFromPacked(new ScenarioContext(zone, factory, player, turns),
                     "Docs/DesignLab/evidence/2026-12-03-west-bridge/freight",
                     "ac3d0b55f0017fde1dfddef1276cd3bc7a7dc861b1bbefebc0dde8e9756a4d17",

@@ -1,6 +1,8 @@
 # Development design laboratory
 
-[DL-016 · Build a character, change the plan](DL-016.md) is active. The candidate survey tests what an uninvested traveler can already do before comparing two earned skills.
+DL-017 is ready for independent review. Lifting Morrowfast’s bridge boards can outfit a camp and delay a paid shipment. One earned traveler played through keeping the boards, relaying them, and waiting for the porter to cross. [Campaign](DL-017.md) · [Three choices on one booking](evidence/2026-12-03-west-bridge/freight/README.md)
+
+DL-016 was accepted for the demonstrated replacement carriage. The recruited salt-carrier could complete the delivery and earn the pay herself. [Campaign](DL-016.md)
 
 [DL-015 · Reading the dispatch yard](DL-015.md) lets the traveler read the original front mechanism before choosing an entrance. Both naturally earned conditions and all four keyboard routes are [recorded here](evidence/2026-12-03-dispatch-yard/README.md).
 

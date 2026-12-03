@@ -1,0 +1,1458 @@
+{
+  "artifacts": {
+    "campaign-west-bridge-livecost-cache.json": {
+      "bytes": 408,
+      "sha256": "bfd329b9d90d977737e607f496f94b1962b654f52f197b3d18b88d24e913fca1"
+    },
+    "campaign-west-bridge-livecost-cache.sav.gz": {
+      "bytes": 986913,
+      "sha256": "b86c2750730304f3c22bcc125b1e2f41272342b74cae78ae04ac91ad4ec67058"
+    },
+    "campaign-west-bridge-livecost-packed.json": {
+      "bytes": 408,
+      "sha256": "5e5b4b12b9cae14f8782ff8e89ce87a99b310b8de22caf9610ba065ec4493f9c"
+    },
+    "campaign-west-bridge-livecost-packed.sav.gz": {
+      "bytes": 937824,
+      "sha256": "e58f99b6c55410bfee1bdf00d0d4cce2403ba26b1afa8fc64a7153a20585daff"
+    },
+    "campaign-west-bridge-livecost-return.json": {
+      "bytes": 408,
+      "sha256": "e898a4da523ca2deb7acd41b5bdc7b978708852fe24d81babe2e320be3bd6632"
+    },
+    "campaign-west-bridge-livecost-return.sav.gz": {
+      "bytes": 987197,
+      "sha256": "95651f95771dcb3be9badd069c6bdd4469ef6f21a313cc5b72cc04c9075c8da3"
+    },
+    "campaign-west-bridge-livecost-unpaid.json": {
+      "bytes": 408,
+      "sha256": "a78f82836065184b15d113d04746d793941adce8e9ec5e922e533fbc1adc98cf"
+    },
+    "campaign-west-bridge-livecost-unpaid.sav.gz": {
+      "bytes": 987286,
+      "sha256": "39309b1d5d1d15de7bf392d4f2cb1e703071e3aa147ff70f5d2b348a307d08aa"
+    },
+    "freight-cost-bridge.png": {
+      "bytes": 219758,
+      "sha256": "136e06c2e53bdc1e1d4ffb3ad136248fe481c61631b370ea0ff6d0fae10e630e"
+    },
+    "freight-cost-reloaded-bridge.png": {
+      "bytes": 219653,
+      "sha256": "e0d61c82666517f5b767fe6e3fa8746cf3f52ea55f29489683066bccd35284ed"
+    },
+    "freight-cost-reloaded-sign.png": {
+      "bytes": 233529,
+      "sha256": "4d89f5180c1ba82a52c9b652b68ab65d9bcaa6dd1e714506cf61aa89ba0122dc"
+    },
+    "freight-cost-sign.png": {
+      "bytes": 233498,
+      "sha256": "d2b9d2a52c04b8bc0729187692327b71aed7ad2e93fc296c87fa22f26a7bf3a8"
+    },
+    "opening-00-build-picker.png": {
+      "bytes": 334853,
+      "sha256": "c4ae9f1c20a68fefe089ae0e2dad889071b81bf5c5d733b9e59e57f6239fd68c"
+    },
+    "report.json.gz": {
+      "bytes": 16670,
+      "sha256": "d9d01b3624dc47670e19650c9fc721bea38af9bfb0e22b84f8cecd704cf426f6"
+    },
+    "west-bridge-livecost-camp-contents.png": {
+      "bytes": 207502,
+      "sha256": "501ff3bb2111d1b395fca3948dd751a62f35093a27e4161f300f52c168b618a5"
+    },
+    "west-bridge-livecost-camp-return.png": {
+      "bytes": 171260,
+      "sha256": "a45883faf5f98b5d0722592370514c92125d07992da99f5b0f621dde31d6ee7b"
+    }
+  },
+  "checkpoints": [
+    {
+      "binary": "campaign-west-bridge-livecost-packed.sav.gz",
+      "binaryHash": "e58f99b6c55410bfee1bdf00d0d4cce2403ba26b1afa8fc64a7153a20585daff",
+      "metadata": "campaign-west-bridge-livecost-packed.json",
+      "metadataHash": "5e5b4b12b9cae14f8782ff8e89ce87a99b310b8de22caf9610ba065ec4493f9c",
+      "stage": "livecost-packed",
+      "tick": 10000,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "binary": "campaign-west-bridge-livecost-cache.sav.gz",
+      "binaryHash": "b86c2750730304f3c22bcc125b1e2f41272342b74cae78ae04ac91ad4ec67058",
+      "metadata": "campaign-west-bridge-livecost-cache.json",
+      "metadataHash": "bfd329b9d90d977737e607f496f94b1962b654f52f197b3d18b88d24e913fca1",
+      "stage": "livecost-cache",
+      "tick": 10130,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "binary": "campaign-west-bridge-livecost-return.sav.gz",
+      "binaryHash": "95651f95771dcb3be9badd069c6bdd4469ef6f21a313cc5b72cc04c9075c8da3",
+      "metadata": "campaign-west-bridge-livecost-return.json",
+      "metadataHash": "e898a4da523ca2deb7acd41b5bdc7b978708852fe24d81babe2e320be3bd6632",
+      "stage": "livecost-return",
+      "tick": 10140,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "binary": "campaign-west-bridge-livecost-unpaid.sav.gz",
+      "binaryHash": "39309b1d5d1d15de7bf392d4f2cb1e703071e3aa147ff70f5d2b348a307d08aa",
+      "metadata": "campaign-west-bridge-livecost-unpaid.json",
+      "metadataHash": "a78f82836065184b15d113d04746d793941adce8e9ec5e922e533fbc1adc98cf",
+      "stage": "livecost-unpaid",
+      "tick": 10320,
+      "zone": "Overworld.3.6.0"
+    }
+  ],
+  "checksPassed": [
+    "ordinary_start",
+    "freight_cost_source",
+    "freight_cost_box",
+    "west_bridge_livecost_camp_return",
+    "freight_cost_returned",
+    "freight_cost_signed_ui",
+    "freight_cost_reload"
+  ],
+  "checksRequired": [
+    "ordinary_start",
+    "freight_cost_source",
+    "freight_cost_box",
+    "west_bridge_livecost_camp_return",
+    "freight_cost_returned",
+    "freight_cost_signed_ui",
+    "freight_cost_reload"
+  ],
+  "complete": true,
+  "diskGraphs": [
+    {
+      "available": 0,
+      "boards": 4,
+      "boxIds": [],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerCash": 192,
+      "campBoxes": [],
+      "cargoBlueprint": "LakePerch",
+      "fare": 6,
+      "file": "campaign-west-bridge-freight-open-held.sav.gz",
+      "fish": "0ed6f45487c1465bb03e6b1e38226312",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "held": 8,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "lifted": true,
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "Collecting",
+      "player": "2699",
+      "playerCash": 0,
+      "post": "morrowfast-west-bridge-loading-point",
+      "price": 2,
+      "seed": 65,
+      "signOwns": 1,
+      "tick": 9990,
+      "tool": true,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerCash": 0,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "available": 0,
+      "boards": 0,
+      "boxIds": [
+        "35456"
+      ],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerCash": 192,
+      "campBoxes": [],
+      "cargoBlueprint": "LakePerch",
+      "fare": 6,
+      "file": "campaign-west-bridge-livecost-packed.sav.gz",
+      "fish": "0ed6f45487c1465bb03e6b1e38226312",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "held": 8,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "lifted": true,
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "Collecting",
+      "player": "2699",
+      "playerCash": 0,
+      "post": "morrowfast-west-bridge-loading-point",
+      "price": 2,
+      "seed": 65,
+      "signOwns": 1,
+      "tick": 10000,
+      "tool": true,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerCash": 0,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "available": 0,
+      "boards": 0,
+      "boxIds": [],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerCash": 192,
+      "campBoxes": [
+        {
+          "contents": [
+            "10179"
+          ],
+          "id": "35456",
+          "placement": 1,
+          "position": "(41, 12)"
+        }
+      ],
+      "cargoBlueprint": "LakePerch",
+      "fare": 6,
+      "file": "campaign-west-bridge-livecost-cache.sav.gz",
+      "fish": "0ed6f45487c1465bb03e6b1e38226312",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "held": 8,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "lifted": true,
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "Collecting",
+      "player": "2699",
+      "playerCash": 0,
+      "post": "morrowfast-west-bridge-loading-point",
+      "price": 2,
+      "seed": 65,
+      "signOwns": 1,
+      "tick": 10130,
+      "tool": false,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerCash": 0,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "available": 0,
+      "boards": 0,
+      "boxIds": [],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerCash": 192,
+      "campBoxes": [
+        {
+          "contents": [],
+          "id": "35456",
+          "placement": 1,
+          "position": "(41, 12)"
+        }
+      ],
+      "cargoBlueprint": "LakePerch",
+      "fare": 6,
+      "file": "campaign-west-bridge-livecost-return.sav.gz",
+      "fish": "0ed6f45487c1465bb03e6b1e38226312",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "held": 8,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "lifted": true,
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "Collecting",
+      "player": "2699",
+      "playerCash": 0,
+      "post": "morrowfast-west-bridge-loading-point",
+      "price": 2,
+      "seed": 65,
+      "signOwns": 1,
+      "tick": 10140,
+      "tool": true,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerCash": 0,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "available": 0,
+      "boards": 0,
+      "boxIds": [],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerCash": 192,
+      "campBoxes": [
+        {
+          "contents": [],
+          "id": "35456",
+          "placement": 1,
+          "position": "(41, 12)"
+        }
+      ],
+      "cargoBlueprint": "LakePerch",
+      "fare": 6,
+      "file": "campaign-west-bridge-livecost-unpaid.sav.gz",
+      "fish": "0ed6f45487c1465bb03e6b1e38226312",
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "held": 8,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "lifted": true,
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "Collecting",
+      "player": "2699",
+      "playerCash": 0,
+      "post": "morrowfast-west-bridge-loading-point",
+      "price": 2,
+      "seed": 65,
+      "signOwns": 1,
+      "tick": 10320,
+      "tool": true,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerCash": 0,
+      "zone": "Overworld.3.6.0"
+    }
+  ],
+  "fatal": null,
+  "graphDiscrepancies": [],
+  "mode": "ordinary-bridge-freight-live-cost",
+  "parentRun": "be4579a496804a058c0fbaa1e8745da0",
+  "physicalObservations": [
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 0,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 0,
+      "mapInputs": 0,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "original held-order fork before spending",
+      "stop": null,
+      "tick": 9990,
+      "timber": 4,
+      "weight": 61,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 9990,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 1,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 1,
+      "mapInputs": 0,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "first three deck boards and the traveler\u2019s board now make the box",
+      "stop": null,
+      "tick": 10000,
+      "timber": 0,
+      "weight": 69,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 10000,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "atlasSteps": 0,
+      "availablePay": 0,
+      "bridge": [
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 23
+        },
+        {
+          "deck": null,
+          "occupants": [],
+          "x": 24
+        },
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [
+            "2699"
+          ],
+          "x": 25
+        }
+      ],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerPurse": 192,
+      "carried": [
+        {
+          "BlueprintName": "WateringGrimoire",
+          "ID": "2700",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CandyCarrotSeed",
+          "ID": "2701",
+          "quantity": 4
+        },
+        {
+          "BlueprintName": "EmberwheatSeed",
+          "ID": "2702",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "DriedMeat",
+          "ID": "2707",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9873",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "10241",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "10242",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Torch",
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "PeatMalletHeadComponent",
+          "ID": "15129",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "KnotflaxCord",
+          "ID": "15127",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CampStill",
+          "ID": "15138",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SumpsievePad",
+          "ID": "23316",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "SumpsieveSeed",
+          "ID": "23318",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "ChoirIron",
+          "ID": "28404",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "GodRecipeBook",
+          "ID": "28405",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Hatchet",
+          "ID": "10179",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CampBox",
+          "ID": "35456",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Dagger",
+          "ID": "2703",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Buckler",
+          "ID": "2704",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Cloak",
+          "ID": "2705",
+          "quantity": 1
+        }
+      ],
+      "carriedBulbs": 0,
+      "deliveredProduce": null,
+      "drams": 0,
+      "escrow": 8,
+      "fishBlueprint": "LakePerch",
+      "fishForSale": 0,
+      "fundedProduce": 8,
+      "hp": 41,
+      "landing": [
+        "morrowfast-terrain:26:15",
+        "morrowfast-west-bridge-loading-point"
+      ],
+      "localInputs": 1,
+      "maxFish": 3,
+      "merchantBoards": 4,
+      "nearby": [],
+      "order": "7f698bb7899f480eb1db76a350278d6b",
+      "orderPhase": "Collecting",
+      "phase": "west-bridge-outing",
+      "player": "2699",
+      "position": "(25, 14)",
+      "produceCounter": "morrowfast-west-bank-produce",
+      "produceInTransit": null,
+      "produceSeller": null,
+      "produceWorker": "morrowfast-owner:west-bank-courier",
+      "seller": "morrowfast-owner:southwest-craftsperson",
+      "sp": 2,
+      "stage": "livecost at the loading square before camp",
+      "stop": null,
+      "tick": 10000,
+      "weight": 69,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerPosition": "(16, 13)",
+      "worldTick": 10000,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "atlasSteps": 1,
+      "availablePay": 0,
+      "bridge": [
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 23
+        },
+        {
+          "deck": null,
+          "occupants": [],
+          "x": 24
+        },
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 25
+        }
+      ],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerPurse": 192,
+      "carried": [
+        {
+          "BlueprintName": "WateringGrimoire",
+          "ID": "2700",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CandyCarrotSeed",
+          "ID": "2701",
+          "quantity": 4
+        },
+        {
+          "BlueprintName": "EmberwheatSeed",
+          "ID": "2702",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "DriedMeat",
+          "ID": "2707",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9873",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "10241",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "10242",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Torch",
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "PeatMalletHeadComponent",
+          "ID": "15129",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "KnotflaxCord",
+          "ID": "15127",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CampStill",
+          "ID": "15138",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SumpsievePad",
+          "ID": "23316",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "SumpsieveSeed",
+          "ID": "23318",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "ChoirIron",
+          "ID": "28404",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "GodRecipeBook",
+          "ID": "28405",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Dagger",
+          "ID": "2703",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Buckler",
+          "ID": "2704",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Cloak",
+          "ID": "2705",
+          "quantity": 1
+        }
+      ],
+      "carriedBulbs": 0,
+      "deliveredProduce": null,
+      "drams": 0,
+      "escrow": 8,
+      "fishBlueprint": "LakePerch",
+      "fishForSale": 0,
+      "fundedProduce": 8,
+      "hp": 41,
+      "landing": [
+        "morrowfast-terrain:26:15",
+        "morrowfast-west-bridge-loading-point"
+      ],
+      "localInputs": 4,
+      "maxFish": 3,
+      "merchantBoards": 4,
+      "nearby": [
+        {
+          "BlueprintName": "SariSnake",
+          "ID": "urqu:-1:s0",
+          "position": "(37, 12)"
+        }
+      ],
+      "order": "7f698bb7899f480eb1db76a350278d6b",
+      "orderPhase": "Collecting",
+      "phase": "west-bridge-outing",
+      "player": "2699",
+      "position": "(40, 12)",
+      "produceCounter": "morrowfast-west-bank-produce",
+      "produceInTransit": null,
+      "produceSeller": null,
+      "produceWorker": "morrowfast-owner:west-bank-courier",
+      "seller": "morrowfast-owner:southwest-craftsperson",
+      "sp": 2,
+      "stage": "livecost left original hatchet in its camp box",
+      "stop": null,
+      "tick": 10050,
+      "weight": 51,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerPosition": "(16, 13)",
+      "worldTick": 10050,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "atlasSteps": 2,
+      "availablePay": 0,
+      "bridge": [
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 23
+        },
+        {
+          "deck": null,
+          "occupants": [],
+          "x": 24
+        },
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 25
+        }
+      ],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerPurse": 192,
+      "carried": [
+        {
+          "BlueprintName": "WateringGrimoire",
+          "ID": "2700",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CandyCarrotSeed",
+          "ID": "2701",
+          "quantity": 4
+        },
+        {
+          "BlueprintName": "EmberwheatSeed",
+          "ID": "2702",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "DriedMeat",
+          "ID": "2707",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9873",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "10241",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "10242",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Torch",
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "PeatMalletHeadComponent",
+          "ID": "15129",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "KnotflaxCord",
+          "ID": "15127",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CampStill",
+          "ID": "15138",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SumpsievePad",
+          "ID": "23316",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "SumpsieveSeed",
+          "ID": "23318",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "ChoirIron",
+          "ID": "28404",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "GodRecipeBook",
+          "ID": "28405",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Dagger",
+          "ID": "2703",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Buckler",
+          "ID": "2704",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Cloak",
+          "ID": "2705",
+          "quantity": 1
+        }
+      ],
+      "carriedBulbs": 0,
+      "deliveredProduce": null,
+      "drams": 0,
+      "escrow": 8,
+      "fishBlueprint": "LakePerch",
+      "fishForSale": 0,
+      "fundedProduce": 8,
+      "hp": 41,
+      "landing": [
+        "morrowfast-terrain:26:15",
+        "morrowfast-west-bridge-loading-point"
+      ],
+      "localInputs": 6,
+      "maxFish": 3,
+      "merchantBoards": 4,
+      "nearby": [],
+      "order": "7f698bb7899f480eb1db76a350278d6b",
+      "orderPhase": "Collecting",
+      "phase": "west-bridge-outing",
+      "player": "2699",
+      "position": "(38, 10)",
+      "produceCounter": "morrowfast-west-bank-produce",
+      "produceInTransit": null,
+      "produceSeller": null,
+      "produceWorker": "morrowfast-owner:west-bank-courier",
+      "seller": "morrowfast-owner:southwest-craftsperson",
+      "sp": 2,
+      "stage": "livecost returned to town without its hatchet",
+      "stop": null,
+      "tick": 10090,
+      "weight": 51,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerPosition": "(16, 13)",
+      "worldTick": 10090,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "after": 57,
+      "arm": "livecost",
+      "before": 57,
+      "box": "35456",
+      "cached": 51,
+      "phase": "west-bridge-recovered",
+      "recovered": true,
+      "site": "(41, 12)",
+      "tool": "10179"
+    },
+    {
+      "atlasSteps": 3,
+      "availablePay": 0,
+      "bridge": [
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 23
+        },
+        {
+          "deck": null,
+          "occupants": [],
+          "x": 24
+        },
+        {
+          "deck": "morrowfast-owner:western-footbridge",
+          "occupants": [],
+          "x": 25
+        }
+      ],
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerPurse": 192,
+      "carried": [
+        {
+          "BlueprintName": "WateringGrimoire",
+          "ID": "2700",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CandyCarrotSeed",
+          "ID": "2701",
+          "quantity": 4
+        },
+        {
+          "BlueprintName": "EmberwheatSeed",
+          "ID": "2702",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "DriedMeat",
+          "ID": "2707",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "9873",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SilverSand",
+          "ID": "10241",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "LiquidFlask",
+          "ID": "10242",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Torch",
+          "ID": "5af19e50c1904d1bae18f0978a67e61a",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "PeatMalletHeadComponent",
+          "ID": "15129",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "KnotflaxCord",
+          "ID": "15127",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "CampStill",
+          "ID": "15138",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "SumpsievePad",
+          "ID": "23316",
+          "quantity": 2
+        },
+        {
+          "BlueprintName": "SumpsieveSeed",
+          "ID": "23318",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "ChoirIron",
+          "ID": "28404",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "GodRecipeBook",
+          "ID": "28405",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Hatchet",
+          "ID": "10179",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Dagger",
+          "ID": "2703",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Buckler",
+          "ID": "2704",
+          "quantity": 1
+        },
+        {
+          "BlueprintName": "Cloak",
+          "ID": "2705",
+          "quantity": 1
+        }
+      ],
+      "carriedBulbs": 0,
+      "deliveredProduce": null,
+      "drams": 0,
+      "escrow": 8,
+      "fishBlueprint": "LakePerch",
+      "fishForSale": 0,
+      "fundedProduce": 8,
+      "hp": 41,
+      "landing": [
+        "morrowfast-terrain:26:15",
+        "morrowfast-west-bridge-loading-point"
+      ],
+      "localInputs": 9,
+      "maxFish": 3,
+      "merchantBoards": 4,
+      "nearby": [
+        {
+          "BlueprintName": "SariSnake",
+          "ID": "urqu:-1:s0",
+          "position": "(38, 12)"
+        }
+      ],
+      "order": "7f698bb7899f480eb1db76a350278d6b",
+      "orderPhase": "Collecting",
+      "phase": "west-bridge-outing",
+      "player": "2699",
+      "position": "(40, 12)",
+      "produceCounter": "morrowfast-west-bank-produce",
+      "produceInTransit": null,
+      "produceSeller": null,
+      "produceWorker": "morrowfast-owner:west-bank-courier",
+      "seller": "morrowfast-owner:southwest-craftsperson",
+      "sp": 2,
+      "stage": "livecost recovered the cached tool",
+      "stop": null,
+      "tick": 10140,
+      "weight": 57,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerPosition": "(16, 13)",
+      "worldTick": 10140,
+      "zone": "Overworld.4.5.0"
+    },
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 0,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 25,
+      "mapInputs": 4,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "back on the east planks after using the new box at camp",
+      "stop": null,
+      "tick": 10320,
+      "timber": 0,
+      "weight": 57,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 10320,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "camp": "Overworld.4.5.0",
+      "campAt": "(41, 12)",
+      "campBox": "35456",
+      "current": true,
+      "currentTraveler": "2699",
+      "installed": "Installed",
+      "phase": "freight-cost-camp",
+      "placement": 1,
+      "stage": "returned",
+      "tick": 10320,
+      "timber": 0,
+      "tool": "10179"
+    },
+    {
+      "phase": "freight-cost-menu",
+      "playerAt": "(25, 14)",
+      "reader": null,
+      "rows": [
+        {
+          "Command": "MerchantPickupCancel|7f698bb7899f480eb1db76a350278d6b",
+          "DisabledReason": "",
+          "Display": "cancel pickup",
+          "Name": "Cancel merchant pickup"
+        },
+        {
+          "Command": "Examine",
+          "DisabledReason": "",
+          "Display": "examine",
+          "Name": "Examine"
+        },
+        {
+          "Command": "ToolGroup|pour",
+          "DisabledReason": "",
+          "Display": "pour >>",
+          "Name": "ToolGroup"
+        },
+        {
+          "Command": "ScatterGrit|Overworld.3.6.0|25|14|26|15|1",
+          "DisabledReason": "",
+          "Display": "scatter grit southeast (1 item) [silver sand]",
+          "Name": "ScatterGrit"
+        },
+        {
+          "Command": "PickCell",
+          "DisabledReason": "",
+          "Display": "<< everything here",
+          "Name": "PickCell"
+        }
+      ],
+      "stage": "freight-cost",
+      "status": [
+        "1 lake perch reserved in the loading point.",
+        "Payment held: 2 drams. Ready after delivery to Sella Kettle.",
+        "The porter needs a clear loading spot and a walk back.",
+        "You can cancel at the loading point or with the buyer."
+      ],
+      "supported": true,
+      "target": "morrowfast-west-bridge-loading-point",
+      "tick": 10320
+    },
+    {
+      "phase": "freight-cost-menu",
+      "playerAt": "(25, 14)",
+      "rows": [
+        {
+          "Command": "Disabled:bay-work-unavailable",
+          "DisabledReason": "Carry three sound salvaged timber to relay the bay. You have 0.",
+          "Display": "relay the middle bay (3 timber, reopen both lanes)",
+          "Name": "RelayMorrowfastBridgeBay"
+        },
+        {
+          "Command": "ClearMorrowfastProp",
+          "DisabledReason": "",
+          "Display": "remove component",
+          "Name": "Clear"
+        },
+        {
+          "Command": "Examine",
+          "DisabledReason": "",
+          "Display": "examine",
+          "Name": "Examine"
+        },
+        {
+          "Command": "FillLiquidVessel|morrowfast-terrain%3A24%3A14|water",
+          "DisabledReason": "",
+          "Display": "fill with water (24,14) [liquid flask]",
+          "Name": "FillLiquid"
+        },
+        {
+          "Command": "PickCell",
+          "DisabledReason": "",
+          "Display": "<< everything here",
+          "Name": "PickCell"
+        }
+      ],
+      "stage": "freight-cost",
+      "status": [
+        "On the ground: water"
+      ],
+      "supported": true,
+      "target": "morrowfast-owner:western-footbridge",
+      "tick": 10320
+    },
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 0,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 25,
+      "mapInputs": 4,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "freight-cost examined the public sign and the bridge",
+      "stop": null,
+      "tick": 10320,
+      "timber": 0,
+      "weight": 57,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 10320,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "camp": "Overworld.4.5.0",
+      "campAt": "(41, 12)",
+      "campBox": "35456",
+      "current": true,
+      "currentTraveler": "2699",
+      "installed": "Installed",
+      "phase": "freight-cost-camp",
+      "placement": 1,
+      "stage": "after F6",
+      "tick": 10320,
+      "timber": 0,
+      "tool": "10179"
+    },
+    {
+      "phase": "freight-cost-menu",
+      "playerAt": "(25, 14)",
+      "reader": null,
+      "rows": [
+        {
+          "Command": "MerchantPickupCancel|7f698bb7899f480eb1db76a350278d6b",
+          "DisabledReason": "",
+          "Display": "cancel pickup",
+          "Name": "Cancel merchant pickup"
+        },
+        {
+          "Command": "Examine",
+          "DisabledReason": "",
+          "Display": "examine",
+          "Name": "Examine"
+        },
+        {
+          "Command": "ToolGroup|pour",
+          "DisabledReason": "",
+          "Display": "pour >>",
+          "Name": "ToolGroup"
+        },
+        {
+          "Command": "ScatterGrit|Overworld.3.6.0|25|14|26|15|1",
+          "DisabledReason": "",
+          "Display": "scatter grit southeast (1 item) [silver sand]",
+          "Name": "ScatterGrit"
+        },
+        {
+          "Command": "PickCell",
+          "DisabledReason": "",
+          "Display": "<< everything here",
+          "Name": "PickCell"
+        }
+      ],
+      "stage": "freight-cost-reloaded",
+      "status": [
+        "1 lake perch reserved in the loading point.",
+        "Payment held: 2 drams. Ready after delivery to Sella Kettle.",
+        "The porter needs a clear loading spot and a walk back.",
+        "You can cancel at the loading point or with the buyer."
+      ],
+      "supported": true,
+      "target": "morrowfast-west-bridge-loading-point",
+      "tick": 10320
+    },
+    {
+      "phase": "freight-cost-menu",
+      "playerAt": "(25, 14)",
+      "rows": [
+        {
+          "Command": "Disabled:bay-work-unavailable",
+          "DisabledReason": "Carry three sound salvaged timber to relay the bay. You have 0.",
+          "Display": "relay the middle bay (3 timber, reopen both lanes)",
+          "Name": "RelayMorrowfastBridgeBay"
+        },
+        {
+          "Command": "ClearMorrowfastProp",
+          "DisabledReason": "",
+          "Display": "remove component",
+          "Name": "Clear"
+        },
+        {
+          "Command": "Examine",
+          "DisabledReason": "",
+          "Display": "examine",
+          "Name": "Examine"
+        },
+        {
+          "Command": "FillLiquidVessel|morrowfast-terrain%3A24%3A14|water",
+          "DisabledReason": "",
+          "Display": "fill with water (24,14) [liquid flask]",
+          "Name": "FillLiquid"
+        },
+        {
+          "Command": "PickCell",
+          "DisabledReason": "",
+          "Display": "<< everything here",
+          "Name": "PickCell"
+        }
+      ],
+      "stage": "freight-cost-reloaded",
+      "status": [
+        "On the ground: water"
+      ],
+      "supported": true,
+      "target": "morrowfast-owner:western-footbridge",
+      "tick": 10320
+    },
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 0,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 25,
+      "mapInputs": 4,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "freight-cost-reloaded examined the public sign and the bridge",
+      "stop": null,
+      "tick": 10320,
+      "timber": 0,
+      "weight": 57,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 10320,
+      "zone": "Overworld.3.6.0"
+    },
+    {
+      "at": "(25, 14)",
+      "availablePay": 0,
+      "boxes": 0,
+      "buyer": "morrowfast-owner:southern-food-vendor",
+      "buyerAt": "(47, 20)",
+      "buyerPurse": 192,
+      "cargo": "0ed6f45487c1465bb03e6b1e38226312",
+      "fare": 6,
+      "fishPacked": 0,
+      "held": 8,
+      "hp": 41,
+      "id": "7f698bb7899f480eb1db76a350278d6b",
+      "landing": "(26, 14)",
+      "lifted": true,
+      "localInputs": 25,
+      "mapInputs": 4,
+      "note": "The porter needs a clear loading spot and a walk back.",
+      "orderPhase": "Collecting",
+      "owner": "morrowfast-west-bridge-loading-point",
+      "phase": "west-bridge-public-freight",
+      "player": "2699",
+      "playerPurse": 0,
+      "price": 2,
+      "sign": "morrowfast-west-bridge-loading-point",
+      "stage": "after reloading the earned unpaid return",
+      "stop": null,
+      "tick": 10320,
+      "timber": 0,
+      "weight": 57,
+      "worker": "morrowfast-owner:west-bank-courier",
+      "workerAt": "(16, 13)",
+      "workerPurse": 0,
+      "workerVisible": true,
+      "world": 10320,
+      "zone": "Overworld.3.6.0"
+    }
+  ],
+  "reportRaw": {
+    "bytes": 326214,
+    "sha256": "18a806c8c83d1b0e0ed0d83abd5db834b04dd53c0e2ca307a3dfd7de3d697bc9"
+  },
+  "runId": "26f315e754f44162b931f4caf0967dd0",
+  "screenshots": [
+    {
+      "bytes": 334853,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "opening-00-build-picker.png",
+      "sha256": "c4ae9f1c20a68fefe089ae0e2dad889071b81bf5c5d733b9e59e57f6239fd68c"
+    },
+    {
+      "bytes": 207502,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "west-bridge-livecost-camp-contents.png",
+      "sha256": "501ff3bb2111d1b395fca3948dd751a62f35093a27e4161f300f52c168b618a5"
+    },
+    {
+      "bytes": 171260,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "west-bridge-livecost-camp-return.png",
+      "sha256": "a45883faf5f98b5d0722592370514c92125d07992da99f5b0f621dde31d6ee7b"
+    },
+    {
+      "bytes": 233498,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "freight-cost-sign.png",
+      "sha256": "d2b9d2a52c04b8bc0729187692327b71aed7ad2e93fc296c87fa22f26a7bf3a8"
+    },
+    {
+      "bytes": 219758,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "freight-cost-bridge.png",
+      "sha256": "136e06c2e53bdc1e1d4ffb3ad136248fe481c61631b370ea0ff6d0fae10e630e"
+    },
+    {
+      "bytes": 233529,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "freight-cost-reloaded-sign.png",
+      "sha256": "4d89f5180c1ba82a52c9b652b68ab65d9bcaa6dd1e714506cf61aa89ba0122dc"
+    },
+    {
+      "bytes": 219653,
+      "dimensions": [
+        2311,
+        1173
+      ],
+      "filename": "freight-cost-reloaded-bridge.png",
+      "sha256": "e0d61c82666517f5b767fe6e3fa8746cf3f52ea55f29489683066bccd35284ed"
+    }
+  ],
+  "sourcePair": {
+    "binaryHash": "1ba8d40dfc937e9ceba5bb02d3ed87598fd8707a55783d626ed476489c405237",
+    "game": "c6079358f8fc4e4d83fd8416612932e3",
+    "metadataHash": "f273fefd6dcfab7f7c859cac799e1f1024ddedd5de2ba8a679be7e6f9bd00a41",
+    "observedLoad": true,
+    "relativeToEvidence": "freight/earned-order/campaign-west-bridge-freight-open-held",
+    "tick": 9990,
+    "zone": "Overworld.3.6.0"
+  },
+  "unexpectedErrors": 0
+}

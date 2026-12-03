@@ -79,7 +79,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-017
 
-**IN PROGRESS.** The camp traveler bought a real Tine perch and booked it at the east-bank public sign. Lifting early held the fish at the sign through 24 paid waits and a reload. Relaying reopened the job. Waiting twelve turns before lifting kept the two-dram sale, Mira’s six-dram wage and a working wild-camp box. The remaining branch continues the actual early gap and spends the boards on camp while leaving the job blocked. Dedicated checkout `/tmp/coo-dl017`. [Matched earned order](evidence/2026-12-03-west-bridge/freight/README.md) · [Alternative supplies](evidence/2026-12-03-west-bridge/native-field.md) · [Loaded west-bank freight](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
+**READY_FOR_REVIEW.** Three native branches used the same traveler’s funded public-sign order. Spending the early boards made a working remote camp box and left the perch at the sign with eight drams held after returning and reloading. Relaying instead let Mira deliver it. Waiting twelve turns before lifting preserved both the camp box and the sale. Barter and a more dangerous field trip both keep the deck intact. The reviewer can now assess this choice against the DL-017 brief. The campaign has no builder-owned verification step outstanding. Dedicated checkout `/tmp/coo-dl017`. [Campaign result and limits](DL-017.md#submitted-result) · [Menus, saves and three keyboard branches](evidence/2026-12-03-west-bridge/freight/README.md) · [West-bank cargo timing](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
 
 ## DL-016 · Accepted within its registered scope
 
