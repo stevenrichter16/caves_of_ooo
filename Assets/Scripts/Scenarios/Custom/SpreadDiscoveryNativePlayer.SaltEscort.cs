@@ -516,7 +516,7 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             EscortRecord(_saltEscortStop ?? "ordinary dismissal and return complete");
             Check("salt_escort_observed_outcome", !_escortDismissUnverified && (_saltEscortStop != null || EscortCanonical(EscortGuest) && !EscortMember(EscortGuest)));
-            yield return SaltBank(_saltEscortReentry ? "escort-reentry-outcome" : _saltEscortNorth ? "escort-north-outcome" : "escort-outcome");
+            yield return SaltBank(_saltRendezvous ? "rendezvous-outcome" : _saltEscortReentry ? "escort-reentry-outcome" : _saltEscortNorth ? "escort-north-outcome" : "escort-outcome");
             var formerPlayer = Player;
             string before = Zone.ZoneID, localId = EscortGuest?.ID;
             bool member = EscortMember(EscortGuest);
