@@ -21,8 +21,7 @@ namespace CavesOfOoo.Core
    {
     // Spent allowance is saved history, not a promise that its old row remains.
     if(grazer.Fed)return "It has cropped its fill and leaves the remaining wheat alone.";
-    if(grazer.Food!=grazer.ReservedRow&&RipeAt(grazer.Food,zone,grazer.FoodX,grazer.FoodY)
-      &&RipeAt(grazer.ReservedRow,zone,grazer.ReservedX,grazer.ReservedY))
+    if(grazer.CurrentFood(zone))
      return "It noses toward a particular ripe patch and shies from close approach.";
    }
    var territory=owner.GetPart<SpreadTerritoryPart>();
@@ -40,13 +39,6 @@ namespace CavesOfOoo.Core
     }
    }
    return null;
-  }
-  static bool RipeAt(Entity row,Zone zone,int x,int y)
-  {
-   if(!SpreadActorContext.Ground(row,zone)||row.BlueprintName!="RipeCropRow")return false;
-   var field=row.GetPart<FieldHarvestPart>();var cell=zone.GetEntityCell(row);
-   return cell.X==x&&cell.Y==y&&field!=null&&field.ParentEntity==row&&!field.Harvested
-    &&row.GetPart<RenderPart>()?.ParentEntity==row&&row.GetPart<ExaminablePart>()?.ParentEntity==row;
   }
  }
 }

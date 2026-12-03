@@ -49,7 +49,9 @@ builder-owned handoff and use a current revision guard for future updates.
 
 ## Current campaign · DL-012
 
-**IN_PROGRESS.** [Who gets the last standing row?](DL-012.md) registers the seed gleaner and the penned grazer as competing users of one real ripe row. The three matched choices are leaving it for portable seed, opening the gate and withdrawing, or taking edible grain now. The dedicated source checkout is `/tmp/coo-dl012`. The 11 baseline Unity cases precede the new mechanic. See issue #14 for exact published revisions and current ownership.
+**COMPLETE within the registered scope.** The dusk gleaner and the hungry penned grazer can each consume the same standing emberwheat. From one seed-64 Duelist save, the player cut the southern traveler row for one grain, opened the gate early and withdrew. The grazer ate the outside row by tick 340 and left hoofprints. After loading the original save, the player kept the gate shut, spent both starting seeds planting in the glade and returned. At tick 650 the player found beaten husks and one planting seed, used it for a third bed and recovered all three plants after F5/F6. A third, assisted comparison cut the contested row first and ate its grain. [Campaign](DL-012.md) · [Evidence and failed comparisons](evidence/2026-12-02-pen-competition/README.md)
+
+The final scripted keyboard trip passed 13/13 checks over 80 local inputs and three map steps. The Unity regression selection passed 540 cases across 22 fixtures and skipped one explicit gold-file generator. The trip used route knowledge, local NPC turns and same-process save/load. Unaided discovery and fresh-process native continuation remain open. The dedicated source checkout is `/tmp/coo-dl012` and the verification clone is `/tmp/coo-design-verification-20261201/clone`. See issue #14 for exact published revisions and current ownership. [Final keyboard report](evidence/2026-12-02-pen-competition/matched-native-final.json.gz) · [Final Unity results](evidence/2026-12-02-pen-competition/native-final-regression.json.gz)
 
 ## Previous campaign · DL-011
 

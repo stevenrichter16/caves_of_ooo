@@ -81,7 +81,16 @@ namespace CavesOfOoo.Tests
                 Assert.AreNotSame(target, reserve);
                 var from = zone.GetEntityPosition(worker);
                 var to = zone.GetEntityPosition(target);
-                Assert.GreaterOrEqual(Math.Max(Math.Abs(from.x - to.x), Math.Abs(from.y - to.y)), 3);
+                var home = zone.GetEntityPosition(grazer);
+                // The grazer may stand on either side of the direct walk from
+                // its pen to the heads. A waiting villager frightens it within three tiles.
+                for (int x = home.x; x <= to.x + 1; x++)
+                    for (int y = to.y - 1; y <= to.y + 1; y++)
+                        Assert.Greater(AIHelpers.ChebyshevDistance(from.x, from.y, x, y), 3);
+                var path = FindPath.Search(zone, from.x, from.y, to.x, to.y, maxNodes: 192, actor: worker, contactTarget: target);
+                Assert.True(path.Usable);
+                Assert.GreaterOrEqual(path.Steps.Count, 4, "The worker must walk to the heads from the waiting spot.");
+                TestContext.Out.WriteLine($"seed {seed}, pen centre {home}, worker {from}, steps to harvesting position {path.Steps.Count}");
                 Assert.True(worker.GetPart<BrainPart>().Passive);
                 Assert.AreEqual("pen-side emberwheat row", target.GetPart<RenderPart>().DisplayName);
                 Assert.AreEqual("travellers' emberwheat row", reserve.GetPart<RenderPart>().DisplayName);

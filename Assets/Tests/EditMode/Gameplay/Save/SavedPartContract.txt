@@ -437,6 +437,7 @@ Part CavesOfOoo.Core.GrapplePart | reflected
   WaterRadius:System.Int32
 Part CavesOfOoo.Core.GrazerPenPart | reflected
   Gate:CavesOfOoo.Core.Entity
+  TravellerReserve:System.Boolean
 Part CavesOfOoo.Core.GreatdewSnarePart | reflected
   ConsumeOnTrigger:System.Boolean
   Corrosion:System.Single

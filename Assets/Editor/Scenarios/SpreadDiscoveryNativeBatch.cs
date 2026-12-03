@@ -186,7 +186,7 @@ namespace CavesOfOoo.Editor
             if (driver != null && driver.Finished)
             {
                 driver.SetUnexpectedErrors(SessionState.GetInt(Prefix + "errors", 0));
-                Finish(driver.Failures == 0 ? 0 : 1); return;
+                Finish(driver.NativeResultPassed ? 0 : 1); return;
             }
             if (EditorApplication.timeSinceStartup > SessionState.GetFloat(Prefix + "deadline", 0))
             {

@@ -28,13 +28,18 @@ namespace CavesOfOoo.Core
                 specs.Add((x==2&&y==0?"FrontierPenGate":"Hedge",x,y,x==2&&y==0?"pen-gate":"pen-hedge"));
             specs.Add(("ReedbackGrazer",0,0,"pen-grazer")); specs.Add(("RipeCropRow",4,0,"pen-forage")); specs.Add(("RipeCropRow",4,2,"pen-reserved-row"));
             bool hasGleaner = p.Manager.Exploration.Version >= SeedGleanerVersion;
+            const int gleanerX = 5, gleanerY = -5;
             if (hasGleaner)
-                specs.Add(("Villager", 5, -3, "pen-seed-gleaner"));
+                specs.Add(("Villager", gleanerX, gleanerY, "pen-seed-gleaner"));
             (int x,int y)? found=null;
             foreach(var at in from y in Enumerable.Range(5,15) from x in Enumerable.Range(7,66) orderby Math.Abs(x-58)+Math.Abs(y-16),y,x select(x,y))
             {
                 bool clear=true;for(int y=-3;y<=3&&clear;y++)for(int x=-3;x<=5;x++)if(!p.Free(at.x+x,at.y+y)){clear=false;break;}
                 if(!clear)continue;
+                // The waiting gleaner stays beyond the grazer's flight radius.
+                // One clear step south connects their spot to the pen's open ground.
+                if (hasGleaner && (!p.Free(at.x + gleanerX, at.y + gleanerY)
+                    || !p.Free(at.x + gleanerX, at.y + gleanerY + 1))) continue;
                 var cells=specs.Where(s=>s.bp!="RipeCropRow").Select(s=>(at.x+s.x,at.y+s.y)).ToArray();
                 if(!p.Preserves(cells))continue; found=at;break;
             }
@@ -46,7 +51,7 @@ namespace CavesOfOoo.Core
                 if(s.role=="pen-gate")gate=e;if(s.role=="pen-grazer")grazer=e;if(s.role=="pen-forage")food=e;if(s.role=="pen-reserved-row")reserve=e;
                 if (s.role == "pen-seed-gleaner") gleaner = e;
             }
-            var penned=new GrazerPenPart{Gate=gate};grazer.AddPart(penned);
+            grazer.AddPart(new GrazerPenPart { Gate = gate, TravellerReserve = hasGleaner });
             if (hasGleaner)
             {
                 var brain = gleaner.GetPart<BrainPart>();
@@ -58,7 +63,7 @@ namespace CavesOfOoo.Core
                 reserve.GetPart<RenderPart>().DisplayName = "travellers' emberwheat row";
                 gleaner.AddPart(new PenSeedGleanerPart());
                 p.Explain(gleaner, "A short threshing flail hangs from the gleaner’s belt. A tie on the southern row marks it for travellers.");
-                p.Explain(gate, "A tally hangs from the latch. The heads straight ahead can be gathered for grain. From dusk the gleaner comes to thresh them and leaves planting seed on the stubble. Open the gate and stand back if you want the grazer to have the heads instead. The southern row is for travellers.");
+                p.Explain(gate, "A tally hangs from the latch. Cut the heads ahead for grain. To feed the grazer, open early and stand back. Nearby people scare it away. From dusk the gleaner threshes any heads left and leaves planting seed on the stubble. The southern row is for travellers.");
                 p.Explain(food, "The tally gives the gleaner this row from dusk, if any heads remain. Gather it by hand for grain, or let the grazer out to feed.");
                 p.Explain(reserve, "A separate tie marks this row for travellers. The pen gleaner works the row opposite the gate.");
             }
@@ -122,6 +127,7 @@ namespace CavesOfOoo.Core
     {
         public override string Name=>"GrazerPen";
         public Entity Gate;
+        public bool TravellerReserve;
         internal bool Closed(Zone zone)=>Gate!=null&&Gate.SpatialZone==zone&&zone.GetEntityCell(Gate)!=null
             &&Gate.GetPart<DoorPart>()?.IsClosed==true&&Gate.GetPart<DestructiblePart>()?.Gone!=true;
     }

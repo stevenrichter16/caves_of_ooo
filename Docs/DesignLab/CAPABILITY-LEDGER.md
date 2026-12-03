@@ -6,6 +6,16 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-012 · Two actors compete for the last standing row
+
+| Question | Evidence and limits |
+|---|---|
+| Can a player change which actor gets the same finite crop? | In the seed-64 keyboard run the player read the worker and gate, harvested the separate traveler row, opened early and withdrew. The hungry grazer ate the outside row by tick 340. The player saw hoofprints and kept one grain. Replaying the same checkpoint with the gate closed left those heads available to the gleaner after dusk. A third, assisted comparison cut the contested row for immediate food, leaving neither actor a harvest. |
+| When is leaving the row worthwhile? | During the closed-gate excursion the player harvested two grains and used both starting seeds on two glade beds. The worker acted on scheduled local turns after the player returned. At tick 650 the stubble showed beaten husks and held one seed. The player planted that seed at the pen. F5/F6 restored the three new plants and the spent row. |
+| What did play change? | At the earlier waiting post, the grazer repeatedly fled the nearby worker even with the gate open and the player clear. The turn trace led to moving the worker’s waiting post outside the grazer’s flight radius. A separate comparison exposed a dependency on the traveler row still standing. Revising the new pen let the grazer eat after the player had cut that independent row. |
+
+The scripted keyboard route passed 13/13 checks using full-map knowledge, 80 local inputs and three map steps. The replays restore the starting resource graph and allow later AI rolls to differ. The assisted three-way comparison scheduled the player and the two competitors from beside the gate. Human discovery, fresh-process native continuation and balance across seeds remain open. [Campaign](DL-012.md) · [Native keyboard report](evidence/2026-12-02-pen-competition/matched-native-final.json.gz) · [Earlier gate flight trace](evidence/2026-12-02-pen-competition/gate-flight-trace.json.gz) · [Core comparisons and evidence](evidence/2026-12-02-pen-competition/README.md)
+
 ## DL-011 · Planning a return harvest
 
 | Question | Evidence and limits |

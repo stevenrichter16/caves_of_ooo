@@ -109,7 +109,7 @@ namespace CavesOfOoo.Core
         {
             if (Configured || Fed || ParentEntity == null || ParentEntity.GetPart<SpreadGrazerPart>() != this
                 || !SpreadActorContext.Actor(ParentEntity, zone, out _) || targetRow == reservedRow
-                || !Ripe(targetRow, zone) || !Ripe(reservedRow, zone)) return false;
+                || !ValidRow(targetRow, zone, false) || !ValidRow(reservedRow, zone, false)) return false;
             var food = zone.GetEntityCell(targetRow); var reserve = zone.GetEntityCell(reservedRow);
             var at = zone.GetEntityCell(ParentEntity);
             // The reserved row is player supply, not an animal travel destination.
@@ -151,14 +151,12 @@ namespace CavesOfOoo.Core
                 field.ConsumeByGrazer();
                 // Dirty-view subscribers run after consumption. Revalidate before
                 // publishing the gesture; never turn it into another game action.
-                if(ParentEntity==actor && actor.GetPart<SpreadGrazerPart>()==this && Configured && Fed
-                    && Food==meal && ReservedRow==reserve && ZoneID==zone.ZoneID
+                if(ParentEntity==actor && actor.GetPart<SpreadGrazerPart>()==this
+                    && Food==meal && ReservedRow==reserve && CurrentFood(zone, afterFeeding: true)
                     && SpreadActorContext.Actor(actor,zone,out var currentBrain) && currentBrain==brain
-                    && zone.GetEntityCell(actor)==here && SpreadActorContext.Ground(meal,zone)
-                    && zone.GetEntityCell(meal)==mealCell && mealCell.X==FoodX && mealCell.Y==FoodY
-                    && meal.BlueprintName=="RipeCropRow" && meal.GetPart<FieldHarvestPart>()==field && field.ParentEntity==meal && field.Harvested
-                    && Ripe(reserve,zone) && reserve.GetPart<FieldHarvestPart>()==reserveField
-                    && zone.GetEntityCell(reserve)==reserveCell && reserveCell.X==ReservedX && reserveCell.Y==ReservedY)
+                    && zone.GetEntityCell(actor)==here && zone.GetEntityCell(meal)==mealCell
+                    && zone.GetEntityCell(reserve)==reserveCell && meal.GetPart<FieldHarvestPart>()==field
+                    && reserve.GetPart<FieldHarvestPart>()==reserveField)
                     EntityVisualHooks.EmitInteraction(actor,meal,zone);
             }
             else
@@ -168,19 +166,24 @@ namespace CavesOfOoo.Core
             }
             return true;
         }
-        bool CurrentFood(Zone zone)
+        internal bool CurrentFood(Zone zone, bool afterFeeding = false)
         {
-            if (!Configured || Fed || ZoneID != zone.ZoneID || Food == ReservedRow
-                || !Ripe(Food, zone) || !Ripe(ReservedRow, zone)) return false;
+            if (!Configured || Fed != afterFeeding || zone == null || ZoneID != zone.ZoneID || Food == ReservedRow
+                || !ValidRow(Food, zone, afterFeeding)) return false;
+            // Travellers may have cut their own row. Its original owner and plot
+            // still identify this pair, and only Food may ever be consumed.
+            var pen = ParentEntity?.GetPart<GrazerPenPart>();
+            bool travellerReserve = pen != null && pen.ParentEntity == ParentEntity && pen.TravellerReserve;
+            if (!ValidRow(ReservedRow, zone, travellerReserve ? (bool?)null : false)) return false;
             var food = zone.GetEntityCell(Food); var reserve = zone.GetEntityCell(ReservedRow);
             return food.X == FoodX && food.Y == FoodY && reserve.X == ReservedX && reserve.Y == ReservedY;
         }
-        static bool Ripe(Entity row, Zone zone)
+        static bool ValidRow(Entity row, Zone zone, bool? expectedHarvested)
         {
             if (!SpreadActorContext.Ground(row, zone) || row.BlueprintName != "RipeCropRow") return false;
             var field = row.GetPart<FieldHarvestPart>();
             var render = row.GetPart<RenderPart>(); var examine = row.GetPart<ExaminablePart>();
-            return field != null && field.ParentEntity == row && !field.Harvested
+            return field != null && field.ParentEntity == row && (!expectedHarvested.HasValue || field.Harvested == expectedHarvested.Value)
                 && render != null && render.ParentEntity == row && examine != null && examine.ParentEntity == row;
         }
     }
