@@ -9,7 +9,7 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     public sealed partial class SpreadDiscoveryNativePlayer
     {
-        bool _wetHurlerFirstPoint;
+        bool _wetHurlerFirstPoint, _hurlerSourceBanked;
         const string DrivingChild="Throwing_DrivingThrow", SplashChild="Throwing_FocusedSplash";
         const string HurlerPointIntent="Earn one unspent point as the original seed 29 Hurler, look for a lawful heavy throwable, save on arrival at the wet crossing and compare both one-point purchases in the native Field Manual.";
         const string HurlerPointLimits="Guided finite-source progression and a matched F5/F6 purchase comparison. Stock is inspected in visited locations only. An offered skill, successful purchase, and an available item do not by themselves establish a tactical payoff.";
@@ -30,8 +30,28 @@ namespace CavesOfOoo.Scenarios.Custom
         Entity[] HurlerHeavyPack()=>Player.GetPart<InventoryPart>().Objects.Concat(Player.GetPart<InventoryPart>().EquippedItems.Values)
             .Distinct().Where(i=>Owns(Player,i) && HurlerHeavy(i)).OrderBy(i=>i.ID).ToArray();
 
+        IEnumerator HurlerRetainSource(string milestone)
+        {
+            yield return CutbankSave("hurler-"+milestone);
+            var info=SaveGameService.GetSaveInfo("Quick");
+            string metadata=Path.ChangeExtension(Path.ChangeExtension(SaveFile(),null),".json");
+            Require(File.Exists(metadata),"the earned F5 has its real native metadata");
+            string companion=Path.ChangeExtension(Path.ChangeExtension(_cutbankComparisonSave,null),".json");
+            File.Copy(metadata,companion,false);
+            _observations.Add(new{phase="hurler-earned-save",milestone,game=info.GameID,tick=Tick,zone=Zone.ZoneID,
+                at=Zone.GetEntityPosition(Player).ToString(),sp=Player.GetStatValue("SP"),awards=Player.GetPart<ConnectedSpreadProgressPart>()?.Awards,
+                checkpoint=Path.GetFileName(_cutbankComparisonSave),metadata=Path.GetFileName(companion),sha256=_checkpointHash});
+            WriteReport();
+        }
+
         IEnumerator HurlerProgressWalk(Func<Cell,bool> goal,int budget)
         {
+            if(!_hurlerSourceBanked && Player.GetPart<ConnectedSpreadProgressPart>()?.Awards==15 && Player.GetStatValue("SP")>=1)
+            {
+                yield return HurlerRetainSource("first-point-at-source");
+                _hurlerSourceBanked=true;
+            }
+            int occupiedWaits=0;
             for(int i=0;i<budget;i++)
             {
                 Require(At!=null && Player.GetStatValue("Hitpoints")>0,"the traveling Hurler is still standing");
@@ -40,6 +60,26 @@ namespace CavesOfOoo.Scenarios.Custom
                 var path=cautious ?? PathTo(goal,clearance:0);
                 var guard=Threats(Zone).Where(e=>SpatialQuery.Distance(Zone,Player,e)==1)
                     .OrderBy(e=>e.GetStatValue("Hitpoints")).ThenBy(e=>e.ID).FirstOrDefault();
+                if(path==null && guard==null)
+                {
+                    var occupier=Zone.GetReadOnlyEntities().FirstOrDefault(e=>e!=Player && e.HasTag("Creature") && !CombatSystem.IsDeathHandled(e)
+                        && Zone.GetEntityCell(e) is Cell c && goal(c));
+                    if(occupier!=null)
+                    {
+                        bool Near(Cell c)=>SpatialQuery.DistanceToCell(Zone,occupier,c.X,c.Y)<=1;
+                        _observations.Add(new{phase="hurler-occupied-destination",zone=Zone.ZoneID,tick=Tick,occupier=occupier.ID,occupier.BlueprintName,
+                            target=Zone.GetEntityPosition(occupier).ToString(),origin=Zone.GetEntityPosition(Player).ToString()});
+                        if(Near(At))
+                        {
+                            Require(occupiedWaits<16,"the ordinary occupant cleared the objective within sixteen paid waits");
+                            occupiedWaits++;
+                            yield return Paid(Tap(UnityEngine.InputSystem.Key.Period),"local","hurler-wait-for-occupied-destination");
+                            continue;
+                        }
+                        cautious=PathTo(Near);
+                        path=cautious ?? PathTo(Near,clearance:0);
+                    }
+                }
                 if(guard!=null && Player.GetStatValue("Hitpoints")<=20 && Packed("HealingTonic")>0)
                 {
                     var tonic=Player.GetPart<InventoryPart>().Objects.First(e=>e.BlueprintName=="HealingTonic");
@@ -75,6 +115,36 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator HurlerFindHeavy()
         {
+            if(HurlerHeavyPack().Length>0)yield break;
+            const string cudgelZone="Overworld.13.10.0";
+            int tripTick=Tick,tripActions=NaturalActions;
+            yield return TravelSurface(cudgelZone);
+            var floor=Zone.GetCell(32,14);
+            var cudgel=floor.Objects.SingleOrDefault(item=>item.BlueprintName=="Cudgel" && item.SpatialZone==Zone
+                && item.GetPart<PhysicsPart>() is PhysicsPart physics && physics.Takeable && physics.InInventory==null && physics.Equipped==null
+                && !item.HasTag("Owned") && !item.HasTag("QuestItem") && HurlerHeavy(item));
+            _observations.Add(new{phase="hurler-loose-heavy-source",zone=cudgelZone,x=floor.X,y=floor.Y,tick=Tick,
+                physicallyPresent=cudgel!=null,observed=cudgel?.ID,owners=floor.Objects.Select(e=>e.BlueprintName+"#"+e.ID).ToArray()});
+            if(cudgel!=null)
+            {
+                yield return HurlerProgressWalk(c=>c==floor,160);
+                bool stillHere=cudgel.SpatialZone==Zone && Zone.GetEntityCell(cudgel)==floor
+                    && InventorySystem.GetTakeableItemsAtFeet(Player,Zone).Contains(cudgel);
+                if(stillHere)
+                {
+                    int purse=TradeSystem.GetDrams(Player),count=Packed("Cudgel"),hp=Player.GetStatValue("Hitpoints");
+                    yield return Capture("hurler-loose-cudgel");
+                    yield return Paid(MendleafPickupBottle(cudgel),"local","hurler-recover-loose-cudgel");
+                    Require(Owns(Player,cudgel) && CountGraphId(cudgel.ID)==1 && Zone.GetEntityCell(cudgel)==null
+                        && Packed("Cudgel")==count+1 && TradeSystem.GetDrams(Player)==purse && HurlerHeavy(cudgel),
+                        "the normal ground pickup moved the same loose qualifying cudgel into the Hurler's pack");
+                    _observations.Add(new{phase="hurler-heavy-acquired",source="loose floor item",town=cudgelZone,x=floor.X,y=floor.Y,
+                        actualItem=cudgel.ID,cudgel.BlueprintName,weight=HandlingService.GetWeight(cudgel),price=0,
+                        walletBefore=purse,walletAfter=TradeSystem.GetDrams(Player),hpBeforePickup=hp,hpAfterPickup=Player.GetStatValue("Hitpoints"),
+                        tripTicks=Tick-tripTick,tripPaidActions=NaturalActions-tripActions});
+                    yield break;
+                }
+            }
             foreach(string town in new[]{GleanersDistrict.SurfaceID,"Overworld.13.7.0"})
             {
                 if(HurlerHeavyPack().Length>0)yield break;
@@ -122,10 +192,8 @@ namespace CavesOfOoo.Scenarios.Custom
                 .Select(i=>new{i.ID,i.BlueprintName,units=Units(i)}).ToArray();
             var rows=new[]{DrivingChild,SplashChild}.Select(n=>new{child=n,power=SkillPurchaseEligibility.Evaluate(Player,n)}).ToArray();
             Require(rows.All(r=>r.power.Succeeded && r.power.Cost==1 && r.power.SpBefore==1),"both offered child powers have their real parent and cost one earned point");
-            yield return CutbankSave("hurler-unspent-first-point");
+            yield return HurlerRetainSource("unspent-first-point");
             var info=SaveGameService.GetSaveInfo("Quick");
-            string metadata=Path.ChangeExtension(Path.ChangeExtension(SaveFile(),null),".json");
-            if(File.Exists(metadata))File.Copy(metadata,Path.Combine(DirectoryPath,"hurler-unspent-first-point.json"),false);
             Check("hurler_unspent_fork",Zone.ZoneID=="Overworld.13.12.0" && Manager.Exploration.DispositionFor(Zone.ZoneID)==2
                 && !skills.HasSkill(DrivingChild) && !skills.HasSkill(SplashChild) && _checkpointHash!=null);
             _observations.Add(new{phase="hurler-unspent-fork",zone=Zone.ZoneID,at=Zone.GetEntityPosition(Player).ToString(),game=info.GameID,

@@ -110,7 +110,9 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator NaturalLeaveCellar()
         {
             Require(Zone.ZoneID == GleanersCellarBuilder.ZoneID, "actual cellar departure");
-            foreach(var p in new[]{(50,5),(50,2),(46,2),(46,4),(45,5),(40,5),(40,12)})
+            if(_wetHurlerFirstPoint && Player.GetPart<ConnectedSpreadProgressPart>()?.Awards==15)
+                yield return DistrictWalk(Zone.GetEntityCell(DistrictOwner(Zone,GleanersCellarBuilder.RoleKey,"stairs")),160);
+            else foreach(var p in new[]{(50,5),(50,2),(46,2),(46,4),(45,5),(40,5),(40,12)})
                 yield return DistrictWalk(Zone.GetCell(p.Item1,NaturalSide(p.Item2)),110);
             yield return Paid(Tap(Key.LeftShift,Key.Comma),"local","throwing-natural-cellar-up");
             Require(Zone.ZoneID == GleanersDistrict.SurfaceID,"actual stairs return home");
@@ -157,6 +159,7 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(batch.State=="Ready"&&batch.Output!=null,"ordinary travel completed meal, no time injected");
             var meal=batch.Output;yield return Paid(TakeSole(batch.Pickup,meal.ID),"local","throwing-natural-meal-collected");
             Require(Owns(Player,meal),"actual commissioned meal retained");
+            if(_wetHurlerFirstPoint)yield return HurlerRetainSource("meal-before-last-crop");
             yield return TravelSurface(GleanersDistrict.SurfaceID);yield return NaturalEnterCellar(false);
             Require(ConnectedDry.GetPart<CropPart>().GrowthStage==2,"same naturally matured dry crop");
             yield return ConnectedHarvest(ConnectedDry,"SootrootPulp");
