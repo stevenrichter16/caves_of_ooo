@@ -65,7 +65,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-019
 
-**IN_PROGRESS.** Survey ordinary uses of one physical rule in two places. Play the strongest alternative to the later problem before registering a pair. The survey is checking original saves and working interactions for redirected liquid, firm footing and sight.
+**IN_PROGRESS.** The ordinary wet reach and flask bake have been played. The registered pair uses the pump to expose an axe head at Cinderhold and direct mire to a working camp still at the Causeway. [Survey, controls and registration](DL-019.md)
 
 ## DL-018 · Accepted within its registered scope
 

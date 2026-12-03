@@ -1,0 +1,14 @@
+STATE load t=5680 hp=17 at=(15, 19) cash=17 still=15138@(-1, -1) torch=5af19e50c1904d1bae18f0978a67e61a@(-1, -1) fuel=20.200012 flask=9873//0 brine=10242/12 outlet=18119@(16, 18)/20 clay=
+Native row fill with bog mire (16,18) Draw 12 bog mire. 8 left in the source. Unspecified
+ACTION filled existing outlet True
+STATE filled t=5680 hp=17 at=(15, 19) cash=17 still=15138@(-1, -1) torch=5af19e50c1904d1bae18f0978a67e61a@(-1, -1) fuel=20.200012 flask=9873/bog-mire/12 brine=10242/12 outlet=18119@(16, 18)/8 clay=
+ACTION walk south True
+Native row set down southeast SetDown|Overworld.19.7.0|15|20|16|21|15138 OneAction
+ACTION set down still True
+STATE set t=5680 hp=17 at=(15, 20) cash=17 still=15138@(16, 21) torch=5af19e50c1904d1bae18f0978a67e61a@(-1, -1) fuel=20.200012 flask=9873/bog-mire/12 brine=10242/12 outlet=18119@(16, 18)/8 clay=
+ACTION drop original torch True
+STATE real heat t=5680 hp=17 at=(15, 20) cash=17 still=15138@(16, 21) torch=5af19e50c1904d1bae18f0978a67e61a@(15, 20) fuel=20.200012 flask=9873/bog-mire/12 brine=10242/12 outlet=18119@(16, 18)/8 clay=
+Native row bake 8 of the 12 mire to 1 fire clay BakeClay|9873|12 Makes 1 fire clay. Uses 10 fuel from a nearby fire. Ready now: torch (20.2 fuel). 4 mire stays in the flask. OneAction
+ACTION one ordinary bake True
+STATE baked t=5680 hp=17 at=(15, 20) cash=17 still=15138@(16, 21) torch=5af19e50c1904d1bae18f0978a67e61a@(15, 20) fuel=10.200012 flask=9873/bog-mire/4 brine=10242/12 outlet=18119@(16, 18)/8 clay=FireClay#18120x1
+ACTION stock conservation True

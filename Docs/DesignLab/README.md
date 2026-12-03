@@ -1,5 +1,7 @@
 # Development design laboratory
 
+DL-019 is testing how the placement of a pump outlet can serve two different purposes. [Survey, controls and registered comparison](DL-019.md)
+
 The reviewer accepted DL-018 within its registered scope. Trimming the fallen cart saved its leather. After the harness burned, the player could leave or use the loosened wheel to open the original strongbox. [Campaign](DL-018.md) · [Three playable choices](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
 
 DL-017 was accepted within its registered scope. Lifting Morrowfast’s bridge boards can outfit a camp and delay a paid shipment. One earned traveler played through keeping the boards, relaying them, and waiting for the porter to cross. [Campaign](DL-017.md) · [Three choices on one booking](evidence/2026-12-03-west-bridge/freight/README.md)

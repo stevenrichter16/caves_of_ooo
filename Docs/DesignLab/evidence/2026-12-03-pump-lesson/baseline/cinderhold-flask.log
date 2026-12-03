@@ -1,0 +1,28 @@
+start c6079358f8fc4e4d83fd8416612932e3 t4920 Overworld.17.7.0 (40, 12) hp=22 zoneActors=2515 cash=17
+bottles=9873=x0/12;10242=brinex12/12 pump=15189 existing cached Cinderhold=False
+tray 17498 at (58, 5) oilx12/12 locked=False clean=False head=CinderhookAxeHeadComponent#17499 other=CinderhookAxeHeadComponent#17499x1
+shop Weaponsmith#17479@(55, 7) SplitHaftTokenTrinket#17480 qty=1 one=57 refusal=cannot_afford
+shop Weaponsmith#17479@(55, 7) OakHaftComponent#17487 qty=2 one=19 refusal=cannot_afford
+shop Weaponsmith#17479@(55, 7) CuredLeatherOffcut#17489 qty=2 one=10 refusal=
+shop Weaponsmith#17479@(55, 7) CinderhookAxeHeadComponent#17493 qty=1 one=95 refusal=cannot_afford
+shop Weaponsmith#17479@(55, 7) LeatherBindingComponent#17496 qty=2 one=19 refusal=cannot_afford
+shop Weaponsmith#17479@(55, 7) BracedHaftComponent#17497 qty=1 one=57 refusal=cannot_afford
+shop Weaponsmith#17479@(55, 7) SalvagedTimber#17594 qty=1 one=7 refusal=
+town supply CinderholdOilRecoveryTray#17498 at=(58, 5) locked=False item=CinderhookAxeHeadComponent#17499
+fixture ReleasedExtractionTool#17500 (62, 8)
+shop Quartermaster#17539@(21, 21) WillowHaftComponent#17543 qty=1 one=20 refusal=cannot_afford
+shop Tinker#17550@(64, 19) WillowHaftComponent#17551 qty=1 one=20 refusal=cannot_afford
+walk Overworld.6.6.0 40,12 -> (57, 6) steps=17
+tray examine released maintenance-oil tray
+Type: Object
+Composition: Clay
+
+Description
+A shallow clay pan, its old seam sealed, once caught maintenance oil beneath the extraction crew's tools. A tied label reads: Released for salvage. The oil and any remaining equipment are free to take. This pan is separate from the mine pump and communal water supply.
+tray rows RecoverThroughLiquid|17499|17498|oil|12 recover cinderhook axe head through oil (exposure 12) ;Examine examine 
+pump rows Examine examine 
+flask 9873=x0/12 rows FillLiquidVessel|17498|oil fill with oil from tray (58,5) ;Throw throw ;Examine examine 
+flask 10242=brinex12/12 rows TransferLiquid|10242|9873|brine|12|12||0|12|Overworld.6.6.0 transfer 12 brine (src 12→0; to #1 0→12/12) ;TransferOneLiquid|10242|9873|brine|12|12||0|12|Overworld.6.6.0 transfer 1 brine (src 12→11; to #1 0→1/12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|6 pour brine east (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|6 pour brine here (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|5 pour brine north (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|5 pour brine northeast (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|56|5 pour brine northwest (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|7 pour brine south (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|7 pour brine southeast (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|56|7 pour brine southwest (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|56|6 pour brine west (12) ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|6 pour one brine east ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|6 pour one brine here ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|5 pour one brine north ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|5 pour one brine northeast ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|56|5 pour one brine northwest ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|7 pour one brine south ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|7 pour one brine southeast ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|56|7 pour one brine southwest ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|56|6 pour one brine west ;Throw throw ;Examine examine 
+normal clean take before draining=False head remains=True condition=
+direct flask action=True cmd=FillLiquidVessel|17498|oil sourceOil=0 bottles=9873=oilx12/12;10242=brinex12/12 headStill=True
+now normal pickup=True head owned=True shelf= oil=0 bottles=9873=oilx12/12;10242=brinex12/12 actor condition= hp=22

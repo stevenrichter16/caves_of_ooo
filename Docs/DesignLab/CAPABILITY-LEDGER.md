@@ -6,6 +6,10 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-019 · Applying a learned rule in a different place (in progress)
+
+A controlled ordinary replay recovered a Cinderhold axe head through oil. A second replay produced fire clay using a flask at the Causeway. The registered comparison tests whether directing the same pump’s outlet can feed the still while keeping two useful liquids. [Registration and controls](DL-019.md)
+
 ## DL-018 · Playing on after a setback (accepted within its registered scope)
 
 Losing the cart’s original leather can lead to a different practical outcome. A surviving cart allowed the traveler to open its paired strongbox with the fallen wheel. A clean cut preserved the binding and offered the same wheel action. A matched departure preserved the original lock and stock, and a matched release paid out only the goods already inside. The healing dose mattered more under heavier attack. After the field trial, a controlled continuation could spend the 30 recovered drams alongside the traveler’s original 17 on replacement leather and medicine. Frequency, unaided discovery and player preference remain open. [Native choices and controls](evidence/2026-12-03-cart-setback/native/wheel-choices.md) · [Campaign](DL-018.md)

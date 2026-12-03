@@ -1,0 +1,34 @@
+start c6079358f8fc4e4d83fd8416612932e3 t4920 Overworld.17.7.0 (40, 12) hp=22 zoneActors=2515 cash=17
+bottles=9873=x0/12;10242=brinex12/12 pump=15189 existing cached Cinderhold=False
+walk Overworld.17.7.0 40,12 -> (53, 2) steps=13
+Paid Peat stroke PumpLiquid|15136|54|2|f72aacf14d55492895eeecb332fb6237=True
+Paid actual peat fill True 9873=bog-mirex12/12;10242=brinex12/12
+tray 17499 at (58, 5) oilx12/12 locked=False clean=False head=CinderhookAxeHeadComponent#17500 other=CinderhookAxeHeadComponent#17500x1
+shop Weaponsmith#17480@(55, 7) SplitHaftTokenTrinket#17481 qty=1 one=57 refusal=cannot_afford
+shop Weaponsmith#17480@(55, 7) OakHaftComponent#17488 qty=2 one=19 refusal=cannot_afford
+shop Weaponsmith#17480@(55, 7) CuredLeatherOffcut#17490 qty=2 one=10 refusal=
+shop Weaponsmith#17480@(55, 7) CinderhookAxeHeadComponent#17494 qty=1 one=95 refusal=cannot_afford
+shop Weaponsmith#17480@(55, 7) LeatherBindingComponent#17497 qty=2 one=19 refusal=cannot_afford
+shop Weaponsmith#17480@(55, 7) BracedHaftComponent#17498 qty=1 one=57 refusal=cannot_afford
+shop Weaponsmith#17480@(55, 7) SalvagedTimber#17595 qty=1 one=7 refusal=
+town supply CinderholdOilRecoveryTray#17499 at=(58, 5) locked=False item=CinderhookAxeHeadComponent#17500
+fixture ReleasedExtractionTool#17501 (62, 8)
+shop Quartermaster#17540@(21, 21) WillowHaftComponent#17544 qty=1 one=20 refusal=cannot_afford
+shop Tinker#17551@(64, 19) WillowHaftComponent#17552 qty=1 one=20 refusal=cannot_afford
+walk Overworld.6.6.0 40,12 -> (58, 6) steps=18
+tray examine released maintenance-oil tray
+Type: Object
+Composition: Clay
+
+Description
+A shallow clay pan, its old seam sealed, once caught maintenance oil beneath the extraction crew's tools. A tied label reads: Released for salvage. The oil and any remaining equipment are free to take. This pan is separate from the mine pump and communal water supply.
+tray rows RecoverThroughLiquid|17500|17499|oil|12 recover cinderhook axe head through oil (exposure 12) ;Examine examine 
+pump rows PumpLiquid|17499|57|6|986c35de11bd48699688d5ba7db34d04 pump 12 oil from tray at 58,5 to 57,6 ;PumpLiquid|17499|58|7|f30c6cb57de24bd4919b515b33c5a024 pump 12 oil from tray at 58,5 to 58,7 ;PumpLiquid|17499|59|6|78bb337053f740d9a1c923fb1607dc39 pump 12 oil from tray at 58,5 to 59,6 ;Examine examine 
+physical tray C rows RecoverThroughLiquid|17500|17499|oil|12 ;Examine ;PumpLiquid|17499|57|6|986c35de11bd48699688d5ba7db34d04 15189;PumpLiquid|17499|58|7|f30c6cb57de24bd4919b515b33c5a024 15189;PumpLiquid|17499|59|6|78bb337053f740d9a1c923fb1607dc39 15189;ToolGroup|pour ;ScatterGrit|Overworld.6.6.0|58|6|58|5|1 10241
+flask 9873=bog-mirex12/12 rows PourLiquidVessel|bog-mire|12|Overworld.6.6.0|59|6 pour bog mire east (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|58|6 pour bog mire here (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|58|5 pour bog mire north (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|59|5 pour bog mire northeast (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|57|5 pour bog mire northwest (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|58|7 pour bog mire south (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|59|7 pour bog mire southeast (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|57|7 pour bog mire southwest (12) ;PourLiquidVessel|bog-mire|12|Overworld.6.6.0|57|6 pour bog mire west (12) ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|59|6 pour one bog mire east ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|58|6 pour one bog mire here ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|58|5 pour one bog mire north ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|59|5 pour one bog mire northeast ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|57|5 pour one bog mire northwest ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|58|7 pour one bog mire south ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|59|7 pour one bog mire southeast ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|57|7 pour one bog mire southwest ;PourOneLiquidVessel|bog-mire|12|Overworld.6.6.0|57|6 pour one bog mire west ;Throw throw ;Examine examine 
+flask 10242=brinex12/12 rows PourLiquidVessel|brine|12|Overworld.6.6.0|59|6 pour brine east (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|6 pour brine here (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|5 pour brine north (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|59|5 pour brine northeast (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|5 pour brine northwest (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|58|7 pour brine south (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|59|7 pour brine southeast (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|7 pour brine southwest (12) ;PourLiquidVessel|brine|12|Overworld.6.6.0|57|6 pour brine west (12) ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|59|6 pour one brine east ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|6 pour one brine here ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|5 pour one brine north ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|59|5 pour one brine northeast ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|5 pour one brine northwest ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|58|7 pour one brine south ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|59|7 pour one brine southeast ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|7 pour one brine southwest ;PourOneLiquidVessel|brine|12|Overworld.6.6.0|57|6 pour one brine west ;Throw throw ;Examine examine 
+normal clean take before draining=False head remains=True condition=LiquidCoveredEffect bog-mirex12
+paid wet recovery=True, head owned=True shelf= oil=12 bottles=9873=bog-mirex12/12;10242=brinex12/12 actor condition=LiquidCoveredEffect bog-mirex24 hp=22
+immediate LiquidCoveredEffect bog-mirex24
+after actual actor EndTurn LiquidCoveredEffect bog-mirex24
+after second actor EndTurn LiquidCoveredEffect bog-mirex17
