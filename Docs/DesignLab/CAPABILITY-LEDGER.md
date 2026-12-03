@@ -6,6 +6,16 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-013 · A return from the peat works
+
+| Design question | What the expedition demonstrated |
+| --- | --- |
+| Would a traveler change course for a real cost? | With the same timber, the low peat beat the high bank in fair weather and lost in sustained rain. A midcourse shower made leaving the low track 35 ticks quicker than continuing. Entering from the world map revealed a larger choice. A traveler could skip the crossing entirely or stop there to gather the crop they watered outward. |
+| Does the preparation matter when a player already knows the district? | A fresh shelter has its own ripe bed. The controlled direct return made a dressing in 300 ticks. After the player used both home pads on earlier poison, going straight home made a bandage in 170 ticks. Stopping at the spur made a dressing and left a spare pad in 470 ticks. Either route repaired the bench and retained two timbers and a cord. |
+| What did negative evidence change? | The first track tied the hazardous ford in length. Two bends preserved that shortcut. A comparison against the map exposed an optional walking choice with little purpose, prompting the watering and stock comparison. Adding it under the already-published v33 version produced inconsistent cold visits. A new v34 gate preserved the earlier geography and notices. |
+
+The matched seed-64 tests supplied tools and selected the weather. They establish how earlier water use, home stock and a later local decision affect the same finite haul. They leave open how frequently players choose to stop and whether they discover the midpoint exit unprompted. [Campaign](DL-013.md) · [Comparisons and counterexamples](evidence/2026-12-02-timber-road/README.md)
+
 ## DL-012 · Two actors compete for the last standing row
 
 | Question | Evidence and limits |

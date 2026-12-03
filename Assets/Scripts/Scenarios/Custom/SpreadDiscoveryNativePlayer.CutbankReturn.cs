@@ -11,11 +11,19 @@ namespace CavesOfOoo.Scenarios.Custom
     public sealed partial class SpreadDiscoveryNativePlayer
     {
         bool _cutbankReturn;
+        const int CutbankLocalLimit=1000, CutbankOutwardWaitLimit=400, CutbankComparisonWaitLimit=800;
+        const int CutbankWeatherWaitLimit=CutbankOutwardWaitLimit + 2*CutbankComparisonWaitLimit;
+        int _cutbankWeatherWaits;
+        bool CutbankWeatherWait(string label) => label=="cutbank-wait-at-shelter-for-fair-weather" || label=="cutbank-wait-for-weather";
+        bool CutbankCanPayLocal(string label) => CutbankWeatherWait(label) ? _cutbankWeatherWaits<CutbankWeatherWaitLimit
+            : _localInputs-_cutbankWeatherWaits<CutbankLocalLimit;
+        bool CutbankWithinBudget => _cutbankWeatherWaits<=CutbankWeatherWaitLimit && _localInputs-_cutbankWeatherWaits<=CutbankLocalLimit;
         int _cutbankStepSurcharge, _cutbankWalked, _cutbankWetMoves, _cutbankEffort, _cutbankLowMoves;
         List<object> _cutbankMovementTrace;
+        string _cutbankComparisonSave;
         string _cutbankHatchet, _cutbankTimber, _cutbankBench, _cutbankLocker, _cutbankSource, _cutbankShelterCrop, _cutbankSpurCrop;
         const string CutbankIntent = "Earn four timber at the peat works. Read the east fork, walk home in the current weather, then compare two complete crossings from an earned native save in each observed weather. Recover from choosing wet ground and use the cargo at the shelter.";
-        const string CutbankLimits = "One scripted seed-2 Duelist and known surface destinations. The observer knows route coordinates and the future regional windows to select matched comparison starts. Ordinary waits advance time. Each pair shares a saved stock, clock and position. AI random streams can differ after F6. The first homeward crossing uses the weather on arrival.";
+        const string CutbankLimits = "One scripted seed-2 Duelist and known surface destinations. The observer knows route coordinates and the future regional windows to select matched comparison starts. All local inputs include ordinary waits. The 1000-action travel budget counts movement, harvesting, repairs and obstruction waits. Deliberately waiting for regional conditions has separate caps of 400 at departure and 800 for each of two comparisons. For matched replays the observer retains the earned F5 bytes and restores that exact file to the isolated Quick slot if normal travel autosaves replace it. AI random streams can differ after F6. The first homeward crossing uses the weather on arrival.";
         static readonly string[] CutbankChecks = {
             "ordinary_start", "cutbank_water_drawn", "cutbank_hatchet_bought", "cutbank_shelter_need", "cutbank_spur_seen_outbound", "cutbank_spur_watered", "cutbank_real_load",
             "cutbank_east_forecast", "cutbank_first_return", "cutbank_first_repair", "cutbank_atlas_return", "cutbank_atlas_crop_return",
@@ -137,7 +145,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int beforeDry=WorldClock.CurrentTick,waitsForDry=0;
             while(!SameCutbankWeather(WorldClock.CurrentTick,500,false))
             {
-                Require(++waitsForDry<=400,"bounded wait on the shelter side for a dry outbound walk");
+                Require(++waitsForDry<=CutbankOutwardWaitLimit,"bounded wait on the shelter side for a dry outbound walk");
                 yield return Paid(Tap(Key.Period),"local","cutbank-wait-at-shelter-for-fair-weather");
             }
             _observations.Add(new {phase="cutbank-outward-weather-wait",from=beforeDry,to=WorldClock.CurrentTick,waits=waitsForDry});
@@ -176,7 +184,7 @@ namespace CavesOfOoo.Scenarios.Custom
             Check("cutbank_real_load", Packed("SalvagedTimber")==4 && Packed("KnotflaxCord")==2 && Packed("SumpsievePad")==0
                 && Owns(Player,OwnerOrCarried(_cutbankHatchet)) && CountGraphId(source.ID)==0 && locker.GetPart<ContainerPart>().Contents.Count==0);
             yield return Capture("timber-works-load");
-            yield return CutbankSave();
+            yield return CutbankSave("works");
             int worksTick=WorldClock.CurrentTick,worksX=At.X,worksY=At.Y;
             for(int choice=0;choice<2;choice++)
             {
@@ -196,7 +204,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 yield return TravelSurface(SoddenDistrictPlan.StopZoneID);
                 yield return CutbankService(choice==0?"cutbank_atlas_return":"cutbank_atlas_crop_return");
                 RecordCutbankDelivery(choice==0?"direct-atlas":"atlas-with-crop-stop",worksTick,local,map);
-                yield return Reload(Player);
+                yield return CutbankReloadComparison();
                 Require(Zone.ZoneID==SoddenDistrictPlan.WorksZoneID && At.X==worksX && At.Y==worksY
                     && WorldClock.CurrentTick==worksTick && CargoIds()==_cutbankTimber && Packed("SumpsievePad")==0
                     && CountGraphId(_cutbankSpurCrop)==1 && CountGraphId(_cutbankShelterCrop)==1
@@ -206,7 +214,7 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return SoddenEdge(false,SoddenDistrictPlan.CrossingZoneID);yield return DistrictWalk(Zone.GetCell(60,12),140);
             yield return CutbankRead("timber-east-fork");
             Check("cutbank_east_forecast",CutbankWeather(WorldClock.CurrentTick).Valid && CargoIds()==_cutbankTimber);
-            yield return CutbankSave();
+            yield return CutbankSave("earned-fork");
             int earnedTick=WorldClock.CurrentTick;
             bool arrivalRain=CutbankWeather(earnedTick).Raining;
             var first=new CutbankLeg();
@@ -225,13 +233,13 @@ namespace CavesOfOoo.Scenarios.Custom
                 int desired=NextCutbankStart(rain),before=WorldClock.CurrentTick,waits=0;
                 while(WorldClock.CurrentTick<desired)
                 {
-                    Require(++waits<=800,"bounded ordinary weather wait");
+                    Require(++waits<=CutbankComparisonWaitLimit,"bounded ordinary weather wait");
                     yield return Paid(Tap(Key.Period),"local","cutbank-wait-for-weather");
                 }
                 string band=rain ? "rain" : "fair";
                 _observations.Add(new {phase="cutbank-natural-waits",band,before,desired,after=WorldClock.CurrentTick,waits});
                 yield return CutbankRead("timber-"+band+"-fork");
-                yield return CutbankSave();
+                yield return CutbankSave(band+"-fork");
                 int forkTick=WorldClock.CurrentTick;
                 var low=new CutbankLeg();var bank=new CutbankLeg();
                 yield return CutbankWalk("low",band,low);
@@ -255,6 +263,8 @@ namespace CavesOfOoo.Scenarios.Custom
             var step=Steps.Select(d=>Zone.GetCell(At.X+d.x,At.Y+d.y)).First(c=>Safe(Zone,c,ThreatClearance));
             yield return StepTo(step.X,step.Y);yield return Reload(player);
             var works=Manager.GetZone(SoddenDistrictPlan.WorksZoneID);
+            _observations.Add(new {phase="cutbank-actual-input-budget",totalLocal=_localInputs,weatherWaits=_cutbankWeatherWaits,
+                otherPaidLocal=_localInputs-_cutbankWeatherWaits,otherLocalLimit=CutbankLocalLimit,weatherWaitLimit=CutbankWeatherWaitLimit,mapSteps=_mapSteps});
             Check("cutbank_saved_aftermath",Tick==savedTick && Gear(Player)==savedGear && Packed("SoddenFieldDressing")==1
                 && Owner(_cutbankBench).GetPart<RepairablePart>().Repaired && CountGraphId(_cutbankSource)==0
                 && CountGraphId(_cutbankSpurCrop)==0 && CountGraphId(_cutbankShelterCrop)==1
@@ -264,17 +274,35 @@ namespace CavesOfOoo.Scenarios.Custom
         string CargoIds() => string.Join("|",Player.GetPart<InventoryPart>().Objects
             .Where(e=>e.BlueprintName=="SalvagedTimber").OrderBy(e=>e.ID,StringComparer.Ordinal).Select(e=>e.ID+"="+Units(e)));
 
-        IEnumerator CutbankSave()
+        IEnumerator CutbankSave(string comparison=null)
         {
             yield return Tap(Key.F5); yield return Settled();
             Require(MessageLog.GetLast()=="Game saved.","ordinary isolated save");
             _checkpointHash=HashFile(SaveFile());
+            _cutbankComparisonSave=comparison==null?null:CopyEarnedCheckpoint("cutbank-"+comparison);
+            if(_cutbankComparisonSave!=null)
+                Require(HashFile(_cutbankComparisonSave)==_checkpointHash,"literal copy of the earned native F5 save");
+        }
+
+        IEnumerator CutbankReloadComparison()
+        {
+            Require(SaveGameService.FlushPendingSaves(),"complete pending native travel saves before selecting the comparison file");
+            string quick=SaveFile();
+            Require(quick.StartsWith(Path.GetFullPath(_ownedRoot).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.Ordinal)
+                && _cutbankComparisonSave!=null && HashFile(_cutbankComparisonSave)==_checkpointHash,
+                "the comparison uses the isolated active slot and the exact earned checkpoint");
+            string before=HashFile(quick);
+            if(before!=_checkpointHash)File.Copy(_cutbankComparisonSave,quick,true);
+            Require(HashFile(quick)==_checkpointHash,"exact original compressed bytes restored before ordinary F6");
+            _observations.Add(new {phase="cutbank-comparison-slot",snapshot=Path.GetFileName(_cutbankComparisonSave),
+                before,expected=_checkpointHash,travelAutosaveReplaced=before!=_checkpointHash});
+            yield return Reload(Player);
         }
 
         IEnumerator CutbankRestore(int tick)
         {
             var previous=Player;
-            yield return Reload(previous);
+            yield return CutbankReloadComparison();
             Require(!ReferenceEquals(previous,Player) && At.X==60 && At.Y==12 && WorldClock.CurrentTick==tick
                 && Zone.ZoneID==SoddenDistrictPlan.CrossingZoneID && CargoIds()==_cutbankTimber
                 && Packed("SalvagedTimber")==4 && Packed("KnotflaxCord")==2 && Packed("SumpsievePad")==0

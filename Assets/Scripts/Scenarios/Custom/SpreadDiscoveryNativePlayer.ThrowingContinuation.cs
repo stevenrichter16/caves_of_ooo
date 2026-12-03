@@ -77,10 +77,15 @@ namespace CavesOfOoo.Scenarios.Custom
                     Player.GetStatValue("Hitpoints")<18&&Packed("HealingTonic")==0?"finite-supply-retreat":"bounded-natural-circuit-ended",
                 limit="Only actual earned checkpoints are verified. Unreached 4/6SP remains unverified; these are not synthetic XP trials."});
         }
-        void PreserveNaturalCheckpoint(string label)
+        string CopyEarnedCheckpoint(string label)
         {
             string source=SaveFile();Require(File.Exists(source),"actual saved campaign exists before retaining checkpoint");
             string path=Path.Combine(DirectoryPath,"campaign-"+label+".sav.gz");File.Copy(source,path,false);
+            return path;
+        }
+        void PreserveNaturalCheckpoint(string label)
+        {
+            string path=CopyEarnedCheckpoint(label);
             _observations.Add(new{phase="throwing-natural-retained-checkpoint",campaign=NaturalCampaign,label,path,
                 hash=HashFile(path),player=Player.ID,level=Player.GetStatValue("Level"),banked=Player.GetStatValue("SP"),gear=Gear(Player)});
         }

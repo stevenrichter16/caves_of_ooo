@@ -281,6 +281,48 @@ namespace CavesOfOoo.Tests
             Add("MirePool"); Native(View().Owner); zone.TileState.WriteCoating(X, Y, coating, 3); IdentityFallback();
             Assert.True(zone.TileState.HasCoating(X, Y, "bog-mire")); Assert.False(View().RepresentedBrine);
         }
+        [Test] public void StationaryCutbankTrackChangesTintWithRainOnlyInSight()
+        {
+            const int x = 40, y = 17;
+            manager = OverworldZoneManager.CreateDetached(content.Factory, 65, true);
+            zone = manager.GetZone(Crossing);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            Assert.True(zone.GetCell(x, y).Objects.Any(e => e.GetPart<WalkingFootingPart>()?.RainOnly == true));
+            var hidden = zone.GetCell(x + 1, y);
+            hidden.IsVisible = false;
+            Assert.True(world.TryResolveFallback(zone, hidden.X, hidden.Y, out var remembered));
+            int fair = Enumerable.Range(0, RegionalWeather.CycleWindows - 2).First(i =>
+                !Wet(i) && Wet(i + 1) && !Wet(i + 2));
+            bool Wet(int window) => RegionalWeather.IsRainWindow(manager.WorldSeed, BiomeType.Sodden, window);
+            var previous = TurnManager.Active;
+            try
+            {
+                using var paint = new Paint(world, zone);
+                var clock = new TurnManager();
+                Color32 fogTint = default;
+                for (int i = 0; i < 3; i++)
+                {
+                    clock.RestoreSavedState((fair + i) * RegionalWeather.WindowTicks, false, null, null);
+                    paint.Step(); // No manual dirty notification when the weather changes.
+                    var tint = i == 1 ? new Color(.80f, .64f, .50f) : new Color(1f, .84f, .63f);
+                    var track = View(x, y);
+                    Assert.True(track.LocalGround);
+                    Assert.AreEqual(tint, track.GroundColor);
+                    Assert.AreEqual((Color32)tint, paint.GroundTintAt(x, y));
+                    Assert.AreEqual(Color.white, View(x, 20).GroundColor, "The high bank keeps its ordinary ground.");
+                    var memory = View(hidden.X, hidden.Y);
+                    Assert.True(memory.Remembered);
+                    Assert.AreEqual(remembered.GroundColor, memory.GroundColor);
+                    var submittedMemory = paint.GroundTintAt(hidden.X, hidden.Y);
+                    if (i == 0) fogTint = submittedMemory;
+                    Assert.AreEqual(fogTint, submittedMemory, "Remembered ground must retain its submitted fog tint as weather changes.");
+                    Assert.AreNotEqual((Color32)tint, submittedMemory);
+                }
+            }
+            finally { typeof(TurnManager).GetField("<Active>k__BackingField", Static).SetValue(null, previous); }
+        }
+
         [Test] public void DryGroundRemainsBelowActorButNeverUnderLiveWaterOrMire()
         {
             var grass = Add("Grass"); var actor = Add("Player"); actor.GetPart<RenderPart>().RenderLayer = 100;
@@ -1252,6 +1294,7 @@ namespace CavesOfOoo.Tests
             public Tile At(int x, int y) => overlay.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
             public Tile DecorationAt(int x,int y) => ((Tilemap)Read((EnvironmentSpriteRenderer)Read(Renderer,"_envSpriteRenderer"),"_flatGroundDecorationTilemap")).GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
             public Tile GroundAt(int x, int y) => ground.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
+            public Color32 GroundTintAt(int x, int y) => ground.GetColor(new Vector3Int(x, Zone.Height - 1 - y, 0));
             public TileBase Mark => marks.GetTile(new Vector3Int(X, Zone.Height - 1 - Y, 0));
             public TileBase MarkAt(int x, int y) => marks.GetTile(new Vector3Int(x, Zone.Height - 1 - y, 0));
             public Color MarkTint => marks.GetColor(new Vector3Int(X, Zone.Height - 1 - Y, 0));

@@ -447,7 +447,7 @@ namespace CavesOfOoo.Scenarios.Custom
             // A selected spell direction is an intentional open prompt. Only
             // ordinary command boundaries drain late announcements here.
             if(Connected&&(State=="Normal"||State=="AnnouncementOpen"))yield return ConnectedCloseAndStabilize();
-            Require(_throwingNatural?NaturalActions<_throwingNaturalActionBudget&&(_throwingNaturalExpeditionEnd==0||NaturalActions<_throwingNaturalExpeditionEnd):(kind=="map"?_mapSteps<(ConnectedVariant?16:Connected?30:20):kind=="rest"?_rests<2:_localInputs<(ConnectedVariant?420:Connected?1000:360)),"finite approved action budget");
+            Require(_throwingNatural?NaturalActions<_throwingNaturalActionBudget&&(_throwingNaturalExpeditionEnd==0||NaturalActions<_throwingNaturalExpeditionEnd):(kind=="map"?_mapSteps<(ConnectedVariant?16:Connected?30:20):kind=="rest"?_rests<2:_cutbankReturn?CutbankCanPayLocal(label):_localInputs<(ConnectedVariant?420:Connected?1000:360)),"finite approved action budget");
             int walkingCost = _cutbankReturn && label=="ground-step" ? _cutbankStepSurcharge : 0;
             var actor=Player;int before=Energy,tick=Tick,speed=Player.GetStatValue("Speed",100);string marker=Mark(label),combat=null;if(_guard!=null&&_fighting){Diag.Record("scenario",ReferenceGladeCombatEvidence.MarkerKind,Player,_guard);combat=Diag.Snapshot(1).Single().TraceId;}
             yield return action;
@@ -472,6 +472,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     if((bool)payload["parried"])_openingParries++;
                     if((bool)payload["guarded"])_openingGuarded++;
                 }
+            if(_cutbankReturn && kind=="local" && CutbankWeatherWait(label))_cutbankWeatherWaits++;
             if(kind=="map")_mapSteps++;else if(kind=="rest")_rests++;else _localInputs++;_completedTurns+=_lastClock.CompletedTurns;_pureClock+=_lastClock.PureClock;
             _windows.Add(new{label,kind,marker,beforeEnergy=before,afterEnergy=Energy,beforeTick=tick,afterTick=Tick,receipt=_lastClock,rows});Observe(label);
         }
@@ -689,7 +690,7 @@ namespace CavesOfOoo.Scenarios.Custom
         }
         void Finish(){try{EndTiming();}finally{Cleanup();Finished=true;WriteReport();}}
         public bool NativeResultPassed => _cutbankReturn || _penCompetition ? Complete : Failures == 0;
-        bool Complete=>Finished&&_errorsFinalized&&Failures==0&&_audit.Count==RequiredChecks.Length&&RequiredChecks.All(n=>_audit.Contains("PASS "+n))&&(_cutbankReturn?CutbankEvidenceComplete:_penCompetition?PenEvidenceComplete:_screenshots.Count>=(_throwingNatural?6:_opening?(OpeningBootstrap?2:6):_dangerMovement?5:_claimedSupplies?5:_fairRetreat?6:_expeditionReport?4:_tacticalWater?6:_mendleafYard?6:_soddenDistrict?6:_trapJamming?6:_predatorDiversion?6:_fieldwork?6:ConnectedVariant?6:Connected?10:_district?7:_cards?6:_ordinary?10:12));
+        bool Complete=>Finished&&_errorsFinalized&&Failures==0&&_audit.Count==RequiredChecks.Length&&RequiredChecks.All(n=>_audit.Contains("PASS "+n))&&(_cutbankReturn?CutbankEvidenceComplete && CutbankWithinBudget:_penCompetition?PenEvidenceComplete:_screenshots.Count>=(_throwingNatural?6:_opening?(OpeningBootstrap?2:6):_dangerMovement?5:_claimedSupplies?5:_fairRetreat?6:_expeditionReport?4:_tacticalWater?6:_mendleafYard?6:_soddenDistrict?6:_trapJamming?6:_predatorDiversion?6:_fieldwork?6:ConnectedVariant?6:Connected?10:_district?7:_cards?6:_ordinary?10:12));
         void WriteReport()
         {
             Directory.CreateDirectory(DirectoryPath);ReportPath=Path.Combine(DirectoryPath,"report.json");
