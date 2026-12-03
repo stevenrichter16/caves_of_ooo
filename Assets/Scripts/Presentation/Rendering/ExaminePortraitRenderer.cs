@@ -121,7 +121,7 @@ namespace CavesOfOoo.Rendering
                         ?? (SpreadPresentationScope.IsActive(zone) ? SpreadNativeStyle3DLibrary.Load()?.ForOwner(zone, recipe)?.Prefab : null)
                         ?? library.FindModel(recipe.ModelId);
             }
-            if (source == null) { DropModel(); return Fallback(target, render); }
+            if (source == null) { DropModel(); return Fallback(carried ? null : zone, target, render); }
             if (source == CurrentSourcePrefab && recipe.ModelId == CurrentModelId && recipe.QuarterTurns == currentTurns
                 && OwnedTarget != null && OwnedTarget.IsCreated()) return current;
             DropModel();
@@ -159,7 +159,7 @@ namespace CavesOfOoo.Rendering
             {
                 DropModel();
                 Debug.LogWarning("[ExaminePortrait] " + error.Message);
-                return Fallback(target, render);
+                return Fallback(carried ? null : zone, target, render);
             }
         }
 
@@ -183,11 +183,18 @@ namespace CavesOfOoo.Rendering
                 && SpreadPortableWorldRecipes.ValidConstructedQuest(target) && SpreadPortableRecipes.TryRecipe(target, out model) ? model : null;
         }
 
-        static ExaminePortrait Fallback(Entity target, RenderPart render)
+        static ExaminePortrait Fallback(Zone zone, Entity target, RenderPart render)
         {
             if (string.IsNullOrEmpty(render.RenderString)) return default;
             Sprite sprite;
-            if (EntityVisualCatalog.TryGetAsset(target, out var asset))
+            string tint = render.ColorString;
+            if (target.BlueprintName == "StoneWall" && target.HasPart<DispatchWicketIndicatorPart>()
+                && FieldOpportunityAppearance.TryGet(zone, target, out char arm, out string armColor))
+            {
+                sprite = CP437TilesetGenerator.GetTile(arm).sprite;
+                tint = armColor;
+            }
+            else if (EntityVisualCatalog.TryGetAsset(target, out var asset))
                 sprite = asset.GetFrame(EntityVisualState.Idle, EntityVisualFacing.South, 0);
             else
             {
@@ -199,7 +206,7 @@ namespace CavesOfOoo.Rendering
             if (sprite == null || sprite.texture == null) return default;
             var texture = sprite.texture; var r = sprite.rect;
             return new ExaminePortrait(texture, new Rect(r.x / texture.width, r.y / texture.height,
-                r.width / texture.width, r.height / texture.height), QudColorParser.Parse(render.ColorString), false);
+                r.width / texture.width, r.height / texture.height), QudColorParser.Parse(tint), false);
         }
 
         void EnsureResources(SpawnRing3DLibrary library)

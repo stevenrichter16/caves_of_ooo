@@ -35,6 +35,9 @@ namespace CavesOfOoo.Rendering
             if (cell == null || !cell.Objects.Contains(entity)) return Refused(entity, "not-current-zone-member");
             var render = entity.GetPart<RenderPart>();
             if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
+            // The live wall glyph carries the original wicket's state in Previous graphics.
+            if (entity.BlueprintName == "StoneWall" && entity.HasPart<DispatchWicketIndicatorPart>())
+                return Refused(entity, "wicket-telltale-glyph");
             if (entity.BlueprintName == PatchbearerArtLibrary.ActorBlueprint)
             {
                 string model = PatchbearerArtLibrary.ResolveModel(zone, entity);
