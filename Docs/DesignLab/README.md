@@ -1,5 +1,7 @@
 # Development design laboratory
 
+[DL-014 · The scribe’s last bottle](DL-014.md) tests whether a resident remembers who treated him and will share a scarce supply on a later visit.
+
 [DL-013 · The timber road home](DL-013.md) compares two ways back from the abandoned peat works as the weather changes.
 
 [DL-012 · Who gets the last standing row?](DL-012.md) follows a frontier gleaner and a grazer competing for one crop.

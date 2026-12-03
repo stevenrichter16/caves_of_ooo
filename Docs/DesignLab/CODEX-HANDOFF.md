@@ -61,7 +61,11 @@ the twelve earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-013
+## Current campaign · DL-014
+
+**IN_PROGRESS.** The owner approved the personal commitments campaign. The first registered comparison follows the named scribe at Sill and the traveler who spent medicine on him. On a later visit a used spellbook creates a reason to ask for one of the scribe’s own supplies. The independent alternatives are keeping the medicine, ordinary ink trade and independently made ink. Source checkout `/tmp/coo-dl014`. [Registration and alternatives](DL-014.md)
+
+## Previous campaign · DL-013
 
 **COMPLETE within the registered scope.** Two seed-2 keyboard trips finished [the timber expedition](DL-013.md). Both passed 17/17 checks and restored the shelter and finite stocks from disk. Direct map travel used the home crop and took 330 ticks through the dressing. Stopping for the watered Cutbank plant took 440 and preserved the home bed. Low peat was 80 ticks faster than the high bank in fair weather and 130 slower in rain. The halfway exit recovered 65 ticks when the traveler had started low in rain. [Keyboard trips and captures](evidence/2026-12-02-timber-road/README.md#ordinary-keyboard-trip)
 
