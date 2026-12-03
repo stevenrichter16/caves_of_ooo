@@ -360,6 +360,22 @@ namespace CavesOfOoo.Core
             var inv=actor?.GetPart<InventoryPart>();if(inv==null)return null;
             foreach(var e in inv.Objects)if(IsCargo(e,d,instance)&&OwnedPayment(actor,inv,e))return e;return null;
         }
+        // A recruit can hold the original across save/load, including after a cue
+        // has already looked for it on the ground or in the traveler's pack.
+        internal static Entity OriginalCarriedCargo(OverworldZoneManager manager, Entity carrier,
+            RegionalSituationDefinition definition, string instance)
+        {
+            var held = CarriedCargo(carrier,definition,instance);
+            if (held == null || !held.HasTag(CargoTag) || !held.HasPart<RegionalCargoPart>() || held.SpatialZone != null
+                || !manager.CachedZones.TryGetValue(definition.SourceZoneId, out var source)) return null;
+            var index = authority.GetOrCreateValue(source);
+            if (!index.Cargo.TryGetValue(definition.Id, out var cargo) || cargo == null)
+            {
+                cargo = FindRestoredCargo(manager, carrier, definition, instance, instance + ":source", index.CargoCandidates);
+                if (cargo != null) index.Cargo[definition.Id] = cargo;
+            }
+            return ReferenceEquals(held,cargo) ? cargo : null;
+        }
         internal static int PreservationBonus(Entity cargo,Zone source,string instance)
         {
             string ids=cargo?.GetProperty(HabitatIds);if(source==null||string.IsNullOrEmpty(ids))return 0;

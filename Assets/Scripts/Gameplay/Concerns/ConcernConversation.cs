@@ -98,6 +98,7 @@ namespace CavesOfOoo.Concerns
             if (choices == null || speaker == null || listener == null || node == null || conversation == null) return;
             if (node.ID != null && node.ID.StartsWith(NodePrefix, StringComparison.Ordinal)) return;
             if (!ReferenceEquals(node, conversation.GetStartNode())) return;
+            SaltCarrierAgreement.AppendCarrierChoice(choices, speaker, listener);
             string place = PlaceOf(speaker);
             if (place == null) return;
             bool anyOpen = false;
@@ -163,6 +164,10 @@ namespace CavesOfOoo.Concerns
                 case "pitch": return PitchNode(c, speaker, listener);
                 case "status": return StatusNode(c, speaker, listener);
                 case "report": return ReportNode(c);
+                case "carriage-offer":
+                case "carriage-worker":
+                    return c.Id == SaltCarrierAgreement.ConcernId
+                        ? SaltCarrierAgreement.BuildNode(parts[0], speaker, listener) : null;
                 case "withheld": return WithheldNode(c, speaker);
                 default: return null;
             }
@@ -234,6 +239,8 @@ namespace CavesOfOoo.Concerns
                 }
             }
             var n = Node("status|" + c.Id, text.ToString());
+            if (c.Id == SaltCarrierAgreement.ConcernId)
+                SaltCarrierAgreement.AppendHostChoice(n, speaker, listener);
             foreach (var a in c.Approaches)
             {
                 if (IsDone(c, a)) continue;
@@ -269,7 +276,8 @@ namespace CavesOfOoo.Concerns
 
         static NodeData ReportNode(ConcernData c)
         {
-            var n = Node("report|" + c.Id, "\"" + c.Thanks + "\"");
+            string thanks = SaltCarrierAgreement.ReportingCarriage(c) ? SaltCarrierAgreement.HostThanks : c.Thanks;
+            var n = Node("report|" + c.Id, "\"" + thanks + "\"");
             n.Choices.Add(new ChoiceData { Text = "[Glad to help.]", Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
             return n;
@@ -342,6 +350,8 @@ namespace CavesOfOoo.Concerns
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
             if (StateOf(c, speaker, listener) != State.Reportable) return "not_reportable";
+            if (SaltCarrierAgreement.ReportingCarriage(c) && !SaltCarrierAgreement.AtHost(speaker, listener))
+                return "return_to_the_first_tent";
             // Complete first and pay only on success: a reward must never be paid for a
             // concern the journal still shows open.
             NarrativeStatePart.Current?.SetFact(ConcernRegistry.ReportedFact(id), 1);

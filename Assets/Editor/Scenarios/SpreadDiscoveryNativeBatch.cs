@@ -32,6 +32,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchSaltCarrierEscort() => LaunchSaltTrial("escort");
         public static void LaunchSaltCarrierNorthernEscort() => LaunchSaltTrial("escort-north");
         public static void LaunchSaltCarrierReentry() => LaunchSaltTrial("escort-reentry");
+        public static void LaunchSaltCarriage() => LaunchSaltTrial("carriage");
         public static void LaunchSaltCargo() => LaunchSaltTrial("cargo");
         public static void LaunchSaltRendezvous() => LaunchSaltTrial("rendezvous");
         public static void LaunchSaltDelivery() => LaunchSaltTrial("delivery");

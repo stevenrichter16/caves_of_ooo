@@ -322,6 +322,7 @@ namespace CavesOfOoo.Core
 
             // C2: place concerns in conversation (CavesOfOoo.Concerns.ConcernConversation).
             RegisterRequired(CavesOfOoo.Concerns.ConcernConversation.OpenAction, CavesOfOoo.Concerns.ConcernConversation.Open);
+            RegisterRequired(CavesOfOoo.Concerns.SaltCarrierAgreement.Action, CavesOfOoo.Concerns.SaltCarrierAgreement.Answer);
             RegisterRequired(CavesOfOoo.Concerns.ConcernConversation.AcceptAction, CavesOfOoo.Concerns.ConcernConversation.Accept);
             RegisterRequired(CavesOfOoo.Concerns.ConcernConversation.RefuseAction, CavesOfOoo.Concerns.ConcernConversation.Refuse);
             RegisterRequired(CavesOfOoo.Concerns.ConcernConversation.ReportAction, CavesOfOoo.Concerns.ConcernConversation.Report);

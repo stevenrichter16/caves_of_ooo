@@ -74,6 +74,24 @@
               "Value": "the First Tent:FirstTent.PrecedentRead"
             }
           ]
+        },
+        {
+          "Id": "carriage",
+          "Kind": "Settle",
+          "Label": "Ask what carriage my clan would accept in place of the broken one.",
+          "Objective": "With her agreement, help the salt-carrier deliver Wellmeet's lost filter sand for her own wage",
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "concern.firsttent.clan.carriage.done:>=:1"
+            }
+          ],
+          "Outcome": [
+            {
+              "Key": "SetPlaceCondition",
+              "Value": "the First Tent:FirstTent.ReplacementCarriage"
+            }
+          ]
         }
       ],
       "Refusal": {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Diagnostics;
@@ -15,6 +16,7 @@ namespace CavesOfOoo.Core
         public override string Name => "RegionalRequest";
         public string DefinitionId, InstanceId, RecipientId;
         public bool Accepted, Completed;
+        private const string CarrierDelivery = "deliver-carrier";
         [NonSerialized] private string cachedDefinitionId, expectedInstance, expectedSourceId, completionKey, noteKey;
         [NonSerialized] private int cachedSeed;
         [NonSerialized] private RegionalSituationDefinition definition;
@@ -47,6 +49,13 @@ namespace CavesOfOoo.Core
         }
         private bool Finished(Entity actor)=>Completed||actor.GetIntProperty(completionKey)==1;
 
+        private Entity WorkerWithParcel(Entity actor, Zone zone, OverworldZoneManager manager)
+        {
+            if (definition.Id != "wellmeet-filters" || !(actor.GetPart<BrainPart>()?.PartyMembers.Count > 0)) return null;
+            var worker = SaltCarrierAgreement.TryGetWillingCarrier(actor, ParentEntity, zone);
+            return worker != null && RegionalSituations.OriginalCarriedCargo(manager,worker,definition,expectedInstance) != null ? worker : null;
+        }
+
         /// <summary>Distance-safe cue query. No source generation, inventory
         /// scanning or JSON parsing. Identity strings are cached per world and
         /// definition; the restored native owner index is built once per zone.</summary>
@@ -68,6 +77,7 @@ namespace CavesOfOoo.Core
             if(!Context(actor,zone,true,out var manager)||Finished(actor))return false;
             if(action=="release")return Accepted;
             if(action=="deliver")return Accepted;
+            if(action==CarrierDelivery)return Accepted && WorkerWithParcel(actor,zone,manager)!=null;
             // Local terms remain readable even when a known consignment is lost.
             if(action=="read")return true;
             if(action!="accept"||Accepted)return false;
@@ -75,7 +85,7 @@ namespace CavesOfOoo.Core
             if(!RegionalSituations.SourceAllowed(definition,manager))return false;
             if(!manager.CachedZones.TryGetValue(definition.SourceZoneId,out var source))return true;
             return RegionalSituations.IsCargo(RegionalSituations.FindOwner(source,expectedInstance+":source"),definition,expectedInstance)
-                ||RegionalSituations.CarriedCargo(actor,definition,expectedInstance)!=null;
+                ||RegionalSituations.CarriedCargo(actor,definition,expectedInstance)!=null || WorkerWithParcel(actor,zone,manager)!=null;
         }
 
         public bool TryAct(Entity actor,Zone zone,string action)
@@ -127,7 +137,7 @@ namespace CavesOfOoo.Core
                 if(RegionalSituations.SourceAllowed(definition,manager))source=manager.GetZone(definition.SourceZoneId);
                 if(definition.Kind==RegionalSituationKind.Recovery
                     &&!RegionalSituations.IsCargo(RegionalSituations.FindOwner(source,expectedInstance+":source"),definition,expectedInstance)
-                    &&RegionalSituations.CarriedCargo(actor,definition,expectedInstance)==null)
+                    &&RegionalSituations.CarriedCargo(actor,definition,expectedInstance)==null && WorkerWithParcel(actor,zone,manager)==null)
                 {Reject(actor,action,"source-unavailable");return true;}
                 Accepted=true;
                 string note=RecordNote(actor,manager,"accepted");
@@ -139,9 +149,11 @@ namespace CavesOfOoo.Core
                 string releaseMessage="You release "+definition.Title+". No goods or payment change hands.";
                 transaction.AfterCommit(()=>MessageLog.Add(releaseMessage));
             }
-            else if(action=="deliver")
+            else if(action=="deliver" || action==CarrierDelivery)
             {
-                if(!Deliver(actor,zone,manager,transaction))return true;
+                var worker = action == CarrierDelivery ? WorkerWithParcel(actor,zone,manager) : null;
+                if (action == CarrierDelivery && worker == null) return true;
+                if(!Deliver(actor,zone,manager,transaction,worker))return true;
             }
             else return true;
             e.Handled=true;
@@ -151,7 +163,7 @@ namespace CavesOfOoo.Core
             // so a rolled-back transaction leaves the ledger untouched.
             string actId="regional:"+InstanceId,actTitle=definition.Title;
             transaction.AfterCommit(()=>{var sp=StoryletPart.Current;if(sp==null)return;
-                if(action=="accept")sp.UndertakeAct(actId,actTitle,recipient,zone);else if(action=="release")sp.RefuseAct(actId);else if(action=="deliver")sp.CloseAct(actId);});
+                if(action=="accept")sp.UndertakeAct(actId,actTitle,recipient,zone);else if(action=="release")sp.RefuseAct(actId);else if(action=="deliver"||action==CarrierDelivery)sp.CloseAct(actId);});
             var receipt=new{definition=DefinitionId,instance=InstanceId,action};
             transaction.AfterCommit(()=>Diag.Record("quest","RegionalRequestApplied",actor:actor,target:recipient,payload:receipt));
             return false;
@@ -166,6 +178,18 @@ namespace CavesOfOoo.Core
             string label = "deliver " + (recovery ? definition.RecoveryCargoName : goods);
             string reward = $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)}.";
             string bonus = definition.Id == "sumphold-oil" ? " 3 extra drams if the marked bank stays intact." : "";
+            Entity holder = null;
+            if (definition.Id == "wellmeet-filters" && actor.GetPart<BrainPart>()?.PartyMembers.Count > 0)
+            {
+                holder = SaltCarrierAgreement.TryGetLocalRecruit(actor,ParentEntity,zone);
+                if (holder != null && RegionalSituations.OriginalCarriedCargo(WorldLocationContext.For(zone),holder,definition,expectedInstance) == null)
+                    holder = null;
+            }
+            if (holder != null && SaltCarrierAgreement.TryGetWillingCarrier(actor,ParentEntity,zone) == holder)
+            {
+                actions.AddActionWithHint("RegionalRequestDeliverCarrier", "let the salt-carrier deliver her replacement carriage",
+                    "RegionalRequest:" + CarrierDelivery, $"She hands over her sealed parcel and earns {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)}. Adds {goods} to trade stock.", '\0', 10);
+            }
             int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
             bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
                 : carried >= definition.ItemCount;
@@ -176,7 +200,8 @@ namespace CavesOfOoo.Core
                 return;
             }
 
-            string missing = recovery ? $"Bring the original parcel from ({definition.SourceX},{definition.SourceY})."
+            string missing = holder != null ? "The salt-carrier holds the parcel. Retrieve it from her pack to deliver it yourself."
+                : recovery ? $"Bring the original parcel from ({definition.SourceX},{definition.SourceY})."
                 : $"You have {carried} of {goods}.";
             actions.AddDisabled("RegionalRequestDeliver", label, "regional-delivery-not-ready", $"{missing} {reward}{bonus}", 'g', 9);
         }
@@ -196,10 +221,23 @@ namespace CavesOfOoo.Core
             return definition.ItemCount - remaining;
         }
 
-        private bool Deliver(Entity actor,Zone zone,OverworldZoneManager manager,InventoryTransaction tx)
+        private bool Deliver(Entity actor,Zone zone,OverworldZoneManager manager,InventoryTransaction tx,Entity worker)
         {
-            var inventory=actor.GetPart<InventoryPart>();var stock=ParentEntity.GetPart<InventoryPart>();
+            var payee=worker??actor;
+            var inventory=payee.GetPart<InventoryPart>();var stock=ParentEntity.GetPart<InventoryPart>();
             if(inventory==null||stock==null)return Reject(actor,"deliver","missing-inventory");
+            if (worker != null)
+            {
+                if (!tx.TryClaim(worker,actor,CarrierDelivery)) return Reject(actor,CarrierDelivery,"payment-busy");
+                var visitor = zone.GetEntityCell(actor);
+                var carrier = zone.GetEntityCell(worker);
+                var seller = zone.GetEntityCell(ParentEntity);
+                tx.BeforeCommit(() => Accepted && !Finished(actor) && Context(actor,zone,true,out var live) && live == manager
+                    && ParentEntity.GetPart<RegionalRequestPart>() == this
+                    && zone.GetEntityCell(actor) == visitor && zone.GetEntityCell(worker) == carrier && zone.GetEntityCell(ParentEntity) == seller
+                    && worker.GetPart<InventoryPart>() == inventory && ParentEntity.GetPart<InventoryPart>() == stock
+                    && SaltCarrierAgreement.TryGetWillingCarrier(actor,ParentEntity,zone) == worker);
+            }
             var reward=RegionalSituations.CreateItem(manager.Factory,definition.RewardBlueprint);
             if(reward==null)return Reject(actor,"deliver","missing-reward");
             var payments=new List<(Entity item,int count)>();var outputs=new List<Entity>();
@@ -210,7 +248,8 @@ namespace CavesOfOoo.Core
             }
             else
             {
-                cargo=RegionalSituations.CarriedCargo(actor,definition,expectedInstance);
+                cargo=worker == null ? RegionalSituations.CarriedCargo(actor,definition,expectedInstance)
+                    : RegionalSituations.OriginalCarriedCargo(manager,worker,definition,expectedInstance);
                 if(cargo==null)return Reject(actor,"deliver","wrong-cargo");
                 payments.Add((cargo,1));
                 for(int i=0;i<definition.ItemCount;i++)
@@ -230,7 +269,7 @@ namespace CavesOfOoo.Core
                 tx.Do(null,receipt.Restore);
                 bool removed=receipt.Apply(()=>
                 {
-                    if(!RegionalSituations.OwnedPayment(actor,inventory,p.item))return false;
+                    if(!RegionalSituations.OwnedPayment(payee,inventory,p.item))return false;
                     var stack=p.item.GetPart<StackerPart>();int count=stack?.StackCount??1;
                     if(count<p.count)return false;
                     if(count>p.count)
@@ -245,6 +284,7 @@ namespace CavesOfOoo.Core
                 if(!removed)throw new InvalidOperationException("The requested payment could not be transferred.");
                 if(cargo==null)outputs.Add(transferred);
             }
+            var workerTransfers = worker == null ? null : new List<InventoryTransferSnapshot>();
             foreach(var output in outputs)
             {
                 if(!tx.TryClaim(output,actor,"RegionalDelivery"))throw new InvalidOperationException("The outgoing stock is already in use.");
@@ -252,28 +292,51 @@ namespace CavesOfOoo.Core
                 if(!receipt.Apply(()=>stock.AddObject(output))||!receipt.ClaimChanges(tx,actor,"RegionalDelivery")
                     ||stock.MaxWeight>=0&&stock.GetCarriedWeight()>stock.MaxWeight)
                     throw new InvalidOperationException("The recipient cannot carry this delivery.");
+                workerTransfers?.Add(receipt);
             }
             var rewardReceipt=InventoryTransferSnapshot.Capture(inventory,reward);tx.Do(null,rewardReceipt.Restore);
-            if(!rewardReceipt.Apply(()=>inventory.AddObject(reward)))
+            if (worker != null && !tx.TryClaim(reward,actor,CarrierDelivery)) return Reject(actor,CarrierDelivery,"payment-busy");
+            bool rewardOnGround = !rewardReceipt.Apply(()=>worker == null ? inventory.AddObject(reward) : inventory.AddCraftedUnitWithinCapacity(reward,out _));
+            if(rewardOnGround)
             {
-                rewardReceipt.Restore();var at=zone.GetEntityCell(actor);
+                rewardReceipt.Restore();var at=zone.GetEntityCell(payee);
                 tx.Do(null,()=>{if(zone.GetEntityCell(reward)!=null)zone.RemoveEntity(reward);});
                 if(at==null||!zone.AddEntity(reward,at.X,at.Y))throw new InvalidOperationException("The reward cannot be set down.");
+                if (worker != null) tx.BeforeCommit(() => zone.GetEntityCell(reward) == at
+                    && reward.GetPart<PhysicsPart>()?.InInventory == null && reward.GetPart<PhysicsPart>()?.Equipped == null);
                 ZoneRenderHooks.MarkCellDirty(at.X,at.Y,"RegionalRewardOverflow");
             }
-            else if(!rewardReceipt.ClaimChanges(tx,actor,"RegionalReward"))throw new InvalidOperationException("The reward stack is already in use.");
-            // Publish completion before deferred currency notifications. The
-            // transaction rolls these exact fields/properties back if any later
-            // native AfterInventoryAction callback or currency check refuses.
-            Accepted=false;Completed=true;actor.IntProperties[completionKey]=1;
-            // Existing transaction undo restores this same note key. Publish
-            // the historical result before callbacks, alongside completion.
-            RegionalSituationNotes.RecordCompletion(actor,definition,expectedInstance,ParentEntity,manager.Factory,
-                definition.RewardDrams+preservation,
-                cargo!=null&&cargo.GetIntProperty(RegionalSituations.HabitatBonus)==3?(bool?)(preservation>0):null);
-            tx.DeferCurrencyCredit(actor,definition.RewardDrams+preservation);
+            else
+            {
+                if(!rewardReceipt.ClaimChanges(tx,actor,"RegionalReward"))throw new InvalidOperationException("The reward stack is already in use.");
+                workerTransfers?.Add(rewardReceipt);
+            }
+            void CompleteRequest()
+            {
+                Accepted=false;Completed=true;actor.IntProperties[completionKey]=1;
+                RegionalSituationNotes.RecordCompletion(actor,definition,expectedInstance,ParentEntity,manager.Factory,
+                    definition.RewardDrams+preservation,
+                    cargo!=null&&cargo.GetIntProperty(RegionalSituations.HabitatBonus)==3?(bool?)(preservation>0):null,worker,rewardOnGround);
+            }
+            if (worker == null) CompleteRequest();
+            else
+            {
+                // Both sand units may merge into one stack. Seal the final owners
+                // only after all merges and after the carrier's reward has landed.
+                foreach (var transfer in workerTransfers) transfer.WatchChangedOwners(tx);
+                tx.BeforeCommit(() => RegionalSituations.IsCargo(cargo,definition,expectedInstance)
+                    && cargo.SpatialZone == null && !inventory.Objects.Contains(cargo)
+                    && cargo.GetPart<PhysicsPart>().InInventory == null && cargo.GetPart<PhysicsPart>().Equipped == null);
+                if (!SaltCarrierAgreement.RecordPerformed(tx,actor,worker,expectedInstance)) return Reject(actor,CarrierDelivery,"unavailable");
+                // HandleEvent already registered the original note and flags for rollback.
+                tx.ApplyAtCommit(CompleteRequest,null);
+            }
+            tx.DeferCurrencyCredit(payee,definition.RewardDrams+preservation);
             var cell=zone.GetEntityCell(ParentEntity);if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"RegionalRequestCompleted");
-            string deliveryMessage="Delivered: "+definition.Title+". The goods join the recipient's trade stock."
+            string deliveryMessage=worker != null
+                ? ParentEntity.GetDisplayName()+" accepts the filter sand and pays "+worker.GetDisplayName()+" twelve drams and one fire clay for the replacement carriage."
+                    +(rewardOnGround ? " The clay is at her feet." : "")
+                : "Delivered: "+definition.Title+". The goods join the recipient's trade stock."
                 +(preservation>0?" The marked wetland bank remained intact; three extra drams are included.":"");
             tx.AfterCommit(()=>MessageLog.Add(deliveryMessage));
             return true;
@@ -291,7 +354,8 @@ namespace CavesOfOoo.Core
         {
             if(!RegionalSituations.SourceAllowed(definition,manager))return false;
             if(definition.Kind==RegionalSituationKind.Recovery
-                &&RegionalSituations.CarriedCargo(actor,definition,expectedInstance)!=null)return true;
+                &&(RegionalSituations.CarriedCargo(actor,definition,expectedInstance)!=null
+                    || WorkerWithParcel(actor,ParentEntity.SpatialZone,manager)!=null))return true;
             if(!manager.CachedZones.TryGetValue(definition.SourceZoneId,out var source))return null;
             if(definition.Kind==RegionalSituationKind.Recovery)
                 return RegionalSituations.IsCargo(RegionalSituations.FindOwner(source,expectedSourceId),definition,expectedInstance);

@@ -144,11 +144,8 @@ namespace CavesOfOoo.Scenarios.Custom
             if (!returned) _deliveryStop = "same carrier and original parcel did not return together";
         }
 
-        IEnumerator CargoHandOver()
+        IEnumerator CargoApproachMerchant(Entity seller, Entity guest)
         {
-            var seller = DeliveryGiver();
-            var guest = EscortGuest;
-            var parcel = guest.GetPart<InventoryPart>().Objects.Single(e => e.ID == DeliveryCargo);
             yield return DeliveryApproach(seller, "merchant-with-loaded-carrier");
             if (CargoStopped) yield break;
             // Following normally stops two cells from the traveler. If she is on
@@ -168,6 +165,15 @@ namespace CavesOfOoo.Scenarios.Custom
                     if (CargoStopped) yield break;
                 }
             }
+        }
+
+        IEnumerator CargoHandOver()
+        {
+            var seller = DeliveryGiver();
+            var guest = EscortGuest;
+            var parcel = guest.GetPart<InventoryPart>().Objects.Single(e => e.ID == DeliveryCargo);
+            yield return CargoApproachMerchant(seller, guest);
+            if (CargoStopped) yield break;
             int distance = SpatialQuery.Distance(Zone, seller, guest);
             if (distance > 3 || Zone.GetEntityCell(guest)?.IsVisible != true)
             { _deliveryStop = "carrier had not drawn into view near the merchant"; yield break; }
