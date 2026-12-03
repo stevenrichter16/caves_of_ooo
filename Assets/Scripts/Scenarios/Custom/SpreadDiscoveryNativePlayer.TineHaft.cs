@@ -154,6 +154,43 @@ namespace CavesOfOoo.Scenarios.Custom
             }
         }
 
+        string TineFishStock() => string.Join("|", Zone.GetReadOnlyEntities().Where(s=>s.HasPart<TraderPart>())
+            .SelectMany(s=>TradeSystem.GetTraderStock(s).Where(i=>i.BlueprintName==FishTrapPart.FishBlueprint)
+                .Select(i=>s.ID+"/"+s.GetDisplayName()+" "+i.ID+" x"+Units(i))).OrderBy(row=>row,StringComparer.Ordinal));
+
+        IEnumerator TineNearbyFishOffer()
+        {
+            var vendor=Zone.GetReadOnlyEntities().Where(s=>s.HasPart<TraderPart>() && s.HasPart<ConversationPart>()
+                && TradeSystem.GetTraderStock(s).Any(i=>i.BlueprintName==FishTrapPart.FishBlueprint))
+                .OrderBy(s=>SpatialQuery.Distance(Zone,Player,s)).FirstOrDefault();
+            if(vendor==null) yield break;
+            var route=PathTo(c=>SpatialQuery.DistanceToCell(Zone,vendor,c.X,c.Y)<=1);
+            if(!PeatNear(vendor) && (route==null || route.Count>12)) yield break;
+            yield return PeatApproach(vendor,16);
+            _observations.Add(new {phase="tine-fish-counter-approach",seller=vendor.ID,tick=Tick,distance=SpatialQuery.Distance(Zone,Player,vendor),reason=_peatWalkStop});
+            if(!PeatNear(vendor)) yield break;
+            yield return OpenWorldOwnerMenu(vendor);
+            if(!SillMenu.Any(a=>a.Command=="Chat" && !a.IsDisabled)) { yield return CloseNormal(); yield break; }
+            yield return MenuAction("Chat");
+            if(ConversationManager.IsActive && ConversationManager.VisibleChoices.Count(c=>c.Actions?.Any(a=>a.Key=="StartTrade")==true)==1)
+            {
+                yield return Choice(c=>c.Actions?.Any(a=>a.Key=="StartTrade")==true);
+                if(State=="TradeOpen")
+                {
+                    var rows=(IList)Field(_input.TradeUI,"_leftRows");
+                    var fish=rows.Cast<object>().Select(row=>Field(row,"Item") as Entity)
+                        .FirstOrDefault(item=>item?.BlueprintName==FishTrapPart.FishBlueprint);
+                    if(fish!=null)
+                    {
+                        _observations.Add(new {phase="tine-fish-on-actual-trade-screen",seller=vendor.ID,stock=fish.ID,units=Units(fish),
+                            price=TradeSystem.GetBuyPrice(fish,TradeSystem.GetTradePerformance(Player),vendor),tick=Tick});
+                        yield return Capture("tine-return-fish-for-sale");
+                    }
+                }
+            }
+            yield return CloseNormal();
+        }
+
         IEnumerator TineHaftFieldLeg()
         {
             int departed=Tick;
@@ -191,16 +228,24 @@ namespace CavesOfOoo.Scenarios.Custom
                 originalLockerHaft=_peatOakHaftId, originalBefore, originalAfter, originalUsed=originalBefore>originalAfter,
                 offer=offer?.Display, hint=offer?.Hint, refusal=offer?.DisabledReason, missing=PlaceSiteRepairs.Missing(TineTerms.Lasting,Player)});
             bool valid=repaired || offer!=null && offer.IsDisabled && stock==TineStock() && initialStage==TineStage();
-            if (repaired)
-            {
-                yield return TravelSurface(WorldMap.ToZoneID(14,7,0)); yield return TravelSurface(TineCompositionPlan.ZoneID);
-                weir=TineWeir; yield return PeatApproach(weir,160);
-                Require(weir?.ID==id && TineState.Stage==RepairStage.StableRepair,"the same hand-mended weir survived departure and return");
-                _observations.Add(new {phase="tine-real-return",tick=Tick,perchBefore,perchAfter=TinePerch(),weir=id,stage=TineStage()});
-            }
+            // Reading still costs no time while the successful command's actor is
+            // standing at the weir. On return the shore may be occupied.
             yield return TineReadWeir("tine-weir-result-reader");
             yield return OpenWorldOwnerMenu(TineWeir);
             yield return Capture("tine-weir-final-state"); yield return CloseNormal();
+            if (repaired)
+            {
+                yield return TravelSurface(WorldMap.ToZoneID(14,7,0)); yield return TravelSurface(TineCompositionPlan.ZoneID);
+                weir=TineWeir;
+                Require(weir?.ID==id && TineState.Stage==RepairStage.StableRepair,"the same hand-mended weir survived departure and return");
+                yield return PeatApproach(weir,160);
+                _observations.Add(new {phase="tine-real-return",tick=Tick,perchBefore,perchAfter=TinePerch(),fishStock=TineFishStock(),
+                    weir=id,stage=TineStage(),approach=_peatWalkStop,distance=SpatialQuery.Distance(Zone,Player,weir),
+                    player=Zone.GetEntityPosition(Player).ToString(),atWeir=Zone.GetEntityPosition(weir).ToString(),visible=Zone.GetEntityCell(weir).IsVisible});
+                yield return Capture("tine-weir-return-view");
+                yield return TineNearbyFishOffer();
+            }
+            string finalFish=TineFishStock();
             var previous=Player; string gear=Gear(Player),finalStock=TineStock(),stage=TineStage(); int tick=Tick,energy=Energy;
             yield return CutbankSave("tine-weir-field");
             string metadata=Path.ChangeExtension(Path.ChangeExtension(SaveFile(),null),".json");
@@ -208,8 +253,8 @@ namespace CavesOfOoo.Scenarios.Custom
             File.Copy(metadata,archived,false);
             yield return Reload(previous);
             Check("tine_weir_field_result",valid && Player!=previous && TineWeir?.ID==id && stage==TineStage()
-                && finalStock==TineStock() && gear==Gear(Player) && Tick==tick && Energy==energy && HashFile(SaveFile())==_checkpointHash);
-            _observations.Add(new {phase="tine-native-f5-f6",tick,zone=Zone.ZoneID,weir=id,repaired,stage,stock=finalStock,
+                && finalStock==TineStock() && finalFish==TineFishStock() && gear==Gear(Player) && Tick==tick && Energy==energy && HashFile(SaveFile())==_checkpointHash);
+            _observations.Add(new {phase="tine-native-f5-f6",tick,zone=Zone.ZoneID,weir=id,repaired,stage,stock=finalStock,fishStock=finalFish,
                 sha256=_checkpointHash,save=Path.GetFileName(_cutbankComparisonSave),metadata=Path.GetFileName(archived),metadataHash=HashFile(archived)});
             WriteReport();
         }
