@@ -79,7 +79,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-017
 
-**IN PROGRESS.** Surveying sites where a physical intervention can improve one useful activity and change what a player can do at another. The first comparison starts with ordinary alternatives before any gameplay edit. Dedicated checkout `/tmp/coo-dl017`. [Campaign](DL-017.md)
+**IN PROGRESS.** The wider allotment catch-cloth was retired after an ordinary well repair filled the same flask to twelve. The west-bridge comparison asks whether salvaged deck timber could be worth a lost delivery route. Price the existing town stock, time the neighboring free supply, and exercise the real camp and porter jobs before implementing salvage. Dedicated checkout `/tmp/coo-dl017`. [Registration](DL-017.md#registering-the-west-bridge-comparison) · [Allotment control](evidence/2026-12-03-allotment-rain/baseline-control.md)
 
 ## DL-016 · Accepted within its registered scope
 

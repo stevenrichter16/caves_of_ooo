@@ -8,7 +8,7 @@ added together. No result below establishes an upper limit on capability.
 
 ## DL-017 · Changing one site affects two activities (in progress)
 
-The investigation begins with the ordinary activities and their existing alternatives. [Campaign](DL-017.md)
+A generated-field comparison retired the wider Morrowfast catch-cloth before implementation. Seven steps, a harvest, a repair and a fill produced twelve clean water from a renewing well. The next registered comparison measures local timber alternatives against an actual freight crossing and a separate camp use. [Campaign](DL-017.md) · [Allotment control](evidence/2026-12-03-allotment-rain/baseline-control.md)
 
 ## DL-016 · Comparing earned investments (accepted within the demonstrated scope)
 
