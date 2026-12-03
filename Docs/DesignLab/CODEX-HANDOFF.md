@@ -79,7 +79,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-017
 
-**IN PROGRESS.** The west bridge now has a reversible middle bay. After lifting, the earned traveler made a box in four paid local actions, used it at camp, and returned to the persistent gap. Relaying instead restored the walkable center. In thirteen controlled replays of authenticated freight saves, the same loaded Mira could be stranded, released by relaying, or allowed to cross before taking the timber. The camp run had no booking. The next field comparison seeks a booking on the timber traveler’s own outing and checks what the player can read before lifting. Dedicated checkout `/tmp/coo-dl017`. [Playable result](evidence/2026-12-03-west-bridge/bridge-bay.md) · [Mira and her payment](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
+**IN PROGRESS.** The camp traveler bought a real Tine perch and booked it at the east-bank public sign. Lifting early held the fish at the sign through 24 paid waits and a reload. Relaying reopened the job. Waiting twelve turns before lifting kept the two-dram sale, Mira’s six-dram wage and a working wild-camp box. The remaining branch continues the actual early gap and spends the boards on camp while leaving the job blocked. Dedicated checkout `/tmp/coo-dl017`. [Matched earned order](evidence/2026-12-03-west-bridge/freight/README.md) · [Alternative supplies](evidence/2026-12-03-west-bridge/native-field.md) · [Loaded west-bank freight](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
 
 ## DL-016 · Accepted within its registered scope
 
