@@ -162,11 +162,15 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator LoadArchivedHurler(string milestone,string saveHash,string metadataHash)
         {
-            const string game="fac7506565a94a85ae3c5137df5f8833";
+            return LoadArchivedCampaignSave("Docs/DesignLab/evidence/2026-12-03-earned-hurler",milestone,"fac7506565a94a85ae3c5137df5f8833",saveHash,metadataHash);
+        }
+
+        IEnumerator LoadArchivedCampaignSave(string relativeDirectory,string milestone,string game,string saveHash,string metadataHash)
+        {
             string project=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,".."));
             Require(File.Exists(Path.Combine(project,".design-lab-verification")) && !string.IsNullOrEmpty(_ownedRoot)
                 && SaveGameService.SaveRootOverride==_ownedRoot && SaveGameService.FlushPendingSaves(),"marked clone and its active isolated save root");
-            string source=Path.Combine(project,"Docs/DesignLab/evidence/2026-12-03-earned-hurler",milestone);
+            string source=Path.Combine(project,relativeDirectory,milestone);
             Require(HashFile(source+".sav.gz")==saveHash && HashFile(source+".json")==metadataHash,"exact previously earned binary and metadata");
             string dir=Path.Combine(_ownedRoot,game);
             Directory.CreateDirectory(dir);

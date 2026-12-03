@@ -27,6 +27,13 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchHydroCrossingPurchases()
+        {
+            if (!System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath,"..",".design-lab-verification")))
+                throw new InvalidOperationException("Use a marked Design Lab verification project.");
+            LaunchCore(false,seed:65,connectedBuild:"duelist",hydroCrossing:true);
+        }
+
         public static void LaunchCollectorHurlerScout() => LaunchCollectorHurler(null);
         public static void LaunchCollectorDriving() => LaunchCollectorHurler("driving");
         public static void LaunchCollectorFocused() => LaunchCollectorHurler("focused");
@@ -161,7 +168,7 @@ namespace CavesOfOoo.Editor
 
         public static void LaunchOpening(string build, int seed,string approach="bypass") => LaunchCore(false,seed:seed,connectedBuild:build,opening:true,openingApproach:approach);
 
-        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false,bool wetHurlerFirstPoint=false,bool hurlerEarned=false,bool collectorHurler=false,string collectorFieldArm=null)
+        private static void LaunchCore(bool exitEditor,bool ordinary=false,bool cards=false,bool district=false,int seed=64,bool districtCombat=false,bool districtPrepared=false,string connectedBuild=null,bool fieldwork=false,bool predatorDiversion=false,bool trapJamming=false,bool soddenDistrict=false,bool mendleafYard=false,bool tacticalWater=false,bool expeditionReport=false,bool fairRetreat=false,bool claimedSupplies=false,bool dangerMovement=false,bool opening=false,string openingApproach="bypass",bool vineHarvest=false,bool penCompetition=false,bool cutbankReturn=false,string sillScribe=null,string dispatchReading=null,bool wetHurler=false,bool wetHurlerFirstPoint=false,bool hurlerEarned=false,bool collectorHurler=false,string collectorFieldArm=null,bool hydroCrossing=false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play before launching the Spread discovery audit.");
@@ -187,6 +194,7 @@ namespace CavesOfOoo.Editor
             SessionState.SetBool(Prefix + "wetHurlerFirstPoint",wetHurlerFirstPoint);
             SessionState.SetBool(Prefix + "hurlerEarned",hurlerEarned);
             SessionState.SetBool(Prefix + "collectorHurler",collectorHurler);
+            SessionState.SetBool(Prefix + "hydroCrossing",hydroCrossing);
             SessionState.SetString(Prefix + "collectorFieldArm",collectorFieldArm ?? "");
             SessionState.SetString(Prefix + "dispatchReading", dispatchReading ?? "");
             SessionState.SetString(Prefix + "sillScribe", sillScribe ?? "");
@@ -237,7 +245,8 @@ namespace CavesOfOoo.Editor
             var driver = new GameObject("Spread Discovery Native Audit").AddComponent<SpreadDiscoveryNativePlayer>();
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
-            if(SessionState.GetBool(Prefix + "collectorHurler",false)) driver.InitializeCollectorHurler(new ScenarioContext(zone,factory,player,turns),SessionState.GetString(Prefix + "collectorFieldArm",""));
+            if(SessionState.GetBool(Prefix + "hydroCrossing",false)) driver.InitializeHydroCrossing(new ScenarioContext(zone,factory,player,turns));
+            else if(SessionState.GetBool(Prefix + "collectorHurler",false)) driver.InitializeCollectorHurler(new ScenarioContext(zone,factory,player,turns),SessionState.GetString(Prefix + "collectorFieldArm",""));
             else if(SessionState.GetBool(Prefix + "wetHurlerFirstPoint",false)) driver.InitializeWetHurlerFirstPoint(new ScenarioContext(zone,factory,player,turns),SessionState.GetBool(Prefix+"hurlerEarned",false));
             else if(SessionState.GetBool(Prefix + "wetHurler",false)) driver.InitializeWetHurler(new ScenarioContext(zone,factory,player,turns));
             else if(yard.Length!=0) driver.InitializeDispatchReading(new ScenarioContext(zone, factory, player, turns),yard);

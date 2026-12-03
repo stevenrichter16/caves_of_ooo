@@ -245,7 +245,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 Require(sp>=1&&!Player.GetPart<SkillsPart>().HasSkill(name),"earned point and unowned skill");
                 var slots=Player.GetPart<ActivatedAbilitiesPart>().SlotAssignments.ToArray();
                 yield return Tap(Key.Enter);Require(ui.IsReviewingPurchase,"ordinary earned purchase review");
-                yield return Capture(_wetHurlerFirstPoint?"hurler-review-"+name:"opening-earned-purchase-review");
+                yield return Capture(_hydroCrossing?"hydro-review-"+name:_wetHurlerFirstPoint?"hurler-review-"+name:"opening-earned-purchase-review");
                 yield return Tap(Key.Enter);Require(!ui.IsReviewingPurchase&&!Player.GetPart<SkillsPart>().HasSkill(name)&&Player.GetStatValue("SP")==sp,"default cancel preserves earned point");
                 yield return Tap(Key.Enter);yield return Tap(Key.RightArrow);yield return Tap(Key.Enter);
                 Require(Player.GetPart<SkillsPart>().SkillList.Single(s=>s.GetType().Name==name).Rank==1&&Player.GetStatValue("SP")==sp-1,"native one-point purchase");
@@ -253,9 +253,9 @@ namespace CavesOfOoo.Scenarios.Custom
                 if(_wetHurlerFirstPoint)_observations.Add(new{phase="hurler-purchase-hotbar",name,slotsBefore=slots,slotsAfter=slotsAfterPurchase,remainingSP=Player.GetStatValue("SP")});
                 yield return Tap(Key.Enter);
                 Require(!ui.IsReviewingPurchase&&Player.GetStatValue("SP")==sp-1
-                    &&Player.GetPart<ActivatedAbilitiesPart>().SlotAssignments.SequenceEqual(_wetHurlerFirstPoint?slotsAfterPurchase:slots),
+                    &&Player.GetPart<ActivatedAbilitiesPart>().SlotAssignments.SequenceEqual(_wetHurlerFirstPoint||_hydroCrossing?slotsAfterPurchase:slots),
                     "repeat confirmation cannot spend absent second point or change slots");
-                yield return Capture(_wetHurlerFirstPoint?"hurler-owned-"+name:"opening-earned-deflect-owned");
+                yield return Capture(_hydroCrossing?"hydro-owned-"+name:_wetHurlerFirstPoint?"hurler-owned-"+name:"opening-earned-deflect-owned");
             }
             else if(assign){yield return Tap(Key.I);Require(ui.IsAssigning,"native assignment review");for(int n=0;n<9;n++)yield return Tap(Key.DownArrow);yield return Tap(Key.Enter);}
             else{yield return Tap(Key.Enter);Require(!ui.IsReviewingPurchase&&Player.GetStatValue("SP")==sp,"no unearned starting point");}
