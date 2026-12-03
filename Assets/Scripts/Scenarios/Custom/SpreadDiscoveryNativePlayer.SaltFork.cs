@@ -9,7 +9,7 @@ namespace CavesOfOoo.Scenarios.Custom
     public sealed partial class SpreadDiscoveryNativePlayer
     {
         bool SaltTrialActive => _saltCarrier || _saltEscort || _saltOath;
-        string SaltTrialMode => "ordinary-first-tent-" + (_saltEscort ? "escort" : _saltOath ? "oath" : "cord");
+        string SaltTrialMode => "ordinary-first-tent-" + (_saltEscortNorth ? "escort-north" : _saltEscort ? "escort" : _saltOath ? "oath" : "cord");
         string[] SaltTrialChecks => _saltEscort ? SaltEscortChecks : _saltOath ? SaltOathChecks : SaltCarrierChecks;
         bool SaltTrialEvidence => _saltEscort ? SaltEscortEvidence : _saltOath ? SaltOathEvidence : SaltCarrierEvidence;
         string SaltTrialIntent => _saltEscort ? SaltEscortIntent : _saltOath ? SaltOathIntent : SaltCarrierIntent;

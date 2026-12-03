@@ -30,6 +30,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchSaltCarrierScout() => LaunchSaltTrial("cord");
         public static void LaunchSaltCarrierPrepared() => LaunchSaltTrial("prepared");
         public static void LaunchSaltCarrierEscort() => LaunchSaltTrial("escort");
+        public static void LaunchSaltCarrierNorthernEscort() => LaunchSaltTrial("escort-north");
         public static void LaunchSaltCarrierOath() => LaunchSaltTrial("oath");
         static void LaunchSaltTrial(string trial)
         {
@@ -274,6 +275,7 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             if(SessionState.GetString(Prefix + "saltTrial","")=="oath") driver.InitializeSaltOath(new ScenarioContext(zone,factory,player,turns));
+            else if(SessionState.GetString(Prefix + "saltTrial","")=="escort-north") driver.InitializeSaltEscort(new ScenarioContext(zone,factory,player,turns),true);
             else if(SessionState.GetString(Prefix + "saltTrial","")=="escort") driver.InitializeSaltEscort(new ScenarioContext(zone,factory,player,turns));
             else if(SessionState.GetString(Prefix + "saltTrial","")=="prepared") driver.InitializeSaltCarrier(new ScenarioContext(zone,factory,player,turns),true);
             else if(SessionState.GetString(Prefix + "saltTrial","")=="cord") driver.InitializeSaltCarrier(new ScenarioContext(zone,factory,player,turns));
