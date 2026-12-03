@@ -11,3 +11,13 @@ A fresh, uninvested Hurler descended in the neighboring surface and walked east.
 The traveler waited seven turns. On the second wait the bird held the hatchet. After the sixth it was still at full health, carrying the tool at (16,17) with the marlback next to it. During the seventh, the bird deposited the original hatchet and the marlback killed it with one 8-damage hit. The combat log shows the deposit followed by the killing blow. The traveler ended at 40 HP. F5/F6 retained the six coins, exactly one copy of the hatchet in the crate, and the absence of the bird. All five native checks passed with zero unexpected errors at source `115acb940`. [Keyboard record](west-entry-passive.json.gz) · [Deposit and killing blow](after-seven-waits.png) · [Outcome F5](passive-outcome.sav.gz)
 
 Waiting obtained the goods for free on this run. Keeping the bird alive would have required acting sooner. As neither animal was injured on any observed player turn, the run offered no opportunity for selective healing. The visibility and coordinates establish what the observer saw. They do not establish a clear projectile path. The next comparison should try intercepting the pursuer with ordinary movement or equipment and document any actual wound before testing either specialization.
+
+## Three fresh passive approaches
+
+| Fresh Hurler | Paid waits | Result at the end of observation | Original hatchet |
+| --- | ---: | --- | --- |
+| First | 7 | Bird died in the deposit turn. Marlback dealt 8 damage. | In the home crate |
+| Second | 4 | Bird died while carrying the tool. A hit for 11 removed its 8 remaining HP. | On the ground at (14,15) |
+| Third | 7 | Bird completed the deposit and survived a hit for 7. | In the home crate beside its six coins |
+
+All three runs passed their five observation and restoration checks. In the third, F5/F6 retained the 1-HP bird and its delivery. The marlback still had 15 HP. The player did nothing in this run after arriving, so the registered goal of a living bird at the instant of delivery was already achievable. The bird's later survival was not observed. The three fresh sessions show different outcomes from the same seed and approach. They do not estimate their frequency. [Second run](west-entry-second.json.gz) · [Third run](west-entry-third.json.gz) · [Living bird at delivery](one-hp-delivery.png) · [One-HP outcome F5](one-hp-delivery.sav.gz)

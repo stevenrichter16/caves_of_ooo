@@ -29,3 +29,5 @@ An earlier attempt reached 10 HP at (60,24). A safety stop in the verification d
 ## Finding the first earned point
 
 The first journey to earn the Hurler’s point stopped at (38,12) on the return to the cellar. The traveler still had 40 HP, but the driver refused to take an open step beside a scrabbler. Allowing the traveler to pass within contact range carried a new run through the meal pickup. At tick 3240 a friendly dog occupied the surface stair. The fourth award still depended on harvesting the original mature sootroot below. Neither stopped run earned the comparison point. [First route refusal](first-point-route-stop.json.gz) · [Occupied stair](first-point-occupied-stair.json.gz)
+
+A third first-point traveler spent both starter tonics in the cellar. At tick 2840 the traveler had 8 HP after passing the same guard again. The driver stopped at its 10-HP threshold. The ordinary route still needed to bring the kitchen meal and mature crop home. [Depleted-tonic attempt](first-point-depleted-tonics.json.gz)
