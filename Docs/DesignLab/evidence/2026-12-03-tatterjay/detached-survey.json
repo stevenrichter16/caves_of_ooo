@@ -1,0 +1,164 @@
+{
+  "scope": "Detached Unity Editor survey before the registered field visit",
+  "worldVersion": 35,
+  "seeds": [
+    29,
+    64
+  ],
+  "method": "For each seed a detached OverworldZoneManager used the shipped content factory in HaulingContentScope. Visited the available CollectorReturn assignments, limited to the nearest eight after prioritizing the historical site. No turns, player or ordinary arrival.",
+  "assignments": [
+    {
+      "seed": 29,
+      "site": "Overworld.13.11.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 29,
+      "site": "Overworld.8.10.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 29,
+      "site": "Overworld.13.8.0",
+      "disposition": 2,
+      "birds": [
+        {
+          "ID": "6829",
+          "BlueprintName": "Tatterjay",
+          "hp": 8,
+          "birdCell": "Cell(11,14) [2 objects]",
+          "target": "Hatchet",
+          "home": "Crate",
+          "homeAt": "Cell(17,18) [2 objects]",
+          "targetAt": "Cell(13,14) [2 objects]",
+          "actors": [
+            {
+              "BlueprintName": "MarlbackScrabbler",
+              "ID": "6830",
+              "cell": "Cell(16,19) [2 objects]",
+              "dist": 5,
+              "faction": "OutlandRaiders",
+              "hostile": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 29,
+      "site": "Overworld.4.9.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 29,
+      "site": "Overworld.10.0.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 29,
+      "site": "Overworld.7.1.0",
+      "disposition": 2,
+      "birds": [
+        {
+          "ID": "13630",
+          "BlueprintName": "Tatterjay",
+          "hp": 8,
+          "birdCell": "Cell(45,6) [2 objects]",
+          "target": "LeatherBoots",
+          "home": "Crate",
+          "homeAt": "Cell(44,10) [2 objects]",
+          "targetAt": "Cell(43,6) [2 objects]",
+          "actors": [
+            {
+              "BlueprintName": "Viper",
+              "ID": "13632",
+              "cell": "Cell(50,4) [2 objects]",
+              "dist": 5,
+              "faction": "Beasts",
+              "hostile": true
+            },
+            {
+              "BlueprintName": "Viper",
+              "ID": "13631",
+              "cell": "Cell(0,18) [2 objects]",
+              "dist": 45,
+              "faction": "Beasts",
+              "hostile": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 64,
+      "site": "Overworld.9.8.0",
+      "disposition": 2,
+      "birds": [
+        {
+          "ID": "2270",
+          "BlueprintName": "Tatterjay",
+          "hp": 8,
+          "birdCell": "Cell(48,19) [2 objects]",
+          "target": "Cudgel",
+          "home": "Crate",
+          "homeAt": "Cell(53,23) [2 objects]",
+          "targetAt": "Cell(50,19) [2 objects]",
+          "actors": [
+            {
+              "BlueprintName": "Viper",
+              "ID": "2273",
+              "cell": "Cell(68,24) [2 objects]",
+              "dist": 20,
+              "faction": "Beasts",
+              "hostile": true
+            },
+            {
+              "BlueprintName": "Viper",
+              "ID": "2272",
+              "cell": "Cell(69,4) [3 objects]",
+              "dist": 21,
+              "faction": "Beasts",
+              "hostile": true
+            },
+            {
+              "BlueprintName": "Magpie",
+              "ID": "2271",
+              "cell": "Cell(21,20) [2 objects]",
+              "dist": 27,
+              "faction": "Villagers",
+              "hostile": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 64,
+      "site": "Overworld.5.10.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 64,
+      "site": "Overworld.6.12.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 64,
+      "site": "Overworld.4.13.0",
+      "disposition": 1,
+      "birds": []
+    },
+    {
+      "seed": 64,
+      "site": "Overworld.10.0.0",
+      "disposition": 1,
+      "birds": []
+    }
+  ]
+}
