@@ -82,6 +82,58 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator SaltDialogue(string key, string value) => Choice(c => SaltChoice(c, key, value));
         bool SaltOffered(string key, string value) => ConversationManager.VisibleChoices.Count(c => SaltChoice(c, key, value)) == 1;
 
+        string _saltWalkStop;
+
+        object[] SaltNearbyThreats() => Threats(Zone).Where(e => SpatialQuery.Distance(Zone, Player, e) <= 5)
+            .OrderBy(e => e.ID, StringComparer.Ordinal).Select(e => (object)new {
+                e.ID, e.BlueprintName, distance = SpatialQuery.Distance(Zone, Player, e), position = Zone.GetEntityPosition(e).ToString(),
+                hp = e.GetStatValue("Hitpoints"), target = e.GetPart<BrainPart>()?.Target?.ID,
+                hostileTowardPlayer = FactionManager.IsHostile(e, Player), hostileFromPlayer = FactionManager.IsHostile(Player, e)
+            }).ToArray();
+
+        IEnumerator SaltApproach(Entity target, int budget)
+        {
+            int start = Tick, initialHp = Player.GetStatValue("Hitpoints"), initialLocal = _localInputs, waits = 0;
+            var before = SaltNearbyThreats();
+            _saltWalkStop = "bounded walking limit";
+            for (int i = 0; i < budget; i++)
+            {
+                if (target == null || Zone.GetEntityCell(target) == null) { _saltWalkStop = "target no longer present"; break; }
+                if (PeatNear(target)) { _saltWalkStop = "adjacent"; break; }
+                if (Player.GetStatValue("Hitpoints") <= 12) { _saltWalkStop = "retreated at twelve or fewer HP"; break; }
+                var path = PathTo(c => SpatialQuery.DistanceToCell(Zone, target, c.X, c.Y) <= 1, clearance: 0);
+                if (path == null || path.Count == 0)
+                {
+                    if (waits == 2) { _saltWalkStop = "no physically open route after two waits"; break; }
+                    waits++;
+                    yield return Paid(Tap(Key.Period), "local", "salt-wait-for-footing");
+                    continue;
+                }
+                var next = Zone.GetCell(path[0].x, path[0].y);
+                var footprint = Zone.GetOccupiedCells(Player, next.X, next.Y).SelectMany(c => c.Occupants).Distinct().ToArray();
+                if (footprint.Any(e => e != Player && e.HasTag("Creature"))) { _saltWalkStop = "occupied footprint"; break; }
+                var door = footprint.FirstOrDefault(e => e.GetPart<DoorPart>()?.IsClosed == true);
+                if (door != null)
+                {
+                    if (!door.GetPart<DoorPart>().CanOperate(Player, Zone)) { _saltWalkStop = "inoperable door"; break; }
+                    yield return Paid(WorldAction(door, DoorPart.OpenCommand), "local", "salt-open-real-door");
+                    continue;
+                }
+                if (!Safe(Zone, next, 0) || !Zone.CanPlaceFootprint(Player, next.X, next.Y)) { _saltWalkStop = "footing changed"; break; }
+                var from = At;
+                int tick = Tick, hp = Player.GetStatValue("Hitpoints");
+                var threats = SaltNearbyThreats();
+                yield return Paid(Tap(Direction(next.X - from.X, next.Y - from.Y)), "local", "salt-ordinary-step");
+                if (threats.Length > 0 || hp != Player.GetStatValue("Hitpoints"))
+                    _observations.Add(new { phase = "salt-approach-step", target = target.ID, tick, end = Tick, from = new[] { from.X, from.Y },
+                        desired = new[] { next.X, next.Y }, actual = new[] { At.X, At.Y }, hp, hpAfter = Player.GetStatValue("Hitpoints"),
+                        before = threats, after = SaltNearbyThreats() });
+                if (At != next) { _saltWalkStop = "ordinary move did not reach the selected open cell"; break; }
+            }
+            _observations.Add(new { phase = "salt-approach", target = target?.ID, blueprint = target?.BlueprintName, reason = _saltWalkStop,
+                start, end = Tick, paidLocal = _localInputs - initialLocal, initialHp, hp = Player.GetStatValue("Hitpoints"), before, after = SaltNearbyThreats() });
+        }
+
         IEnumerator SaltOpenHost(string node)
         {
             var hosts = Zone.GetReadOnlyEntities().Where(e => e.BlueprintName == "TentRightHost" && e.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(e))
@@ -90,14 +142,22 @@ namespace CavesOfOoo.Scenarios.Custom
             _saltHostId = null;
             foreach (var host in hosts)
             {
-                yield return PeatApproach(host, 140);
-                if (!PeatNear(host)) { _notes.Add("First Tent host " + host.ID + ": " + _peatWalkStop); continue; }
+                yield return SaltApproach(host, 140);
+                if (!PeatNear(host)) { _notes.Add("First Tent host " + host.ID + ": " + _saltWalkStop); continue; }
                 var rows = WorldInteractionSystem.GatherCellActions(host, Zone.GetEntityCell(host), Player);
                 if (!rows.Any(r => r.Command == "Chat" && !r.IsDisabled)) continue;
-                yield return Chat(host);
+                yield return WorldAction(host, "Chat");
+                if (!ConversationManager.IsActive || !ReferenceEquals(ConversationManager.Speaker, host) || !ReferenceEquals(ConversationManager.Listener, Player))
+                {
+                    _notes.Add("First Tent chat did not open for " + host.ID + " (" + State + ")");
+                    yield return CloseNormal();
+                    continue;
+                }
+                if ((bool)Field(_input.DialogueUI, "_revealing")) yield return Tap(Key.Enter);
                 if (SaltOffered(ConcernConversation.OpenAction, node + "|" + SaltConcern))
                 {
                     _saltHostId = host.ID;
+                    _observations.Add(new { phase = "salt-host-choice", node, host = host.ID, at = Zone.GetEntityPosition(host).ToString(), time = Tick, standing = PlayerReputation.Get("TentRight"), threats = SaltNearbyThreats() });
                     yield return SaltDialogue(ConcernConversation.OpenAction, node + "|" + SaltConcern);
                     yield break;
                 }
@@ -147,7 +207,7 @@ namespace CavesOfOoo.Scenarios.Custom
             if (SaltState != ConcernConversation.State.Working || guest == null || guest.GetStatValue("Hitpoints") <= 0 || CountGraphId(SaltGuestId) != 1
                 || guest.GetPart<BrainPart>()?.PartyLeader != null || SaltFact(ReadableDocumentPart.ReadFact(SaltDocument)) != 0)
             { yield return SaltObstruction("salt_working_fork", "no independent canonical living carrier and unread cord on this return"); yield break; }
-            yield return PeatApproach(guest, 120);
+            yield return SaltApproach(guest, 120);
             SaltObserve("guest-approach");
             yield return SaltBank("working");
             string fork = JsonConvert.SerializeObject(SaltSnapshot());
@@ -158,9 +218,9 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return SaltWaitThroughDawn(_cutbankComparisonSave);
 
             var cord = Zone.GetReadOnlyEntities().FirstOrDefault(e => e.BlueprintName == "FirstTentOathCord" && e.GetPart<ReadableDocumentPart>()?.DocumentId == SaltDocument);
-            yield return PeatApproach(cord, 150);
+            yield return SaltApproach(cord, 150);
             if (!PeatNear(cord) || !WorldInteractionSystem.GatherCellActions(cord, Zone.GetEntityCell(cord), Player).Any(a => a.Command == "ReadDocument" && !a.IsDisabled))
-            { yield return SaltObstruction("salt_cord_read", "the actual cord could not be read from the reached stance: " + _peatWalkStop); yield break; }
+            { yield return SaltObstruction("salt_cord_read", "the actual cord could not be read from the reached stance: " + _saltWalkStop); yield break; }
             int readTick = Tick, readEnergy = Energy;
             yield return WorldAction(cord, "ReadDocument");
             var document = ReadableDocumentCatalog.Get(SaltDocument);
