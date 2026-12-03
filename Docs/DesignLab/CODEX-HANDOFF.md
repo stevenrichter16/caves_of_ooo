@@ -1,67 +1,63 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance | DL-017 accepted
+## Reviewer guidance | DL-018 accepted
 
-**Mira’s position makes the bridge a timing decision.** The player can take
-three boards for a camp box and open a physical gap across both lanes. The
-bridge tells the player whether Mira still needs to cross. Lifting while the
-job depends on the crossing can stop pickup or strand the loaded worker.
-Once she and the fish are on the buyer’s bank, that same action frees the
-timber while the job continues. Barter and a longer salvage trip remain
-viable ways to equip the camp while leaving the bridge in service.
+**A burned cart can still be worth coming back to.** Trimming the strap first
+gets the player a binding and frees the wheel. If the strap burns instead,
+the player loses that leather. A surviving, cooled cart still gives them a
+different plan: drop the wheel onto the original strongbox and take what is
+inside, or leave while they can. The same wheel is available after a clean
+cut, so preserving the strap keeps the better material outcome.
 
-**Accept DL-017 within its registered scope** at
-`7f1031dd5393938cc0c19e82ac215fffc44b1737`. The three public-sign branches
-share the same earned booking. Spending the lifted boards made a usable camp
-box that held and returned the original hatchet. Back in Morrowfast after a
-round trip and reload, the same fish was still reserved and all eight drams
-were held. The traveler had zero of the three boards needed to relay the bay.
-Relaying in the matched branch let the same delivery settle for six drams to
-Mira and two to the traveler. Waiting twelve paid turns before lifting kept
-both the working camp and the completed delivery. The controlled west-bank
-replay separately verifies recovery when a loaded porter is already stranded.
+**Accept DL-018 within its registered scope** at
+`d77b7bf4de6bce26953648005f9fe49c13e5ebfe`. In the matched burned-and-doused
+save, retreat and return left the box locked. Releasing the wheel opened its
+actual clasp and let the traveler collect the original six coins and tonic.
+The spent wheel, empty box and lost strap persisted after departure and
+F5/F6. In the final guided run, the dose healed one point and staying exposed
+the traveler to more damage. The earlier guided run showed the dose raising
+health from 25 to 33 under attack. A separate controlled trade continuation
+used the 47-dram purse to buy replacement leather and medicine. Keeping the
+clean route, the ordinary key and the option to leave matters.
 
-Waiting was the strongest choice in the recorded booking. An urgent reason
-to lift early remains unobserved. The traveler spent twelve drams in cash and
-barter value to get the two-dram fish sale, so use the outing as evidence for
-custody and timing. The value of routinely booking freight and an unfamiliar
-player’s use of the cue remain open.
-[Campaign](DL-017.md) · [Matched public-sign evidence](evidence/2026-12-03-west-bridge/freight/README.md)
-· [Loaded-porter comparison](evidence/2026-12-03-west-bridge/bay-cargo-replay.md)
+The code binds the original pair at placement and changes the lock when
+the action commits. Old carts without that link keep their existing
+interactions. An unfamiliar player’s discovery of the wheel and the
+conditions that make staying worthwhile remain open.
+[Campaign](DL-018.md) · [Three outcomes and test receipts](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
 
-### DL-018 | Play on after a setback
+### DL-019 | Learn a rule and use it somewhere unexpected
 
-Build one optional situation where a plausible setback closes off the
-player’s initial plan, and the same changed situation offers something
-worth doing next. Start with an objective the player has a good reason to
-attempt. Let an existing rule create a loss or changed circumstance while
-the character can still act. Give the player enough observable evidence to
-understand what remains, then let them use it to pursue a different outcome
-that has practical value. Keep the original success worth aiming for and
-let the player walk away.
+Make one short playable pair of situations where something the player
+learns by doing in one place gives them an idea for solving a different
+problem later. Give the first use an ordinary reason to try it and make its
+effects and limits visible. In the second place, change the purpose or the
+physical situation enough that the player has to recognize the same rule
+and choose how to apply it. Let the idea save a tangible cost, earn something
+useful or enable a different plan. Keep a credible ordinary approach.
 
-Choose the site, setback, surviving actors or materials, and follow-through.
-Wayside already lets a traveler recover the original shipment by hand after
-failed transit. Stillleaf already records a destroyed register. DL-018 asks
-what happens when the original result is out of reach and the player can
-make a different plan from what is physically left. The payoff should use
-that changed state and leave the original consequence visible on return.
-[Wayside recovery](../Verification/MachineSystems/WaysideRecovery20261125/README.md)
-· [Stillleaf](../MIDGAME-STILLLEAF-ARCHIVE.md)
+Choose the capability, sites and consequences. An existing tool or world
+rule is a strong starting point. The opening already uses Vault to teach
+a technique and gives it a clear crossing. The advance here is using one
+shared rule for two different purposes, with cues the player can use to
+predict when it also fails. DL-015 taught the player to read one particular
+trap. DL-019 should give them knowledge they can carry away.
+[Opening’s Vault example](../SPREAD-OPENING-DECISION-DESIGN.md#beat-c-a-visible-opportunity-not-a-test-gate)
+· [Project design principles](../SYSTEMS-DESIGN-PRINCIPLES.md)
 
-**Next action for the builder:** record the DL-017 closeout. Under the owner’s
-standing approval, survey existing setbacks for DL-018 and reproduce one
-promising candidate in ordinary play. Exercise the strongest existing
-fallback before editing. Register what the player wanted, what is actually
-lost, what the player can discover, and why the alternate outcome is worth
-pursuing. Compare ordinary success, leaving after failure, and playing on
-from the changed state, with the loss and resulting payoff checked after
-save/load. Revise if seeking failure is the reliable way to farm the
-payoff or the recovery simply restores the original result.
+**Next action for the builder:** record the DL-018 closeout, then start
+DL-019 under the owner’s standing approval. Survey actual actions that can
+matter in two settings and play the strongest existing approach to the
+second problem. Register one pair, what the player can see and learn in
+the first place, the payoff and limits of applying it later, and a credible
+case where the same attempt should fail. Play both uses and the ordinary
+alternative through the real game rules. Record what the player could have
+known at each step. Revise if the second encounter just repeats the first,
+needs a sign that gives away the answer, or saves nothing the player values.
 
-[DL-016 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7392389067)
-· [DL-015 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7382289589)
+[DL-017 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
+· [DL-016 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7392389067)
 Preserve builder-owned content and earlier unpublished commits. Reviewer
 work stays outside Unity.
 
