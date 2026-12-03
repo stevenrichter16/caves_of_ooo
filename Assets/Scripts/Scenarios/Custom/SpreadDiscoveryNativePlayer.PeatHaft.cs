@@ -16,6 +16,7 @@ namespace CavesOfOoo.Scenarios.Custom
     {
         bool _peatHaft;
         string _peatOakHaftId, _peatWalkStop, _peatLockerId;
+        readonly HashSet<string> _peatLooseTimber = new HashSet<string>();
         const string PeatHaftIntent = "Take the same untrained Cinderhold Duelist to the Peat Works locker and timber frame, then visit Tine with the materials actually acquired.";
         const string PeatHaftLimits = "One archived seed-65 traveler, with known site addresses and full local pathfinding. The travelers keep both points. Stock, threats and any refused or incomplete repair are recorded.";
         static readonly string[] PeatHaftChecks = { "ordinary_start", "peat_flask_paid_control", "peat_flask_control_restored", "peat_haft_source", "peat_sill_hatchet", "peat_works_arrival", "peat_locker_result", "peat_source_saved",
@@ -79,6 +80,7 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator PeatTakeOnly(Entity locker,Entity item,string capture)
         {
+            int startTick=Tick,startEnergy=Energy;
             int carried=HurlerOwnedUnits(item.BlueprintName),quantity=Units(item);
             string siblings=PeatStock(locker,item);
             yield return WorldAction(locker,"OpenContainer");
@@ -102,7 +104,15 @@ namespace CavesOfOoo.Scenarios.Custom
                 "selected take conserves the one original row and every untouched container sibling");
             _observations.Add(new { phase="peat-single-container-take",capture,container=locker.ID,item=item.ID,item.BlueprintName,
                 quantity,merged,carriedBefore=carried,carriedAfter=HurlerOwnedUnits(item.BlueprintName) });
-            yield return CloseNormal();
+            // Selecting a row may leave the pickup ledger open. Closing it is
+            // the paid action. Taking the last row may already have closed it.
+            if(State=="PickupOpen")
+            {
+                Require(_input.PickupUI.PickedUpAny && Tick==startTick && Energy==startEnergy,
+                    "the selected row was transferred and its single payment is pending");
+                yield return Tap(Key.Escape);
+            }
+            // The caller's Paid window accounts for either native close path.
         }
 
         Entity PeatFixture(string blueprint,int x,int y)
@@ -174,12 +184,41 @@ namespace CavesOfOoo.Scenarios.Custom
                     int newlyPacked=Packed("SalvagedTimber")-timber, newlyDropped=loose.Sum(Units)-floorBefore;
                     result=newlyPacked==4?"cut and carried four lengths":"cut, with loose timber on the ground";
                     Require(newlyPacked+newlyDropped==4,"four physical timber units accounted for on the floor or in the pack");
+                    foreach(var item in loose.Except(looseBefore))_peatLooseTimber.Add(item.ID);
                 }
                 else
                 {
                     result=harvest==null?"no Harvest row":harvest.IsDisabled?"Harvest refused":"lacks a sound hatchet";
                     yield return CloseNormal();
                 }
+            }
+            foreach(var item in LooseTimber().Where(i=>_peatLooseTimber.Contains(i.ID)))
+            {
+                var cell=Zone.GetEntityCell(item);
+                int units=Units(item),weight=pack.GetCarriedWeight(),itemWeight=InventoryPart.GetItemWeight(item);
+                string recovery=null;
+                if(pack.MaxWeight>=0 && (long)weight+itemWeight>pack.MaxWeight)recovery="physical pack capacity exceeded";
+                else
+                {
+                    yield return PeatApproach(item,65);
+                    if(At!=cell && PeatNear(item) && Safe(Zone,cell,ThreatClearance))yield return StepTo(cell.X,cell.Y);
+                    if(At!=cell)recovery="no safe stance on original loose timber: "+_peatWalkStop;
+                    else
+                    {
+                        var take=new PickupCommand(item).Validate(new InventoryContext(Player,Zone));
+                        if(!take.IsValid)recovery=take.ErrorMessage;
+                        else
+                        {
+                            int carriedBefore=Packed("SalvagedTimber");
+                            yield return Paid(PenPickup(item),"local","peat-pick-up-original-loose-timber");
+                            Require(Packed("SalvagedTimber")==carriedBefore+units && Zone.GetEntityCell(item)==null,"one original overflow length was picked up");
+                            _peatLooseTimber.Remove(item.ID);
+                            recovery="picked up";
+                        }
+                    }
+                }
+                _observations.Add(new { phase=captureLabel+"-overflow-timber",item=item.ID,units,x=cell.X,y=cell.Y,recovery,
+                    weight,itemWeight,capacity=pack.MaxWeight,tick=Tick });
             }
             _observations.Add(new { phase=captureLabel+"-salvage", result, quote, disabled, source=source?.ID, hatchets,
                 timberBefore=timber,timberAfter=Packed("SalvagedTimber"),start,end=Tick,stillAtSource=source!=null && Zone.GetEntityCell(source)!=null,

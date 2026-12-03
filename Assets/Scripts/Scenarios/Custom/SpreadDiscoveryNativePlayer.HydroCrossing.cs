@@ -53,6 +53,10 @@ namespace CavesOfOoo.Scenarios.Custom
         // F6 then restores the original cargo and clock for the registered journey.
         IEnumerator PeatCarriedFlaskControl()
         {
+            // Old saves receive a starter recipe book on load. Save once in the
+            // current build so its identity also belongs to the common fork.
+            yield return PeatCheckpoint("unspent");
+            string comparisonHash = _checkpointHash;
             var actor = Player;
             var inventory = actor.GetPart<InventoryPart>();
             var brine = inventory.Objects.Single(e => e.ID == "10242");
@@ -82,10 +86,11 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return Capture("peat-one-brine-on-road");
             yield return Reload(actor);
             var restored = Player.GetPart<InventoryPart>().Objects.Single(e => e.ID == brine.ID).GetPart<LiquidVesselPart>();
-            Check("peat_flask_control_restored", !ReferenceEquals(actor, Player) && HydroHoldings() == holdings
-                && restored.LiquidId == "brine" && restored.Volume == before && HashFile(SaveFile()) == HydroSourceHash
-                && !TilePropagationSystem.IsConductive(Zone, target.x, target.y));
-            Require(restored.Volume == before && Tick == tick, "travel starts from the original full flask and clock");
+            bool reset = !ReferenceEquals(actor, Player) && HydroHoldings() == holdings
+                && restored.LiquidId == "brine" && restored.Volume == before && HashFile(SaveFile()) == comparisonHash
+                && !TilePropagationSystem.IsConductive(Zone, target.x, target.y);
+            Check("peat_flask_control_restored", reset);
+            Require(reset, "the paid probe is rolled back to the common saved gear, dry road, full flask and clock");
             WriteReport();
         }
 
