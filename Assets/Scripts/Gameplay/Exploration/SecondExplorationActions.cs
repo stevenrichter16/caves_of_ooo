@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
     public static class SecondExplorationActions
     {
         public static EntityFactory Factory;
-        static readonly string[] Commands = { "CopyVolume", "ArtisanRepair", "ReturnRental", "BuyRental", "ClaimGuestLocker", "LocksmithOpen", "StepAside", "TreatPatient", "DonateEquipment", "InterCorpse", "RecoverLamp", "RigRopeShortcut", "SalvageJammedTrap", "StripClothScreen", "PermitPassage", "BarterCollector", "BorrowVolume" };
+        static readonly string[] Commands = { "CopyVolume", "ArtisanRepair", "ReturnRental", "BuyRental", "ClaimGuestLocker", "LocksmithOpen", "StepAside", "TreatPatient", CivilianAidPart.InkFavor, "DonateEquipment", "InterCorpse", "RecoverLamp", "RigRopeShortcut", "SalvageJammedTrap", "StripClothScreen", "PermitPassage", "BarterCollector", "BorrowVolume" };
         public static bool IsCommand(string command) => command != null && Commands.Any(c => command == c || command.StartsWith(c + "|", StringComparison.Ordinal));
         internal static EntityFactory Content(Zone zone) => WorldLocationContext.For(zone)?.Factory ?? Factory;
         internal static bool Live(Entity e) => e != null && !CombatSystem.IsDeathHandled(e) && e.GetStatValue("Hitpoints", 1) > 0;

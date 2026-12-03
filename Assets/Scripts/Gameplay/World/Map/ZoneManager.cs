@@ -62,14 +62,23 @@ namespace CavesOfOoo.Core
 
         public void SetActiveZone(string zoneID)
         {
-            ActiveZone = GetZone(zoneID);
+            Activate(GetZone(zoneID));
         }
 
         public void SetActiveZone(Zone zone)
         {
             CachedZones[zone.ZoneID] = zone;
             OnZoneAttached(zone);
-            ActiveZone = zone;
+            Activate(zone);
+        }
+
+        private void Activate(Zone next)
+        {
+            var previous = ActiveZone;
+            ActiveZone = next;
+            if (previous?.ZoneID == SillCourtComposition.ZoneID && next != null && next.ZoneID != previous.ZoneID
+                && this is OverworldZoneManager manager)
+                CivilianAidPart.RecordSillDeparture(previous, next, manager);
         }
 
         /// <summary>Derived, nonpersistent context for generated, accessed or

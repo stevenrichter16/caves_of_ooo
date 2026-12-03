@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// approach to its existing well. No save retrofit or added service.</summary>
     internal sealed class SillCourtComposition
     {
-        const string ZoneID = "Overworld.10.10.0";
+        internal const string ZoneID = "Overworld.10.10.0";
         readonly OverworldZoneManager manager;
         readonly StructureStamp smithy, larder;
         readonly List<(int x, int y)> cells = new List<(int x, int y)>();

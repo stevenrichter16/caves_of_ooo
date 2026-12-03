@@ -423,18 +423,25 @@ namespace CavesOfOoo.Core
             return true;
         }
     }
-    public sealed class CivilianAidPart : SecondExplorationServicePart, IDescribeState, IInventoryActionReceiptOwner
+    public sealed partial class CivilianAidPart : SecondExplorationServicePart, IDescribeState, IInventoryActionReceiptOwner
     {
         const string Treat = "TreatPatient";
         const int ThreatRange = 3;
         public override string Name => "CivilianAid";
-        protected override string[] Verbs => new[] { Treat };
+        protected override string[] Verbs => new[] { Treat, InkFavor };
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 45;
 
         internal static void BindSillResident(Zone zone, OverworldZoneManager manager)
         {
-            if (zone == null || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)) return;
+            var resident = FindSillScribe(zone, manager);
+            if (resident != null && SecondExplorationActions.Live(resident) && !resident.HasPart<CivilianAidPart>())
+                resident.AddPart(new CivilianAidPart());
+        }
+
+        static Entity FindSillScribe(Zone zone, OverworldZoneManager manager)
+        {
+            if (zone == null || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)) return null;
             var residents = zone.GetReadOnlyEntitiesWithPart<ConversationPart>().Where(owner =>
                 owner.BlueprintName == "Scribe" && WorldResourceActions.Ground(owner, zone)
                 && owner.HasTag("Creature") && owner.HasPart<BrainPart>()
@@ -442,15 +449,20 @@ namespace CavesOfOoo.Core
                 && owner.GetProperty("LocalCulture") == "Villagers" && owner.GetProperty("LocalRole") == "scribe"
                 && !string.IsNullOrWhiteSpace(owner.GetProperty("LocalPersonalName"))
                 && owner.GetPart<ConversationPart>()?.ConversationID == "Scribe_1").Take(2).ToArray();
-            if (residents.Length == 1 && SecondExplorationActions.Live(residents[0]) && !residents[0].HasPart<CivilianAidPart>())
-                residents[0].AddPart(new CivilianAidPart());
+            return residents.Length == 1 ? residents[0] : null;
         }
 
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CivilianAidPart>() == this
-            && command?.StartsWith(Treat + "|", StringComparison.Ordinal) == true;
+            && (command?.StartsWith(Treat + "|", StringComparison.Ordinal) == true
+                || command?.StartsWith(InkFavor + "|", StringComparison.Ordinal) == true);
 
-        public string DescribeState(DescribeContext context) => SecondExplorationActions.Live(ParentEntity)
-            && ParentEntity.GetStat("Hitpoints") is Stat hp && hp.Value < hp.Max ? "Looks wounded." : null;
+        public string DescribeState(DescribeContext context)
+        {
+            if (!SecondExplorationActions.Live(ParentEntity)) return null;
+            bool hurt = ParentEntity.GetStat("Hitpoints") is Stat hp && hp.Value < hp.Max;
+            string memory = DescribeSillFavor(context);
+            return hurt ? (memory == null ? "Looks wounded." : "Looks wounded. " + memory) : memory;
+        }
 
         protected override bool Current(Entity actor, Zone zone) => base.Current(actor, zone) && !UnderAttack(zone);
 
@@ -504,9 +516,11 @@ namespace CavesOfOoo.Core
             if (pack == null) return;
             foreach (var item in pack.Objects.Where(e => SecondExplorationActions.Carried(actor, e) && Needed(e) && pack.CanConsumeOne(e)))
                 Offer(a, "treat with " + InventoryPart.GetUnitDisplayName(item) + " (1)", SecondExplorationActions.Choice(Treat, item));
+            AddInkFavor(actor, zone, a);
         }
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
+            if (command.StartsWith(InkFavor + "|", StringComparison.Ordinal)) return AcceptInk(actor, zone, command, tx);
             var medicine = SecondExplorationActions.Selected(actor, command);
             if (!SecondExplorationActions.Carried(actor, medicine) || !Needed(medicine) || !tx.TryClaim(medicine, actor, command)) return false;
             var patient = ParentEntity;
@@ -560,9 +574,15 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() =>
             {
                 if (actor.HasTag("Player")) MessageLog.Add($"You treat {patient.GetDisplayName()} with {InventoryPart.GetUnitDisplayName(medicine)}.");
+                bool canRemember = CanRememberHealer(actor, zone);
+                int healthBefore = patient.GetStatValue("Hitpoints");
+                int ailmentsBefore = canRemember ? TreatableAilments(patient) : 0;
                 if (blueprint == "SoddenFieldDressing")
                 { patient.RemoveEffect(typeof(PoisonedEffect)); patient.RemoveEffect(typeof(BleedingEffect)); }
                 else tonic.ApplyTo(patient, actor, zone, consumeItem: false, showUseMessage: false);
+                if (canRemember && (patient.GetStatValue("Hitpoints") > healthBefore || TreatableAilments(patient) < ailmentsBefore)
+                    && CanRememberHealer(actor, zone))
+                    RememberHealer(actor);
             }); return true;
         }
     }

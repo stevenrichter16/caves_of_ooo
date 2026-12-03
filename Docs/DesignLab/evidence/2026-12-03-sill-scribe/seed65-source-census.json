@@ -1,0 +1,241 @@
+{
+  "scope": "Read-only observations inside a disposable native Play session on the pre-comparison runtime. Continue loaded the historical save. Offsite queries generated destinations without travel. Stock and price observations describe that graph. The later keyboard record separately tests ordinary travel, purchases and casting.",
+  "startingSave": "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
+  "seed": 65,
+  "activeZone": "Overworld.10.10.0",
+  "tick": 2260,
+  "patient": "Kesset Lowbank, scribe",
+  "hp": 13,
+  "playerDrams": 5,
+  "namedScribeStock": [
+    {
+      "bp": "PalimpsestSealTrinket",
+      "id": "10071",
+      "count": 1,
+      "price": 102,
+      "unit": 102
+    },
+    {
+      "bp": "InkVial",
+      "id": "10072",
+      "count": 4,
+      "price": 91,
+      "unit": 23
+    },
+    {
+      "bp": "Codex04",
+      "id": "10074",
+      "count": 1,
+      "price": 19,
+      "unit": 19
+    },
+    {
+      "bp": "SilverSand",
+      "id": "10131",
+      "count": 1,
+      "price": 3,
+      "unit": 3
+    },
+    {
+      "bp": "Hatchet",
+      "id": "10132",
+      "count": 1,
+      "price": 28,
+      "unit": 28
+    },
+    {
+      "bp": "ShortSword",
+      "id": "10133",
+      "count": 1,
+      "price": 34,
+      "unit": 34
+    },
+    {
+      "bp": "Cudgel",
+      "id": "10134",
+      "count": 1,
+      "price": 19,
+      "unit": 19
+    }
+  ],
+  "sillGrimoireChest": {
+    "bp": "Chest",
+    "id": "9986",
+    "xy": "(43, 11)",
+    "purse": 0,
+    "items": [
+      {
+        "bp": "PurifyWaterGrimoire",
+        "sale": 21
+      },
+      {
+        "bp": "MendingRiteGrimoire",
+        "sale": 21
+      },
+      {
+        "bp": "KindleRiteGrimoire",
+        "sale": 21
+      }
+    ]
+  },
+  "sillTraders": [
+    {
+      "bp": "Merchant",
+      "id": "10015",
+      "xy": "(16, 7)",
+      "purse": 500,
+      "items": null
+    },
+    {
+      "bp": "Scribe",
+      "id": "10202",
+      "xy": "(26, 4)",
+      "purse": 100,
+      "items": null
+    },
+    {
+      "bp": "Scribe",
+      "id": "10070",
+      "xy": "(37, 8)",
+      "purse": 100,
+      "items": null
+    },
+    {
+      "bp": "Merchant",
+      "id": "10192",
+      "xy": "(67, 8)",
+      "purse": 500,
+      "items": null
+    }
+  ],
+  "initialPackAtIndexer": [
+    {
+      "bp": "WateringGrimoire",
+      "id": "2700",
+      "ct": 1,
+      "sale": 12
+    },
+    {
+      "bp": "CandyCarrotSeed",
+      "id": "2701",
+      "ct": 4,
+      "sale": 5
+    },
+    {
+      "bp": "EmberwheatSeed",
+      "id": "2702",
+      "ct": 2,
+      "sale": 4
+    },
+    {
+      "bp": "HealingTonic",
+      "id": "2706",
+      "ct": 2,
+      "sale": 12
+    },
+    {
+      "bp": "DriedMeat",
+      "id": "2707",
+      "ct": 2,
+      "sale": 5
+    },
+    {
+      "bp": "LiquidFlask",
+      "id": "9873",
+      "ct": 1,
+      "sale": 3
+    },
+    {
+      "bp": "SilverSand",
+      "id": "10241",
+      "ct": 1,
+      "sale": 1
+    },
+    {
+      "bp": "LiquidFlask",
+      "id": "10242",
+      "ct": 1,
+      "sale": 3
+    },
+    {
+      "bp": "GodRecipeBook",
+      "id": "12618",
+      "ct": 1,
+      "sale": 0
+    }
+  ],
+  "wetCrossing": {
+    "ZoneID": "Overworld.11.14.0",
+    "containers": [
+      {
+        "BlueprintName": "StrongBox",
+        "ID": "14890",
+        "cell": "(58, 22)",
+        "items": [
+          {
+            "BlueprintName": "GoldCoin",
+            "ID": "14891",
+            "charge": null
+          },
+          {
+            "BlueprintName": "SerratedEdgeComponent",
+            "ID": "14899",
+            "charge": null
+          }
+        ]
+      },
+      {
+        "BlueprintName": "Crate",
+        "ID": "14900",
+        "cell": "(62, 19)",
+        "items": [
+          {
+            "BlueprintName": "GoldCoin",
+            "ID": "14901",
+            "charge": null
+          }
+        ]
+      }
+    ],
+    "actors": [
+      {
+        "BlueprintName": "Magpie",
+        "cell": "(37, 17)"
+      },
+      {
+        "BlueprintName": "Viper",
+        "cell": "(12, 4)"
+      },
+      {
+        "BlueprintName": "Viper",
+        "cell": "(55, 24)"
+      }
+    ]
+  },
+  "offsiteBookSearch": {
+    "zones": [
+      "Overworld.12.12.0",
+      "Overworld.11.10.1",
+      "Overworld.10.10.1",
+      "Overworld.10.11.0",
+      "Overworld.9.10.0",
+      "Overworld.10.9.0",
+      "Overworld.11.11.0",
+      "Overworld.9.11.0",
+      "Overworld.11.9.0",
+      "Overworld.9.9.0"
+    ],
+    "chargedBooks": [
+      {
+        "zone": "Overworld.12.12.0",
+        "actor": "CurationJuniorIndexer",
+        "cell": [
+          37,
+          5
+        ],
+        "item": "ShatteredRimeGrimoire",
+        "quotedPrice": 48
+      }
+    ]
+  }
+}
