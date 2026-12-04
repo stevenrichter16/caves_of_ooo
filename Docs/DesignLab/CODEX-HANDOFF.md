@@ -93,9 +93,11 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder checkpoint · Following a lead in Slip
+## Builder result · Following a lead in Slip
 
-The owner requested this development study after the baseline outings. The starting study revision is `82b66b92f`. The continuing character’s paired save and plain-text journals remain preserved. Development and guided verification use separate profiles. The first revised prototype let residents report a person within sight. From Holt’s room it supplied no direction to Maren. The revised conversation lets a household member recall the rough area of a stationary relative’s established workplace. It uses the saved home, so someone can still be elsewhere when the player arrives. Paired baseline and revised captures, the two disclosed leads, the restored Field Notes and focused test results are in the [verification folder](evidence/earned-village-leads/). Full route observations will follow.
+On the frozen build, Holt’s account disappeared from the ordinary journal after Continue, and a shared tile obscured Maren’s identity. The revised build remembers as much as Holt actually says. A traveler can ask for Maren without betraying his confidence. Residents can share a sighting, and her household can recall her usual workplace.
+
+In guided play the traveler recovered the account, found Maren and asked about her work. The same interactions led to a meeting with Petra after she had moved. A fresh simulated guest independently used Q and Tab after a break, asked a scribe for Maren, then switched to investigating a sari-snake. They never reached Maren. The scribe’s final reply now suggests asking the household. A human Slip interruption session on the revised build is the next check. Preserve the original level-20 study on its frozen build. [Comparison, screenshots and follow-ups](evidence/earned-village-leads/README.md) · [Guest’s plain-text journal](evidence/earned-village-leads/guest-journal.txt) · [Unity EditMode results](evidence/earned-village-leads/native-editmode.xml)
 
 ## Current study · Blind play to level 20
 

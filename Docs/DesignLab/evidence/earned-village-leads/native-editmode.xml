@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="64" result="Passed" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 16:17:18Z" end-time="2026-12-04 16:17:22Z" duration="4.0396911">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="44888" result="Passed" start-time="2026-12-04 16:17:18Z" end-time="2026-12-04 16:17:22Z" duration="4.039691" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="54641" name="EditModeTests.dll" fullname="/private/tmp/coo-design-verification-20261201/clone/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="44888" result="Passed" start-time="2026-12-04 16:17:19Z" end-time="2026-12-04 16:17:22Z" duration="3.792197" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30222" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="54642" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="44888" result="Passed" start-time="2026-12-04 16:17:19Z" end-time="2026-12-04 16:17:22Z" duration="3.658475" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="54643" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="44888" result="Passed" start-time="2026-12-04 16:17:19Z" end-time="2026-12-04 16:17:22Z" duration="3.414314" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="13283" name="HouseWitnessNotesTests" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-04 16:17:20Z" end-time="2026-12-04 16:17:21Z" duration="0.508647" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="13289" name="ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" methodname="ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="105903078" result="Passed" start-time="2026-12-04 16:17:20Z" end-time="2026-12-04 16:17:20Z" duration="0.068552" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13288" name="CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" methodname="CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="512707317" result="Passed" start-time="2026-12-04 16:17:20Z" end-time="2026-12-04 16:17:20Z" duration="0.039835" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13286" name="ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" methodname="ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1175653317" result="Passed" start-time="2026-12-04 16:17:20Z" end-time="2026-12-04 16:17:20Z" duration="0.061557" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13294" name="HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" methodname="HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="502889811" result="Passed" start-time="2026-12-04 16:17:20Z" end-time="2026-12-04 16:17:21Z" duration="0.098864" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13295" name="HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" methodname="HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="2144272048" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.027584" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13284" name="LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" methodname="LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="361937036" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.027607" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13290" name="LiveSightCanGiveABearingButANearbyDeadSubjectCannot" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LiveSightCanGiveABearingButANearbyDeadSubjectCannot" methodname="LiveSightCanGiveABearingButANearbyDeadSubjectCannot" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1755331985" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.027442" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13291" name="PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" methodname="PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1914371605" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.030871" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13285" name="ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" methodname="ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="555184854" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.028095" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13287" name="SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" methodname="SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="479003984" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.026171" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13293" name="SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" methodname="SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1176991145" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.026115" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13292" name="TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" methodname="TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="227447994" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.026678" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="21938" name="RegionalGuidanceAdversarialTests" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.287137" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="21939" name="ActualMorrowfastClerkOffersNearbyDirectionsButAnImpostorCannot" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.ActualMorrowfastClerkOffersNearbyDirectionsButAnImpostorCannot" methodname="ActualMorrowfastClerkOffersNearbyDirectionsButAnImpostorCannot" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="201936341" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.157179" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[Conversation] Conversation 'Morrowfast_Hesta' not found.
+[StoryletRegistry] Loaded 23 storylet(s).
+]]></output>
+            </test-case>
+            <test-case id="21941" name="DeathHandledPlayerWithPositiveHPStillCannotRecordNotes" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.DeathHandledPlayerWithPositiveHPStillCannotRecordNotes" methodname="DeathHandledPlayerWithPositiveHPStillCannotRecordNotes" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="57581454" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.015831" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21943" name="EntitySaveBodyRestoresNotesAndCompletedWorkIsNotAdvertisedAgain" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.EntitySaveBodyRestoresNotesAndCompletedWorkIsNotAdvertisedAgain" methodname="EntitySaveBodyRestoresNotesAndCompletedWorkIsNotAdvertisedAgain" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="307611242" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.014560" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21940" name="HostileContactCannotIssueDirectionsUnlessAuthoredToSpeakToHostiles" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.HostileContactCannotIssueDirectionsUnlessAuthoredToSpeakToHostiles" methodname="HostileContactCannotIssueDirectionsUnlessAuthoredToSpeakToHostiles" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="1158182202" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012753" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="21946" name="LongObjectiveActuallyRendersReturnContactBeyondFirstLine" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.LongObjectiveActuallyRendersReturnContactBeyondFirstLine" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.058925" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="21944" name="LongObjectiveActuallyRendersReturnContactBeyondFirstLine(False)" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.LongObjectiveActuallyRendersReturnContactBeyondFirstLine(False)" methodname="LongObjectiveActuallyRendersReturnContactBeyondFirstLine" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="1537090856" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.028093" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21945" name="LongObjectiveActuallyRendersReturnContactBeyondFirstLine(True)" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.LongObjectiveActuallyRendersReturnContactBeyondFirstLine(True)" methodname="LongObjectiveActuallyRendersReturnContactBeyondFirstLine" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="363692226" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.015424" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="21942" name="ReplacedSameAddressGraphCannotIssueNotesFromStaleOwners" fullname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests.ReplacedSameAddressGraphCannotIssueNotesFromStaleOwners" methodname="ReplacedSameAddressGraphCannotIssueNotesFromStaleOwners" classname="CavesOfOoo.Tests.RegionalGuidanceAdversarialTests" runstate="Runnable" seed="80136999" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012598" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="21947" name="RegionalGuidanceTests" fullname="CavesOfOoo.Tests.RegionalGuidanceTests" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.176224" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="21955" name="AlreadyCachedEmptyVillageIsNotAdvertisedAsLivingWork" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.AlreadyCachedEmptyVillageIsNotAdvertisedAsLivingWork" methodname="AlreadyCachedEmptyVillageIsNotAdvertisedAsLivingWork" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="1736188666" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012477" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21949" name="CompletedCanonicalWorkDoesNotRemainAnAvailableWorkPromise" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.CompletedCanonicalWorkDoesNotRemainAnAvailableWorkPromise" methodname="CompletedCanonicalWorkDoesNotRemainAnAvailableWorkPromise" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="1400132791" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.011295" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21948" name="FourNearestActualVillagesHaveTruthfulCoordinatesAndStableOrdering" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.FourNearestActualVillagesHaveTruthfulCoordinatesAndStableOrdering" methodname="FourNearestActualVillagesHaveTruthfulCoordinatesAndStableOrdering" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="507305419" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012762" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="21953" name="InvalidSpeakerCannotProvideOrRecordDirections" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.InvalidSpeakerCannotProvideOrRecordDirections" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.049843" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="21950" name="InvalidSpeakerCannotProvideOrRecordDirections(&quot;wrong&quot;)" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.InvalidSpeakerCannotProvideOrRecordDirections(&quot;wrong&quot;)" methodname="InvalidSpeakerCannotProvideOrRecordDirections" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="299960821" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.011951" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21951" name="InvalidSpeakerCannotProvideOrRecordDirections(&quot;dead&quot;)" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.InvalidSpeakerCannotProvideOrRecordDirections(&quot;dead&quot;)" methodname="InvalidSpeakerCannotProvideOrRecordDirections" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="58324113" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.011645" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21952" name="InvalidSpeakerCannotProvideOrRecordDirections(&quot;detached&quot;)" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.InvalidSpeakerCannotProvideOrRecordDirections(&quot;detached&quot;)" methodname="InvalidSpeakerCannotProvideOrRecordDirections" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="510668471" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.011736" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="21957" name="JournalTabShowsNotesEvenWithNoQuestsAndReturnsWithoutClosing" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.JournalTabShowsNotesEvenWithNoQuestsAndReturnsWithoutClosing" methodname="JournalTabShowsNotesEvenWithNoQuestsAndReturnsWithoutClosing" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="212532742" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012141" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="21960" name="RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.037999" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="21958" name="RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes(&quot;Scribe_1&quot;,&quot;RegionOverview&quot;)" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes(&quot;Scribe_1&quot;,&quot;RegionOverview&quot;)" methodname="RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="1425474851" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012275" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="21959" name="RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes(&quot;Innkeeper_1&quot;,&quot;RegionOverview&quot;)" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes(&quot;Innkeeper_1&quot;,&quot;RegionOverview&quot;)" methodname="RealConversationChoiceRouteRecordsDirectionsAndDoesNotLeakIntoOtherNodes" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="1747878456" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.010935" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="21954" name="RemovedMapDestinationInvalidatesPreviouslyOfferedChoice" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.RemovedMapDestinationInvalidatesPreviouslyOfferedChoice" methodname="RemovedMapDestinationInvalidatesPreviouslyOfferedChoice" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="1391984820" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.011163" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="21956" name="SelectingSameLeadTwiceCreatesOnePersistentPlayerNote" fullname="CavesOfOoo.Tests.RegionalGuidanceTests.SelectingSameLeadTwiceCreatesOnePersistentPlayerNote" methodname="SelectingSameLeadTwiceCreatesOnePersistentPlayerNote" classname="CavesOfOoo.Tests.RegionalGuidanceTests" runstate="Runnable" seed="66502938" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.012009" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="13398" name="WorldInteractionSystemTests" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" testcasecount="34" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:22Z" duration="1.058235" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="13433" name="BuildTargetPickerActions_EmptyOrNullCell_EmptyList" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.BuildTargetPickerActions_EmptyOrNullCell_EmptyList" methodname="BuildTargetPickerActions_EmptyOrNullCell_EmptyList" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="2042322557" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.025632" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13432" name="BuildTargetPickerActions_ListsEveryObject_NonTerrainFirstTerrainLast" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.BuildTargetPickerActions_ListsEveryObject_NonTerrainFirstTerrainLast" methodname="BuildTargetPickerActions_ListsEveryObject_NonTerrainFirstTerrainLast" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="834235134" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.024179" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13411" name="DescribeCell_EmptyCell_ReturnsNothingHere" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_EmptyCell_ReturnsNothingHere" methodname="DescribeCell_EmptyCell_ReturnsNothingHere" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1063499079" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.024095" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13417" name="DescribeCell_ItemWithVowelName_UsesAn" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_ItemWithVowelName_UsesAn" methodname="DescribeCell_ItemWithVowelName_UsesAn" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="270468376" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.024671" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13415" name="DescribeCell_MultipleItems_ReturnsPileSummary" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_MultipleItems_ReturnsPileSummary" methodname="DescribeCell_MultipleItems_ReturnsPileSummary" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="749463751" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.037793" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13410" name="DescribeCell_NullCell_ReturnsNothingHere" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_NullCell_ReturnsNothingHere" methodname="DescribeCell_NullCell_ReturnsNothingHere" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1575285792" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:21Z" duration="0.053415" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13412" name="DescribeCell_OnlyFloor_ReturnsFloorLine" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_OnlyFloor_ReturnsFloorLine" methodname="DescribeCell_OnlyFloor_ReturnsFloorLine" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="555482395" result="Passed" start-time="2026-12-04 16:17:21Z" end-time="2026-12-04 16:17:22Z" duration="0.075831" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13413" name="DescribeCell_OnlyWall_ReturnsWallLine" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_OnlyWall_ReturnsWallLine" methodname="DescribeCell_OnlyWall_ReturnsWallLine" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="252111523" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025529" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13414" name="DescribeCell_SingleItemOnFloor_ReturnsItemLineIgnoringFloor" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_SingleItemOnFloor_ReturnsItemLineIgnoringFloor" methodname="DescribeCell_SingleItemOnFloor_ReturnsItemLineIgnoringFloor" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="2043002388" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025719" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13416" name="DescribeCell_TwoItemsNoFloor_StillPileSummary" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.DescribeCell_TwoItemsNoFloor_StillPileSummary" methodname="DescribeCell_TwoItemsNoFloor_StillPileSummary" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="2054786431" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025483" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13434" name="FindInCell_ResolvesByIdAndRejectsUnknown" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.FindInCell_ResolvesByIdAndRejectsUnknown" methodname="FindInCell_ResolvesByIdAndRejectsUnknown" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1417827545" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024866" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13407" name="GatherActions_Chest_ReturnsOpenAndExamine_Sorted" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.GatherActions_Chest_ReturnsOpenAndExamine_Sorted" methodname="GatherActions_Chest_ReturnsOpenAndExamine_Sorted" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="2026189596" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024866" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13408" name="GatherActions_MarlbackScrabbler_ReturnsExamineOnly" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.GatherActions_MarlbackScrabbler_ReturnsExamineOnly" methodname="GatherActions_MarlbackScrabbler_ReturnsExamineOnly" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="444973784" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025139" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13406" name="GatherActions_NullTarget_ReturnsEmptyList" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.GatherActions_NullTarget_ReturnsEmptyList" methodname="GatherActions_NullTarget_ReturnsEmptyList" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="425876258" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024824" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13409" name="GatherActions_Scribe_ReturnsChatAndExamine_ChatFirst" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.GatherActions_Scribe_ReturnsChatAndExamine_ChatFirst" methodname="GatherActions_Scribe_ReturnsChatAndExamine_ChatFirst" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1806023377" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024654" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13419" name="IsPileCell_EmptyCell_ReturnsFalse" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsPileCell_EmptyCell_ReturnsFalse" methodname="IsPileCell_EmptyCell_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="237402706" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024090" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13420" name="IsPileCell_FloorPlusOneItem_ReturnsFalse" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsPileCell_FloorPlusOneItem_ReturnsFalse" methodname="IsPileCell_FloorPlusOneItem_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1782252063" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024066" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13418" name="IsPileCell_NullCell_ReturnsFalse" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsPileCell_NullCell_ReturnsFalse" methodname="IsPileCell_NullCell_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="986907730" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024222" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13421" name="IsPileCell_TwoItems_ReturnsTrue" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsPileCell_TwoItems_ReturnsTrue" methodname="IsPileCell_TwoItems_ReturnsTrue" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1967577987" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023883" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="13431" name="IsTerrain_NonTerrainBlueprint_ReturnsFalse" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_NonTerrainBlueprint_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.109569" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="13427" name="IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;MarlbackScrabbler&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;MarlbackScrabbler&quot;)" methodname="IsTerrain_NonTerrainBlueprint_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1369031655" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023706" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="13428" name="IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;Warden&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;Warden&quot;)" methodname="IsTerrain_NonTerrainBlueprint_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="649051169" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024189" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="13429" name="IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;Chest&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;Chest&quot;)" methodname="IsTerrain_NonTerrainBlueprint_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1109203819" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023978" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="13430" name="IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;HealingTonic&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_NonTerrainBlueprint_ReturnsFalse(&quot;HealingTonic&quot;)" methodname="IsTerrain_NonTerrainBlueprint_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="715171604" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023454" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="13422" name="IsTerrain_Null_ReturnsFalse" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_Null_ReturnsFalse" methodname="IsTerrain_Null_ReturnsFalse" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1827576905" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023420" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="13426" name="IsTerrain_TerrainBlueprint_ReturnsTrue" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_TerrainBlueprint_ReturnsTrue" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.085764" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="13423" name="IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;Wall&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;Wall&quot;)" methodname="IsTerrain_TerrainBlueprint_ReturnsTrue" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1809946335" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024521" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="13424" name="IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;StoneWall&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;StoneWall&quot;)" methodname="IsTerrain_TerrainBlueprint_ReturnsTrue" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="439394578" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023797" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="13425" name="IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;Floor&quot;)" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.IsTerrain_TerrainBlueprint_ReturnsTrue(&quot;Floor&quot;)" methodname="IsTerrain_TerrainBlueprint_ReturnsTrue" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1189441600" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023609" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="13400" name="ResolveTarget_EmptyCell_ReturnsNull" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_EmptyCell_ReturnsNull" methodname="ResolveTarget_EmptyCell_ReturnsNull" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1194680570" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.023887" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13405" name="ResolveTarget_MultipleNonTerrain_ReturnsTopRenderLayer" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_MultipleNonTerrain_ReturnsTopRenderLayer" methodname="ResolveTarget_MultipleNonTerrain_ReturnsTopRenderLayer" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="231780686" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.024181" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13404" name="ResolveTarget_NonTerrainOverTerrain_ReturnsNonTerrain" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_NonTerrainOverTerrain_ReturnsNonTerrain" methodname="ResolveTarget_NonTerrainOverTerrain_ReturnsNonTerrain" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="824029020" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.043073" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13399" name="ResolveTarget_NullCell_ReturnsNull" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_NullCell_ReturnsNull" methodname="ResolveTarget_NullCell_ReturnsNull" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="294650003" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.090397" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13401" name="ResolveTarget_OnlyFloor_ReturnsFloor" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_OnlyFloor_ReturnsFloor" methodname="ResolveTarget_OnlyFloor_ReturnsFloor" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="298842583" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.026030" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13402" name="ResolveTarget_OnlyWall_ReturnsWall" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_OnlyWall_ReturnsWall" methodname="ResolveTarget_OnlyWall_ReturnsWall" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="1475620432" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025311" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="13403" name="ResolveTarget_SingleNonTerrainEntity_ReturnsIt" fullname="CavesOfOoo.Tests.WorldInteractionSystemTests.ResolveTarget_SingleNonTerrainEntity_ReturnsIt" methodname="ResolveTarget_SingleNonTerrainEntity_ReturnsIt" classname="CavesOfOoo.Tests.WorldInteractionSystemTests" runstate="Runnable" seed="682233566" result="Passed" start-time="2026-12-04 16:17:22Z" end-time="2026-12-04 16:17:22Z" duration="0.025124" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

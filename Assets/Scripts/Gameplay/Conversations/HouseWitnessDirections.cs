@@ -111,7 +111,10 @@ namespace CavesOfOoo.Core
                 return homeHint == null ? remembered : remembered + " " + homeHint;
             }
             if (homeHint != null) return homeHint;
-            return "I haven't seen " + lead.Name + " from here. Try asking someone across the village.";
+            string suggestion = witness.GetPart<HouseDramaPart>()?.DramaID == lead.DramaId
+                ? "Someone else in the village may have seen them."
+                : "Ask the household where " + lead.Name + " usually works.";
+            return "I haven't seen " + lead.Name + " from here. " + suggestion;
         }
     }
 }

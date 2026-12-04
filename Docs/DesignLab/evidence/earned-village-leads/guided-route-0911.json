@@ -1,0 +1,716 @@
+{
+  "profile": "0911",
+  "run": "Guided revised-build witness route",
+  "start": {
+    "tick": 2280,
+    "cell": [
+      35,
+      5
+    ],
+    "hp": 40,
+    "screen": "both-workplaces.png"
+  },
+  "landmarks": [
+    {
+      "tick": 2560,
+      "cell": [
+        13,
+        18
+      ],
+      "action": "Recognized and spoke with Maren, who occupied the tile with the stone floor."
+    },
+    {
+      "tick": 3060,
+      "cell": [
+        57,
+        7
+      ],
+      "action": "Checked the customary workplace. Nerrel and the stone floor occupied the tile. Nerrel reported no sighting."
+    },
+    {
+      "tick": 3350,
+      "cell": [
+        34,
+        5
+      ],
+      "action": "Asked Holt at [33,4], followed his southeast bearing and spoke with seated Petra at [35,5]. Saved normally."
+    }
+  ],
+  "end": {
+    "tick": 3350,
+    "hp": 40,
+    "movementTurns": 107,
+    "paidTicks": 1070,
+    "consumablesSpent": 0,
+    "keyboardInputs": 147
+  },
+  "method": "Every listed key was sent through the ordinary keyboard on the marked Editor. The coordinator observed actual movement, used read-only paths and NPC locations to choose detours, and chose Holt with knowledge of Petra\u2019s actual location. Schedules and wandering NPCs may change what is visible on a replay. Use the screenshots to confirm each interaction before repeating it.",
+  "trace": [
+    {
+      "afterInput": 0,
+      "capture": "both-workplaces.png"
+    },
+    {
+      "input": 1,
+      "key": "Escape"
+    },
+    {
+      "input": 2,
+      "key": "Numpad1"
+    },
+    {
+      "input": 3,
+      "key": "A"
+    },
+    {
+      "input": 4,
+      "key": "A"
+    },
+    {
+      "input": 5,
+      "key": "Numpad1"
+    },
+    {
+      "input": 6,
+      "key": "Numpad1"
+    },
+    {
+      "input": 7,
+      "key": "Numpad1"
+    },
+    {
+      "input": 8,
+      "key": "Numpad1"
+    },
+    {
+      "input": 9,
+      "key": "Numpad1"
+    },
+    {
+      "input": 10,
+      "key": "Numpad1"
+    },
+    {
+      "input": 11,
+      "key": "Numpad1"
+    },
+    {
+      "input": 12,
+      "key": "Numpad1"
+    },
+    {
+      "input": 13,
+      "key": "Numpad1"
+    },
+    {
+      "input": 14,
+      "key": "Numpad1"
+    },
+    {
+      "input": 15,
+      "key": "Numpad1"
+    },
+    {
+      "input": 16,
+      "key": "Numpad1"
+    },
+    {
+      "input": 17,
+      "key": "A"
+    },
+    {
+      "input": 18,
+      "key": "A"
+    },
+    {
+      "input": 19,
+      "key": "Numpad1"
+    },
+    {
+      "input": 20,
+      "key": "Numpad1"
+    },
+    {
+      "input": 21,
+      "key": "A"
+    },
+    {
+      "input": 22,
+      "key": "A"
+    },
+    {
+      "input": 23,
+      "key": "A"
+    },
+    {
+      "input": 24,
+      "key": "A"
+    },
+    {
+      "input": 25,
+      "key": "A"
+    },
+    {
+      "input": 26,
+      "key": "Numpad7"
+    },
+    {
+      "input": 27,
+      "key": "Numpad9"
+    },
+    {
+      "input": 28,
+      "key": "D"
+    },
+    {
+      "input": 29,
+      "key": "D"
+    },
+    {
+      "input": 30,
+      "key": "C"
+    },
+    {
+      "input": 31,
+      "key": "D",
+      "capture": "maren-chat-actions.png"
+    },
+    {
+      "input": 32,
+      "key": "A",
+      "capture": "maren-shared-tile.png"
+    },
+    {
+      "input": 33,
+      "key": "A",
+      "capture": "maren-chat-actions.png"
+    },
+    {
+      "input": 34,
+      "key": "C"
+    },
+    {
+      "afterInput": 34,
+      "capture": "maren-introduction.png"
+    },
+    {
+      "afterInput": 34,
+      "capture": "maren-introduction.png"
+    },
+    {
+      "input": 35,
+      "key": "A"
+    },
+    {
+      "afterInput": 35,
+      "capture": "maren-cloth-reply.png"
+    },
+    {
+      "afterInput": 35,
+      "capture": "maren-cloth-reply.png"
+    },
+    {
+      "input": 36,
+      "key": "B"
+    },
+    {
+      "afterInput": 36,
+      "capture": "maren-future.png"
+    },
+    {
+      "input": 37,
+      "key": "Escape"
+    },
+    {
+      "input": 38,
+      "key": "Numpad7"
+    },
+    {
+      "input": 39,
+      "key": "Numpad1"
+    },
+    {
+      "input": 40,
+      "key": "Numpad1"
+    },
+    {
+      "input": 41,
+      "key": "Numpad3"
+    },
+    {
+      "input": 42,
+      "key": "D"
+    },
+    {
+      "input": 43,
+      "key": "D"
+    },
+    {
+      "input": 44,
+      "key": "D"
+    },
+    {
+      "input": 45,
+      "key": "D"
+    },
+    {
+      "input": 46,
+      "key": "D"
+    },
+    {
+      "input": 47,
+      "key": "Numpad9"
+    },
+    {
+      "input": 48,
+      "key": "Numpad9"
+    },
+    {
+      "input": 49,
+      "key": "Numpad9"
+    },
+    {
+      "input": 50,
+      "key": "Numpad9"
+    },
+    {
+      "input": 51,
+      "key": "Numpad9"
+    },
+    {
+      "input": 52,
+      "key": "D"
+    },
+    {
+      "input": 53,
+      "key": "D"
+    },
+    {
+      "input": 54,
+      "key": "D"
+    },
+    {
+      "input": 55,
+      "key": "D"
+    },
+    {
+      "input": 56,
+      "key": "D"
+    },
+    {
+      "input": 57,
+      "key": "D"
+    },
+    {
+      "input": 58,
+      "key": "D"
+    },
+    {
+      "input": 59,
+      "key": "D"
+    },
+    {
+      "input": 60,
+      "key": "D"
+    },
+    {
+      "input": 61,
+      "key": "D"
+    },
+    {
+      "input": 62,
+      "key": "D"
+    },
+    {
+      "input": 63,
+      "key": "D"
+    },
+    {
+      "input": 64,
+      "key": "D"
+    },
+    {
+      "input": 65,
+      "key": "D"
+    },
+    {
+      "input": 66,
+      "key": "D"
+    },
+    {
+      "input": 67,
+      "key": "D"
+    },
+    {
+      "input": 68,
+      "key": "D"
+    },
+    {
+      "input": 69,
+      "key": "D"
+    },
+    {
+      "input": 70,
+      "key": "D"
+    },
+    {
+      "input": 71,
+      "key": "D"
+    },
+    {
+      "input": 72,
+      "key": "D"
+    },
+    {
+      "input": 73,
+      "key": "D"
+    },
+    {
+      "input": 74,
+      "key": "D"
+    },
+    {
+      "input": 75,
+      "key": "D"
+    },
+    {
+      "input": 76,
+      "key": "D"
+    },
+    {
+      "input": 77,
+      "key": "Numpad9"
+    },
+    {
+      "input": 78,
+      "key": "Numpad9"
+    },
+    {
+      "input": 79,
+      "key": "Numpad9"
+    },
+    {
+      "input": 80,
+      "key": "Numpad9"
+    },
+    {
+      "input": 81,
+      "key": "Numpad9"
+    },
+    {
+      "input": 82,
+      "key": "Numpad9"
+    },
+    {
+      "input": 83,
+      "key": "Numpad9"
+    },
+    {
+      "input": 84,
+      "key": "Numpad9"
+    },
+    {
+      "input": 85,
+      "key": "D"
+    },
+    {
+      "input": 86,
+      "key": "D"
+    },
+    {
+      "input": 87,
+      "key": "D"
+    },
+    {
+      "input": 88,
+      "key": "C"
+    },
+    {
+      "input": 89,
+      "key": "D",
+      "capture": "petra-workplace-first.png"
+    },
+    {
+      "input": 90,
+      "key": "A",
+      "capture": "petra-vacated-workplace.png"
+    },
+    {
+      "input": 91,
+      "key": "Escape"
+    },
+    {
+      "input": 92,
+      "key": "C"
+    },
+    {
+      "input": 93,
+      "key": "D"
+    },
+    {
+      "input": 94,
+      "key": "C"
+    },
+    {
+      "afterInput": 94,
+      "capture": "nerrel-location-choices.png"
+    },
+    {
+      "afterInput": 94,
+      "capture": "nerrel-location-choices.png"
+    },
+    {
+      "input": 95,
+      "key": "E"
+    },
+    {
+      "afterInput": 95,
+      "capture": "nerrel-asked-about-petra.png"
+    },
+    {
+      "input": 96,
+      "key": "Escape"
+    },
+    {
+      "input": 97,
+      "key": "A"
+    },
+    {
+      "input": 98,
+      "key": "Numpad1"
+    },
+    {
+      "input": 99,
+      "key": "Numpad1"
+    },
+    {
+      "input": 100,
+      "key": "A"
+    },
+    {
+      "input": 101,
+      "key": "A"
+    },
+    {
+      "input": 102,
+      "key": "A"
+    },
+    {
+      "input": 103,
+      "key": "A"
+    },
+    {
+      "input": 104,
+      "key": "A"
+    },
+    {
+      "input": 105,
+      "key": "A"
+    },
+    {
+      "input": 106,
+      "key": "A"
+    },
+    {
+      "input": 107,
+      "key": "A"
+    },
+    {
+      "input": 108,
+      "key": "A"
+    },
+    {
+      "input": 109,
+      "key": "A"
+    },
+    {
+      "input": 110,
+      "key": "A"
+    },
+    {
+      "input": 111,
+      "key": "A"
+    },
+    {
+      "input": 112,
+      "key": "A"
+    },
+    {
+      "input": 113,
+      "key": "A"
+    },
+    {
+      "input": 114,
+      "key": "Numpad7"
+    },
+    {
+      "input": 115,
+      "key": "Numpad7"
+    },
+    {
+      "input": 116,
+      "key": "Numpad1"
+    },
+    {
+      "input": 117,
+      "key": "A"
+    },
+    {
+      "input": 118,
+      "key": "A"
+    },
+    {
+      "input": 119,
+      "key": "A"
+    },
+    {
+      "input": 120,
+      "key": "A"
+    },
+    {
+      "input": 121,
+      "key": "A"
+    },
+    {
+      "input": 122,
+      "key": "Numpad7"
+    },
+    {
+      "input": 123,
+      "key": "Numpad9"
+    },
+    {
+      "input": 124,
+      "key": "D"
+    },
+    {
+      "input": 125,
+      "key": "Numpad9"
+    },
+    {
+      "input": 126,
+      "key": "C"
+    },
+    {
+      "input": 127,
+      "key": "Numpad7"
+    },
+    {
+      "input": 128,
+      "key": "A"
+    },
+    {
+      "input": 129,
+      "key": "A"
+    },
+    {
+      "input": 130,
+      "key": "C"
+    },
+    {
+      "afterInput": 130,
+      "capture": "holt-sighting-question.png"
+    },
+    {
+      "afterInput": 130,
+      "capture": "holt-sighting-question.png"
+    },
+    {
+      "input": 131,
+      "key": "D"
+    },
+    {
+      "afterInput": 131,
+      "capture": "holt-sees-petra.png"
+    },
+    {
+      "input": 132,
+      "key": "Escape"
+    },
+    {
+      "input": 133,
+      "key": "C"
+    },
+    {
+      "input": 134,
+      "key": "D",
+      "capture": "petra-followed-bearing.png"
+    },
+    {
+      "input": 135,
+      "key": "A",
+      "capture": "petra-chat-actions.png"
+    },
+    {
+      "input": 136,
+      "key": "A",
+      "capture": "petra-shared-tile.png"
+    },
+    {
+      "input": 137,
+      "key": "A",
+      "capture": "petra-chat-actions.png"
+    },
+    {
+      "input": 138,
+      "key": "C"
+    },
+    {
+      "afterInput": 138,
+      "capture": "petra-introduction.png"
+    },
+    {
+      "afterInput": 138,
+      "capture": "petra-introduction.png"
+    },
+    {
+      "input": 139,
+      "key": "A"
+    },
+    {
+      "afterInput": 139,
+      "capture": "petra-loom-reply.png"
+    },
+    {
+      "afterInput": 139,
+      "capture": "petra-loom-reply.png"
+    },
+    {
+      "input": 140,
+      "key": "A"
+    },
+    {
+      "input": 141,
+      "key": "A"
+    },
+    {
+      "input": 142,
+      "key": "B"
+    },
+    {
+      "input": 143,
+      "key": "A"
+    },
+    {
+      "input": 144,
+      "key": "B"
+    },
+    {
+      "input": 145,
+      "key": "A"
+    },
+    {
+      "afterInput": 145,
+      "capture": "petra-ambition.png"
+    },
+    {
+      "input": 146,
+      "key": "Escape"
+    },
+    {
+      "input": 147,
+      "key": "F5",
+      "capture": "both-people-saved.png"
+    }
+  ]
+}
