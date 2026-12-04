@@ -264,7 +264,10 @@ namespace CavesOfOoo.Rendering
             _questRows.Clear();
             if (_snapshot.ActiveCount == 0 && _snapshot.CompletedCount == 0
                 && _snapshot.RefusedCount == 0 && _snapshot.UnspokenCount == 0)
-                AddQuestText(2, "You have no quests yet.", ColDim);
+            {
+                AddQuestText(2, "You have no quests yet. Talk to villagers to find work.", ColDim);
+                AddQuestText(2, "Tab opens Field Notes for leads and directions you have heard.", ColDim);
+            }
             else
             {
                 AddQuestText(2, "ACTIVE", ColHeader);

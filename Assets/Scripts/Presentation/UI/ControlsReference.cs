@@ -33,7 +33,7 @@ namespace CavesOfOoo.Rendering
             new Row("X", "skills (spend skill points)"),
             new Row("M", "ability manager (bind abilities to slots)"),
             new Row("1-0", "use hotbar ability"),
-            new Row("Q", "quest log"),
+            new Row("Q", "quest log (Tab for Field Notes)"),
             new Row("F4", "route journal (record and review walks)"),
             new Row("Tab / Esc", "pause menu (save, load, controls, graphics, quit)"),
             new Row("F5", "quick save"),
@@ -91,7 +91,7 @@ namespace CavesOfOoo.Rendering
             log("Move with WASD/arrows; bump enemies to attack. [I]nventory, [C] talk, [G]et, [L]ook.");
             log("[X] skills, [M] abilities, [F5] save, [F1] full controls.");
             log("Surface: [< / Shift+,] world map; move to a [!] settlement, [> / Shift+.] enter selected destination.");
-            log("Villagers have work for you — press [Q] for your quest log.");
+            log("Ask villagers about work with [C]. [Q] records accepted quests. [Tab] there opens Field Notes.");
         }
     }
 }
