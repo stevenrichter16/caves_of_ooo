@@ -24,6 +24,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [18 · The dagger in the drop list](runs/01-newcomer/attempt-01/REPORT-18.md) | The dagger poisoned a glowmaw during queued movement. The player next saw its name among the gear they dropped on death. |
 | [19 · That little patch of light](runs/01-newcomer/attempt-01/REPORT-19.md) | After a death, the player replayed the ore cache, left the coins behind and checked their new shield’s light on a familiar stair. |
 | [20 · Going back for the plain dagger](runs/01-newcomer/attempt-01/REPORT-20.md) | A stalker’s hearing prompted a thrown-dagger experiment. During the fight that followed, a cast input crossed a death screen and loaded the stair save. |
+| [21 · Supper across the sand](runs/01-newcomer/attempt-01/REPORT-21.md) | Finding the thrown dagger in the pack settled a question after recovery. A visible campfire changed where the player cooked their bear meat. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
