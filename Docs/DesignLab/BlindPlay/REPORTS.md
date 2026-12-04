@@ -26,6 +26,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [20 · Going back for the plain dagger](runs/01-newcomer/attempt-01/REPORT-20.md) | A stalker’s hearing prompted a thrown-dagger experiment. During the fight that followed, a cast input crossed a death screen and loaded the stair save. |
 | [21 · Supper across the sand](runs/01-newcomer/attempt-01/REPORT-21.md) | Finding the thrown dagger in the pack settled a question after recovery. A visible campfire changed where the player cooked their bear meat. |
 | [22 · What the Indexer might ask](runs/01-newcomer/attempt-01/REPORT-22.md) | A search for a well manual led to Hollin Vesk and a new reason to return to Salt-Vault. |
+| [23 · Both of us dried off](runs/01-newcomer/attempt-01/REPORT-23.md) | A drying spell drew the player into the shallows to help a child. An apothecary’s figures looked promising in the search for an Indexer, until the player learned what she was counting. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
