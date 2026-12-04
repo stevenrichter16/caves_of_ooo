@@ -1,0 +1,171 @@
+{
+  "run": "56d58c3d2185451194816734344c2d7f",
+  "mode": "ordinary-pump-tray",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "tray_original",
+    "tray_reach",
+    "tray_pump",
+    "tray_flask",
+    "tray_pump_return"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 16157,
+    "sha256": "dc2d18bdb30cdf6f8036665eaba8e5443e0e34d39e552ae954881a9222b8206f",
+    "originalBytes": 267612,
+    "originalSha256": "84345d13b0e62d027fd968a2e1c2475a06a485e9c93b2ca7f457b83ef0b8a3c9"
+  },
+  "screenshots": [
+    {
+      "file": "tray-resumed-arrival.png",
+      "bytes": 167954,
+      "sha256": "0d34b6780bedd799d28b0f46da0ba609d413a7469673023c4b6f020c70e4f8ba",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-wet-choice.png",
+      "bytes": 227400,
+      "sha256": "e809706fcc263efbb7d4895dd72e35ec2f48314d763fd49d10867e1649b471d6",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-wet.png",
+      "bytes": 164935,
+      "sha256": "356a83f0169ff85894d2d1b5097ebdd1c120ef207bffffda3af72a17f91b51a3",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-flask-choice.png",
+      "bytes": 225581,
+      "sha256": "764f0547a79d585f0ab2bef1c6e6788b610393c645e08bb1e10d5e85ede20e2d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-flask-fitting.png",
+      "bytes": 189689,
+      "sha256": "d6192f873977a3486ece61db99c52ac88737aaf14a7d3abf81751080cf26a20a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-ground-torch.png",
+      "bytes": 187213,
+      "sha256": "9267efa65b1c404839b02640641b2f34f565d09fa290b46774a6423c79edef7c",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-flask.png",
+      "bytes": 165787,
+      "sha256": "1f7ab9f749191520af3f9449a9e9df154e960282fd61a7938f98679b279f55dc",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-pump-choice.png",
+      "bytes": 227400,
+      "sha256": "e809706fcc263efbb7d4895dd72e35ec2f48314d763fd49d10867e1649b471d6",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-pumped-fitting.png",
+      "bytes": 190702,
+      "sha256": "56ef2f9dce84a70018dc3edd4490e85d70e7a402b602c67079981fec58947150",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-clean.png",
+      "bytes": 165591,
+      "sha256": "443ce78ed3a39153b2bd25e56f59cdea0d8f8afb0ad1a3ccc3d354bb127c0f5e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tray-clean-restored.png",
+      "bytes": 165591,
+      "sha256": "443ce78ed3a39153b2bd25e56f59cdea0d8f8afb0ad1a3ccc3d354bb127c0f5e",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-tray-clean.sav.gz",
+        "bytes": 494664,
+        "sha256": "bbb0fa6ab784b317481a5aec3586c32757fc17346d1e1de08cd588dcdf050c07"
+      },
+      "metadata": {
+        "file": "campaign-tray-clean.json",
+        "bytes": 407,
+        "sha256": "274f25fa17777862d26d234edc26f3ccdcb928468a463f0239ee471f79f2edd9"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 5670,
+      "hp": "36/41",
+      "zone": "Overworld.6.6.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-tray-flask.sav.gz",
+        "bytes": 495121,
+        "sha256": "e5e8e133edbc80a0460b04119a3aa83d76f07e7c1bf52b3ed1270dcff5c67ebd"
+      },
+      "metadata": {
+        "file": "campaign-tray-flask.json",
+        "bytes": 407,
+        "sha256": "3d67391b64360bca00cde3ba979347ac33609f5515f3f87942d9fe63e5d06f44"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 5700,
+      "hp": "36/41",
+      "zone": "Overworld.6.6.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-tray-resumed-arrival.sav.gz",
+        "bytes": 494066,
+        "sha256": "6a7e308050919ab363cfeebfc7de07df4ac30cb38b308d16c1f6f2c8304b0757"
+      },
+      "metadata": {
+        "file": "campaign-tray-resumed-arrival.json",
+        "bytes": 407,
+        "sha256": "5932d28c161571033bb4b382784a2cba7b669aff3893d0a94524fcf5b19e8bae"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 5650,
+      "hp": "36/41",
+      "zone": "Overworld.6.6.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-tray-wet.sav.gz",
+        "bytes": 495389,
+        "sha256": "a3bef8756370678778c128292945a4e49bb9eef0e116bd7830ac1668b1191b6d"
+      },
+      "metadata": {
+        "file": "campaign-tray-wet.json",
+        "bytes": 407,
+        "sha256": "908bedf452c3ac5d403889b263e51363962dc45c01039b6eb27d9dac60013e7e"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 5680,
+      "hp": "36/41",
+      "zone": "Overworld.6.6.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    }
+  ]
+}

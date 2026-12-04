@@ -1,0 +1,143 @@
+{
+  "run": "7b0221406977494faa7519d1dcb15511",
+  "mode": "ordinary-pump-field-camp",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "field_camp_continued",
+    "field_common",
+    "field_dry_reader",
+    "field_cold",
+    "field_surface_firing",
+    "field_saved"
+  ],
+  "unmet": [
+    "field_flask_firing",
+    "field_flask_restored",
+    "field_wrong_outlet",
+    "field_reaimed"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 9438,
+    "sha256": "b54f224c9029663bd4d8e51566ae4a29792d16afb44f61bd6abbc2ce2c050d09",
+    "originalBytes": 95290,
+    "originalSha256": "d0c5202dd466f207566c14315fb9f789ea8443424a801faac7c126f37618032c"
+  },
+  "screenshots": [
+    {
+      "file": "field-camp-continued.png",
+      "bytes": 186647,
+      "sha256": "4223d3c3683b2f4a9c470461ae9bda97e726fc2f74edeaeedbf1a595016cfacd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-field-common.png",
+      "bytes": 186647,
+      "sha256": "4223d3c3683b2f4a9c470461ae9bda97e726fc2f74edeaeedbf1a595016cfacd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-dry-still-reader-page-0.png",
+      "bytes": 481035,
+      "sha256": "b3588fbfa1ce568695504ada36eec9d6613597ef9e49522e0704c89841fc34e8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-dry-still-reader-page-1.png",
+      "bytes": 221289,
+      "sha256": "e975387d98bf3a062000cd23c2ee80caa57b592a7787827176c6ef117845c3c2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-aim-east.png",
+      "bytes": 235190,
+      "sha256": "3298c50816249b8585c0057e15b8290eafb62859970b0fee9962948beba4043a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-still-reader-page-0.png",
+      "bytes": 468176,
+      "sha256": "ec3a958b313aaceaad4fdefff33199f24b450569aaa1fae7f0ad5a8539bc6195",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-still-reader-page-1.png",
+      "bytes": 275477,
+      "sha256": "d225fd571af3d435374bb321bbe204604f530bd089e0f6678eb9b3674a332fed",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-intake.png",
+      "bytes": 224095,
+      "sha256": "4f2db0b22e776cb11c139ac20d2947203be0e317feded09f1745c851335f1ed1",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-aimed-fire.png",
+      "bytes": 230491,
+      "sha256": "0aa406ad6ec3cf293cd06eff3c3d35ea046f4009d3d9aa891d9a2c89d1ab0eb6",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-field-fired.png",
+      "bytes": 190059,
+      "sha256": "aed1a4c06dbe81a3d249936253afd0189b9d9ad3348e3c8c6b3812d621a8ad75",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-aim-west.png",
+      "bytes": 235379,
+      "sha256": "3881b2ac696ba78bf405bcbf9c4e63c9af9a6d9fe16752a77fc4bc03b3efb77b",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-pump-field-common.sav.gz",
+        "bytes": 580789,
+        "sha256": "a9f717174ba6b4ad9943fa72b69a6735b3cb29e933f8e4cdaae8ac34a6da2bb8"
+      },
+      "metadata": {
+        "file": "campaign-pump-field-common.json",
+        "bytes": 409,
+        "sha256": "450e474e9cd29c889335fc480fb7e265143bed0345552eb1dc4da50eb82d25a0"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6490,
+      "hp": "33/41",
+      "zone": "Overworld.19.7.0",
+      "nativeReceipt": "pump-field-inherited-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-pump-field-fired.sav.gz",
+        "bytes": 580420,
+        "sha256": "8833d3557a08f746f7539671004ec97448909d90ceead67794eadc13023373c8"
+      },
+      "metadata": {
+        "file": "campaign-pump-field-fired.json",
+        "bytes": 409,
+        "sha256": "681a155717edc8b48f49f0e461be7b1d3ea801845d4c804501b7bf4ee2bae1a5"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6510,
+      "hp": "26/41",
+      "zone": "Overworld.19.7.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    }
+  ]
+}

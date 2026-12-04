@@ -1,0 +1,17 @@
+warning CS1701: Assuming assembly reference 'System.Runtime, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' used by 'EditModeRunner' matches identity 'System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' of 'System.Runtime', you may need to supply runtime policy
+warning CS1701: Assuming assembly reference 'System.Collections, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' used by 'EditModeRunner' matches identity 'System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' of 'System.Collections', you may need to supply runtime policy
+refuel
+Loaded c6079358f8fc4e4d83fd8416612932e3, t6510, Overworld.19.7.0, player at (40,11), HP 25, cash 17. Original Cinderhold tray #20436: 0 oil. Carried head #20437, clay #20571; camp still #15138 at (41, 11), loose torch #5af19e50c1904d1bae18f0978a67e61a at (40, 11), fuel 9.900012/50, lit True. Flasks #9873: 12 oil; #10242: 12 brine.
+Nearby snakes: urqu:-1:s2 at (39, 8), urqu:-1:s0 at (39, 10), urqu:-1:s1 at (40, 10)
+Accepted extinguish torch: ExtinguishTorch
+Picked up original torch #5af19e50c1904d1bae18f0978a67e61a; fuel before refill 9.900012.
+Accepted 1 oil: 9.9 to 34.9/50 fuel, torch: RefuelVesselTorch|9873|5af19e50c1904d1bae18f0978a67e61a|12|12|9.900012|50
+Result: original torch 9.900012 -> 34.90001/50 fuel, lit False, oil in flask 11, brine 12, oil in drained tray 0; head and clay retained.
+distil
+Loaded c6079358f8fc4e4d83fd8416612932e3, t6510, Overworld.19.7.0, player at (40,11), HP 25, cash 17. Original Cinderhold tray #20436: 0 oil. Carried head #20437, clay #20571; camp still #15138 at (41, 11), loose torch #5af19e50c1904d1bae18f0978a67e61a at (40, 11), fuel 9.900012/50, lit True. Flasks #9873: 12 oil; #10242: 12 brine.
+Nearby snakes: urqu:-1:s2 at (39, 8), urqu:-1:s0 at (39, 10), urqu:-1:s1 at (40, 10)
+Before emptying a flask: distill brine into water (Carry a separate empty vessel that holds 2 water. Split off one if stacked.) / keep brine crust (Carry a separate empty vessel that holds 1 water. Split off one if stacked.)
+Accepted pour oil south (12): PourLiquidVessel|oil|12|Overworld.19.7.0|40|12
+Twelve oil parked in original action-created pool #20572 at (40, 12); #9873 empty.
+Accepted distil brine from liquid flask 1 (12/12) into liquid flask 1 (0/12) (2 water, 5 fuel): DistillBrine|10242|9873|5af19e50c1904d1bae18f0978a67e61a|AFBE676D3F0ACE66324E6B4044293CB96869F6AD9C86F60612812D3D10D48E39
+Result: fresh water 2 in #9873, brine 8 in #10242, oil 12 on ground in #20572, torch 9.900012 -> 4.900012/50, lit True; original head and clay retained.

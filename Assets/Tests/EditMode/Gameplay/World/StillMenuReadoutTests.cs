@@ -77,11 +77,33 @@ namespace CavesOfOoo.Tests
 
         [Test] public void TheBrewRowsDescribeThemselves_AndTheBatchRowNamesTheSize()
         {
-            var still = Place("AlchemyStill"); var rows = Actions(still); var brew = rows.Single(a => a.Name == "Brew"); var batch = rows.Single(a => a.Name == "BrewBatch");
-            StringAssert.Contains("Pick reagents", brew.Hint); Assert.AreEqual("brew a full batch", batch.Display, "nothing picked: no size to show");
-            Reagent("MendleafSprig", true); Reagent("MendleafSprig", true); rows = Actions(still); batch = rows.Single(a => a.Name == "BrewBatch"); brew = rows.Single(a => a.Name == "Brew");
-            int max = BrewingService.GetMaxBatchCount(CraftingMarkPart.CollectMarked(Actor).Reagents);
-            Assert.IsNotEmpty(brew.Hint); if (max > 1) { StringAssert.Contains("up to " + max, batch.Display); StringAssert.Contains("up to " + max, batch.Hint); } else Assert.AreEqual("brew a full batch", batch.Display);
+            var still = Place("AlchemyStill");
+            var rows = Actions(still);
+            StringAssert.Contains("Pick reagents", rows.Single(a => a.Name == "Brew").Hint);
+            Assert.AreEqual("brew a full batch", rows.Single(a => a.Name == "BrewBatch").Display);
+
+            var mendleaf = Reagent("MendleafSprig", true);
+            mendleaf.GetPart<StackerPart>().StackCount = 3;
+            Flask(12, "water");
+            rows = Actions(still);
+            var brew = rows.Single(a => a.Name == "Brew");
+            Assert.True(brew.IsDisabled);
+            Assert.AreEqual("empty-flask-required", brew.DisabledCode);
+            StringAssert.Contains("empty flask", brew.DisabledReason);
+            Assert.False(rows.Any(a => a.Name == "BrewBatch"));
+
+            Flask(0);
+            rows = Actions(still);
+            brew = rows.Single(a => a.Name == "Brew");
+            Assert.False(brew.IsDisabled);
+            Assert.IsNotEmpty(brew.Hint);
+            Assert.AreEqual("brew a full batch", rows.Single(a => a.Name == "BrewBatch").Display);
+
+            Flask(0);
+            var batch = Actions(still).Single(a => a.Name == "BrewBatch");
+            Assert.False(batch.IsDisabled);
+            StringAssert.Contains("up to 2", batch.Display);
+            StringAssert.Contains("up to 2", batch.Hint);
         }
     }
 }

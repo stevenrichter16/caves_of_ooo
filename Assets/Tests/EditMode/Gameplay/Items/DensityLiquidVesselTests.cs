@@ -12,9 +12,10 @@ namespace CavesOfOoo.Tests
 {
  public sealed class DensityLiquidVesselTests
  {
-  static readonly (string Blueprint, int Capacity)[] MeasuredVessels =
+  static readonly (string Blueprint, int Capacity, int InitialVolume, string InitialLiquid)[] MeasuredVessels =
   {
-   ("LiquidFlask", 12), ("TonicFlask", 4), ("ClayFlask", 12), ("GreybladderCup", 6)
+   ("LiquidFlask", 12, 0, ""), ("TonicFlask", 4, 0, ""), ("ClayFlask", 12, 0, ""),
+   ("GreybladderCup", 6, 0, ""), ("WritingInkVial", 25, 25, "iron-gall-ink")
   };
 
   EntityFactory factory,oldFactory;Entity actor;Zone zone;Dictionary<string,LiquidDefinition> saved;bool initialized;
@@ -235,7 +236,7 @@ namespace CavesOfOoo.Tests
   }
 
   static IEnumerable<TestCaseData> MeasuredVesselCases() => MeasuredVessels
-   .Select(vessel => new TestCaseData(vessel.Blueprint, vessel.Capacity));
+   .Select(vessel => new TestCaseData(vessel.Blueprint, vessel.Capacity, vessel.InitialVolume, vessel.InitialLiquid));
 
   [Test]
   public void MeasuredVesselMatrixMatchesEveryResolvedBlueprint()
@@ -246,13 +247,13 @@ namespace CavesOfOoo.Tests
   }
 
   [TestCaseSource(nameof(MeasuredVesselCases))]
-  public void AuthoredMeasuredVesselFillsAndPoursEachRegisteredLiquid(string blueprint, int capacity)
+  public void AuthoredMeasuredVesselFillsAndPoursEachRegisteredLiquid(string blueprint, int capacity, int initialVolume, string initialLiquid)
   {
    var vessel = factory.CreateEntity(blueprint);
    var contents = vessel.GetPart<LiquidVesselPart>();
    Assert.That(contents.Capacity, Is.EqualTo(capacity));
-   Assert.That(contents.Volume, Is.Zero);
-   Assert.That(contents.LiquidId, Is.Empty);
+   Assert.That(contents.Volume, Is.EqualTo(initialVolume));
+   Assert.That(contents.LiquidId, Is.EqualTo(initialLiquid));
    Assert.True(actor.GetPart<InventoryPart>().AddObject(vessel));
    var definitions = (Dictionary<string, LiquidDefinition>)Registry.GetValue(null);
    Assert.That(definitions.Keys, Is.Not.Empty);

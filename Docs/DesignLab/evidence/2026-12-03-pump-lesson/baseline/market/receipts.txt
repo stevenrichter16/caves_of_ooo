@@ -1,0 +1,29 @@
+warning CS1701: Assuming assembly reference 'System.Runtime, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' used by 'EditModeRunner' matches identity 'System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' of 'System.Runtime', you may need to supply runtime policy
+formal Overworld.6.6.0
+Game c6079358f8fc4e4d83fd8416612932e3, tick 6180, Overworld.6.6.0 (58, 6), HP 33, cash 17, cargo 9873 oil x12, 10242 brine x12, 20437 CinderhookAxeHeadComponent
+Overworld.6.6.0: 14 traders; empty liquid vessels on shelves, ground and in containers: 0.
+Walk (58,6) to (22,6): 36 floor steps.
+Seller #20466 (21,6), clay #20475, price 3; cash 17->14, till 500->503, shelf 1->0, pack 0->1; trade tick 6180->6180; cargo 9873 oil x12, 10242 brine x12, 20437 CinderhookAxeHeadComponent.
+formal Overworld.15.6.0
+Game c6079358f8fc4e4d83fd8416612932e3, tick 6180, Overworld.6.6.0 (58, 6), HP 33, cash 17, cargo 9873 oil x12, 10242 brine x12, 20437 CinderhookAxeHeadComponent
+Controlled town arrival at (40,12); destination cached=False.
+Overworld.15.6.0: 10 traders; empty liquid vessels on shelves, ground and in containers: 0.
+Walk (40,12) to (36,5): 8 floor steps.
+Seller #23197 (35,6), clay #23204, price 3; cash 17->14, till 500->503, shelf 1->0, pack 0->1; trade tick 6180->6180; cargo 9873 oil x12, 10242 brine x12, 20437 CinderhookAxeHeadComponent.
+arrival Overworld.6.6.0 direct
+Game c6079358f8fc4e4d83fd8416612932e3, tick 5270, Overworld.19.7.0 (40, 12), HP 17, cash 17, cargo 9873  x0, 10242 brine x12
+Controlled town arrival at (40,12); destination cached=False.
+Walk (40,12) to (28,4): 19 floor steps.
+Original tonic 20401 taken from 20400.
+Walk (28,4) to (58,6): 37 floor steps.
+Chest to workshop itinerary: 56 floor steps.
+arrival Overworld.6.6.0 via-merchant
+Game c6079358f8fc4e4d83fd8416612932e3, tick 5270, Overworld.19.7.0 (40, 12), HP 17, cash 17, cargo 9873  x0, 10242 brine x12
+Controlled town arrival at (40,12); destination cached=False.
+Walk (40,12) to (28,4): 19 floor steps.
+Original tonic 20401 taken from 20400.
+Overworld.6.6.0: 9 traders; empty liquid vessels on shelves, ground and in containers: 0.
+Walk (28,4) to (26,6): 2 floor steps.
+Seller #20451 (26,7), clay #20463, price 3; cash 17->14, till 500->503, shelf 1->0, pack 0->1; trade tick 5270->5270; cargo 9873  x0, 10242 brine x12.
+Walk (26,6) to (58,6): 35 floor steps.
+Chest and market to workshop itinerary: 56 floor steps.

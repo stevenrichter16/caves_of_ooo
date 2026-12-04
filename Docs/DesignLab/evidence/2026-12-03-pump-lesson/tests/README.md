@@ -1,0 +1,7 @@
+# Still and liquid regression results
+
+The final Unity EditMode run passed **283 of 283** selected cases. Its eight fixtures cover baking from a surface pool or flask, rollback, settling, pump actions, still menus, brine distillation and vessel behavior. All 21 new surface-feed cases passed in both native runs. [Final Unity XML](unity-final.xml.gz) · [Initial Unity XML](unity-initial.xml.gz)
+
+The initial result was 280/282. Two older expectations also failed on the pre-campaign revision. One omitted the writing ink vial from the list of liquid vessels. The other expected access to batch brewing with no empty receiver. The corrected matrix tests the vial starting with 25 ink. The brewery control starts with no empty vessel, then supplies one and two genuine empties and checks the batch limit. The two complete corrected fixtures passed 50/50 against both baseline and current production code in the managed runner. [Original failures at baseline](old-liquid-controls.xml.gz) · [Corrected against baseline](fixed-old-liquid-controls.xml.gz) · [Corrected against current gameplay](fixed-new-liquid-controls.xml.gz)
+
+The earlier 53/53 managed bake and still cases overlap the Unity run. Coverage includes all four cardinal intake edges, an untouched distant outlet, cold and insufficient fuel, exact depletion, a retained residual pool, stale selections and a late failure concurrent with an independent withdrawal. [Focused managed XML](managed.xml.gz)
