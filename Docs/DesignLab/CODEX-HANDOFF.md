@@ -106,7 +106,7 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 ## Current campaign · DL-020
 
-**IN_PROGRESS.** In ordinary Unity Play, the traveler recorded Perris’s directions, watered the exposed pitchpod bed, sealed his cast while the crops grew, and returned to pick a third measure. The Setters used it to lacquer the original worn cloak. All three checks passed and the final state survived a disk reload. The one-visit comparisons and final design judgment are in progress. [Registered outing](DL-020.md) · [Prepared return](evidence/2026-12-04-posy-camp/native/prepared-return/manifest.json)
+**READY_FOR_REVIEW.** The guided traveler sealed Perris’s cast and lacquered the original cloak with either a prepared return (116 local inputs and twelve atlas steps) or one visit to the same wild roots (90 and six). The first spent one tonic and left a ripe planted crop. The second spent both tonics, defended the roots, recovered the stowed bellows and finished 380 ticks sooner. Posing yielded the cloak alone in 51 local inputs and six atlas steps. All three outcomes survived reload. Keep the optional directions and working bed, retire the proposed dedicated camp, and prioritize whether a new player can recognize the choice. [Decision](DL-020.md#decision-for-review) · [Native comparison](evidence/2026-12-04-posy-camp/native/expedition.md)
 
 ## DL-019 · Accepted within the demonstrated scope
 

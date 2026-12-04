@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using CavesOfOoo.Core;
@@ -166,13 +167,22 @@ namespace CavesOfOoo.Scenarios.Custom
                 yield return PosyFieldWater(original, "single-water-retained-roots");
             PosyFieldPlant("single-roots-prepared", original);
             yield return Capture("posy-single-sprout");
-            int waitStart = Tick, waits = 0, extraCasts = 0, startLocal = _localInputs;
+            int waitStart = Tick, waits = 0, defenses = 0, extraCasts = 0, startLocal = _localInputs;
             bool Ripe(Entity e) => Zone.GetEntityCell(e)?.IsVisible == true && e.GetPart<CropPart>()?.GrowthStage == 2;
             Entity harvest;
             while ((harvest = plants.Where(Ripe).OrderBy(e => SpatialQuery.Distance(Zone, Player, e)).FirstOrDefault()) == null)
             {
-                Require(CartAlive && Zone.ZoneID == PosyPatchZone && waits < rooted.TicksPerStage + 3,
+                Require(CartAlive && Zone.ZoneID == PosyPatchZone && waits + defenses < rooted.TicksPerStage + 3,
                     "single-visit harvest stays inside the original patch for at most the observed regrowth stage");
+                var attacker = Threats(Zone).FirstOrDefault(e => Zone.GetEntityCell(e)?.IsVisible == true
+                    && SpatialQuery.Distance(Zone, Player, e) == 1 && e.GetPart<BrainPart>()?.Target == Player);
+                if (attacker != null)
+                {
+                    var near = Zone.GetOccupiedCells(attacker).First(c => Math.Max(Math.Abs(c.X - At.X), Math.Abs(c.Y - At.Y)) == 1);
+                    yield return Paid(Tap(Direction(near.X - At.X, near.Y - At.Y)), "local", "single-defend-roots");
+                    defenses++;
+                    continue;
+                }
                 yield return WheelMedicine("single-wait-at-roots");
                 Require(CartAlive, "traveler survived while tending the second harvest");
                 if (rooted.GrowthStage == 2) continue;
@@ -184,7 +194,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 yield return Paid(Tap(Key.Period), "local", "single-remain-at-crop");
                 waits++;
             }
-            _observations.Add(new {phase = "posy-single-wait", start = waitStart, end = Tick, waits,
+            _observations.Add(new {phase = "posy-single-wait", start = waitStart, end = Tick, waits, defenses,
                 extraCasts, localInputs = _localInputs - startLocal, picked = original.ID, harvested = harvest.ID,
                 sameOwner = original == harvest, originalStage = rooted.GrowthStage, hp = Player.GetStatValue("Hitpoints"),
                 tonics = Packed("HealingTonic"), atlasStepsAtArrival = arrivalMapSteps, atlasStepsNow = _mapSteps});
