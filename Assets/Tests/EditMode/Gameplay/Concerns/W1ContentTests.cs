@@ -830,13 +830,25 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(ConcernConversation.Accept(Who(zone, "TentRightHost"), player, "gantry.cloth"));
             Give("Cloak", 1); Give("OakHaftComponent", 1);
             int standing = PlayerReputation.Get("TentRight");
+            var pole = factory.CreateEntity("GuestClothPole");
+            pole.Properties["SettlementId"] = GantryZone;
+            pole.AddPart(new PlaceSiteObjectPart { Place = "Gantry", SiteId = "GuestPole" });
+            Assert.True(zone.AddEntity(pole, 11, 10));
+            zone.GetEntityCell(pole).IsVisible = true;
+            var offer = WorldInteractionSystem.GatherActions(pole, player).First(row => row.Name == "PlaceSiteMend" && !row.IsDisabled);
             var transaction = new InventoryTransaction();
+            var action = GameEvent.New("InventoryAction");
             try
             {
-                Assert.IsNull(manager.SettlementManager.RepairPlaceSite(GantryZone, "GuestPole", true, player, transaction));
+                action.SetParameter("Actor", player);
+                action.SetParameter("Zone", (object)zone);
+                action.SetParameter("Command", offer.Command);
+                action.SetParameter("InventoryTransaction", (object)transaction);
+                pole.FireEvent(action);
+                Assert.True(action.Handled);
                 Assert.AreEqual(0, Approach("gantry.cloth"));
             }
-            finally { transaction.Rollback(); }
+            finally { action.Release(); transaction.Rollback(); }
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
             Assert.False(Holds(GantryZone, "Gantry.GuestClothHung"));
             Assert.AreEqual(standing, PlayerReputation.Get("TentRight"));
