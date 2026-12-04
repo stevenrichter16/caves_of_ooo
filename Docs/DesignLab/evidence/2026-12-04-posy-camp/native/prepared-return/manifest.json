@@ -1,0 +1,229 @@
+{
+  "run": "c16aa53c5727496d9b6017f74420b0ec",
+  "mode": "ordinary-posy-field",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "posy_arrival",
+    "posy_cloak_and_town",
+    "posy_disk_return"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 73616,
+    "sha256": "e101a87688dc32f8f6e072840200106f8f758076e2a67241989faacf4fc7acbf",
+    "originalBytes": 1674266,
+    "originalSha256": "5db9cbf8835cf4d0cecf06293ea9c7c47ff9471785d21f337e225596dc4ceca1"
+  },
+  "screenshots": [
+    {
+      "file": "posy-arrival.png",
+      "bytes": 143298,
+      "sha256": "c762ebe837263b2c3e5efe63e5d78de3c08f150af216165d4163c9f365b9df1d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-before.png",
+      "bytes": 188069,
+      "sha256": "1971bda418559e74d592d914508f518e0e10473898583c3e62e6265be64b637b",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-guide-page-0.png",
+      "bytes": 401714,
+      "sha256": "f082abfb71cff8ca92b757c791cfd1f048b92cad9d1702ba53e5f1c122d210da",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-guide-page-1.png",
+      "bytes": 251657,
+      "sha256": "5e30b318342f74a2fb1ed6fed9547dc0ac69a41c88cd7774334a95f6c2b78959",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-pitch-before.png",
+      "bytes": 422479,
+      "sha256": "37352bafa1b2a95bdbf65800f968c03bde599bf44ab20f0c2d000c6064b90667",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-resin-directions.png",
+      "bytes": 245372,
+      "sha256": "c5bac0d1f6a3b550df524e7d7cfb35031f1ca3b9f40d801c4db6a14ccc6d0626",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-pitchpod-journal.png",
+      "bytes": 178974,
+      "sha256": "e5486701de46c5e3d1042c7805d77a4cdbf842a9dfede86b26801fb05918c930",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-town-departure.png",
+      "bytes": 154087,
+      "sha256": "fe940d11e90506e3bee01e77affd9df56f469f3110ccb65d325195be9d21620a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-growing-crop-page-0.png",
+      "bytes": 411621,
+      "sha256": "150dcf8a7472895c56058ee4dfd2bb1e4acef49b44148ba4dac409d0feba803f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-harvest-field-first-harvest.png",
+      "bytes": 209851,
+      "sha256": "bebeabe7ac66a6a5938132a4db45dd69c5775854f3c648e19bbfe427e71076b3",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-duelist-defense-1.png",
+      "bytes": 187677,
+      "sha256": "452992a6c1ef244103d7b135511acf7d12efdf568473c9e757e31dae5aaeec5e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-1-page-0.png",
+      "bytes": 251428,
+      "sha256": "9c510318b19d6298881caa4d0c1f74b7ff894e21f7ff82b905dd627392e253e2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-watered.png",
+      "bytes": 172635,
+      "sha256": "f5d6b7834c7b6ca38b780a736d9faa7e92c29ca65788028fe15542168056bf62",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-planted.png",
+      "bytes": 172427,
+      "sha256": "1863cf5063c6765ad1ad9f47ad28be45628a87f8e6f4279cb7aab0b33adf7064",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-resin-offer.png",
+      "bytes": 244651,
+      "sha256": "24f3b88ac9a5f8894cf2edf1bea38d4c51c3c354d24a6a10babdad3a844adf22",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-2-page-0.png",
+      "bytes": 176177,
+      "sha256": "3d658dcb811aedfe0227bb32b40680adef9655a6c54ec4c5f002c490b88e8adc",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-frame-offer-0.png",
+      "bytes": 232552,
+      "sha256": "8d2607f1fb5ca98703fb6ed734f17bd1c16a6fda4609ba27d8ba893480ccfd02",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-return-growth.png",
+      "bytes": 170732,
+      "sha256": "cbb1e7c92be2105ee2d027beb6aede91ce9762eb48584a02f7691d7dd4ad322e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-harvest-field-second-harvest.png",
+      "bytes": 209815,
+      "sha256": "be4172301cbbfeb51e18754a20d84e68aae3fe2928b795c3141a0ddc41850750",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-lacquer-bill.png",
+      "bytes": 183475,
+      "sha256": "1da748e45adf0e2b770867674413cc3e91828adb869b644d15307b06e7336867",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-cloak.png",
+      "bytes": 166151,
+      "sha256": "9b6fa819a1b89b201ee66e1783c3e548bafa2270b2161bc490e879aeba00fd12",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-resolved.png",
+      "bytes": 159522,
+      "sha256": "3d021de80badc993d95d86bbb56a688b3b0e79923b587103403d0a5a62e03b6d",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-field-planted.sav.gz",
+        "bytes": 418141,
+        "sha256": "1794322b4ff5cc6e717e36e1c6eb8027701f86dce1a45446178e7a9c2cc26698"
+      },
+      "metadata": {
+        "file": "campaign-field-planted.json",
+        "bytes": 410,
+        "sha256": "ac41cc4cdae53db26bcfc83d680b57c17f2f15f7e6f031b440a45ea1ede3465b"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 17050,
+      "hp": "40/40",
+      "zone": "Overworld.8.12.0",
+      "nativeReceipt": "posy-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-posy-resolved.sav.gz",
+        "bytes": 421213,
+        "sha256": "37a9c5f1dc1bf6f0142490357f7887a5ccd3b2644c3c8a19ad473abaecc9d860"
+      },
+      "metadata": {
+        "file": "campaign-posy-resolved.json",
+        "bytes": 408,
+        "sha256": "a0594782d4219cbdbbb666921317ba3d4c2dcfe1de95abffbb78596f16901044"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 17990,
+      "hp": "41/41",
+      "zone": "Overworld.5.9.0",
+      "nativeReceipt": "posy-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-posy-town-departure.sav.gz",
+        "bytes": 367083,
+        "sha256": "5ff1feae89fc1c63458c0091d5b2ab193769bdb0eb29834f7f6ae617361643cd"
+      },
+      "metadata": {
+        "file": "campaign-posy-town-departure.json",
+        "bytes": 408,
+        "sha256": "0056385ddd60b1674a0b5d2838dea2804806f866a750febb0cd14df6e4ac2b50"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 16730,
+      "hp": "40/40",
+      "zone": "Overworld.5.9.0",
+      "nativeReceipt": "posy-save"
+    }
+  ]
+}
