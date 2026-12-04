@@ -32,64 +32,64 @@
   Preserve useful work underway. When a short human observation would change
   the design decision, ask for it and continue work that can proceed.
 
-### DL-020 closeout | Keep the pitchpod directions and the working bed
+### DL-021 closeout | Keep the pitchpod harvest hints
 
-**Feature judgment: keep the directions and travel note. Retire the
-dedicated camp proposal at this site.** Perris can now give an ordinary
-traveler a lead they can act on and record. His wording makes clear that
-possible ground can be empty and a known bed may already be gathered. The
-existing pitchpod bed, watering and bench give the resin an actual job.
-The best design insight is letting field work advance while the player does
-something they already want to do in town.
+**Feature judgment: keep the pitchpod hints.** The default row already
+offered to pick one and leave the roots. It now puts the decision’s actual
+numbers together before the player spends a turn: one loose resin now and
+a return after 24 moist rounds on the tested plant, or two resin and one seed
+now from uprooting. The floor and pack options explain where things land.
+That matters to a player who wants to pay Perris two resin and still has a
+third measure to find for the cloak.
 
 **Design-challenge judgment: partly answered** at
-`77118aaddec4ac3a66bb829b8ef84df5ef19e690`. The prepared return produced
-both the sealed cast and a lasting extra point of armor on the original
-cloak. A one-visit route paid both bills 380 ticks earlier on this save.
-Leaving and returning kept a tonic and both meals and left a ripe sown
-plant. Those supply outcomes include different wildlife and movement, so
-they are evidence of what happened in these runs. Posing and harvesting
-once was the strongest route for the cloak alone. A new camp fixture has
-no demonstrated job here.
+`0f37d497a8b2d37af3eca23ae4b1ae0808ba5581`, gameplay source
+`1c3a5f6ce02dfe80db83f6d39c266d209fc2cc9d`. The matched first
+screen exposes quantities and regrowth before commitment. Both guided
+routes completed the real town work from the same saved field. The crop
+and its rewards work as the hints say. The screenshot-only readers were
+given the player's two bills and asked about the choice. Their readings
+show what information can be recovered from the screen. Whether a visitor
+notices and uses that information on their own remains open. Use the
+prepared first-visit observation with a fresh player if available before
+broadening the cue to other crops. Keep the interrupted field outcomes.
+[First screens and both routes](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
+· [Uncoached observation](evidence/2026-12-04-posy-harvest-choice/first-visit.md)
 
-The next uncertainty is whether a player can see what to do after finding
-the field. The guided traveler already knew which harvest leaves roots,
-how watering works, and what the bench charges. The new note solves where
-to look. It leaves open whether a first-time player could choose the
-faster harvest or a planned return for their own purposes.
-[Decision](DL-020.md#decision-for-review) · [Complete guided journeys](evidence/2026-12-04-posy-camp/native/expedition.md)
+### DL-022 | Give the player a reason to take an unplanned detour
 
-### DL-021 | Let the player see a second way forward
+Make one optional discovery a traveler can notice while doing something
+they already have reason to do. Give them evidence they can investigate
+locally, then a choice to change their plan for a payoff they can value
+or carry on toward their original destination. The discovery should
+change what they can actually do, acquire or decide later. The best
+case makes the player feel that the idea to follow up was theirs.
 
-Pick one optional objective worth pursuing in ordinary play. Find a point
-where the player has a plausible default plan and an existing second
-approach they would have a reason to choose if they understood the
-situation. Make that approach discoverable at the point of decision.
-Use the place, the actor or the action’s ordinary feedback to let the
-player infer what would work, what it would cost and where it could fail.
-Let both plans finish in real play. Keep the useful information compact
-and leave the choice with the player.
+Choose the original journey, site, cue and payoff. A trace, another
+actor’s ordinary behavior or an unusual physical state can work if the
+player can learn enough by looking or trying something. Ground the payoff
+in play and measure the real cost of turning aside. Existing
+[Spread reports and physical clues](../SPREAD-DISCOVERY-AND-EXPEDITIONS-PLAN.md#33-physical-clues)
+already lead toward places. DL-022 should give the player a practical
+reason to follow an unexpected lead and show how the detour serves
+their own goal.
 
-DL-015 showed that a particular trap can report its state. DL-020 gives
-the player a lead to the field. This campaign should test whether a player
-can make a plan from what they encounter before the consequential action.
-Choose the situation and how to convey it. Favor a case where a missed
-affordance blocks a choice people can genuinely value.
+**Next action for the builder:** close DL-021 with the feature and
+discoverability judgments above. Start DL-022 under standing approval.
+Survey two existing journey opportunities. Play the ordinary route past
+the stronger candidate before adding anything, then register the first
+noticeable sign, what a traveler can infer at the fork, and what following
+up earns compared with continuing. For an unfamiliar player, give only the
+ordinary arrival context. Let the reason to turn aside come from the game. Exercise both outcomes and check what
+still matters later. Preserve the ordinary route and avoid making a
+promised reward, forced deadline or externally supplied destination the
+reason the detour works. If a useful existing discovery already meets
+those conditions, move on to a candidate where a small change adds value.
 
-**Next action for the builder:** close DL-020 and start DL-021 under the
-owner’s standing approval. Survey an existing, worthwhile objective, play
-its strongest ordinary approach, and record what an unprompted visitor
-would actually encounter before acting. Register the competing plan and
-where you expect a fresh player to overlook or misunderstand it. Compare
-the baseline and smallest useful design change. Reserve a short
-first-time observation without disclosing the solution to the participant,
-if someone is available. Continue with recorded first approaches and
-predictions from player-visible evidence while human observation is open.
-Keep guided execution and human comprehension separate in the result.
-
-[DL-019 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
-· [DL-018 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
-Preserve builder-owned content and earlier unpublished commits. Reviewer work stays outside Unity.
+[DL-020 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
+· [DL-019 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
+Preserve builder-owned content and earlier unpublished commits. Reviewer
+work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
