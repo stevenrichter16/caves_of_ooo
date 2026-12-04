@@ -35,7 +35,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 
 **Directed continuation** · [27 · The fire found the chest first](runs/01-newcomer/attempt-01/REPORT-27.md). A steel blade led to forging underground. A burning chest revealed a room, and a charred bystander changed how the player approached the next spell.
 
-**Return after directed play** · [28 · One line for each paw](runs/01-newcomer/attempt-01/REPORT-28.md). The player chose to try the frost dagger and new rite. Two claws ended the attempt, and Calm got both participants out alive.
+**Return after directed play** · [28 · One line for each paw](runs/01-newcomer/attempt-01/REPORT-28.md). The player chose to try the frost dagger and new rite. Two claws ended the attempt, and Calm got both participants out alive. At the next invitation they declined to look for another fight.
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
