@@ -7,13 +7,13 @@
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Sixth Crate",
-      "Pitch": "Water's by the post; help yourself. A cloth caravan out of Wellmeet declared six crates. The exchange floor counted five and wants duty on the one that isn't there. I counted six. The sixth is under the drover, who is a guest, and nobody asks a guest to stand before the third day. My copy is posted by the wayboard; read it and back my six. If you'd rather countersign the exchange's five, everyone stops shouting at me, and I'll enter that you did.",
+      "Pitch": "Water's by the post. Our Wellmeet drover declared six crates. I saw her sitting on the sixth. By guest right she can sit till the third day. The clerk can swear to the five they saw. That count leaves the drover owing duty. Even if you sign nothing, Wellmeet pays for an intact delivery.",
       "Thanks": "Entered, sealed. The shouting has moved down the road.",
       "Approaches": [
         {
           "Id": "read",
           "Kind": "Read",
-          "Label": "Read the posted manifest by the wayboard and back the registrar's count of six.",
+          "Label": "Read my posted six. If you find Wellmeet's missing filter sand, the drovers will let you open the sack at the bank and take two loose measures for your share.",
           "Objective": "Read the posted manifest at Gantry",
           "Read": {
             "Document": "gantry-manifest",
@@ -37,7 +37,7 @@
         {
           "Id": "sign",
           "Kind": "Settle",
-          "Label": "Countersign the exchange's count of five. The caravan pays duty on a crate that isn't there.",
+          "Label": "Sign their five. The exchange will accept the sealed sack as a weight on Wellmeet's cracked scales. Lift it off when you want your delivery pay.",
           "Objective": "Countersign the exchange floor's count",
           "Triggers": [
             {

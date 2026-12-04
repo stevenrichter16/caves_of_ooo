@@ -13,3 +13,5 @@ The two forms of repair differ in material cost, ownership and ongoing local tra
 [Original save pair](../../../2026-12-04-optional-detour/source/) · [Three branch receipts](managed.log.gz) · [Sill actions](SillSurvey.cs) · [Shared travel driver](TravelReplay.cs)
 
 Run `python3 replay.py sill /path/to/EditModeRunner/bin/Debug/net8.0` from this directory. The replay checks both archive hashes. It loads the ordinary save with the native serializer, walks each local step with the movement system, travels on the atlas, trades original possessions and invokes the production dialogue and concern handlers. Full encounter scheduling, lighting and UI timing belong to the Editor comparison. This managed replay computes visibility for the reached interaction, so its local step counts describe the path taken.
+
+The unchanged-game runs used the preserved DL-022 managed assembly (SHA-256 `88537ae114b66b07ff710baf89df45b271bd483c6055632e0ec50cc676b940ee`) and the checked-out DL-023 content. Cold regional generation can change resident names, stock and entity IDs across builds.

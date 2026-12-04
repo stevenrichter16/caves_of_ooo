@@ -146,30 +146,48 @@ namespace CavesOfOoo.Core
                 &&(e.GetPart<StackerPart>()?.StackCount??1)==1?e:null;
         }
 
-        private static bool DrySeat(Zone zone,int x,int y,bool[,] reachable)
+        private static bool DrySeat(Zone zone,int x,int y,bool[,] reachable,Entity actor=null,Entity cargo=null)
         {
             if(x<3||x>=Zone.Width-3||y<3||y>=Zone.Height-3||!reachable[x,y]
                 ||zone.GenReservedCells.Contains((x,y)))return false;
-            var c=zone.GetCell(x,y);if(c.BlocksMovement()||c.IsInterior)return false;
+            var c=zone.GetCell(x,y);if(c.BlocksMovement(actor)||c.IsInterior)return false;
             foreach(var e in c.Objects)
-                if(!e.HasTag("Terrain")||e.HasPart<LiquidPoolPart>()||e.HasPart<TileStateSourcePart>()
-                    ||e.BlueprintName!="Grass"&&e.BlueprintName!="Sand"&&e.BlueprintName!="Floor"&&e.BlueprintName!="RoadStone")return false;
+                if(e!=actor && e!=cargo && (!e.HasTag("Terrain")||e.HasPart<LiquidPoolPart>()||e.HasPart<TileStateSourcePart>()
+                    ||e.BlueprintName!="Grass"&&e.BlueprintName!="Sand"&&e.BlueprintName!="Floor"&&e.BlueprintName!="RoadStone"))return false;
             return c.Objects.Count>0;
         }
-        private static bool[,] Flood(Zone zone)
+        private static bool[,] Flood(Zone zone,Entity actor=null)
         {
             var seen=new bool[Zone.Width,Zone.Height];var queue=new Queue<(int x,int y)>();
-            for(int y=0;y<Zone.Height;y++)if(!zone.GetCell(0,y).BlocksMovement()){seen[0,y]=true;queue.Enqueue((0,y));break;}
+            for(int y=0;y<Zone.Height;y++)if(!zone.GetCell(0,y).BlocksMovement(actor)){seen[0,y]=true;queue.Enqueue((0,y));break;}
             while(queue.Count>0)
             {
                 var c=queue.Dequeue();foreach(var n in Neighbors(c.x,c.y))
-                    if(zone.InBounds(n.x,n.y)&&!seen[n.x,n.y]&&!zone.GetCell(n.x,n.y).BlocksMovement())
+                    if(zone.InBounds(n.x,n.y)&&!seen[n.x,n.y]&&!zone.GetCell(n.x,n.y).BlocksMovement(actor))
                     {seen[n.x,n.y]=true;queue.Enqueue(n);}
             }
             return seen;
         }
         private static IEnumerable<(int x,int y)> Neighbors(int x,int y)
         {yield return(x-1,y);yield return(x+1,y);yield return(x,y-1);yield return(x,y+1);}
+        private static bool OpenFrontage(Zone zone,int x,int y,bool[,] reachable,Entity actor=null)
+        {
+            foreach (var n in Neighbors(x,y))
+                if (!zone.InBounds(n.x,n.y) || !reachable[n.x,n.y] || zone.GetCell(n.x,n.y).BlocksMovement(actor)) return false;
+            return true;
+        }
+        // Early saves predate the parcel's bank coordinates. Replay the same
+        // first-fit placement against known terrain, ignoring the visitor and
+        // the parcel already sitting there. This reads only this loaded field.
+        internal static bool LegacySandBank(Zone zone, Entity actor, Entity cargo, Cell at)
+        {
+            var reachable = Flood(zone,actor);
+            for (int y=3; y<Zone.Height-3; y++)
+                for (int x=3; x<Zone.Width-3; x++)
+                    if (DrySeat(zone,x,y,reachable,actor,cargo) && OpenFrontage(zone,x,y,reachable,actor))
+                        return at.X == x && at.Y == y;
+            return false;
+        }
         private static bool HealthyHabitat(Entity e)
         {
             var d=e?.GetPart<DestructiblePart>();var gas=e?.GetPart<BurnOffGasPart>();
@@ -224,8 +242,8 @@ namespace CavesOfOoo.Core
             for(int y=3;y<Zone.Height-3&&seat==null;y++)for(int x=3;x<Zone.Width-3&&seat==null;x++)
             {
                 if(!DrySeat(zone,x,y,reachable))continue;
-                bool clear=true;foreach(var n in Neighbors(x,y))if(!zone.InBounds(n.x,n.y)||!reachable[n.x,n.y]||zone.GetCell(n.x,n.y).BlocksMovement())clear=false;
-                if(!clear)continue;
+                if(!OpenFrontage(zone,x,y,reachable))continue;
+                bool clear=true;
                 for(int i=1;i<staged.Count;i++)if(!DrySeat(zone,x+i,y,reachable))clear=false;
                 if(!clear)continue;
                 habitat.Clear();
@@ -244,6 +262,10 @@ namespace CavesOfOoo.Core
                 seat=zone.GetCell(x,y);
             }
             if(seat==null)return;
+            if(d.Id=="wellmeet-filters" && owner.GetPart<RegionalCargoPart>() is RegionalCargoPart sand)
+            {
+                sand.BankX=seat.X; sand.BankY=seat.Y;
+            }
             var added=new List<Entity>();
             for(int i=0;i<staged.Count;i++)
             {
@@ -320,7 +342,8 @@ namespace CavesOfOoo.Core
             if(d?.Kind!=RegionalSituationKind.Recovery||!SourceAllowed(d,manager)
                 ||!manager.CachedZones.TryGetValue(d.SourceZoneId,out var source))return;
             string instance=InstanceId(d,manager.WorldSeed);
-            if(!IsCargo(cargo,d,instance)||!OwnedPayment(actor,actor.GetPart<InventoryPart>(),cargo))return;
+            if(!IsCargo(cargo,d,instance)||!OwnedPayment(actor,actor.GetPart<InventoryPart>(),cargo)
+                || d==GantrySandTerms.Job && GantrySandTerms.CompetingBond(manager,cargo))return;
             var index=authority.GetOrCreateValue(source);
             if(index.Cargo.TryGetValue(d.Id,out var known)&&known!=null&&!ReferenceEquals(known,cargo))return;
             index.Cargo[d.Id]=cargo;
@@ -353,7 +376,7 @@ namespace CavesOfOoo.Core
                 if(found!=null&&!ReferenceEquals(found,candidate))return null;
                 found=candidate;
             }
-            return found;
+            return found != null && d == GantrySandTerms.Job && GantrySandTerms.CompetingBond(manager,found) ? null : found;
         }
         internal static Entity CarriedCargo(Entity actor,RegionalSituationDefinition d,string instance)
         {
@@ -366,15 +389,23 @@ namespace CavesOfOoo.Core
             RegionalSituationDefinition definition, string instance)
         {
             var held = CarriedCargo(carrier,definition,instance);
-            if (held == null || !held.HasTag(CargoTag) || !held.HasPart<RegionalCargoPart>() || held.SpatialZone != null
-                || !manager.CachedZones.TryGetValue(definition.SourceZoneId, out var source)) return null;
+            return held != null && WorldResourceActions.Carried(carrier,held)
+                && IsOriginalCargo(manager,carrier,held,definition,instance) ? held : null;
+        }
+        // Gantry's alternative settlements act on the one real consignment. Resolve
+        // both ground and held candidates even with a warm cache so a second
+        // tagged parcel cannot stand in for or coexist with the original.
+        internal static bool IsOriginalCargo(OverworldZoneManager manager, Entity holder, Entity item,
+            RegionalSituationDefinition job, string instance)
+        {
+            if (item == null || !item.HasTag(CargoTag) || !item.HasPart<RegionalCargoPart>()
+                || !IsCargo(item,job,instance) || !manager.CachedZones.TryGetValue(job.SourceZoneId,out var source))
+                return false;
             var index = authority.GetOrCreateValue(source);
-            if (!index.Cargo.TryGetValue(definition.Id, out var cargo) || cargo == null)
-            {
-                cargo = FindRestoredCargo(manager, carrier, definition, instance, instance + ":source", index.CargoCandidates);
-                if (cargo != null) index.Cargo[definition.Id] = cargo;
-            }
-            return ReferenceEquals(held,cargo) ? cargo : null;
+            if (index.Cargo.TryGetValue(job.Id,out var known) && known != null && known != item) return false;
+            if (FindRestoredCargo(manager,holder,job,instance,item.ID,index.CargoCandidates) != item) return false;
+            index.Cargo[job.Id] = item;
+            return true;
         }
         internal static int PreservationBonus(Entity cargo,Zone source,string instance)
         {

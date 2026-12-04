@@ -77,7 +77,8 @@ namespace CavesOfOoo.Core
                 && site.ResolvedByMethod == RepairMethodId.PatchedRepair && site.RelapseAtTurn is int expires && now < expires;
             bool mended = site.Stage == RepairStage.StableRepair && site.OutcomeTier == RepairOutcomeTier.Stable
                 && site.ResolvedByMethod == RepairMethodId.ManualRepair;
-            if ((!patched && !mended) || site.ResolvedAtTurn < 0 || now < site.ResolvedAtTurn) return null;
+            bool ordinary = (patched || mended) && site.ResolvedAtTurn >= 0 && now >= site.ResolvedAtTurn;
+            if (!ordinary && (row.Place != "Wellmeet" || row.WorkingPriceSite != "Scales")) return null;
 
             var installation = InstallationRegistry.SiteBody(row.Place, row.WorkingPriceSite);
             if (installation == null) return null;
@@ -91,6 +92,7 @@ namespace CavesOfOoo.Core
                     || linked?.ParentEntity != owner || linked.Place != row.Place || linked.SiteId != row.WorkingPriceSite
                     || owner.BlueprintName != installation.Blueprint || !WorldResourceActions.Ground(owner, zone)
                     || owner.GetPart<DestructiblePart>()?.Gone == true) return null;
+                if (!ordinary && linked.BondedParcel(zone) == null) return null;
                 found = true;
             }
             return found ? site : null;

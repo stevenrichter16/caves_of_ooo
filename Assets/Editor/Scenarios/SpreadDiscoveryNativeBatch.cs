@@ -27,6 +27,9 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchGantryFilterSix() => LaunchSharedSite("gantry-filter-six");
+        public static void LaunchGantryFilterFive() => LaunchSharedSite("gantry-filter-five");
+        public static void LaunchGantryFilterDecline() => LaunchSharedSite("gantry-filter-decline");
         public static void LaunchGantryFilterBaseline() => LaunchSharedSite("gantry-filter-baseline");
         public static void LaunchPeatTimberBaseline() => LaunchSharedSite("peat-timber-baseline");
         public static void LaunchPeatTimberBaselineReturn() => LaunchSharedSite("peat-timber-baseline-return");
@@ -300,6 +303,9 @@ namespace CavesOfOoo.Editor
                 else if (sharedSite == "gantry-filter-baseline")
                     StageArchivedCheckpoint("2026-12-04-posy-harvest-choice/native/pick-return",
                         SpreadDiscoveryNativePlayer.GantryPosyBody, SpreadDiscoveryNativePlayer.GantryPosyMeta, "campaign-posy-decision-resolved");
+                else if (sharedSite == "gantry-filter-six" || sharedSite == "gantry-filter-five" || sharedSite == "gantry-filter-decline")
+                    StageArchivedCheckpoint("2026-12-04-earlier-commitment/native/registrar",
+                        SpreadDiscoveryNativePlayer.GantryForkBody, SpreadDiscoveryNativePlayer.GantryForkMeta, "campaign-gantry-before-count");
                 else if (sharedSite == "peat-timber-baseline")
                     StageArchivedCheckpoint("2026-12-04-optional-detour/source", SpreadDiscoveryNativePlayer.PeatDetourSource, SpreadDiscoveryNativePlayer.PeatDetourMeta);
                 else if (sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
@@ -370,7 +376,7 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "gantry-filter-baseline")
+            if (sharedSite.StartsWith("gantry-filter-", StringComparison.Ordinal))
                 driver.InitializeGantryFilter(new ScenarioContext(zone, factory, player, turns), sharedSite);
             else if (sharedSite == "peat-timber-baseline" || sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
                 driver.InitializePeatTimber(new ScenarioContext(zone, factory, player, turns), sharedSite);

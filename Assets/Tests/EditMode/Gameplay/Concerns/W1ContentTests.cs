@@ -733,6 +733,21 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ Gantry ════════════════
 
+        [Test] public void RegistrarExplainsBothSandTermsBeforeTheTravelerCommits()
+        {
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            var pitch = ConcernConversation.BuildNode("pitch|gantry.manifest", Who(gantry, "GantryRegistrar"), player);
+            var copy = ReadableDocumentCatalog.Get("gantry-manifest");
+            foreach (string term in new[] { "loose measures", "sealed sack", "scales" })
+            {
+                Assert.That(pitch.Text, Does.Contain(term));
+                Assert.That(copy.Text, Does.Contain(term));
+            }
+            Assert.That(pitch.Text, Does.Contain("intact delivery"));
+            Assert.That(pitch.Choices.Any(choice => choice.GetAction(ConcernConversation.RefuseAction) == "gantry.manifest"), Is.True);
+            Assert.That(Approach("gantry.manifest"), Is.Zero);
+        }
+
         [Test] public void BackingTheRegistrarAndSigningTheExchangeLeaveDifferentGantrys()
         {
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");

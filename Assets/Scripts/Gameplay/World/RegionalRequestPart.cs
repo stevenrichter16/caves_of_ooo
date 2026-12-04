@@ -49,11 +49,15 @@ namespace CavesOfOoo.Core
         }
         private bool Finished(Entity actor)=>Completed||actor.GetIntProperty(completionKey)==1;
 
+        private Entity DeliveryCargo(OverworldZoneManager manager, Entity holder)
+            => definition == GantrySandTerms.Job ? GantrySandTerms.OriginalCargo(manager,holder,this)
+                : RegionalSituations.CarriedCargo(holder,definition,expectedInstance);
+
         private Entity WorkerWithParcel(Entity actor, Zone zone, OverworldZoneManager manager)
         {
             if (definition.Id != "wellmeet-filters" || !(actor.GetPart<BrainPart>()?.PartyMembers.Count > 0)) return null;
             var worker = SaltCarrierAgreement.TryGetWillingCarrier(actor, ParentEntity, zone);
-            return worker != null && RegionalSituations.OriginalCarriedCargo(manager,worker,definition,expectedInstance) != null ? worker : null;
+            return worker != null && DeliveryCargo(manager,worker) != null ? worker : null;
         }
 
         /// <summary>Distance-safe cue query. No source generation, inventory
@@ -128,7 +132,7 @@ namespace CavesOfOoo.Core
                 // Preview is ephemeral: never generate a remote zone or replace
                 // an accepted/released receipt just to explain the terms.
                 string preview=RegionalSituationNotes.Preview(definition,ParentEntity,manager.Factory,
-                    ObservedAvailability(actor,manager),Accepted);
+                    ObservedAvailability(actor,manager),Accepted) + SandHandlingTerms(actor);
                 transaction.AfterCommit(()=>MessageLog.Add(preview));
             }
             else if(action=="accept")
@@ -169,6 +173,43 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        private string SandHandlingTerms(Entity actor)
+        {
+            if (definition != GantrySandTerms.Job) return "";
+            if (GantrySandTerms.BacksSix(actor))
+                return " The registrar counted six. With this job accepted, you can break the seal at the field bank for two loose measures. They weigh two pounds together. The merchant keeps the twelve drams and clay.";
+            if (GantrySandTerms.BacksFive(actor))
+                return " Your countersignature covers the unbroken parcel. While this job is open, Wellmeet’s cracked pan scales can hold it as a counterweight. Withdraw that same sack before bringing it to me for the twelve drams and clay.";
+            return "";
+        }
+
+        internal void SettleFieldSplit(InventoryTransaction tx, Entity actor, RegionalSituationDefinition job, string instance)
+        {
+            string done = RegionalSituationNotes.CompletionKey(instance), key = RegionalSituationNotes.NoteKey(instance);
+            bool hadDone = actor.IntProperties.TryGetValue(done,out int previousDone);
+            bool hadNote = actor.Properties.TryGetValue(key,out string previousNote);
+            string note = job.Title + " [closed]. You split the sealed filter-sand consignment at the field bank under Gantry's six-count and kept two measures of silver sand. "
+                + ParentEntity.GetDisplayName() + " received no sand. No drams or fire clay were paid.";
+            tx.ApplyAtCommit(() =>
+            {
+                Accepted = false;
+                Completed = true;
+                actor.IntProperties[done] = 1;
+                actor.Properties[key] = note;
+            }, () =>
+            {
+                Accepted = true;
+                Completed = false;
+                if (hadDone) actor.IntProperties[done] = previousDone; else actor.IntProperties.Remove(done);
+                if (hadNote) actor.Properties[key] = previousNote; else actor.Properties.Remove(key);
+            });
+            tx.AfterCommit(() =>
+            {
+                StoryletPart.Current?.CloseAct("regional:" + instance);
+                MessageLog.Add(note);
+            });
+        }
+
         private void AddDeliveryAction(Entity actor, Zone zone, InventoryActionList actions)
         {
             var factory = WorldLocationContext.For(zone)?.Factory;
@@ -182,7 +223,7 @@ namespace CavesOfOoo.Core
             if (definition.Id == "wellmeet-filters" && actor.GetPart<BrainPart>()?.PartyMembers.Count > 0)
             {
                 holder = SaltCarrierAgreement.TryGetLocalRecruit(actor,ParentEntity,zone);
-                if (holder != null && RegionalSituations.OriginalCarriedCargo(WorldLocationContext.For(zone),holder,definition,expectedInstance) == null)
+                if (holder != null && DeliveryCargo(WorldLocationContext.For(zone),holder) == null)
                     holder = null;
             }
             if (holder != null && SaltCarrierAgreement.TryGetWillingCarrier(actor,ParentEntity,zone) == holder)
@@ -191,7 +232,7 @@ namespace CavesOfOoo.Core
                     "RegionalRequest:" + CarrierDelivery, $"She hands over her sealed parcel and earns {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)}. Adds {goods} to trade stock.", '\0', 10);
             }
             int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
-            bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
+            bool ready = recovery ? DeliveryCargo(WorldLocationContext.For(zone),actor) != null
                 : carried >= definition.ItemCount;
             if (ready)
             {
@@ -248,8 +289,7 @@ namespace CavesOfOoo.Core
             }
             else
             {
-                cargo=worker == null ? RegionalSituations.CarriedCargo(actor,definition,expectedInstance)
-                    : RegionalSituations.OriginalCarriedCargo(manager,worker,definition,expectedInstance);
+                cargo=DeliveryCargo(manager,payee);
                 if(cargo==null)return Reject(actor,"deliver","wrong-cargo");
                 payments.Add((cargo,1));
                 for(int i=0;i<definition.ItemCount;i++)
@@ -318,7 +358,18 @@ namespace CavesOfOoo.Core
                     definition.RewardDrams+preservation,
                     cargo!=null&&cargo.GetIntProperty(RegionalSituations.HabitatBonus)==3?(bool?)(preservation>0):null,worker,rewardOnGround);
             }
-            if (worker == null) CompleteRequest();
+            if (definition == GantrySandTerms.Job)
+            {
+                tx.BeforeCommit(() => Accepted && !Finished(actor) && Context(actor,zone,true,out var live) && live == manager
+                    && ParentEntity.GetPart<RegionalRequestPart>() == this && cargo.SpatialZone == null
+                    && cargo.GetPart<PhysicsPart>()?.InInventory == null && cargo.GetPart<PhysicsPart>()?.Equipped == null
+                    && !GantrySandTerms.CompetingBond(manager,cargo));
+            }
+            if (worker == null)
+            {
+                if (definition == GantrySandTerms.Job) tx.ApplyAtCommit(CompleteRequest,null);
+                else CompleteRequest();
+            }
             else
             {
                 // Both sand units may merge into one stack. Seal the final owners
@@ -345,8 +396,12 @@ namespace CavesOfOoo.Core
         // Native mineral harvesting removes the owner; crop harvesting retains a
         // spent row. Neither case may continue promising an available local source.
         private string RecordNote(Entity actor,OverworldZoneManager manager,string state)
-            =>RegionalSituationNotes.Record(actor,definition,expectedInstance,state,ParentEntity,manager.Factory,
-                state!="accepted"||ObservedAvailability(actor,manager)==true);
+        {
+            string note = RegionalSituationNotes.Record(actor,definition,expectedInstance,state,ParentEntity,manager.Factory,
+                state != "accepted" || ObservedAvailability(actor,manager) == true);
+            if (state == "accepted") actor.Properties[noteKey] = note += SandHandlingTerms(actor);
+            return note;
+        }
 
         // null means unvisited/unknown, never depleted. This is only queried by
         // explicit interactions, not the per-frame cue or action-eligibility path.

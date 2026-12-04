@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
     /// what you carry of it, offers "mend for good" and "patch for now" when they could be made and says what is missing when they could not; and a repair is one action that takes the
     /// materials only at commit, so a refused or interrupted action takes nothing.</para>
     /// </summary>
-    public sealed class PlaceSiteObjectPart : Part, IDescribeState, IMenuStatus, IDescribeUse, IInventoryActionReceiptOwner
+    public sealed partial class PlaceSiteObjectPart : Part, IDescribeState, IMenuStatus, IDescribeUse, IInventoryActionReceiptOwner
     {
         public override string Name => "PlaceSiteObject";
 
@@ -45,14 +45,18 @@ namespace CavesOfOoo.Core
 
         public static bool IsCommand(string command) => command != null && command.StartsWith(RepairPrefix, StringComparison.Ordinal);
 
-        public bool OwnsInventoryReceipt(string command) => IsCommand(command) && (Data?.OffersShelteredRest == true
+        public bool OwnsInventoryReceipt(string command) => IsBondCommand(command) || IsCommand(command) && (Data?.OffersShelteredRest == true
             || command == RepairPrefix + PatchToken && Data?.Patch?.HasSubstitutes == true
             || command == RepairPrefix + LastingToken && Data?.Lasting?.HasSubstitutes == true);
 
         // ── the world's side: the object reads as what happened to it ──
 
         string StateWord(RepairableSiteState site)
-            => site.Stage >= RepairStage.StableRepair ? MendedWord : site.Stage == RepairStage.TemporarilyPurified ? PatchedWord : BrokenWord;
+        {
+            if (ShowsBondedWeight()) return site.Stage >= RepairStage.StableRepair ? "mended, with the sealed shipment"
+                : "balanced by the sealed shipment";
+            return site.Stage >= RepairStage.StableRepair ? MendedWord : site.Stage == RepairStage.TemporarilyPurified ? PatchedWord : BrokenWord;
+        }
 
         /// <summary>"about 420 more turns" for a patch, or empty when the site is not patched or has no recorded failure turn.</summary>
         string Remaining(RepairableSiteState site)
@@ -70,6 +74,10 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             var data = Data; var site = Site; if (data == null || site == null) return null;
+            if (BondedParcel(context.Zone ?? ParentEntity?.SpatialZone) != null)
+                return site.Stage >= RepairStage.StableRepair ? "Mended and working. The sealed consignment is still here for withdrawal."
+                    : site.Stage == RepairStage.TemporarilyPurified ? "The sealed shipment balances the pans. A separate temporary patch also holds."
+                    : "The Exchange’s sealed filter-sand parcel balances the cracked pans. Local traders use their working rate.";
             if (site.Stage >= RepairStage.StableRepair) return "Mended, and working.";
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
@@ -89,8 +97,8 @@ namespace CavesOfOoo.Core
             string left = Remaining(site);
             var lines = new List<string>
             {
-                site.Stage == RepairStage.Fouled ? data.Broken
-                    : "Patched for now" + (left == "" ? "." : " for " + left + "."),
+                ShowsBondedWeight() ? "The sealed shipment balances the cracked pans." + (left == "" ? "" : " A separate patch holds for " + left + ".")
+                    : site.Stage == RepairStage.Fouled ? data.Broken : "Patched for now" + (left == "" ? "." : " for " + left + "."),
                 "", "Lasting repair"
             };
             AddRepairRequirements(lines, data.Lasting);
@@ -116,9 +124,11 @@ namespace CavesOfOoo.Core
         {
             var data = Data; var site = Site; if (data == null || site == null) return;
             if (ContractStatus != null) return;
+            bool bonded = BondedParcel(context.Zone ?? ParentEntity?.SpatialZone) != null;
+            if (bonded) guide.How.Add("Stand beside the pans to withdraw the sealed shipment. It goes to your pack, or to your feet if the pack is full.");
             if (site.Stage >= RepairStage.StableRepair)
             {
-                if (!data.OffersShelteredRest) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
+                if (!data.OffersShelteredRest && !bonded) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
                 return;
             }
             guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
@@ -141,9 +151,12 @@ namespace CavesOfOoo.Core
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
         {
             var data = Data; var site = Site; if (data == null || site == null || context.Viewer == null) return;
+            bool bonded = BondedParcel(context.Zone ?? ParentEntity?.SpatialZone) != null;
+            if (bonded) lines.Add("Exchange bond: sealed parcel on the pans.");
             if (ContractStatus is string booked) { lines.Add(booked); return; }
             string left = Remaining(site);
-            lines.Add("The " + data.Name + (Plural ? " are " : " is ") + StateWord(site) + (left == "" ? "." : " (" + left + ")."));
+            lines.Add("The " + data.Name + (Plural ? " are " : " is ") + StateWord(site) + (left == "" || bonded ? "." : " (" + left + ")."));
+            if (bonded && left != "") lines.Add("Separate patch: " + left + ".");
             if (site.Stage >= RepairStage.StableRepair) return;
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
             if (data.HasPatch && site.Stage == RepairStage.Fouled) AddFix(lines, "Patch (" + data.Patch.RelapseTurns + " turns): ", data.Patch, context.Viewer);
@@ -174,7 +187,15 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions") { AddRows(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone") ?? e.GetParameter<Entity>("Actor")?.SpatialZone, e.GetParameter<InventoryActionList>("Actions")); return true; }
             if (e.ID == "InventoryAction")
             {
-                string command = e.GetStringParameter("Command"); if (!IsCommand(command)) return true;
+                string command = e.GetStringParameter("Command");
+                if (IsBondCommand(command))
+                {
+                    if (!TransferBond(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone"), command,
+                        e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+                    e.Handled = true;
+                    return false;
+                }
+                if (!IsCommand(command)) return true;
                 var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? actor?.SpatialZone;
                 if (TryRepair(actor, zone, command, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) { e.Handled = true; return false; }
                 return true;
@@ -189,13 +210,14 @@ namespace CavesOfOoo.Core
             var render = ParentEntity?.GetPart<RenderPart>(); var data = Data; var site = Site; if (render == null || data == null || site == null) return;
             render.DisplayName = data.Name + " (" + StateWord(site) + ")";
             render.ColorString = site.Stage >= RepairStage.StableRepair ? (data.OffersShelteredRest ? "&Y" : "&c")
-                : site.Stage == RepairStage.TemporarilyPurified ? "&W" : "&y";
+                : site.Stage == RepairStage.TemporarilyPurified || ShowsBondedWeight() ? "&W" : "&y";
         }
 
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)
         {
             var data = Data; var site = Site; var owner = ParentEntity;
             if (actions == null || actor == null || zone == null || data == null || site == null || owner == null || !WorldResourceActions.Nearby(actor, owner, zone)) return;
+            AddBondRow(actor, zone, actions);
             if (site.Stage >= RepairStage.StableRepair || SettlementManager.Current?.PendingWeirContract(_zoneId, SiteId).HasValue == true) return;
             AddRow(actions, actor, data, site, true, "PlaceSiteMend", "mend the " + data.Name + " for good", 'm', 20,
                 MaterialHint(data.Lasting, "Uses up the materials and keeps any tool.") + " The repair lasts.");
