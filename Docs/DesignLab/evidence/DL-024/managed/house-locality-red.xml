@@ -1,0 +1,134 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/dl024-house-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="118" result="Failed" start-time="2026-12-04T23:40:20.8919460Z" end-time="2026-12-04T23:40:21.5438870Z" duration="0.651925" total="18" passed="14" failed="4" inconclusive="0" skipped="0" warnings="0" asserts="522" random-seed="1423576297">
+  <command-line><![CDATA[/private/tmp/dl024-house-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/dl024-house-red.xml --where "class =~ /HouseWitnessNotesTests|HouseDramaZoneBuilderNpcTests/"]]></command-line>
+  <filter>
+    <class re="1">HouseWitnessNotesTests|HouseDramaZoneBuilderNpcTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1128" name="EditModeRunner.dll" fullname="/private/tmp/dl024-house-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="118" result="Failed" site="Child" start-time="2026-12-04T23:40:20.8919460Z" end-time="2026-12-04T23:40:21.5438870Z" duration="0.651925" total="18" passed="14" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="522">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/dl024-house-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/dl024-house-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="82166" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1129" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="118" result="Failed" site="Child" start-time="2026-12-04T23:40:20.8935370Z" end-time="2026-12-04T23:40:21.5438850Z" duration="0.650347" total="18" passed="14" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="522">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1130" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="118" result="Failed" site="Child" start-time="2026-12-04T23:40:20.8936340Z" end-time="2026-12-04T23:40:21.5438830Z" duration="0.650247" total="18" passed="14" failed="4" warnings="0" inconclusive="0" skipped="0" asserts="522">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1058" name="HouseDramaZoneBuilderNpcTests" fullname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests" classname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-04T23:40:20.8939800Z" end-time="2026-12-04T23:40:21.0596530Z" duration="0.165673" total="3" passed="2" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="13">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1061" name="BuildZone_NamedAntagonistRole_SpawnsNpcWithHouseDramaPart" fullname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests.BuildZone_NamedAntagonistRole_SpawnsNpcWithHouseDramaPart" methodname="BuildZone_NamedAntagonistRole_SpawnsNpcWithHouseDramaPart" classname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests" runstate="Runnable" seed="709385099" result="Passed" start-time="2026-12-04T23:40:20.8952130Z" end-time="2026-12-04T23:40:20.9908850Z" duration="0.095696" asserts="4" />
+          <test-case id="1059" name="BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart" fullname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests.BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart" methodname="BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart" classname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests" runstate="Runnable" seed="934332932" result="Failed" start-time="2026-12-04T23:40:20.9914980Z" end-time="2026-12-04T23:40:21.0313160Z" duration="0.039818" asserts="6">
+            <failure>
+              <message><![CDATA[  Expected: "T"
+  But was:  null
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests.BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseDramaZoneBuilderNpcTests.cs:line 62
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: "T"
+  But was:  null
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests.BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseDramaZoneBuilderNpcTests.cs:line 62
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1060" name="BuildZone_SilencedHelperRole_StampsConversationId" fullname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests.BuildZone_SilencedHelperRole_StampsConversationId" methodname="BuildZone_SilencedHelperRole_StampsConversationId" classname="CavesOfOoo.Tests.HouseDramaZoneBuilderNpcTests" runstate="Runnable" seed="2032572815" result="Passed" start-time="2026-12-04T23:40:21.0314080Z" end-time="2026-12-04T23:40:21.0592740Z" duration="0.027866" asserts="3" />
+        </test-suite>
+        <test-suite type="TestFixture" id="1074" name="HouseWitnessNotesTests" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-12-04T23:40:21.0600260Z" end-time="2026-12-04T23:40:21.5438780Z" duration="0.483851" total="15" passed="12" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="509">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1078" name="ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload" methodname="ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1608239269" result="Failed" start-time="2026-12-04T23:40:21.0600780Z" end-time="2026-12-04T23:40:21.1159850Z" duration="0.055907" asserts="16">
+            <failure>
+              <message><![CDATA[  Expected: String containing "Slip" and not containing "Gantry"
+  But was:  "Gantry — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 187
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "Slip" and not containing "Gantry"
+  But was:  "Gantry — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 187
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1084" name="ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" methodname="ARelativeCanRecallTheWorkersHomeWithoutSeeingWhereTheyWent" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1783246674" result="Passed" start-time="2026-12-04T23:40:21.1160040Z" end-time="2026-12-04T23:40:21.1498530Z" duration="0.033849" asserts="56" />
+          <test-case id="1083" name="CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" methodname="CorvinAndHoltTeachDifferentPeopleWithIndependentVisibilityAndLocality" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1121621753" result="Passed" start-time="2026-12-04T23:40:21.1498830Z" end-time="2026-12-04T23:40:21.1806330Z" duration="0.030749" asserts="29" />
+          <test-case id="1077" name="ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" methodname="ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1542457811" result="Passed" start-time="2026-12-04T23:40:21.1806550Z" end-time="2026-12-04T23:40:21.2225130Z" duration="0.041858" asserts="20" />
+          <test-case id="1089" name="HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" methodname="HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1617224542" result="Passed" start-time="2026-12-04T23:40:21.2225450Z" end-time="2026-12-04T23:40:21.2542870Z" duration="0.031742" asserts="40" />
+          <test-case id="1090" name="HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" methodname="HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1664265614" result="Passed" start-time="2026-12-04T23:40:21.2543210Z" end-time="2026-12-04T23:40:21.2840460Z" duration="0.029725" asserts="49" />
+          <test-case id="1075" name="LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" methodname="LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="2025392448" result="Passed" start-time="2026-12-04T23:40:21.2840620Z" end-time="2026-12-04T23:40:21.3139530Z" duration="0.029891" asserts="34" />
+          <test-suite type="ParameterizedMethod" id="1081" name="LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-04T23:40:21.3140070Z" end-time="2026-12-04T23:40:21.3700380Z" duration="0.056030" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="23">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1079" name="LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(True)" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(True)" methodname="LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1301516648" result="Failed" start-time="2026-12-04T23:40:21.3140940Z" end-time="2026-12-04T23:40:21.3423740Z" duration="0.028280" asserts="12">
+              <failure>
+                <message><![CDATA[  Expected: String containing "asked if Maren was inside" and not String containing "Slip"
+  But was:  "Slip — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Boolean recruited) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 216
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String containing "asked if Maren was inside" and not String containing "Slip"
+  But was:  "Slip — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Boolean recruited) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 216
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1080" name="LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(False)" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(False)" methodname="LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="492313927" result="Failed" start-time="2026-12-04T23:40:21.3423920Z" end-time="2026-12-04T23:40:21.3699980Z" duration="0.027607" asserts="11">
+              <failure>
+                <message><![CDATA[  Expected: String containing "asked if Maren was inside" and not String containing "Slip"
+  But was:  "Slip — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Boolean recruited) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 216
+   at InvokeStub_HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String containing "asked if Maren was inside" and not String containing "Slip"
+  But was:  "Slip — Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Boolean recruited) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/HouseDrama/HouseWitnessNotesTests.cs:line 216
+   at InvokeStub_HouseWitnessNotesTests.LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+          <test-case id="1085" name="LiveSightCanGiveABearingButANearbyDeadSubjectCannot" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.LiveSightCanGiveABearingButANearbyDeadSubjectCannot" methodname="LiveSightCanGiveABearingButANearbyDeadSubjectCannot" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1523144121" result="Passed" start-time="2026-12-04T23:40:21.3700570Z" end-time="2026-12-04T23:40:21.3989990Z" duration="0.028941" asserts="26" />
+          <test-case id="1086" name="PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" methodname="PileNamesOnlyTheEarnedVisibleMerchantAndSelectsHerExactEntity" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="418447207" result="Passed" start-time="2026-12-04T23:40:21.3990180Z" end-time="2026-12-04T23:40:21.4325900Z" duration="0.033572" asserts="24" />
+          <test-case id="1076" name="ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" methodname="ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="710045596" result="Passed" start-time="2026-12-04T23:40:21.4326220Z" end-time="2026-12-04T23:40:21.4620750Z" duration="0.029454" asserts="57" />
+          <test-case id="1082" name="SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" methodname="SaltTestimonyIsRecordedOnHearingItEvenIfThePlayerLeavesImmediately" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1065116668" result="Passed" start-time="2026-12-04T23:40:21.4621000Z" end-time="2026-12-04T23:40:21.4893010Z" duration="0.027200" asserts="33" />
+          <test-case id="1088" name="SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" methodname="SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="1551466754" result="Passed" start-time="2026-12-04T23:40:21.4893260Z" end-time="2026-12-04T23:40:21.5162950Z" duration="0.026969" asserts="48" />
+          <test-case id="1087" name="TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" fullname="CavesOfOoo.Tests.HouseWitnessNotesTests.TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" methodname="TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload" classname="CavesOfOoo.Tests.HouseWitnessNotesTests" runstate="Runnable" seed="2076633700" result="Passed" start-time="2026-12-04T23:40:21.5163240Z" end-time="2026-12-04T23:40:21.5438540Z" duration="0.027531" asserts="54" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
