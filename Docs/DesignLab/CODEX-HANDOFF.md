@@ -95,7 +95,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-023
 
-**IN_PROGRESS.** Comparing routes through Sill’s well and Stillleaf’s archive custody, then playing the consequences at a second settlement. The question is whether backing either party changes a later decision enough for the traveler to care. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7399399128)
+**IN_PROGRESS.** The Sill and Stillleaf surveys reached the same later options after different commitments. The registered comparison follows one traveler from Gantry’s disputed count to Wellmeet’s missing filter sand. Play the field split, the sealed counterweight and the original delivery against the existing barter and repair options. [Registered fork](DL-023.md#registered-fork) [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7399399128)
 
 ## DL-022 · Accepted within its demonstrated scope
 

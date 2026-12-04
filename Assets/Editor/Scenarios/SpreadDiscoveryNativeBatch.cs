@@ -27,6 +27,7 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchGantryFilterBaseline() => LaunchSharedSite("gantry-filter-baseline");
         public static void LaunchPeatTimberBaseline() => LaunchSharedSite("peat-timber-baseline");
         public static void LaunchPeatTimberBaselineReturn() => LaunchSharedSite("peat-timber-baseline-return");
         public static void LaunchPeatTimberContinue() => LaunchSharedSite("peat-timber-continue");
@@ -296,6 +297,9 @@ namespace CavesOfOoo.Editor
                     StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
                         "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
                         "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "gantry-filter-baseline")
+                    StageArchivedCheckpoint("2026-12-04-posy-harvest-choice/native/pick-return",
+                        SpreadDiscoveryNativePlayer.GantryPosyBody, SpreadDiscoveryNativePlayer.GantryPosyMeta, "campaign-posy-decision-resolved");
                 else if (sharedSite == "peat-timber-baseline")
                     StageArchivedCheckpoint("2026-12-04-optional-detour/source", SpreadDiscoveryNativePlayer.PeatDetourSource, SpreadDiscoveryNativePlayer.PeatDetourMeta);
                 else if (sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
@@ -366,7 +370,9 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "peat-timber-baseline" || sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
+            if (sharedSite == "gantry-filter-baseline")
+                driver.InitializeGantryFilter(new ScenarioContext(zone, factory, player, turns), sharedSite);
+            else if (sharedSite == "peat-timber-baseline" || sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
                 driver.InitializePeatTimber(new ScenarioContext(zone, factory, player, turns), sharedSite);
             else if (sharedSite == "posy-harvest-baseline" || sharedSite == "posy-harvest-pick" || sharedSite == "posy-harvest-uproot")
                 driver.InitializePosyHarvest(new ScenarioContext(zone, factory, player, turns), sharedSite);

@@ -1,0 +1,54 @@
+{
+  "run": "7ad5610775924a1b9c455a5ec8d7a55d",
+  "mode": "gantry-filter-baseline",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "gantry_earned_source",
+    "gantry_open_fork"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 21577,
+    "sha256": "515a46d41ecf62e649fc62c6d4517c62ae7b7a9ae6b3b15c1072b877056c106f",
+    "originalBytes": 531110,
+    "originalSha256": "25f5f691a71a9603a8c67b4132c5b1ca22b7d37c0873fe784455d15d393c4349"
+  },
+  "screenshots": [
+    {
+      "file": "gantry-registrar-pitch.png",
+      "bytes": 319637,
+      "sha256": "ba13f7fa70fde4a297834dfa1bdcecb1d9633f780f13c1730e47b8e4100bec26",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-before-count.png",
+      "bytes": 163647,
+      "sha256": "2a275fb189dbfe55f4be1508a7e76b980a586efda215597c30136316f81f5c77",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-gantry-before-count.sav.gz",
+        "bytes": 495571,
+        "sha256": "6f476afd05f030e12d82e80602764aeb48d081463590fce4c82dd03495b87834"
+      },
+      "metadata": {
+        "file": "campaign-gantry-before-count.json",
+        "bytes": 408,
+        "sha256": "dca2ba5b220a2ebd1ad782d5ea8a76fd91a6674a077fff44fdc0adab08afd237"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 17960,
+      "hp": "41/41",
+      "zone": "Overworld.7.8.0",
+      "nativeReceipt": "gantry-filter-save"
+    }
+  ]
+}
