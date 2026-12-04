@@ -43,7 +43,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 
 **Directed continuation** · [31 · A bottle for a scorpion](runs/01-newcomer/attempt-01/REPORT-31.md). A shopping trip became a rescue when the player saw an injured neutral animal and decided to throw it a healing tonic.
 
-**Voluntary return** · [32 · Brinna’s stoneburr seed](runs/01-newcomer/attempt-01/REPORT-32.md). The player walked home to plant a seed, discovered it was a reagent and made a tonic bearing the dead merchant’s name. They chose to leave it corked.
+**Voluntary return** · [32 · Brinna’s stoneburr seed](runs/01-newcomer/attempt-01/REPORT-32.md). The player walked home to plant a seed, discovered it was a reagent and made a tonic bearing the dead merchant’s name. They left it corked and declined Continue at the next invitation.
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
