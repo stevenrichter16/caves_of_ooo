@@ -93,6 +93,12 @@ namespace CavesOfOoo.Scenarios.Custom
             _observations.Add(new {phase = "posy-field-crop-reader", crop = youngId, text = _readerText});
             yield return PosyGather(ripe, "field-first-harvest");
             Require(Packed("PitchpodResin") >= 2, "first harvest secured the two commission measures");
+            yield return PosyFinishFieldFromGather(young, bed);
+        }
+
+        IEnumerator PosyFinishFieldFromGather(Entity young, Cell bed)
+        {
+            string youngId = young.ID;
             // If the returned seed fits, reuse the actual exposed soil. Both nearby crops
             // can then receive one ordinary area watering, while the original remains our return target.
             if (Packed("PitchpodSeed") > 0 && CultivatedSoilPart.IsCultivated(Zone, bed) && !bed.Objects.Any(e => e.HasPart<CropPart>()))
@@ -159,6 +165,11 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return CutbankReadAndClose("posy-single-root-choice");
             PosyFieldPlant("single-ripe-before-picking", original);
             yield return PosyGather(original, "single-one-and-roots", true);
+            yield return PosyFinishSingleFromPick(original, plants, arrivalMapSteps);
+        }
+
+        IEnumerator PosyFinishSingleFromPick(Entity original, Entity[] plants, int arrivalMapSteps)
+        {
             var rooted = original.GetPart<CropPart>();
             Require(Packed("PitchpodResin") == 1 && Zone.GetEntityCell(original) != null && rooted.GrowthStage == 1,
                 "the first picked measure is carried and the exact mature owner remains as a sprout");

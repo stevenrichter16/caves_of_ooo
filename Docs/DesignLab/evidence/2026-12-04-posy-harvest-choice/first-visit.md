@@ -6,9 +6,9 @@
 
 ## Facilitator only
 
-If an unfamiliar player volunteers, give them the card and one build. Load the common field save beside the untouched ripe plant, taken before any crop Examine. Start with menus closed and a log free of prior crop-reader text. A different volunteer can try the other build from the same save. Keep the other build, screenshots and route script for after the visit.
+If an unfamiliar player volunteers, give them the card and one build. Load a disposable copy of the [field save](native/first-menu-baseline/campaign-posy-before-harvest.sav.gz) and [matching metadata](native/first-menu-baseline/campaign-posy-before-harvest.json) as the Quick slot. It starts beside the untouched ripe plant before any crop Examine. Keep the observer out of the keyboard recorder so the next input belongs to the participant. Start with menus closed and a log free of prior crop-reader text. A different volunteer can try the other build from the same save. Keep the other build, screenshots and route script for after the visit.
 
-Let them browse or use Examine. Give no hints. If they act before speaking, leave the prediction blank. If they request help, offer to end the observation and help afterward. Stop on request or at eight minutes.
+Let them browse or use Examine. Give no hints. If they act before speaking, leave the prediction blank. If they request help, offer to end the observation and help afterward. Stop after the first committed choice and its immediate result, on request, at eight minutes, or if the traveler falls. If wildlife prevents the choice, record the interruption.
 
 ### What to record
 

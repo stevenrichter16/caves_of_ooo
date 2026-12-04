@@ -95,7 +95,7 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 ## Current campaign · DL-021
 
-**IN_PROGRESS.** The traveler can already pick one resin and leave living roots. Two fresh managed replays completed the town commission and cloak treatment. The registered prediction is that the first harvest menu leaves the immediate full yield and pickup cost uncertain. Earn one field save before opening Examine and compare the default and full-harvest choices from that plant. [Registration and baseline](DL-021.md) · [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
+**READY_FOR_REVIEW.** The initial pitchpod menu now shows the immediate full harvest and the cost of regrowing the roots. From the same unexamined plant, the rooted pick and whole uproot both paid for Perris’s cast and the original cloak. All four native checks passed in each branch and 135 Unity EditMode tests passed. Two independent model readings document what could be inferred from the first screenshot. A short first-time human observation remains open. [Decision](DL-021.md#decision-for-review) · [Paired screenshots and outcomes](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
 
 ## DL-020 · Accepted within its demonstrated scope
 

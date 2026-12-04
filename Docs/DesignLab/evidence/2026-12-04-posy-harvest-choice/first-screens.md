@@ -19,3 +19,14 @@ The reader of the original would first examine the plant and otherwise pick one.
 ## Immediately after committing
 
 The original default pick and revised pick each cost ten ticks. Resin 16711 landed on the crop’s bed, the original plant returned to its sprout stage, and taking the resin was another physical action. On the revised pick attempt the traveler watered, defended the roots and died under attack. On the first revised uproot, two physical resin and a seed landed at the bed. The recorder stopped while closing the pickup screen under attack at 13 HP. Each captured yield matched its menu. These attempts also show a real cost of stopping in the field. [Original pick](native/first-menu-baseline/manifest.json) · [Revised pick and wildlife](native/pick-under-attack/manifest.json) · [Revised uproot and pickup interruption](native/uproot-under-attack/manifest.json)
+
+## Both choices through the bench
+
+The two completed revised journeys opened the same plant at tick 16980. The traveler committed the highlighted action before defending against nearby scrabblers with the dagger they wore out of town. A full harvest on the floor could be picked up together through the ordinary ground menu. The fork, navigation, physical yield and final loaded town outcome passed all four native checks on each journey.
+
+| First choice | Use of the remaining field work | Final tick | Local inputs / atlas steps after the fork | Final pack |
+| --- | --- | ---: | ---: | --- |
+| Pick the ripe pod | Collected one resin, watered the surviving roots, waited 23 further paid rounds, then uprooted the same plant for two. Reported in town and retrieved the stowed bellows. | 17640 | 60 / 3 | One healing tonic, two dried meats, a pitchpod seed and the bellows. |
+| Uproot for the whole yield | Collected two resin and a seed, planted in the exposed bed, watered the young crop, then delivered the resin and worked at the color frame. Returned to the field; one additional watering and seven waits brought the next harvest. | 17710 | 55 / 9 | Two healing tonics and two dried meats. The bellows was still in Posy. |
+
+Both travelers supplied Perris’s cast, contributed one striking emberwheat seed to the frame, and spent actual resin for one more armor on their original worn cloak 2705. Both ended at 41 HP, 86 drams and eight Bower regard. The final binary and metadata pairs survived ordinary save and reload. The 70-tick difference is an observation across two live routes with different supply use, town movement and tool recovery. [Pick, regrow and return](native/pick-return/manifest.json) · [Uproot, work in town and return](native/uproot-return/manifest.json)

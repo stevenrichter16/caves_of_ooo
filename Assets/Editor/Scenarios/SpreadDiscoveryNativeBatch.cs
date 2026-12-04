@@ -27,6 +27,9 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchPosyHarvestBaseline() => LaunchSharedSite("posy-harvest-baseline");
+        public static void LaunchPosyHarvestPick() => LaunchSharedSite("posy-harvest-pick");
+        public static void LaunchPosyHarvestUproot() => LaunchSharedSite("posy-harvest-uproot");
         public static void LaunchPosyDirect() => LaunchSharedSite("posy-direct");
         public static void LaunchPosySingleVisit() => LaunchSharedSite("posy-single");
         public static void LaunchPosyField() => LaunchSharedSite("posy-field");
@@ -289,6 +292,12 @@ namespace CavesOfOoo.Editor
                     StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
                         "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
                         "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "posy-harvest-baseline")
+                    StageArchivedCheckpoint("2026-12-04-posy-camp/native/single-visit",
+                        SpreadDiscoveryNativePlayer.PosyDepartureBody, SpreadDiscoveryNativePlayer.PosyDepartureMeta, "campaign-posy-town-departure");
+                else if (sharedSite == "posy-harvest-pick" || sharedSite == "posy-harvest-uproot")
+                    StageArchivedCheckpoint("2026-12-04-posy-harvest-choice/native/first-menu-baseline",
+                        SpreadDiscoveryNativePlayer.PosyHarvestBody, SpreadDiscoveryNativePlayer.PosyHarvestMeta, "campaign-posy-before-harvest");
                 else if (sharedSite == "posy-direct" || sharedSite == "posy-field" || sharedSite == "posy-single")
                     StageArchivedCheckpoint("2026-12-04-posy-camp/town",
                         "2cf94b6d60347bbf6915bc3140899ab11299183a03ecd65134bdb02d9c9f757f",
@@ -348,7 +357,9 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "posy-direct" || sharedSite == "posy-field" || sharedSite == "posy-single")
+            if (sharedSite == "posy-harvest-baseline" || sharedSite == "posy-harvest-pick" || sharedSite == "posy-harvest-uproot")
+                driver.InitializePosyHarvest(new ScenarioContext(zone, factory, player, turns), sharedSite);
+            else if (sharedSite == "posy-direct" || sharedSite == "posy-field" || sharedSite == "posy-single")
                 driver.InitializePosyCamp(new ScenarioContext(zone, factory, player, turns), sharedSite == "posy-direct", sharedSite == "posy-single");
             else if (sharedSite == "pump-field" || sharedSite == "pump-field-continued" || sharedSite == "pump-field-camp") driver.InitializePumpField(new ScenarioContext(zone, factory, player, turns), sharedSite == "pump-field-continued", sharedSite == "pump-field-camp");
             else if (sharedSite == "pump-lesson" || sharedSite == "pump-tray")

@@ -1,0 +1,171 @@
+{
+  "run": "0db238e2a9f349cd99790190cf2948bb",
+  "mode": "posy-harvest-uproot",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "posy_decision_source",
+    "posy_decision_menu",
+    "posy_decision_custody",
+    "posy_decision_return"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 32988,
+    "sha256": "3d622528332d508faafae567f9e3752832523ec62b0a4bd98feb0ff3630ad2f6",
+    "originalBytes": 652452,
+    "originalSha256": "cedf3625c55f371d0049378601690eff57f197ff5c4009956d4798450690e9dc"
+  },
+  "screenshots": [
+    {
+      "file": "posy-first-menu.png",
+      "bytes": 221844,
+      "sha256": "3d8147fb0ac0b42b522db38116456cc39c4ed07bde61647240355fdf6f2a647c",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-full-yield-menu.png",
+      "bytes": 217496,
+      "sha256": "60abcc9b5cd80b1aa7f7993f884783383d2d557a5fcbb997cb309f832887ad8d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-into-pack-menu.png",
+      "bytes": 222016,
+      "sha256": "3037972099b45c17f09543ffca5a902e98dcc2f1552449ad8aeadd37611b49f2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-yield-on-ground.png",
+      "bytes": 183062,
+      "sha256": "095c293a4b6115bf597bbdce6be24f68407327d640cade97928b00469f05508e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-yield-in-pack.png",
+      "bytes": 165034,
+      "sha256": "1fd1d8781e8cda24ec6f1451203206d530bffef60393623446c685f43f405ddc",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-1-page-0.png",
+      "bytes": 254728,
+      "sha256": "416e00f9decaf7a63d4559369fac60cf18b280188e9f46ac2a2c1117422ac835",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-watered.png",
+      "bytes": 168514,
+      "sha256": "9d80de8b920c49f258d84f9b841196b6f0e2bb4ac6b3d5314af8f601b0850326",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-planted.png",
+      "bytes": 168498,
+      "sha256": "7c4765de53d675ce6655e68575f94775a1f43a0310e5f84b13cc35d85ff71bdf",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-resin-offer.png",
+      "bytes": 243136,
+      "sha256": "0a1404c5e4904181e4013bfca66b198426bbb40c10b906a7d416dd265dac00f1",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-2-page-0.png",
+      "bytes": 179467,
+      "sha256": "68179e90bfc7b46c11aac27b364bea502d497c3be56dd9f9566f9fd509aec6f8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-frame-offer-0.png",
+      "bytes": 233110,
+      "sha256": "2187ddba2dbb8ebbe0b269de5792224be282cd92ab54b8e902b7f222d0fddec0",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-return-growth.png",
+      "bytes": 168244,
+      "sha256": "ac3283a7bf201b03e5ef105c909a5ecffed5dc85a4b1ff9f948e2c9e3f0a98d6",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-harvest-field-second-harvest.png",
+      "bytes": 226187,
+      "sha256": "7f344d6a0210ed8d3c7429fd2d0229b9a3b3f8566b03b96ae3b7d6fe4026bc22",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-lacquer-bill.png",
+      "bytes": 178414,
+      "sha256": "c7d84c2512b2d869ec45c92aa003f4cc882eae44db665be075bde4d212129f40",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-field-cloak.png",
+      "bytes": 160517,
+      "sha256": "7ceb7e7a31cdc79feca03776025d2edf7d098d042eea137ab32f7ce4d5c029d0",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-decision-resolved.png",
+      "bytes": 160807,
+      "sha256": "d05c6c8c4f2b5451b37fe1783b773eb3063d09187d917b47bc448deca9bedbd7",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-field-planted.sav.gz",
+        "bytes": 416165,
+        "sha256": "f7fee6af7c6b1f44f000ba2d4b68691bd3297aa72e64f75e32d3ca4d2b9389f3"
+      },
+      "metadata": {
+        "file": "campaign-field-planted.json",
+        "bytes": 410,
+        "sha256": "343a1db3435b5e1da39e755f5b22c3169f58d5cfbf443bb380b2e0125b219147"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 17060,
+      "hp": "31/40",
+      "zone": "Overworld.8.12.0",
+      "nativeReceipt": "posy-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-posy-decision-resolved.sav.gz",
+        "bytes": 417597,
+        "sha256": "71bcf5bfb340d499641639e4f353363ba6131ff8a4c2f1f798a6928aefff4bb1"
+      },
+      "metadata": {
+        "file": "campaign-posy-decision-resolved.json",
+        "bytes": 408,
+        "sha256": "5695e59e37a1c9d67137243062928469b04f65f7c5450d9df14feb29eb796efa"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 17710,
+      "hp": "41/41",
+      "zone": "Overworld.5.9.0",
+      "nativeReceipt": "posy-save"
+    }
+  ]
+}
