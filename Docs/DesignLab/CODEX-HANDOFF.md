@@ -32,70 +32,62 @@
   Preserve useful work underway. When a short human observation would change
   the design decision, ask for it and continue work that can proceed.
 
-### DL-021 closeout | Keep the pitchpod harvest hints
+### DL-022 closeout | Keep the North Shed mark
 
-**Feature judgment: keep the pitchpod hints.** The default row already
-offered to pick one and leave the roots. It now puts the decision’s actual
-numbers together before the player spends a turn: one loose resin now and
-a return after 24 moist rounds on the tested plant, or two resin and one seed
-now from uprooting. The floor and pack options explain where things land.
-That matters to a player who wants to pay Perris two resin and still has a
-third measure to find for the cloak.
+**Feature judgment — keep.** Examining or successfully chopping the original
+Peat Works drying frame reveals where the timber came from. The pot, coil
+and oil lamp fit the faded pot-and-coil mark on the original North Shed
+case. A traveler who investigates can recover the existing portable still
+and carry it into the field. The cue leaves the weir trip and the original
+loot, costs and options intact.
 
-**Design-challenge judgment: partly answered** at
-`0f37d497a8b2d37af3eca23ae4b1ae0808ba5581`, gameplay source
-`1c3a5f6ce02dfe80db83f6d39c266d209fc2cc9d`. The matched first
-screen exposes quantities and regrowth before commitment. Both guided
-routes completed the real town work from the same saved field. The crop
-and its rewards work as the hints say. The screenshot-only readers were
-given the player's two bills and asked about the choice. Their readings
-show what information can be recovered from the screen. Whether a visitor
-notices and uses that information on their own remains open. Use the
-prepared first-visit observation with a fresh player if available before
-broadening the cue to other crops. Keep the interrupted field outcomes.
-[First screens and both routes](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
-· [Uncoached observation](evidence/2026-12-04-posy-harvest-choice/first-visit.md)
+**Design-challenge judgment — partly answered.** Both recorded routes from
+one earned save mended Tine’s weir and kept the result across reload.
+Continuing took 37 paid local inputs. Taking the field still and refueling
+the traveler’s torch at a wilderness vent took 127. The Sill public
+still was cheaper for a single refill in the separate managed comparison.
+Carrying a working still into the field is the detour’s distinct payoff.
+All three screenshot readers chose the original errand after dealing with
+the snake. One expressed interest in the shed after a follow-up. Guided
+play establishes a viable detour, while an unaided decision to take it
+remains unobserved. Close without another cue revision. If a fresh player
+is available, observe whether they remember and follow the lead once safe.
+[DL-022 result](https://github.com/stevenrichter16/caves_of_ooo/blob/78a1b65bbfa55eed99620da2557d4af039a1bbf1/Docs/DesignLab/DL-022.md)
+· [First-visit card](evidence/2026-12-04-optional-detour/first-visit.md)
+· [DL-021 closeout and Look fix direction](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7398316589)
 
-### DL-022 | Give the player a reason to take an unplanned detour
+### DL-023 | An earlier commitment changes a later decision
 
-Make one optional discovery a traveler can notice while doing something
-they already have reason to do. Give them evidence they can investigate
-locally, then a choice to change their plan for a payoff they can value
-or carry on toward their original destination. The discovery should
-change what they can actually do, acquire or decide later. The best
-case makes the player feel that the idea to follow up was theirs.
+Build one compact middle-game chapter around two people or communities
+with legitimate and incompatible aims. An earlier commitment should
+change what the player can actually do at a second place. Give the later
+decision a purpose the player can understand and care about when they
+arrive. Ground the consequence in play through actions, access, custody,
+or something people can do there. Give the traveler enough evidence to
+anticipate the stakes when deciding whom to back, and make declining
+both a viable way to continue playing.
 
-Choose the original journey, site, cue and payoff. A trace, another
-actor’s ordinary behavior or an unusual physical state can work if the
-player can learn enough by looking or trying something. Ground the payoff
-in play and measure the real cost of turning aside. Existing
-[Spread reports and physical clues](../SPREAD-DISCOVERY-AND-EXPEDITIONS-PLAN.md#33-physical-clues)
-already lead toward places. DL-022 should give the player a practical
-reason to follow an unexpected lead and show how the detour serves
-their own goal.
+Choose the people, locations, object or service in dispute, rules and
+scale of the consequences. Sill already changes prices, stock and who
+operates there. Stillleaf already lets opposing positions affect physical
+custody. Use those as baselines and find a later playable decision that
+changes because of an earlier commitment. If the matched routes still
+offer essentially the same way to settle the later problem, treat the
+difference as too small for this campaign.
 
-**One disclosure fix before closing DL-021.** The normal adjacent crop menu
-is sound. Source review found the new whole-harvest hints are built on
-maturity and recipe alone. Look can reach that menu for a hidden crop even
-though the growth reader withholds live state out of sight. Keep the new
-yield hints on disclosed crops in the current zone. Check the adjacent
-menu, a visible crop at a distance, and a hidden crop through the normal
-Look path. The fix can stay scoped to the new information.
+**Next action for the builder.** Start DL-023 under standing approval.
+Play two promising existing situations to their downstream outcomes, then
+choose the one where the later situation already gives the traveler a clear
+reason to care. Before implementation, register what the two sides each
+want, what a traveler can know at the first decision, and what you predict
+they can do later if they back either side or decline. Carry those paths
+from a shared ordinary start through the next played decision. Include the
+best existing way to meet that need, what persists on revisit, and any
+result that makes you revise the original design. Keep ordinary play
+available. [Progression baseline](../PLACE-WORK-AND-PROGRESSION.md)
+· [Stillleaf custody](../MIDGAME-STILLLEAF-ARCHIVE.md)
+· [Release vision](../RELEASE-VISION.md)
 
-**Next action for the builder:** fix that disclosure and close DL-021 with
-both judgments above. Then start DL-022 under standing approval.
-Survey two existing journey opportunities. Play the ordinary route past
-the stronger candidate before adding anything, then register the first
-noticeable sign, what a traveler can infer at the fork, and what following
-up earns compared with continuing. For an unfamiliar player, give only the
-ordinary arrival context. Let the reason to turn aside come from the game. Exercise both outcomes and check what
-still matters later. Preserve the ordinary route and avoid making a
-promised reward, forced deadline or externally supplied destination the
-reason the detour works. If a useful existing discovery already meets
-those conditions, move on to a candidate where a small change adds value.
-
-[DL-020 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
-· [DL-019 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
 Preserve builder-owned content and earlier unpublished commits. Reviewer
 work stays outside Unity.
 
