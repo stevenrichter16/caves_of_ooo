@@ -6,12 +6,18 @@ SHA-256 of source lines 161414 through 162011 including original line endings: 1
 161430  [Combat] You jolts pale matriarch for 5 damage!
 161452  [Combat] pale matriarch is electrified!
 161481  [Combat] pale matriarch is stunned!
+161515  [Turn divider] Player action closed by the deferred FX handler.
+        Core.TurnManager:EndTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 161534  [Combat] pale matriarch is stunned and cannot act!
         Core.StatusEffectsPart:HandleBeginTakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161557  [Turn divider] NPC turn closed after the matriarch lost its action.
+        Core.TurnManager:EndTurn ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 161577  [Combat] pale stalker [left hand: pale talon] hits you in the body for 17 damage! (26 HP remaining)
         Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 161605  [Combat] pale stalker [right hand: pale talon] hits you in the body for 12 damage! (14 HP remaining)
         Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161633  [Turn divider] NPC turn closed between the second and third talons.
+        Core.TurnManager:EndTurn ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 161653  [Combat] You are killed by pale stalker!
         Core.CombatSystem:HandleDeath ← Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 161684  [Combat] Your leather armor falls to the ground!

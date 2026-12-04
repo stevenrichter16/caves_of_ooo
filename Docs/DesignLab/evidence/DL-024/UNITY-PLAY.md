@@ -1,0 +1,25 @@
+# Unity play comparison
+
+These are directed builder checks. The protected Stormcaller, study profile 0001, and blind-play Editor were left in place. Unity 6000.3.4f1 ran a separate interactive project (`coo-dl024-verify@958ea62a09425908`) and save profile (`CavesOfOooDesignLab/DL024-2401`). Images show the ordinary Game view at its original resolution. Keyboard inputs went through the Input System. There was no video recording.
+
+## Gantry guest-cloth
+
+The baseline was `addb7f550`. I copied [outing 45](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/045-forty-fifth-outing/README.txt), asked Nesset about the trouble and accepted. For this fixture I supplied one rough field haft to the private inventory using the normal item factory. I took off the character’s worn cloak using the Equipment screen and saved normally. Both builds start from that same pre-contribution save.
+
+On baseline, I selected the repair and returned to the concern without moving. The log said the cloth provided shade. The repair remained unchecked, and the highlighted first row offered to give up. Continuing from a separate copy of the [actual outing 46 save](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/046-forty-sixth-outing/README.txt) produced the same unchecked objective before movement. [Before handing in](complaint-care/baseline-cloth-offer.png) · [After reopening](complaint-care/baseline-cloth-reopened.png) · [After Continue from outing 46](complaint-care/baseline-046-continue-cloth.png)
+
+Revised gameplay is commit `abbedc184`, with the Unity test assembly correction in `51b317498`. On the same pre-contribution save, I handed over the cloak and haft. The quest immediately logged the repair, then Nesset offered a place at the fire when I reopened the concern without moving. After closing the Field Notes notice, F5 wrote an ordinary save (turn 40350, 23:29:54 UTC). I restarted Play, chose Continue and spoke to Nesset again from the same tile. The greeting offered “It’s done: the torn guest-cloth.” and the report remained available. [Revised offer](complaint-care/revised-cloth-offer.png) · [Hand-in and quest credit](complaint-care/revised-cloth-receipt.png) · [Reopened before movement](complaint-care/revised-cloth-reopened.png) · [After save and Continue](complaint-care/revised-cloth-continue.png)
+
+## Sill oven
+
+I copied the [merchant checkpoint from outing 25](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/025a-twenty-fifth-outing-merchant/README.txt), continued and replayed the recorded 85 directional and menu inputs to reach Vellin. I made a normal save beside him before paying. No oven, coin or quest state was injected. Each payment comparison starts from this pre-payment save.
+
+On baseline, the player had 100 drams. I offered the temporary mending rite, opened the quest, and paid 50 drams to commission the rebuild. Returning to the quest without a movement step showed 50 drams remaining and the contract in the log alongside the same highlighted 50-dram payment offer. [Before paying](oven/baseline-oven-offer.png) · [After paying](oven/baseline-oven-reopened.png)
+
+On the revised build I cast the same temporary rite, selected the 50-dram contract and reopened the concern before taking a movement step. The objective credited immediately. The balance fell from 100 to 50. Vellin said the oven now holds its heat through a whole bake and offered “[Glad to help.]”. After closing the notices, F5 wrote turn 31983 at 23:31:53 UTC. I restarted Play, chose Continue and spoke to him. The same report and 50-dram balance persisted. [Revised offer](oven/revised-oven-offer.png) · [After paying](oven/revised-oven-receipt.png) · [Reopened before movement](oven/revised-oven-reopened.png) · [After save and Continue](oven/revised-oven-continue.png)
+
+## Sill well
+
+I copied [outing 30](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/030-thirtieth-outing/README.txt) and continued beside the fouled well. On baseline, interacting west gave the player a highlighted “draw water” action. Choosing it immediately added “You drink. The well water is cool.” to the log. The copied save already contained a drink message from the original outing. The result screenshot shows the new occurrence after the new interaction. [Action menu](well/baseline-well-action.png) · [After choosing it](well/baseline-well-result.png)
+
+On the revised build at that same saved location, the highlighted row read “drink water” and explained “The cracked filter leaves the water bitter. Drink here to relieve thirst.” I deliberately chose it. The new line read “You drink. The water tastes bitter.” These frames verify the drinking choice for this fouled site. This menu showed drinking, examining and inspecting the tile. [Revised menu](well/revised-well-action.png) · [After drinking](well/revised-well-result.png)
