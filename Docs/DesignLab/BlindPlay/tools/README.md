@@ -37,3 +37,5 @@ return System.Reflection.Assembly.Load(System.IO.File.ReadAllBytes(
 ```
 
 The expected SHA-256 is `b4b088ab60a1efc7df2e56a67e96b3a7bb80cb851ecbaad8119514eee1f91585`. The attach call sends zero game keys. The live assembly lasts for that Editor domain only. After the run stops, run `install` again in Edit mode to make the matching source durable across future wakes.
+
+After outing 50 the source adapter gained a settled-frame check for delayed spell turns. Install the current source in Edit mode before a new blind session and validate a cast on a disposable save. The historical live replacement DLL above predates that check. The original study receipts were captured with the adapter recorded at the time.

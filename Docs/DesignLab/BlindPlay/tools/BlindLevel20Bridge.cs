@@ -86,6 +86,18 @@ static class BlindLevel20Bridge
         if (keyboard == null || !keyboard.added) keyboard = InputSystem.AddDevice<Keyboard>("BlindLevel20Keys");
         keyboard.MakeCurrent();
     }
+    // The spell impact can be visible while the paid enemy response still waits
+    // on the animation. This uses only the frozen input gate, never combat data.
+    static bool WaitingForSpellTurn()
+    {
+        var input = UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+        if (input == null) return false;
+        var gate = typeof(CavesOfOoo.Rendering.InputHandler).GetField("_inputState",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Need(gate != null, "Cannot verify that the frozen input controller has settled.");
+        return gate.GetValue(input).ToString() == "WaitingForFxResolution";
+    }
+
     static IEnumerator PlayTap(Key[] keys)
     {
         // The game's native verifier also injects into the real keyboard once per Play frame.
@@ -213,6 +225,7 @@ static class BlindLevel20Bridge
                 Need(keys.All(k => k > Key.None && k != Key.F12) && keys.Count(k => k != Key.LeftShift && k != Key.RightShift
                     && k != Key.LeftCtrl && k != Key.RightCtrl && k != Key.LeftAlt && k != Key.RightAlt) == 1,
                     "Send one ordinary game key with optional modifiers.");
+                Need(!WaitingForSpellTurn(), "A spell turn is still resolving. Take a fresh frame before choosing a key.");
                 PrepareInput();
                 var host = UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.GameBootstrap>();
                 Need(host != null && host.isActiveAndEnabled, "The ordinary scene has not started rendering yet.");
@@ -224,10 +237,12 @@ static class BlindLevel20Bridge
         if (stage == 1)
         {
             if (j.operation == "press" && !tapped) return;
+            if (WaitingForSpellTurn()) return;
             stage = 2; return;
         }
         if (stage == 2)
         {
+            if (WaitingForSpellTurn()) { stage = 1; return; }
             if (EditorApplication.timeSinceStartup - started < 0.40) return;
             ScreenCapture.CaptureScreenshot(Picture(j));
             stage = 3; return;
