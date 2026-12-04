@@ -115,7 +115,7 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(DryingRows(pole), "Torn cloth offers no shelter work.");
             Carry("Cloak");
             Carry("FieldHaftComponent");
-            Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command == Mend)));
+            Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command.StartsWith(Mend, StringComparison.Ordinal))));
             Assert.AreEqual(RepairStage.StableRepair, Site.Stage);
 
             var torch = Carry("Torch");
@@ -223,6 +223,23 @@ namespace CavesOfOoo.Tests
             Assert.True(Zone.AddEntity(enemy, stand.X, stand.Y));
         }
 
+        [Test] public void PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice()
+        {
+            var pole = EnterPlace();
+            var first = Carry("Cloak");
+            first.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "winter coat" });
+            var spare = Carry("Cloak"); var oak = Carry("OakHaftComponent");
+            var row = PoleMenu(pole).Single(option => option.Name == "PlaceSiteMend" && option.Display.Contains("winter coat"));
+            Assert.True(Pack.RemoveObject(first));
+            Assert.False(ChoosePole(pole, row));
+            Assert.True(Pack.Contains(spare)); Assert.True(Pack.Contains(oak));
+            Assert.AreEqual(RepairStage.Fouled, Site.Stage);
+            Assert.True(Pack.AddObject(first));
+            row = PoleMenu(pole).Single(option => option.Name == "PlaceSiteMend" && option.Display.Contains("winter coat"));
+            Assert.True(ChoosePole(pole, row));
+            Assert.True(Pack.Contains(spare)); Assert.False(Pack.Contains(first)); Assert.False(Pack.Contains(oak));
+        }
+
         [TestCase("OakHaftComponent", false)]
         [TestCase("FieldHaftComponent", false)]
         [TestCase("OakHaftComponent", true)]
@@ -247,7 +264,7 @@ namespace CavesOfOoo.Tests
                 var host = Zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "TentRightHost");
                 Assert.True(ConversationActions.TryExecute("RepairPlaceSite", host, Actor, "Gantry:GuestPole:Lasting"));
             }
-            else Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command == Mend)));
+            else Assert.True(ChoosePole(pole, PoleMenu(pole).Single(row => !row.IsDisabled && row.Command.StartsWith(Mend, StringComparison.Ordinal))));
 
             Assert.AreEqual(RepairStage.StableRepair, Site.Stage);
             Assert.AreEqual(RepairMethodId.ManualRepair, Site.ResolvedByMethod);
@@ -255,7 +272,7 @@ namespace CavesOfOoo.Tests
             Assert.False(Pack.Contains(cloak));
             Assert.False(Pack.Contains(exactPeg));
             Assert.That(Pack.Objects, Does.Contain(other));
-            Assert.False(PoleMenu(pole).Any(row => row.Command == Mend));
+            Assert.False(PoleMenu(pole).Any(row => row.Command.StartsWith(Mend, StringComparison.Ordinal)));
 
             TradeSystem.SetDrams(Actor, 17);
             if (throughHost)
@@ -282,7 +299,7 @@ namespace CavesOfOoo.Tests
             roughPeg.GetPart<WeaponComponentPart>().NameFragment = "altered fake peg";
             var host = Zone.GetReadOnlyEntities().Single(owner => owner.BlueprintName == "TentRightHost");
 
-            Assert.False(PoleMenu(pole).Any(row => row.Command == Mend && !row.IsDisabled));
+            Assert.False(PoleMenu(pole).Any(row => row.Command.StartsWith(Mend, StringComparison.Ordinal) && !row.IsDisabled));
             Assert.False(Act(pole, Mend));
             Assert.False(ConversationActions.TryExecute("RepairPlaceSite", host, Actor, "Gantry:GuestPole:Lasting"));
             Assert.AreEqual(RepairStage.Fouled, Site.Stage);

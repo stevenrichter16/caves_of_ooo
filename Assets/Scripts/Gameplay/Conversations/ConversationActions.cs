@@ -345,11 +345,21 @@ namespace CavesOfOoo.Core
             RegisterRequired(CavesOfOoo.Concerns.ConcernConversation.RepairAction, (speaker, listener, arg) =>
             {
                 var parts = arg?.Split(':');
-                if (parts == null || parts.Length != 3 || (parts[2] != "Lasting" && parts[2] != "Patch")) return "invalid_argument";
+                if (parts == null || (parts.Length != 3 && parts.Length != 4) || (parts[2] != "Lasting" && parts[2] != "Patch")) return "invalid_argument";
                 string zoneId = CavesOfOoo.Concerns.PlaceSites.ZoneIdOf(parts[0]);
                 if (zoneId == null) return "unknown_place";
                 if (SettlementManager.Current == null) return "missing_settlement_manager";
-                string reason = SettlementManager.Current.RepairPlaceSite(zoneId, parts[1], parts[2] == "Lasting", listener);
+                string reason = SettlementManager.Current.RepairPlaceSite(zoneId, parts[1], parts[2] == "Lasting", listener,
+                    null, parts.Length == 4 ? parts[3] : null);
+                if (reason != null && parts.Length == 4)
+                {
+                    MessageLog.Add("That hand-over could not be made. Check the available cloak and peg.");
+                    string prefix = CavesOfOoo.Concerns.ConcernConversation.NodePrefix;
+                    string node = ConversationManager.CurrentNode?.ID;
+                    if (ConversationManager.Speaker == speaker && ConversationManager.Listener == listener
+                        && node != null && node.StartsWith(prefix + "status|", StringComparison.Ordinal))
+                        CavesOfOoo.Concerns.ConcernConversation.Open(speaker, listener, node.Substring(prefix.Length));
+                }
                 if (reason == null && ConversationManager.Speaker != null && ConversationManager.CurrentNode != null
                     && ConversationManager.CurrentNode.ID != null && ConversationManager.CurrentNode.ID.StartsWith(CavesOfOoo.Concerns.ConcernConversation.NodePrefix))
                     ConversationManager.CurrentNode = new Data.NodeData { ID = CavesOfOoo.Concerns.ConcernConversation.NodePrefix + "repaired", Text = "\"That'll do it.\"",

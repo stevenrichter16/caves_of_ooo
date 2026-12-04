@@ -822,6 +822,42 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(xp + 40, player.GetStat("Experience").BaseValue);
         }
 
+        [Test] public void HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner()
+        {
+            var zone = Place(GantryZone, "TentRightHost");
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, zone } }, GantryZone, null);
+            var host = Who(zone, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, "gantry.cloth"));
+            var pack = player.GetPart<InventoryPart>();
+            var cloaks = new[] { factory.CreateEntity("Cloak"), factory.CreateEntity("Cloak") };
+            cloaks[0].AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Hallun" });
+            Assert.True(pack.AddObject(cloaks[0])); Assert.True(pack.AddObject(cloaks[1]));
+            Give("OakHaftComponent", 1); Give("FieldHaftComponent", 1);
+            var body = player.GetPart<Body>();
+            Assert.True(pack.EquipToBodyPart(cloaks[0], body.GetParts().First(part => part.Type == "Back" && part.Equipped == null)));
+            var status = Status(host, "gantry.cloth");
+            StringAssert.Contains("Hallun", status.Text);
+            StringAssert.Contains("AV", status.Text);
+            StringAssert.Contains("DV", status.Text);
+            Assert.False(status.Choices.Any(choice => choice.Text.Contains("Hallun")));
+            Assert.True(pack.UnequipFromBodyPart(pack.FindEquippedBodyPart(cloaks[0])));
+            var options = Status(host, "gantry.cloth").Choices.Where(choice => choice.GetAction(ConcernConversation.RepairAction) != null).ToArray();
+            Assert.AreEqual(4, options.Length);
+            var named = options.Single(choice => choice.Text.Contains("Hallun") && choice.Text.Contains("oak haft"));
+            Assert.True(pack.RemoveObject(cloaks[0]));
+            Assert.False(ConversationActions.TryExecuteAll(named.Actions, host, player), "a spare is never taken in its place");
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
+            Assert.True(pack.Contains(cloaks[1]));
+            Assert.True(pack.AddObject(cloaks[0]));
+            var chosen = Status(host, "gantry.cloth").Choices.Single(choice => choice.GetAction(ConcernConversation.RepairAction) != null
+                && choice.Text.Contains("Hallun") && choice.Text.Contains("field haft"));
+            Assert.True(ConversationActions.TryExecuteAll(chosen.Actions, host, player));
+            Assert.False(pack.Contains(cloaks[0])); Assert.True(pack.Contains(cloaks[1]));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "OakHaftComponent"));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "FieldHaftComponent"));
+        }
+
         [Test] public void RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched()
         {
             var zone = Place(GantryZone, "TentRightHost");

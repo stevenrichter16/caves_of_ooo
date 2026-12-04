@@ -134,6 +134,7 @@ namespace CavesOfOoo.Core
         /// <summary>How it looks while broken.</summary>
         public string Broken;
         public bool OffersShelteredRest;
+        public bool IsGantryGuestCloth => Place == "Gantry" && Id == "GuestPole";
         public PlaceSiteFixData Lasting = new PlaceSiteFixData();
         public PlaceSiteFixData Patch = new PlaceSiteFixData();
         /// <summary>The message on returning to find a patch has failed.</summary>

@@ -216,7 +216,11 @@ namespace CavesOfOoo.Concerns
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
+                {
                     text.Append(" (needs ").Append(Needs(site.Lasting)).Append(")");
+                    if (site.IsGantryGuestCloth && PlaceSiteRepairs.WornClothHint(listener, site.Lasting) is string worn)
+                        text.Append("\n").Append(worn);
+                }
                 if (a.HasSupply && !IsDone(c, a))
                 {
                     int carried = CountSupply(listener, a.Supply);
@@ -247,9 +251,16 @@ namespace CavesOfOoo.Concerns
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData restore
                     && PlaceSites.Site(c.Place, restore.Id) is RepairableSiteState state && state.Stage < RepairStage.StableRepair)
                 {
-                    if (CanFix(listener, restore.Lasting))
+                    string repair = c.Place + ":" + restore.Id + ":Lasting";
+                    if (restore.IsGantryGuestCloth)
+                    {
+                        foreach (var (items, label) in PlaceSiteRepairs.GuestClothChoices(listener, restore.Lasting))
+                            n.Choices.Add(new ChoiceData { Text = "[Repair the " + restore.Name + ": give " + label + ".]", Target = "",
+                                Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = repair + ":" + items } } });
+                    }
+                    else if (CanFix(listener, restore.Lasting))
                         n.Choices.Add(new ChoiceData { Text = "[Repair the " + restore.Name + ".]", Target = "",
-                            Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Lasting" } } });
+                            Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = repair } } });
                     if (restore.HasPatch && state.Stage == RepairStage.Fouled && CanFix(listener, restore.Patch))
                         n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now.]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Patch" } } });

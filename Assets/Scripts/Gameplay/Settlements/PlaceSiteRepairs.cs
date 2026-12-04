@@ -86,14 +86,57 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static Dictionary<Entity, (MaterialProcessItemState payload, int count)> PlanPayment(Entity actor, PlaceSiteFixData fix)
+        /// <summary>The guest-cloth uses one garment and one peg. The choice carries both exact
+        /// inventory IDs so a missing item can never be replaced by another one on submission.</summary>
+        internal static IEnumerable<(string items, string label)> GuestClothChoices(Entity actor, PlaceSiteFixData fix)
+        {
+            if (fix.Materials.Count != 2 || fix.Materials.Any(material => material.Count != 1)) yield break;
+            IEnumerable<(string id, string label)> Choices(PlaceSiteMaterial material)
+            {
+                var units = PayableUnits(actor, material).Select(pair => pair.item)
+                    .GroupBy(item => StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item)));
+                foreach (var group in units)
+                {
+                    int index = 0, total = group.Count();
+                    foreach (var item in group)
+                    {
+                        string label = group.Key;
+                        if (total > 1) label += $" ({++index} of {total} stacks)";
+                        if (item.GetPart<StackerPart>() is { StackCount: > 1 } stack) label += $" (one of {stack.StackCount})";
+                        yield return (System.Uri.EscapeDataString(item.ID), label);
+                    }
+                }
+            }
+            var pegs = Choices(fix.Materials[1]).ToArray();
+            foreach (var garment in Choices(fix.Materials[0]))
+                foreach (var peg in pegs)
+                    yield return (garment.id + "," + peg.id, garment.label + " and " + peg.label);
+        }
+
+        internal static string WornClothHint(Entity actor, PlaceSiteFixData fix)
+        {
+            var pack = actor?.GetPart<InventoryPart>();
+            if (pack == null || fix.Materials.Count == 0) return null;
+            var garment = pack.GetAllEquipped().Find(item => item.BlueprintName == fix.Materials[0].Blueprint);
+            if (garment == null) return null;
+            string name = StorageLabels.WithMark(garment, InventoryPart.GetUnitDisplayName(garment));
+            var armor = garment.GetPart<ArmorPart>();
+            string protection = armor == null ? "" : $" (AV {armor.AV}, DV {armor.DV})";
+            return $"You are wearing {name}{protection}. To give it, take it off in Equipment first. You lose its protection, and the cloth uses it up.";
+        }
+
+        private static Dictionary<Entity, (MaterialProcessItemState payload, int count)> PlanPayment(Entity actor, PlaceSiteFixData fix, string exactItems = null)
         {
             var plan = new Dictionary<Entity, (MaterialProcessItemState payload, int count)>();
-            foreach (var material in fix.Materials)
+            string[] ids = exactItems?.Split(',');
+            if (ids != null && ids.Length != fix.Materials.Count) return null;
+            for (int index = 0; index < fix.Materials.Count; index++)
             {
+                var material = fix.Materials[index];
                 int remaining = material.Count;
                 foreach (var (item, payload) in PayableUnits(actor, material))
                 {
+                    if (ids != null && ids[index] != System.Uri.EscapeDataString(item.ID)) continue;
                     plan.TryGetValue(item, out var prior);
                     int unused = (item.GetPart<StackerPart>()?.StackCount ?? 1) - prior.count;
                     int take = System.Math.Min(remaining, unused);
@@ -107,10 +150,10 @@ namespace CavesOfOoo.Core
             return plan;
         }
 
-        internal static bool TryPaySubstituteBill(Entity actor, Zone zone, PlaceSiteFixData fix, InventoryTransaction tx)
+        internal static bool TryPaySubstituteBill(Entity actor, Zone zone, PlaceSiteFixData fix, InventoryTransaction tx, string exactItems = null)
         {
             var pack = actor.GetPart<InventoryPart>();
-            var plan = PlanPayment(actor, fix);
+            var plan = PlanPayment(actor, fix, exactItems);
             if (pack == null || plan == null) return false;
             foreach (var item in plan.Keys)
                 if (!tx.TryClaim(item, actor, "PlaceSiteRepair") || !MaterialProcessService.ReserveInput(item, tx)) return false;

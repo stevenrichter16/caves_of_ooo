@@ -141,6 +141,9 @@ namespace CavesOfOoo.Core
         /// <summary>What the viewer could do about it, from what they carry: the full reader's last sentence.</summary>
         static string Advice(PlaceSiteData data, RepairableSiteState site, Entity viewer)
         {
+            if (data.IsGantryGuestCloth && site.Stage < RepairStage.StableRepair
+                && PlaceSiteRepairs.WornClothHint(viewer, data.Lasting) is string worn)
+                return "To mend it for good it needs " + PlaceSiteRepairs.NeedsPlain(data.Lasting) + ". " + worn;
             if (viewer == null) return "To mend it for good it needs " + PlaceSiteRepairs.NeedsPlain(data.Lasting) + ".";
             if (PlaceSiteRepairs.Check(data, site, true, viewer) == null) return "You carry what it takes to mend it for good.";
             if (data.HasPatch && site.Stage == RepairStage.Fouled && PlaceSiteRepairs.Check(data, site, false, viewer) == null) return "You carry what it takes to patch it for now.";
@@ -235,8 +238,17 @@ namespace CavesOfOoo.Core
         {
             string refusal = PlaceSiteRepairs.Check(data, site, lasting, actor);
             string token = lasting ? LastingToken : PatchToken;
+            if (lasting && data.IsGantryGuestCloth && refusal == null)
+            {
+                foreach (var (items, choice) in PlaceSiteRepairs.GuestClothChoices(actor, data.Lasting))
+                    actions.AddActionWithHint(name, label + ": give " + choice, RepairPrefix + token + "|" + items,
+                        "These two items will be used up.", key, priority, false, ActionTime.OneAction);
+                return;
+            }
             if (refusal == null) { actions.AddActionWithHint(name, label, RepairPrefix + token, hint, key, priority, false, ActionTime.OneAction); return; }
             string why = PlaceSiteRepairs.Missing(lasting ? data.Lasting : data.Patch, actor);
+            if (lasting && data.IsGantryGuestCloth && PlaceSiteRepairs.WornClothHint(actor, data.Lasting) is string worn)
+                why += " " + worn;
             actions.AddDisabled(name, label, refusal, why == "" ? "That cannot be done right now." : why, key, priority);
         }
 
@@ -245,10 +257,12 @@ namespace CavesOfOoo.Core
         bool TryRepair(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             var data = Data; var site = Site; var owner = ParentEntity; string[] f = command.Split('|');
-            if (actor == null || zone == null || data == null || site == null || owner == null || f.Length != 2 || (f[1] != LastingToken && f[1] != PatchToken) || !WorldResourceActions.Nearby(actor, owner, zone))
+            if (actor == null || zone == null || data == null || site == null || owner == null || (f.Length != 2 && f.Length != 3) || (f[1] != LastingToken && f[1] != PatchToken) || !WorldResourceActions.Nearby(actor, owner, zone))
                 return Reject(actor, "invalid_context", "You cannot work on that right now.");
             if (ContractStatus is string booked) return Reject(actor, SettlementManager.ContractPending, booked);
-            bool lasting = f[1] == LastingToken; string refusal = PlaceSiteRepairs.Check(data, site, lasting, actor);
+            bool lasting = f[1] == LastingToken;
+            if (f.Length == 3 && !(lasting && data.IsGantryGuestCloth)) return false;
+            string refusal = PlaceSiteRepairs.Check(data, site, lasting, actor);
             if (refusal != null) return Reject(actor, refusal, refusal == PlaceSiteRepairs.MissingMaterials || refusal == PlaceSiteRepairs.MissingTool
                 ? PlaceSiteRepairs.Missing(lasting ? data.Lasting : data.Patch, actor) : refusal == PlaceSiteRepairs.AlreadyRepaired ? "The " + data.Name + " is already properly repaired." : "That cannot be done right now.");
             bool own = tx == null; tx ??= new InventoryTransaction();
@@ -263,7 +277,7 @@ namespace CavesOfOoo.Core
                         && WorldResourceActions.Nearby(actor, owner, zone) && zone.GetEntityCell(owner) == cell && cell.IsVisible
                         && (!data.OffersShelteredRest || RestoredPlaceRestPart.GantryPole(zone) == owner));
                     if (data.OffersShelteredRest && RestoredPlaceRestPart.GantryPole(zone) != owner) return false;
-                    string paid = manager.RepairPlaceSite(_zoneId, SiteId, lasting, actor, tx);
+                    string paid = manager.RepairPlaceSite(_zoneId, SiteId, lasting, actor, tx, f.Length == 3 ? f[2] : null);
                     if (paid != null) return Reject(actor, paid, "The materials could not be used to mend it.");
                     if (own) tx.Commit();
                     return true;

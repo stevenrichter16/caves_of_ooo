@@ -466,11 +466,12 @@ namespace CavesOfOoo.Core
         public string RepairPlaceSite(string settlementId, string siteId, bool lasting, Entity player)
             => RepairPlaceSite(settlementId, siteId, lasting, player, null);
 
-        internal string RepairPlaceSite(string settlementId, string siteId, bool lasting, Entity player, InventoryTransaction transaction)
+        internal string RepairPlaceSite(string settlementId, string siteId, bool lasting, Entity player, InventoryTransaction transaction, string exactItems = null)
         {
             if (player == null) return "missing_player";
             var data = PlaceSiteCatalog.Get(PlaceSiteCatalog.PlaceAt(settlementId), siteId);
             if (data == null) return "unknown_site";
+            if (exactItems != null && !(lasting && data.IsGantryGuestCloth)) return "invalid_material_choice";
             PointOfInterest poi = ResolvePoi(settlementId);
             SettlementState state = GetOrCreateSettlement(settlementId, poi);
             RepairableSiteState site = state?.GetSite(siteId);
@@ -508,7 +509,7 @@ namespace CavesOfOoo.Core
                 try
                 {
                     if (!transaction.TryClaim(player, player, "PlaceSiteRepair")
-                        || !PlaceSiteRepairs.TryPaySubstituteBill(player, zone, fix, transaction)) return "payment_refused";
+                        || !PlaceSiteRepairs.TryPaySubstituteBill(player, zone, fix, transaction, exactItems)) return "payment_refused";
                     transaction.BeforeCommit(() => WorldResourceActions.ActorCurrent(player, zone)
                         && player.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                         && zone.GetEntityCell(player) == cell && WorldLocationContext.For(zone) == world && world.ActiveZone == zone

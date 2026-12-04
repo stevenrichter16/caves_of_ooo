@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="203" result="Failed" start-time="2026-12-04T23:28:14.4643970Z" end-time="2026-12-04T23:28:14.7721170Z" duration="0.307710" total="3" passed="1" failed="2" inconclusive="0" skipped="0" warnings="0" asserts="22" random-seed="898009157">
+  <command-line><![CDATA[/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/coo-dl024-garment-red.xml --where "name =~ /RolledBackGuestCloth|HostNamesTheExact|PoleMendingUsesTheNamed/"]]></command-line>
+  <filter>
+    <name re="1">RolledBackGuestCloth|HostNamesTheExact|PoleMendingUsesTheNamed</name>
+  </filter>
+  <test-suite type="Assembly" id="1244" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:28:14.4643970Z" end-time="2026-12-04T23:28:14.7721170Z" duration="0.307710" total="3" passed="1" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="22">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-dl024-concerns-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-dl024-concerns-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="75853" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1245" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:28:14.4660040Z" end-time="2026-12-04T23:28:14.7721090Z" duration="0.306104" total="3" passed="1" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="22">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1246" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:28:14.4661070Z" end-time="2026-12-04T23:28:14.7720700Z" duration="0.305962" total="3" passed="1" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="22">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1219" name="GantryGuestClothTests" fullname="CavesOfOoo.Tests.GantryGuestClothTests" classname="CavesOfOoo.Tests.GantryGuestClothTests" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-12-04T23:28:14.4664350Z" end-time="2026-12-04T23:28:14.6963880Z" duration="0.229953" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="10">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1228" name="PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" fullname="CavesOfOoo.Tests.GantryGuestClothTests.PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" methodname="PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" classname="CavesOfOoo.Tests.GantryGuestClothTests" runstate="Runnable" seed="278286959" result="Failed" label="Error" start-time="2026-12-04T23:28:14.4673390Z" end-time="2026-12-04T23:28:14.6954690Z" duration="0.228155" asserts="10">
+            <failure>
+              <message><![CDATA[System.InvalidOperationException : Sequence contains no matching element]]></message>
+              <stack-trace><![CDATA[   at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at CavesOfOoo.Tests.GantryGuestClothTests.PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/World/GantryGuestClothTests.cs:line 231
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)]]></stack-trace>
+            </failure>
+          </test-case>
+        </test-suite>
+        <test-suite type="TestFixture" id="1000" name="W1ContentTests" fullname="CavesOfOoo.Tests.W1ContentTests" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" testcasecount="77" result="Failed" site="Child" start-time="2026-12-04T23:28:14.6967710Z" end-time="2026-12-04T23:28:14.7720620Z" duration="0.075291" total="2" passed="1" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="12">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1046" name="HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" fullname="CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" methodname="HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="515924037" result="Failed" start-time="2026-12-04T23:28:14.7305120Z" end-time="2026-12-04T23:28:14.7619560Z" duration="0.031443" asserts="3">
+            <failure>
+              <message><![CDATA[  Expected: String containing "Hallun"
+  But was:  ""Any word on it?"
+
+[ ] Rehang the guest-cloth at Gantry (needs 1 cloak, 1 sound oak haft or rough field haft)
+[ ] Or give the host four raw starapples together for the guest bowl (you carry 0 of 4)"
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 839
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "Hallun"
+  But was:  ""Any word on it?"
+
+[ ] Rehang the guest-cloth at Gantry (needs 1 cloak, 1 sound oak haft or rough field haft)
+[ ] Or give the host four raw starapples together for the guest bowl (you carry 0 of 4)"
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 839
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1047" name="RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched" fullname="CavesOfOoo.Tests.W1ContentTests.RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched" methodname="RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="1535355330" result="Passed" start-time="2026-12-04T23:28:14.7619800Z" end-time="2026-12-04T23:28:14.7719460Z" duration="0.009967" asserts="9" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
