@@ -8,10 +8,29 @@ namespace CavesOfOoo.Core
     {
         internal const string AskAction = "AskAfterHouseResident";
 
+        internal static bool IsResident(Entity person, Zone zone) => person != null && zone != null
+            && (person.HasPart<HouseDramaPart>() || person.GetProperty("SettlementId") == zone.ZoneID);
+
+        private static string SightingKey(Zone zone, string drama, string npc) =>
+            "HouseWitnessLastStep:" + zone.ZoneID + "|" + drama + "|" + npc;
+
+        internal static void RememberDeparture(Entity witness, Zone zone, HouseDramaPart person, string sighting)
+        {
+            witness.Properties[SightingKey(zone, person.DramaID, person.NpcId)] = sighting;
+        }
+
+        internal static string VillageArea(int x, int y)
+        {
+            string northSouth = y < Zone.Height / 3 ? "north" : y >= 2 * Zone.Height / 3 ? "south" : "";
+            string eastWest = x < Zone.Width / 3 ? "west" : x >= 2 * Zone.Width / 3 ? "east" : "";
+            string quarter = northSouth + eastWest;
+            return quarter.Length == 0 ? "near the middle of the village" : "in the " + quarter + " part of the village";
+        }
+
         static bool CanAsk(Zone zone, Entity witness, Entity player)
         {
             return zone != null && player?.HasTag("Player") == true && witness != null
-                && (witness.HasPart<HouseDramaPart>() || witness.GetProperty("SettlementId") == zone.ZoneID)
+                && IsResident(witness, zone)
                 && witness.GetStatValue("Hitpoints", 0) > 0 && !FactionManager.IsHostile(witness, player)
                 && WorldResourceActions.Nearby(player, witness, zone);
         }
@@ -47,8 +66,8 @@ namespace CavesOfOoo.Core
                 || player != ConversationManager.Listener || !CanAsk(zone, witness, player)) return "directions_unavailable";
             var lead = HouseWitnessNotes.ForZone(player, zone).FirstOrDefault(l => l.DramaId + ":" + l.NpcId == subject);
             if (lead == null || Matches(witness, lead)) return "directions_unavailable";
-            var reply = Reply(zone, witness, lead, out string workArea);
-            if (workArea != null) HouseWitnessNotes.RememberWorkArea(player, zone, lead, workArea);
+            var reply = Reply(zone, witness, lead, out string workArea, out string report);
+            HouseWitnessNotes.RememberDirections(player, zone, lead, workArea, report);
             ConversationManager.CurrentNode = new NodeData {
                 ID = "HouseWitnessDirections", Text = reply,
                 Choices = new List<ChoiceData> { new ChoiceData { Text = "Thank you.", Target = "Start" } }
@@ -56,20 +75,18 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        internal static string Reply(Zone zone, Entity witness, HouseWitnessLead lead)
-            => Reply(zone, witness, lead, out _);
-
-        static string Reply(Zone zone, Entity witness, HouseWitnessLead lead, out string workArea)
+        static string Reply(Zone zone, Entity witness, HouseWitnessLead lead, out string workArea, out string report)
         {
             workArea = null;
+            report = null;
             var origin = zone.GetEntityCell(witness);
-            var eye = witness.GetPart<BrainPart>();
             foreach (var person in zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
             {
                 if (!Matches(person, lead)) continue;
-                if (origin != null && eye != null && !CombatSystem.IsDeathHandled(person)
+                var seen = zone.GetEntityCell(person);
+                if (origin != null && !CombatSystem.IsDeathHandled(person)
                     && person.GetStatValue("Hitpoints", 0) > 0
-                    && AIHelpers.TryGetVisibleTargetCell(witness, person, zone, eye.SightRadius, out var seen))
+                    && HouseDramaPart.CanWitness(witness, person, seen))
                 {
                     int dx = seen.X - origin.X, dy = seen.Y - origin.Y;
                     if (dx == 0 && dy == 0) return lead.Name + "? Right here beside me.";
@@ -81,13 +98,19 @@ namespace CavesOfOoo.Core
                 if (witness.GetPart<HouseDramaPart>()?.DramaID == lead.DramaId
                     && home?.Staying == true && home.HasStartingCell && zone.InBounds(home.StartingCellX, home.StartingCellY))
                 {
-                    string northSouth = home.StartingCellY < Zone.Height / 3 ? "north" : home.StartingCellY >= 2 * Zone.Height / 3 ? "south" : "";
-                    string eastWest = home.StartingCellX < Zone.Width / 3 ? "west" : home.StartingCellX >= 2 * Zone.Width / 3 ? "east" : "";
-                    string quarter = northSouth + eastWest;
-                    workArea = quarter.Length == 0 ? "near the middle of the village" : "in the " + quarter + " part of the village";
-                    return lead.Name + " usually works " + workArea + ". That's where I'd start looking.";
+                    workArea = VillageArea(home.StartingCellX, home.StartingCellY);
                 }
             }
+            string seenStep = witness.GetProperty(SightingKey(zone, lead.DramaId, lead.NpcId));
+            string homeHint = workArea == null ? null
+                : lead.Name + " usually works " + workArea + ". That's where I'd start looking.";
+            if (!string.IsNullOrEmpty(seenStep))
+            {
+                report = "A resident told me they last saw " + lead.Name + " " + seenStep + ".";
+                string remembered = "I last saw " + lead.Name + " " + seenStep + ".";
+                return homeHint == null ? remembered : remembered + " " + homeHint;
+            }
+            if (homeHint != null) return homeHint;
             return "I haven't seen " + lead.Name + " from here. Try asking someone across the village.";
         }
     }

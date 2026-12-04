@@ -8,7 +8,8 @@ namespace CavesOfOoo.Core
     [Serializable]
     public sealed class HouseWitnessLead
     {
-        public string DramaId, NpcId, Name, Description, Note, WorkArea;
+        public int DetailLevel;
+        public string DramaId, NpcId, Name, Description, Note, WorkArea, LastReport;
     }
 
     /// <summary>Testimony belongs to the listener. Reading it never queries the named person's whereabouts.</summary>
@@ -30,22 +31,27 @@ namespace CavesOfOoo.Core
                 || conversation != $"Drama_{witness.DramaID}_{witness.NpcRole}") return;
 
             string key = Key(zone, witness.DramaID, words.NpcId);
-            if (listener.Properties.ContainsKey(key)) return;
+            var lead = listener.Properties.TryGetValue(key, out var saved)
+                ? JsonUtility.FromJson<HouseWitnessLead>(saved) : null;
+            int detail = words.DetailLevel == 0 ? WitnessLeadData.FullAccount : words.DetailLevel;
+            // Unranked notes in older saves were all heard in full.
+            if (lead != null && (lead.DetailLevel == 0 ? WitnessLeadData.FullAccount : lead.DetailLevel) >= detail)
+                return;
             string place = PlaceSiteCatalog.PlaceAt(zone.ZoneID);
-            var lead = new HouseWitnessLead
-            {
-                DramaId = witness.DramaID, NpcId = words.NpcId,
-                Name = words.Name, Description = words.Description,
-                Note = string.IsNullOrEmpty(place) ? words.Note : place + " — " + words.Note
-            };
+            if (lead == null) lead = new HouseWitnessLead { DramaId = witness.DramaID, NpcId = words.NpcId };
+            lead.DetailLevel = detail;
+            lead.Name = words.Name;
+            lead.Description = words.Description;
+            lead.Note = string.IsNullOrEmpty(place) ? words.Note : place + " — " + words.Note;
             listener.Properties[key] = JsonUtility.ToJson(lead);
             MessageLog.Add("Recorded in [Q], [Tab] Field Notes: " + words.Name + ", " + words.Description + ".");
         }
 
-        internal static void RememberWorkArea(Entity player, Zone zone, HouseWitnessLead lead, string area)
+        internal static void RememberDirections(Entity player, Zone zone, HouseWitnessLead lead, string area, string report)
         {
-            if (lead.WorkArea == area) return;
-            lead.WorkArea = area;
+            if (area == null && report == null) return;
+            if (area != null) lead.WorkArea = area;
+            if (report != null) lead.LastReport = report;
             player.Properties[Key(zone, lead.DramaId, lead.NpcId)] = JsonUtility.ToJson(lead);
         }
 
@@ -53,8 +59,13 @@ namespace CavesOfOoo.Core
         {
             var notes = new List<string>();
             foreach (var lead in ReadPrefix(player, Prefix))
-                notes.Add(string.IsNullOrEmpty(lead.WorkArea) ? lead.Note
-                    : lead.Note + " The household says " + lead.Name + " usually works " + lead.WorkArea + ".");
+            {
+                string text = lead.Note;
+                if (!string.IsNullOrEmpty(lead.WorkArea))
+                    text += " The household says " + lead.Name + " usually works " + lead.WorkArea + ".";
+                if (!string.IsNullOrEmpty(lead.LastReport)) text += " " + lead.LastReport;
+                notes.Add(text);
+            }
             return notes;
         }
 
@@ -83,7 +94,7 @@ namespace CavesOfOoo.Core
             var identity = target?.GetPart<HouseDramaPart>();
             if (identity == null || !WorldResourceActions.Ground(player, zone)
                 || !WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target))
-                || CombatSystem.IsDeathHandled(target) || target.GetStat("Hitpoints")?.Value <= 0) return null;
+                || CombatSystem.IsDeathHandled(target) || target.GetStatValue("Hitpoints", 0) <= 0) return null;
             string saved = player.GetProperty(Key(zone, identity.DramaID, identity.NpcId));
             return saved == null ? null : JsonUtility.FromJson<HouseWitnessLead>(saved);
         }

@@ -50,6 +50,10 @@ namespace CavesOfOoo.Data
     [Serializable]
     public class WitnessLeadData
     {
+        // A later, fuller account can replace the introduction to the same person.
+        // Existing single-disclosure conversations default to a full account.
+        public const int FullAccount = 3;
+        public int DetailLevel;
         public string NpcId;
         public string Name;
         public string Description;

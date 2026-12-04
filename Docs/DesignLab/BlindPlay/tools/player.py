@@ -39,12 +39,14 @@ except BlockingIOError:
 ledger = work / 'player-inputs.tsv'
 uncertain = work / 'inspect-before-input'
 if options.command == 'press':
- if uncertain.exists():raise SystemExit('Inspect the current game with see before selecting another input.')
+ if uncertain.exists():
+  raise SystemExit('Inspect the current game with see before selecting another input.')
  if options.from_frame:
   rows = ledger.read_text().splitlines() if ledger.exists() else []
   if not rows or rows[-1].split('\t')[-1] != options.from_frame:
    raise SystemExit('That frame has been superseded. Inspect the current view before choosing.')
- if not options.args or len(options.args)>3 or any(key not in ('LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt') for key in options.args[:-1]):
+ modifiers = {'LeftShift', 'RightShift', 'LeftControl', 'RightControl', 'LeftAlt', 'RightAlt'}
+ if not 1 <= len(options.args) <= 3 or not all(key in modifiers for key in options.args[:-1]):
   parser.error('Choose one game key with optional modifiers.')
  uncertain.touch()
 if options.before:write_line('JOURNAL.txt',options.before)

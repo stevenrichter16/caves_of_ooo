@@ -566,7 +566,14 @@
         },
         {
           "ID": "HoltWatching",
-          "Text": "'Nothing. I'm not watching for anything.' A pause. 'Is Maren inside?'",
+          "Text": "'Nothing. I'm not watching for anything.' A pause. 'Is Maren inside? The cloth merchant. She carries her measuring tape around her neck.'",
+          "WitnessLead": {
+            "DetailLevel": 1,
+            "NpcId": "maren",
+            "Name": "Maren",
+            "Description": "cloth merchant",
+            "Note": "Holt asked if Maren was inside. He described a cloth merchant with a measuring tape around her neck. I can ask a villager where to find her."
+          },
           "Choices": [
             {
               "Text": "Why does it matter if Maren is inside?",
@@ -594,7 +601,14 @@
         },
         {
           "ID": "HoltEdge",
-          "Text": "He lowers his voice. 'I know what I know. And I know what happens to people in this house who say things that inconvenience Maren. She's not cruel. She's just... very good at making your situation worse without ever doing anything you can point to.'",
+          "Text": "He lowers his voice. 'I know what I know. And I know what happens to people in this house who say things that inconvenience Maren, the cloth merchant. She's not cruel. She's just... very good at making your situation worse without ever doing anything you can point to.'",
+          "WitnessLead": {
+            "DetailLevel": 2,
+            "NpcId": "maren",
+            "Name": "Maren",
+            "Description": "cloth merchant",
+            "Note": "Holt said he fears what happens to people who speak up about Maren, the cloth merchant. I can ask a villager where to find her."
+          },
           "Choices": [
             {
               "Text": "What if telling the truth didn't cost you anything?",
@@ -625,6 +639,7 @@
           "ID": "HoltBreaks",
           "Text": "'The salt stores aren't empty.' He says it quickly, like pulling a splinter. 'They're in the lower cellar, behind the grain. Full crates. Maren's been moving them out at night — selling them to a merchant from the upland route. Three seasons. Ask for Maren, the cloth merchant. She's always measuring and folding it.' He exhales. 'There. It's said.'",
           "WitnessLead": {
+            "DetailLevel": 3,
             "NpcId": "maren",
             "Name": "Maren",
             "Description": "cloth merchant",

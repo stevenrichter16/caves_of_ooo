@@ -22,6 +22,7 @@ namespace CavesOfOoo.Tests
             factory.LoadBlueprints(File.ReadAllText(Path.Combine(content, "Blueprints/Objects.json")));
             ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(content, "Conversations/HouseThresker.json")));
             ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(content, "Conversations/Villagers.json")));
+            ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(content, "Conversations/Quartermaster.json")));
             village = new Zone("Overworld.16.11.0");
             SettlementRuntime.ActiveZone = village;
             player = factory.CreateEntity("Player");
@@ -62,6 +63,109 @@ namespace CavesOfOoo.Tests
             Choose("HoltEdge");
             Choose("HoltOpening");
             Choose("HoltBreaks");
+        }
+
+        void HearHoltWatching()
+        {
+            Assert.True(ConversationManager.StartConversation(holt, player));
+            Choose("HoltNervous");
+            Choose("HoltWatching");
+        }
+
+        static void AssertNoAccusation(string heard)
+        {
+            foreach (var word in new[] { "salt", "crate", "grain", "cellar", "sell", "upland", "satchel" })
+                Assert.That(heard, Does.Not.Contain(word));
+        }
+
+        void ReloadPlayer()
+        {
+            using var bytes = new MemoryStream();
+            var writer = new SaveWriter(bytes);
+            writer.WriteEntityReference(player);
+            writer.WriteQueuedEntityBodies();
+            bytes.Position = 0;
+            var reader = new SaveReader(bytes, factory);
+            var restored = reader.ReadEntityReference();
+            reader.ReadEntityBodies();
+            var cell = village.GetEntityCell(player);
+            Assert.True(village.RemoveEntity(player));
+            Assert.True(village.AddEntity(restored, cell.X, cell.Y));
+            player = restored;
+        }
+
+        [Test]
+        public void LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation()
+        {
+            HearHoltWatching();
+            Assert.That(ConversationManager.CurrentText, Does.Contain("cloth merchant").And.Contain("measuring tape"));
+            ConversationManager.EndConversation();
+            var intro = HouseWitnessNotes.Read(player).Single();
+            Assert.That(intro, Does.Contain("asked if Maren was inside").And.Contain("measuring tape"));
+            AssertNoAccusation(intro);
+
+            ReloadPlayer();
+            Assert.AreEqual(intro, HouseWitnessNotes.Read(player).Single());
+            Assert.That(AskAbout(corvin), Does.Contain("I can see Maren"));
+            village.GetEntityCell(maren).Explored = village.GetEntityCell(maren).IsVisible = true;
+            Assert.AreEqual("cloth merchant", HouseWitnessNotes.Recognized(player, village, maren).Description);
+            HearHoltWatching();
+            ConversationManager.EndConversation();
+            Assert.AreEqual(intro, HouseWitnessNotes.Read(player).Single());
+        }
+
+        [Test]
+        public void ProtectingHoltOnTheShortageBranchSavesHisConcernAndOnlyUpgradesAfterHisFullAccount()
+        {
+            Assert.True(ConversationManager.StartConversation(holt, player));
+            Choose("HoltDeflects");
+            Assert.IsEmpty(HouseWitnessNotes.Read(player));
+            Choose("HoltEdge");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Maren, the cloth merchant"));
+            var goodbye = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "End");
+            Assert.GreaterOrEqual(goodbye, 0);
+            Assert.False(ConversationManager.SelectChoice(goodbye));
+            var concern = HouseWitnessNotes.Read(player).Single();
+            Assert.That(concern, Does.Contain("fears").And.Contain("Maren").And.Not.Contain("inside").And.Not.Contain("measuring tape"));
+            AssertNoAccusation(concern);
+            HearHoltWatching();
+            ConversationManager.EndConversation();
+            Assert.AreEqual(concern, HouseWitnessNotes.Read(player).Single());
+
+            maren.GetPart<BrainPart>().Stay(7, 21);
+            Assert.True(MovementSystem.TryMove(maren, village, 0, 1), "Corvin sees her walk south");
+            Assert.True(village.MoveEntity(maren, 70, 3));
+            Assert.That(AskAbout(corvin), Does.Contain("walking south").And.Contain("usually works in the southwest"));
+            ReloadPlayer();
+            AskHolt();
+            ConversationManager.EndConversation();
+            var full = HouseWitnessNotes.Read(player).Single();
+            Assert.That(full, Does.Contain("lower cellar").And.Contain("sells").And.Contain("southwest")
+                .And.Contain("last saw Maren").And.Contain("walking south").And.Not.Contain("satchel"));
+            HearHoltWatching();
+            Choose("HoltEdge");
+            ConversationManager.EndConversation();
+            ReloadPlayer();
+            Assert.AreEqual(full, HouseWitnessNotes.Read(player).Single());
+        }
+
+        [Test]
+        public void ExistingUnrankedFullTestimonySurvivesRehearingIntroductoryWords()
+        {
+            // Literal previous-version player property, written when all notes were full accounts.
+            string key = "HouseWitnessNote:" + village.ZoneID + "|Thresker|maren";
+            string saved = "{\"DramaId\":\"Thresker\",\"NpcId\":\"maren\",\"Name\":\"Maren\","
+                + "\"Description\":\"cloth merchant\",\"Note\":\"Holt said full salt crates were hidden behind the grain in the lower cellar.\","
+                + "\"WorkArea\":\"in the southwest part of the village\"}";
+            player.Properties[key] = saved;
+            ReloadPlayer();
+            HearHoltWatching();
+            Choose("HoltEdge");
+            Choose("HoltOpening");
+            Choose("HoltBreaks");
+            ConversationManager.EndConversation();
+            Assert.AreEqual(saved, player.Properties[key]);
+            Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("lower cellar").And.Contain("southwest"));
         }
 
         [Test]
@@ -122,11 +226,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, HouseWitnessNotes.Read(player).Count, "testimony travels with the listener");
         }
 
-        string AskWhereMarenIs(Entity witness)
+        string AskAbout(Entity witness, string npc = "maren")
         {
             Assert.True(ConversationManager.StartConversation(witness, player));
             int ask = ConversationManager.VisibleChoices.ToList().FindIndex(choice =>
-                choice.GetAction("AskAfterHouseResident") == "Thresker:maren");
+                choice.GetAction("AskAfterHouseResident") == "Thresker:" + npc);
             Assert.GreaterOrEqual(ask, 0, "earned direction question");
             Assert.True(ConversationManager.SelectChoice(ask));
             Assert.AreEqual("HouseWitnessDirections", ConversationManager.CurrentNode.ID);
@@ -148,23 +252,23 @@ namespace CavesOfOoo.Tests
             var local = factory.CreateEntity("Elder");
             local.Properties["SettlementId"] = village.ZoneID;
             Assert.True(village.AddEntity(local, 4, 5));
-            Assert.That(AskWhereMarenIs(local), Does.Contain("haven't seen").And.Not.Contain("southwest"));
+            Assert.That(AskAbout(local), Does.Contain("haven't seen").And.Not.Contain("southwest"));
             Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Not.Contain("southwest"));
 
-            string directions = AskWhereMarenIs(corvin);
+            string directions = AskAbout(corvin);
             Assert.That(directions, Does.Contain("usually works in the southwest").And.Not.Contain("I can see"));
             string remembered = HouseWitnessNotes.Read(player).Single();
             Assert.That(remembered, Does.Contain("household").And.Contain("southwest"));
             Assert.True(village.MoveEntity(maren, 72, 21));
-            Assert.AreEqual(directions, AskWhereMarenIs(corvin));
+            Assert.AreEqual(directions, AskAbout(corvin));
 
             marensBrain.Staying = false;
-            Assert.That(AskWhereMarenIs(corvin), Does.Contain("haven't seen"));
+            Assert.That(AskAbout(corvin), Does.Contain("haven't seen"));
             marensBrain.Staying = true;
             marensBrain.StartingCellX = -1;
-            Assert.That(AskWhereMarenIs(corvin), Does.Contain("haven't seen"));
+            Assert.That(AskAbout(corvin), Does.Contain("haven't seen"));
             Assert.True(village.RemoveEntity(maren));
-            Assert.That(AskWhereMarenIs(corvin), Does.Contain("haven't seen"));
+            Assert.That(AskAbout(corvin), Does.Contain("haven't seen"));
             Assert.AreEqual(remembered, HouseWitnessNotes.Read(player).Single());
 
             var other = new Zone("Overworld.10.10.0");
@@ -180,11 +284,11 @@ namespace CavesOfOoo.Tests
             AskHolt();
             ConversationManager.EndConversation();
             Assert.True(village.MoveEntity(maren, 8, 6));
-            Assert.That(AskWhereMarenIs(corvin), Does.Contain("I can see Maren").And.Contain("east"));
+            Assert.That(AskAbout(corvin), Does.Contain("I can see Maren").And.Contain("east"));
             Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Not.Contain("east of me"),
                 "a live bearing need not stay true after movement");
             maren.SetStatValue("Hitpoints", 0);
-            Assert.That(AskWhereMarenIs(corvin), Does.Not.Contain("I can see").And.Not.Contain("Right here"));
+            Assert.That(AskAbout(corvin), Does.Not.Contain("I can see").And.Not.Contain("Right here"));
         }
 
         [Test]
@@ -215,6 +319,127 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = true;
             maren.GetPart<RenderPart>().Visible = false;
             Assert.False(WorldInteractionSystem.BuildPileSummaryActions(cell, player).Any(row => row.Command == command));
+        }
+
+        Entity Quartermaster(int sight = 4)
+        {
+            var resident = factory.CreateEntity("Quartermaster");
+            resident.Properties["SettlementId"] = village.ZoneID;
+            resident.GetPart<BrainPart>().SightRadius = sight;
+            Assert.True(village.AddEntity(resident, 5, 4));
+            return resident;
+        }
+
+        void StartWitnessTrial()
+        {
+            AskHolt();
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(corvin, player));
+            Choose("PetraHope");
+            ConversationManager.EndConversation();
+            // Open both sight lines; these setup relocations are not walks.
+            Assert.True(village.MoveEntity(petra, 72, 20));
+            Assert.True(village.MoveEntity(holt, 61, 13));
+        }
+
+        [Test]
+        public void TheQuartermasterRemembersOnlyTheLastStepTheySawAndKeepsItOnReload()
+        {
+            StartWitnessTrial();
+            var resident = Quartermaster();
+            var originalNotes = HouseWitnessNotes.Read(player).ToArray();
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0), "8,5 to 9,5 within the witness's four-cell sight");
+            Assert.That(AskAbout(resident), Does.Contain("I can see Maren"));
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0), "moves out of sight");
+            Assert.True(MovementSystem.TryMove(maren, village, 0, 1), "turns south beyond sight");
+            CollectionAssert.AreEqual(originalNotes, HouseWitnessNotes.Read(player), "unheard movement stays private to its witness");
+            string heard = AskAbout(resident);
+            Assert.That(heard, Does.Contain("I last saw Maren in the northwest part of the village, walking east"));
+            Assert.That(heard, Does.Not.Contain("south"));
+            Assert.That(AskAbout(resident, "petra"), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+            Assert.True(HouseWitnessNotes.Read(player).Any(n => n.Contains("A resident told me they last saw Maren in the northwest part of the village, walking east.")));
+
+            using var bytes = new MemoryStream();
+            var writer = new SaveWriter(bytes);
+            writer.WriteEntityReference(resident);
+            writer.WriteQueuedEntityBodies();
+            bytes.Position = 0;
+            var reader = new SaveReader(bytes, factory);
+            var restored = reader.ReadEntityReference();
+            reader.ReadEntityBodies();
+            Assert.True(village.RemoveEntity(resident));
+            Assert.True(village.AddEntity(restored, 5, 4));
+            Assert.AreEqual(heard, AskAbout(restored));
+            Assert.True(village.RemoveEntity(maren));
+            Assert.AreEqual(heard, AskAbout(restored), "honest past observation with no live target");
+        }
+
+        [Test]
+        public void SeeingOnlyOneSideOfAWallOrOnlyASoundDoesNotMakeAnEyewitness()
+        {
+            StartWitnessTrial();
+            var resident = Quartermaster(8);
+            Assert.True(village.MoveEntity(maren, 7, 5));
+            var wall = factory.CreateEntity("StoneWall");
+            Assert.True(village.AddEntity(wall, 6, 5));
+            Assert.That(AskAbout(resident), Does.Contain("I can see Maren"));
+            Assert.True(MovementSystem.TryMove(maren, village, 0, 1), "visible departure, screened arrival");
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+            Assert.True(MovementSystem.TryMove(maren, village, 0, -1), "screened departure, visible arrival");
+            Assert.True(village.MoveEntity(maren, 60, 20));
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+            Assert.True(village.RemoveEntity(wall));
+            Assert.True(village.MoveEntity(maren, 7, 5));
+            resident.AddPart(new HuntsBySoundPart());
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0));
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+        }
+
+        [Test]
+        public void HiddenSleepingForcedAndTeleportMovesNeverBecomeVillageSightings()
+        {
+            StartWitnessTrial();
+            var resident = Quartermaster(10);
+            maren.GetPart<RenderPart>().Visible = false;
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0));
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+            maren.GetPart<RenderPart>().Visible = true;
+            var sleep = new AsleepByGasEffect(10);
+            resident.ApplyEffect(sleep);
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0));
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+            resident.RemoveEffect(typeof(AsleepByGasEffect));
+            Assert.True(MovementSystem.ForceMoveTo(maren, village, 11, 5));
+            Assert.True(MovementSystem.TryMoveTo(maren, village, 13, 5), "nonadjacent reposition while in sight");
+            var away = new Zone("Overworld.10.10.0");
+            Assert.True(village.TryTransferEntityTo(maren, away, 14, 5));
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
+        }
+
+        [Test]
+        public void HouseholdMemoryLivesAlongsideHomeAndCannotFollowAWitnessToAnotherVillage()
+        {
+            StartWitnessTrial();
+            var home = maren.GetPart<BrainPart>();
+            home.Stay(7, 21);
+            var resident = Quartermaster(4);
+            corvin.GetPart<BrainPart>().SightRadius = 4;
+            Assert.True(MovementSystem.TryMove(maren, village, 1, 0));
+            Assert.True(village.MoveEntity(maren, 64, 17));
+            string family = AskAbout(corvin);
+            Assert.That(family, Does.Contain("last saw Maren").And.Contain("usually works in the southwest"));
+            string originalHearsay = AskAbout(resident);
+            Assert.That(originalHearsay, Does.Contain("last saw Maren").And.Not.Contain("usually works"));
+
+            var slip = village;
+            village = SettlementRuntime.ActiveZone = new Zone("Overworld.10.10.0");
+            Assert.True(slip.TryTransferEntityTo(player, village, 5, 5));
+            Assert.True(slip.TryTransferEntityTo(resident, village, 5, 4));
+            resident.Properties["SettlementId"] = village.ZoneID;
+            holt = Person("Scribe", "SilencedHelper", "holt", 6, 5);
+            AskHolt();
+            ConversationManager.EndConversation();
+            Assert.That(AskAbout(resident), Does.Contain("haven't seen").And.Not.Contain("last saw"));
         }
     }
 }
