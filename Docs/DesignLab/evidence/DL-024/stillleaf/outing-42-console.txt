@@ -31,3 +31,10 @@ SHA-256 of source lines 161414 through 162011 including original line endings: 1
 161956  [Combat] pale stalker [left hand: pale talon] hits you in the handwear for 14 damage!
         Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
 162004  [Combat] You are dead. Press [L] to load last save, [R] to restart.
+
+The independent checkpoint 041 payload has SHA-256 1ef66c1ecde9456b3cf282fd0e64c2095d5540c0a915ef93c4dc2e60bc3a1d00. The following entries come from the saved zone/tick table and entity headers read on a disposable copy. These are starting positions before the four west steps. The original damage messages identify no individual entity ID.
+Overworld.2.4.1 39837
+Player 2719 52 12 energy 1015 visible True explored True
+PaleStalker 79128 39 19 energy 150 visible True explored True
+PaleMatriarch 79127 47 19 energy 150 visible True explored True
+PaleStalker 79129 49 20 energy 150 visible True explored True
