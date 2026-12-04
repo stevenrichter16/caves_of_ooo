@@ -10,6 +10,8 @@ On baseline, I selected the repair and returned to the concern without moving. T
 
 Revised gameplay is commit `abbedc184`, with the Unity test assembly correction in `51b317498`. On the same pre-contribution save, I handed over the cloak and haft. The quest immediately logged the repair, then Nesset offered a place at the fire when I reopened the concern without moving. After closing the Field Notes notice, F5 wrote an ordinary save (turn 40350, 23:29:54 UTC). I restarted Play, chose Continue and spoke to Nesset again from the same tile. The greeting offered “It’s done: the torn guest-cloth.” and the report remained available. [Revised offer](complaint-care/revised-cloth-offer.png) · [Hand-in and quest credit](complaint-care/revised-cloth-receipt.png) · [Reopened before movement](complaint-care/revised-cloth-reopened.png) · [After save and Continue](complaint-care/revised-cloth-continue.png)
 
+For the named-item comparison on `7f5e089bb`, I restored the pre-contribution save and applied the storage mark “For the next guest” to the previously worn cloak in the disposable pack. The selected row named both “cloak [For the next guest]” and “rough field haft.” I chose it through normal conversation. The immediate objective receipt appeared, and an independent inventory reading found zero remaining cloaks and zero rough field hafts. [Named garment and peg](complaint-care/named-cloth-offer.png) · [After the selected hand-in](complaint-care/named-cloth-hand-in.png)
+
 ## Sill oven
 
 I copied the [merchant checkpoint from outing 25](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/025a-twenty-fifth-outing-merchant/README.txt), continued and replayed the recorded 85 directional and menu inputs to reach Vellin. I made a normal save beside him before paying. No oven, coin or quest state was injected. Each payment comparison starts from this pre-payment save.
@@ -23,3 +25,12 @@ On the revised build I cast the same temporary rite, selected the 50-dram contra
 I copied [outing 30](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/030-thirtieth-outing/README.txt) and continued beside the fouled well. On baseline, interacting west gave the player a highlighted “draw water” action. Choosing it immediately added “You drink. The well water is cool.” to the log. The copied save already contained a drink message from the original outing. The result screenshot shows the new occurrence after the new interaction. [Action menu](well/baseline-well-action.png) · [After choosing it](well/baseline-well-result.png)
 
 On the revised build at that same saved location, the highlighted row read “drink water” and explained “The cracked filter leaves the water bitter. Drink here to relieve thirst.” I deliberately chose it. The new line read “You drink. The water tastes bitter.” These frames verify the drinking choice for this fouled site. This menu showed drinking, examining and inspecting the tile. [Revised menu](well/revised-well-action.png) · [After drinking](well/revised-well-result.png)
+
+
+## Stillleaf return to the green box
+
+On `b0cc8aa22`, I copied [outing 41](../../BlindPlay/runs/01-newcomer/attempt-01/checkpoints/041-forty-first-outing/README.txt) into the verification profile and chose Continue. I replayed every recorded key from 20:04:10 through 20:05:15 UTC in [the original input ledger](../../BlindPlay/runs/01-newcomer/attempt-01/INPUTS.tsv). That interval contains 13 keypresses including Continue. Reading the Game view between actions did not advance the turn.
+
+The traveler took four steps west. Shattered Rime found no brittle target, Ground Surge stunned the pale matriarch, and Jet Blast drenched the matriarch and a pale stalker. Arc Bolt hit the stalker for 8, electrified it and stunned it. The settled log said the stalker could not act. Three seconds after paying for the cast, a fresh frame showed the player alive at 43/44 HP. The historical outing's lethal response did not recur. I stopped Play there without another gameplay key. No death prompt appeared on this replay.
+
+[Return at the stairs](stillleaf/041-return.png) · [West approach](stillleaf/041-west-approach.png) · [Rime](stillleaf/041-rime.png) · [Ground Surge](stillleaf/041-ground-surge.png) · [Jet Blast](stillleaf/041-jet-blast.png) · [Settled Arc Bolt response](stillleaf/041-settled-arc.png)
