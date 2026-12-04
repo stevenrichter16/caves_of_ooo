@@ -134,7 +134,8 @@ namespace CavesOfOoo.Core
                     var actions = e.GetParameter<InventoryActionList>("Actions");
                     bool rooted = SupportsRootedPicking;
                     bool pitchpod = rooted && ParentEntity.BlueprintName == "PitchpodCrop" && TicksPerStage > 0
-                        && YieldBlueprint == "PitchpodResin" && SeedYieldBlueprint == "PitchpodSeed";
+                        && YieldBlueprint == "PitchpodResin" && SeedYieldBlueprint == "PitchpodSeed"
+                        && HasVisibleGrowth(queryingZone, e.GetParameter<Cell>("WorldMenuCell") ?? queryingZone?.GetEntityCell(ParentEntity));
                     string harvest = pitchpod ? $"{YieldCount} resin and {SeedYieldCount} {(SeedYieldCount == 1 ? "seed" : "seeds")}" : null;
                     actions?.AddActionWithHint("Harvest", (rooted ? "uproot for produce and seed" : "harvest") + warning, "HarvestCultivatedCrop",
                         pitchpod ? $"{harvest} fall on the ground. The plant is uprooted." : "", 'h', 20);
@@ -256,9 +257,8 @@ namespace CavesOfOoo.Core
             return parts[index].Trim();
         }
 
-        /// <summary>Read-only visible-world description. A detached, hidden or
-        /// foreign crop cannot advertise live growth through a stale reader.</summary>
-        internal string DescribeGrowth(Zone zone, Cell cell)
+        // Both Examine and action hints disclose live growth only for the selected physical crop.
+        private bool HasVisibleGrowth(Zone zone, Cell cell)
         {
             var owner = ParentEntity;
             if (owner == null || !ReferenceEquals(owner.GetPart<CropPart>(), this)
@@ -267,13 +267,16 @@ namespace CavesOfOoo.Core
                 || owner.SpatialZone != zone || !ReferenceEquals(zone.GetEntityCell(owner), cell)
                 || !cell.Objects.Contains(owner) || GrowthStage < 0 || GrowthStage > (HarvestAtMaturity ? 2 : 1)
                 || MoistureTicks < 0 || TicksPerStage <= 0 || TicksInStage < 0)
-                return null;
+                return false;
             var render = owner.GetPart<RenderPart>();
             var physics = owner.GetPart<PhysicsPart>();
-            if (render == null || render.ParentEntity != owner || !render.Visible
-                || physics == null || physics.ParentEntity != owner
-                || physics.InInventory != null || physics.Equipped != null)
-                return null;
+            return render?.ParentEntity == owner && render.Visible
+                && physics?.ParentEntity == owner && physics.InInventory == null && physics.Equipped == null;
+        }
+
+        internal string DescribeGrowth(Zone zone, Cell cell)
+        {
+            if (!HasVisibleGrowth(zone, cell)) return null;
             if (SupportsRootedPicking && GrowthStage == 2)
             {
                 string watering = TicksPerStage <= CropWateringService.MoisturePerUnit && CultivatedSoilPart.IsCultivated(zone, cell)

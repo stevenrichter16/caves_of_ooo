@@ -114,6 +114,40 @@ namespace CavesOfOoo.Tests
             Invoke(reader,"ToggleDetails");
             string detail=AllText(); StringAssert.Contains("ONE-PRIVATE-DETAIL",detail); StringAssert.DoesNotContain("TWO-PRIVATE-DETAIL",detail);
         }
+        [TestCase(1, true)]
+        [TestCase(6, true)]
+        [TestCase(6, false)]
+        public void LookAtPitchpodOnlyDescribesThePresentVisibleHarvest(int distance, bool visible)
+        {
+            player.AddPart(new PhysicsPart());
+            var here = zone.GetEntityCell(player);
+            int x = here.X + distance < Zone.Width ? here.X + distance : here.X - distance;
+            var crop = Put("PitchpodCrop", x, here.Y);
+            crop.GetPart<CropPart>().GrowthStage = 2;
+            var cell = zone.GetEntityCell(crop);
+            cell.IsVisible = visible;
+            SettlementRuntime.ActiveZone = zone;
+            int before = input.TurnManager.TickCount;
+            State("_worldActionMenuReturnState", "LookMode");
+            Invoke(input, "OpenWorldActionMenuOrThrow", cell.X, cell.Y);
+            Assert.AreSame(crop, menu.SelectedTarget);
+            var rows = (List<InventoryAction>)Get(menu, "_actions");
+            var whole = rows.Single(row => row.Command == "HarvestCultivatedCrop");
+            var gather = rows.Single(row => row.Command == "GatherCrop");
+            if (visible)
+            {
+                StringAssert.Contains("2 resin and 1 seed", whole.Hint);
+                StringAssert.Contains("2 resin and 1 seed", gather.Hint);
+            }
+            else
+            {
+                Assert.That(whole.Hint, Is.Null.Or.Empty);
+                Assert.That(gather.Hint, Is.Null.Or.Empty);
+            }
+            Assert.AreEqual(visible && distance == 1, rows.Any(row => row.Command == "PickRipeProduce"));
+            Assert.AreEqual(before, input.TurnManager.TickCount);
+        }
+
         [Test] public void EmptyCellDoesNotInventAnOwnerOrQueueAReader()
         { State("_worldActionMenuReturnState","LookMode"); Invoke(input,"OpenWorldActionMenuOrThrow",22,20); Assert.False(reader.IsOpen); Assert.False(MessageLog.HasPendingAnnouncement); }
         [Test] public void LongStatusOverflowPointsToExamineRatherThanAnotherCappedSummary()

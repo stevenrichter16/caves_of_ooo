@@ -101,9 +101,13 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-021
+## Current campaign · DL-022
 
-**READY_FOR_REVIEW.** The initial pitchpod menu now shows the immediate full harvest and the cost of regrowing the roots. From the same unexamined plant, the rooted pick and whole uproot both paid for Perris’s cast and the original cloak. All four native checks passed in each branch and 135 Unity EditMode tests passed. Two independent model readings document what could be inferred from the first screenshot. A short first-time human observation remains open. [Decision](DL-021.md#decision-for-review) · [Paired screenshots and outcomes](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
+**IN_PROGRESS.** The original timber trip repaired Tine’s weir in the managed replay. The Unity traveler earned a shared save beside the frame at tick 3920. Play the original return and both revised decisions from that same save. [Registered fork](DL-022.md) · [Earned save and first return obstruction](evidence/2026-12-04-optional-detour/native/ordinary-timber/manifest.json) [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7398316589)
+
+## DL-021 · Accepted within its demonstrated scope
+
+Keep the short pitchpod hints. The adjacent traveler can compare the one loose resin, 24 moist rounds for regrowth and the two-resin full harvest. Look now discloses the live quantities for a visible plant in the current zone. The reviewer judged the discoverability challenge partly answered. An unfamiliar player’s decision remains unobserved. [Reviewer closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7398316589) · [Paired choices](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
 
 ## DL-020 · Accepted within its demonstrated scope
 

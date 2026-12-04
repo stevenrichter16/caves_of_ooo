@@ -105,13 +105,15 @@ namespace CavesOfOoo.Core
         public static List<InventoryAction> GatherActions(Entity target, Entity actor)
             => GatherActions(target, actor, compactWorldChoices: false);
 
-        private static List<InventoryAction> GatherActions(Entity target, Entity actor, bool compactWorldChoices)
+        private static List<InventoryAction> GatherActions(Entity target, Entity actor, bool compactWorldChoices, Cell menuCell = null)
         {
             if (!IsQueryable(target)) return new List<InventoryAction>(0);
 
             var list = new InventoryActionList { CompactWorldChoices = compactWorldChoices };
             var e = GameEvent.New("GetInventoryActions");
             e.SetParameter("Actions", list);
+            if (menuCell != null)
+                e.SetParameter("WorldMenuCell", menuCell);
             if (actor != null)
                 e.SetParameter("Actor", (object)actor);
             // Listeners populate `list` directly; event object is safe to release.
@@ -528,7 +530,7 @@ namespace CavesOfOoo.Core
         private static List<InventoryAction> ComposeCellActions(Entity target, Cell cell, Entity actor, bool groupIgnition,
             bool compactWorldChoices = false)
         {
-            var actions = GatherActions(target, actor, compactWorldChoices);
+            var actions = GatherActions(target, actor, compactWorldChoices, cell);
             if (CanBuildCampfire(actor, cell?.ParentZone, cell)) actions.Add(CampfireBuildingRow());
             if (FieldworkActions.TillableSoil(actor, cell?.ParentZone, cell) != null
                 && FieldworkActions.FindHoe(actor, cell.ParentZone) != null)

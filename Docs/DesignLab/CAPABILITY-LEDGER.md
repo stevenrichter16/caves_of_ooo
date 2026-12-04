@@ -6,7 +6,7 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## DL-021 · Seeing a second way forward (submitted for review)
+## DL-021 · Seeing a second way forward (accepted within its demonstrated scope)
 
 At a ripe pitchpod the default menu can now answer how much resin a traveler gets and what it takes to harvest again. Picking one and uprooting the whole plant both led from one earned save to the sealed town cast and lacquered original cloak. A screenshot-only model reading recovered the newly visible tradeoff. Unaided human recognition remains open. [Campaign decision](DL-021.md#decision-for-review) · [Native evidence](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
 

@@ -1,0 +1,101 @@
+{
+  "run": "619fdf5827cf46168fc8d09b9b3e749f",
+  "mode": "peat-timber-baseline",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "peat_sill_hatchet",
+    "peat_timber_fork",
+    "peat_four_boards"
+  ],
+  "unmet": [
+    "tine_weir_quote",
+    "tine_weir_field_result",
+    "peat_original_job"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 71620,
+    "sha256": "e38e90b1b1dfe1e7b85c597811b154a90e9899c343240558dab7ae89492e2ce6",
+    "originalBytes": 1853793,
+    "originalSha256": "4239471ebc6a550cb9feec752046de763187386240c9db0d303a34a9467d2efe"
+  },
+  "screenshots": [
+    {
+      "file": "peat-tine-original-need-page-0.png",
+      "bytes": 317207,
+      "sha256": "d13483ed7945914abfd09263bd9a1a7c9f7b35cf440bd8fe5c980de614d5399e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-tine-original-need-page-2.png",
+      "bytes": 183355,
+      "sha256": "87408c615be4ac10d3a3c12d997667a79942e11701f603906d12a17fead447d5",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-tine-first-quote.png",
+      "bytes": 265113,
+      "sha256": "9426b3801a60ac58d02206d20e31e7d250b82f2a6d2c92b0b42e035341b7c640",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-sill-hatchet-row.png",
+      "bytes": 192884,
+      "sha256": "cb09ea09371fa4bf5dc323398bfb538cf6519e253b30cf02441338e9604eb974",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-first-arrival.png",
+      "bytes": 152124,
+      "sha256": "b8cf56a609cbb3144e39e1e0d6b107ce31a1eaa421c45e52a2398bcbbdbc5832",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-original-frame.png",
+      "bytes": 137207,
+      "sha256": "802405cf3628eedadadabe6f6ece68eaeeee64d0ffcecb25ba5de9da7dc05664",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-reader-page-0.png",
+      "bytes": 230270,
+      "sha256": "2785dbae74c0698b429a685d8a946a9903bfa8996ca60a5b5053cdad1b970151",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-salvage-quote.png",
+      "bytes": 181325,
+      "sha256": "850ccc879ee5daa0b2f77f61bf68aebea7ebd00e5ccc834bead7e97914c2aa0b",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-peat-before-frame.sav.gz",
+        "bytes": 508533,
+        "sha256": "0e02dba3757d14e21d35f7956d4a4667f3ecea943a22040950f48f868921a1a5"
+      },
+      "metadata": {
+        "file": "campaign-peat-before-frame.json",
+        "bytes": 409,
+        "sha256": "cd91a6d061d9adf0eb8665f69ea0e0266d8d85159f7bcc296ca7788e63344419"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 3920,
+      "hp": "33/40",
+      "zone": "Overworld.17.7.0",
+      "nativeReceipt": "peat-haft-checkpoint"
+    }
+  ]
+}

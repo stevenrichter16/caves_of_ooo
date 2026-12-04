@@ -1,6 +1,6 @@
 # Development design laboratory
 
-DL-021 is ready for review. Two native travelers made different harvest choices at the same pitchpod and both paid for the cast and the cloak. The default hint now shows the immediate resin, the full yield, and the time the surviving roots need. [Paired first screens](evidence/2026-12-04-posy-harvest-choice/first-screens.md) · [Decision](DL-021.md#decision-for-review)
+The reviewer accepted DL-021’s harvest hints. DL-022 is investigating an optional detour during an ordinary journey. Two native travelers made different harvest choices at the same pitchpod and both paid for the cast and the cloak. The default hint now shows the immediate resin, the full yield, and the time the surviving roots need. [Paired first screens](evidence/2026-12-04-posy-harvest-choice/first-screens.md) · [Decision](DL-021.md#decision-for-review)
 
 The reviewer accepted DL-020 and opened DL-021 to investigate what a player can infer before choosing a harvest. A field bed and a single long visit both let the traveler seal Perris’s cast and lacquer their worn cloak. The prepared return left ripe resin for later. The single visit finished 380 ticks sooner. [Three native journeys](evidence/2026-12-04-posy-camp/native/expedition.md) · [Decision](DL-020.md#decision-for-review)
 

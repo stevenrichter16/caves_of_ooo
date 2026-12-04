@@ -96,6 +96,62 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Count("PitchpodSeed"));
         }
 
+        [TestCase(4, true)]
+        [TestCase(1, false)]
+        public void LookShowsWholeYieldOnVisibleGroundAndOnlyOffersPickingInReach(int viewerX, bool canPick)
+        {
+            var owner = Ripe();
+            var cell = Zone.GetEntityCell(owner);
+            cell.Explored = true;
+            Assert.True(Zone.MoveEntity(Actor, viewerX, 5));
+
+            var target = WorldInteractionSystem.ResolveTarget(cell, Actor);
+            Assert.AreSame(owner, target);
+            var rows = WorldMenuLayout.Target(target, cell, Actor);
+            Assert.AreEqual(canPick, rows.Any(row => row.Command == Pick));
+            foreach (var row in rows.Where(row => row.Command == Pick || row.Command == Full || row.Command == Pack))
+                StringAssert.Contains("2 resin and 1 seed", row.Hint);
+            Assert.True(rows.Any(row => row.Command == Full));
+            Assert.True(rows.Any(row => row.Command == Pack));
+        }
+
+        [TestCase("remembered")]
+        [TestCase("invisible owner")]
+        [TestCase("inactive zone")]
+        [TestCase("detached owner")]
+        [TestCase("moved owner")]
+        public void LookMenuWithholdsFreshYieldWhenItsSelectedCropIsUndisclosed(string change)
+        {
+            var owner = Ripe();
+            var cell = Zone.GetEntityCell(owner);
+            cell.Explored = true;
+            Assert.True(Zone.MoveEntity(Actor, 4, 5));
+            var selected = WorldInteractionSystem.ResolveTarget(cell, Actor);
+            Assert.AreSame(owner, selected);
+
+            switch (change)
+            {
+                case "remembered": cell.IsVisible = false; break;
+                case "invisible owner": owner.GetPart<RenderPart>().Visible = false; break;
+                case "inactive zone": SettlementRuntime.ActiveZone = new Zone("elsewhere"); break;
+                case "detached owner": Assert.True(Zone.RemoveEntity(owner)); break;
+                case "moved owner":
+                    Assert.True(Zone.MoveEntity(owner, 4, 4));
+                    Zone.GetEntityCell(owner).IsVisible = true;
+                    Zone.GetEntityCell(owner).Explored = true;
+                    break;
+            }
+            // Look/Enter resolves a target from the cursor cell. An open details reader
+            // instead rebuilds using the saved target and cell, even if that crop moved.
+            if (change == "remembered" || change == "invisible owner")
+                selected = WorldInteractionSystem.ResolveTarget(cell, Actor);
+            var rows = WorldMenuLayout.Target(selected, cell, Actor);
+            Assert.AreEqual("uproot for produce and seed", rows.Single(row => row.Command == Full).Display);
+            Assert.AreEqual("uproot and gather into pack", rows.Single(row => row.Command == Pack).Display);
+            foreach (var row in rows.Where(row => row.Command == Pick || row.Command == Full || row.Command == Pack))
+                Assert.IsTrue(string.IsNullOrEmpty(row.Hint), change + ": " + row.Command);
+        }
+
         [TestCase("DrawgourdCrop", false)] [TestCase("ClaspbeanCrop", false)] [TestCase("PitchpodCrop", true)]
         public void OtherSpeciesAndChangedProductsDoNotDescribePitchpodResin(string blueprint, bool changedProduct)
         {
