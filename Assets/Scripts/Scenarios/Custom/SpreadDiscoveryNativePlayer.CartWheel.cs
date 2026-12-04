@@ -92,7 +92,8 @@ namespace CavesOfOoo.Scenarios.Custom
                 var next=path[0];var closed=Zone.GetOccupiedCells(Player,next.x,next.y).SelectMany(c=>c.Occupants).FirstOrDefault(e=>e.GetPart<DoorPart>()?.IsClosed==true);
                 if(closed!=null && closed.GetPart<DoorPart>().CanOperate(Player,Zone))
                 {yield return Paid(WorldAction(closed,DoorPart.OpenCommand),"local","wheel-door-"+stage);continue;}
-                yield return Paid(Tap(Direction(next.x-At.X,next.y-At.Y)),"local","wheel-walk-"+stage);
+                if(_peatTimberMode!=null) yield return PeatTimberStep(next.x,next.y,stage);
+                else yield return Paid(Tap(Direction(next.x-At.X,next.y-At.Y)),"local","wheel-walk-"+stage);
                 if(CartAlive && (At.X!=next.x || At.Y!=next.y) && ++blocked>=4){_wheelStop="Four interrupted movement attempts on "+stage;break;}
             }
             if(!CartAlive || !goal(At)) {_wheelStop=_wheelStop??"Traveler fell or reached walking limit on "+stage;WheelObserve(stage);}

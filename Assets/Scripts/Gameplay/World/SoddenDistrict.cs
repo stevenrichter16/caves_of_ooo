@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
                 || frame.GetPart<HarvestablePart>() is not { Harvested: false, YieldBlueprint: "SalvagedTimber" }
                 || viewer?.HasTag("Player") != true || !WorldResourceActions.Ground(viewer, zone))
                 return null;
-            return "A pot with a coiled tube is branded into the timber above the words “North Shed.”";
+            return "The timber is branded “North Shed.” A pot with a coiled tube drips into an oil lamp.";
         }
 
         // Visited sites keep their original saved notices. Correct only their stock route directions at read time.

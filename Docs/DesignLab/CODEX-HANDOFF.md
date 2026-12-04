@@ -103,7 +103,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-022
 
-**IN_PROGRESS.** The original timber trip repaired Tine’s weir in the managed replay. The Unity traveler earned a shared save beside the frame at tick 3920. Play the original return and both revised decisions from that same save. [Registered fork](DL-022.md) · [Earned save and first return obstruction](evidence/2026-12-04-optional-detour/native/ordinary-timber/manifest.json) [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7398316589)
+**READY_FOR_REVIEW.** Both paths from the same earned frame save mended Tine’s weir. Going straight home took 37 paid local inputs. Following the brand took 127, recovered a field still and refueled the traveler’s torch at a steam vent. All eight detour and five direct checks passed, including a disk reload. Three independent screenshot readers chose to go home under attack. An unfamiliar player’s decision remains open. [Campaign decision](DL-022.md#decision-for-review) · [Both routes](DL-022.md#the-two-choices-in-unity) · [First-visit card](evidence/2026-12-04-optional-detour/first-visit.md)
 
 ## DL-021 · Accepted within its demonstrated scope
 

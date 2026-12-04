@@ -6,6 +6,10 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
+## DL-022 · An optional detour on the timber road (ready for review)
+
+A small brand on an existing drying frame connects a timber errand with the broken field case in the north shed. Both travelers completed the same repair. Following the sign recovered a portable still, refueled the original torch and took 905 more ticks. In a managed comparison the public still was cheaper for a first refill. The revised brand gave one screenshot reader a question to revisit. Spontaneous discovery in play remains open. [Campaign decision](DL-022.md#decision-for-review) · [Matched Unity trips](DL-022.md#the-two-choices-in-unity)
+
 ## DL-021 · Seeing a second way forward (accepted within its demonstrated scope)
 
 At a ripe pitchpod the default menu can now answer how much resin a traveler gets and what it takes to harvest again. Picking one and uprooting the whole plant both led from one earned save to the sealed town cast and lacquered original cloak. A screenshot-only model reading recovered the newly visible tradeoff. Unaided human recognition remains open. [Campaign decision](DL-021.md#decision-for-review) · [Native evidence](evidence/2026-12-04-posy-harvest-choice/first-screens.md)

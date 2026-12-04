@@ -10,7 +10,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed class PeatWorksFrameMarkTests
     {
-        const string Mark = "A pot with a coiled tube is branded into the timber above the words “North Shed.”";
+        const string Mark = "The timber is branded “North Shed.” A pot with a coiled tube drips into an oil lamp.";
         EntityFactory factory, oldFactory;
         Zone works, oldZone;
         OverworldZoneManager manager;

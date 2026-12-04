@@ -101,27 +101,35 @@ namespace CavesOfOoo.Scenarios.Custom
             if(CartAlive)yield return PumpLessonBank("tray-flask");
         }
 
-        IEnumerator TrayRefuel()
+        IEnumerator TrayRefuel(bool fieldOil=false)
         {
+            void Record(string status,string detail=null)
+            {
+                if(fieldOil) _observations.Add(new{phase="peat-torch-offer",status,detail,tick=Tick});
+                else TrayObserve(status,detail);
+            }
             var lamp=PumpBag(PumpLamp);var flask=PumpBag(PumpMire);
             var fuel=lamp?.GetPart<FuelPart>();
-            if(fuel==null || fuel.FuelMass>=fuel.MaxFuel){TrayObserve("torch has no fuel headroom");yield break;}
+            if(fuel==null || fuel.FuelMass>=fuel.MaxFuel){Record("torch has no fuel headroom");yield break;}
             if(lamp.GetPart<LightSourcePart>()?.Enabled==true)
             {
                 var carriedControl=InventorySystem.GetActions(Player,lamp).FirstOrDefault(a=>!a.IsDisabled && a.Command==TorchLightPart.ExtinguishCommand);
                 if(carriedControl!=null)
+                {
                     yield return ItemAction(lamp,carriedControl.Command);
+                    if(fieldOil) yield return CloseNormal();
+                }
                 else
                 {
                     // The inventory screen adds its ordinary drop row directly.
-                    if(!Owns(Player,lamp) || At==null){TrayObserve("torch cannot be set down for refueling");yield break;}
+                    if(!Owns(Player,lamp) || At==null){Record("torch cannot be set down for refueling");yield break;}
                     int beforeDrop=Tick;
                     yield return ItemAction(lamp,"drop");
                     yield return CloseNormal();
                     _observations.Add(new{phase="tray-torch-drop",id=lamp.ID,tickBefore=beforeDrop,tickAfter=Tick});
                     if(!CartAlive)yield break;
-                    if(Zone.GetEntityCell(lamp)!=At){TrayObserve("original torch has no accessible ground position");yield break;}
-                    yield return PumpLessonOpen(lamp,TorchLightPart.ExtinguishCommand,null,"tray-ground-torch");
+                    if(Zone.GetEntityCell(lamp)!=At){Record("original torch has no accessible ground position");yield break;}
+                    yield return PumpLessonOpen(lamp,TorchLightPart.ExtinguishCommand,null,fieldOil?"peat-ground-torch":"tray-ground-torch");
                     var control=SillMenu.FirstOrDefault(a=>!a.IsDisabled && a.Command==TorchLightPart.ExtinguishCommand);
                     if(control!=null)
                         {
@@ -132,24 +140,24 @@ namespace CavesOfOoo.Scenarios.Custom
                     }
                     else
                     {
-                        TrayObserve("no native ground extinguish row");
+                        Record("no native ground extinguish row");
                         yield return CloseNormal();
                     }
                     if(!CartAlive)yield break;
-                    yield return Paid(PenPickup(lamp),"local","tray-retrieve-original-torch");
+                    yield return Paid(fieldOil?PosyCollectDrops(new[]{lamp}):PenPickup(lamp),"local",fieldOil?"peat-retrieve-original-torch":"tray-retrieve-original-torch");
                 }
                 if(!CartAlive)yield break;
-                if(lamp.GetPart<LightSourcePart>()?.Enabled==true){TrayObserve("torch still lit after actual available choices");yield break;}
+                if(lamp.GetPart<LightSourcePart>()?.Enabled==true){Record("torch still lit after actual available choices");yield break;}
             }
             float start=fuel.FuelMass;
             int original=flask.GetPart<LiquidVesselPart>().Volume;
             var refuel=InventorySystem.GetActions(Player,flask).FirstOrDefault(a=>!a.IsDisabled &&
                 a.Command.StartsWith("RefuelVesselTorch|"+flask.ID+"|"+lamp.ID+"|",StringComparison.Ordinal));
-            if(refuel==null){TrayObserve("no native refueling row",string.Join(" / ",InventorySystem.GetActions(Player,flask).Select(a=>a.Display)));yield break;}
-            yield return Paid(ItemAction(flask,refuel.Command),"local","tray-fuel-earned-torch-from-workshop-oil");
+            if(refuel==null){Record("no native refueling row",string.Join(" / ",InventorySystem.GetActions(Player,flask).Select(a=>a.Display)));yield break;}
+            yield return Paid(ItemAction(flask,refuel.Command),"local",fieldOil?"peat-use-earned-field-oil":"tray-fuel-earned-torch-from-workshop-oil");
             if(!CartAlive)yield break;
             Require(fuel.FuelMass>start && flask.GetPart<LiquidVesselPart>().Volume==original-1,"one real oil measure adds fuel to the original torch");
-            TrayObserve("workshop oil used in original torch",refuel.Display+"; fuel before "+start);
+            Record(fieldOil?"field oil used in original torch":"workshop oil used in original torch",refuel.Display+"; fuel before "+start);
         }
 
         IEnumerator TrayPumpArm()

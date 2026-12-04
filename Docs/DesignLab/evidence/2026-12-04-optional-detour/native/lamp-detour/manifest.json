@@ -1,0 +1,200 @@
+{
+  "run": "5c6aed50976940b9bfbc762c0a21b77e",
+  "mode": "peat-timber-detour",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "peat_timber_fork",
+    "peat_four_boards",
+    "tine_weir_quote",
+    "tine_weir_field_result",
+    "peat_original_job",
+    "peat_case_reward",
+    "peat_steam_operation",
+    "peat_original_torch_fueled"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 57142,
+    "sha256": "3a2ec1d6589a23b8ce97d187b2631a5e151d25322172426b0d6e12ec36ac9f82",
+    "originalBytes": 1264013,
+    "originalSha256": "15aa6e03bba169c4c6964ac8d3f57303232a18b81c58bb4991e18a10b469eb48"
+  },
+  "screenshots": [
+    {
+      "file": "peat-original-frame.png",
+      "bytes": 137513,
+      "sha256": "c851ebddb6a797b3e899865231395f78a71f7074f57c450495ff9e9981d1b956",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-reader-page-0.png",
+      "bytes": 251850,
+      "sha256": "a0f436f471a2fe5a534003dc580bb424816cf3198bef81c41df5a18c0db70214",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-salvage-quote.png",
+      "bytes": 182200,
+      "sha256": "32b3a8373c45063c6569a3e6357e49b99d167c2f289b4735251da7d8ff48d63d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-four-boards-on-the-frame.png",
+      "bytes": 140716,
+      "sha256": "ddf3e3501e8f7f3cc6abd88032226d73c8cd54ef3cab2f0117dff35938f798ce",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-1-page-0.png",
+      "bytes": 266674,
+      "sha256": "f1b6f0bfb8965a3c5fad0edcd2574ee10d61cf96239cc1865f5356cc3e38c0fe",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-field-case-reader-page-0.png",
+      "bytes": 288580,
+      "sha256": "7c82da1bac59e4e473fc2097f389a9cf9e2f99bff0c82d1119a28bd4c1d6c7a5",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-bent-catch.png",
+      "bytes": 191170,
+      "sha256": "382344e88ac18c5f91fbac7705f65170e8bceb05e2d8cd27623657c894bc2360",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-original-shed-cord.png",
+      "bytes": 223878,
+      "sha256": "7ec42eca50883aeaa012714776c3f3411557effa7080b555bb3de3d7620c2378",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-original-field-still.png",
+      "bytes": 177698,
+      "sha256": "b601721fe7b9a59c56e5920fcbb191ce3c625f48b286c515ec02c8249685d0fd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-heat-offer-20594.png",
+      "bytes": 235684,
+      "sha256": "448e3d1e6c86734b8e59c60e49184f2480efcbcba095366623a00ba1435474a4",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-oil-selected.png",
+      "bytes": 235458,
+      "sha256": "166af073dc8aa92eb7f353c0d4afc02e28af701a7d751e873a4efa7b3844a6f0",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-earned-oil.png",
+      "bytes": 197489,
+      "sha256": "cb99e1fb830ae5b3b74fe12629285a9986eddabb1b543c96b5b306bf590346b7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-pack-earned-still-20594.png",
+      "bytes": 204045,
+      "sha256": "aceb7076f1f4891fa93f3caa79e621e02564cfe865577edce11055c2c2434365",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-ground-torch.png",
+      "bytes": 216127,
+      "sha256": "336a9451fa3b6c599ab03721373a34d75fe8af521b216227e9963408dc41d0fa",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-torch-fueled.png",
+      "bytes": 197333,
+      "sha256": "6f56de6efac4559da4fabdf66861b02c48892a9c6c31d8d058b1e3d02610cf56",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-hands-and-alternatives-page-0.png",
+      "bytes": 318370,
+      "sha256": "be518daec592753a4e330c0149da7123e730ddcf1d6ae01443212b601bef48d1",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-hands-and-alternatives-page-1.png",
+      "bytes": 410056,
+      "sha256": "9a06d1b93218d0f05663fafb1c3fb9f215165d63ef76937bc842ce1f3ec38e09",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-hand-quote.png",
+      "bytes": 251044,
+      "sha256": "d595d864f714df89dbd1d15054a28c37c34a41047a0cfa9b9d2d110c9c13a01f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-2-page-0.png",
+      "bytes": 198522,
+      "sha256": "b09b788ef710cada83322f83512b27636755135677e444eefc261c5cabc9f676",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-result-reader-page-0.png",
+      "bytes": 232974,
+      "sha256": "3ecc88fcc095f38fdda8bcaed4b06578dc321f1cd4260895a9a9ce1d0f4b428a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-final-state.png",
+      "bytes": 193414,
+      "sha256": "1f17ccff1db5fe7e99d960e802051e46e4f59417ff24c2ca6e1db48f48828605",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "tine-weir-return-view.png",
+      "bytes": 168176,
+      "sha256": "5c327ba5c93c9b55a9091d2b6911c3ff069aa941025a638bba8bce57fe7b53b3",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-cutbank-tine-weir-field.sav.gz",
+        "bytes": 607267,
+        "sha256": "00d3e964adccf130a181ca2c73d1869addf08e5c6c6a77c401a5f6173483b0a9"
+      },
+      "metadata": {
+        "file": "campaign-cutbank-tine-weir-field.json",
+        "bytes": 409,
+        "sha256": "0407ae4e89c9ba8147e2f742133563787829e256a7c84e674d48fcbebaa4877e"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 5315,
+      "hp": "21/41",
+      "zone": "Overworld.13.7.0",
+      "nativeReceipt": "tine-native-f5-f6"
+    }
+  ]
+}

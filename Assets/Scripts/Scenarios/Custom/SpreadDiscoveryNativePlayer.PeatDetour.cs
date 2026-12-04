@@ -20,10 +20,13 @@ namespace CavesOfOoo.Scenarios.Custom
         string _peatTimberMode;
         bool PeatDetourBaseline => _peatTimberMode == "peat-timber-baseline";
         bool PeatOldFrame => PeatDetourBaseline || _peatTimberMode=="peat-timber-baseline-return";
+        bool PeatVersionMatches(string text) => PeatOldFrame
+            ? !text.Contains("pot with a coiled tube") && !text.Contains("North Shed")
+            : text.Contains("pot with a coiled tube") && text.Contains("North Shed") && text.Contains("oil lamp");
         bool PeatFollows => _peatTimberMode == "peat-timber-detour";
         string[] PeatDetourChecks => (PeatDetourBaseline ? new[]{"peat_sill_hatchet"} : Array.Empty<string>())
             .Concat(new[]{"peat_timber_fork", "peat_four_boards", "tine_weir_quote", "tine_weir_field_result", "peat_original_job"})
-            .Concat(PeatFollows ? new[]{"peat_case_reward","peat_steam_operation"} : Array.Empty<string>()).ToArray();
+            .Concat(PeatFollows ? new[]{"peat_case_reward","peat_steam_operation","peat_original_torch_fueled"} : Array.Empty<string>()).ToArray();
         bool PeatDetourEvidence => new[]{"peat-original-frame","peat-frame-reader-page-0","peat-frame-salvage-quote",
             "tine-weir-hand-quote","tine-weir-final-state"}.All(HasYardCapture)
             && HasYardCapture("peat-four-boards-on-the-frame") && (!PeatFollows || HasYardCapture("peat-earned-oil"));
@@ -44,6 +47,39 @@ namespace CavesOfOoo.Scenarios.Custom
                     fluid=e.GetPart<LiquidVesselPart>()?.LiquidId,volume=e.GetPart<LiquidVesselPart>()?.Volume}).ToArray(),
                 recent=MessageLog.GetRecent(6).ToArray()});
             WriteReport();
+        }
+
+        IEnumerator PeatTimberStep(int x,int y,string stage)
+        {
+            yield return CloseNormal();
+            Require(_localInputs<1000,"finite local hauling inputs");
+            var actor=Player;var from=At;var to=Zone.GetCell(x,y);
+            int beforeEnergy=Energy,beforeTick=Tick,speed=actor.GetStatValue("Speed",100);
+            int quoted=WalkingFootingPart.EntrySurcharge(to);
+            string label="peat-walk-"+stage,marker=Mark(label);
+            yield return WetHurlerUntilDeath(Tap(Direction(x-from.X,y-from.Y)),actor);
+            if(WetHurlerDead(actor))
+            {
+                WetHurlerFatalWindow(actor,label,marker,beforeEnergy,beforeTick,speed);
+                yield return Capture("peat-traveler-fell");
+                Require(false,"the traveler fell during "+stage);
+            }
+            yield return CloseNormal();
+            var rows=Window(marker);
+            bool entered=At==to;
+            int charged=entered?quoted:0;
+            if(!entered && beforeTick==Tick && beforeEnergy==Energy && !rows.Any(r=>r.ActorId==actor.ID && r.Category=="turn" && r.Kind=="End"))
+            {
+                _observations.Add(new{phase="peat-unpaid-block",stage,x,y,tick=Tick,at=At.X+","+At.Y,recent=MessageLog.GetRecent(6).ToArray()});
+                yield break;
+            }
+            bool paid=ReferenceEquals(actor,Player) && actor.GetStatValue("Speed",100)==speed
+                && DensityCampaignNativeEvidence.TryClock(rows,marker,actor.ID,"local",beforeEnergy-charged,Energy,Tick-beforeTick,speed,out _lastClock);
+            _windows.Add(new{label,kind="local",marker,beforeEnergy,afterEnergy=Energy,beforeTick,afterTick=Tick,
+                from=from.X+","+from.Y,to=x+","+y,entered,quoted,charged,paid,receipt=_lastClock,rows});
+            Require(paid,"exact cost of the paid native move or contact at "+x+","+y);
+            _localInputs++; _completedTurns+=_lastClock.CompletedTurns; _pureClock+=_lastClock.PureClock;
+            Observe(label);
         }
 
         IEnumerator PeatTripApproach(Entity target,string label)
@@ -108,8 +144,7 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return WorldAction(frame,"Examine");yield return CutbankReadAndClose("peat-frame-reader");
             _observations.Add(new{phase="peat-timber-frame-reader",owner=frame.ID,tick=Tick,text=_readerText});
             string clue=NormalizeText(_readerText);
-            bool mark=clue.Contains("pot with a coiled tube") && clue.Contains("North Shed");
-            Require(mark!=PeatOldFrame,"the ordinary frame reader matches the selected baseline or revised source");
+            Require(PeatVersionMatches(clue),"the ordinary frame reader matches the selected baseline or revised source");
             var resultLog=new List<string>();
             MessageLog.OnMessage+=resultLog.Add;
             try { yield return PeatSalvageVisit("peat-frame"); }
@@ -119,7 +154,7 @@ namespace CavesOfOoo.Scenarios.Custom
             // The accepted harvest deposits all four here. Capture before any further input or menu.
             _observations.Add(new{phase="peat-after-frame-action",tick=Tick,carriedTimber=Packed(TineTimber),harvestMark,messages=resultLog});
             yield return Capture("peat-four-boards-on-the-frame");
-            Require(harvestMark!=PeatOldFrame,"the paid timber action displays the expected result for this version");
+            Require(PeatVersionMatches(after),"the paid timber action displays the expected result for this version");
             bool boards=Packed(TineTimber)==4 && TineStakes==0 && TineHatchet?.ID=="10179";
             Check("peat_four_boards",boards);Require(boards,"all four original lengths reached the pack, with no prefabricated stake");
             PeatTripLog("four boards in hand");
@@ -195,13 +230,28 @@ namespace CavesOfOoo.Scenarios.Custom
                 if(place==null){result="No stand beside the visible heat source offered an ordinary set-down.";continue;}
                 yield return FieldSetDown(kit,place.X,place.Y,"peat-set-down-earned-still");
                 string command="SettleLiquid|oil|9873|12";
-                yield return PumpLessonOpen(still,command,WorldMenuLayout.Process,"peat-heat-offer");
-                var row=SillMenu.SingleOrDefault(a=>a.Command==command && !a.IsDisabled);
-                if(row!=null)
+                yield return PumpLessonOpen(still,"SettleLiquid|",WorldMenuLayout.Process,"peat-heat-offer-"+source.ID);
+                var parent=SillMenu.SingleOrDefault(a=>a.Command==command || a.WorldMenuOptions?.Any(o=>o.Action.Command==command)==true);
+                if(parent!=null)
                 {
+                    var menu=_input.WorldActionMenuUI;
+                    int index=SillMenu.IndexOf(parent);
+                    for(int n=0;(int)Field(menu,"_cursorIndex")!=index;n++)
+                    {
+                        Require(n<=SillMenu.Count,"reach the offered mire batch using the menu cursor");
+                        yield return Tap((int)Field(menu,"_cursorIndex")<index?Key.DownArrow:Key.UpArrow);
+                    }
+                    for(int n=0;menu.HighlightedAction?.Command!=command;n++)
+                    {
+                        Require(n<(parent.WorldMenuOptions?.Count??0),"the actual process choices include settling to oil");
+                        yield return Tap(Key.RightArrow);
+                    }
+                    var row=menu.HighlightedAction;
+                    Require(row.Command==command && !row.IsDisabled,"the live selected product is oil in the original flask");
+                    yield return Capture("peat-oil-selected");
                     _observations.Add(new{phase="peat-real-heat",tick=Tick,still=kit,source=source.ID,source.BlueprintName,
                         sourceAt=sc.X+","+sc.Y,stand=place.X+","+place.Y,row.Display,row.Hint,natural=NaturalHeat.IsSource(source),fuelBefore=source.GetPart<FuelPart>()?.FuelMass});
-                    yield return Paid(MenuAction(command),"local","settle the twelve mire in the recovered still");
+                    yield return Paid(Tap(Key.Enter),"local","settle the twelve mire into selected oil in the recovered still");
                     heatId=source.ID;result="Settled the original twelve mire into three oil.";
                     _observations.Add(new{phase="peat-heat-after-use",tick=Tick,source=source.ID,fuelAfter=source.GetPart<FuelPart>()?.FuelMass});
                     Require(PumpVessel("9873") is {LiquidId:"oil",Volume:3} && PumpVessel("10242") is {LiquidId:"brine",Volume:12},
@@ -215,20 +265,19 @@ namespace CavesOfOoo.Scenarios.Custom
                 Require(Owns(Player,still),"the same portable still is carried for the return to Tine");
                 if(heatId!=null)break;
             }
+            bool fueled=false;
             if(heatId!=null)
             {
-                var torch=PumpBag("5af19e50c1904d1bae18f0978a67e61a");
+                var torch=PumpBag(PumpLamp);
                 var fuel=torch?.GetPart<FuelPart>();
-                var refill=InventorySystem.GetActions(Player,flask).FirstOrDefault(a=>!a.IsDisabled &&
-                    a.Command.StartsWith("RefuelVesselTorch|",StringComparison.Ordinal) && a.Command.Split('|').Contains(torch?.ID));
-                if(refill!=null && fuel!=null)
-                {
-                    float oldFuel=fuel.FuelMass;
-                    yield return Paid(ItemAction(flask,refill.Command),"local","use the earned oil in the original torch");
-                    _observations.Add(new{phase="peat-oil-used",tick=Tick,torch=torch.ID,oldFuel,newFuel=fuel.FuelMass,oilLeft=PumpVessel("9873")?.Volume});
-                    Require(fuel.FuelMass>oldFuel && PumpVessel("9873").Volume<3,"the original torch gained fuel from settled oil");
-                }
+                float beforeFuel=fuel?.FuelMass ?? 0;
+                yield return TrayRefuel(fieldOil:true);
+                fueled=fuel!=null && Owns(Player,torch) && fuel.FuelMass>beforeFuel && PumpVessel("9873") is {LiquidId:"oil",Volume:2};
+                _observations.Add(new{phase="peat-oil-used",tick=Tick,torch=torch?.ID,beforeFuel,newFuel=fuel?.FuelMass,
+                    oilLeft=PumpVessel("9873")?.Volume,fueled});
+                if(fueled) yield return Capture("peat-torch-fueled");
             }
+            Check("peat_original_torch_fueled",fueled);
             _observations.Add(new{phase="peat-shed-opportunity",depart,returned=Tick,paid=_localInputs-inputs,atlas=_mapSteps-map,
                 bornInCase=kit,cord=cord.ID,heat=heatId,result,boards=Packed(TineTimber),stillInPack=Owns(Player,still)});
             Check("peat_steam_operation",heatId!=null);PeatTripLog("field operation before the return to Tine");
