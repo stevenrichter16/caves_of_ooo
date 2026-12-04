@@ -12,6 +12,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [6 · A reason to leave something growing](runs/01-newcomer/attempt-01/REPORT-06.md) | The drover’s invitation to take honey prompted the player to plant a crop in return. |
 | [7 · The same bear on the way out](runs/01-newcomer/attempt-01/REPORT-07.md) | The player chose peaceful passage and returned from the Salt-Vault to harvest. |
 | [8 · The merchant died before I could buy a flask](runs/01-newcomer/attempt-01/REPORT-08.md) | A failed rescue changed how the player approached the next bird. A flask recipe revived an old promise. |
+| [9 · Hallun remembers the gremlin](runs/01-newcomer/attempt-01/REPORT-09.md) | An unsuccessful oven repair gave way to the player’s first closed case. The reward gave the player another reason to return to the oven. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
