@@ -13,3 +13,5 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [7 · The same bear on the way out](runs/01-newcomer/attempt-01/REPORT-07.md) | The player chose peaceful passage and returned from the Salt-Vault to harvest. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
+
+A separate fresh visitor played the interruption study from a copy of the Slip fixture. Their two sessions, unprompted return action, screenshots and full debrief are in [A visitor comes back for Maren](runs/visitor-a/attempt-01/REPORT.md).
