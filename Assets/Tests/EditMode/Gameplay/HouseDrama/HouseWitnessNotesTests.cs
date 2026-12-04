@@ -174,11 +174,14 @@ namespace CavesOfOoo.Tests
         {
             var slip = village;
             var slipHolt = holt;
+            if (player.GetPart<BrainPart>() == null) player.AddPart(new BrainPart());
+            slipHolt.GetPart<BrainPart>().CurrentZone = slip;
             Assert.True(slipHolt.ApplyEffect(new RecruitedEffect(player), player, slip));
             var gantry = village = SettlementRuntime.ActiveZone = new Zone("Overworld.7.8.0");
             Assert.True(slip.TryTransferEntityTo(player, gantry, 5, 5));
             ZoneTransitionSystem.TransitPartyMembers(player, slip, gantry, 5, 5);
-            Assert.AreSame(gantry, slipHolt.SpatialZone);
+            Assert.NotNull(gantry.GetEntityCell(slipHolt));
+            Assert.Null(slip.GetEntityCell(slipHolt));
             var localHolt = Person("Scribe", "SilencedHelper", "holt", 5, 6);
             var localMaren = Person("Merchant", "NamedAntagonist", "maren", 7, 5);
             localMaren.GetPart<BrainPart>().Stay(68, 3);
@@ -211,7 +214,8 @@ namespace CavesOfOoo.Tests
             Assert.That(HouseWitnessNotes.Read(player).Count, Is.EqualTo(2));
             Assert.True(gantry.TryTransferEntityTo(player, slip, 5, 5));
             ZoneTransitionSystem.TransitPartyMembers(player, gantry, slip, 5, 5);
-            Assert.AreSame(slip, slipHolt.SpatialZone);
+            Assert.NotNull(slip.GetEntityCell(slipHolt));
+            Assert.Null(gantry.GetEntityCell(slipHolt));
             village = SettlementRuntime.ActiveZone = slip;
             corvin = slip.GetAllEntities().Single(e => e.ID == corvin.ID);
             var homeAccount = HouseWitnessNotes.ForZone(player, slip).Single();
