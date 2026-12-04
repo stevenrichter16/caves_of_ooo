@@ -10,6 +10,8 @@
 
 **What, if anything, would you come back to do?** “If somebody in Sill told me where the well keeper lives, I’d go knock on that door. As it stands, I’d leave the game here. I’ve already walked around asking, and the last time I drew water my character just drank it and said it was cool.” This is conditional interest at the end of directed play.
 
+**At the next invitation, 14:36 UTC,** the player left Continue untouched. “I can remember what the keeper is supposed to help with, but I still couldn’t say which door I’d walk to. I don’t feel like making another lap of Sill.” They consulted neither personal record and the ledger shows zero game keys. Their stated willingness to return if given directions remains untested. [Continue screen](media/after-outing-30-continue.png) · [Full return entry](JOURNAL.txt#L664)
+
 - **Preserve** the specific materials named on a damaged object and the contextual actions on carried materials. The earlier success with clay gave the player a concrete experiment to try with sand when conversation leads ran out.
 - **Problem** “draw water” led the player to expect a sample they could inspect. Selecting it immediately made the character drink from a source they had personally marked dangerous.
 - **Next check** observe fresh players who independently approach this well. Record what they think the action will do before they choose it. If players who want to inspect or fill a container drink unintentionally, test “Drink from the well” for the current action. If they already expect drinking and are confused only by the cool-water response at a fouled well, test feedback about the water’s condition first.
