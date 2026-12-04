@@ -18,6 +18,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [12 · Looking back for Hallun](runs/01-newcomer/attempt-01/REPORT-12.md) | Two journeys left the player looking for Hallun. Finding him below a local stair led them to equip his spear. |
 | [13 · One tonic for each of us](runs/01-newcomer/attempt-01/REPORT-13.md) | Hallun’s spear ended the first fight together. The player returned to town and bought medicine for both of them. |
 | [14 · Bringing Hallun home](runs/01-newcomer/attempt-01/REPORT-14.md) | After Hallun died underground, the player carried him home, named his spear and laid it beside his bed. |
+| [15 · A yellow mark beside the well](runs/01-newcomer/attempt-01/REPORT-15.md) | Mending Vellin’s oven drew the player into the well dispute. When the keeper proved hard to find, they used their repair sand to mark the bad water. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
