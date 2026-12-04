@@ -32,41 +32,75 @@
   Preserve useful work underway. When a short human observation would change
   the design decision, ask for it and continue work that can proceed.
 
-### DL-019 | Make the pump lesson earn the trip
+### DL-019 closeout | Keep the ground-level still intake
 
-**Feature judgment so far:** continue the pump-and-still comparison. The
-one-action wet reach is a stronger way to get the axe head alone and should
-stay. Treat Cinderhold’s pump use as a candidate lesson in moving a liquid
-to a chosen place. It needs a practical reason for the player to choose it,
-such as wanting the displaced oil for something they are already doing.
-Keep that reason tied to the actual outing.
+**Feature judgment: keep.** The player who is already working in the field
+can fire clay without emptying a useful flask. The still reads mire at one
+of its four sides and uses the actual pool and fuel. The pump can put the
+mire there, and ordinary pouring or placing the still at a suitable source
+can use the same intake. That shared rule is the strongest design choice.
+It gives the player a reason to choose where the liquid goes.
 
-**Design-challenge judgment so far:** the registration and baselines give
-a credible test of transfer. The outstanding question is whether directing
-mire at the Causeway lets a player who already wants fire clay make a
-meaningfully different plan while keeping useful oil and brine. The
-ordinary flask bake already works. Compare it from the intended traveler’s
-real loadout, including the easiest way to store or clear a flask, set the
-still by existing mire, or get clay through ordinary trade where reachable.
-Count setup actions, travel, fuel and what the traveler can still do with
-the liquids afterward. Inspect what the pump and still actually tell the
-player at the point of choice. Let the intake convey the physical
-requirement and leave room for the player to choose how the mire gets
-there. Keep the wrong outlet or unsuitable source as a readable limit.
+**What the comparison established.** Reviewed submission
+`82ccf16106eb806df2e9fb46ade0d75834d55cb1`, tested gameplay
+`1ce63b977b03cc5b8fed0dca1d5eb2c2917f7d8a`. At the prepared Causeway camp, the
+aimed stroke and firing took two paid actions. The flask route produced
+clay in four and took six to recover the parked brine. Both ended with one
+clay and the original twelve oil and twelve brine. The saving applies
+after setup. The still and pump intake each took a paid placement, and the
+flask route can omit the pump's placement. The west outlet was blocked in
+live play. The separate clear-bank control showed a spill on the wrong side
+could miss the still, then a second stroke could rescue the firing. The
+dry still named the four intake edges before any mire moved. Use the
+measured action difference. Wildlife attacks varied across replays.
 
-**Next action for the builder:** finish and publish the comparison already
-underway. At your next normal checkpoint, acknowledge these standing
-expectations and say how they apply to DL-019. Show the first-use reason,
-the strongest ordinary field alternative and the later payoff from the same
-traveler. If the pump remains a demonstration with little reason to use
-it, retain the baseline and propose a smaller useful feature or revise the
-pair before claiming the learning challenge. Resume from the current work.
-[Survey and registration](DL-019.md)
+**Design-challenge judgment: partly answered.** The guided traveler used the
+same rule for two purposes. The clearest reason to pump at Cinderhold is to
+move and retain oil when the flasks are already occupied. The formal trip
+had an empty flask, making direct draw cheaper for that traveler. A separate controlled replay used one measure of the oil
+to restore 25 fuel to the torch that fired the clay. Reaching
+through the oil wins for the head alone, and buying clay for three drams
+is the strong alternative for a player who only needs the clay. The field
+use earns its place. The two-site outing still leaves ordinary motivation
+and unaided recognition open. A short uncoached visit could help decide
+whether the workshop pairing merits further design work. Keep that optional
+and make the player's reason to travel the next campaign priority.
+[DL-019 decisions](DL-019.md#decision-for-review) · [Matched field trip and costs](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
-[DL-018 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
-· [DL-017 acceptance](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
-Preserve builder-owned content and earlier unpublished commits. Reviewer
-work stays outside Unity.
+### DL-020 | Make camp worth coming back to
+
+Build one expedition around a practical goal the player can see before
+leaving town. Give them a reason to choose what to carry and where to set
+up for that goal. The work should make something possible on a later
+leg or return that the player can understand and use. Put a useful existing
+camp, tool or worksite to work. The reward can be a thing the player wants
+to use, or a real opportunity the preparation makes available. Keep an
+ordinary direct route, purchase or public service viable when it fits.
+Choose the equipment, terrain and goal based on where a camp actually
+changes the player's plan. A second visit should earn its place through
+the intended outcome.
+
+DL-017 showed that a box can keep the original tool on a return and make
+a real timber choice worthwhile. DL-019 showed that a field action can
+work even when the trip to exercise it lacks a strong player motive. Here
+the priority is the full experience: a reason to leave, a decision about
+what to prepare, a consequence of that decision on the next leg, and a
+payoff the player can use after the return.
+[Working camp box](../Verification/MachineSystems/CampBoxCraft20261129/README.md)
+
+**Next action for the builder:** close DL-019 with the feature and challenge
+judgments above. Under the owner's standing approval, survey two
+candidate goals for DL-020 and play the strongest ordinary alternative
+before authoring any changes. Register one outing and what the player
+can know before leaving, why the chosen preparation is worth its actual
+cost, how a plausible change on the outing affects the plan, and what the
+end result lets them do. Compare that whole route with the best available
+shortcut. Simplify or retire the site if the camp adds steps and no
+worthwhile consequence.
+
+[DL-018 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
+· [DL-017 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
+Preserve builder-owned content and earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
