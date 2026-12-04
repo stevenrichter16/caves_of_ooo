@@ -13,6 +13,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [7 · The same bear on the way out](runs/01-newcomer/attempt-01/REPORT-07.md) | The player chose peaceful passage and returned from the Salt-Vault to harvest. |
 | [8 · The merchant died before I could buy a flask](runs/01-newcomer/attempt-01/REPORT-08.md) | A failed rescue changed how the player approached the next bird. A flask recipe revived an old promise. |
 | [9 · Hallun remembers the gremlin](runs/01-newcomer/attempt-01/REPORT-09.md) | An unsuccessful oven repair gave way to the player’s first closed case. The reward gave the player another reason to return to the oven. |
+| [10 · What one piece of clay was worth](runs/01-newcomer/attempt-01/REPORT-10.md) | The player spent their oven clay on a flask and turned lichen from an earlier expedition into a frost-quenched dagger. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
