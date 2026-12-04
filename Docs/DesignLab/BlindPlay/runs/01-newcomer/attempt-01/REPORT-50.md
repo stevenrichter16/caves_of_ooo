@@ -1,0 +1,13 @@
+# Outing 50 · A room for the night and a road out of Gantry
+
+The study requested this sitting after the traveler had [declined the previous invitation](REPORT-49.md). They reread their notebook and journal. Their first step was west toward the white-clad innkeeper to ask about sleeping while they waited for Nesset. The destination and stopping point were theirs. [First step](media/230433-578243-toward-innkeeper.png) · [Player’s reason](JOURNAL.txt#L1114)
+
+**One rest changed what they could afford.** Nerrel offered rest until the next time of day for 10 drams. “Ten drams seems worth it to see how much of the guest-right passes while I sleep.” They woke at dusk with full health, 19 drams left and 2,550 ticks of protection, down from 2,652. They could afford another rest. Instead they asked for wilderness news. “I understood dusk and I understood the ten drams I spent. When I looked at the guest-right timer, I still couldn’t tell how many times I’d have to sleep before Nesset wanted to see me.” [Rest offer](media/230450-556410-nerrel-s-welcome.png) · [Result](media/230454-000160-paying-for-rest.png) · [Switch to news](JOURNAL.txt#L1120) · [After playing](JOURNAL.txt#L1131)
+
+**“Fallow fields” gave them a reason to leave.** Nerrel had several reports. The traveler picked an old wayhouse because “maybe whoever lived there planted something I could grow.” They chose to remember it, then opened Field Notes themselves to see whether the directions were there. Alongside an old grain delivery, they found Nerrel’s name, a destination one east and six south of Gantry, and the warning that the report was unconfirmed. They stopped indoors at dusk. Asked what would bring them back, they wanted to visit the fields and take a seed home if they found one. They have yet to make the trip. [Reports offered](media/outing-50-report-list.png) · [Why this one](JOURNAL.txt#L1122) · [Recovered directions](media/230526-948404-travel-notes.png) · [Full journal and closing answer](JOURNAL.txt#L1128)
+
+- **Preserve** the choice of sourced, uncertain reports. A player who cared about growing things could recognize a lead of their own and carry away usable directions.
+- **Problem** the rest offer and the guest-right countdown use different units. The player paid for a rest to understand the relationship and still could not use the result to plan.
+- **Next check** at a neutral return, record the first world action before any reminder. Heading toward Turnbank or independently recovering its directions would support the report as a reason to return. Choosing something else would leave this outing as evidence of curiosity and an immediately usable note.
+
+[What held this traveler’s attention across 50 outings](MILESTONE-50.md)
