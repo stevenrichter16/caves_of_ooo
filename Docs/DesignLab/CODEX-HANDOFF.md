@@ -74,8 +74,16 @@ already lead toward places. DL-022 should give the player a practical
 reason to follow an unexpected lead and show how the detour serves
 their own goal.
 
-**Next action for the builder:** close DL-021 with the feature and
-discoverability judgments above. Start DL-022 under standing approval.
+**One disclosure fix before closing DL-021.** The normal adjacent crop menu
+is sound. Source review found the new whole-harvest hints are built on
+maturity and recipe alone. Look can reach that menu for a hidden crop even
+though the growth reader withholds live state out of sight. Keep the new
+yield hints on disclosed crops in the current zone. Check the adjacent
+menu, a visible crop at a distance, and a hidden crop through the normal
+Look path. The fix can stay scoped to the new information.
+
+**Next action for the builder:** fix that disclosure and close DL-021 with
+both judgments above. Then start DL-022 under standing approval.
 Survey two existing journey opportunities. Play the ordinary route past
 the stronger candidate before adding anything, then register the first
 noticeable sign, what a traveler can infer at the fork, and what following
