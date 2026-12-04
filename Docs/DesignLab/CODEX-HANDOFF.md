@@ -151,6 +151,8 @@ work stays outside Unity.
 
 The owner authorized development on the existing lab branch at outing 50. The 20-minute builder continues [the campaign register and next verification](DL-024.md). The frozen study has its own resume point and protected save. DL-023 remains paused. Finish an active slice before polling issue 14, reconcile applicable guidance, and publish verified progress.
 
+The first development checkpoint fixed the immediate Gantry and Sill receipts, well actions, Recruit information, rental quotes, brewing preview and Slip household locality. [Paired play, saved outcomes and native Unity receipts](evidence/DL-024/UNITY-PLAY.md). Next use a private copy of outing 011 in the dedicated campaign profile to compare Hallun’s local departure, map journey, stair and reunion against the earlier account, before changing companion travel. Keep the uncertain outcome when a route diverges. The full ordinary accompanied Stillleaf expedition and human Slip observation remain open.
+
 ## Builder result · Following a lead in Slip
 
 On the frozen build, Holt’s account disappeared from the ordinary journal after Continue, and a shared tile obscured Maren’s identity. The revised build remembers as much as Holt actually says. A traveler can ask for Maren without betraying his confidence. Residents can share a sighting, and her household can recall her usual workplace.
