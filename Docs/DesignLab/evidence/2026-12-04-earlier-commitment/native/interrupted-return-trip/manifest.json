@@ -1,0 +1,90 @@
+{
+  "run": "a3b5cded26d940329a02f2e0dde42414",
+  "mode": "gantry-filter-five",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "gantry_open_fork",
+    "gantry_selected_count",
+    "gantry_actual_job",
+    "gantry_original_custody"
+  ],
+  "unmet": [
+    "gantry_weighing",
+    "gantry_later_outcome"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 93076,
+    "sha256": "3317b606f57d30d0f8c55bf7067232ec785b16009300c6637d3ace0393a34128",
+    "originalBytes": 2295440,
+    "originalSha256": "93f4ac57975e9e02900c1c57b2f61cc4e1f9af754c9ba733e391155c3c6678ff"
+  },
+  "screenshots": [
+    {
+      "file": "gantry-selected-count.png",
+      "bytes": 326346,
+      "sha256": "3fd7758a1869e6c34975d6c84531327702900cf905095d0931f02cc3a6905d43",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-five-signature.png",
+      "bytes": 238215,
+      "sha256": "428376d8a7d2443d7e3f7b47535cbf88fe88e60186063b7ccb9d29a0439285a8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-job-terms.png",
+      "bytes": 198285,
+      "sha256": "d6a0c7639bb2a940f3e9a603015aadd9688381c062875db10c4769bf600d0e89",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-accept-request.png",
+      "bytes": 202223,
+      "sha256": "8876fc154d06502c152b63c9aa2665290a96a623cdb10ecdc2f330e60ab58c26",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-field-choice.png",
+      "bytes": 195981,
+      "sha256": "9a1ccad81b0ab229f9fd1b513b257265894836bad98bf72b1dfb62c0c0f61879",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-take-sealed-parcel.png",
+      "bytes": 188559,
+      "sha256": "89918ea850ca0344cb74d76613bbded366d4b0275900b8038858c76fb2de402c",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-lodge-sealed-sack.png",
+      "bytes": 249098,
+      "sha256": "979be6aae63a5eaf4a7ee62af8f2aae8c95c4e269cc8efd3dbf632c4296f1066",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-working-price.png",
+      "bytes": 268010,
+      "sha256": "d89e0bfe8d8817c80a812a4002ad72c9891d41270fb626064f2f69587de6cdd9",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-merchant-cannot-deliver.png",
+      "bytes": 226324,
+      "sha256": "efb0e99d7e351eb39b28dabbb346084d71910a8717a07b524c4d4ff6f6a92990",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": []
+}

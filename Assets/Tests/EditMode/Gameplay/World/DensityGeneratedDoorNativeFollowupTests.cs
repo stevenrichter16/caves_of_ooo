@@ -25,6 +25,24 @@ namespace CavesOfOoo.Tests
         [TearDown]public void Cleanup(){isolation?.Dispose();foreach(var pair in saved){pair.dictionary.Clear();foreach(var e in pair.entries)pair.dictionary.Add(e.Key,e.Value);}saved.Clear();typeof(HouseDramaLoader).GetField("_loaded",Static).SetValue(null,loaded);}
         void Register(string role)
         {var data=new HouseDramaData{ID="DoorContextProbe",NpcRoles=new List<NpcRoleData>{new NpcRoleData{Id="door-npc",Role=role,Alive=true}}};HouseDramaLoader.Register(data);HouseDramaRuntime.RegisterDrama(data);}
+        [Test]
+        public void GantryServicesRemainUniqueAlongsideTheActualHouseDramaCast()
+        {
+            HouseDramaLoader.LoadAll();
+            foreach (var drama in HouseDramaLoader.GetAll()) HouseDramaRuntime.RegisterDrama(drama);
+            var zone = new OverworldZoneManager(factory, 64).GetZone(GantryCompositionTests.Id);
+            foreach (var role in new[] { (blueprint: "Merchant", cast: "NamedAntagonist"), (blueprint: "Scribe", cast: "SilencedHelper") })
+            {
+                var residents = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == role.blueprint).ToArray();
+                Assert.AreEqual(2, residents.Length);
+                Assert.AreEqual(1, residents.Count(e => e.GetPart<HouseDramaPart>()?.NpcRole == role.cast));
+                Assert.AreEqual(1, GantryCompositionTests.ServiceCount(zone, role.blueprint));
+                var duplicate = factory.CreateEntity(role.blueprint);
+                Assert.True(zone.AddEntity(duplicate, 40, 12));
+                Assert.AreEqual(2, GantryCompositionTests.ServiceCount(zone, role.blueprint), "An extra ordinary service is still detected.");
+            }
+        }
+
         [TestCase("RisingInheritor",true)][TestCase("RisingInheritor",false)]
         [TestCase("DiminishedHead",true)][TestCase("DiminishedHead",false)]
         [TestCase("NamedAntagonist",true)][TestCase("NamedAntagonist",false)]

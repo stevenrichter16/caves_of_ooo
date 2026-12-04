@@ -70,12 +70,21 @@ namespace CavesOfOoo.Tests
             var m=new OverworldZoneManager(Factory(),seed);var pipeline=CinderholdCompositionTests.Pipeline(m,Id);
             Assert.AreEqual(1,pipeline.Builders.OfType<GantryCompositionBuilder>().Count());Assert.AreEqual(1,pipeline.Builders.OfType<GantryProfileBuilder>().Count());Assert.AreEqual(1,pipeline.Builders.OfType<GantryArrivalReservationBuilder>().Count());
             Assert.IsFalse(pipeline.Builders.OfType<RiverChunkBuilder>().Any());Assert.IsTrue(pipeline.Builders.OfType<VillagePopulationBuilder>().Single().RespectInteriorReservations);
-            var z=m.GetZone(Id);foreach(var bp in new[]{"Merchant","Quartermaster","Scribe","Innkeeper","GantryRegistrar","TentRightHost"})Assert.AreEqual(1,z.GetAllEntities().Count(e=>e.BlueprintName==bp),bp);
+            var z=m.GetZone(Id);foreach(var bp in new[]{"Merchant","Quartermaster","Scribe","Innkeeper","GantryRegistrar","TentRightHost"})Assert.AreEqual(1,ServiceCount(z,bp),bp);
             Assert.AreEqual(1,z.GetCell(40,12).Objects.Count(e=>e.BlueprintName=="Well"));Assert.IsFalse(z.GetAllEntities().Any(e=>e.HasPart<LiquidPoolPart>()));
             foreach(var actor in z.GetAllEntities().Where(e=>e.HasPart<BrainPart>()||e.HasTag("Creature")).ToArray())z.RemoveEntity(actor);
             var seen=DrownedLedgerCompositionTests.DryReach(z);DrownedLedgerCompositionTests.AssertFourDirections(seen);
             for(int y=0;y<25;y++)for(int x=0;x<80;x++)if(!z.GetCell(x,y).BlocksMovement())Assert.IsTrue(seen.Contains((x,y)),"Late pocket "+x+","+y);
         }
+        internal static int ServiceCount(Zone zone, string blueprint)
+        {
+            // These two authored story roles share a blueprint with a fixed village service.
+            string storyRole = blueprint == "Merchant" ? "NamedAntagonist" : blueprint == "Scribe" ? "SilencedHelper" : null;
+            return zone.GetReadOnlyEntities().Count(actor => actor.BlueprintName == blueprint
+                && (storyRole == null || actor.GetPart<HouseDramaPart>()?.NpcRole != storyRole
+                    || actor.GetProperty("SettlementId") == zone.ZoneID));
+        }
+
         [TestCase("GantryTimberWall","Wood",false)][TestCase("GantryRegistryDesk","Wood",false)]
         [TestCase("GantryExchangeCounter","Wood",true)][TestCase("GantryWayboard","Wood",false)]
         public void NewFixturesAreNativeDestructibleOwnersWithHonestMaterials(string bp,string material,bool storage)

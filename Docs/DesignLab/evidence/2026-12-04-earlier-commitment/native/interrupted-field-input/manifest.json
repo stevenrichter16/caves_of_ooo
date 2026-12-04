@@ -1,0 +1,55 @@
+{
+  "run": "349cdece591945b9bcd54c509552e729",
+  "mode": "gantry-filter-five",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "gantry_open_fork",
+    "gantry_selected_count",
+    "gantry_actual_job"
+  ],
+  "unmet": [
+    "gantry_original_custody",
+    "gantry_weighing",
+    "gantry_later_outcome"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 81130,
+    "sha256": "81f5f8d7f0387f349b60434180c087fc81e8f9a32dee94995c91458d27eebd62",
+    "originalBytes": 2184364,
+    "originalSha256": "6a99b6f0c1cfcfdc3c51a5a8c9791f5c97bbcb985c8ed5d9a4d0008ccb29229a"
+  },
+  "screenshots": [
+    {
+      "file": "gantry-selected-count.png",
+      "bytes": 326349,
+      "sha256": "12a55e6ab7039ad0b328ecc702d4f6750bda32b46aac77bd1169cf9ee1fa5189",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-five-signature.png",
+      "bytes": 238215,
+      "sha256": "428376d8a7d2443d7e3f7b47535cbf88fe88e60186063b7ccb9d29a0439285a8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-job-terms.png",
+      "bytes": 197874,
+      "sha256": "2a4d69904a64d2724c6e72f66ccf8988d66cbd959e4f025b7666e0896a9e7c50",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-accept-request.png",
+      "bytes": 201628,
+      "sha256": "d30587a702e6e0b2049d9a3524536954e9e207e7f3cde1995ecb09f2e17fc538",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": []
+}
