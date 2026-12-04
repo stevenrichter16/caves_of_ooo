@@ -20,18 +20,35 @@ namespace CavesOfOoo.Core
             && (well.ParentEntity.GetPart<LiquidPoolPart>() != null || well.Stock >= 0);
         static int Water(WellPart well) => well.ParentEntity.GetPart<LiquidPoolPart>()?.Volume ?? well.Stock;
         static bool ValidMeteredDebt(Entity actor) => HydrationReliefReceipt.ValidContext(actor);
+        static bool IsFouled(WellPart well, Zone zone)
+        {
+            var marker = well.ParentEntity.GetPart<WellSitePart>();
+            var manager = SettlementManager.Current;
+            return marker != null && marker.SettlementId == zone.ZoneID && manager != null
+                && manager.TryGetExistingSite(marker.SettlementId, marker.SiteId, out var site)
+                && site.Stage == RepairStage.Fouled;
+        }
+
         internal static void AddAction(Entity actor, WellPart well, Zone zone, InventoryActionList rows)
         {
             if (rows == null || !Available(actor, well, zone)) return;
-            if (!IsMetered(well)) { rows.AddAction("Draw water", "draw water", LegacyCommand, 'w', 20, time: ActionTime.Free); return; }
+            string condition = IsFouled(well, zone) ? "The cracked filter leaves the water bitter. " : "";
+            if (!IsMetered(well))
+            {
+                int stock = Water(well);
+                string supply = stock < 0 ? "" : $" Uses 1 of {stock} available.";
+                rows.AddActionWithHint("Draw water", "drink water", LegacyCommand,
+                    condition + "Drink here to relieve thirst." + supply, 'w', 20, time: ActionTime.Free);
+                return;
+            }
             if (!ValidMeteredDebt(actor)) return;
             int debt = actor.GetEffect<ParchedEffect>()?.Stacks ?? 0;
             if (debt < 0 || debt > ParchedEffect.MaxStacks) return;
             int units = Math.Min(Water(well), Math.Max(1, debt));
             string command = MeteredPrefix + units.ToString(CultureInfo.InvariantCulture) + "|" + debt.ToString(CultureInfo.InvariantCulture);
-            string hint = "Uses " + units + " water " + (units == 1 ? "unit" : "units") + " of " + Water(well) + " available; "
+            string hint = condition + "Uses " + units + " water " + (units == 1 ? "unit" : "units") + " of " + Water(well) + " available; "
                 + (debt == 0 ? "there is no parch to relieve" : "relieves " + Math.Min(units, debt) + " of " + debt + " levels of parch") + ". One action.";
-            rows.AddActionWithHint("Draw water", "draw water (" + units + (units == 1 ? " unit)" : " units)"), command, hint, 'w', 20, time: ActionTime.OneAction);
+            rows.AddActionWithHint("Draw water", "drink water (" + units + (units == 1 ? " unit)" : " units)"), command, hint, 'w', 20, time: ActionTime.OneAction);
         }
         internal static bool Available(Entity actor, WellPart well, Zone zone)
         {
@@ -95,9 +112,23 @@ namespace CavesOfOoo.Core
                     && owner.GetPart<LiquidPoolPart>() == pool
                     && (pool != null ? pool.Volume == volume - units : well.Stock == stock - (stock > 0 ? units : 0)));
                 tx.AfterCommit(() => LiquidVesselService.PublishCommittedPoolDraw(zone, owner, pool, sourceCell));
-                tx.AfterCommit(() => MessageLog.Add(metered ? "You drink " + units + (units == 1 ? " unit" : " units") + " of water."
-                    + (relief.Relieved == 0 ? "" : " (" + relief.Relieved + (relief.Relieved == 1 ? " level" : " levels") + " of parch relieved.)")
-                    : thirst != null ? "You draw cool water and drink until the parch lets go." : "You drink. The well water is cool."));
+                tx.AfterCommit(() =>
+                {
+                    string message;
+                    if (metered)
+                    {
+                        message = $"You drink {units} " + (units == 1 ? "unit" : "units") + " of water.";
+                        if (relief.Relieved > 0)
+                            message += $" ({relief.Relieved} " + (relief.Relieved == 1 ? "level" : "levels") + " of parch relieved.)";
+                    }
+                    else
+                        message = thirst != null ? "You drink until the parch lets go." : "You drink.";
+                    if (IsFouled(well, zone))
+                        message += " The water tastes bitter.";
+                    else if (!metered && thirst == null)
+                        message += " The well water is cool.";
+                    MessageLog.Add(message);
+                });
                 tx.AfterCommit(() => CavesOfOoo.Diagnostics.Diag.Record("furniture", "WaterDrawn", actor, owner,
                     new { curedParched = thirst != null && relief.Relieved == stacks, relievedStacks = relief.Relieved, metered,
                         finiteUnitsSpent = pool != null || stock > 0 ? units : 0, stockLeft = well.Stock }));

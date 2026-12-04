@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
                 +"|"+p.Volume.ToString(CultureInfo.InvariantCulture)+"|"+p.Capacity.ToString(CultureInfo.InvariantCulture);
             string hint="Draws "+amount+" water units into this flask ("+(p.Volume+amount)+"/"+p.Capacity+"). "
                 +(stock==-1?"This well has its ordinary renewing supply.":"The source holds "+stock+" units; the draw leaves "+(stock-amount)+".")+" One action.";
-            actions.AddActionWithHint("FillWellFlask","draw "+amount+" water into flask from "+source.GetDisplayName(),command,hint,'\0',19,false,ActionTime.OneAction)
+            actions.AddActionWithHint("FillWellFlask",$"fill {vessel.GetDisplayName()} with {amount} water from {source.GetDisplayName()}",command,hint,'\0',19,false,ActionTime.OneAction)
                 .AtEntity(zone,source).InGroup(ToolGroups.Fill);
         }
         internal static bool TryAct(Entity actor,Entity vessel,Zone zone,string command,InventoryTransaction tx)

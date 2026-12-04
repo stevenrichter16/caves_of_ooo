@@ -54,6 +54,21 @@ namespace CavesOfOoo.Tests
         public void ReplacementOrMovementRefusesWithoutOverwritingIndependentState(string kind)
         {var w=Well();var f=Flask(0);After(()=>{if(kind=="source"){w.RemovePart(w.GetPart<WellPart>());w.AddPart(new WellPart{Stock=7});}if(kind=="vessel"){f.RemovePart(f.GetPart<LiquidVesselPart>());f.AddPart(new LiquidVesselPart{Volume=5,LiquidId="water"});}if(kind=="physics"){f.RemovePart(f.GetPart<PhysicsPart>());f.AddPart(new PhysicsPart{Takeable=true,InInventory=Actor});}if(kind=="liquid"){f.GetPart<LiquidVesselPart>().LiquidId="oil";f.GetPart<LiquidVesselPart>().Volume=2;}if(kind=="source-move")Zone.MoveEntity(w,20,10);});Assert.False(Act(f,Row(f)));Assert.AreEqual(kind=="vessel"?5:kind=="liquid"?2:0,Units(f));Assert.AreEqual(kind=="source"?7:3,w.GetPart<WellPart>().Stock);if(kind=="source-move")Assert.AreEqual(20,Zone.GetEntityCell(w).X);}
         [Test] public void RealCellMenuNamesRecipientAndDeclaresOneAction()
-        {Well();var f=Flask(0);var row=CellMenu(11,10).Single(a=>a.Command.StartsWith("FillWellFlask|"));Assert.AreSame(f,row.Via);Assert.AreEqual(ActionTime.OneAction,row.Time);Assert.True(ChooseRow(row,11,10));Assert.AreEqual(3,Units(f));}
+        {
+            var well = Well();
+            var flask = Flask(0);
+            var row = CellMenu(11,10).Single(a => a.Command.StartsWith("FillWellFlask|"));
+            StringAssert.StartsWith("fill ", row.Display);
+            StringAssert.Contains(flask.GetDisplayName(), row.Display);
+            StringAssert.Contains(well.GetDisplayName(), row.Display);
+            StringAssert.Contains("3/12", row.Hint);
+            Assert.AreSame(flask, row.Via);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(3, well.GetPart<WellPart>().Stock);
+            Assert.AreEqual(0, Units(flask));
+            Assert.True(ChooseRow(row,11,10));
+            Assert.AreEqual(3, Units(flask));
+            Assert.AreEqual(0, well.GetPart<WellPart>().Stock);
+        }
     }
 }

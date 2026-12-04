@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
         /// <summary>How to use a flask (the owner, 2026-11-21). The "right now" line is built from the rows the pack menu shows for it (fill, pour, douse, coat).</summary>
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Press C, then point toward a nearby pool and choose Fill. At a well, choose Draw water into flask.");
+            guide.How.Add("Press C, then point toward a nearby pool and choose Fill. At a well, choose Fill for the flask you want to carry the water in.");
             guide.How.Add("Choose Pour or Pour one on your square or one beside you.");
             if (HasOilContents(ParentEntity, allowEmpty: false))
                 guide.How.Add("Use the flask to refuel an unlit torch in your pack. At a hearth, choose Feed coals.");

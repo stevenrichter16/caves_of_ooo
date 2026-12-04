@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 
@@ -218,6 +219,41 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, requests.Count, "Should emit one aura start request");
             Assert.AreEqual(AsciiFxRequestType.AuraStart, requests[0].Type);
             Assert.AreEqual(AsciiFxTheme.WellFouled, requests[0].Theme);
+        }
+
+        [TestCase(RepairStage.Fouled, true)]
+        [TestCase(RepairStage.TemporarilyPurified, false)]
+        [TestCase(RepairStage.StableRepair, false)]
+        public void WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, bool bitter)
+        {
+            var well = CreateWellEntity(stage);
+            well.ID = "well";
+            well.AddPart(new PhysicsPart { Takeable = false });
+            well.AddPart(new WellPart { Stock = 2 });
+            var player = CreatePlayer();
+            player.ID = "traveler";
+            player.AddPart(new PhysicsPart());
+            _zone.AddEntity(well, 10, 10);
+            _zone.AddEntity(player, 10, 11);
+            var rows = new InventoryActionList();
+            var menu = GameEvent.New("GetInventoryActions");
+            menu.SetParameter("Actions", (object)rows);
+            menu.SetParameter("Actor", (object)player);
+            menu.SetParameter("Zone", (object)_zone);
+            well.FireEvent(menu);
+            var drink = rows.Actions.Single(a => a.Command == "DrawWaterAtWell");
+            StringAssert.StartsWith("drink", drink.Display);
+            Assert.AreEqual(bitter, drink.Hint.Contains("bitter"));
+            Assert.AreEqual(2, well.GetPart<WellPart>().Stock);
+            var select = GameEvent.New("InventoryAction");
+            select.SetParameter("Command", drink.Command);
+            select.SetParameter("Actor", (object)player);
+            select.SetParameter("Zone", (object)_zone);
+            well.FireEvent(select);
+            Assert.True(select.Handled);
+            Assert.AreEqual(1, well.GetPart<WellPart>().Stock);
+            Assert.AreEqual(bitter, MessageLog.GetLast().Contains("bitter"));
+            Assert.AreEqual(stage, _manager.GetSite(SettlementId, SiteId).Stage);
         }
 
         private Entity CreateWellEntity(RepairStage stage)

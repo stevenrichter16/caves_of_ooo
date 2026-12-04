@@ -190,7 +190,7 @@ namespace CavesOfOoo.Tests
             string overview = Section(document, UseGuides.Heading).OverviewText;
             StringAssert.Contains(contents, overview);
             StringAssert.Contains("Fill", overview);
-            StringAssert.Contains("Draw water into flask", overview);
+            StringAssert.Contains("At a well, choose Fill", overview);
             StringAssert.Contains("Pour or Pour one", overview);
             Assert.That(overview.Contains("unlit torch"), Is.EqualTo(fuels));
             Assert.That(overview.Contains("Feed coals"), Is.EqualTo(fuels));
