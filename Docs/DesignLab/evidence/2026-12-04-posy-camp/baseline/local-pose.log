@@ -1,0 +1,68 @@
+[Log] [Conversation] Loaded 80 conversations from 31 files.
+[Log] [StoryletRegistry] Loaded 23 storylet(s).
+start c6079358f8fc4e4d83fd8416612932e3 t16590 Overworld.5.9.0 (39, 11) hp=40 zoneActors=2477 cash=66
+[Log] [StoryletRegistry] Loaded 23 storylet(s).
+[Log] [FactionLoader] Loaded 15 factions.
+source_gear=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,HealingTonic#2706x2,DriedMeat#2707x2,HandSieve#7203x1,HandBellows#7204x1,DryKnotflaxChaff#9281x1,GodRecipeBook#11859x1
+possible outdoor patch Overworld.11.12.0 cached=False plants=?
+possible outdoor patch Overworld.8.12.0 cached=False plants=?
+PHYSICAL STOCK merchant#14500 
+PHYSICAL STOCK the hermit#14484 
+PHYSICAL STOCK Kessil Amberturn, villager#14468 
+PHYSICAL STOCK Perris Palespan, quartermaster#14433 
+PHYSICAL STOCK Perris Reedcurve, scribe#14450 
+PHYSICAL STOCK Tavelle Roseangle, innkeeper#14459 
+PHYSICAL STOCK Dovelle Reedcurve, merchant#14418 
+PHYSICAL STOCK Perris Amberturn, elder#14412 
+PHYSICAL STOCK Tavelle Stillarch, villager#14477 
+PHYSICAL STOCK Kessil Softbend, villager#14463 
+PHYSICAL STOCK worried baker#14481 
+PHYSICAL STOCK villager#14497 
+PHYSICAL STOCK elder#14491 
+PHYSICAL STOCK Kessil Reedcurve, tinker#14445 
+PHYSICAL STOCK scribe#14507 
+PHYSICAL STOCK Nerissa Reedcurve, villager#14473 
+ELDER 14412 (60, 9) Perris Amberturn, elder
+ELDER 14491 (66, 17) elder
+walk Overworld.5.9.0 39,11 -> (59, 8) steps=21
+talk True
+t=16800 (59, 8) hp=40 cash=66 xp=30 regard=0 held=0 reported=0
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [Is something wrong here?] // [What troubles this place?] // [Let's trade.] // [Attack]
+PRESS [Is something wrong here?]
+t=16800 (59, 8) hp=40 cash=66 xp=30 regard=0 held=0 reported=0
+TEXT Stop there. No, there; the light has you now. The east composition has waited a season for its last piece. The piece is cast and the resin is spent, and a cast left open to the air turns the colour of old teeth. Two measures of pitchpod resin would finish it. Lacking resin, there is still the gap; it would hold a person for one evening. She has been watching how you hold your shoulders.
+
+- Bring two measures of pitchpod resin to seal the last piece.
+
+- Stand in the composition yourself for an evening, placed where she wants you.
+ROWS [I'll see to it.] // [I won't finish it. I'm telling you so.] // [Back] // [Let's trade.] // [Attack]
+PRESS [I'll see to it.]
+t=16800 (59, 8) hp=40 cash=66 xp=30 regard=0 held=0 reported=0
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [About the unfinished composition...] // [What troubles this place?] // [Let's trade.] // [Attack]
+PRESS [About the unfinished composition...]
+t=16800 (59, 8) hp=40 cash=66 xp=30 regard=0 held=0 reported=0
+TEXT "Any word on it?"
+
+[ ] Bring the elder of Posy two measures of pitchpod resin (you carry 0 of 2)
+[ ] Be held in the east composition for an evening
+ROWS [Stand where she places you, until the light goes] // [I'm giving this up. I'm telling you so.] // [Back] // [Let's trade.] // [Attack]
+PRESS [Stand where she places you, until the light goes]
+t=16800 (59, 8) hp=40 cash=66 xp=30 regard=0 held=1 reported=0
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [About the unfinished composition...] // [What troubles this place?] // [Let's trade.] // [Attack]
+t=16810 (59, 8) hp=40 cash=66 xp=30 regard=8 held=1 reported=0
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [About the unfinished composition...] // [What troubles this place?] // [Let's trade.] // [Attack]
+t=16810 (59, 8) hp=40 cash=66 xp=30 regard=8 held=1 reported=0
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [It's done: the unfinished composition.] // [What troubles this place?] // [Let's trade.] // [Attack]
+PRESS [It's done: the unfinished composition.]
+t=16810 (59, 8) hp=40 cash=66 xp=30 regard=8 held=1 reported=0
+TEXT "Finished. Do not look at it yet. Walk to the well, turn, and then look."
+ROWS [Glad to help.] // [Let's trade.] // [Attack]
+PRESS [Glad to help.]
+t=16810 (59, 8) hp=40 cash=86 xp=80 regard=8 held=1 reported=1
+TEXT Live and drink, wanderer. I am the elder of this village. What brings you to these parts?
+ROWS Tell me about this place. // I could use some supplies. // Farewell. // [Let's trade.] // [Attack]

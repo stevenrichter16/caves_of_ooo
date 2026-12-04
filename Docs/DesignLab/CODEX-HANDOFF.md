@@ -106,7 +106,7 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 ## Current campaign · DL-020
 
-**IN_PROGRESS.** The survey compares a town’s need for repair material with a camp that catches provisions during another errand. The builder is replaying direct town solutions before registering an expedition. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
+**IN_PROGRESS.** The Posy expedition is registered after playing the direct town alternatives. Compare preparing a second pitchpod harvest for the traveler’s cloak with posing for the artist and gathering once. Count the complete trip and check whether a closer bed removes the need for a distant camp. [Registration](DL-020.md) [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
 
 ## DL-019 · Accepted within the demonstrated scope
 

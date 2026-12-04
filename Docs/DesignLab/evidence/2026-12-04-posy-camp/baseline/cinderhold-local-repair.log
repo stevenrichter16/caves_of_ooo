@@ -1,0 +1,43 @@
+start c6079358f8fc4e4d83fd8416612932e3 t6180 Overworld.6.6.0 (58, 6) hp=33 zoneActors=2244 cash=17
+SOURCE abd909f9d8ac0644ab505e03c68fe6f6a5bf1cb0b2186bdb1b0bca2c581a1bad cached town True pack WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,LiquidFlask#9873x1,SilverSand#10241x1,LiquidFlask#10242x1,PeatMalletHeadComponent#15129x1,KnotflaxCord#15127x1,CampStill#15138x1,Torch#5af19e50c1904d1bae18f0978a67e61ax1,HandPump#15189x1,CampPumpIntake#15194x1,CampGuard#15195x1,GodRecipeBook#18119x1,DriedMeat#20405x1,CinderhookAxeHeadComponent#20437x1
+live local trader count 14
+container 20403 Chest at (29, 4) locked=False owned False/False contents 20406 Torch x1
+container 20403 Chest at (29, 4) locked=False owned False/False contents 20407 InkVial x1
+container 18884 Crate at (65, 7) locked=False owned False/False contents 20441 IronSpikeComponent x1
+container 18884 Crate at (65, 7) locked=False owned False/False contents 20442 DryClaySpoil x1
+LIVE OFFER Merchant#20466 at (21, 6) HealingTonic#20467 x2 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Merchant#20466 at (21, 6) FireClay#20475 x1 liquid= volume= tender=Drams chat=True one=3 accepted_row=True refusal=
+LIVE OFFER Quartermaster#20480 at (23, 7) HealingTonic#20481 x1 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Quartermaster#20480 at (23, 7) IronSpikeComponent#20483 x1 liquid= volume= tender=Drams chat=True one=20 accepted_row=True refusal=cannot_afford
+LIVE OFFER Elder#20525 at (24, 19) HealingTonic#20526 x1 liquid= volume= tender=Drams chat=True one=34 accepted_row=True refusal=cannot_afford
+LIVE OFFER Elder#20461 at (27, 20) HealingTonic#20462 x2 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Villager#20516 at (30, 6) HealingTonic#20569 x1 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Innkeeper#20507 at (53, 4) HealingTonic#20563 x1 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Weaponsmith#20417 at (55, 7) OakHaftComponent#20425 x2 liquid= volume= tender=Drams chat=True one=19 accepted_row=True refusal=cannot_afford
+LIVE OFFER Weaponsmith#20417 at (55, 7) LeatherBindingComponent#20426 x3 liquid= volume= tender=Drams chat=True one=19 accepted_row=True refusal=cannot_afford
+LIVE OFFER Weaponsmith#20417 at (55, 7) BracedHaftComponent#20435 x1 liquid= volume= tender=Drams chat=True one=57 accepted_row=True refusal=cannot_afford
+LIVE OFFER Weaponsmith#20417 at (55, 7) SalvagedTimber#20553 x1 liquid= volume= tender=Drams chat=True one=7 accepted_row=True refusal=
+LIVE OFFER Merchant#20535 at (61, 19) HealingTonic#20536 x1 liquid= volume= tender=Drams chat=True one=34 accepted_row=True refusal=cannot_afford
+LIVE OFFER Merchant#20535 at (61, 19) Torch#20540 x1 liquid= volume= tender=Drams chat=True one=7 accepted_row=True refusal=
+LIVE OFFER Merchant#20535 at (61, 19) FireMoss#20541 x1 liquid= volume= tender=Drams chat=True one=14 accepted_row=True refusal=
+LIVE OFFER Scribe#20497 at (63, 20) InkVial#20499 x5 liquid= volume= tender=Drams chat=True one=24 accepted_row=True refusal=cannot_afford
+LIVE OFFER Villager#20511 at (64, 21) HealingTonic#20513 x1 liquid= volume= tender=Drams chat=True one=36 accepted_row=True refusal=cannot_afford
+LIVE OFFER Scribe#20545 at (65, 6) InkVial#20546 x2 liquid= volume= tender=Drams chat=True one=23 accepted_row=True refusal=cannot_afford
+LIVE OFFER Tinker#20490 at (66, 8) IronSpikeComponent#20491 x1 liquid= volume= tender=Drams chat=True one=20 accepted_row=True refusal=cannot_afford
+LIVE OFFER Tinker#20490 at (66, 8) CampFishTrap#20493 x1 liquid= volume= tender=Drams chat=True one=131 accepted_row=True refusal=cannot_afford
+elder 20525 grid=(24, 19) state=Offerable
+walk Overworld.6.6.0 58,6 -> (23, 18) steps=36
+accept= along=Working
+walk Overworld.6.6.0 23,18 -> (64, 6) steps=42
+SPARE 20441 get=True
+walk Overworld.6.6.0 64,6 -> (56, 6) steps=8
+smith give=48 want=38 refuse=
+postsmith cash=27 stock=WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,LiquidFlask#9873x1,SilverSand#10241x1,LiquidFlask#10242x1,PeatMalletHeadComponent#15129x1,KnotflaxCord#15127x1,Torch#5af19e50c1904d1bae18f0978a67e61ax1,HandPump#15189x1,CampPumpIntake#15194x1,CampGuard#15195x1,GodRecipeBook#18119x1,DriedMeat#20405x1,CinderhookAxeHeadComponent#20437x1,IronSpikeComponent#20441x1,OakHaftComponent#7a5371701b7748ae9148b4f788d5c768x1,LeatherBindingComponent#50975767bfa542f9ad6d6e948af80caax1
+walk Overworld.6.6.0 56,6 -> (65, 8) steps=9
+tinker want=20 refuse=
+walk Overworld.6.6.0 65,8 -> (40, 7) steps=25
+site PlaceSiteMend PlaceSiteRepair|Lasting 
+mend True wallet=7
+walk Overworld.6.6.0 40,7 -> (23, 18) steps=18
+report state=Reportable command= wallet=57 xp=0 moves=138
+post WateringGrimoire#2700x1,CandyCarrotSeed#2701x4,EmberwheatSeed#2702x2,LiquidFlask#9873x1,SilverSand#10241x1,LiquidFlask#10242x1,PeatMalletHeadComponent#15129x1,KnotflaxCord#15127x1,Torch#5af19e50c1904d1bae18f0978a67e61ax1,HandPump#15189x1,CampPumpIntake#15194x1,CampGuard#15195x1,GodRecipeBook#18119x1,DriedMeat#20405x1,CinderhookAxeHeadComponent#20437x1

@@ -1,5 +1,7 @@
 # Development design laboratory
 
+DL-020 compares ways to finish a cast in Posy and lacquer the traveler’s cloak. [Survey and registered expedition](DL-020.md)
+
 The reviewer kept DL-019’s still intake and judged the learning challenge partly answered. At the Causeway, aiming mire at a field still made the same clay as a flask route in two paid actions versus six. Both kept the workshop oil and the traveler’s brine. A merchant offered one clay for three drams. [Decisions and outstanding teaching question](DL-019.md#decision-for-review) · [Field comparison](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
 The reviewer accepted DL-018 within its registered scope. Trimming the fallen cart saved its leather. After the harness burned, the player could leave or use the loosened wheel to open the original strongbox. [Campaign](DL-018.md) · [Three playable choices](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
