@@ -85,8 +85,8 @@
       "Faction": "TentRight",
       "Tier": 1,
       "Title": "The Torn Guest-Cloth",
-      "Pitch": "Sit. There is water. There was shade. The guest-cloth has torn through, and a guest under a torn cloth is not under the oath. I do not ask your business. I ask a cloth: a good cloak will serve, and a stake to peg it. The guest bowl is low as well; whatever fills it is enough.",
-      "Thanks": "There is water. There is shade. Sit.",
+      "Pitch": "Sit. There is water. There was shade. The guest-cloth has torn through, and a guest under a torn cloth is not under the oath. I do not ask your business. I ask a cloth: a good cloak will serve, and a stake to peg it. Or see to the guest bowl instead. Four raw starapples fill it, all at once, so there is one for each place. Keep roasted fruit for your own supper. Either kindness is enough.",
+      "Thanks": "There is water, and a place for you at my fire. Sit.",
       "Requires": [
         {
           "Key": "IfNotPlaceSiteStage",
@@ -116,11 +116,12 @@
         {
           "Id": "bowl",
           "Kind": "Supply",
-          "Label": "Fill the guest bowl with four starapples while the cloth is down.",
-          "Objective": "Fill the guest bowl at Gantry",
+          "Label": "Instead, give me four raw starapples together for the guest bowl.",
+          "Objective": "Or give the host four raw starapples together for the guest bowl",
           "Supply": {
             "Blueprint": "Starapple",
-            "Count": 4
+            "Count": 4,
+            "AcknowledgeOnReceipt": true
           },
           "Outcome": [
             {

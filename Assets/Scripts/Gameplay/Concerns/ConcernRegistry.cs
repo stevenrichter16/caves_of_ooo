@@ -121,6 +121,39 @@ namespace CavesOfOoo.Concerns
             return list;
         }
 
+        /// <summary>Credit only a committed, lasting repair. On Continue, check saved repairs
+        /// against active work objectives to catch saves made before their first world step.</summary>
+        public static void AcknowledgeRepairs(Entity player, string settlementId = null, string siteId = null)
+        {
+            var quests = StoryletPart.Current;
+            var settlements = SettlementManager.Current;
+            if (player == null || quests == null || settlements == null || NarrativeStatePart.Current == null) return;
+            foreach (var concern in ordered)
+            {
+                string id = QuestIdFor(concern.Id);
+                if (quests.GetQuestState(id)?.CurrentStageIndex != 0) continue;
+                string zone = PlaceSites.ZoneIdOf(concern.Place);
+                if (settlementId != null && zone != settlementId) continue;
+                var work = StoryletRegistry.FindQuest(id)?.Stages[0];
+                if (work == null) continue;
+                foreach (var objective in work.Objectives)
+                {
+                    bool alreadyRepaired = objective.Triggers.Exists(trigger =>
+                    {
+                        if (trigger.Key != "IfPlaceSiteStage" && trigger.Key != "IfPlaceSiteMethod") return false;
+                        var path = trigger.Value?.Split(':');
+                        return path?.Length == 3 && path[0] == concern.Place && (siteId == null || siteId == path[1])
+                            && settlements.TryGetExistingSite(zone, path[1], out var site) && site.Stage >= RepairStage.StableRepair;
+                    });
+                    if (alreadyRepaired && ConversationPredicates.CheckAll(objective.Triggers, null, player))
+                    {
+                        quests.FinishObjective(id, objective.ID, player);
+                        break;
+                    }
+                }
+            }
+        }
+
         /// <summary>Every problem that would make a concern unplayable, one line each.</summary>
         public static List<string> Lint(ConcernData c, EntityFactory factory)
         {

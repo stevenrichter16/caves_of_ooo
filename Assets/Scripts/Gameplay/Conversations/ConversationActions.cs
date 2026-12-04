@@ -302,9 +302,14 @@ namespace CavesOfOoo.Core
                 }
                 else
                 {
-                    if (cost > 0 && !Ledger.TryDebit(listener, cost, "concord-repair-contract", out _)) return "insufficient_drams";
-                    if (!manager.ApplyRepairMethod(zoneId, parts[1], RepairMethodId.Contracted, listener))
-                    { if (cost > 0) Ledger.TryCredit(listener, cost, "concord-repair-refund", out _); return "repair_refused"; }
+                    var payment = new Inventory.InventoryTransaction();
+                    try
+                    {
+                        if (cost > 0 && !Ledger.StageDebit(listener, cost, "concord-repair-contract", payment)) return "insufficient_drams";
+                        if (!manager.ApplyRepairMethod(zoneId, parts[1], RepairMethodId.Contracted, listener, payment)) return "repair_refused";
+                        payment.Commit();
+                    }
+                    finally { payment.Rollback(); }
                 }
                 PlayerReputation.Modify("SaccharineConcord", 5);
                 manager.RefreshActiveZonePresentation(SettlementRuntime.ActiveZone);

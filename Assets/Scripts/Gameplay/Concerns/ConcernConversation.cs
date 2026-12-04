@@ -162,7 +162,7 @@ namespace CavesOfOoo.Concerns
             switch (parts[0])
             {
                 case "pitch": return PitchNode(c, speaker, listener);
-                case "status": return StatusNode(c, speaker, listener);
+                case "status": return StateOf(c, speaker, listener) == State.Reportable ? ReportNode(c) : StatusNode(c, speaker, listener);
                 case "report": return ReportNode(c);
                 case "carriage-offer":
                 case "carriage-worker":
@@ -418,15 +418,23 @@ namespace CavesOfOoo.Concerns
             var (c, a) = Resolve(arg);
             if (c == null) return "unknown_concern";
             if (a == null || !a.HasSupply) return "no_supply";
-            if (StateOf(c, speaker, listener) != State.Working) return "not_working";
-            if (IsDone(c, a)) return "already_done";
+            var state = StateOf(c, speaker, listener);
+            if ((state == State.Working || state == State.Reportable) && IsDone(c, a)) return "already_done";
+            if (state != State.Working) return "not_working";
             if (!string.IsNullOrEmpty(a.Supply.MaterialGrade)) return "material_supply_requires_quote";
             if (a.Supply.MeasuredUnitsPerItem != 0) return "measured_supply_requires_quote";
             if (!ConcernItems.TakeCarried(listener, a.Supply.Blueprint, a.Supply.Count)) return "short";
             NarrativeStatePart.Current?.SetFact(ConcernRegistry.DoneFact(c.Id, a.Id), 1);
             MessageLog.Add("You hand over " + a.Supply.Count + " " + SplitWords(a.Supply.Blueprint).ToLowerInvariant() + ".");
             Record("SupplyHanded", speaker, c, a.Id);
-            ConversationManager.CurrentNode = StatusNode(c, speaker, listener);
+            if (a.Supply.AcknowledgeOnReceipt)
+            {
+                string questId = ConcernRegistry.QuestIdFor(c.Id);
+                var objective = StoryletRegistry.FindQuest(questId)?.Stages[0].Objectives.Find(obj => obj.ID == a.Id);
+                if (objective != null && ConversationPredicates.CheckAll(objective.Triggers, null, listener))
+                    StoryletPart.Current.FinishObjective(questId, a.Id, listener);
+            }
+            ConversationManager.CurrentNode = BuildNode("status|" + c.Id, speaker, listener);
             return null;
         }
 

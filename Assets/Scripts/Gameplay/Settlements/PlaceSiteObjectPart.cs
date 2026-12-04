@@ -273,7 +273,7 @@ namespace CavesOfOoo.Core
                 var siteBefore = manager.SnapshotSite(_zoneId, SiteId); var receipt = InventoryTransferSnapshot.Capture(pack); string zoneId = _zoneId, siteId = SiteId;
                 tx.Do(null, () => { receipt.Restore(); manager.RestoreSite(zoneId, siteBefore); });
                 string result = null;
-                if (!receipt.Apply(() => (result = manager.RepairPlaceSite(zoneId, siteId, lasting, actor)) == null) || !receipt.ClaimChanges(tx, actor, command))
+                if (!receipt.Apply(() => (result = manager.RepairPlaceSite(zoneId, siteId, lasting, actor, tx)) == null) || !receipt.ClaimChanges(tx, actor, command))
                 { CavesOfOoo.Diagnostics.Diag.Record("furniture", "SiteRepairRefused", actor: actor, target: owner, payload: new { place = Place, site = SiteId, code = result ?? "payment_refused" }); return false; }
                 if (own) tx.Commit();
                 return true;

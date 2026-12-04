@@ -174,6 +174,8 @@ namespace CavesOfOoo.Core
             if (whilePresent) MessageLog.Add(finished);
             else state.AddPendingMessage(finished);
             RaiseSiteChanged(state.SettlementId, site);
+            if (this == Current)
+                Concerns.ConcernRegistry.AcknowledgeRepairs(Storylets.StoryletPart.LocalPlayer, state.SettlementId, site.SiteId);
             return true;
         }
 
@@ -243,7 +245,7 @@ namespace CavesOfOoo.Core
             RaiseSiteChanged(state.SettlementId, site);
         }
 
-        public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player)
+        public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player, InventoryTransaction contractPayment = null)
         {
             PointOfInterest poi = ResolvePoi(settlementId);
             SettlementState state = GetOrCreateSettlement(settlementId, poi);
@@ -425,13 +427,15 @@ namespace CavesOfOoo.Core
                     break;
 
                 case RepairMethodId.Contracted:
-                    // C1: payment is taken by the ContractPlaceRepair action before this runs.
                     if (IsWeirContract(settlementId, siteId)) return false;
                     if (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker)
                     {
                         MessageLog.Add("That is already properly repaired.");
                         return false;
                     }
+                    // Settle the staged price before changing the world. Currency observers
+                    // receive their notification after the site and objective are complete.
+                    contractPayment?.SealAction();
                     site.Stage = RepairStage.StableRepair;
                     site.OutcomeTier = RepairOutcomeTier.Stable;
                     site.ResolvedByMethod = method;
@@ -448,6 +452,8 @@ namespace CavesOfOoo.Core
 
             SyncConditions(state);
             RaiseSiteChanged(settlementId, site);
+            if (site.Stage >= RepairStage.StableRepair && this == Current)
+                Concerns.ConcernRegistry.AcknowledgeRepairs(player, settlementId, siteId);
             return true;
         }
 
@@ -508,7 +514,11 @@ namespace CavesOfOoo.Core
                         && zone.GetEntityCell(player) == cell && WorldLocationContext.For(zone) == world && world.ActiveZone == zone
                         && TryGetExistingSite(settlementId, siteId, out var current) && current == site && current.Stage == stage
                         && !PendingWeirContract(settlementId, siteId).HasValue && PlaceSiteRepairs.HasTool(player, fix));
-                    transaction.AfterCommit(() => ApplyPlaceRepair(state, site, settlementId, lasting, fix));
+                    transaction.AfterCommit(() =>
+                    {
+                        ApplyPlaceRepair(state, site, settlementId, lasting, fix);
+                        if (lasting && this == Current) Concerns.ConcernRegistry.AcknowledgeRepairs(player, settlementId, siteId);
+                    });
                     if (own) transaction.Commit();
                     return null;
                 }
@@ -517,6 +527,12 @@ namespace CavesOfOoo.Core
             foreach (var m in fix.Materials)
                 CavesOfOoo.Concerns.ConcernItems.TakeCarried(player, m.Blueprint, m.Count);
             ApplyPlaceRepair(state, site, settlementId, lasting, fix);
+            if (lasting)
+            {
+                void Acknowledge() { if (this == Current) Concerns.ConcernRegistry.AcknowledgeRepairs(player, settlementId, siteId); }
+                if (transaction == null) Acknowledge();
+                else transaction.AfterCommit(Acknowledge);
+            }
             return null;
         }
 

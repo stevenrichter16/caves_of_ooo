@@ -1048,6 +1048,7 @@ namespace CavesOfOoo
             WirePresentationForLoadedGame();
             GetComponent<InputHandler>()?.RestoreHotbarSelection(state.SelectedHotbarSlot);
 
+            Concerns.ConcernRegistry.AcknowledgeRepairs(_player);
             SettlementRuntime.ReconcileActiveStructurePatches(_zone, _turnManager);
             if (_turnManager != null && !_turnManager.WaitingForInput)
                 _turnManager.ProcessUntilPlayerTurn();

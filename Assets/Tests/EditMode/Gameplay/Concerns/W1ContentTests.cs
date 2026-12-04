@@ -273,15 +273,16 @@ namespace CavesOfOoo.Tests
             Assert.That(weir.RelapseAtTurn, Is.Null);
         }
 
-        private sealed class TineDebitObserver : Part
+        private sealed class ContractDebitObserver : Part
         {
             internal Action Reenter;
             internal int Debits;
+            internal int Price = 45;
 
             public override bool HandleEvent(GameEvent e)
             {
                 if (e.ID == "IntPropertyChanged" && e.GetStringParameter("Name") == TradeSystem.CURRENCY_PROP
-                    && e.GetIntParameter("OldValue") - e.GetIntParameter("NewValue") == 45)
+                    && e.GetIntParameter("OldValue") - e.GetIntParameter("NewValue") == Price)
                 {
                     Debits++;
                     var reenter = Reenter;
@@ -298,7 +299,7 @@ namespace CavesOfOoo.Tests
             var (_, _, elder, _) = ActiveTineForWeirStock();
             int openingPurse = TradeSystem.GetDrams(player);
             string nested = null;
-            var observer = new TineDebitObserver
+            var observer = new ContractDebitObserver
             {
                 Reenter = () => nested = ConversationActions.ExecuteRequired("ContractPlaceRepair", elder, player, TineWeirContract)
             };
@@ -367,6 +368,7 @@ namespace CavesOfOoo.Tests
 
             turn = due;
             Assert.False(manager.SettlementManager.AdvanceSettlement(TineZone, turn));
+            Assert.AreEqual(2, Approach(TineWeirConcern), "the completed work is credited when the crew finishes");
             Tick();
             Assert.AreEqual(RepairStage.StableRepair, weir.Stage);
             Assert.AreEqual(RepairMethodId.Contracted, weir.ResolvedByMethod);
@@ -771,15 +773,134 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("short count", PlaceConsequences.LineFor("Overworld.8.16.0"), "Wellmeet has heard");
         }
 
-        [Test] public void TheGuestClothIsRehungOrTheBowlFilled()
+        [Test] public void GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl()
         {
             var gantry = Place(GantryZone, "TentRightHost"); var host = Who(gantry, "TentRightHost");
             Assert.IsNull(ConcernConversation.Accept(host, player, "gantry.cloth"));
-            Give("Starapple", 4);
+            Give("Starapple", 3); Give("RoastedStarapple", 1);
+            var terms = Status(host, "gantry.cloth");
+            StringAssert.Contains("raw starapples", terms.Text);
+            Assert.False(terms.Choices.Any(choice => choice.GetAction(ConcernConversation.SupplyAction) != null));
+            Assert.AreEqual("short", ConcernConversation.HandSupply(host, player, "gantry.cloth|bowl"));
+            Assert.AreEqual(3, ConcernItems.CountCarried(player, "Starapple"));
+            Give("Starapple", 2);
             Take(host, Status(host, "gantry.cloth"), "Hand over 4");
-            Tick(); Assert.AreEqual(2, Approach("gantry.cloth"));
+            Assert.AreEqual(2, Approach("gantry.cloth"), "the hand-over itself finishes the bowl");
             Assert.True(Holds(GantryZone, "Gantry.GuestBowlFilled"));
-            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage, "the cloth is still down: a different place");
+            Assert.False(Holds(GantryZone, "Gantry.GuestClothHung"));
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
+            StringAssert.DoesNotContain("There is shade", ConversationManager.CurrentNode.Text);
+            Assert.NotNull(ConcernConversation.HandSupply(host, player, "gantry.cloth|bowl"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Starapple"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "RoastedStarapple"));
+        }
+
+        [Test] public void GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost()
+        {
+            var zone = Place(GantryZone, "TentRightHost");
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, zone } }, GantryZone, null);
+            var host = Who(zone, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, "gantry.cloth"));
+            Give("Cloak", 2); Give("OakHaftComponent", 2);
+            int xp = player.GetStat("Experience").BaseValue, standing = PlayerReputation.Get("TentRight");
+            var choice = Choice(Status(host, "gantry.cloth"), "Repair the");
+            Assert.True(ConversationActions.TryExecuteAll(choice.Actions, host, player));
+            Assert.AreEqual(RepairStage.StableRepair, PlaceSites.Site("Gantry", "GuestPole").Stage);
+            Assert.AreEqual(1, Approach("gantry.cloth"), "no step is required");
+            Assert.True(Holds(GantryZone, "Gantry.GuestClothHung"));
+            Assert.False(Holds(GantryZone, "Gantry.GuestBowlFilled"));
+            Assert.AreEqual(standing + 5, PlayerReputation.Get("TentRight"));
+            Assert.AreEqual(xp, player.GetStat("Experience").BaseValue);
+            Assert.False(ConversationActions.TryExecuteAll(choice.Actions, host, player));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Cloak"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "OakHaftComponent"));
+            Tick();
+            Assert.AreEqual(standing + 5, PlayerReputation.Get("TentRight"));
+            Assert.IsNull(ConcernConversation.Report(host, player, "gantry.cloth"));
+            Assert.NotNull(ConcernConversation.Report(host, player, "gantry.cloth"));
+            Assert.AreEqual(xp + 40, player.GetStat("Experience").BaseValue);
+        }
+
+        [Test] public void RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched()
+        {
+            var zone = Place(GantryZone, "TentRightHost");
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, zone } }, GantryZone, null);
+            Assert.IsNull(ConcernConversation.Accept(Who(zone, "TentRightHost"), player, "gantry.cloth"));
+            Give("Cloak", 1); Give("OakHaftComponent", 1);
+            int standing = PlayerReputation.Get("TentRight");
+            var transaction = new InventoryTransaction();
+            try
+            {
+                Assert.IsNull(manager.SettlementManager.RepairPlaceSite(GantryZone, "GuestPole", true, player, transaction));
+                Assert.AreEqual(0, Approach("gantry.cloth"));
+            }
+            finally { transaction.Rollback(); }
+            Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
+            Assert.False(Holds(GantryZone, "Gantry.GuestClothHung"));
+            Assert.AreEqual(standing, PlayerReputation.Get("TentRight"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Cloak"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "OakHaftComponent"));
+        }
+
+        [Test] public void ContinueCreditsASavedRepairedClothOnceWithoutGivingTheReportReward()
+        {
+            var zone = Place(GantryZone, "TentRightHost");
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, zone } }, GantryZone, null);
+            Assert.IsNull(ConcernConversation.Accept(Who(zone, "TentRightHost"), player, "gantry.cloth"));
+            var pole = PlaceSites.Site("Gantry", "GuestPole");
+            pole.Stage = RepairStage.StableRepair;
+            pole.ResolvedByMethod = RepairMethodId.ManualRepair;
+            var world = new Entity { ID = "gantry-before-credit", BlueprintName = "World" };
+            world.AddPart(storylets);
+            world.AddPart(NarrativeStatePart.Current);
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("gantry-before-credit", "ordinary", manager, null, player, world: world).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            player = StoryletPart.LocalPlayer = loaded.Player;
+            StoryletPart.Current = storylets = loaded.World.GetPart<StoryletPart>();
+            NarrativeStatePart.Current = loaded.World.GetPart<NarrativeStatePart>();
+            int xp = player.GetStat("Experience").BaseValue, standing = PlayerReputation.Get("TentRight");
+            Assert.AreEqual(0, Approach("gantry.cloth"));
+            ConcernRegistry.AcknowledgeRepairs(player);
+            ConcernRegistry.AcknowledgeRepairs(player);
+            Assert.AreEqual(1, Approach("gantry.cloth"));
+            Assert.True(Holds(GantryZone, "Gantry.GuestClothHung"));
+            Assert.AreEqual(standing + 5, PlayerReputation.Get("TentRight"));
+            Assert.AreEqual(xp, player.GetStat("Experience").BaseValue);
+        }
+
+        [Test] public void PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern()
+        {
+            var zone = Place(SillZone, "Farmer", "WellKeeper");
+            var farmer = Who(zone, "Farmer"); var keeper = Who(zone, "WellKeeper");
+            Assert.IsNull(ConcernConversation.Accept(keeper, player, "sill.well"));
+            var well = PlaceSites.Site("Sill", "MainWell");
+            well.Stage = RepairStage.StableRepair;
+            well.ResolvedByMethod = RepairMethodId.ManualRepair;
+            Assert.IsNull(ConcernConversation.Accept(farmer, player, "sill.oven"));
+            int money = TradeSystem.GetDrams(player), rep = PlayerReputation.Get("SaccharineConcord");
+            var pay = Choice(Status(farmer, "sill.oven"), "Pay the Concord");
+            string nested = null;
+            var observer = new ContractDebitObserver
+            {
+                Price = 50,
+                Reenter = () => nested = ConversationActions.ExecuteRequired("ContractPlaceRepair", farmer, player, "Sill:VillageOven:50")
+            };
+            player.AddPart(observer);
+            Assert.True(ConversationActions.TryExecuteAll(pay.Actions, farmer, player));
+            Assert.AreEqual("already_repaired", nested);
+            Assert.AreEqual(1, observer.Debits);
+            Assert.AreEqual(RepairMethodId.Contracted, PlaceSites.Site("Sill", "VillageOven").ResolvedByMethod);
+            Assert.AreEqual(2, Approach("sill.oven"));
+            Assert.AreEqual(0, Approach("sill.well"));
+            Assert.False(Status(farmer, "sill.oven").Choices.Any(choice => choice.Text.Contains("Pay the Concord")));
+            Assert.False(ConversationActions.TryExecuteAll(pay.Actions, farmer, player));
+            Assert.AreEqual(money - 50, TradeSystem.GetDrams(player));
+            Assert.AreEqual(rep + 5, PlayerReputation.Get("SaccharineConcord"));
         }
 
         // ════════════════ Sill's arc ════════════════
