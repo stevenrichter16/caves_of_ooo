@@ -105,7 +105,14 @@ namespace CavesOfOoo.Rendering
         {
             var ability = actor?.GetPart<ActivatedAbilitiesPart>()?.GetAbility(abilityId);
             if (ability == null) return null;
-            string details = BuildForSkill(actor, ability.SourcePowerClass);
+            string sourceClass = ability.SourcePowerClass;
+            if (string.IsNullOrEmpty(sourceClass))
+            {
+                // Older ability entries can still be matched to their original skill by ID.
+                var owner = actor.GetPart<SkillsPart>()?.SkillList.Find(skill => skill?.ActivatedAbilityID == abilityId);
+                sourceClass = owner?.GetType().Name;
+            }
+            string details = BuildForSkill(actor, sourceClass);
             var text = new StringBuilder(details ?? ability.DisplayName);
             if (details == null)
                 AppendActivation(text, actor, null, new ActivatedAbilitySpec { TargetingMode = ability.TargetingMode, Range = ability.Range, Cooldown = ability.MaxCooldown });
@@ -148,7 +155,9 @@ namespace CavesOfOoo.Rendering
             else text.Append(spec.TargetingMode == AbilityTargetingMode.SelfCentered ? "centered on you; area and effects as described above."
                 : spec.TargetingMode == AbilityTargetingMode.CursorCell ? "cursor-selected tile within range; confirm to act."
                 : spec.TargetingMode == AbilityTargetingMode.AdjacentCell ? "chosen adjacent cell." : "one of eight directions; shape and interception as described above.");
-            text.Append("\nCooldown: ").Append(spec.Cooldown).Append(" turns after successful use.");
+            text.Append("\nCooldown: ").Append(spec.Cooldown).Append(skill is Persuasion_Recruit
+                ? " turns whether the invitation is accepted or declined."
+                : " turns after successful use.");
         }
 
         static void AppendLiveBuffs(StringBuilder text, Entity actor)

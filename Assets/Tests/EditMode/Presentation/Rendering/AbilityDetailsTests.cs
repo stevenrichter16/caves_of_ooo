@@ -56,6 +56,27 @@ namespace CavesOfOoo.Tests
             Assert.Zero(actor.GetPart<ActivatedAbilitiesPart>().AbilityList.Count);
             Assert.AreEqual(100, actor.GetStatValue("SP"));
         }
+        [Test] public void RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision()
+        {
+            var player = AbilityClarityTestSupport.Actor();
+            var recruit = new Persuasion_Recruit();
+            string shop = AbilityClarityTestSupport.Skill(player, nameof(Persuasion_Recruit));
+            Assert.True(player.GetPart<SkillsPart>().AddSkill(recruit));
+            string owned = AbilityClarityTestSupport.Ability(player, recruit.ActivatedAbilityID);
+            // Older entries have the active skill ID but no tooltip source class.
+            player.GetPart<ActivatedAbilitiesPart>().GetAbility(recruit.ActivatedAbilityID).SourcePowerClass = "";
+            string olderOwned = AbilityClarityTestSupport.Ability(player, recruit.ActivatedAbilityID);
+            foreach (string text in new[] { shop, owned, olderOwned })
+            {
+                Assert.That(text, Does.Contain("declines").IgnoreCase);
+                Assert.That(text, Does.Contain("one turn").IgnoreCase);
+                Assert.That(text, Does.Contain("Cooldown: " + Persuasion_Recruit.COOLDOWN));
+                Assert.That(text, Does.Not.Contain("after successful use").IgnoreCase);
+                Assert.That(text, Does.Contain("Ego"));
+                Assert.That(text, Does.Contain("level").IgnoreCase);
+            }
+        }
+
         [Test] public void PassiveHasFullProseWithoutInventedActiveRangeOrCooldown()
         {
             var actor = AbilityClarityTestSupport.Actor();

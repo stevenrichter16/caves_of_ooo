@@ -4250,6 +4250,7 @@ namespace CavesOfOoo.Rendering
             if ((ability.TargetingMode == AbilityTargetingMode.AdjacentCell || ability.TargetingMode == AbilityTargetingMode.CursorCell || ability.Command=="CommandVault") && targetCell != null)
                 cmd.SetParameter("TargetCell", (object)targetCell);
 
+            long logBeforeCommand = MessageLog.Revision;
             PlayerEntity.FireEvent(cmd);
 
             // Capture all post-fire reads before releasing the rented event.
@@ -4261,7 +4262,9 @@ namespace CavesOfOoo.Rendering
 
             if (!handled)
             {
-                MessageLog.Add("The rite fails to resolve.");
+                // Keep an explicit refusal as the last line the player sees.
+                if (MessageLog.Revision == logBeforeCommand)
+                    MessageLog.Add("The rite fails to resolve.");
                 _lastMoveTime = Time.time;
                 SyncHotbarState();
                 return;

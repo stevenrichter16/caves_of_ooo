@@ -14,7 +14,7 @@
           "Cost": 1,
           "Attribute": "Ego",
           "Minimum": "16",
-          "Description": "Active ability: persuade an adjacent non-hostile creature to join you (d20 + Ego mod vs their level). One companion follows you, fights beside you, and crosses zones with you. 25-turn cooldown.",
+          "Description": "Invite a non-hostile creature beside you to travel and fight with you. Recruit grants one companion slot. Higher Ego helps persuade them. Creatures above your level are harder to sway. Asking costs one turn and no ink. The cooldown starts even if the creature declines. Choosing someone who cannot hear the offer costs nothing.",
           "Foreground": "M",
           "Detail": "m"
         },

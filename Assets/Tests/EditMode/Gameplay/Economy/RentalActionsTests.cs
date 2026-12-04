@@ -523,20 +523,73 @@ namespace CavesOfOoo.Tests
             Assert.That(spear.GetPart<RentalPart>()?.InkPaid, Is.EqualTo(11));
         }
 
-        [TestCase("Overworld.10.14.1", true, true)]
-        [TestCase(TallyCompositionPlan.ZoneID, false, true)]
-        [TestCase(TallyCompositionPlan.ZoneID, true, false)]
-        public void QuartermasterOutsidePreviewScope_PreservesAuthoredDialogue(string zoneId, bool grounded,
-            bool playerListener)
+        [Test]
+        public void VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount()
+        {
+            var player = CreatePlayer(ink: 37);
+            var lessor = CreateDialogueLessor(player, zoneId: "Overworld.10.14.1");
+            var spear = StockLoaner(lessor, "Spear", value: 29);
+            OpenQuartermaster(lessor, player, "Wares");
+            int choice = LoanerChoice("spear");
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("21 Ink, 10 back"));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("lose").IgnoreCase);
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(37));
+            Assert.That(lessor.GetPart<InventoryPart>().Objects, Does.Contain(spear));
+
+            // A changing price must never silently charge a different amount.
+            spear.GetPart<CommercePart>().Value = 41;
+            Assert.That(ConversationManager.SelectChoice(choice), Is.True);
+            Assert.That(ConversationManager.CurrentNode.ID, Is.EqualTo("Wares"));
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(37));
+            choice = LoanerChoice("spear");
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("30 Ink, 15 back"));
+            Assert.That(ConversationManager.SelectChoice(choice), Is.True);
+            Assert.That(player.GetPart<InventoryPart>().Objects, Does.Contain(spear));
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(7));
+            Assert.That(spear.GetPart<RentalPart>().InkPaid, Is.EqualTo(30));
+
+            var pack = player.GetPart<InventoryPart>();
+            Assert.That(pack.RemoveObject(spear), Is.True);
+            Assert.That(ConversationManager.SelectChoice(FindChoice(row => row.Target == "Return")), Is.True);
+            choice = FindChoice(row => row.GetAction("ReturnRentals") != null);
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("No loans"));
+            Assert.That(ConversationManager.SelectChoice(choice), Is.True);
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(7));
+            Assert.That(ConversationManager.SelectChoice(FindChoice(row => row.Target == "Start" && row.GetAction("ReturnRentals") == null)), Is.True);
+            Assert.That(pack.AddObject(spear), Is.True);
+
+            // Its current value no longer sets the refund once it is on loan.
+            spear.GetPart<CommercePart>().Value = 1;
+            Assert.That(ConversationManager.SelectChoice(FindChoice(row => row.Target == "Return")), Is.True);
+            choice = FindChoice(row => row.GetAction("ReturnRentals") != null);
+            Assert.That(ConversationManager.VisibleChoices[choice].Text, Does.Contain("+15 Ink"));
+            Assert.That(ConversationManager.SelectChoice(choice), Is.True);
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(22));
+            Assert.That(lessor.GetPart<InventoryPart>().Objects, Does.Contain(spear));
+        }
+
+        [Test]
+        public void UnplacedQuartermasterCannotChargeForAnUnquotedWeapon()
+        {
+            var player = CreatePlayer(ink: 37);
+            var lessor = CreateDialogueLessor(player, grounded: false);
+            var dagger = StockLoaner(lessor, "Dagger", value: 29);
+            OpenQuartermaster(lessor, player, "Wares");
+            int choice = LoanerChoice("dagger");
+            Assert.That(ConversationManager.SelectChoice(choice), Is.True);
+            Assert.That(ConversationManager.CurrentNode.ID, Is.EqualTo("Wares"));
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(37));
+            Assert.That(lessor.GetPart<InventoryPart>().Objects, Does.Contain(dagger));
+        }
+
+        [Test]
+        public void NonplayerListenerKeepsAuthoredDialogue()
         {
             var listener = CreatePlayer(ink: 37);
-            if (!playerListener)
-                listener.Tags.Remove("Player");
-            var lessor = CreateDialogueLessor(listener, zoneId, grounded: grounded);
+            listener.Tags.Remove("Player");
+            var lessor = CreateDialogueLessor(listener);
             StockLoaner(lessor, "Dagger", value: 29);
-
             OpenQuartermaster(lessor, listener, "Wares");
-
             Assert.That(ConversationManager.CurrentText, Is.EqualTo(ConversationManager.CurrentNode.Text));
             var authored = ConversationManager.CurrentNode.Choices.Single(choice => choice.GetAction("RentItem") == "LoanerDagger");
             Assert.That(ConversationManager.VisibleChoices[LoanerChoice("dagger")].Text, Is.EqualTo(authored.Text));

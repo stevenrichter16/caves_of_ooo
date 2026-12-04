@@ -49,6 +49,41 @@ namespace CavesOfOoo.Tests
         void AssertNoTurn(int tick, int energy)
         { Assert.AreEqual(tick, _turns.TickCount); Assert.AreEqual(energy, _turns.GetEnergy(_actor)); Assert.True(_turns.WaitingForInput); }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NativeRecruitDistinguishesAnIneligibleCellFromAnInvitationDeclined(bool eligible)
+        {
+            var skill = new Persuasion_Recruit();
+            Assert.True(_actor.GetPart<SkillsPart>().AddSkill(skill));
+            _actor.GetStat("Ego").BaseValue = 16;
+            var ability = _actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            var zone = _input.CurrentZone;
+            if (eligible)
+            {
+                var resident = AbilityClarityTestSupport.Actor("Kesset");
+                resident.Tags.Remove("Player");
+                resident.AddPart(new BrainPart());
+                resident.Statistics["Level"] = new Stat { Name = "Level", BaseValue = 30, Max = 30, Owner = resident };
+                Assert.True(zone.AddEntity(resident, 11, 10));
+            }
+            int before = _turns.TickCount;
+            int energy = _turns.GetEnergy(_actor);
+            MessageLog.Clear();
+            Call("ResolveAbilityCommand", ability, zone.GetCell(10, 10), 1, 0, zone.GetCell(11, 10));
+            if (eligible)
+            {
+                Assert.Greater(_turns.TickCount, before);
+                Assert.That(ability.CooldownRemaining, Is.EqualTo(Persuasion_Recruit.COOLDOWN - 1));
+                Assert.That(MessageLog.GetRecent(20).Any(line => line.Contains("declines")), Is.True);
+            }
+            else
+            {
+                AssertNoTurn(before, energy);
+                Assert.Zero(ability.CooldownRemaining);
+                Assert.That(MessageLog.GetLast(), Does.Contain("no one").IgnoreCase);
+            }
+        }
+
         [Test] public void PurchaseDetailsReaderPaginatesFullTextAndRestoresExactRowScrollWithoutBuying()
         {
             Call("OpenSkillsScreen"); var ui = _input.SkillsScreenUI;

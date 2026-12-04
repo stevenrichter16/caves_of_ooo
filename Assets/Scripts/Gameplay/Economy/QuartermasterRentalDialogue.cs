@@ -5,9 +5,9 @@ using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Offers from Tally's existing rack and return counter. A displayed
+    /// <summary>Offers from a quartermaster's rack and return counter. A displayed
     /// choice owns its quote only for the lifetime of the current conversation view.</summary>
-    internal static class TallyRentalDialogue
+    internal static class QuartermasterRentalDialogue
     {
         private sealed class Quote
         {
@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         internal static void Clear() => offers.Clear();
 
         internal static void Begin(Entity speaker, Entity listener, string conversation)
-            => counterConversation = IsTallyQuartermaster(speaker, listener, conversation);
+            => counterConversation = IsQuartermaster(speaker, listener, conversation);
 
         internal static void End()
         {
@@ -31,16 +31,11 @@ namespace CavesOfOoo.Core
             counterConversation = false;
         }
 
-        private static bool IsTallyQuartermaster(Entity speaker, Entity listener, string conversation)
-        {
-            var zone = speaker?.SpatialZone;
-            return conversation == "Quartermaster_1" && TallyCompositionPlan.IsSupportedZone(zone?.ZoneID)
-                && speaker.BlueprintName == "Quartermaster" && WorldResourceActions.Ground(speaker, zone)
-                && listener?.HasTag("Player") == true;
-        }
+        private static bool IsQuartermaster(Entity speaker, Entity listener, string conversation)
+            => conversation == "Quartermaster_1" && speaker != null && listener?.HasTag("Player") == true;
 
         private static bool AtCounter(Entity speaker, Entity listener, string conversation)
-            => IsTallyQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
+            => IsQuartermaster(speaker, listener, conversation) && SecondExplorationActions.Live(speaker)
                 && WorldResourceActions.Nearby(listener, speaker, speaker.SpatialZone);
 
         internal static string PresentText(Entity speaker, Entity listener, string conversation, string node, string text)

@@ -128,8 +128,7 @@ namespace CavesOfOoo.Skills
             var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
             if (target == null)
             {
-                EmitSkillRejectedDiag(ctx, "no_target");
-                return false;
+                return DeclineWithoutAttempt(ctx, "no_target", "There is no one there to invite.");
             }
 
             // Veto #3 — self (defense-in-depth; FindAdjacentCleaveTarget
@@ -137,8 +136,7 @@ namespace CavesOfOoo.Skills
             // code paths that might bypass the adjacency picker).
             if (target == actor)
             {
-                EmitSkillRejectedDiag(ctx, "self_target");
-                return false;
+                return DeclineWithoutAttempt(ctx, "self_target", "Choose someone beside you to invite.");
             }
 
             // Veto #4 — target has no Brain (creature without AI; can't be
@@ -146,8 +144,7 @@ namespace CavesOfOoo.Skills
             var brain = target.GetPart<BrainPart>();
             if (brain == null)
             {
-                EmitSkillRejectedDiag(ctx, "target_no_brain");
-                return false;
+                return DeclineWithoutAttempt(ctx, "target_no_brain", target.GetDisplayName() + " cannot answer an invitation.");
             }
 
             // Veto #5 — already recruited by anyone. F.2 v1 simplification:
@@ -155,8 +152,7 @@ namespace CavesOfOoo.Skills
             // until multiple recruitment paths exist (F.5+).
             if (target.GetEffect<RecruitedEffect>() != null)
             {
-                EmitSkillRejectedDiag(ctx, "already_recruited");
-                return false;
+                return DeclineWithoutAttempt(ctx, "already_recruited", target.GetDisplayName() + (brain.PartyLeader == actor ? " is already travelling with you." : " has already joined another party."));
             }
 
             // Veto #6 — already following someone else (PartyLeader set
@@ -164,8 +160,7 @@ namespace CavesOfOoo.Skills
             // from a test, mutation, or future faction-allegiance code).
             if (brain.PartyLeader != null && brain.PartyLeader != actor)
             {
-                EmitSkillRejectedDiag(ctx, "follows_another");
-                return false;
+                return DeclineWithoutAttempt(ctx, "follows_another", target.GetDisplayName() + " already follows someone else.");
             }
 
             // Veto #7 — target is hostile (faction or personal grudge,
@@ -190,8 +185,7 @@ namespace CavesOfOoo.Skills
             // target actually feels, not whether it may swing right now.
             if (FactionManager.GetFeelingUnfloored(target, actor) <= FactionManager.HOSTILE_THRESHOLD)
             {
-                EmitSkillRejectedDiag(ctx, "target_hostile");
-                return false;
+                return DeclineWithoutAttempt(ctx, "target_hostile", target.GetDisplayName() + " is too hostile to hear an invitation.");
             }
 
             // Veto #8 — at companion limit. F.3.3 enforcement. Counts
@@ -210,8 +204,7 @@ namespace CavesOfOoo.Skills
                 actor, GetCompanionLimitEvent.MEANS_RECRUIT, baseLimit: 0));
             if (currentRecruits >= limit)
             {
-                EmitSkillRejectedDiag(ctx, "at_companion_limit");
-                return false;
+                return DeclineWithoutAttempt(ctx, "at_companion_limit", "Your companion slots are full. Dismiss a recruit to make room.");
             }
 
             // Roll: d20 + StatUtils.GetModifier(actor, "Ego")
@@ -248,7 +241,10 @@ namespace CavesOfOoo.Skills
                             targetLevel = targetLevel
                         });
                 }
-                MessageLog.Add(target.GetDisplayName() + " is unconvinced.");
+                if (actor.HasTag("Player"))
+                    MessageLog.Add(target.GetDisplayName() + " hears you out and declines. Recruit goes on cooldown.");
+                else
+                    MessageLog.Add(target.GetDisplayName() + " is unconvinced.");
                 // A FAILED roll is still a real attempt — the gamble must
                 // cost the cooldown, or the player just retries each turn.
                 return true;
@@ -276,6 +272,14 @@ namespace CavesOfOoo.Skills
             }
         
             return true;
+        }
+
+        private bool DeclineWithoutAttempt(SkillEventContext ctx, string reason, string message)
+        {
+            EmitSkillRejectedDiag(ctx, reason);
+            if (ctx.Attacker.HasTag("Player"))
+                MessageLog.Add(message + " No turn spent. Recruit is ready.");
+            return false;
         }
 
         /// <summary>

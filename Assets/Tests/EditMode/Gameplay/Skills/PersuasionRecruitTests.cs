@@ -29,6 +29,68 @@ namespace CavesOfOoo.Tests
             Diag.ResetAll();
         }
 
+        private sealed class InvitationRoll : Random
+        {
+            private readonly int result;
+            internal int Rolls;
+            internal InvitationRoll(int result) => this.result = result;
+            public override int Next(int min, int max)
+            {
+                Assert.AreEqual(1, min);
+                Assert.AreEqual(21, max);
+                Rolls++;
+                return result;
+            }
+        }
+
+        [TestCase("hostile", "hostile")]
+        [TestCase("follower", "already")]
+        [TestCase("other leader", "someone else")]
+        [TestCase("full party", "companion")]
+        [TestCase("no mind", "answer")]
+        [TestCase("empty", "no one")]
+        [TestCase("refused", "declines")]
+        [TestCase("joins", "joins")]
+        public void InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(string outcome, string feedback)
+        {
+            var actor = MakeActor("traveller");
+            actor.Tags["Player"] = "";
+            actor.AddPart(new ActivatedAbilitiesPart());
+            var recruit = new Persuasion_Recruit();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(recruit));
+            var ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(recruit.ActivatedAbilityID);
+            var target = MakeActor("Kesset");
+            var zone = new Zone();
+            zone.AddEntity(actor, 5, 5);
+            zone.AddEntity(target, 6, 5);
+            switch (outcome)
+            {
+                case "hostile": target.GetPart<BrainPart>().PersonalEnemies.Add(actor); break;
+                case "follower": target.ApplyEffect(new RecruitedEffect(actor), actor, zone); break;
+                case "other leader": target.GetPart<BrainPart>().SetPartyLeader(MakeActor("leader")); break;
+                case "full party": MakeActor("companion").ApplyEffect(new RecruitedEffect(actor), actor, zone); break;
+                case "no mind": target.RemovePart(target.GetPart<BrainPart>()); break;
+                case "empty": zone.RemoveEntity(target); break;
+            }
+            MessageLog.Clear();
+            var roll = new InvitationRoll(outcome == "joins" ? 10 : 9); // same-level, base Ego: DC 10
+            var cmd = GameEvent.New("CommandRecruit");
+            cmd.SetParameter("Zone", (object)zone);
+            cmd.SetParameter("TargetCell", (object)zone.GetCell(6, 5));
+            cmd.SetParameter("RNG", (object)roll);
+            bool spent;
+            try { actor.FireEvent(cmd); spent = cmd.Handled; }
+            finally { cmd.Release(); }
+            bool attempted = outcome == "refused" || outcome == "joins";
+            Assert.That(spent, Is.EqualTo(attempted), "Handled is the native turn-charge signal.");
+            Assert.That(roll.Rolls, Is.EqualTo(attempted ? 1 : 0));
+            Assert.That(ability.CooldownRemaining, Is.EqualTo(attempted ? Persuasion_Recruit.COOLDOWN : 0));
+            Assert.That(target.HasEffect<RecruitedEffect>(), Is.EqualTo(outcome == "joins" || outcome == "follower"));
+            Assert.That(MessageLog.GetLast(), Does.Contain(feedback).IgnoreCase);
+            if (outcome == "refused") Assert.That(MessageLog.GetLast(), Does.Contain("cooldown").IgnoreCase);
+            if (!attempted) Assert.That(MessageLog.GetLast(), Does.Contain("no turn").IgnoreCase);
+        }
+
         // ── Fixture helpers ──────────────────────────────────────
 
         private static Entity MakeActor(string id, int ego = 16, int level = 1)
