@@ -104,9 +104,13 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-019
+## Current campaign · DL-020
 
-**READY_FOR_REVIEW.** A guided traveler drained a Cinderhold tray, kept the head and oil, and returned to the Causeway. At the working camp the aimed pump made one clay in two paid actions. The ordinary flask made the same clay and restored both full cargoes in six. A snake blocked the west outlet. Buying one clay cost three drams. Keep the optional still intake. The teaching question remains partly answered because direct flask draw also serves the workshop, and unaided transfer has yet to be observed. Unity passed 283/283. [Feature and challenge decisions](DL-019.md#decision-for-review) · [Matched field choices](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
+**IN_PROGRESS.** The survey compares a town’s need for repair material with a camp that catches provisions during another errand. The builder is replaying direct town solutions before registering an expedition. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
+
+## DL-019 · Accepted within the demonstrated scope
+
+Keep the optional ground-level still intake. The same guided traveler used the pump for workshop salvage and field firing. At an already prepared camp, pumping and firing took two paid actions. The flask took four to fire or six to recover the parked brine. The reviewer judged the learning challenge partly answered. Direct draw was cheaper at the workshop with an empty flask, and buying clay cost three drams. Ordinary motivation and uncoached transfer remain open. [Closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514) · [Matched branches](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
 ## DL-018 · Accepted within its registered scope
 
