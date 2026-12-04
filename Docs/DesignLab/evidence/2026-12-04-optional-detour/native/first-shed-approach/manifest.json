@@ -1,0 +1,56 @@
+{
+  "run": "08749f5f8f5d495691f983daccd5ce8f",
+  "mode": "peat-timber-detour",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "peat_timber_fork",
+    "peat_four_boards"
+  ],
+  "unmet": [
+    "tine_weir_quote",
+    "tine_weir_field_result",
+    "peat_original_job",
+    "peat_case_reward",
+    "peat_steam_operation"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 13868,
+    "sha256": "1ee33a1f18bddbc73688f2e7c00b303c12e3daa42eb5efc0f0fcb03b52604fa7",
+    "originalBytes": 290120,
+    "originalSha256": "476f4ddf03973ddc235fdc363931adb98f7eb3fa8de924b48e7a71d887e81811"
+  },
+  "screenshots": [
+    {
+      "file": "peat-original-frame.png",
+      "bytes": 137513,
+      "sha256": "c851ebddb6a797b3e899865231395f78a71f7074f57c450495ff9e9981d1b956",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-reader-page-0.png",
+      "bytes": 251937,
+      "sha256": "10126b55c50fbbdc61c64ce2667ac62eb682fcff79e182e218fd088c5a86c8d2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-frame-salvage-quote.png",
+      "bytes": 182034,
+      "sha256": "d99a3457b449e419857c1e70dcb10b828452b310870c287b697bd865f2f9ec78",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "peat-four-boards-on-the-frame.png",
+      "bytes": 141923,
+      "sha256": "66829ddefb8ed407b31b3eea129d00cf04d494b53c700e35670fcc0ac3d6d395",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": []
+}

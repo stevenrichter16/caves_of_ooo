@@ -14,6 +14,18 @@ namespace CavesOfOoo.Core
         internal const string SpurCropGuide = "CutbankSpurCropGuide";
         public static bool Retain(string id)=>SoddenDistrictPlan.IsSupportedZone(id);
 
+        // This is an inscription on the original drying frame. Reading it does not inspect the shed.
+        internal static string DryingFrameMark(Entity frame, Zone zone, Cell cell, Entity viewer)
+        {
+            if (frame?.BlueprintName != "SoddenWorksSalvage" || zone?.ZoneID != SoddenDistrictPlan.WorksZoneID
+                || zone != SettlementRuntime.ActiveZone || frame.GetProperty(SoddenDistrictBuilder.RoleKey) != "salvage"
+                || cell is not { X: 27, Y: 16 } || !WorldResourceActions.DisclosedGroundOccupant(frame, zone, cell)
+                || frame.GetPart<HarvestablePart>() is not { Harvested: false, YieldBlueprint: "SalvagedTimber" }
+                || viewer?.HasTag("Player") != true || !WorldResourceActions.Ground(viewer, zone))
+                return null;
+            return "A pot with a coiled tube is branded into the timber above the words “North Shed.”";
+        }
+
         // Visited sites keep their original saved notices. Correct only their stock route directions at read time.
         internal static string DescribeCutbankRoutes(Entity owner, string text)
         {

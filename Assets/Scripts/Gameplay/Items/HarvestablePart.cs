@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// or stand within one cell of its physical footprint. Products and source
     /// consumption join the calling inventory transaction; overflow stays on
     /// the source cell. A failed roll still spends a valid source exactly once.</summary>
-    public class HarvestablePart : Part, IDescribeState
+    public class HarvestablePart : Part, IDescribeQuickWorldState
     {
         public override string Name => "Harvestable";
         public static EntityFactory Factory;
@@ -73,9 +73,14 @@ namespace CavesOfOoo.Core
         ReaderScope IDescribeState.Scope => ReaderScope.Both;
         int IDescribeState.Order => 38;
         string IDescribeState.DescribeState(DescribeContext context)
-            => !NeedsHatchet || Harvested ? null : ParentEntity?.HasPart<ContainerPart>() == true
+        {
+            if (!NeedsHatchet || Harvested) return null;
+            string tools = ParentEntity?.HasPart<ContainerPart>() == true
                 ? HatchetRequired + " Chopping spills the contents onto the ground."
                 : HatchetRequired;
+            string mark = SoddenDistrict.DryingFrameMark(ParentEntity, context.Zone, context.Cell, context.Viewer);
+            return mark == null ? tools : tools + "\n" + mark;
+        }
 
         internal static bool CanCreateYield(EntityFactory factory, string blueprint)
             => factory != null && !string.IsNullOrEmpty(blueprint) && factory.Blueprints.TryGetValue(blueprint, out var product)
@@ -257,6 +262,7 @@ namespace CavesOfOoo.Core
                     return Reject(actor, "hatchet-unavailable");
                 if (hatchet != null) transaction.BeforeCommit(() => ParentEntity == source && TimberBlocker() == null);
                 if (FieldWorkRigRules.IsRig(source) && !FieldWorkRigRules.BeginChange(actor, source, zone, transaction, true)) return Reject(actor, "rig-unavailable");
+                string frameMark = SoddenDistrict.DryingFrameMark(source, zone, sourceCell, actor);
                 var audio=WorldAudioWork.Harvest(actor,this,zone);
                 // Claim before factory/weight callbacks. Rollback restores this flag;
                 // success leaves it durable even if an old source reference survives.
@@ -378,6 +384,7 @@ namespace CavesOfOoo.Core
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."
                         : $"You harvest {sourceName}, but find nothing worth keeping.");
                     if (contents.Length > 0) MessageLog.Add("Its contents spill onto the ground.");
+                    if (frameMark != null) MessageLog.Add(frameMark);
                 });
                 if (ownTransaction) transaction.Commit();
                 return true;

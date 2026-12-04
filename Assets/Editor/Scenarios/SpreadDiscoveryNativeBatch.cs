@@ -27,6 +27,10 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchPeatTimberBaseline() => LaunchSharedSite("peat-timber-baseline");
+        public static void LaunchPeatTimberBaselineReturn() => LaunchSharedSite("peat-timber-baseline-return");
+        public static void LaunchPeatTimberContinue() => LaunchSharedSite("peat-timber-continue");
+        public static void LaunchPeatTimberDetour() => LaunchSharedSite("peat-timber-detour");
         public static void LaunchPosyHarvestBaseline() => LaunchSharedSite("posy-harvest-baseline");
         public static void LaunchPosyHarvestPick() => LaunchSharedSite("posy-harvest-pick");
         public static void LaunchPosyHarvestUproot() => LaunchSharedSite("posy-harvest-uproot");
@@ -292,6 +296,11 @@ namespace CavesOfOoo.Editor
                     StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
                         "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
                         "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "peat-timber-baseline")
+                    StageArchivedCheckpoint("2026-12-04-optional-detour/source", SpreadDiscoveryNativePlayer.PeatDetourSource, SpreadDiscoveryNativePlayer.PeatDetourMeta);
+                else if (sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
+                    StageArchivedCheckpoint("2026-12-04-optional-detour/native/ordinary-timber", SpreadDiscoveryNativePlayer.PeatFrameSource,
+                        SpreadDiscoveryNativePlayer.PeatFrameMeta, "campaign-peat-before-frame");
                 else if (sharedSite == "posy-harvest-baseline")
                     StageArchivedCheckpoint("2026-12-04-posy-camp/native/single-visit",
                         SpreadDiscoveryNativePlayer.PosyDepartureBody, SpreadDiscoveryNativePlayer.PosyDepartureMeta, "campaign-posy-town-departure");
@@ -357,7 +366,9 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "posy-harvest-baseline" || sharedSite == "posy-harvest-pick" || sharedSite == "posy-harvest-uproot")
+            if (sharedSite == "peat-timber-baseline" || sharedSite == "peat-timber-baseline-return" || sharedSite == "peat-timber-continue" || sharedSite == "peat-timber-detour")
+                driver.InitializePeatTimber(new ScenarioContext(zone, factory, player, turns), sharedSite);
+            else if (sharedSite == "posy-harvest-baseline" || sharedSite == "posy-harvest-pick" || sharedSite == "posy-harvest-uproot")
                 driver.InitializePosyHarvest(new ScenarioContext(zone, factory, player, turns), sharedSite);
             else if (sharedSite == "posy-direct" || sharedSite == "posy-field" || sharedSite == "posy-single")
                 driver.InitializePosyCamp(new ScenarioContext(zone, factory, player, turns), sharedSite == "posy-direct", sharedSite == "posy-single");

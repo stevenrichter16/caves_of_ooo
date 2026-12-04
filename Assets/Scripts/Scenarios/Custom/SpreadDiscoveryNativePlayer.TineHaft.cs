@@ -198,7 +198,8 @@ namespace CavesOfOoo.Scenarios.Custom
             var weir=TineWeir;
             Require(weir!=null && TineState!=null,"Tine's existing physical weir and saved settlement site");
             string id=weir.ID;
-            yield return PeatApproach(weir,160);
+            if(_peatTimberMode!=null) yield return PeatTripApproach(weir,"carry the timber to Tine's weir");
+            else yield return PeatApproach(weir,160);
             Require(SpatialQuery.Distance(Zone,Player,weir)<=1,"ordinary arrival beside Tine's fishing weir");
             yield return TineReadWeir("tine-weir-hands-and-alternatives");
             int perchBefore=TinePerch();
@@ -206,7 +207,8 @@ namespace CavesOfOoo.Scenarios.Custom
             if (PlaceSiteRepairs.Check(TineTerms,TineState,true,Player)!=null && TineState.Stage<RepairStage.StableRepair)
                 yield return TinePrepare();
             weir=TineWeir;
-            yield return PeatApproach(weir,160);
+            if(_peatTimberMode!=null) yield return PeatTripApproach(weir,"carry the timber to Tine's weir");
+            else yield return PeatApproach(weir,160);
             Require(weir?.ID==id && SpatialQuery.Distance(Zone,Player,weir)<=1,"return to original weir with gathered materials");
             yield return OpenWorldOwnerMenu(weir);
             var offer=SillMenu.SingleOrDefault(a=>a.Name=="PlaceSiteMend");
