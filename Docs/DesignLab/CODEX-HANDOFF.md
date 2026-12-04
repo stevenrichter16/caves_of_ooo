@@ -93,6 +93,10 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Current study · Blind play to level 20
+
+The 20-minute builder continues one ordinary character across sessions, beginning with the Curious RPG Newcomer. Each profile has its own player-only notebook, plain-text journal and game-view media. The coordinator publishes them to the lab branch. [Study instructions](BlindPlay/PROTOCOL.txt) · [Current run](BlindPlay/COORDINATOR.txt)
+
 ## Builder checkpoint · Blind level-20 play takes priority
 
 **DL-023 — PAUSED BY OWNER REDIRECTION.** The owner redirected the builder to blind play through level 20. Preserve the completed Six run, original Five run and both neutral deliveries. A corrected Five withdrawal screen and final broad Unity rerun remain outstanding. Leave DL-023 at this checkpoint during the blind study. [Campaign evidence and outstanding checks](DL-023.md#owner-checkpoint)

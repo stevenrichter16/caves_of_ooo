@@ -1,0 +1,30 @@
+Caves of Ooo | Blind play to level 20
+
+Study design
+Play three independent ordinary characters in sequence. Give the first character time to grow over many outings before starting the second. The coordinator counts a character as finished when the ordinary game shows level 20. Record the screen and save. Around 1,000 world-advancing actions, review the evidence, checkpoint, then continue the same character in another window as needed.
+
+01  Curious RPG Newcomer. Investigates things that catch their eye and likes to find out what the controls do.
+02  Cautious Planner. Likes to know what they can count on and prepares for things they perceive as uncertain.
+03  Sociable Wanderer. Tends to notice people and follows up on encounters that feel personally meaningful.
+These are starting dispositions. Experience can change any of them.
+
+How decisions stay blind
+Create a fresh player agent with no inherited chat history. Give it its disposition and the current ordinary game view. Let it choose character creation options, goals, keys and responses. The coordinator operates the keys it selects. Supply the player's own journal and notebook when resuming after a context change. Leave campaign briefs, issue threads, setup tools, source, save contents, other runs and evaluator hypotheses with the coordinator. Let a mistaken belief stand until this character encounters contrary evidence. Do not use a route designed by the builder, suggest undiscovered systems, consult an external guide, or grant XP, gear, safety or progress.
+
+How a segment runs
+Show the ordinary screen. At a meaningful decision, record the player's short prediction, chosen input and visible reason before acting. Execute the input, show the resulting view and record a brief reaction. Group routine inputs when the player asks for them and stop the batch on an unexpected message, threat, meeting or other meaningful change. When the player wants to stop, capture the trigger, what they hope to do next and whether they would come back. A directed continuation gets a dated entry of its own. Preserve the earlier stopping point. Interest and frustration in these records come from a simulated player.
+
+Saving and resuming
+Use an isolated ordinary character profile and keep the playable build fixed. Use the normal save and Continue flow. Record the save reference, evidence position and the exact type of restart in the coordinator record. Keep ordinary losses. A permanent death closes that attempt; start a distinct attempt and retain its predecessor. Preserve the current diary, notebook and appropriate save at consequential changes, approximately every 100–200 world-advancing inputs when practical, and before a handoff. A checkpoint need not end the outing. If progress must be replayed after a technical interruption, record what was lost or repeated.
+
+Plain-text journals
+Each attempt has its own JOURNAL.txt and NOTEBOOK.txt. Append dated observations to the journal as they happen. Include goals, relevant cues, choices and outcomes, changing beliefs, setbacks, recovery, return visits and repeated friction. In the notebook keep only what this character has learned, doubts, commitments, useful resources, abandoned plans, intended next action and reason to return. Revisions can add a correction to a previous belief. Preserve the contemporaneous record. Do not put routes, fabricated experiences or evaluation findings in the player notebook.
+
+Screenshots and video
+Capture the game view throughout the run, from the first menu through the level-20 screen. Keep before/after PNGs at decisions, unfamiliar screens, reversals, meaningful rewards, ordinary returns and level-ups. Record multiple playable MP4 clips per active segment when its length permits. Include live choices and consequences as well as stretches of ordinary movement, repetition or waiting. Start recording before a choice whenever possible. On a very short segment, one continuous clip can cover several events. Use actual rendered frames in order with their elapsed timing. Keep personal desktop and coordinator tools out of the frame. Check dimensions, duration, frames and decoding, and link each retained file to its segment and diary entry in MEDIA.txt. Record missed footage as a gap. Publish compact clips individually so they can be opened from GitHub.
+
+Coordinator and evaluator
+Keep build references, save paths, technical recovery, input counts, menu counts, elapsed time and tool delays in coordinator records. When the clock or counter cannot be observed reliably, say so. At milestones summarize the current goal, change since the previous segment, strongest observation and uncertainty. The evaluator follows acquired skills, earlier investments, resource use, reasons to return, repetition, identity and recovery without supplying objectives to the player. At the end of each run, tell its story from the original entries and media. After all runs, compare them, recommend three priorities, and identify the parts worth preserving.
+
+Publication
+At each substantive checkpoint and before leaving a changed work cycle, commit the actual plain-text journals, notebooks, media index, screenshots, gameplay videos and relevant coordinator records. Push normally to origin/lab/designer-capability-2026-12-01. Verify the exact remote commit and compare its journal/notebook Git blob IDs against the local files. Post the verified checkpoint in issue #14. Continue the existing 20-minute schedule, finishing the current segment before checking for guidance about this work.
