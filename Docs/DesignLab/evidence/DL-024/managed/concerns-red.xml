@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="199" result="Failed" start-time="2026-12-04T23:20:29.8846470Z" end-time="2026-12-04T23:20:30.1442880Z" duration="0.259626" total="3" passed="0" failed="3" inconclusive="0" skipped="0" warnings="0" asserts="11" random-seed="1604775706">
+  <command-line><![CDATA[/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/coo-dl024-concerns-red.xml --where "name =~ /GuestBowlTakes|GuestClothAcknowledges|PaidOvenImmediately/"]]></command-line>
+  <filter>
+    <name re="1">GuestBowlTakes|GuestClothAcknowledges|PaidOvenImmediately</name>
+  </filter>
+  <test-suite type="Assembly" id="1240" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="199" result="Failed" site="Child" start-time="2026-12-04T23:20:29.8846470Z" end-time="2026-12-04T23:20:30.1442880Z" duration="0.259626" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="11">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-dl024-concerns-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-dl024-concerns-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="71088" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1241" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="199" result="Failed" site="Child" start-time="2026-12-04T23:20:29.8868350Z" end-time="2026-12-04T23:20:30.1441990Z" duration="0.257365" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="11">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1242" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="199" result="Failed" site="Child" start-time="2026-12-04T23:20:29.8870080Z" end-time="2026-12-04T23:20:30.1441920Z" duration="0.257185" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="11">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1000" name="W1ContentTests" fullname="CavesOfOoo.Tests.W1ContentTests" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" testcasecount="74" result="Failed" site="Child" start-time="2026-12-04T23:20:29.8875770Z" end-time="2026-12-04T23:20:30.1440670Z" duration="0.256491" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="11">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1044" name="GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl" fullname="CavesOfOoo.Tests.W1ContentTests.GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl" methodname="GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="16113261" result="Failed" start-time="2026-12-04T23:20:29.9881710Z" end-time="2026-12-04T23:20:30.0850680Z" duration="0.097062" asserts="2">
+            <failure>
+              <message><![CDATA[  Expected: String containing "raw starapples"
+  But was:  ""Any word on it?"
+
+[ ] Rehang the guest-cloth at Gantry (needs 1 cloak, 1 sound oak haft or rough field haft)
+[ ] Fill the guest bowl at Gantry (you carry 3 of 4)"
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 780
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "raw starapples"
+  But was:  ""Any word on it?"
+
+[ ] Rehang the guest-cloth at Gantry (needs 1 cloak, 1 sound oak haft or rough field haft)
+[ ] Fill the guest bowl at Gantry (you carry 3 of 4)"
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.GuestBowlTakesFourRawFruitTogetherAndAcknowledgesOnlyTheBowl() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 780
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1045" name="GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost" fullname="CavesOfOoo.Tests.W1ContentTests.GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost" methodname="GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="561024605" result="Failed" start-time="2026-12-04T23:20:30.0860230Z" end-time="2026-12-04T23:20:30.1300640Z" duration="0.044042" asserts="4">
+            <failure>
+              <message><![CDATA[  no step is required
+  Expected: 1
+  But was:  0
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 808
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  no step is required
+  Expected: 1
+  But was:  0
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.GuestClothAcknowledgesTheCommittedRepairBeforeLeavingTheHost() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 808
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1046" name="PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" fullname="CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" methodname="PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="1705658671" result="Failed" start-time="2026-12-04T23:20:30.1301710Z" end-time="2026-12-04T23:20:30.1432630Z" duration="0.013092" asserts="5">
+            <failure>
+              <message><![CDATA[  Expected: 2
+  But was:  0
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 836
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: 2
+  But was:  0
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 836
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

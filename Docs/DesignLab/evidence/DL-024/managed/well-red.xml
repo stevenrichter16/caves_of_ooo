@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-well-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="12" result="Failed" start-time="2026-12-04T23:21:22.7470680Z" end-time="2026-12-04T23:21:22.8493940Z" duration="0.102315" total="3" passed="0" failed="3" inconclusive="0" skipped="0" warnings="0" asserts="3" random-seed="735758351">
+  <command-line><![CDATA[/private/tmp/coo-dl024-well-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/coo-dl024-well-red.xml --where "method == WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection"]]></command-line>
+  <filter>
+    <method>WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection</method>
+  </filter>
+  <test-suite type="Assembly" id="1014" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-well-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-04T23:21:22.7470680Z" end-time="2026-12-04T23:21:22.8493940Z" duration="0.102315" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="3">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-dl024-well-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-dl024-well-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="71427" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1015" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-04T23:21:22.7497400Z" end-time="2026-12-04T23:21:22.8493880Z" duration="0.099647" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="3">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1016" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-04T23:21:22.7499290Z" end-time="2026-12-04T23:21:22.8493540Z" duration="0.099426" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="3">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1000" name="WellSitePartTests" fullname="CavesOfOoo.Tests.WellSitePartTests" classname="CavesOfOoo.Tests.WellSitePartTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-04T23:21:22.7509340Z" end-time="2026-12-04T23:21:22.8493450Z" duration="0.098411" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="3">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="ParameterizedMethod" id="1013" name="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection" fullname="CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection" classname="CavesOfOoo.Tests.WellSitePartTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-04T23:21:22.7524080Z" end-time="2026-12-04T23:21:22.8488450Z" duration="0.096438" total="3" passed="0" failed="3" warnings="0" inconclusive="0" skipped="0" asserts="3">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1010" name="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Fouled,True)" fullname="CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Fouled,True)" methodname="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection" classname="CavesOfOoo.Tests.WellSitePartTests" runstate="Runnable" seed="45739040" result="Failed" start-time="2026-12-04T23:21:22.7525650Z" end-time="2026-12-04T23:21:22.8458330Z" duration="0.093303" asserts="1">
+              <failure>
+                <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1011" name="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(TemporarilyPurified,False)" fullname="CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(TemporarilyPurified,False)" methodname="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection" classname="CavesOfOoo.Tests.WellSitePartTests" runstate="Runnable" seed="717847679" result="Failed" start-time="2026-12-04T23:21:22.8469810Z" end-time="2026-12-04T23:21:22.8481380Z" duration="0.001157" asserts="1">
+              <failure>
+                <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+   at InvokeStub_WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+   at InvokeStub_WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1012" name="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(StableRepair,False)" fullname="CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(StableRepair,False)" methodname="WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection" classname="CavesOfOoo.Tests.WellSitePartTests" runstate="Runnable" seed="1497336707" result="Failed" start-time="2026-12-04T23:21:22.8481620Z" end-time="2026-12-04T23:21:22.8483990Z" duration="0.000237" asserts="1">
+              <failure>
+                <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+   at InvokeStub_WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String starting with "drink"
+  But was:  "draw water"
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(RepairStage stage, Boolean bitter) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Settlements/WellSitePartTests.cs:line 245
+   at InvokeStub_WellSitePartTests.WellDrinkDescribesTheCurrentSourceBeforeAndAfterSelection(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/dl024-recruit-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="65" result="Failed" start-time="2026-12-04T23:20:19.6293510Z" end-time="2026-12-04T23:20:19.8543480Z" duration="0.224989" total="65" passed="55" failed="10" inconclusive="0" skipped="0" warnings="0" asserts="379" random-seed="914075144">
+  <command-line><![CDATA[/private/tmp/dl024-recruit-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/dl024-recruit-red-all.xml --where "class =~ /PersuasionRecruitTests|RentalActionsTests|AbilityDetailsTests/"]]></command-line>
+  <filter>
+    <class re="1">PersuasionRecruitTests|RentalActionsTests|AbilityDetailsTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1074" name="EditModeRunner.dll" fullname="/private/tmp/dl024-recruit-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="65" result="Failed" site="Child" start-time="2026-12-04T23:20:19.6293510Z" end-time="2026-12-04T23:20:19.8543480Z" duration="0.224989" total="65" passed="55" failed="10" warnings="0" inconclusive="0" skipped="0" asserts="379">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/dl024-recruit-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/dl024-recruit-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="71004" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1075" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="65" result="Failed" site="Child" start-time="2026-12-04T23:20:19.6310090Z" end-time="2026-12-04T23:20:19.8543430Z" duration="0.223335" total="65" passed="55" failed="10" warnings="0" inconclusive="0" skipped="0" asserts="379">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1076" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="65" result="Failed" site="Child" start-time="2026-12-04T23:20:19.6311750Z" end-time="2026-12-04T23:20:19.8543050Z" duration="0.223131" total="65" passed="55" failed="10" warnings="0" inconclusive="0" skipped="0" asserts="379">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1060" name="AbilityDetailsTests" fullname="CavesOfOoo.Tests.AbilityDetailsTests" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" testcasecount="11" result="Failed" site="Child" start-time="2026-12-04T23:20:19.6315360Z" end-time="2026-12-04T23:20:19.7887170Z" duration="0.157181" total="11" passed="10" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="63">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1069" name="ForeignAbilityIdDoesNotFallBackToAnotherOwnedAbility" fullname="CavesOfOoo.Tests.AbilityDetailsTests.ForeignAbilityIdDoesNotFallBackToAnotherOwnedAbility" methodname="ForeignAbilityIdDoesNotFallBackToAnotherOwnedAbility" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="905745434" result="Passed" start-time="2026-12-04T23:20:19.6325030Z" end-time="2026-12-04T23:20:19.7486400Z" duration="0.116164" asserts="3" />
+          <test-suite type="ParameterizedMethod" id="1072" name="HiddenAndObfuscatedUnownedRowsDoNotLeakProse" fullname="CavesOfOoo.Tests.AbilityDetailsTests.HiddenAndObfuscatedUnownedRowsDoNotLeakProse" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04T23:20:19.7493350Z" end-time="2026-12-04T23:20:19.7594620Z" duration="0.010128" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="12">
+            <test-case id="1070" name="HiddenAndObfuscatedUnownedRowsDoNotLeakProse(True)" fullname="CavesOfOoo.Tests.AbilityDetailsTests.HiddenAndObfuscatedUnownedRowsDoNotLeakProse(True)" methodname="HiddenAndObfuscatedUnownedRowsDoNotLeakProse" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="124668271" result="Passed" start-time="2026-12-04T23:20:19.7494130Z" end-time="2026-12-04T23:20:19.7573950Z" duration="0.007982" asserts="6" />
+            <test-case id="1071" name="HiddenAndObfuscatedUnownedRowsDoNotLeakProse(False)" fullname="CavesOfOoo.Tests.AbilityDetailsTests.HiddenAndObfuscatedUnownedRowsDoNotLeakProse(False)" methodname="HiddenAndObfuscatedUnownedRowsDoNotLeakProse" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="755064649" result="Passed" start-time="2026-12-04T23:20:19.7574350Z" end-time="2026-12-04T23:20:19.7590950Z" duration="0.001659" asserts="6" />
+          </test-suite>
+          <test-case id="1073" name="LongDescriptionIsPreservedPastTheOldFooterLimit" fullname="CavesOfOoo.Tests.AbilityDetailsTests.LongDescriptionIsPreservedPastTheOldFooterLimit" methodname="LongDescriptionIsPreservedPastTheOldFooterLimit" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="1761878379" result="Passed" start-time="2026-12-04T23:20:19.7596440Z" end-time="2026-12-04T23:20:19.7610260Z" duration="0.001382" asserts="3" />
+          <test-case id="1064" name="OwnedAbilityDetailsReflectCurrentCooldownAndRetainFullDescription" fullname="CavesOfOoo.Tests.AbilityDetailsTests.OwnedAbilityDetailsReflectCurrentCooldownAndRetainFullDescription" methodname="OwnedAbilityDetailsReflectCurrentCooldownAndRetainFullDescription" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="1582938396" result="Passed" start-time="2026-12-04T23:20:19.7610390Z" end-time="2026-12-04T23:20:19.7623280Z" duration="0.001289" asserts="9" />
+          <test-case id="1063" name="PassiveHasFullProseWithoutInventedActiveRangeOrCooldown" fullname="CavesOfOoo.Tests.AbilityDetailsTests.PassiveHasFullProseWithoutInventedActiveRangeOrCooldown" methodname="PassiveHasFullProseWithoutInventedActiveRangeOrCooldown" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="1737960173" result="Passed" start-time="2026-12-04T23:20:19.7623740Z" end-time="2026-12-04T23:20:19.7635350Z" duration="0.001162" asserts="7" />
+          <test-case id="1062" name="RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision" fullname="CavesOfOoo.Tests.AbilityDetailsTests.RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision" methodname="RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="1210240937" result="Failed" start-time="2026-12-04T23:20:19.7635430Z" end-time="2026-12-04T23:20:19.7804570Z" duration="0.016914" asserts="6">
+            <failure>
+              <message><![CDATA[  Expected: String containing "declines", ignoring case
+  But was:  "Recruit
+
+Active ability: persuade an adjacent non-hostile creature to join you (d20 + Ego mod vs their level). One companion follows you, fights beside you, and crosses zones with you. 25-turn cooldown.
+
+Range: 1 cells.
+Targeting: chosen adjacent cell.
+Cooldown: 25 turns after successful use.
+
+Learning: Requires Persuasion.
+Purchase: 1 SP. Available: 100.
+Required tree: Persuasion.
+Attributes: Ego 16."
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.AbilityDetailsTests.RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision() in /tmp/coo-dl024/Assets/Tests/EditMode/Presentation/Rendering/AbilityDetailsTests.cs:line 68
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "declines", ignoring case
+  But was:  "Recruit
+
+Active ability: persuade an adjacent non-hostile creature to join you (d20 + Ego mod vs their level). One companion follows you, fights beside you, and crosses zones with you. 25-turn cooldown.
+
+Range: 1 cells.
+Targeting: chosen adjacent cell.
+Cooldown: 25 turns after successful use.
+
+Learning: Requires Persuasion.
+Purchase: 1 SP. Available: 100.
+Required tree: Persuasion.
+Attributes: Ego 16."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.AbilityDetailsTests.RecruitPurchaseAndOwnedDetailsExplainThePriceOfADecision() in /tmp/coo-dl024/Assets/Tests/EditMode/Presentation/Rendering/AbilityDetailsTests.cs:line 68
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-suite type="ParameterizedMethod" id="1068" name="UnknownSkillCannotExposeAnInventedDetail" fullname="CavesOfOoo.Tests.AbilityDetailsTests.UnknownSkillCannotExposeAnInventedDetail" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-04T23:20:19.7805100Z" end-time="2026-12-04T23:20:19.7848090Z" duration="0.004299" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="9">
+            <test-case id="1065" name="UnknownSkillCannotExposeAnInventedDetail(null)" fullname="CavesOfOoo.Tests.AbilityDetailsTests.UnknownSkillCannotExposeAnInventedDetail(null)" methodname="UnknownSkillCannotExposeAnInventedDetail" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="262543771" result="Passed" start-time="2026-12-04T23:20:19.7805300Z" end-time="2026-12-04T23:20:19.7815260Z" duration="0.000996" asserts="3" />
+            <test-case id="1066" name="UnknownSkillCannotExposeAnInventedDetail(&quot;&quot;)" fullname="CavesOfOoo.Tests.AbilityDetailsTests.UnknownSkillCannotExposeAnInventedDetail(&quot;&quot;)" methodname="UnknownSkillCannotExposeAnInventedDetail" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="981472101" result="Passed" start-time="2026-12-04T23:20:19.7815350Z" end-time="2026-12-04T23:20:19.7824220Z" duration="0.000887" asserts="3" />
+            <test-case id="1067" name="UnknownSkillCannotExposeAnInventedDetail(&quot;NotARegisteredPower&quot;)" fullname="CavesOfOoo.Tests.AbilityDetailsTests.UnknownSkillCannotExposeAnInventedDetail(&quot;NotARegisteredPower&quot;)" methodname="UnknownSkillCannotExposeAnInventedDetail" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="999316747" result="Passed" start-time="2026-12-04T23:20:19.7824310Z" end-time="2026-12-04T23:20:19.7847730Z" duration="0.002342" asserts="3" />
+          </test-suite>
+          <test-case id="1061" name="UnownedPowerShowsWholeDescriptionActualRangeAndCooldownWithoutLearning" fullname="CavesOfOoo.Tests.AbilityDetailsTests.UnownedPowerShowsWholeDescriptionActualRangeAndCooldownWithoutLearning" methodname="UnownedPowerShowsWholeDescriptionActualRangeAndCooldownWithoutLearning" classname="CavesOfOoo.Tests.AbilityDetailsTests" runstate="Runnable" seed="330645333" result="Passed" start-time="2026-12-04T23:20:19.7848170Z" end-time="2026-12-04T23:20:19.7886920Z" duration="0.003876" asserts="14" />
+        </test-suite>
+        <test-suite type="TestFixture" id="1000" name="PersuasionRecruitTests" fullname="CavesOfOoo.Tests.PersuasionRecruitTests" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" testcasecount="28" result="Failed" site="Child" start-time="2026-12-04T23:20:19.7889760Z" end-time="2026-12-04T23:20:19.8169440Z" duration="0.027968" total="28" passed="21" failed="7" warnings="0" inconclusive="0" skipped="0" asserts="89">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1022" name="AfterDismissingFollower_NewRecruitProceeds" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.AfterDismissingFollower_NewRecruitProceeds" methodname="AfterDismissingFollower_NewRecruitProceeds" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1277779666" result="Passed" start-time="2026-12-04T23:20:19.7890140Z" end-time="2026-12-04T23:20:19.7990300Z" duration="0.010016" asserts="1" />
+          <test-case id="1020" name="AtLimit_VetoFires_NoEffectApplied" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.AtLimit_VetoFires_NoEffectApplied" methodname="AtLimit_VetoFires_NoEffectApplied" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1667447296" result="Passed" start-time="2026-12-04T23:20:19.7990510Z" end-time="2026-12-04T23:20:19.7997700Z" duration="0.000719" asserts="3" />
+          <test-case id="1021" name="BelowLimit_RecruitProceeds" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.BelowLimit_RecruitProceeds" methodname="BelowLimit_RecruitProceeds" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="703765275" result="Passed" start-time="2026-12-04T23:20:19.7997770Z" end-time="2026-12-04T23:20:19.7999670Z" duration="0.000190" asserts="1" />
+          <test-case id="1029" name="Determinism_SameSeed_ProducesSameOutcome" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Determinism_SameSeed_ProducesSameOutcome" methodname="Determinism_SameSeed_ProducesSameOutcome" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="702077393" result="Passed" start-time="2026-12-04T23:20:19.7999730Z" end-time="2026-12-04T23:20:19.8019050Z" duration="0.001932" asserts="3" />
+          <test-suite type="ParameterizedMethod" id="1009" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04T23:20:19.8019110Z" end-time="2026-12-04T23:20:19.8062040Z" duration="0.004293" total="8" passed="1" failed="7" warnings="0" inconclusive="0" skipped="0" asserts="52">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1001" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;hostile&quot;,&quot;hostile&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;hostile&quot;,&quot;hostile&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="746160462" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8019200Z" end-time="2026-12-04T23:20:19.8041030Z" duration="0.002183" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1002" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;follower&quot;,&quot;already&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;follower&quot;,&quot;already&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1052114632" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8041110Z" end-time="2026-12-04T23:20:19.8043950Z" duration="0.000284" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1003" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;other leader&quot;,&quot;someone else&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;other leader&quot;,&quot;someone else&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1261577478" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8044010Z" end-time="2026-12-04T23:20:19.8045320Z" duration="0.000131" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1004" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;full party&quot;,&quot;companion&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;full party&quot;,&quot;companion&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="2010602983" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8045370Z" end-time="2026-12-04T23:20:19.8048520Z" duration="0.000314" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1005" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;no mind&quot;,&quot;answer&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;no mind&quot;,&quot;answer&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="684669408" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8048570Z" end-time="2026-12-04T23:20:19.8050500Z" duration="0.000192" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1006" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;empty&quot;,&quot;no one&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;empty&quot;,&quot;no one&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="196878031" result="Failed" label="Error" start-time="2026-12-04T23:20:19.8050550Z" end-time="2026-12-04T23:20:19.8058020Z" duration="0.000747" asserts="6">
+              <failure>
+                <message><![CDATA[System.ArgumentException : Expected: IEnumerable But was: null (Parameter 'actual')]]></message>
+                <stack-trace><![CDATA[   at NUnit.Framework.Internal.ConstraintUtils.RequireActual[T](Object actual, String paramName, Boolean allowNull)
+   at NUnit.Framework.Constraints.SomeItemsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Constraints.ContainsConstraint.ApplyTo[TActual](TActual actual)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression, String message, Object[] args)
+   at NUnit.Framework.Assert.That[TActual](TActual actual, IResolveConstraint expression)
+   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1007" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;refused&quot;,&quot;declines&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;refused&quot;,&quot;declines&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1386822201" result="Failed" start-time="2026-12-04T23:20:19.8058090Z" end-time="2026-12-04T23:20:19.8060860Z" duration="0.000277" asserts="8">
+              <failure>
+                <message><![CDATA[  Expected: String containing "declines", ignoring case
+  But was:  "Kesset is unconvinced."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected: String containing "declines", ignoring case
+  But was:  "Kesset is unconvinced."
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(String outcome, String feedback) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Skills/PersuasionRecruitTests.cs:line 89
+   at InvokeStub_PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1008" name="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;joins&quot;,&quot;joins&quot;)" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn(&quot;joins&quot;,&quot;joins&quot;)" methodname="InvitationExplainsTheOutcomeAndOnlyAnActualAppealSpendsTheTurn" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1302913131" result="Passed" start-time="2026-12-04T23:20:19.8060910Z" end-time="2026-12-04T23:20:19.8061950Z" duration="0.000105" asserts="8" />
+          </test-suite>
+          <test-case id="1024" name="LimitCheck_DoesNotCountFollowersFromOtherRecruiters" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.LimitCheck_DoesNotCountFollowersFromOtherRecruiters" methodname="LimitCheck_DoesNotCountFollowersFromOtherRecruiters" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1619168141" result="Passed" start-time="2026-12-04T23:20:19.8062090Z" end-time="2026-12-04T23:20:19.8064120Z" duration="0.000204" asserts="1" />
+          <test-case id="1023" name="LimitCheck_OnlyCountsRecruitedFollowers_NotPartyMembersFromOtherSources" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.LimitCheck_OnlyCountsRecruitedFollowers_NotPartyMembersFromOtherSources" methodname="LimitCheck_OnlyCountsRecruitedFollowers_NotPartyMembersFromOtherSources" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1574426190" result="Passed" start-time="2026-12-04T23:20:19.8064170Z" end-time="2026-12-04T23:20:19.8065920Z" duration="0.000175" asserts="1" />
+          <test-case id="1010" name="Recruit_DeclareActivatedAbility_ReturnsExpectedSpec" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Recruit_DeclareActivatedAbility_ReturnsExpectedSpec" methodname="Recruit_DeclareActivatedAbility_ReturnsExpectedSpec" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1322693703" result="Passed" start-time="2026-12-04T23:20:19.8065970Z" end-time="2026-12-04T23:20:19.8068540Z" duration="0.000257" asserts="5" />
+          <test-case id="1027" name="RecruitSuccess_AppliesRecruitedEffect_AndSetsPartyLeader" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.RecruitSuccess_AppliesRecruitedEffect_AndSetsPartyLeader" methodname="RecruitSuccess_AppliesRecruitedEffect_AndSetsPartyLeader" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1708987007" result="Passed" start-time="2026-12-04T23:20:19.8068580Z" end-time="2026-12-04T23:20:19.8072100Z" duration="0.000352" asserts="2" />
+          <test-case id="1025" name="Roll_HighEgoVsLowLevel_AlmostAlwaysSucceeds" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Roll_HighEgoVsLowLevel_AlmostAlwaysSucceeds" methodname="Roll_HighEgoVsLowLevel_AlmostAlwaysSucceeds" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1990377006" result="Passed" start-time="2026-12-04T23:20:19.8072150Z" end-time="2026-12-04T23:20:19.8120310Z" duration="0.004817" asserts="1" />
+          <test-case id="1026" name="Roll_LowEgoVsHighLevel_AlmostAlwaysFails" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Roll_LowEgoVsHighLevel_AlmostAlwaysFails" methodname="Roll_LowEgoVsHighLevel_AlmostAlwaysFails" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="887832939" result="Passed" start-time="2026-12-04T23:20:19.8120410Z" end-time="2026-12-04T23:20:19.8150880Z" duration="0.003047" asserts="1" />
+          <test-case id="1028" name="RollFailure_EmitsRejected_RollFailed_NoEffectApplied" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.RollFailure_EmitsRejected_RollFailed_NoEffectApplied" methodname="RollFailure_EmitsRejected_RollFailed_NoEffectApplied" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1441529314" result="Passed" start-time="2026-12-04T23:20:19.8150960Z" end-time="2026-12-04T23:20:19.8153300Z" duration="0.000235" asserts="4" />
+          <test-case id="1019" name="TargetHostile_FromDefenderGrudge_EmitsRejected_TargetHostile" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.TargetHostile_FromDefenderGrudge_EmitsRejected_TargetHostile" methodname="TargetHostile_FromDefenderGrudge_EmitsRejected_TargetHostile" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="919695046" result="Passed" start-time="2026-12-04T23:20:19.8153510Z" end-time="2026-12-04T23:20:19.8155200Z" duration="0.000169" asserts="4" />
+          <test-case id="1011" name="Veto1_NullContext_EmitsRejected_NoApply" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto1_NullContext_EmitsRejected_NoApply" methodname="Veto1_NullContext_EmitsRejected_NoApply" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1741484962" result="Passed" start-time="2026-12-04T23:20:19.8155480Z" end-time="2026-12-04T23:20:19.8157850Z" duration="0.000237" asserts="0" />
+          <test-case id="1012" name="Veto1_NullZone_EmitsRejected_NoApply" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto1_NullZone_EmitsRejected_NoApply" methodname="Veto1_NullZone_EmitsRejected_NoApply" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="748181231" result="Passed" start-time="2026-12-04T23:20:19.8157900Z" end-time="2026-12-04T23:20:19.8158670Z" duration="0.000077" asserts="1" />
+          <test-case id="1013" name="Veto2_NoAdjacentTarget_EmitsRejected_NoTarget" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto2_NoAdjacentTarget_EmitsRejected_NoTarget" methodname="Veto2_NoAdjacentTarget_EmitsRejected_NoTarget" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="229115147" result="Passed" start-time="2026-12-04T23:20:19.8158810Z" end-time="2026-12-04T23:20:19.8160620Z" duration="0.000181" asserts="1" />
+          <test-case id="1014" name="Veto3_SelfTarget_NotReachable_ButSelfRefSafe" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto3_SelfTarget_NotReachable_ButSelfRefSafe" methodname="Veto3_SelfTarget_NotReachable_ButSelfRefSafe" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="230380655" result="Passed" start-time="2026-12-04T23:20:19.8160690Z" end-time="2026-12-04T23:20:19.8162570Z" duration="0.000188" asserts="3" />
+          <test-case id="1015" name="Veto4_TargetWithoutBrain_EmitsRejected_TargetNoBrain" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto4_TargetWithoutBrain_EmitsRejected_TargetNoBrain" methodname="Veto4_TargetWithoutBrain_EmitsRejected_TargetNoBrain" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1404103458" result="Passed" start-time="2026-12-04T23:20:19.8162620Z" end-time="2026-12-04T23:20:19.8164420Z" duration="0.000180" asserts="1" />
+          <test-case id="1016" name="Veto5_AlreadyRecruited_EmitsRejected_AlreadyRecruited" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto5_AlreadyRecruited_EmitsRejected_AlreadyRecruited" methodname="Veto5_AlreadyRecruited_EmitsRejected_AlreadyRecruited" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1818460275" result="Passed" start-time="2026-12-04T23:20:19.8164470Z" end-time="2026-12-04T23:20:19.8166140Z" duration="0.000167" asserts="1" />
+          <test-case id="1017" name="Veto6_FollowsAnother_EmitsRejected_FollowsAnother" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto6_FollowsAnother_EmitsRejected_FollowsAnother" methodname="Veto6_FollowsAnother_EmitsRejected_FollowsAnother" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="1852954431" result="Passed" start-time="2026-12-04T23:20:19.8166190Z" end-time="2026-12-04T23:20:19.8167630Z" duration="0.000144" asserts="2" />
+          <test-case id="1018" name="Veto7_TargetHostile_EmitsRejected_TargetHostile" fullname="CavesOfOoo.Tests.PersuasionRecruitTests.Veto7_TargetHostile_EmitsRejected_TargetHostile" methodname="Veto7_TargetHostile_EmitsRejected_TargetHostile" classname="CavesOfOoo.Tests.PersuasionRecruitTests" runstate="Runnable" seed="789273532" result="Passed" start-time="2026-12-04T23:20:19.8167780Z" end-time="2026-12-04T23:20:19.8169300Z" duration="0.000152" asserts="1" />
+        </test-suite>
+        <test-suite type="TestFixture" id="1030" name="RentalActionsTests" fullname="CavesOfOoo.Tests.RentalActionsTests" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-04T23:20:19.8169560Z" end-time="2026-12-04T23:20:19.8542980Z" duration="0.037342" total="26" passed="24" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="227">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1032" name="GiveInk_NegativeAmount_NoOp" fullname="CavesOfOoo.Tests.RentalActionsTests.GiveInk_NegativeAmount_NoOp" methodname="GiveInk_NegativeAmount_NoOp" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="2129387166" result="Passed" start-time="2026-12-04T23:20:19.8169880Z" end-time="2026-12-04T23:20:19.8195490Z" duration="0.002561" asserts="1" />
+          <test-case id="1034" name="GiveInk_NonNumericArg_NoOp" fullname="CavesOfOoo.Tests.RentalActionsTests.GiveInk_NonNumericArg_NoOp" methodname="GiveInk_NonNumericArg_NoOp" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="295692033" result="Passed" start-time="2026-12-04T23:20:19.8195550Z" end-time="2026-12-04T23:20:19.8196700Z" duration="0.000115" asserts="1" />
+          <test-case id="1031" name="GiveInk_ValidAmount_AddsInk" fullname="CavesOfOoo.Tests.RentalActionsTests.GiveInk_ValidAmount_AddsInk" methodname="GiveInk_ValidAmount_AddsInk" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="541356973" result="Passed" start-time="2026-12-04T23:20:19.8196750Z" end-time="2026-12-04T23:20:19.8198700Z" duration="0.000195" asserts="1" />
+          <test-case id="1033" name="GiveInk_ZeroAmount_NoOp" fullname="CavesOfOoo.Tests.RentalActionsTests.GiveInk_ZeroAmount_NoOp" methodname="GiveInk_ZeroAmount_NoOp" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="849971516" result="Passed" start-time="2026-12-04T23:20:19.8198750Z" end-time="2026-12-04T23:20:19.8199100Z" duration="0.000035" asserts="1" />
+          <test-case id="1059" name="NonplayerListenerKeepsAuthoredDialogue" fullname="CavesOfOoo.Tests.RentalActionsTests.NonplayerListenerKeepsAuthoredDialogue" methodname="NonplayerListenerKeepsAuthoredDialogue" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1289141609" result="Passed" start-time="2026-12-04T23:20:19.8199150Z" end-time="2026-12-04T23:20:19.8298010Z" duration="0.009886" asserts="9" />
+          <test-case id="1036" name="RentItem_BlueprintNotInStock_NoOp" fullname="CavesOfOoo.Tests.RentalActionsTests.RentItem_BlueprintNotInStock_NoOp" methodname="RentItem_BlueprintNotInStock_NoOp" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="75018359" result="Passed" start-time="2026-12-04T23:20:19.8298120Z" end-time="2026-12-04T23:20:19.8303750Z" duration="0.000564" asserts="3" />
+          <test-case id="1037" name="RentItem_EmptyArg_NoOp" fullname="CavesOfOoo.Tests.RentalActionsTests.RentItem_EmptyArg_NoOp" methodname="RentItem_EmptyArg_NoOp" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1085123356" result="Passed" start-time="2026-12-04T23:20:19.8303810Z" end-time="2026-12-04T23:20:19.8304260Z" duration="0.000045" asserts="1" />
+          <test-case id="1038" name="RentItem_PlayerCannotAfford_NoTransfer" fullname="CavesOfOoo.Tests.RentalActionsTests.RentItem_PlayerCannotAfford_NoTransfer" methodname="RentItem_PlayerCannotAfford_NoTransfer" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="357255695" result="Passed" start-time="2026-12-04T23:20:19.8304310Z" end-time="2026-12-04T23:20:19.8313750Z" duration="0.000944" asserts="3" />
+          <test-case id="1035" name="RentItem_StockPresent_RentsAndDeductsInk" fullname="CavesOfOoo.Tests.RentalActionsTests.RentItem_StockPresent_RentsAndDeductsInk" methodname="RentItem_StockPresent_RentsAndDeductsInk" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="589966079" result="Passed" start-time="2026-12-04T23:20:19.8313810Z" end-time="2026-12-04T23:20:19.8322080Z" duration="0.000827" asserts="3" />
+          <test-case id="1041" name="ReturnRentals_DoesNotTouchNonRentedItems" fullname="CavesOfOoo.Tests.RentalActionsTests.ReturnRentals_DoesNotTouchNonRentedItems" methodname="ReturnRentals_DoesNotTouchNonRentedItems" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1524642246" result="Passed" start-time="2026-12-04T23:20:19.8322140Z" end-time="2026-12-04T23:20:19.8324630Z" duration="0.000249" asserts="1" />
+          <test-case id="1040" name="ReturnRentals_DoesNotTouchOtherLessorsRentals" fullname="CavesOfOoo.Tests.RentalActionsTests.ReturnRentals_DoesNotTouchOtherLessorsRentals" methodname="ReturnRentals_DoesNotTouchOtherLessorsRentals" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1120425453" result="Passed" start-time="2026-12-04T23:20:19.8324670Z" end-time="2026-12-04T23:20:19.8331740Z" duration="0.000707" asserts="3" />
+          <test-case id="1043" name="ReturnRentals_FindsEquippedRental" fullname="CavesOfOoo.Tests.RentalActionsTests.ReturnRentals_FindsEquippedRental" methodname="ReturnRentals_FindsEquippedRental" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="2044137379" result="Passed" start-time="2026-12-04T23:20:19.8331790Z" end-time="2026-12-04T23:20:19.8399050Z" duration="0.006726" asserts="3" />
+          <test-case id="1039" name="ReturnRentals_HappyPath_ReturnsAllMatching" fullname="CavesOfOoo.Tests.RentalActionsTests.ReturnRentals_HappyPath_ReturnsAllMatching" methodname="ReturnRentals_HappyPath_ReturnsAllMatching" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="847705129" result="Passed" start-time="2026-12-04T23:20:19.8399180Z" end-time="2026-12-04T23:20:19.8401320Z" duration="0.000214" asserts="3" />
+          <test-case id="1042" name="ReturnRentals_NoRentals_StillSafeToCall" fullname="CavesOfOoo.Tests.RentalActionsTests.ReturnRentals_NoRentals_StillSafeToCall" methodname="ReturnRentals_NoRentals_StillSafeToCall" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="939320688" result="Passed" start-time="2026-12-04T23:20:19.8401380Z" end-time="2026-12-04T23:20:19.8406120Z" duration="0.000474" asserts="1" />
+          <test-case id="1055" name="TallyReturn_QuotesThePerItemRecordedRefundForCarriedAndEquippedLoans" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyReturn_QuotesThePerItemRecordedRefundForCarriedAndEquippedLoans" methodname="TallyReturn_QuotesThePerItemRecordedRefundForCarriedAndEquippedLoans" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="778622854" result="Passed" start-time="2026-12-04T23:20:19.8406180Z" end-time="2026-12-04T23:20:19.8462010Z" duration="0.005583" asserts="22" />
+          <test-case id="1056" name="TallyReturn_WhenRackFitsOneLoan_QuotesAndRefundsTheFirstLoanOnly" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyReturn_WhenRackFitsOneLoan_QuotesAndRefundsTheFirstLoanOnly" methodname="TallyReturn_WhenRackFitsOneLoan_QuotesAndRefundsTheFirstLoanOnly" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1176549583" result="Passed" start-time="2026-12-04T23:20:19.8462130Z" end-time="2026-12-04T23:20:19.8473560Z" duration="0.001143" asserts="22" />
+          <test-case id="1054" name="TallyWares_AfterWalkingAway_RefusesAgainAfterRefreshing" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_AfterWalkingAway_RefusesAgainAfterRefreshing" methodname="TallyWares_AfterWalkingAway_RefusesAgainAfterRefreshing" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="531132827" result="Passed" start-time="2026-12-04T23:20:19.8473910Z" end-time="2026-12-04T23:20:19.8485090Z" duration="0.001119" asserts="21" />
+          <test-suite type="ParameterizedMethod" id="1046" name="TallyWares_ShowsWalletPriceAndRefundWithoutRenting" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_ShowsWalletPriceAndRefundWithoutRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04T23:20:19.8485190Z" end-time="2026-12-04T23:20:19.8507530Z" duration="0.002234" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="30">
+            <test-case id="1044" name="TallyWares_ShowsWalletPriceAndRefundWithoutRenting(True)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_ShowsWalletPriceAndRefundWithoutRenting(True)" methodname="TallyWares_ShowsWalletPriceAndRefundWithoutRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1081348812" result="Passed" start-time="2026-12-04T23:20:19.8485270Z" end-time="2026-12-04T23:20:19.8489830Z" duration="0.000455" asserts="15" />
+            <test-case id="1045" name="TallyWares_ShowsWalletPriceAndRefundWithoutRenting(False)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_ShowsWalletPriceAndRefundWithoutRenting(False)" methodname="TallyWares_ShowsWalletPriceAndRefundWithoutRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1061780506" result="Passed" start-time="2026-12-04T23:20:19.8489910Z" end-time="2026-12-04T23:20:19.8507420Z" duration="0.001751" asserts="15" />
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1053" name="TallyWares_StaleStockOrPriceRefreshesBeforeRenting" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_StaleStockOrPriceRefreshesBeforeRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04T23:20:19.8507580Z" end-time="2026-12-04T23:20:19.8514990Z" duration="0.000741" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="44">
+            <test-case id="1051" name="TallyWares_StaleStockOrPriceRefreshesBeforeRenting(False)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_StaleStockOrPriceRefreshesBeforeRenting(False)" methodname="TallyWares_StaleStockOrPriceRefreshesBeforeRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="4252805" result="Passed" start-time="2026-12-04T23:20:19.8507660Z" end-time="2026-12-04T23:20:19.8512400Z" duration="0.000474" asserts="21" />
+            <test-case id="1052" name="TallyWares_StaleStockOrPriceRefreshesBeforeRenting(True)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_StaleStockOrPriceRefreshesBeforeRenting(True)" methodname="TallyWares_StaleStockOrPriceRefreshesBeforeRenting" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="2039771279" result="Passed" start-time="2026-12-04T23:20:19.8512460Z" end-time="2026-12-04T23:20:19.8514920Z" duration="0.000246" asserts="23" />
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1050" name="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-04T23:20:19.8515370Z" end-time="2026-12-04T23:20:19.8524330Z" duration="0.000896" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="38">
+            <test-case id="1047" name="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;stock&quot;,&quot;(?i)\\bout of stock\\b&quot;)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;stock&quot;,&quot;(?i)\\bout of stock\\b&quot;)" methodname="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="552517389" result="Passed" start-time="2026-12-04T23:20:19.8515460Z" end-time="2026-12-04T23:20:19.8518670Z" duration="0.000321" asserts="12" />
+            <test-case id="1048" name="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;ink&quot;,&quot;(?i)\\b(?:4\\s+(?:Ink\\s+)?short|short\\D*4|need\\s+4\\s+more)\\b&quot;)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;ink&quot;,&quot;(?i)\\b(?:4\\s+(?:Ink\\s+)?short|short\\D*4|need\\s+4\\s+more)\\b&quot;)" methodname="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="401276326" result="Passed" start-time="2026-12-04T23:20:19.8518730Z" end-time="2026-12-04T23:20:19.8521710Z" duration="0.000298" asserts="13" />
+            <test-case id="1049" name="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;capacity&quot;,&quot;(?i)\\b(?:too heavy|can['’]t carry|capacity|no room)\\b&quot;)" fullname="CavesOfOoo.Tests.RentalActionsTests.TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen(&quot;capacity&quot;,&quot;(?i)\\b(?:too heavy|can['’]t carry|capacity|no room)\\b&quot;)" methodname="TallyWares_UnavailableLoanShowsWhyAndKeepsWaresOpen" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="935379140" result="Passed" start-time="2026-12-04T23:20:19.8521760Z" end-time="2026-12-04T23:20:19.8524260Z" duration="0.000250" asserts="13" />
+          </test-suite>
+          <test-case id="1058" name="UnplacedQuartermasterCannotChargeForAnUnquotedWeapon" fullname="CavesOfOoo.Tests.RentalActionsTests.UnplacedQuartermasterCannotChargeForAnUnquotedWeapon" methodname="UnplacedQuartermasterCannotChargeForAnUnquotedWeapon" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="693793936" result="Failed" start-time="2026-12-04T23:20:19.8524360Z" end-time="2026-12-04T23:20:19.8537170Z" duration="0.001281" asserts="8">
+            <failure>
+              <message><![CDATA[  String lengths are both 5. Strings differ at index 0.
+  Expected: "Wares"
+  But was:  "Start"
+  -----------^
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.RentalActionsTests.UnplacedQuartermasterCannotChargeForAnUnquotedWeapon() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Economy/RentalActionsTests.cs:line 570
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  String lengths are both 5. Strings differ at index 0.
+  Expected: "Wares"
+  But was:  "Start"
+  -----------^
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.RentalActionsTests.UnplacedQuartermasterCannotChargeForAnUnquotedWeapon() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Economy/RentalActionsTests.cs:line 570
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+          <test-case id="1057" name="VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount" fullname="CavesOfOoo.Tests.RentalActionsTests.VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount" methodname="VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount" classname="CavesOfOoo.Tests.RentalActionsTests" runstate="Runnable" seed="1743696824" result="Failed" start-time="2026-12-04T23:20:19.8537260Z" end-time="2026-12-04T23:20:19.8542760Z" duration="0.000550" asserts="8">
+            <failure>
+              <message><![CDATA[  Expected: String containing "21 Ink, 10 back"
+  But was:  "The loaner spear."
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.RentalActionsTests.VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Economy/RentalActionsTests.cs:line 534
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: String containing "21 Ink, 10 back"
+  But was:  "The loaner spear."
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.RentalActionsTests.VillageRack_QuotesBeforeCommitAndReturnsTheRecordedAmount() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Economy/RentalActionsTests.cs:line 534
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

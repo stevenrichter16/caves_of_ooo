@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="201" result="Failed" start-time="2026-12-04T23:23:45.4470800Z" end-time="2026-12-04T23:23:45.6531040Z" duration="0.205776" total="1" passed="0" failed="1" inconclusive="0" skipped="0" warnings="0" asserts="3" random-seed="387892028">
+  <command-line><![CDATA[/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/coo-dl024-concerns-reentry-red.xml --where "name =~ /PaidOvenImmediately/"]]></command-line>
+  <filter>
+    <name re="1">PaidOvenImmediately</name>
+  </filter>
+  <test-suite type="Assembly" id="1242" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="201" result="Failed" site="Child" start-time="2026-12-04T23:23:45.4470800Z" end-time="2026-12-04T23:23:45.6531040Z" duration="0.205776" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="3">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-dl024-concerns-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-dl024-concerns-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="72882" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1243" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="201" result="Failed" site="Child" start-time="2026-12-04T23:23:45.4489090Z" end-time="2026-12-04T23:23:45.6530510Z" duration="0.203906" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="3">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1244" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="201" result="Failed" site="Child" start-time="2026-12-04T23:23:45.4490260Z" end-time="2026-12-04T23:23:45.6529510Z" duration="0.203690" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="3">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1000" name="W1ContentTests" fullname="CavesOfOoo.Tests.W1ContentTests" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" testcasecount="76" result="Failed" site="Child" start-time="2026-12-04T23:23:45.4494390Z" end-time="2026-12-04T23:23:45.6521400Z" duration="0.202467" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="3">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1048" name="PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" fullname="CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" methodname="PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="539841496" result="Failed" start-time="2026-12-04T23:23:45.5471360Z" end-time="2026-12-04T23:23:45.6505500Z" duration="0.103352" asserts="3">
+            <failure>
+              <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 894
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.PaidOvenImmediatelyAcknowledgesTheContractWithoutAdvancingAnotherConcern() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 894
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
