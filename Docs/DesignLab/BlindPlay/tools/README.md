@@ -1,12 +1,11 @@
 # Blind Level 20 coordinator
 
-Install the adapter only into the marked verification clone. The installer copies one local Editor tool and leaves Play stopped. Keep the durable copy of the controller and its source in `/Users/steven/coo-verification/blind-level20-tools`. The separate video component supplied by the video coordinator must also be installed before entering Play if recording is required.
+Install the adapter only into the marked verification clone. The installer copies one local Editor tool and leaves Play stopped. Keep the durable copy of the controller and its source in `/Users/steven/coo-verification/blind-level20-tools`. Use Game-view PNGs for the ongoing study.
 
 ```sh
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py install
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py configure 0001
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py launch 0001
-python3 /Users/steven/coo-verification/blind-level20-tools/drive.py record 0001
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py frame 0001
 ```
 
@@ -20,11 +19,9 @@ python3 /Users/steven/coo-verification/blind-level20-tools/drive.py press 0001 E
 
 Store study records in `/Users/steven/coo-verification/blind-level20/attempts/0001/`. The `frames` directory contains player-view PNGs, while `video` holds separately finalized recording segments. The command journal is in `/Users/steven/coo-verification/blind-level20/commands/`. Treat each save as an opaque attempt reference. A claimed command interrupted by an Editor reload stays claimed; take a fresh frame before deciding whether to replay an input.
 
-When closing a live run for a planned interruption, use the game's ordinary F5 only if allowed by the study protocol, observe its visible confirmation, stop the recording, then stop Play. On an ordinary wake with Play still running, request a frame and continue the existing turn. When the Editor has restarted, run `configure` and `launch` with the same ID and use the visible Continue screen. Use a fresh number and a fresh player after a terminal run according to the study protocol.
+When closing a live run for a planned interruption, use the game's ordinary F5 only if allowed by the study protocol, capture its visible confirmation, then stop Play. On an ordinary wake with Play still running, request a frame and continue the existing turn. When the Editor has restarted, run `configure` and `launch` with the same ID and use the visible Continue screen. Use a fresh number and a fresh player after a terminal run according to the study protocol.
 
 ```sh
-python3 /Users/steven/coo-verification/blind-level20-tools/drive.py recording-status 0001
-python3 /Users/steven/coo-verification/blind-level20-tools/drive.py end-recording 0001
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py stop 0001
 python3 /Users/steven/coo-verification/blind-level20-tools/drive.py restore 0001
 ```
