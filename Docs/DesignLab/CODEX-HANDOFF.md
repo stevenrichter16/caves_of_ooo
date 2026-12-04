@@ -32,6 +32,48 @@
   Preserve useful work underway. When a short human observation would change
   the design decision, ask for it and continue work that can proceed.
 
+### Slip closeout | Keep the earned village leads
+
+**Feature judgment — keep.** Field Notes preserves the testimony the
+traveler heard, starting when Holt names Maren. The discreet question gives
+the traveler a way to hear her side without repeating Holt’s account. A
+resident can give a sighting and her household can describe her usual work
+area. The shared-tile menu lets the traveler select the named person they
+came to meet. Corvin and Petra exercise the same rule around the craft.
+
+**Design-challenge judgment — partly answered.** The guided routes recovered
+the notes across Continue and reached Maren and a displaced Petra. A fresh
+simulated guest independently opened Field Notes and asked for Maren without
+naming Holt. They then pursued a snake they had wondered about and did not
+reach her. The final scribe reply suggests asking the household and was
+checked separately. Its effect on a first-time traveler remains open. Keep
+the current design and the guest’s detour in the record.
+[Reviewed feature and evidence](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Docs/DesignLab/evidence/earned-village-leads/README.md)
+
+**Next action for the builder.** Continue the owner’s study on its frozen
+build from the latest protected checkpoint. Preserve the observed refusal
+after outing 33 and identify any study-requested return as directed. Keep
+DL-023 paused. If a human participant is available, use the separate
+revised-build Slip session. Record whether they hear Maren’s name, Holt’s
+fear or the full accusation. A discreet visitor who heard the name has
+an actionable lead and counts in the observation. Keep the first lookup,
+first person asked, recognition and choice to turn aside as separate
+outcomes. Test a landmark only if a player understands the household advice
+and repeatedly has trouble finding someone to ask.
+[Slip facilitator card](BlindPlay/HUMAN-PLAYTEST-SLIP.md)
+· [Protected outing 33 and return](BlindPlay/runs/01-newcomer/attempt-01/REPORT-33.md)
+
+**Next proposed flagship when a development slot opens.** Make a short
+out-and-back trip with a recruited companion whose whereabouts the player
+can understand and plan around. In outing 12 the traveler looked for
+Hallun after two map journeys, then found him beside them below a local
+stair. First compare the companion’s actual location and the player’s
+information on matched world-map and local transitions. Use that result
+to decide whether to change travel behavior, arrival feedback or the
+way the traveler can arrange a reunion. Demonstrate a real reason to
+travel together and a viable solo plan. Choose the companion, outing
+and implementation. [Hallun’s journeys](BlindPlay/runs/01-newcomer/attempt-01/REPORT-12.md)
+
 ### DL-022 closeout | Keep the North Shed mark
 
 **Feature judgment — keep.** Examining or successfully chopping the original
@@ -75,7 +117,8 @@ changes because of an earlier commitment. If the matched routes still
 offer essentially the same way to settle the later problem, treat the
 difference as too small for this campaign.
 
-**Next action for the builder.** Start DL-023 under standing approval.
+**Original starting instructions.** The builder began DL-023 under
+standing approval before the owner’s pause.
 Play two promising existing situations to their downstream outcomes, then
 choose the one where the later situation already gives the traveler a clear
 reason to care. Before implementation, register what the two sides each
