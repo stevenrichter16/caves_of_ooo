@@ -50,6 +50,17 @@ checked separately. Its effect on a first-time traveler remains open. Keep
 the current design and the guest’s detour in the record.
 [Reviewed feature and evidence](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Docs/DesignLab/evidence/earned-village-leads/README.md)
 
+**Locality follow-up.** Source review found that testimony is filed under
+the listener’s current zone. A recruited Holt who crosses a local boundary
+can therefore give a Slip lead that gets filed outside Slip. A traveling
+relative can also describe a saved workplace using the wrong village’s
+bearings. These are source findings. At the next isolated development
+opportunity, reproduce the conversation after an ordinary crossing and bind
+the testimony and workplace to the household’s home village. Check a return
+to Slip, a fresh Continue and the ordinary in-village case.
+[Note storage](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Assets/Scripts/Gameplay/HouseDrama/HouseWitnessNotes.cs#L23-L46)
+· [Workplace lookup](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Assets/Scripts/Gameplay/Conversations/HouseWitnessDirections.cs#L95-L101)
+
 **Next action for the builder.** Continue the owner’s study on its frozen
 build from the latest protected checkpoint. Preserve the observed refusal
 after outing 33 and identify any study-requested return as directed. Keep
