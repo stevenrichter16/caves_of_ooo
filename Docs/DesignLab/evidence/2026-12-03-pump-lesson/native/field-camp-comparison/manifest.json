@@ -1,0 +1,201 @@
+{
+  "run": "ddf3a75e1fde4fe99842877dd7688a80",
+  "mode": "ordinary-pump-field-camp",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "field_camp_continued",
+    "field_common",
+    "field_dry_reader",
+    "field_flask_firing",
+    "field_flask_restored",
+    "field_west_offer",
+    "field_west_outcome",
+    "field_cold",
+    "field_surface_firing",
+    "field_saved"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 17426,
+    "sha256": "a2f9913b6dd88fbb2afa05b9e4bc0ad34761bdaaba069343a81c056cb48ed70f",
+    "originalBytes": 252387,
+    "originalSha256": "0993231a02c5667e684aabf8b2a1604f9e371d278f0a2f3a97312376d217336e"
+  },
+  "screenshots": [
+    {
+      "file": "field-camp-continued.png",
+      "bytes": 186647,
+      "sha256": "4223d3c3683b2f4a9c470461ae9bda97e726fc2f74edeaeedbf1a595016cfacd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-field-common.png",
+      "bytes": 186647,
+      "sha256": "4223d3c3683b2f4a9c470461ae9bda97e726fc2f74edeaeedbf1a595016cfacd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-dry-still-reader-page-0.png",
+      "bytes": 481035,
+      "sha256": "b3588fbfa1ce568695504ada36eec9d6613597ef9e49522e0704c89841fc34e8",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-dry-still-reader-page-1.png",
+      "bytes": 221289,
+      "sha256": "e975387d98bf3a062000cd23c2ee80caa57b592a7787827176c6ef117845c3c2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-aim-east.png",
+      "bytes": 235190,
+      "sha256": "3298c50816249b8585c0057e15b8290eafb62859970b0fee9962948beba4043a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-still-reader-page-0.png",
+      "bytes": 467461,
+      "sha256": "2315f1c13d67edf4b6e87d8a8c820e70b599274c324501fdef697f410ed7f971",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-still-reader-page-1.png",
+      "bytes": 274863,
+      "sha256": "26c5c3ababd02e9e0f089b0f8f49d582711db4f4f24b7444eb6aa136659419dd",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-cold-intake.png",
+      "bytes": 223264,
+      "sha256": "2a7ac4636eba16cc1e64a37ba88d9d2d9a52f045989e623cb31c50b143637faa",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-aimed-fire.png",
+      "bytes": 229940,
+      "sha256": "27de7965e6840960bc9458b9f1b1b976b1f97341cce17a2ac6612b476544fcf7",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-field-fired.png",
+      "bytes": 192350,
+      "sha256": "4db11670c2b94866f71b1c0a941e3a68ad0442351a5ac1c4b12bc6bdda124cad",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-hand-draw.png",
+      "bytes": 239241,
+      "sha256": "3b4b4ef1beaf5795e2e696d1ecbe5438d427cdb5c360046b885bfc544942f848",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-flask-fire.png",
+      "bytes": 222140,
+      "sha256": "81be175fdaac06edea5b4f11407ff07b43011c613136563c0a92b2420331fd80",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-recover-brine-site.png",
+      "bytes": 188313,
+      "sha256": "5b464ec765774fcddc72565ad28886907d3800a8bbc4bb1971ee5b26cfdcba1b",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "pump-field-flask.png",
+      "bytes": 186553,
+      "sha256": "2af1cd8f1a5286636ba65614ae9b8ecf2b5e1c826b139b7ee91ea0e556fdd1aa",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-west-offer.png",
+      "bytes": 235379,
+      "sha256": "3881b2ac696ba78bf405bcbf9c4e63c9af9a6d9fe16752a77fc4bc03b3efb77b",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-west-after-wait.png",
+      "bytes": 235285,
+      "sha256": "14622cefb146e10f2074531081c65bae14b2ea44f20d4c28b6273694e43110c3",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "field-west-outcome.png",
+      "bytes": 186686,
+      "sha256": "c05b0b8aa1c15cbd9deb97ca28ede54b6803c6dea82711dd78a319a18b8bd8e1",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-pump-field-common.sav.gz",
+        "bytes": 580789,
+        "sha256": "a9f717174ba6b4ad9943fa72b69a6735b3cb29e933f8e4cdaae8ac34a6da2bb8"
+      },
+      "metadata": {
+        "file": "campaign-pump-field-common.json",
+        "bytes": 409,
+        "sha256": "450e474e9cd29c889335fc480fb7e265143bed0345552eb1dc4da50eb82d25a0"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6490,
+      "hp": "33/41",
+      "zone": "Overworld.19.7.0",
+      "nativeReceipt": "pump-field-inherited-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-pump-field-fired.sav.gz",
+        "bytes": 580459,
+        "sha256": "b19acfad9cd40f85b141dbbc9f134598d9e600f1375e34359c18181f87d692db"
+      },
+      "metadata": {
+        "file": "campaign-pump-field-fired.json",
+        "bytes": 409,
+        "sha256": "e6bf9649fcf368df69f0c995626756a92d9e9eccb140cbef05a0ead454936a98"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6510,
+      "hp": "33/41",
+      "zone": "Overworld.19.7.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    },
+    {
+      "binary": {
+        "file": "campaign-pump-field-flask.sav.gz",
+        "bytes": 579668,
+        "sha256": "e5caa86ee96eb61dfaeab933b7031e5b92ba037b76c87ab38ee5466191b45048"
+      },
+      "metadata": {
+        "file": "campaign-pump-field-flask.json",
+        "bytes": 409,
+        "sha256": "cd898176d1403394b377924271cfeae0973cf63757816e018ce35602b0605178"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 6550,
+      "hp": "21/41",
+      "zone": "Overworld.19.7.0",
+      "nativeReceipt": "pump-lesson-save-pair"
+    }
+  ]
+}

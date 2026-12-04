@@ -27,6 +27,11 @@ namespace CavesOfOoo.Editor
         public static void LaunchConnectedDuelist() => LaunchCore(false,connectedBuild:"duelist");
         [MenuItem("Caves Of Ooo/Scenarios/World/Living Fieldwork Ordinary Audit")]
         public static void LaunchFieldwork() => LaunchCore(false,connectedBuild:"duelist",fieldwork:true);
+        public static void LaunchPumpFieldAtCamp() => LaunchSharedSite("pump-field-camp");
+        public static void LaunchPumpFieldFromCargo() => LaunchSharedSite("pump-field-continued");
+        public static void LaunchPumpField() => LaunchSharedSite("pump-field");
+        public static void LaunchPumpTrayComparison() => LaunchSharedSite("pump-tray");
+        public static void LaunchPumpLesson() => LaunchSharedSite("pump-lesson");
         public static void LaunchCartWheel() => LaunchSharedSite("cart-wheel");
         public static void LaunchCartControl() => LaunchSharedSite("cart-control");
         public static void LaunchCartSetback() => LaunchSharedSite("cart-setback");
@@ -129,7 +134,7 @@ namespace CavesOfOoo.Editor
             LaunchCore(false, seed:65, connectedBuild:"duelist", sillScribe:scout ? "scout" : "compare");
         }
 
-        static void StageArchivedCheckpoint(string folder, string binaryHash, string metadataHash)
+        static void StageArchivedCheckpoint(string folder, string binaryHash, string metadataHash, string slot = "Quick")
         {
             const string game = "c6079358f8fc4e4d83fd8416612932e3";
             string source = System.IO.Path.Combine(Application.dataPath, "../Docs/DesignLab/evidence", folder);
@@ -137,16 +142,16 @@ namespace CavesOfOoo.Editor
                 throw new InvalidOperationException("An isolated native save root is required.");
             string destination = System.IO.Path.Combine(SaveGameService.SaveRootOverride, game);
             System.IO.Directory.CreateDirectory(destination);
-            void Stage(string name, string expected)
+            void Stage(string extension, string expected)
             {
-                byte[] bytes = System.IO.File.ReadAllBytes(System.IO.Path.Combine(source, name));
+                byte[] bytes = System.IO.File.ReadAllBytes(System.IO.Path.Combine(source, slot + extension));
                 using var sha = System.Security.Cryptography.SHA256.Create();
                 string actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
-                if (actual != expected) throw new InvalidOperationException("Archived checkpoint hash differs for " + folder + "/" + name);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(destination, name), bytes);
+                if (actual != expected) throw new InvalidOperationException("Archived checkpoint hash differs for " + folder + "/" + slot + extension);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(destination, "Quick" + extension), bytes);
             }
-            Stage("Quick.sav.gz", binaryHash);
-            Stage("Quick.json", metadataHash);
+            Stage(".sav.gz", binaryHash);
+            Stage(".json", metadataHash);
             PlayerPrefs.SetString(SaveGameService.LastGameIDPrefsKey, game);
             PlayerPrefs.Save();
         }
@@ -281,6 +286,26 @@ namespace CavesOfOoo.Editor
                     StageArchivedCheckpoint("2026-12-03-sill-scribe/earned-start",
                         "ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361",
                         "efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0");
+                else if (sharedSite == "pump-field-camp")
+                    StageArchivedCheckpoint("2026-12-03-pump-lesson/native/field-serpent-return",
+                        "a9f717174ba6b4ad9943fa72b69a6735b3cb29e933f8e4cdaae8ac34a6da2bb8",
+                        "450e474e9cd29c889335fc480fb7e265143bed0345552eb1dc4da50eb82d25a0", "campaign-pump-field-common");
+                else if (sharedSite == "pump-field-continued")
+                    StageArchivedCheckpoint("2026-12-03-pump-lesson/native/field-first-camp",
+                        "abd909f9d8ac0644ab505e03c68fe6f6a5bf1cb0b2186bdb1b0bca2c581a1bad",
+                        "d7d1d06216fc0fd28e7cf6a187cbfda2fb6be0c6b67c451a33201a1475c451c4", "campaign-pump-oil-carried");
+                else if (sharedSite == "pump-field")
+                    StageArchivedCheckpoint("2026-12-03-pump-lesson/field-source",
+                        "bfb7996b76bdb1e062af6fd66d596a8277e8359686e29b43621d03b906c790b6",
+                        "5c9a3d7a6661f7905c28bdc22399c7d96ab5b1f2013c7c5a0ca6abdf801e944e");
+                else if (sharedSite == "pump-tray")
+                    StageArchivedCheckpoint("2026-12-03-pump-lesson/native/peat-first-refuel",
+                        "b6a6d8a2e04586fdca4acfc858db9f94309ab1fd45839f58a05ccdb9126436ac",
+                        "a2fc247570e5e2888d7151ec3f07e5611cf4ba32d14646f726666312f341c675", "campaign-pump-transfer");
+                else if (sharedSite == "pump-lesson")
+                    StageArchivedCheckpoint("2026-12-03-pump-lesson/source",
+                        "b0ed24d08c390b4c79dbc5c6fc26e1d3761431eefca28db887659978de91d5f9",
+                        "553a9e6aacb3ac1baa29a7d486f25c21b6bd4c2d9d35bd19da7f54fd860dab98");
                 else if (sharedSite == "cart-wheel")
                     StageArchivedCheckpoint("2026-12-03-cart-setback/bought",
                         "d996c77d33daba52f75829a2afbe913d068967c58b883a79a87a9967219e7298",
@@ -316,7 +341,10 @@ namespace CavesOfOoo.Editor
             string sill = SessionState.GetString(Prefix + "sillScribe", "");
             string yard=SessionState.GetString(Prefix + "dispatchReading", "");
             string sharedSite = SessionState.GetString(Prefix + "sharedSite", "");
-            if (sharedSite == "cart-wheel") driver.InitializeCartWheel(new ScenarioContext(zone, factory, player, turns));
+            if (sharedSite == "pump-field" || sharedSite == "pump-field-continued" || sharedSite == "pump-field-camp") driver.InitializePumpField(new ScenarioContext(zone, factory, player, turns), sharedSite == "pump-field-continued", sharedSite == "pump-field-camp");
+            else if (sharedSite == "pump-lesson" || sharedSite == "pump-tray")
+                driver.InitializePumpLesson(new ScenarioContext(zone, factory, player, turns), sharedSite == "pump-tray");
+            else if (sharedSite == "cart-wheel") driver.InitializeCartWheel(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "cart-control") driver.InitializeCartControl(new ScenarioContext(zone, factory, player, turns));
             else if (sharedSite == "cart-setback" || sharedSite == "cart-fallback")
                 driver.InitializeCartSetback(new ScenarioContext(zone, factory, player, turns), sharedSite == "cart-fallback");

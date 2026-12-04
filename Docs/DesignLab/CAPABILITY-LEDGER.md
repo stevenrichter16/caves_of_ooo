@@ -6,9 +6,9 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## DL-019 · Applying a learned rule in a different place (in progress)
+## DL-019 · Applying a learned rule in a different place (submitted for review)
 
-A controlled ordinary replay recovered a Cinderhold axe head through oil. A second replay produced fire clay using a flask at the Causeway. The registered comparison tests whether directing the same pump’s outlet can feed the still while keeping two useful liquids. [Registration and controls](DL-019.md)
+A guided traveler exposed an axe head in workshop oil, then aimed mire at a field still to bake one clay while carrying the recovered oil and brine. At the same prepared camp the aimed bake took two paid actions, and the ordinary flask route took six including recovery of both liquids. A town purchase cost three drams. The wet reach and direct draw stayed viable at the tray. The still earned its place as optional field equipment. Whether an unfamiliar player transfers the rule and chooses to make the trip remains open. [Decision](DL-019.md#decision-for-review) · [Keyboard comparison](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
 ## DL-018 · Playing on after a setback (accepted within its registered scope)
 

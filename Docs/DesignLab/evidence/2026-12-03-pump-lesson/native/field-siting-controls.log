@@ -1,0 +1,27 @@
+Standalone production-action rehearsal. Original t5270 Causeway F5 source bfb7996b76bdb1e062af6fd66d596a8277e8359686e29b43621d03b906c790b6. Each arm independently loads the same historical file. It includes the real original brine and an empty other flask, before the later workshop trip. Original actors remain in place: movement, FOV, gear, camp and ingredients are live; scheduler, keyboard and independent NPC turns are omitted. The cached Cinderhold trip and the matched combat bills are documented separately in the native reports.
+
+ARM east
+CANDIDATES 16185 (40, 9);16183 (39, 9);16187 (41, 9);16181 (38, 9);16189 (42, 9);16179 (37, 9);16191 (43, 9);16322 (35, 10);16320 (34, 10);16318 (33, 10)
+PLACED 15138 (41, 11)
+PLACED 15194 (40, 10)
+COLD Disabled:no_fire bake 8 surface mire from the north side to 1 fire clay Baking clay needs a lit fire beside the still.
+ROWS BakeSurfaceClay|018a0fd69d0f4e4f9b32a9fa56e229e8|883c29287fcb47f6aa91dcdffb05c78f|1|41,11|north|aef54990da194df2b0ede01463caa5f9|20|8c2c5a818eb74e1ea50966fa5bac4a8b bake 8 surface mire from the north side to 1 fire clay
+DONE Clay=FireClay#18120x1 source=40 brine=12 fuel=10.200012
+
+ARM west
+CANDIDATES 16185 (40, 9);16183 (39, 9);16187 (41, 9);16181 (38, 9);16189 (42, 9);16179 (37, 9);16191 (43, 9);16322 (35, 10);16320 (34, 10);16318 (33, 10)
+PLACED 15138 (41, 11)
+PLACED 15194 (40, 10)
+COLD
+WEST PumpLiquid|16185|41|10|bdaacd05bfb64600aecc7854326de530;PumpLiquid|16185|39|10|e14cb5f69e534988a7e2c1f27bec1ee6
+ROWS BakeSurfaceClay|338bfe4e58654a4b8cc257d007aba887|60901b6b402b470eb852665293ac6731|1|41,11|north|c6e62963a84d43108362d34594c8f5d0|20|7616618c261d4f4c899ea620bb1c3fa6 bake 8 surface mire from the north side to 1 fire clay
+DONE Clay=FireClay#18121x1 source=20 brine=12 fuel=10.200012
+
+ARM hand
+CANDIDATES 16185 (40, 9);16183 (39, 9);16187 (41, 9);16181 (38, 9);16189 (42, 9);16179 (37, 9);16191 (43, 9);16322 (35, 10);16320 (34, 10);16318 (33, 10)
+PLACED 15138 (41, 11)
+PLACED 15194 (40, 10)
+POURED 18119
+ROWS BakeClay|10242|12 bake 8 of the 12 mire to 1 fire clay
+POURED 18121
+DONE Clay=FireClay#18120x1 source=48 brine=12 fuel=10.200012

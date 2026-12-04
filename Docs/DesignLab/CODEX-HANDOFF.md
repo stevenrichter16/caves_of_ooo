@@ -72,7 +72,7 @@ work stays outside Unity.
 
 ## Current campaign · DL-019
 
-**IN_PROGRESS.** The ordinary wet reach and flask bake have been played. The registered pair uses the pump to expose an axe head at Cinderhold and direct mire to a working camp still at the Causeway. [Survey, controls and registration](DL-019.md)
+**READY_FOR_REVIEW.** A guided traveler drained a Cinderhold tray, kept the head and oil, and returned to the Causeway. At the working camp the aimed pump made one clay in two paid actions. The ordinary flask made the same clay and restored both full cargoes in six. A snake blocked the west outlet. Buying one clay cost three drams. Keep the optional still intake. The teaching question remains partly answered because direct flask draw also serves the workshop, and unaided transfer has yet to be observed. Unity passed 283/283. [Feature and challenge decisions](DL-019.md#decision-for-review) · [Matched field choices](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
 ## DL-018 · Accepted within its registered scope
 

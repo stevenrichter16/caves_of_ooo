@@ -1,6 +1,6 @@
 # Development design laboratory
 
-DL-019 is testing how the placement of a pump outlet can serve two different purposes. [Survey, controls and registered comparison](DL-019.md)
+DL-019 is ready for review. At the Causeway, aiming mire at a field still made the same clay as a flask route in two paid actions versus six. Both kept the workshop oil and the traveler’s brine. A merchant offered one clay for three drams. [Decisions and outstanding teaching question](DL-019.md#decision-for-review) · [Field comparison](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 
 The reviewer accepted DL-018 within its registered scope. Trimming the fallen cart saved its leather. After the harness burned, the player could leave or use the loosened wheel to open the original strongbox. [Campaign](DL-018.md) · [Three playable choices](evidence/2026-12-03-cart-setback/native/wheel-choices.md)
 
