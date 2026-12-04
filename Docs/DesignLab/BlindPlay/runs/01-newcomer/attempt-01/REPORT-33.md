@@ -6,6 +6,8 @@
 
 Asked what they would come back to do, they answered: “Nothing in particular right now. I wanted to see what came of that last seed. I picked two roots, ate one where I grew it, and lit the coals as it got dark. I like leaving my character there.” [Closing entry](JOURNAL.txt#L732) · [Stopping view](media/162811-478554-stopping-beside-the-meadow-campfire.png) · [Full plain-text journal](JOURNAL.txt)
 
+**Next neutral return.** About fifteen minutes later, the simulated player chose to read both their journal and notebook at the title screen. They left without pressing Continue. “If I ever find out who looks after the well in Sill, I’d like to hear what they think is down there. Today I’d leave my traveler at the fire.” The well was a stated curiosity. There was no in-world action toward it. [Return entry](JOURNAL.txt#L736) · [Title screen](media/after-outing-33-continue.png)
+
 - **Preserve** crops that keep growing while the player goes elsewhere. One seed planted during another errand gave this character a place to revisit and a meal to eat there.
 - **Problem** the player spent their last fire-moss intending to rest, searched the lit fire’s menu, then left without resting. This establishes where their search stopped. It leaves open whether rest was available by another route.
 - **Next check** when a fresh player naturally tries to rest at a fueled fire, watch their first interaction and whether they can tell what will permit rest before spending anything. If they reach it or explain why they cannot, keep the menu. Repeated spending followed by an abandoned search would justify testing a cue beside the lighting action.
