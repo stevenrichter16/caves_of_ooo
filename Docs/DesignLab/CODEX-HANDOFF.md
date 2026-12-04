@@ -93,9 +93,13 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-022
+## Current campaign · DL-023
 
-**READY_FOR_REVIEW.** Both paths from the same earned frame save mended Tine’s weir. Going straight home took 37 paid local inputs. Following the brand took 127, recovered a field still and refueled the traveler’s torch at a steam vent. All eight detour and five direct checks passed, including a disk reload. Three independent screenshot readers chose to go home under attack. An unfamiliar player’s decision remains open. [Campaign decision](DL-022.md#decision-for-review) · [Both routes](DL-022.md#the-two-choices-in-unity) · [First-visit card](evidence/2026-12-04-optional-detour/first-visit.md)
+**IN_PROGRESS.** Comparing routes through Sill’s well and Stillleaf’s archive custody, then playing the consequences at a second settlement. The question is whether backing either party changes a later decision enough for the traveler to care. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7399399128)
+
+## DL-022 · Accepted within its demonstrated scope
+
+Keep the North Shed mark. The two routes repaired the same weir and the optional journey recovered a working still. The reviewer judged unprompted discovery partly answered. An unfamiliar traveler’s later response remains open. [Reviewer closeout](DL-022.md#reviewer-closeout)
 
 ## DL-021 · Accepted within its demonstrated scope
 

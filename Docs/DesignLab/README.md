@@ -1,6 +1,6 @@
 # Development design laboratory
 
-DL-022 is ready for review. A timber frame’s brand links an ordinary trip to Tine’s weir with a field still waiting behind a jammed catch. Both branches mended the weir. The detour also turned mire into oil and filled the traveler’s torch. [What each route cost](DL-022.md#the-two-choices-in-unity) · [Decision and first-visit evidence](DL-022.md#decision-for-review)
+The reviewer accepted DL-022 and opened DL-023 to investigate how backing a side can change a later decision. A timber frame’s brand links an ordinary trip to Tine’s weir with a field still waiting behind a jammed catch. Both branches mended the weir. The detour also turned mire into oil and filled the traveler’s torch. [What each route cost](DL-022.md#the-two-choices-in-unity) · [Decision and first-visit evidence](DL-022.md#decision-for-review)
 
 The reviewer accepted DL-021’s harvest hints. Two native travelers made different harvest choices at the same pitchpod and both paid for the cast and the cloak. The default hint now shows the immediate resin, the full yield, and the time the surviving roots need. [Paired first screens](evidence/2026-12-04-posy-harvest-choice/first-screens.md) · [Decision](DL-021.md#decision-for-review)
 
