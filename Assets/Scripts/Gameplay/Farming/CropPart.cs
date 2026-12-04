@@ -133,10 +133,16 @@ namespace CavesOfOoo.Core
                         ? "" : " (Nella's tied reserve)";
                     var actions = e.GetParameter<InventoryActionList>("Actions");
                     bool rooted = SupportsRootedPicking;
-                    actions?.AddAction("Harvest", (rooted ? "uproot for produce and seed" : "harvest") + warning, "HarvestCultivatedCrop", 'h', 20);
-                    actions?.AddAction("GatherCrop", (rooted ? "uproot and gather into pack" : "gather into pack") + warning, "GatherCrop", '\0', 19);
+                    bool pitchpod = rooted && ParentEntity.BlueprintName == "PitchpodCrop" && TicksPerStage > 0
+                        && YieldBlueprint == "PitchpodResin" && SeedYieldBlueprint == "PitchpodSeed";
+                    string harvest = pitchpod ? $"{YieldCount} resin and {SeedYieldCount} {(SeedYieldCount == 1 ? "seed" : "seeds")}" : null;
+                    actions?.AddActionWithHint("Harvest", (rooted ? "uproot for produce and seed" : "harvest") + warning, "HarvestCultivatedCrop",
+                        pitchpod ? $"{harvest} fall on the ground. The plant is uprooted." : "", 'h', 20);
+                    actions?.AddActionWithHint("GatherCrop", (rooted ? "uproot and gather into pack" : "gather into pack") + warning, "GatherCrop",
+                        pitchpod ? $"Uproot for {harvest}. What fits goes in your pack. The rest stays on the ground." : "", '\0', 19);
                     if (CanPick(queryingActor, queryingZone))
-                        actions?.AddAction(PickCommand, "pick one and leave the roots" + warning, PickCommand, '\0', 21);
+                        actions?.AddActionWithHint(PickCommand, "pick one and leave the roots" + warning, PickCommand,
+                            pitchpod ? $"1 resin drops here. Roots fruit again after {TicksPerStage} moist {(TicksPerStage == 1 ? "round" : "rounds")}. Uproot now for {harvest}." : "", '\0', 21);
                 }
                 return true;
             }

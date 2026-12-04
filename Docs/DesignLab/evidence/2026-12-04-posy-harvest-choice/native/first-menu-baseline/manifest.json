@@ -1,0 +1,76 @@
+{
+  "run": "ff0b58c23a5b49d8ab17b9706ca22e89",
+  "mode": "posy-harvest-baseline",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "posy_decision_source",
+    "posy_decision_menu",
+    "posy_decision_custody"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 17436,
+    "sha256": "ecf3e6ec114964b0b751afa4506c24074cb59d5beedef52117fcfc6c9c166613",
+    "originalBytes": 284288,
+    "originalSha256": "c317cf12d3034f830b4b8ffa26d1123a2b3558608bec153f9b00200edf509038"
+  },
+  "screenshots": [
+    {
+      "file": "posy-before-harvest.png",
+      "bytes": 165258,
+      "sha256": "e731f9b79205fb36480439e7d9cca328b93347111de7feb7e77a7032532ad62a",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-first-menu.png",
+      "bytes": 206442,
+      "sha256": "b78e454548b8751cfb413e7911c17164f8a3a412fa901524bafc9a62dff67236",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-full-yield-menu.png",
+      "bytes": 206438,
+      "sha256": "7d3a8f73deaa057fea9d8a1f470752e6a2e39455339542ee75f17d12f00903fe",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-yield-on-ground.png",
+      "bytes": 170430,
+      "sha256": "3bc301250350b3d66458603fee2570cf6e83f1c9f5c30a49337b3addad46a10b",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-yield-in-pack.png",
+      "bytes": 183533,
+      "sha256": "89ffe4bfea69782cec6c1f8b92d447686534a537443d46d2f3d3980a6f6843b0",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-posy-before-harvest.sav.gz",
+        "bytes": 416361,
+        "sha256": "03ee424230ef83c21ee1da2b6fda255280750cdff56502d7b4eb5d2577784c9e"
+      },
+      "metadata": {
+        "file": "campaign-posy-before-harvest.json",
+        "bytes": 410,
+        "sha256": "d8572f5b600aef3afa759539233ccdbbe4efb7d4b2a878251f3760f577c47b66"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 16980,
+      "hp": "31/40",
+      "zone": "Overworld.8.12.0",
+      "nativeReceipt": "posy-save"
+    }
+  ]
+}

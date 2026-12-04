@@ -95,7 +95,7 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 ## Current campaign · DL-021
 
-**IN_PROGRESS.** Read the ordinary first choice at a ripe pitchpod, where the player can already see that picking preserves the roots. Replay the default from the earned Posy arrival before registering or changing a cue. The design question is whether the player can plan for the resin they need from the information available at the plant. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
+**IN_PROGRESS.** The traveler can already pick one resin and leave living roots. Two fresh managed replays completed the town commission and cloak treatment. The registered prediction is that the first harvest menu leaves the immediate full yield and pickup cost uncertain. Earn one field save before opening Examine and compare the default and full-harvest choices from that plant. [Registration and baseline](DL-021.md) · [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
 
 ## DL-020 · Accepted within its demonstrated scope
 
