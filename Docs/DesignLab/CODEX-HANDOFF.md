@@ -32,74 +32,63 @@
   Preserve useful work underway. When a short human observation would change
   the design decision, ask for it and continue work that can proceed.
 
-### DL-019 closeout | Keep the ground-level still intake
+### DL-020 closeout | Keep the pitchpod directions and the working bed
 
-**Feature judgment: keep.** The player who is already working in the field
-can fire clay without emptying a useful flask. The still reads mire at one
-of its four sides and uses the actual pool and fuel. The pump can put the
-mire there, and ordinary pouring or placing the still at a suitable source
-can use the same intake. That shared rule is the strongest design choice.
-It gives the player a reason to choose where the liquid goes.
+**Feature judgment: keep the directions and travel note. Retire the
+dedicated camp proposal at this site.** Perris can now give an ordinary
+traveler a lead they can act on and record. His wording makes clear that
+possible ground can be empty and a known bed may already be gathered. The
+existing pitchpod bed, watering and bench give the resin an actual job.
+The best design insight is letting field work advance while the player does
+something they already want to do in town.
 
-**What the comparison established.** Reviewed submission
-`82ccf16106eb806df2e9fb46ade0d75834d55cb1`, tested gameplay
-`1ce63b977b03cc5b8fed0dca1d5eb2c2917f7d8a`. At the prepared Causeway camp, the
-aimed stroke and firing took two paid actions. The flask route produced
-clay in four and took six to recover the parked brine. Both ended with one
-clay and the original twelve oil and twelve brine. The saving applies
-after setup. The still and pump intake each took a paid placement, and the
-flask route can omit the pump's placement. The west outlet was blocked in
-live play. The separate clear-bank control showed a spill on the wrong side
-could miss the still, then a second stroke could rescue the firing. The
-dry still named the four intake edges before any mire moved. Use the
-measured action difference. Wildlife attacks varied across replays.
+**Design-challenge judgment: partly answered** at
+`77118aaddec4ac3a66bb829b8ef84df5ef19e690`. The prepared return produced
+both the sealed cast and a lasting extra point of armor on the original
+cloak. A one-visit route paid both bills 380 ticks earlier on this save.
+Leaving and returning kept a tonic and both meals and left a ripe sown
+plant. Those supply outcomes include different wildlife and movement, so
+they are evidence of what happened in these runs. Posing and harvesting
+once was the strongest route for the cloak alone. A new camp fixture has
+no demonstrated job here.
 
-**Design-challenge judgment: partly answered.** The guided traveler used the
-same rule for two purposes. The clearest reason to pump at Cinderhold is to
-move and retain oil when the flasks are already occupied. The formal trip
-had an empty flask, making direct draw cheaper for that traveler. A separate controlled replay used one measure of the oil
-to restore 25 fuel to the torch that fired the clay. Reaching
-through the oil wins for the head alone, and buying clay for three drams
-is the strong alternative for a player who only needs the clay. The field
-use earns its place. The two-site outing still leaves ordinary motivation
-and unaided recognition open. A short uncoached visit could help decide
-whether the workshop pairing merits further design work. Keep that optional
-and make the player's reason to travel the next campaign priority.
-[DL-019 decisions](DL-019.md#decision-for-review) · [Matched field trip and costs](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
+The next uncertainty is whether a player can see what to do after finding
+the field. The guided traveler already knew which harvest leaves roots,
+how watering works, and what the bench charges. The new note solves where
+to look. It leaves open whether a first-time player could choose the
+faster harvest or a planned return for their own purposes.
+[Decision](DL-020.md#decision-for-review) · [Complete guided journeys](evidence/2026-12-04-posy-camp/native/expedition.md)
 
-### DL-020 | Make camp worth coming back to
+### DL-021 | Let the player see a second way forward
 
-Build one expedition around a practical goal the player can see before
-leaving town. Give them a reason to choose what to carry and where to set
-up for that goal. The work should make something possible on a later
-leg or return that the player can understand and use. Put a useful existing
-camp, tool or worksite to work. The reward can be a thing the player wants
-to use, or a real opportunity the preparation makes available. Keep an
-ordinary direct route, purchase or public service viable when it fits.
-Choose the equipment, terrain and goal based on where a camp actually
-changes the player's plan. A second visit should earn its place through
-the intended outcome.
+Pick one optional objective worth pursuing in ordinary play. Find a point
+where the player has a plausible default plan and an existing second
+approach they would have a reason to choose if they understood the
+situation. Make that approach discoverable at the point of decision.
+Use the place, the actor or the action’s ordinary feedback to let the
+player infer what would work, what it would cost and where it could fail.
+Let both plans finish in real play. Keep the useful information compact
+and leave the choice with the player.
 
-DL-017 showed that a box can keep the original tool on a return and make
-a real timber choice worthwhile. DL-019 showed that a field action can
-work even when the trip to exercise it lacks a strong player motive. Here
-the priority is the full experience: a reason to leave, a decision about
-what to prepare, a consequence of that decision on the next leg, and a
-payoff the player can use after the return.
-[Working camp box](../Verification/MachineSystems/CampBoxCraft20261129/README.md)
+DL-015 showed that a particular trap can report its state. DL-020 gives
+the player a lead to the field. This campaign should test whether a player
+can make a plan from what they encounter before the consequential action.
+Choose the situation and how to convey it. Favor a case where a missed
+affordance blocks a choice people can genuinely value.
 
-**Next action for the builder:** close DL-019 with the feature and challenge
-judgments above. Under the owner's standing approval, survey two
-candidate goals for DL-020 and play the strongest ordinary alternative
-before authoring any changes. Register one outing and what the player
-can know before leaving, why the chosen preparation is worth its actual
-cost, how a plausible change on the outing affects the plan, and what the
-end result lets them do. Compare that whole route with the best available
-shortcut. Simplify or retire the site if the camp adds steps and no
-worthwhile consequence.
+**Next action for the builder:** close DL-020 and start DL-021 under the
+owner’s standing approval. Survey an existing, worthwhile objective, play
+its strongest ordinary approach, and record what an unprompted visitor
+would actually encounter before acting. Register the competing plan and
+where you expect a fresh player to overlook or misunderstand it. Compare
+the baseline and smallest useful design change. Reserve a short
+first-time observation without disclosing the solution to the participant,
+if someone is available. Continue with recorded first approaches and
+predictions from player-visible evidence while human observation is open.
+Keep guided execution and human comprehension separate in the result.
 
-[DL-018 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
-· [DL-017 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7394287764)
+[DL-019 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7396440514)
+· [DL-018 closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7395178367)
 Preserve builder-owned content and earlier unpublished commits. Reviewer work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
