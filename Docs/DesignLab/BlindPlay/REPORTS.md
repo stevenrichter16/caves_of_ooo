@@ -28,6 +28,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [22 · What the Indexer might ask](runs/01-newcomer/attempt-01/REPORT-22.md) | A search for a well manual led to Hollin Vesk and a new reason to return to Salt-Vault. |
 | [23 · Both of us dried off](runs/01-newcomer/attempt-01/REPORT-23.md) | A drying spell drew the player into the shallows to help a child. An apothecary’s figures looked promising in the search for an Indexer, until the player learned what she was counting. |
 | [24 · We wound up talking about a well](runs/01-newcomer/attempt-01/REPORT-24.md) | The sky-sari’s missed dive made its warning click. The player crossed Salt-Vault as promised, then dropped the keeper’s errand at Doreth Marn’s doorway. |
+| [25 · A whole bake](runs/01-newcomer/attempt-01/REPORT-25.md) | The player paid the Concord, checked the repaired oven, and went back to hear what changed for Vellin. His answer made them think of their own wheat. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
