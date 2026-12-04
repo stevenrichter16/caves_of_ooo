@@ -1,0 +1,15 @@
+# Blind playtest reports
+
+These are coordinator reports of a single simulated Stormcaller’s successive outings. Each links the underlying first-person journal and Game-view screenshots. Reports 1–6 were assembled retrospectively from their dated records. The standardized return question begins with outing 7. Earlier intentions come from the player’s original notes.
+
+| Outing | Decision that shaped play |
+| --- | --- |
+| [1 · A spell card and an empty quest log](runs/01-newcomer/attempt-01/REPORT-01.md) | A search for work became an attempt to save Vellin. |
+| [2 · Two ways to ask for work](runs/01-newcomer/attempt-01/REPORT-02.md) | The warden’s refusal and a fallen enemy’s coins gave the player a new use for their money. |
+| [3 · A reason to save the shopping money](runs/01-newcomer/attempt-01/REPORT-03.md) | A farmer’s oven repair competed with the grimoire the player had traveled to buy. |
+| [4 · The grimoire already in the pack](runs/01-newcomer/attempt-01/REPORT-04.md) | A merchant’s trade screen exposed an overlooked book; Holt’s story changed the next destination. |
+| [5 · Remembering a name and finding a person](runs/01-newcomer/attempt-01/REPORT-05.md) | The player used their notes to recover names, nearly missed Maren, and bought what they hoped was evidence. |
+| [6 · A reason to leave something growing](runs/01-newcomer/attempt-01/REPORT-06.md) | The drover’s invitation to take honey prompted the player to plant a crop in return. |
+| [7 · The same bear on the way out](runs/01-newcomer/attempt-01/REPORT-07.md) | The player chose peaceful passage and returned from the Salt-Vault to harvest. |
+
+[Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
