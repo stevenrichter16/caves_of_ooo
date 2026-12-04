@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/dl024-brew-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="26" result="Failed" start-time="2026-12-04T23:26:45.4492650Z" end-time="2026-12-04T23:26:45.5808100Z" duration="0.131535" total="2" passed="0" failed="2" inconclusive="0" skipped="0" warnings="0" asserts="20" random-seed="1461250964">
+  <command-line><![CDATA[/private/tmp/dl024-brew-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/dl024-brew-red.xml --where "method =~ /MendleafAndHeartroot/"]]></command-line>
+  <filter>
+    <method re="1">MendleafAndHeartroot</method>
+  </filter>
+  <test-suite type="Assembly" id="1031" name="EditModeRunner.dll" fullname="/private/tmp/dl024-brew-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-04T23:26:45.4492650Z" end-time="2026-12-04T23:26:45.5808100Z" duration="0.131535" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="20">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/dl024-brew-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/dl024-brew-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="75000" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1032" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-04T23:26:45.4509360Z" end-time="2026-12-04T23:26:45.5808080Z" duration="0.129872" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="20">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1033" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-04T23:26:45.4510640Z" end-time="2026-12-04T23:26:45.5808060Z" duration="0.129741" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="20">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1000" name="BrewingServiceTests" fullname="CavesOfOoo.Tests.BrewingServiceTests" classname="CavesOfOoo.Tests.BrewingServiceTests" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-04T23:26:45.4514260Z" end-time="2026-12-04T23:26:45.5807920Z" duration="0.129365" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="20">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="ParameterizedMethod" id="1011" name="MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose" fullname="CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose" classname="CavesOfOoo.Tests.BrewingServiceTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-04T23:26:45.4523540Z" end-time="2026-12-04T23:26:45.5805930Z" duration="0.128239" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="20">
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1009" name="MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(False)" fullname="CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(False)" methodname="MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose" classname="CavesOfOoo.Tests.BrewingServiceTests" runstate="Runnable" seed="1340908589" result="Failed" start-time="2026-12-04T23:26:45.4524350Z" end-time="2026-12-04T23:26:45.5495760Z" duration="0.097167" asserts="10">
+              <failure>
+                <message><![CDATA[  Expected string length 13 but was 23. Strings differ at index 8.
+  Expected: "mending tonic"
+  But was:  "mending & mending tonic"
+  -------------------^
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Boolean thrown) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Alchemy/BrewingServiceTests.cs:line 356
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected string length 13 but was 23. Strings differ at index 8.
+  Expected: "mending tonic"
+  But was:  "mending & mending tonic"
+  -------------------^
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Boolean thrown) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Alchemy/BrewingServiceTests.cs:line 356
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+            <test-case id="1010" name="MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(True)" fullname="CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(True)" methodname="MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose" classname="CavesOfOoo.Tests.BrewingServiceTests" runstate="Runnable" seed="401874122" result="Failed" start-time="2026-12-04T23:26:45.5501940Z" end-time="2026-12-04T23:26:45.5802130Z" duration="0.030020" asserts="10">
+              <failure>
+                <message><![CDATA[  Expected string length 13 but was 23. Strings differ at index 8.
+  Expected: "mending tonic"
+  But was:  "mending & mending tonic"
+  -------------------^
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Boolean thrown) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Alchemy/BrewingServiceTests.cs:line 356
+   at InvokeStub_BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Object, Span`1)
+]]></stack-trace>
+              </failure>
+              <assertions>
+                <assertion result="Failed">
+                  <message><![CDATA[  Expected string length 13 but was 23. Strings differ at index 8.
+  Expected: "mending tonic"
+  But was:  "mending & mending tonic"
+  -------------------^
+]]></message>
+                  <stack-trace><![CDATA[   at CavesOfOoo.Tests.BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Boolean thrown) in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Alchemy/BrewingServiceTests.cs:line 356
+   at InvokeStub_BrewingServiceTests.MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(Object, Span`1)
+]]></stack-trace>
+                </assertion>
+              </assertions>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

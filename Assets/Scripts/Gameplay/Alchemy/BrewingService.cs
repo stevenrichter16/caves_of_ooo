@@ -379,36 +379,25 @@ namespace CavesOfOoo.Core
         /// </summary>
         private static void ConfigureBrewItem(Entity brew, BrewResult result)
         {
+            var effects = EffectiveDose(result, out _);
             var statusEntries = new StringBuilder();
-            var nameParts = new List<string>(result.Effects.Count);
-            int healingPotency = 0;
-
-            for (int i = 0; i < result.Effects.Count; i++)
+            foreach (var effect in effects)
             {
-                BrewEffect effect = result.Effects[i];
-                if (string.Equals(effect.Effect, HealingEffectName, StringComparison.OrdinalIgnoreCase))
+                if (effect.Property == HealingEffectName)
                 {
-                    healingPotency = Math.Max(healingPotency, Math.Max(1, effect.Potency));
-                    nameParts.Add("mending");
-                    continue;
+                    var tonic = brew.GetPart<TonicPart>();
+                    if (tonic == null)
+                    {
+                        tonic = new TonicPart();
+                        brew.AddPart(tonic);
+                    }
+                    tonic.Healing = effect.Potency + "d4";
                 }
-
-                if (statusEntries.Length > 0)
-                    statusEntries.Append(';');
-                statusEntries.Append(effect.Effect).Append(':').Append(Math.Max(1, effect.Potency));
-                nameParts.Add(effect.Effect.ToLowerInvariant());
-            }
-
-            if (healingPotency > 0)
-            {
-                TonicPart tonic = brew.GetPart<TonicPart>();
-                if (tonic == null)
+                else
                 {
-                    tonic = new TonicPart();
-                    brew.AddPart(tonic);
+                    if (statusEntries.Length > 0) statusEntries.Append(';');
+                    statusEntries.Append(effect.Property).Append(':').Append(effect.Potency);
                 }
-
-                tonic.Healing = healingPotency + "d4";
             }
 
             if (!NeedsVessel(result.Form) && brew.GetPart<TonicPart>() is { } delivery)
@@ -424,8 +413,8 @@ namespace CavesOfOoo.Core
             }
 
             RenderPart render = brew.GetPart<RenderPart>();
-            if (render != null && nameParts.Count > 0)
-                render.DisplayName = ComposeBrewName(result);
+            if (render != null && effects.Count > 0)
+                render.DisplayName = ComposeBrewName(effects, result.Form);
         }
 
         /// <summary>
@@ -495,44 +484,47 @@ namespace CavesOfOoo.Core
 
             preview.IsValid = true;
             preview.Form = result.Form;
-            preview.DisplayName = ComposeBrewName(result);
-
-            var effects = new List<BrewPropertyAmount>(result.Effects.Count);
-            var flat = new StringBuilder();
-            for (int i = 0; i < result.Effects.Count; i++)
-            {
-                BrewEffect effect = result.Effects[i];
-                int potency = Math.Max(1, effect.Potency);
-                effects.Add(new BrewPropertyAmount(effect.Effect, potency));
-                if (flat.Length > 0) flat.Append(' ');
-                flat.Append(effect.Effect).Append(':').Append(potency);
-            }
-
+            var effects = EffectiveDose(result, out preview.OverlappingHealing);
+            preview.DisplayName = ComposeBrewName(effects, result.Form);
             preview.Effects = effects;
-            preview.Properties = flat.ToString();
+            preview.Properties = string.Join(" ", effects.Select(e => e.Property + ":" + e.Potency));
             return preview;
         }
 
-        /// <summary>
-        /// The brew's display name, derived from its resolved effects.
-        /// Shared by <see cref="PreviewBrew"/> and the real brew so the
-        /// two cannot drift.
-        /// </summary>
-        private static string ComposeBrewName(BrewResult result)
+        // A tonic carries one healing dice expression. Rules can still be discovered
+        // independently even when they contribute to the same dose.
+        private static List<BrewPropertyAmount> EffectiveDose(BrewResult result, out bool overlappingHealing)
         {
-            var nameParts = new List<string>(result.Effects.Count);
-            for (int i = 0; i < result.Effects.Count; i++)
+            var effects = new List<BrewPropertyAmount>(result.Effects.Count);
+            BrewPropertyAmount healing = null;
+            overlappingHealing = false;
+            foreach (var match in result.Effects)
             {
-                BrewEffect effect = result.Effects[i];
-                nameParts.Add(
-                    string.Equals(effect.Effect, HealingEffectName, StringComparison.OrdinalIgnoreCase)
-                        ? "mending"
-                        : effect.Effect.ToLowerInvariant());
+                int potency = Math.Max(1, match.Potency);
+                if (!string.Equals(match.Effect, HealingEffectName, StringComparison.OrdinalIgnoreCase))
+                {
+                    effects.Add(new BrewPropertyAmount(match.Effect, potency));
+                    continue;
+                }
+                if (healing == null)
+                {
+                    healing = new BrewPropertyAmount(HealingEffectName, potency);
+                    effects.Add(healing);
+                }
+                else
+                {
+                    overlappingHealing = true;
+                    healing.Potency = Math.Max(healing.Potency, potency);
+                }
             }
+            return effects;
+        }
 
-            return nameParts.Count > 0
-                ? string.Join(" & ", nameParts) + " " + FormNoun(result.Form)
-                : string.Empty;
+        private static string ComposeBrewName(IReadOnlyList<BrewPropertyAmount> effects, string form)
+        {
+            var names = effects.Select(effect => effect.Property == HealingEffectName
+                ? "mending" : effect.Property.ToLowerInvariant());
+            return string.Join(" & ", names) + " " + FormNoun(form);
         }
 
         private static string FormNoun(string form)

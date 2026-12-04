@@ -682,12 +682,14 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < effects.Count && row < y + H - 2; i++, row++)
             {
                 DrawText(ix, row, Truncate(effects[i].Property, 14), QudColorParser.Gray);
-                string potency = effects[i].Potency.ToString();
+                string potency = BrewPreview.DoseAmount(effects[i]);
                 DrawText(x + CRAFT_RESULT_W - 3 - potency.Length, row, potency,
                     QudColorParser.BrightGreen);
             }
 
-            if (row < y + H - 1 && !string.IsNullOrEmpty(_brewPreview.Form))
+            if (_brewPreview.OverlappingHealing && row < y + H - 1)
+                row = DrawWrapped(ix, row, CRAFT_RESULT_W - 4, y + H - 1 - row, BrewPreview.HealingOverlapNote, QudColorParser.Gray);
+            if (row < y + H - 2 && !string.IsNullOrEmpty(_brewPreview.Form))
                 DrawLabelled(ix, row + 1, "form", ix + 7,
                     _brewPreview.Form.ToLowerInvariant(), QudColorParser.White);
         }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
@@ -331,6 +333,108 @@ namespace CavesOfOoo.Tests
             => (int)typeof(BrewingService).GetMethod("GetMaxBatchCount", BindingFlags.Static | BindingFlags.NonPublic,
                     null, new[] { typeof(Entity), typeof(IReadOnlyList<Entity>), typeof(BrewPreview) }, null)
                 .Invoke(null, new object[] { crafter, reagents, preview });
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MendleafAndHeartrootKeepOneHealingRollFromChosenMixToRestoredDose(bool thrown)
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            crafter.Tags["Creature"] = "";
+            crafter.AddPart(new PhysicsPart());
+            crafter.Statistics["Strength"] = new Stat { Name = "Strength", Owner = crafter, BaseValue = 22, Max = 50 };
+            crafter.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", Owner = crafter, BaseValue = 10, Max = 100 };
+            var zone = new Zone("tonic-trip");
+            Assert.True(zone.AddEntity(crafter, 5, 5));
+            var leaf = GiveItem(crafter, factory, "MendleafSprig");
+            var root = GiveItem(crafter, factory, "CandyHeartRoot");
+            Assert.True(CraftingMarkPart.Toggle(leaf));
+            Assert.True(CraftingMarkPart.Toggle(root));
+            var picks = CraftingMarkPart.CollectMarked(crafter).Reagents;
+            var preview = BrewingService.PreviewBrew(picks);
+
+            Assert.That(preview.DisplayName, Is.EqualTo("mending tonic"));
+            Assert.That(preview.Effects.Select(e => e.Property + ":" + e.Potency), Is.EqualTo(new[] { "Healing:2" }));
+            string readout = string.Join(" ", BrewMenuReadout.Lines(crafter));
+            Assert.That(readout, Does.Contain("2d4").And.Contain("strongest").IgnoreCase);
+            Assert.False(BrewingService.TryBrew(crafter, factory, picks, out _, out _, out var missing));
+            Assert.That(missing, Does.Contain("flask").IgnoreCase);
+            var shell = factory.CreateEntity("ClayFlask");
+            Assert.True(zone.AddEntity(shell, 7, 5));
+            Assert.True(MovementSystem.TryMove(crafter, zone, 1, 0));
+            Assert.True(MovementSystem.TryMove(crafter, zone, 1, 0));
+            Assert.True(InventorySystem.Pickup(crafter, shell, zone));
+            Assert.True(MovementSystem.TryMove(crafter, zone, -1, 0));
+            Assert.True(MovementSystem.TryMove(crafter, zone, -1, 0));
+            picks = CraftingMarkPart.CollectMarked(crafter).Reagents;
+            Assert.That(picks, Is.EquivalentTo(new[] { leaf, root }));
+            Assert.True(BrewingService.TryBrew(crafter, factory, picks, out var brew, out _, out var reason), reason);
+            var knowledge = crafter.GetPart<BrewKnowledgePart>();
+            Assert.True(knowledge.Knows("brew_mending"));
+            Assert.True(knowledge.Knows("brew_snack"));
+
+            Assert.That(brew.GetDisplayName(), Is.EqualTo(preview.DisplayName));
+            Assert.That(brew.GetPart<TonicPart>().Healing, Is.EqualTo("2d4"));
+            Assert.True(TonicExamineService.TryDescribeDetails(brew, out var details));
+            Assert.That(details, Does.Contain("2d4"));
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(crafter);
+            var restored = loaded.GetPart<InventoryPart>().Objects.Single(item => item.ID == brew.ID);
+            Assert.That(restored.GetDisplayName(), Is.EqualTo(brew.GetDisplayName()));
+            Assert.That(restored.GetPart<TonicPart>().Healing, Is.EqualTo("2d4"));
+            Assert.True(TonicExamineService.TryDescribeDetails(restored, out var after));
+            Assert.AreEqual(details, after);
+
+            var restoredZone = new Zone("tonic-delivery");
+            Assert.True(restoredZone.AddEntity(loaded, 5, 5));
+            var patient = loaded;
+            MessageLog.Clear();
+            if (thrown)
+            {
+                patient = new Entity { ID = "patient", BlueprintName = "Villager" };
+                patient.Tags["Creature"] = "";
+                patient.AddPart(new PhysicsPart { Solid = true });
+                patient.AddPart(new RenderPart { DisplayName = "patient" });
+                patient.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", Owner = patient, BaseValue = 10, Max = 100 };
+                Assert.True(restoredZone.AddEntity(patient, 7, 5));
+                var result = InventorySystem.ExecuteCommand(new ThrowItemCommand(restored, 7, 5, new MaximumHealingDice()), loaded, restoredZone);
+                Assert.True(result.Success, result.ErrorMessage);
+                Assert.That(patient.GetStatValue("Hitpoints"), Is.EqualTo(18), "Two maximum d4s in a single splash.");
+            }
+            else
+            {
+                Assert.True(InventorySystem.PerformAction(loaded, restored, "ApplyTonic", restoredZone));
+            }
+            Assert.That(patient.GetStatValue("Hitpoints") - 10, Is.InRange(2, 8));
+            Assert.That(MessageLog.GetRecent(40).Count(line => line.Contains(" heals ") || line.StartsWith("You heal ")), Is.EqualTo(1));
+            Assert.False(loaded.GetPart<InventoryPart>().Objects.Contains(restored));
+        }
+
+        private sealed class MaximumHealingDice : System.Random
+        {
+            public MaximumHealingDice() : base(12) { }
+            public override int Next(int minValue, int maxValue)
+                => minValue == 1 && maxValue == 5 ? 4 : base.Next(minValue, maxValue);
+        }
+
+        [Test]
+        public void StrongerSecondHealingContributionKeepsIndependentAcidAndBothDiscoveries()
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var actor = CreateCrafter();
+            var root = GiveItem(actor, factory, "CandyHeartRoot");
+            var acid = GiveItem(actor, factory, "AcidCrust");
+            // Exercise a second, stronger match with the actual mending, snack and acid rules.
+            acid.GetPart<ReagentPart>().PropertiesRaw = "corrosive:1, sweet:4";
+            var ingredients = new[] { root, acid };
+            var preview = BrewingService.PreviewBrew(ingredients);
+            Assert.That(preview.Effects.Select(e => e.Property + ":" + e.Potency),
+                Is.EquivalentTo(new[] { "Healing:4", "Acidic:1" }));
+            Assert.True(BrewingService.TryBrew(actor, factory, ingredients, out var item, out _, out var reason), reason);
+            Assert.That(item.GetPart<TonicPart>().Healing, Is.EqualTo("4d4"));
+            Assert.That(item.GetPart<BrewItemPart>().GetEffects().Single().Property, Is.EqualTo("Acidic"));
+            Assert.That(actor.GetPart<BrewKnowledgePart>().GetDiscoveredRules(),
+                Is.EquivalentTo(new[] { "brew_mending", "brew_snack", "brew_acid" }));
+        }
 
         [TestCase("LiquidFlask", "MendleafSprig", "Tonic")]
         [TestCase("TonicFlask", "ShamblerSporeSac", "Throwable")]

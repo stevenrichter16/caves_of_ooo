@@ -37,6 +37,12 @@ namespace CavesOfOoo.Core
         /// reagents.</summary>
         public string Form;
 
+        public bool OverlappingHealing;
+        public const string HealingOverlapNote = "Only the strongest healing applies.";
+
+        public static string DoseAmount(BrewPropertyAmount effect)
+            => effect.Property == BrewingService.HealingEffectName ? effect.Potency + "d4" : effect.Potency.ToString();
+
         /// <summary>Resolved effects with potencies, in rule order.</summary>
         public IReadOnlyList<BrewPropertyAmount> Effects;
 

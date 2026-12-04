@@ -40,9 +40,10 @@ namespace CavesOfOoo.Core
             }
             lines.Add("Makes: " + preview.DisplayName);
             var effects = new List<string>();
-            if (preview.Effects != null) foreach (var e in preview.Effects) if (e != null) effects.Add(e.Property + " " + e.Potency);
+            if (preview.Effects != null) foreach (var e in preview.Effects) if (e != null) effects.Add(e.Property + " " + BrewPreview.DoseAmount(e));
             string form = string.IsNullOrEmpty(preview.Form) ? "" : preview.Form.ToLowerInvariant();
             if (effects.Count > 0 || form != "") lines.Add("Effects: " + (effects.Count > 0 ? string.Join(", ", effects) : "none") + (form != "" ? " (" + form + ")" : ""));
+            if (preview.OverlappingHealing) lines.Add(BrewPreview.HealingOverlapNote);
             if (batchMax > 1) lines.Add("A full batch brews " + batchMax + ".");
             return lines;
         }

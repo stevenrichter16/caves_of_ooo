@@ -273,6 +273,7 @@ namespace CavesOfOoo.Rendering
                     lines.Add(effect == null ? "Unknown effect: " + value.Property : EffectDescriber.Describe(effect));
                 }
             }
+            if (preview.OverlappingHealing) lines.Add(BrewPreview.HealingOverlapNote);
             lines.Add(preview.Form == "Throwable" ? "Shatters over the target and neighboring cells; companions can be affected."
                 : preview.Form == "Coating" ? "Quench a weapon at a forge." : preview.Form == "Food" ? "Eaten when used." : "Used as a tonic; the produced item's details describe delivery.");
             return string.Join("\n", lines);

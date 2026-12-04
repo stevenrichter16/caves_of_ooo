@@ -34,7 +34,7 @@ namespace CavesOfOoo.Tests
         {
             var preview = new BrewPreview { IsValid = true, DisplayName = "Healing Tonic", Form = "Tonic", Effects = new[] { new BrewPropertyAmount("Healing", 6), new BrewPropertyAmount("Poison", 2) } };
             var lines = BrewMenuReadout.Format(new List<Entity> { Factory.CreateEntity("MendleafSprig"), Factory.CreateEntity("FireMoss") }, preview, 3);
-            CollectionAssert.AreEqual(new[] { "Makes: Healing Tonic", "Effects: Healing 6, Poison 2 (tonic)", "A full batch brews 3." }, lines.Skip(1).ToArray());
+            CollectionAssert.AreEqual(new[] { "Makes: Healing Tonic", "Effects: Healing 6d4, Poison 2 (tonic)", "A full batch brews 3." }, lines.Skip(1).ToArray());
             Assert.AreEqual(3, BrewMenuReadout.Format(new List<Entity> { Factory.CreateEntity("MendleafSprig") }, preview, 1).Count, "a batch of one is not worth a line");
             Assert.True(BrewMenuReadout.Format(new List<Entity> { Factory.CreateEntity("MendleafSprig") }, new BrewPreview { IsValid = true, DisplayName = "Dud", Effects = new BrewPropertyAmount[0] }, 0).All(l => !l.StartsWith("Effects")), "no effects and no form: no effects line");
         }

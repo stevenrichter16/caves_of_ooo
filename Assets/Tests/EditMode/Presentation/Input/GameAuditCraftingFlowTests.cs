@@ -150,6 +150,25 @@ namespace CavesOfOoo.Tests
     }
     public class GameAuditCraftingFlowTests : CraftingFlowFixture
     {
+        [Test]
+        public void PackBrewDetailsExplainOverlappingHealingBeforeUsingSelectedPlants()
+        {
+            var leaf = Item("MendleafSprig");
+            var root = Item("CandyHeartRoot");
+            Assert.True(Inventory.AddObject(leaf));
+            Assert.True(Inventory.AddObject(root));
+            BrewMode();
+            Pick(leaf);
+            string single = UI.SelectedDecisionDetails();
+            Assert.That(single, Does.Contain("1d4 HP").And.Not.Contain("strongest"));
+            Pick(root);
+            string together = UI.SelectedDecisionDetails();
+            Assert.That(together, Does.Contain("mending tonic").And.Contain("Heals 2d4 HP").And.Contain("strongest"));
+            Assert.That(together, Does.Not.Contain("Heals 1d4"));
+            Assert.True(Inventory.Contains(leaf));
+            Assert.True(Inventory.Contains(root));
+        }
+
         [TestCase(false)] [TestCase(true)] public void SelectingAnotherBladeUnifiesPreviewAndPackOrStationOutput(bool station)
         {
             Pick(Steel); Pick(Iron); Pick(Oak); Pick(Leather);
