@@ -9,14 +9,17 @@ namespace CavesOfOoo.Core
         internal const string AskAction = "AskAfterHouseResident";
 
         internal static bool IsResident(Entity person, Zone zone) => person != null && zone != null
-            && (person.HasPart<HouseDramaPart>() || person.GetProperty("SettlementId") == zone.ZoneID);
+            && (person.GetProperty("SettlementId") == zone.ZoneID
+                || person.GetPart<HouseDramaPart>() is { } household && (household.HomeZone == zone.ZoneID
+                    || household.HomeZone == null && !household.IsTravelling));
 
         private static string SightingKey(Zone zone, string drama, string npc) =>
             "HouseWitnessLastStep:" + zone.ZoneID + "|" + drama + "|" + npc;
 
         internal static void RememberDeparture(Entity witness, Zone zone, HouseDramaPart person, string sighting)
         {
-            witness.Properties[SightingKey(zone, person.DramaID, person.NpcId)] = sighting;
+            if (person.HomeZone == zone.ZoneID)
+                witness.Properties[SightingKey(zone, person.DramaID, person.NpcId)] = sighting;
         }
 
         internal static string VillageArea(int x, int y)
@@ -30,7 +33,7 @@ namespace CavesOfOoo.Core
         static bool CanAsk(Zone zone, Entity witness, Entity player)
         {
             return zone != null && player?.HasTag("Player") == true && witness != null
-                && IsResident(witness, zone)
+                && (IsResident(witness, zone) || witness.GetPart<HouseDramaPart>()?.HomeZone != null)
                 && witness.GetStatValue("Hitpoints", 0) > 0 && !FactionManager.IsHostile(witness, player)
                 && WorldResourceActions.Nearby(player, witness, zone);
         }
@@ -41,7 +44,7 @@ namespace CavesOfOoo.Core
             var witness = ConversationManager.Speaker;
             var player = ConversationManager.Listener;
             if (ConversationManager.CurrentNode?.ID != "Start" || !CanAsk(zone, witness, player)) return;
-            foreach (var lead in HouseWitnessNotes.ForZone(player, zone))
+            foreach (var lead in HouseWitnessNotes.Questions(player, zone, witness.GetPart<HouseDramaPart>()?.HomeZone))
             {
                 if (Matches(witness, lead)) continue;
                 choices.Add(new ChoiceData {
@@ -64,7 +67,7 @@ namespace CavesOfOoo.Core
             var zone = SettlementRuntime.ActiveZone;
             if (ConversationManager.CurrentNode?.ID != "Start" || witness != ConversationManager.Speaker
                 || player != ConversationManager.Listener || !CanAsk(zone, witness, player)) return "directions_unavailable";
-            var lead = HouseWitnessNotes.ForZone(player, zone).FirstOrDefault(l => l.DramaId + ":" + l.NpcId == subject);
+            var lead = HouseWitnessNotes.Questions(player, zone, witness.GetPart<HouseDramaPart>()?.HomeZone).FirstOrDefault(l => l.DramaId + ":" + l.NpcId == subject);
             if (lead == null || Matches(witness, lead)) return "directions_unavailable";
             var reply = Reply(zone, witness, lead, out string workArea, out string report);
             HouseWitnessNotes.RememberDirections(player, zone, lead, workArea, report);
@@ -80,28 +83,46 @@ namespace CavesOfOoo.Core
             workArea = null;
             report = null;
             var origin = zone.GetEntityCell(witness);
+            string witnessHome = witness.GetPart<HouseDramaPart>()?.HomeZone;
+            string subjectHome = witnessHome ?? zone.ZoneID;
+            bool away = subjectHome != zone.ZoneID;
+            string possibleSighting = null;
             foreach (var person in zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
             {
                 if (!Matches(person, lead)) continue;
+                var identity = person.GetPart<HouseDramaPart>();
+                if (identity.HomeZone != null && identity.HomeZone != subjectHome) continue;
+                bool identified = lead.HeardAt == null && identity.HomeZone == subjectHome;
                 var seen = zone.GetEntityCell(person);
                 if (origin != null && !CombatSystem.IsDeathHandled(person)
                     && person.GetStatValue("Hitpoints", 0) > 0
                     && HouseDramaPart.CanWitness(witness, person, seen))
                 {
                     int dx = seen.X - origin.X, dy = seen.Y - origin.Y;
+                    if (!identified)
+                    {
+                        string where = dx == 0 && dy == 0 ? "beside me" : SoundingRodPart.Bearing(dx, dy) + " of me";
+                        possibleSighting = "A " + lead.Description + "? There's someone who fits that description " + where
+                            + ". I couldn't say if that's " + lead.Name + ".";
+                        continue;
+                    }
                     if (dx == 0 && dy == 0) return lead.Name + "? Right here beside me.";
                     return "I can see " + lead.Name + " from here. Look " + SoundingRodPart.Bearing(dx, dy) + " of me.";
                 }
                 // Members of a household can describe a relative's usual workplace.
                 // Read the stationary worker's saved home, never their hidden current cell.
                 var home = person.GetPart<BrainPart>();
-                if (witness.GetPart<HouseDramaPart>()?.DramaID == lead.DramaId
+                if (identified && !away && witnessHome == subjectHome && witness.GetPart<HouseDramaPart>()?.DramaID == lead.DramaId
                     && home?.Staying == true && home.HasStartingCell && zone.InBounds(home.StartingCellX, home.StartingCellY))
                 {
                     workArea = VillageArea(home.StartingCellX, home.StartingCellY);
                 }
             }
-            string seenStep = witness.GetProperty(SightingKey(zone, lead.DramaId, lead.NpcId));
+            if (possibleSighting != null) return possibleSighting;
+            if (away)
+                return "I'd look back home" + (PlaceSiteCatalog.PlaceAt(subjectHome) is string place ? " in " + place : "")
+                    + ". I couldn't point out " + lead.Name + "'s workplace from here.";
+            string seenStep = lead.HeardAt == null ? witness.GetProperty(SightingKey(zone, lead.DramaId, lead.NpcId)) : null;
             string homeHint = workArea == null ? null
                 : lead.Name + " usually works " + workArea + ". That's where I'd start looking.";
             if (!string.IsNullOrEmpty(seenStep))

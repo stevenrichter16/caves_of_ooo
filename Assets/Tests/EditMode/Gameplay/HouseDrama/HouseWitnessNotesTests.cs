@@ -36,6 +36,7 @@ namespace CavesOfOoo.Tests
         Entity Person(string blueprint, string role, string id, int x, int y)
         {
             var entity = factory.CreateEntity(blueprint);
+            entity.Properties["HouseDramaHomeZone"] = village.ZoneID;
             entity.AddPart(new HouseDramaPart { DramaID = "Thresker", NpcRole = role, NpcId = id });
             entity.GetPart<ConversationPart>().ConversationID = "Drama_Thresker_" + role;
             Assert.True(village.AddEntity(entity, x, y));
@@ -166,6 +167,77 @@ namespace CavesOfOoo.Tests
             ConversationManager.EndConversation();
             Assert.AreEqual(saved, player.Properties[key]);
             Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("lower cellar").And.Contain("southwest"));
+        }
+
+        [Test]
+        public void ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload()
+        {
+            var slip = village;
+            var slipHolt = holt;
+            Assert.True(slipHolt.ApplyEffect(new RecruitedEffect(player), player, slip));
+            var gantry = village = SettlementRuntime.ActiveZone = new Zone("Overworld.7.8.0");
+            Assert.True(slip.TryTransferEntityTo(player, gantry, 5, 5));
+            ZoneTransitionSystem.TransitPartyMembers(player, slip, gantry, 5, 5);
+            Assert.AreSame(gantry, slipHolt.SpatialZone);
+            var localHolt = Person("Scribe", "SilencedHelper", "holt", 5, 6);
+            var localMaren = Person("Merchant", "NamedAntagonist", "maren", 7, 5);
+            localMaren.GetPart<BrainPart>().Stay(68, 3);
+            gantry.GetEntityCell(localMaren).Explored = gantry.GetEntityCell(localMaren).IsVisible = true;
+            HearHoltWatching();
+            ConversationManager.EndConversation();
+            Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("Slip").And.Not.Contain("Gantry"));
+            AssertNoAccusation(HouseWitnessNotes.Read(player).Single());
+            Assert.IsEmpty(HouseWitnessNotes.ForZone(player, gantry));
+            Assert.Null(HouseWitnessNotes.Recognized(player, gantry, localMaren));
+            Assert.That(AskAbout(slipHolt), Does.Contain("Slip").And.Not.Contain("east").And.Not.Contain("I can see"));
+            holt = localHolt;
+            AskHolt();
+            ConversationManager.EndConversation();
+            Assert.That(HouseWitnessNotes.ForZone(player, gantry).Single().Note, Does.Contain("Gantry").And.Contain("lower cellar"));
+            Assert.That(HouseWitnessNotes.Recognized(player, gantry, localMaren).Name, Is.EqualTo("Maren"));
+            // The same session serializer used by Continue must restore both casts, not just the notes.
+            using var globals = new HotbarSaveFixture(false, false);
+            var zones = new OverworldZoneManager(factory, 21);
+            zones.CachedZones[slip.ZoneID] = slip;
+            zones.CachedZones[gantry.ZoneID] = gantry;
+            zones.SetActiveZone(gantry);
+            var restored = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("households", "test", zones, null, player));
+            player = restored.Player;
+            gantry = village = SettlementRuntime.ActiveZone = restored.ZoneManager.ActiveZone;
+            slip = restored.ZoneManager.CachedZones[slip.ZoneID];
+            slipHolt = gantry.GetAllEntities().Single(e => e.ID == slipHolt.ID);
+            Assert.AreSame(player, slipHolt.GetPart<BrainPart>().PartyLeader);
+            Assert.That(AskAbout(slipHolt), Does.Contain("Slip").And.Not.Contain("east"));
+            Assert.That(HouseWitnessNotes.Read(player).Count, Is.EqualTo(2));
+            Assert.True(gantry.TryTransferEntityTo(player, slip, 5, 5));
+            ZoneTransitionSystem.TransitPartyMembers(player, gantry, slip, 5, 5);
+            Assert.AreSame(slip, slipHolt.SpatialZone);
+            village = SettlementRuntime.ActiveZone = slip;
+            corvin = slip.GetAllEntities().Single(e => e.ID == corvin.ID);
+            var homeAccount = HouseWitnessNotes.ForZone(player, slip).Single();
+            AssertNoAccusation(homeAccount.Note);
+            Assert.That(AskAbout(corvin), Does.Contain("I can see Maren"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LegacyHoltWithoutEvidenceOfHomeKeepsHisWordsWithoutClaimingALocalRelative(bool recruited)
+        {
+            holt.Properties.Remove("HouseDramaHomeZone");
+            holt.Properties["NoiseZone"] = village.ZoneID;
+            if (recruited) Assert.True(holt.ApplyEffect(new RecruitedEffect(player), player, village));
+            HearHoltWatching();
+            ConversationManager.EndConversation();
+            var heard = HouseWitnessNotes.Read(player).Single();
+            Assert.That(heard, Does.Contain("asked if Maren was inside").And.Not.Contain("Slip"));
+            AssertNoAccusation(heard);
+            Assert.IsEmpty(HouseWitnessNotes.ForZone(player, village));
+            var cell = village.GetEntityCell(maren);
+            cell.IsVisible = cell.Explored = true;
+            Assert.Null(HouseWitnessNotes.Recognized(player, village, maren));
+            ReloadPlayer();
+            Assert.AreEqual(heard, HouseWitnessNotes.Read(player).Single());
+            if (!recruited) Assert.That(AskAbout(corvin), Does.Contain("cloth merchant").And.Not.Contain("I can see Maren"));
         }
 
         [Test]

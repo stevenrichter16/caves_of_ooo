@@ -9,6 +9,8 @@ namespace CavesOfOoo.Core
     public sealed class HouseWitnessLead
     {
         public int DetailLevel;
+        // A legacy account can suggest a local question without establishing which household it names.
+        public string HeardAt;
         public string DramaId, NpcId, Name, Description, Note, WorkArea, LastReport;
     }
 
@@ -17,8 +19,9 @@ namespace CavesOfOoo.Core
     {
         private const string Prefix = "HouseWitnessNote:";
 
-        private static string PlacePrefix(Zone zone) => Prefix + zone.ZoneID + "|";
-        private static string Key(Zone zone, string drama, string npc) => PlacePrefix(zone) + drama + "|" + npc;
+        private const string Unplaced = "HouseWitnessUnplaced:";
+        private static string PlacePrefix(string zoneId) => Prefix + zoneId + "|";
+        private static string Key(string zoneId, string drama, string npc) => PlacePrefix(zoneId) + drama + "|" + npc;
 
         internal static void Hear(Entity listener, Entity speaker, string conversation, WitnessLeadData words)
         {
@@ -30,15 +33,19 @@ namespace CavesOfOoo.Core
                 || witness == null || string.IsNullOrEmpty(witness.DramaID)
                 || conversation != $"Drama_{witness.DramaID}_{witness.NpcRole}") return;
 
-            string key = Key(zone, witness.DramaID, words.NpcId);
+            string home = witness.HomeZone;
+            if (string.IsNullOrEmpty(home) && string.IsNullOrEmpty(speaker.ID)) return;
+            string key = string.IsNullOrEmpty(home) ? Unplaced + speaker.ID + "|" + witness.DramaID + "|" + words.NpcId
+                : Key(home, witness.DramaID, words.NpcId);
             var lead = listener.Properties.TryGetValue(key, out var saved)
                 ? JsonUtility.FromJson<HouseWitnessLead>(saved) : null;
             int detail = words.DetailLevel == 0 ? WitnessLeadData.FullAccount : words.DetailLevel;
             // Unranked notes in older saves were all heard in full.
             if (lead != null && (lead.DetailLevel == 0 ? WitnessLeadData.FullAccount : lead.DetailLevel) >= detail)
                 return;
-            string place = PlaceSiteCatalog.PlaceAt(zone.ZoneID);
+            string place = PlaceSiteCatalog.PlaceAt(home);
             if (lead == null) lead = new HouseWitnessLead { DramaId = witness.DramaID, NpcId = words.NpcId };
+            lead.HeardAt = string.IsNullOrEmpty(home) && !witness.IsTravelling ? zone.ZoneID : null;
             lead.DetailLevel = detail;
             lead.Name = words.Name;
             lead.Description = words.Description;
@@ -52,13 +59,15 @@ namespace CavesOfOoo.Core
             if (area == null && report == null) return;
             if (area != null) lead.WorkArea = area;
             if (report != null) lead.LastReport = report;
-            player.Properties[Key(zone, lead.DramaId, lead.NpcId)] = JsonUtility.ToJson(lead);
+            player.Properties[Key(zone.ZoneID, lead.DramaId, lead.NpcId)] = JsonUtility.ToJson(lead);
         }
 
         public static IReadOnlyList<string> Read(Entity player)
         {
             var notes = new List<string>();
-            foreach (var lead in ReadPrefix(player, Prefix))
+            var recorded = ReadPrefix(player, Prefix);
+            recorded.AddRange(ReadPrefix(player, Unplaced));
+            foreach (var lead in recorded)
             {
                 string text = lead.Note;
                 if (!string.IsNullOrEmpty(lead.WorkArea))
@@ -72,7 +81,19 @@ namespace CavesOfOoo.Core
         public static IReadOnlyList<HouseWitnessLead> ForZone(Entity player, Zone zone)
         {
             return WorldResourceActions.Ground(player, zone)
-                ? ReadPrefix(player, PlacePrefix(zone)) : Array.Empty<HouseWitnessLead>();
+                ? ReadPrefix(player, PlacePrefix(zone.ZoneID)) : Array.Empty<HouseWitnessLead>();
+        }
+
+        internal static List<HouseWitnessLead> Questions(Entity player, Zone zone, string home)
+        {
+            // An away relative can answer about the home household. A local witness can also
+            // help look for a description heard here without claiming the family as local.
+            var leads = ReadPrefix(player, PlacePrefix(home ?? zone.ZoneID));
+            if (home == null || home == zone.ZoneID)
+                foreach (var lead in ReadPrefix(player, Unplaced))
+                    if (lead.HeardAt == zone.ZoneID && !leads.Exists(l => l.DramaId == lead.DramaId && l.NpcId == lead.NpcId))
+                        leads.Add(lead);
+            return leads;
         }
 
         private static List<HouseWitnessLead> ReadPrefix(Entity player, string prefix)
@@ -95,7 +116,8 @@ namespace CavesOfOoo.Core
             if (identity == null || !WorldResourceActions.Ground(player, zone)
                 || !WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target))
                 || CombatSystem.IsDeathHandled(target) || target.GetStatValue("Hitpoints", 0) <= 0) return null;
-            string saved = player.GetProperty(Key(zone, identity.DramaID, identity.NpcId));
+            if (string.IsNullOrEmpty(identity.HomeZone)) return null;
+            string saved = player.GetProperty(Key(identity.HomeZone, identity.DramaID, identity.NpcId));
             return saved == null ? null : JsonUtility.FromJson<HouseWitnessLead>(saved);
         }
     }

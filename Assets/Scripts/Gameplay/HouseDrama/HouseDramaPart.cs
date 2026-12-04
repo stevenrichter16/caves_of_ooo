@@ -27,6 +27,12 @@ namespace CavesOfOoo.Core
         /// <summary>NPC ID — matches the Id field in NpcRoleData in the drama JSON.</summary>
         public string NpcId;
 
+        internal const string HomeProperty = "HouseDramaHomeZone";
+        // Unlike a tile or a recent sound, both of these properties are written at settlement creation.
+        internal string HomeZone => ParentEntity?.GetProperty(HomeProperty) ?? ParentEntity?.GetProperty("SettlementId");
+        internal bool IsTravelling => ParentEntity?.HasEffect<RecruitedEffect>() == true
+            || ParentEntity?.GetPart<BrainPart>()?.PartyLeader != null;
+
         // Only two observations of the same ordinary step form a witnessed departure.
         // The pending half never belongs in a saved game.
         [System.NonSerialized] private Cell observedFrom, observedTo;

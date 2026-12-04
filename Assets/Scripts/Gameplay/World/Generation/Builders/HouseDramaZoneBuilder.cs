@@ -96,6 +96,7 @@ namespace CavesOfOoo.Core
                     NpcRole = role.Role,
                     NpcId   = role.Id,
                 };
+                npc.Properties[HouseDramaPart.HomeProperty] = zone.ZoneID;
                 npc.AddPart(part);
 
                 var conv = npc.GetPart<ConversationPart>();

@@ -59,6 +59,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(DramaId,         part.DramaID);
             Assert.AreEqual("SilencedHelper", part.NpcRole);
             Assert.AreEqual("scribe1",        part.NpcId);
+            Assert.AreEqual(zone.ZoneID, spawnedNpc.GetProperty("HouseDramaHomeZone"));
         }
 
         [Test]
