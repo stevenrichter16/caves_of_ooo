@@ -1,6 +1,6 @@
 # Development design laboratory
 
-DL-020 is ready for review. A field bed and a single long visit both let the traveler seal Perris’s cast and lacquer their worn cloak. The prepared return left ripe resin for later. The single visit finished 380 ticks sooner. [Three native journeys](evidence/2026-12-04-posy-camp/native/expedition.md) · [Decision](DL-020.md#decision-for-review)
+The reviewer accepted DL-020 and opened DL-021 to investigate what a player can infer before choosing a harvest. A field bed and a single long visit both let the traveler seal Perris’s cast and lacquer their worn cloak. The prepared return left ripe resin for later. The single visit finished 380 ticks sooner. [Three native journeys](evidence/2026-12-04-posy-camp/native/expedition.md) · [Decision](DL-020.md#decision-for-review)
 
 The reviewer kept DL-019’s still intake and judged the learning challenge partly answered. At the Causeway, aiming mire at a field still made the same clay as a flask route in two paid actions versus six. Both kept the workshop oil and the traveler’s brine. A merchant offered one clay for three drams. [Decisions and outstanding teaching question](DL-019.md#decision-for-review) · [Field comparison](evidence/2026-12-03-pump-lesson/native/field-comparison.md)
 

@@ -6,7 +6,7 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## DL-020 · Making camp worth returning to (submitted for review)
+## DL-020 · Making camp worth returning to (accepted within its demonstrated scope)
 
 One traveler raised resin while sealing the town cast, then used the return harvest to lacquer the cloak they had worn out. A single-visit traveler could seal and lacquer on the same save, finish 380 ticks sooner, and recover their stowed tool. That outing spent both healing tonics. The prepared traveler spent one and left a ripe planted crop. Posing was the simplest route to armor alone. Perris’s optional directions and journal entry give the player a lead before departure. An uncoached player’s recognition and preference remain open. [Campaign decision](DL-020.md#decision-for-review) · [Three native trips](evidence/2026-12-04-posy-camp/native/expedition.md)
 

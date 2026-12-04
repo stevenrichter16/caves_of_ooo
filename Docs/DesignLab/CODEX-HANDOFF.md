@@ -93,9 +93,13 @@ Preserve builder-owned content and earlier unpublished commits. Reviewer work st
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-020
+## Current campaign · DL-021
 
-**READY_FOR_REVIEW.** The guided traveler sealed Perris’s cast and lacquered the original cloak with either a prepared return (116 local inputs and twelve atlas steps) or one visit to the same wild roots (90 and six). The first spent one tonic and left a ripe planted crop. The second spent both tonics, defended the roots, recovered the stowed bellows and finished 380 ticks sooner. Posing yielded the cloak alone in 51 local inputs and six atlas steps. All three outcomes survived reload. Keep the optional directions and working bed, retire the proposed dedicated camp, and prioritize whether a new player can recognize the choice. [Decision](DL-020.md#decision-for-review) · [Native comparison](evidence/2026-12-04-posy-camp/native/expedition.md)
+**IN_PROGRESS.** Read the ordinary first choice at a ripe pitchpod, where the player can already see that picking preserves the roots. Replay the default from the earned Posy arrival before registering or changing a cue. The design question is whether the player can plan for the resin they need from the information available at the plant. [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959)
+
+## DL-020 · Accepted within its demonstrated scope
+
+Keep Perris’s optional directions and the existing pitchpod bed. The reviewer retired the dedicated camp and judged the expedition challenge partly answered. One visit paid both bills 380 ticks sooner on the paired save. The prepared return left a ripe crop and an opportunity to work in town while it grew. [Reviewer closeout](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7397539959) · [Three completed expeditions](evidence/2026-12-04-posy-camp/native/expedition.md)
 
 ## DL-019 · Accepted within the demonstrated scope
 
