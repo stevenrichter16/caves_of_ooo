@@ -9,14 +9,14 @@ namespace CavesOfOoo.Rendering
         InputState _logHistoryReturnState;
         Entity _logHistoryActor;Zone _logHistoryZone;TurnManager _logHistoryTurns;
 
-        /// <summary>Opens a read-only history from normal play or Look. It does
-        /// not publish/consume announcements or invoke a gameplay command.</summary>
+        /// <summary>Read recorded messages during play, Look, or from the death prompt.</summary>
         public void OpenLogHistory()
         {
-            if((_inputState!=InputState.Normal&&_inputState!=InputState.LookMode)
-                ||PlayerEntity==null||CurrentZone==null||TurnManager==null
-                ||!TurnManager.WaitingForInput||TurnManager.CurrentActor!=PlayerEntity
-                ||_pauseMenuUI?.IsOpen==true||AnnouncementUI?.IsOpen==true)return;
+            if (PlayerEntity == null || CurrentZone == null || TurnManager == null) return;
+            if (!_deathScreenController.IsActive &&
+                ((_inputState != InputState.Normal && _inputState != InputState.LookMode)
+                || !TurnManager.WaitingForInput || TurnManager.CurrentActor != PlayerEntity
+                || _pauseMenuUI?.IsOpen == true || AnnouncementUI?.IsOpen == true)) return;
             var foreground=AnnouncementUI?.Tilemap??ZoneRenderer?.CenteredPopupFgTilemap;
             if(foreground==null)return; // No hidden input-blocking popup without a canvas.
             if(LogHistoryUI==null)LogHistoryUI=gameObject.GetComponent<WorldLogHistoryUI>()??gameObject.AddComponent<WorldLogHistoryUI>();

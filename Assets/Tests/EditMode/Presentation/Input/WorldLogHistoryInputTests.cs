@@ -65,6 +65,35 @@ namespace CavesOfOoo.Tests
             return camera;
         }
         void Unchanged(int tick,int energy){Assert.AreEqual(tick,turns.TickCount);Assert.AreEqual(energy,turns.GetEnergy(actor));Assert.AreEqual((10,10),zone.GetEntityPosition(actor));}
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DeathPromptLetsYouReadTheLastExchangeAndReturnWithoutChoosingRecovery(bool controller)
+        {
+            MessageLog.Add("The first talon strikes.");
+            MessageLog.Add("The second talon strikes.");
+            actor.SetStatValue("Hitpoints", 0);
+            int tick = turns.TickCount;
+            int energy = turns.GetEnergy(actor);
+            Update();
+            if (controller) Pad(new GamepadState().WithButton(GamepadButton.North));
+            else Key(UnityEngine.InputSystem.Key.F2);
+            Assert.AreEqual("LogHistoryOpen", State);
+            Assert.That(input.LogHistoryUI.Model.VisibleLines.Any(line => line.Text.Contains("second talon")));
+            if (controller)
+            {
+                Pad(new GamepadState());
+                Pad(new GamepadState().WithButton(GamepadButton.East));
+            }
+            else
+            {
+                Key();
+                Key(UnityEngine.InputSystem.Key.Escape);
+            }
+            Assert.False(input.LogHistoryUI.IsOpen);
+            Assert.True(((DeathScreenController)typeof(InputHandler).GetField("_deathScreenController", Private).GetValue(input)).IsActive);
+            Unchanged(tick, energy);
+        }
+
         [Test] public void ActualCharacterMenuAppendsWorldLogAndNativeAOpensOlderHistoryWithoutCost()
         {
             int tick=turns.TickCount,energy=turns.GetEnergy(actor);Pad(new GamepadState().WithButton(GamepadButton.Start));Assert.AreEqual("ControllerMenu",State);

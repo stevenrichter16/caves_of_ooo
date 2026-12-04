@@ -522,6 +522,16 @@ namespace CavesOfOoo.Rendering
                 }
                 if (_deathScreenController.IsActive)
                 {
+                    if (_inputState == InputState.LogHistoryOpen)
+                    {
+                        HandleLogHistoryInput();
+                        return;
+                    }
+                    if (InputHelper.GetKeyboardKeyDown(KeyCode.F2) || NativeGamepadInput.GetKeyDown(KeyCode.Tab))
+                    {
+                        OpenLogHistory();
+                        return;
+                    }
                     _deathScreenController.Tick(_deathGamepadProbe, _saveLoadService, _deathScreenRestarter, MessageLog.Add);
                     return;  // suppress all other input while the modal is up
                 }
