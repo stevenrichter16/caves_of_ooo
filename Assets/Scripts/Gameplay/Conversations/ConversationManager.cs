@@ -235,6 +235,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            PosyPitchpodDirections.AppendChoice(_visibleChoices);
             RegionalGuidance.AppendChoices(_visibleChoices);
             CavesOfOoo.Concerns.ConcernConversation.AppendChoices(_visibleChoices);
             SpreadDiscoveryReports.AppendChoices(_visibleChoices);

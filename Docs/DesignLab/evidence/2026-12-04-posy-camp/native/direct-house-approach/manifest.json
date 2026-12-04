@@ -1,0 +1,52 @@
+{
+  "run": "a77de51524344416ba2709f4edd9943f",
+  "mode": "ordinary-posy-direct",
+  "complete": false,
+  "failures": 2,
+  "unexpectedErrors": 1,
+  "passed": [
+    "posy_arrival"
+  ],
+  "unmet": [
+    "posy_cloak_and_town",
+    "posy_disk_return"
+  ],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 7113,
+    "sha256": "8b7404f0c63555cba7d155d36263a5bbdc61d03eedfe87cd5a21833c438baa03",
+    "originalBytes": 102880,
+    "originalSha256": "31ae5c1e4245e7aae8d266c52576a29e09a7b30a49835ba6b18a596ebf949ae2"
+  },
+  "screenshots": [
+    {
+      "file": "posy-arrival.png",
+      "bytes": 143298,
+      "sha256": "c762ebe837263b2c3e5efe63e5d78de3c08f150af216165d4163c9f365b9df1d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-before.png",
+      "bytes": 187796,
+      "sha256": "cde48e0141171232404cd49fc4151bc8d19f999d4284a5d40747023dbbc1142f",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-guide-page-0.png",
+      "bytes": 401714,
+      "sha256": "f082abfb71cff8ca92b757c791cfd1f048b92cad9d1702ba53e5f1c122d210da",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "posy-bench-guide-page-1.png",
+      "bytes": 251657,
+      "sha256": "5e30b318342f74a2fb1ed6fed9547dc0ac69a41c88cd7774334a95f6c2b78959",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": []
+}

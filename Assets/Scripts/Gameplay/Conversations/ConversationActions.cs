@@ -135,6 +135,8 @@ namespace CavesOfOoo.Core
 
         private static void RegisterDefaults()
         {
+            RegisterRequired(PosyPitchpodDirections.OpenAction, PosyPitchpodDirections.Open);
+            RegisterRequired(PosyPitchpodDirections.RememberAction, PosyPitchpodDirections.Remember);
             RegisterRequired(SpreadDiscoveryReports.ActionName, SpreadDiscoveryReports.TryRemember);
             RegisterRequired(RegionalGuidance.ActionName, (speaker, listener, id) => RegionalGuidance.TryRemember(SettlementRuntime.ActiveZone, speaker, listener, id));
 

@@ -1,0 +1,17 @@
+# Cinderhold can pay the same traveler without a field camp
+
+Every branch started from the seed-65 Duelist's original tick-6180 Cinderhold quicksave, with 17 drams, 33/41 HP, the portable still, intake, hand pump, 12 workshop oil and 12 brine. The elder at (24,19) gave the bill before departure. The table counts actual movement calls in the standalone production core. Local NPCs stayed stationary, local floor steps did not run the full native scheduler, and atlas movement advanced the clock ten ticks per step. The numbers describe these guided routes, not native travel time or a shortest-path record. [Original save and sidecar](../../../2026-12-03-pump-lesson/native/field-first-camp/) · [Managed receipts](receipts.log.gz)
+
+| Completed route | Local / atlas steps | Final drams | Physical result |
+| --- | ---: | ---: | --- |
+| Repair in Cinderhold | 138 / 0 | 57 | Took the public spike from the workshop crate. Bartered away the still for a haft, a binding and ten drams. Bought a second spike for twenty. Repaired the pump and reported. |
+| Buy four at Morrowfast | 67 / 6 | 57 | Orrit at (32,21) quoted ten drams for four clay together. The elder took the four and the traveler kept the entire original pack. |
+| Take one at Morrowfast, buy three | 81 / 6 | 59 | Took one clay through the public keeper supply chest's normal withdrawal. Orrit quoted eight for the other three. The same elder accepted the four. |
+| Fire four using workshop oil | 69 / 12 | 67 | One original oil measure added 25 fuel to the traveler's torch. Four firings left 5.2 fuel and 11 oil. The public spare torch was used to relight the original. |
+| Fire four using the public spare torch | 69 / 12 | 67 | The Cinderhold provision chest at (29,4) already held a lit 50-fuel torch. It returned with 10 fuel. The traveler's own torch retained 20.2 fuel and both original flasks retained all 12 units. |
+
+Both field routes went to the Sodden at (12,2). They used the original 60-unit pool at local (39,7), installed the carried fixtures, pumped twice for 20 units each, and baked four times for eight mire and ten fuel each. Twenty mire remained in the original source and eight at the outlet. Each traveler packed up the still and intake, brought the four real clay back, handed them over through the elder's offered conversation row, and collected fifty drams. All four clay handovers set the sealed place condition, cost three Rot Choir standing and advanced the traveler from level two to five. Orrit's stack lay three atlas steps away. The two explored Peat Works and Causeway checkpoints were eleven and thirteen steps away respectively.
+
+These branches give camp an eight-dram advantage over the keeper-and-shop route, six extra atlas steps, and a forty-fuel bill. The inexpensive purchase settles the same specific town need and preserves the whole starting kit. The game also supports a mechanical repair within town, at the recorded loss of the still. This is why Cinderhold was set aside for this investigation.
+
+To replay the five routes, run `python3 replay.py /path/to/EditModeRunner/bin/Debug/net8.0` from this folder. The script checks both source hashes, compiles the probe in a temporary directory and runs each route from a fresh load. Each run uses the archived owner and real movement, placement, shopping, surface firing and conversation commands. The route planner knows the destinations. Newly generated item identities may differ between runs. The results compare one character and world. [Probe source](CinderholdReplay.cs) · [Replay script](replay.py)
