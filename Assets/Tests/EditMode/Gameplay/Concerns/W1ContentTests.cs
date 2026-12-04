@@ -835,6 +835,7 @@ namespace CavesOfOoo.Tests
             Assert.True(pack.AddObject(cloaks[0])); Assert.True(pack.AddObject(cloaks[1]));
             Give("OakHaftComponent", 1); Give("FieldHaftComponent", 1);
             var body = player.GetPart<Body>();
+            pack.EquippedItems["empty saved slot"] = null;
             Assert.True(pack.EquipToBodyPart(cloaks[0], body.GetParts().First(part => part.Type == "Back" && part.Equipped == null)));
             var status = Status(host, "gantry.cloth");
             StringAssert.Contains("Hallun", status.Text);
@@ -844,12 +845,25 @@ namespace CavesOfOoo.Tests
             Assert.True(pack.UnequipFromBodyPart(pack.FindEquippedBodyPart(cloaks[0])));
             var options = Status(host, "gantry.cloth").Choices.Where(choice => choice.GetAction(ConcernConversation.RepairAction) != null).ToArray();
             Assert.AreEqual(4, options.Length);
+            var oldMark = options.Single(choice => choice.Text.Contains("Hallun") && choice.Text.Contains("oak haft"));
+            cloaks[0].GetPart<StorageLabelPart>().Text = "keep this";
+            Assert.False(ConversationActions.TryExecuteAll(oldMark.Actions, host, player), "the named terms changed while the row was open");
+            Assert.True(pack.Contains(cloaks[0]));
+            cloaks[0].GetPart<StorageLabelPart>().Text = "Hallun";
+            options = Status(host, "gantry.cloth").Choices.Where(choice => choice.GetAction(ConcernConversation.RepairAction) != null).ToArray();
             var named = options.Single(choice => choice.Text.Contains("Hallun") && choice.Text.Contains("oak haft"));
             Assert.True(pack.RemoveObject(cloaks[0]));
             Assert.False(ConversationActions.TryExecuteAll(named.Actions, host, player), "a spare is never taken in its place");
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
             Assert.True(pack.Contains(cloaks[1]));
             Assert.True(pack.AddObject(cloaks[0]));
+            cloaks[1].AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Hallun" });
+            var matching = Status(host, "gantry.cloth").Choices.Where(choice => choice.Text.Contains("Hallun")
+                && choice.Text.Contains("field haft")).ToArray();
+            Assert.AreEqual(2, matching.Length);
+            Assert.AreNotEqual(matching[0].Text, matching[1].Text, "identical marks still have distinct rows");
+            Assert.AreNotEqual(matching[0].GetAction(ConcernConversation.RepairAction), matching[1].GetAction(ConcernConversation.RepairAction));
+            cloaks[1].GetPart<StorageLabelPart>().Text = "spare";
             var chosen = Status(host, "gantry.cloth").Choices.Single(choice => choice.GetAction(ConcernConversation.RepairAction) != null
                 && choice.Text.Contains("Hallun") && choice.Text.Contains("field haft"));
             Assert.True(ConversationActions.TryExecuteAll(chosen.Actions, host, player));
@@ -858,13 +872,16 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, ConcernItems.CountCarried(player, "FieldHaftComponent"));
         }
 
-        [Test] public void RolledBackGuestClothPaymentLeavesTheObjectiveAndBothMaterialsUntouched()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RolledBackGuestClothPaymentReturnsBothItemsEvenIfItsMarkChangesBeforeCommit(bool changeMark)
         {
             var zone = Place(GantryZone, "TentRightHost");
             var manager = new OverworldZoneManager(factory, 64);
             manager.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, zone } }, GantryZone, null);
             Assert.IsNull(ConcernConversation.Accept(Who(zone, "TentRightHost"), player, "gantry.cloth"));
             Give("Cloak", 1); Give("OakHaftComponent", 1);
+            var cloak = player.GetPart<InventoryPart>().Objects.Single(item => item.BlueprintName == "Cloak");
             int standing = PlayerReputation.Get("TentRight");
             var pole = factory.CreateEntity("GuestClothPole");
             pole.Properties["SettlementId"] = GantryZone;
@@ -883,8 +900,15 @@ namespace CavesOfOoo.Tests
                 pole.FireEvent(action);
                 Assert.True(action.Handled);
                 Assert.AreEqual(0, Approach("gantry.cloth"));
+                if (changeMark)
+                {
+                    cloak.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "keep" });
+                    Assert.Throws<InvalidOperationException>(transaction.Commit);
+                }
             }
             finally { action.Release(); transaction.Rollback(); }
+            Assert.True(player.GetPart<InventoryPart>().Contains(cloak));
+            if (changeMark) Assert.AreEqual("keep", cloak.GetPart<StorageLabelPart>().Text);
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Gantry", "GuestPole").Stage);
             Assert.False(Holds(GantryZone, "Gantry.GuestClothHung"));
             Assert.AreEqual(standing, PlayerReputation.Get("TentRight"));

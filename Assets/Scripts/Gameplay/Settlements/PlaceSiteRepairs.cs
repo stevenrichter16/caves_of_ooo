@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
@@ -86,15 +87,38 @@ namespace CavesOfOoo.Core
             }
         }
 
-        /// <summary>The guest-cloth uses one garment and one peg. The choice carries both exact
-        /// inventory IDs so a missing item can never be replaced by another one on submission.</summary>
+        // Menus can outlive a label change or Continue. Keep the quoted terms on the
+        // live item: a new entity with the same saved ID must receive a fresh choice.
+        private sealed class ClothItemQuote
+        {
+            internal (string id, string blueprint, string markedName, int count) Terms;
+            internal string Token;
+        }
+
+        private static readonly ConditionalWeakTable<Entity, ClothItemQuote> ClothQuotes = new();
+        private static string MarkedName(Entity item) => StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item));
+
+        private static string ClothItemToken(Entity item)
+        {
+            var quote = ClothQuotes.GetValue(item, _ => new ClothItemQuote());
+            var terms = (item.ID, item.BlueprintName, MarkedName(item), item.GetPart<StackerPart>()?.StackCount ?? 1);
+            if (quote.Token == null || quote.Terms != terms)
+            {
+                quote.Terms = terms;
+                quote.Token = System.Guid.NewGuid().ToString("N");
+            }
+            return quote.Token;
+        }
+
+        /// <summary>The guest-cloth uses one garment and one peg. Each choice binds both
+        /// physical items and the names and counts shown when it was offered.</summary>
         internal static IEnumerable<(string items, string label)> GuestClothChoices(Entity actor, PlaceSiteFixData fix)
         {
             if (fix.Materials.Count != 2 || fix.Materials.Any(material => material.Count != 1)) yield break;
             IEnumerable<(string id, string label)> Choices(PlaceSiteMaterial material)
             {
                 var units = PayableUnits(actor, material).Select(pair => pair.item)
-                    .GroupBy(item => StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item)));
+                    .GroupBy(MarkedName);
                 foreach (var group in units)
                 {
                     int index = 0, total = group.Count();
@@ -103,7 +127,7 @@ namespace CavesOfOoo.Core
                         string label = group.Key;
                         if (total > 1) label += $" ({++index} of {total} stacks)";
                         if (item.GetPart<StackerPart>() is { StackCount: > 1 } stack) label += $" (one of {stack.StackCount})";
-                        yield return (System.Uri.EscapeDataString(item.ID), label);
+                        yield return (ClothItemToken(item), label);
                     }
                 }
             }
@@ -117,7 +141,8 @@ namespace CavesOfOoo.Core
         {
             var pack = actor?.GetPart<InventoryPart>();
             if (pack == null || fix.Materials.Count == 0) return null;
-            var garment = pack.GetAllEquipped().Find(item => item.BlueprintName == fix.Materials[0].Blueprint);
+            var garment = pack.GetAllEquipped().Find(item => item?.BlueprintName == fix.Materials[0].Blueprint
+                && item.GetPart<PhysicsPart>()?.Equipped == actor);
             if (garment == null) return null;
             string name = StorageLabels.WithMark(garment, InventoryPart.GetUnitDisplayName(garment));
             var armor = garment.GetPart<ArmorPart>();
@@ -128,15 +153,15 @@ namespace CavesOfOoo.Core
         private static Dictionary<Entity, (MaterialProcessItemState payload, int count)> PlanPayment(Entity actor, PlaceSiteFixData fix, string exactItems = null)
         {
             var plan = new Dictionary<Entity, (MaterialProcessItemState payload, int count)>();
-            string[] ids = exactItems?.Split(',');
-            if (ids != null && ids.Length != fix.Materials.Count) return null;
+            string[] tokens = exactItems?.Split(',');
+            if (tokens != null && tokens.Length != fix.Materials.Count) return null;
             for (int index = 0; index < fix.Materials.Count; index++)
             {
                 var material = fix.Materials[index];
                 int remaining = material.Count;
                 foreach (var (item, payload) in PayableUnits(actor, material))
                 {
-                    if (ids != null && ids[index] != System.Uri.EscapeDataString(item.ID)) continue;
+                    if (tokens != null && tokens[index] != ClothItemToken(item)) continue;
                     plan.TryGetValue(item, out var prior);
                     int unused = (item.GetPart<StackerPart>()?.StackCount ?? 1) - prior.count;
                     int take = System.Math.Min(remaining, unused);
@@ -155,6 +180,8 @@ namespace CavesOfOoo.Core
             var pack = actor.GetPart<InventoryPart>();
             var plan = PlanPayment(actor, fix, exactItems);
             if (pack == null || plan == null) return false;
+            var quoted = exactItems == null ? null : plan.Keys.ToDictionary(item => item,
+                item => (token: ClothItemToken(item), name: MarkedName(item)));
             foreach (var item in plan.Keys)
                 if (!tx.TryClaim(item, actor, "PlaceSiteRepair") || !MaterialProcessService.ReserveInput(item, tx)) return false;
             foreach (var pair in plan)
@@ -162,6 +189,7 @@ namespace CavesOfOoo.Core
                 var item = pair.Key;
                 var (payload, count) = pair.Value;
                 string id = item.ID, blueprint = item.BlueprintName;
+                if (quoted != null && quoted[item].token != ClothItemToken(item)) return false;
                 var physics = item.GetPart<PhysicsPart>();
                 var stack = item.GetPart<StackerPart>();
                 int remaining = (stack?.StackCount ?? 1) - count;
@@ -174,7 +202,10 @@ namespace CavesOfOoo.Core
                 for (int i = 0; i < count; i++)
                     if (!MaterialProcessPayment.Spend(actor, item, actor, zone, tx, PayloadCurrent,
                         refundAllowed: RefundCanUseOriginal)) return false;
-                tx.BeforeCommit(() => PayloadCurrent() && HasUniqueGroundIdentity() && actor.GetPart<InventoryPart>() == pack
+                // A changed mark cancels the quoted contribution. Rollback still returns
+                // that physical item with its independent, newer mark intact.
+                tx.BeforeCommit(() => (quoted == null || quoted[item].name == MarkedName(item))
+                    && PayloadCurrent() && HasUniqueGroundIdentity() && actor.GetPart<InventoryPart>() == pack
                     && (remaining > 0 ? stack.StackCount == remaining && WorldResourceActions.Carried(actor, item, single: false)
                         : item.SpatialZone == null && physics.InInventory == null && physics.Equipped == null && (stack?.StackCount ?? 1) == 1
                             && !pack.Objects.Any(other => other?.ID == id)));

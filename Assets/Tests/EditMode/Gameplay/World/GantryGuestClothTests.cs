@@ -232,8 +232,15 @@ namespace CavesOfOoo.Tests
             var row = PoleMenu(pole).Single(option => option.Name == "PlaceSiteMend" && option.Display.Contains("winter coat"));
             Assert.True(Pack.RemoveObject(first));
             Assert.False(ChoosePole(pole, row));
+            var replacement = Factory.CreateEntity("Cloak");
+            replacement.ID = first.ID;
+            replacement.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "winter coat" });
+            Assert.True(Pack.AddObject(replacement));
+            Assert.False(ChoosePole(pole, row), "a reloaded object can have the same saved ID, name and mark");
+            Assert.True(Pack.Contains(replacement));
             Assert.True(Pack.Contains(spare)); Assert.True(Pack.Contains(oak));
             Assert.AreEqual(RepairStage.Fouled, Site.Stage);
+            Assert.True(Pack.RemoveObject(replacement));
             Assert.True(Pack.AddObject(first));
             row = PoleMenu(pole).Single(option => option.Name == "PlaceSiteMend" && option.Display.Contains("winter coat"));
             Assert.True(ChoosePole(pole, row));

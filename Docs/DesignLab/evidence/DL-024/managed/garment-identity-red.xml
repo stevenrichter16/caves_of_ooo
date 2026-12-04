@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="203" result="Failed" start-time="2026-12-04T23:33:22.2619690Z" end-time="2026-12-04T23:33:22.5781780Z" duration="0.316196" total="2" passed="0" failed="2" inconclusive="0" skipped="0" warnings="0" asserts="25" random-seed="1924099432">
+  <command-line><![CDATA[/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=/tmp/coo-dl024-duplicate-marks-red.xml --where "name =~ /HostNamesTheExact|PoleMendingUsesTheNamed/"]]></command-line>
+  <filter>
+    <name re="1">HostNamesTheExact|PoleMendingUsesTheNamed</name>
+  </filter>
+  <test-suite type="Assembly" id="1244" name="EditModeRunner.dll" fullname="/private/tmp/coo-dl024-concerns-runner/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:33:22.2619690Z" end-time="2026-12-04T23:33:22.5781780Z" duration="0.316196" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="25">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/coo-dl024-concerns-runner" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/coo-dl024-concerns-runner" />
+    </settings>
+    <properties>
+      <property name="_PID" value="79015" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="TestSuite" id="1245" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:33:22.2635210Z" end-time="2026-12-04T23:33:22.5781720Z" duration="0.314651" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="25">
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1246" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="203" result="Failed" site="Child" start-time="2026-12-04T23:33:22.2636230Z" end-time="2026-12-04T23:33:22.5780850Z" duration="0.314462" total="2" passed="0" failed="2" warnings="0" inconclusive="0" skipped="0" asserts="25">
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestFixture" id="1219" name="GantryGuestClothTests" fullname="CavesOfOoo.Tests.GantryGuestClothTests" classname="CavesOfOoo.Tests.GantryGuestClothTests" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-12-04T23:33:22.2639490Z" end-time="2026-12-04T23:33:22.5135320Z" duration="0.249582" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="14">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1228" name="PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" fullname="CavesOfOoo.Tests.GantryGuestClothTests.PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" methodname="PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice" classname="CavesOfOoo.Tests.GantryGuestClothTests" runstate="Runnable" seed="1330274088" result="Failed" start-time="2026-12-04T23:33:22.2649570Z" end-time="2026-12-04T23:33:22.5126820Z" duration="0.247751" asserts="14">
+            <failure>
+              <message><![CDATA[  a reloaded object can have the same saved ID, name and mark
+  Expected: False
+  But was:  True
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.GantryGuestClothTests.PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/World/GantryGuestClothTests.cs:line 239
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  a reloaded object can have the same saved ID, name and mark
+  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.GantryGuestClothTests.PoleMendingUsesTheNamedCloakAndRejectsAStaleChoice() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/World/GantryGuestClothTests.cs:line 239
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+        <test-suite type="TestFixture" id="1000" name="W1ContentTests" fullname="CavesOfOoo.Tests.W1ContentTests" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" testcasecount="77" result="Failed" site="Child" start-time="2026-12-04T23:33:22.5139310Z" end-time="2026-12-04T23:33:22.5780770Z" duration="0.064146" total="1" passed="0" failed="1" warnings="0" inconclusive="0" skipped="0" asserts="11">
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1046" name="HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" fullname="CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" methodname="HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner" classname="CavesOfOoo.Tests.W1ContentTests" runstate="Runnable" seed="1043859104" result="Failed" start-time="2026-12-04T23:33:22.5469660Z" end-time="2026-12-04T23:33:22.5779430Z" duration="0.030977" asserts="11">
+            <failure>
+              <message><![CDATA[  the named terms changed while the row was open
+  Expected: False
+  But was:  True
+]]></message>
+              <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 849
+]]></stack-trace>
+            </failure>
+            <assertions>
+              <assertion result="Failed">
+                <message><![CDATA[  the named terms changed while the row was open
+  Expected: False
+  But was:  True
+]]></message>
+                <stack-trace><![CDATA[   at CavesOfOoo.Tests.W1ContentTests.HostNamesTheExactCloakAndPegAndLeavesTheWornCloakToItsOwner() in /tmp/coo-dl024/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs:line 849
+]]></stack-trace>
+              </assertion>
+            </assertions>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
