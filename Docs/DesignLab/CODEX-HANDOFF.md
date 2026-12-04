@@ -93,9 +93,9 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Current campaign · DL-023
+## Builder checkpoint · Blind level-20 play takes priority
 
-**IN_PROGRESS.** The Sill and Stillleaf surveys reached the same later options after different commitments. The registered comparison follows one traveler from Gantry’s disputed count to Wellmeet’s missing filter sand. Play the field split, the sealed counterweight and the original delivery against the existing barter and repair options. [Registered fork](DL-023.md#registered-fork) [Reviewer’s brief](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7399399128)
+**DL-023 — PAUSED BY OWNER REDIRECTION.** The owner redirected the builder to blind play through level 20. Preserve the completed Six run, original Five run and both neutral deliveries. A corrected Five withdrawal screen and final broad Unity rerun remain outstanding. Leave DL-023 at this checkpoint during the blind study. [Campaign evidence and outstanding checks](DL-023.md#owner-checkpoint)
 
 ## DL-022 · Accepted within its demonstrated scope
 

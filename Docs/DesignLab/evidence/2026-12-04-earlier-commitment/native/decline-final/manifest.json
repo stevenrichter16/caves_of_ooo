@@ -1,0 +1,145 @@
+{
+  "run": "a238a8e278ac4b50857b3291596c99d5",
+  "mode": "gantry-filter-decline",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "gantry_open_fork",
+    "gantry_selected_count",
+    "gantry_actual_job",
+    "gantry_original_custody",
+    "gantry_weighing",
+    "gantry_later_outcome"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 103027,
+    "sha256": "3c2523b25a6bb1ba4dda49f3081be005254981b3d3d4121bc5343475384095fa",
+    "originalBytes": 2796625,
+    "originalSha256": "38c09bb46d9b7f684e753fb34170bbab45142e08a5882f23b38a4b7b16959b52"
+  },
+  "screenshots": [
+    {
+      "file": "gantry-selected-count.png",
+      "bytes": 326349,
+      "sha256": "12a55e6ab7039ad0b328ecc702d4f6750bda32b46aac77bd1169cf9ee1fa5189",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-job-terms.png",
+      "bytes": 199821,
+      "sha256": "16ae638e728e05f1e486e8674d5bc855f10182933c20a61146f67b319f404c29",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-accept-request.png",
+      "bytes": 203922,
+      "sha256": "7c96cac4538ac1659a30fd0c1d162a6a04bc02dc444eeb44fecb7fab6386cb50",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-field-choice.png",
+      "bytes": 189667,
+      "sha256": "5fbf496727c0ee6e249f19b861f864eb43af1293babe54973a91c495343c488e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-take-sealed-parcel.png",
+      "bytes": 189703,
+      "sha256": "c0826232c9643b76cee3944c5acc0c821f5a7f103b8c33e6f7ab70a9fb0c8e4e",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-paid-delivery.png",
+      "bytes": 216599,
+      "sha256": "22c3c68392b90528b50e2caebb10a7ea3c46133101bb289fd4f1358ba5d40223",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-buyback-confirmation.png",
+      "bytes": 232528,
+      "sha256": "dc103f642905ebc77ee0d784b5dd3c731d0c73d0215c311fc19cdabb4352cc16",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-prop-scales.png",
+      "bytes": 240087,
+      "sha256": "7b30234a39702a3828daf98f6dbbacdd4eb71605e31c059c312bf33970493438",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-1-page-0.png",
+      "bytes": 187051,
+      "sha256": "10b5795b0e7e889a5bb2b44a177bb75ed5ed51af7851e3e13ef4b21b8aed92e4",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-working-price.png",
+      "bytes": 277303,
+      "sha256": "3935125229502a408f3bb4624132b9fb41ee82332f97e19335791387707053ca",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-live-patch.png",
+      "bytes": 160139,
+      "sha256": "1576159b0290b9f1fd553f8560c0e0013e1acabe51da4dfc68924fecbfa1bd2c",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-outcome.png",
+      "bytes": 159533,
+      "sha256": "12e0039154e4c7869862831d23a39e0cfb1ff3608c33784af1b86fa85e419ed9",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-gantry-live-patch.sav.gz",
+        "bytes": 608183,
+        "sha256": "fe4a8afcafb7ea75c571607c53f7a4ff3e2ef787f0aea63a7b96c8d876f76aee"
+      },
+      "metadata": {
+        "file": "campaign-gantry-live-patch.json",
+        "bytes": 410,
+        "sha256": "11b892b6e25db3becb65045da84701110f1441d02a825a280e780f8eca33372a"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 18970,
+      "hp": "41/41",
+      "zone": "Overworld.8.16.0",
+      "nativeReceipt": "gantry-filter-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-gantry-outcome.sav.gz",
+        "bytes": 613426,
+        "sha256": "f86ffe3d253e0b4515314b7a28a26d8b1bc2b15acf400d98417bc409ad9cf91c"
+      },
+      "metadata": {
+        "file": "campaign-gantry-outcome.json",
+        "bytes": 410,
+        "sha256": "5906b45b689bfe20e10b0d5e5aaa0a42cfca415bc278cd6e2bee3551187f7ee2"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 19710,
+      "hp": "41/41",
+      "zone": "Overworld.8.16.0",
+      "nativeReceipt": "gantry-filter-save"
+    }
+  ]
+}

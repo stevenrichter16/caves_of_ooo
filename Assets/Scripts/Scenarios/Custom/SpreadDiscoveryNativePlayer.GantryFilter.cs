@@ -73,7 +73,7 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             var registrar = GantryRegistrar();
             yield return PosyWalkTo(registrar, "reach Gantry registrar");
-            yield return WorldAction(registrar, "Chat");
+            yield return GantrySpeak(registrar);
             Require(ConversationManager.Speaker == registrar && SaltOffered(ConcernConversation.OpenAction, node + "|" + GantryConcern),
                 "the reached registrar offers " + node + " for the actual manifest");
             yield return SaltDialogue(ConcernConversation.OpenAction, node + "|" + GantryConcern);
@@ -102,7 +102,7 @@ namespace CavesOfOoo.Scenarios.Custom
                     && !Manager.CachedZones.ContainsKey(DeliveryField) && !Manager.CachedZones.ContainsKey(WellmeetCompositionPlan.ZoneID);
                 Check("gantry_open_fork", matched);
                 Require(matched, "both counts and unvisited filter bank on the authenticated registrar fork");
-                yield return GantryFilterArm();
+                yield return GantryWatchArm();
                 yield break;
             }
             bool source = !DevMode.Enabled && Manager.WorldSeed == 65 && Tick == 17640 && Zone.ZoneID == PosyTownZone

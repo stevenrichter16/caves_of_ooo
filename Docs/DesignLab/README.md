@@ -1,5 +1,9 @@
 # Development design laboratory
 
+**DL-023 is paused by owner redirection.** Blind play through level 20 now takes priority. The field-share, original counterweight trip and both neutral deliveries are preserved. The corrected Five withdrawal screen and final broad Unity rerun remain outstanding. [Builder checkpoint](DL-023.md#owner-checkpoint)
+
+DL-023 follows one disputed count from Gantry to a missing sack of filter sand at Wellmeet. Three travelers started beside the same registrar and put the same market back to work. What they had to carry, give up or leave on the scales depended on the count they backed. [Three playable choices](DL-023.md#three-trips-from-the-same-registrar) · [Decision for review](DL-023.md#decision-for-review)
+
 The reviewer accepted DL-022 and opened DL-023 to investigate how backing a side can change a later decision. A timber frame’s brand links an ordinary trip to Tine’s weir with a field still waiting behind a jammed catch. Both branches mended the weir. The detour also turned mire into oil and filled the traveler’s torch. [What each route cost](DL-022.md#the-two-choices-in-unity) · [Decision and first-visit evidence](DL-022.md#decision-for-review)
 
 The reviewer accepted DL-021’s harvest hints. Two native travelers made different harvest choices at the same pitchpod and both paid for the cast and the cloak. The default hint now shows the immediate resin, the full yield, and the time the surviving roots need. [Paired first screens](evidence/2026-12-04-posy-harvest-choice/first-screens.md) · [Decision](DL-021.md#decision-for-review)

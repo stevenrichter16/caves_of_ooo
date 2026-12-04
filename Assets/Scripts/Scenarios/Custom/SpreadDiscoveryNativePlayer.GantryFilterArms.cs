@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
+using CavesOfOoo.Diagnostics;
 using UnityEngine.InputSystem;
 
 namespace CavesOfOoo.Scenarios.Custom
@@ -17,6 +19,139 @@ namespace CavesOfOoo.Scenarios.Custom
         int GantryMoney => TradeSystem.GetDrams(Player);
         bool GantryCargoInPack => Player.GetPart<InventoryPart>().Objects.Any(e => e.ID == DeliveryCargo && Owns(Player, e));
 
+        void GantryInterruption(string reason, Entity target = null)
+        {
+            _observations.Add(new { phase = "gantry-interruption", reason, zone = Zone?.ZoneID, tick = Tick,
+                traveler = Player.ID, health = Player.GetStatValue("Hitpoints"), dead = WetHurlerDead(Player),
+                currentActor = _input.TurnManager.CurrentActor?.ID, waiting = _input.TurnManager.WaitingForInput,
+                state = State, energy = Energy, target = target?.ID, targetAt = target?.SpatialZone?.GetEntityPosition(target).ToString(),
+                at = At?.X + "," + At?.Y, threats = At == null ? null : SaltNearbyThreats(), messages = MessageLog.GetRecent(7).ToArray() });
+            WriteReport();
+        }
+
+        IEnumerator GantryWatchArm()
+        {
+            // F6 replaces the player graph, so follow the current actor through the whole outing.
+            var stack = new Stack<IEnumerator>();
+            stack.Push(GantryFilterArm());
+            try
+            {
+                while (stack.Count > 0 && !WetHurlerDead(Player))
+                {
+                    var step = stack.Peek();
+                    bool ongoing;
+                    try { ongoing = step.MoveNext(); }
+                    catch (Exception error)
+                    {
+                        GantryInterruption(error.Message);
+                        throw;
+                    }
+                    if (!ongoing) (stack.Pop() as IDisposable)?.Dispose();
+                    else if (step.Current is IEnumerator child) stack.Push(child);
+                    else yield return step.Current;
+                }
+            }
+            finally
+            {
+                while (stack.Count > 0) (stack.Pop() as IDisposable)?.Dispose();
+            }
+            if (!WetHurlerDead(Player)) yield break;
+            InputSystem.QueueStateEvent(_keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            GantryInterruption("traveler died during the outing");
+            yield return Capture("gantry-traveler-fell");
+            Require(false, "traveler died during the outing at " + Tick);
+        }
+
+        IEnumerator GantryReady()
+        {
+            yield return CloseNormal();
+            double deadline = UnityEngine.Time.realtimeSinceStartupAsDouble + 8;
+            while (!_input.TurnManager.WaitingForInput || _input.TurnManager.CurrentActor != Player || _input.ZoneRenderer?.HasBlockingFx == true)
+            {
+                Require(UnityEngine.Time.realtimeSinceStartupAsDouble < deadline, "waiting for the traveler's live input turn");
+                yield return null;
+            }
+        }
+
+        IEnumerator GantryTravelInput(string label, params Key[] keys)
+        {
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                yield return GantryReady();
+                var actor = Player; var origin = Zone; var cell = At;
+                int tick = Tick, energy = Energy;
+                string cursor = Diag.Snapshot(1).Single().TraceId;
+                yield return Tap(keys);
+                yield return GantryReady();
+                var rows = Window(cursor).Skip(1).ToArray();
+                // Any game event or changed state goes to Paid for authoritative clock validation.
+                // Retry only a key with no gameplay effect, from the very same traveler and tile.
+                if (Player != actor || Zone != origin || At != cell || Tick != tick || Energy != energy
+                    || rows.Any(row => row.Category != "scenario")) yield break;
+                _observations.Add(new { phase = "gantry-unacknowledged-travel-input", label, attempt, keys = string.Join(",", keys),
+                    zone = origin.ZoneID, x = cell.X, y = cell.Y, tick, energy, hp = actor.GetStatValue("Hitpoints"),
+                    state = State, rows, recent = MessageLog.GetRecent(4).ToArray() });
+                WriteReport();
+            }
+            Require(false, "three unacknowledged travel inputs at " + Zone.ZoneID + " " + At.X + "," + At.Y + " for " + label);
+        }
+
+        IEnumerator GantryTravel(string destination)
+        {
+            Require(State == "Normal" && WorldMap.FromZoneID(Zone.ZoneID).z == 0, "surface departure for " + destination);
+            if (Zone.ZoneID == destination) yield break;
+            _connectedVisitedSurfaces.Add(Zone.ZoneID);
+            yield return Paid(GantryTravelInput("ascend", Key.LeftShift, Key.Comma), "local", "native-map-ascend");
+            Require(WorldMap.IsWorldMapZoneID(Zone.ZoneID), "entered the native atlas");
+            var (worldX, worldY, _) = WorldMap.FromZoneID(destination);
+            var (targetX, targetY) = WorldMap.WorldCellToZoneCell(worldX, worldY);
+            while (At.X != targetX || At.Y != targetY)
+            {
+                int dx = Math.Sign(targetX - At.X), dy = Math.Sign(targetY - At.Y);
+                int nextX = At.X + dx, nextY = At.Y + dy;
+                yield return Paid(GantryTravelInput("atlas step", Direction(dx, dy)), "map", "native-worldmap-step");
+                Require(WorldMap.IsWorldMapZoneID(Zone.ZoneID) && At.X == nextX && At.Y == nextY, "paid atlas input reached its requested cell");
+            }
+            yield return Paid(GantryTravelInput("descend", Key.LeftShift, Key.Period), "local", "native-map-descend");
+            Require(Zone.ZoneID == destination, "entered the requested surface " + destination);
+            _connectedVisitedSurfaces.Add(destination);
+        }
+
+        IEnumerator GantryOpenMenu(Entity target)
+        {
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                yield return GantryReady();
+                Require(PeatNear(target) && Zone.GetEntityCell(target) != null, "original interaction target still present and adjacent");
+                int before = Tick, energy = Energy;
+                yield return Tap(Key.C);
+                if (State == "AwaitingTalkDirection") break;
+                GantryInterruption("interaction prompt interrupted before target selection", target);
+                Require(Tick == before && Energy == energy && (State == "Normal" || State == "AnnouncementOpen" || State == "WaitingForFxResolution"),
+                    "unexpected turn or UI transition while opening interaction: " + State);
+            }
+            Require(State == "AwaitingTalkDirection", "interaction prompt still unavailable after three free attempts");
+            var to = SpatialQuery.ClosestCell(Zone, target, At.X, At.Y);
+            yield return Tap(to == At ? Key.Period : Direction(to.X - At.X, to.Y - At.Y));
+            Require(State == "WorldActionMenuOpen", "ordinary interaction menu for the reached target");
+            string pick = WorldInteractionSystem.PickTargetCommandPrefix + target.ID;
+            var menu = _input.WorldActionMenuUI;
+            var offered = DeliveryRows();
+            if ((menu.SelectedCellIsPile || menu.SelectedTarget != target) && !offered.Any(r => r.Command == pick)
+                && offered.Any(r => r.Command == WorldInteractionSystem.PickCellCommand))
+                yield return MenuAction(WorldInteractionSystem.PickCellCommand);
+            if (menu.SelectedTarget != target || DeliveryRows().Any(r => r.Command == pick)) yield return MenuAction(pick);
+            Require(menu.SelectedTarget == target, "ordinary pile selector reached the same original object");
+        }
+
+        IEnumerator GantrySpeak(Entity resident)
+        {
+            yield return GantryOpenMenu(resident);
+            yield return MenuAction("Chat");
+            Require(ConversationManager.IsActive && ConversationManager.Speaker == resident && ConversationManager.Listener == Player,
+                "reached original resident is speaking with this traveler");
+        }
+
         IEnumerator GantryChooseCount()
         {
             int purse = GantryMoney;
@@ -28,7 +163,8 @@ namespace CavesOfOoo.Scenarios.Custom
             {
                 var manifest = Zone.GetReadOnlyEntities().Single(e => e.GetPart<ReadableDocumentPart>()?.DocumentId == "gantry-manifest");
                 yield return PosyWalkTo(manifest, "read posted manifest");
-                yield return WorldAction(manifest, "ReadDocument");
+                yield return GantryOpenMenu(manifest);
+                yield return MenuAction("ReadDocument");
                 yield return CutbankReadAndClose("gantry-posted-manifest");
                 _observations.Add(new {phase = "gantry-posted-count", manifest = manifest.ID, text = _readerText, tick = Tick});
             }
@@ -59,7 +195,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator GantryRow(Entity target, string command, string label)
         {
             yield return PosyWalkTo(target, label);
-            yield return OpenWorldOwnerMenu(target);
+            yield return GantryOpenMenu(target);
             var rows = DeliveryRows();
             var row = rows.SingleOrDefault(r => r.Command == command);
             _observations.Add(new {phase = "gantry-work-menu", label, owner = target.ID, command, tick = Tick,
@@ -81,7 +217,7 @@ namespace CavesOfOoo.Scenarios.Custom
 
         IEnumerator GantryHearJob()
         {
-            yield return TravelSurface(WellmeetCompositionPlan.ZoneID);
+            yield return GantryTravel(WellmeetCompositionPlan.ZoneID);
             var seller = DeliveryGiver();
             Require(seller != null, "the actual Wellmeet regional request owner");
             _deliverySeller = seller.ID;
@@ -102,6 +238,7 @@ namespace CavesOfOoo.Scenarios.Custom
             int y = Zone.Height - 1;
             yield return WheelWalk(c => c.Y == y && Math.Abs(c.X - 3) <= 2, "south road to filter bank");
             Require(CartAlive && At.Y == y, "reached the southern ground border toward the sand");
+            if (Math.Abs(At.X - 3) > 2) GantryInterruption("using the reached southern border after the western approach was interrupted");
             yield return Paid(Tap(Direction(0, 1)), "local", "ground crossing to filter bank");
             Require(Zone.ZoneID == DeliveryField, "ordinary entry into the real filter-sand field");
             var parcel = DeliveryLooseCargo();
@@ -126,7 +263,7 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             else
             {
-                yield return OpenWorldOwnerMenu(parcel);
+                yield return GantryOpenMenu(parcel);
                 var rows = DeliveryRows();
                 Require(!rows.Any(r => r.Command == GantrySplit && !r.IsDisabled), "the field split is unavailable for this choice");
                 _observations.Add(new {phase = "gantry-constrained-pack", original = parcel.ID, weight, sealedWeight, capacity = pack.MaxWeight,
@@ -152,7 +289,7 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             Check("gantry_original_custody", true);
             GantryRecord("left field with chosen load");
-            yield return TravelSurface(WellmeetCompositionPlan.ZoneID);
+            yield return GantryTravel(WellmeetCompositionPlan.ZoneID);
         }
 
         void GantryMarket(string stage)
@@ -172,7 +309,7 @@ namespace CavesOfOoo.Scenarios.Custom
         {
             var seller = DeliveryGiver();
             yield return PosyWalkTo(seller, "inspect working market");
-            yield return Chat(seller);
+            yield return GantrySpeak(seller);
             yield return Choice(c => c.Actions?.Any(a => a.Key == "StartTrade") == true);
             var ui = _input.TradeUI;
             Require(State == "TradeOpen" && ReferenceEquals(Field(ui, "_trader"), seller), "the actual merchant's working price screen");
@@ -204,7 +341,7 @@ namespace CavesOfOoo.Scenarios.Custom
         IEnumerator GantryBuyBack()
         {
             var seller = DeliveryGiver();
-            yield return Chat(seller);
+            yield return GantrySpeak(seller);
             yield return Choice(c => c.Actions?.Any(a => a.Key == "StartTrade") == true);
             var ui = _input.TradeUI;
             Require(State == "TradeOpen" && ReferenceEquals(Field(ui, "_trader"), seller), "same claimant's native trade screen");
@@ -276,14 +413,14 @@ namespace CavesOfOoo.Scenarios.Custom
             GantryMarket("first lodged and weighed");
             yield return GantryMarketScreen();
             yield return PosyWalkTo(seller, "test delivery while the scales hold the parcel");
-            yield return OpenWorldOwnerMenu(seller);
+            yield return GantryOpenMenu(seller);
             var blocked = DeliveryRows().SingleOrDefault(a => a.Name == "RegionalRequestDeliver");
             Require(blocked?.IsDisabled == true, "the merchant refuses the physical parcel while it is in the pans");
             yield return CargoHighlight(blocked);
             yield return Capture("gantry-merchant-cannot-deliver");
             yield return CloseNormal();
-            yield return TravelSurface(GantryCompositionPlan.ZoneID);
-            yield return TravelSurface(WellmeetCompositionPlan.ZoneID);
+            yield return GantryTravel(GantryCompositionPlan.ZoneID);
+            yield return GantryTravel(WellmeetCompositionPlan.ZoneID);
             yield return GantryCheckpoint("gantry-bond-after-trip");
             seller = DeliveryGiver();
             bool persists = Bonded() && GantryScales.Stage == RepairStage.Fouled && PlaceConsequences.PriceModifier(seller) == working
@@ -317,7 +454,8 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             yield return GantryCheckpoint("gantry-outcome");
             var request = DeliveryGiver().GetPart<RegionalRequestPart>();
-            bool ended = CountGraphId(DeliveryCargo) == 0 && !request.CanAct(Player, Zone, "deliver")
+            bool ended = request.Completed && !request.Accepted && Player.GetIntProperty(RegionalSituationNotes.CompletionKey(DeliveryJob)) == 1
+                && CountGraphId(DeliveryCargo) == 0 && !request.CanAct(Player, Zone, "deliver")
                 && PlaceConsequences.PriceModifier(DeliveryGiver()) == brokenRate;
             Check("gantry_later_outcome", ended);
             Require(ended, "spent parcel and lost weighing service persist at the end");

@@ -1,0 +1,138 @@
+{
+  "run": "3506a2d9b30c43b9b426fd701ea224ba",
+  "mode": "gantry-filter-six",
+  "complete": true,
+  "failures": 0,
+  "unexpectedErrors": 0,
+  "passed": [
+    "gantry_open_fork",
+    "gantry_selected_count",
+    "gantry_actual_job",
+    "gantry_original_custody",
+    "gantry_weighing",
+    "gantry_later_outcome"
+  ],
+  "unmet": [],
+  "report": {
+    "file": "report.json.gz",
+    "bytes": 143469,
+    "sha256": "5f10181d2c967f0676408514ee8c4508e5c7b61dae9cbb983896cba69b4c6ba4",
+    "originalBytes": 3892277,
+    "originalSha256": "cf98b92bee4b8b1c0c3a4fd054e8018b09451865f86ef269d09e1423949b03af"
+  },
+  "screenshots": [
+    {
+      "file": "gantry-selected-count.png",
+      "bytes": 326349,
+      "sha256": "12a55e6ab7039ad0b328ecc702d4f6750bda32b46aac77bd1169cf9ee1fa5189",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-posted-manifest-page-0.png",
+      "bytes": 380540,
+      "sha256": "b498c4ba4aff5b000f73df76a13a76ed90f01e2f26fd40cee102a2583858c7e1",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-posted-manifest-page-1.png",
+      "bytes": 313124,
+      "sha256": "ae1e7e15afc57acd87a53a04348c6f90af1c0194fa4fe82468df762e8a4cd4f5",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-job-terms.png",
+      "bytes": 203598,
+      "sha256": "cd58b6ddd52fed03ecd10e87844c11c39f910fe06f16156004906edbce1da26d",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-accept-request.png",
+      "bytes": 208514,
+      "sha256": "3784df5d056efd44a08ebbac2c866c090fa140af9f9e293c21d37d4786a7d367",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-field-choice.png",
+      "bytes": 212869,
+      "sha256": "7ece31b0bc9d3b21c3cce147afd33bfa8b7e8daf49834921a53cc5b27ab0108c",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-prop-scales.png",
+      "bytes": 243116,
+      "sha256": "3948c491b2efa9670243e03ce019d0d6f468faf09a70e02d1d4288f179e7d0a2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "connected-announcement-1-page-0.png",
+      "bytes": 192124,
+      "sha256": "3a21c8cd16382007c10d7b0703d08e221f139f28d0d760a6375550d0b1920848",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-working-price.png",
+      "bytes": 280609,
+      "sha256": "366e77661a041477fe5281d086e1cdcdb7e47caf1f1a1384c0a81ef5007155f2",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-live-patch.png",
+      "bytes": 157289,
+      "sha256": "4b69e96f8d13ccff8451e8139933ae663835610ab4d7eacb723b986becf5a5d1",
+      "width": 2311,
+      "height": 1173
+    },
+    {
+      "file": "gantry-outcome.png",
+      "bytes": 158693,
+      "sha256": "d9c76c2d02a55f7a44506ba50237d40459e90f0456ac839859426ce9f91c52ef",
+      "width": 2311,
+      "height": 1173
+    }
+  ],
+  "saves": [
+    {
+      "binary": {
+        "file": "campaign-gantry-live-patch.sav.gz",
+        "bytes": 613155,
+        "sha256": "5fd7496b9bae3b5454dfa23c657177048ec306a86ce508c0d9b7fce70bd61758"
+      },
+      "metadata": {
+        "file": "campaign-gantry-live-patch.json",
+        "bytes": 410,
+        "sha256": "d4257225d758d93e03dced24bfe0f1957cc9a5894bd11b95a3220a5c25ee6003"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 19470,
+      "hp": "38/41",
+      "zone": "Overworld.8.16.0",
+      "nativeReceipt": "gantry-filter-save"
+    },
+    {
+      "binary": {
+        "file": "campaign-gantry-outcome.sav.gz",
+        "bytes": 616052,
+        "sha256": "ce502c0fbc78fb2de4a1267bdfdd11b63f3cea1efd29eb02ff6aed5bfdcc36dd"
+      },
+      "metadata": {
+        "file": "campaign-gantry-outcome.json",
+        "bytes": 409,
+        "sha256": "e08ded0271086015c1afb2c579f7ffcdd073ca01c028b8f81c30fd6427e5cc44"
+      },
+      "game": "c6079358f8fc4e4d83fd8416612932e3",
+      "turn": 20220,
+      "hp": "1/41",
+      "zone": "Overworld.8.16.0",
+      "nativeReceipt": "gantry-filter-save"
+    }
+  ]
+}
