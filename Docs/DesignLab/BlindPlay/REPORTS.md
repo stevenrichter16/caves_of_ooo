@@ -22,6 +22,7 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 | [16 · What I’m going to remember is supper](runs/01-newcomer/attempt-01/REPORT-16.md) | A tree sent the player back for a marlback’s hatchet. The timber let them cook their old harvest and plant again. |
 | [17 · The seed was already in the ground](runs/01-newcomer/attempt-01/REPORT-17.md) | A search for flask clay led to a grain order. The player grew the grain at their own camp and left their new dagger untested to deliver it. |
 | [18 · The dagger in the drop list](runs/01-newcomer/attempt-01/REPORT-18.md) | The dagger poisoned a glowmaw during queued movement. The player next saw its name among the gear they dropped on death. |
+| [19 · That little patch of light](runs/01-newcomer/attempt-01/REPORT-19.md) | After a death, the player replayed the ore cache, left the coins behind and checked their new shield’s light on a familiar stair. |
 
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
