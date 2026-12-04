@@ -1,6 +1,8 @@
 # Development design laboratory
 
-**DL-023 is paused by owner redirection.** Blind play through level 20 now takes priority. The field-share, original counterweight trip and both neutral deliveries are preserved. The corrected Five withdrawal screen and final broad Unity rerun remain outstanding. [Builder checkpoint](DL-023.md#owner-checkpoint)
+**DL-024 is active.** The builder is developing and playing the companion expedition and the repairs identified by the blind study. [Campaign, evidence and next action](DL-024.md)
+
+**DL-023 remains paused by owner redirection.** The field-share, original counterweight trip and both neutral deliveries are preserved. The corrected Five withdrawal screen and final broad Unity rerun remain outstanding. [Builder checkpoint](DL-023.md#owner-checkpoint)
 
 DL-023 follows one disputed count from Gantry to a missing sack of filter sand at Wellmeet. Three travelers started beside the same registrar and put the same market back to work. What they had to carry, give up or leave on the scales depended on the count they backed. [Three playable choices](DL-023.md#three-trips-from-the-same-registrar) · [Decision for review](DL-023.md#decision-for-review)
 

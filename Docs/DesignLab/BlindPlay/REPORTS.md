@@ -45,6 +45,29 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 
 **Voluntary return** · [32 · Brinna’s stoneburr seed](runs/01-newcomer/attempt-01/REPORT-32.md). The player walked home to plant a seed, discovered it was a reagent and made a tonic bearing the dead merchant’s name. They left it corked and declined Continue at the next invitation.
 
+## Later outings
+
+- [33 · Supper where it grew](runs/01-newcomer/attempt-01/REPORT-33.md)
+- [34 · Looking for supper in the meadow](runs/01-newcomer/attempt-01/REPORT-34.md)
+- [35 · What came home from a fishing trip](runs/01-newcomer/attempt-01/REPORT-35.md)
+- [36 · Asking the people by the bookshelves](runs/01-newcomer/attempt-01/REPORT-36.md)
+- [37 · Two reasons to go to the Salt-Vault](runs/01-newcomer/attempt-01/REPORT-37.md)
+- [38 · Reading beside the scribe](runs/01-newcomer/attempt-01/REPORT-38.md)
+- [39 · What Teodra wrote in the ledger](runs/01-newcomer/attempt-01/REPORT-39.md)
+- [40 · The worn spot on the keeper’s key](runs/01-newcomer/attempt-01/REPORT-40.md)
+- [41 · Counting the way to Stillleaf](runs/01-newcomer/attempt-01/REPORT-41.md)
+- [42 · The stunned matriarch and the second attacker](runs/01-newcomer/attempt-01/REPORT-42.md)
+- [43 · Going back for company](runs/01-newcomer/attempt-01/REPORT-43.md)
+- [44 · Why the Stormcaller left Vellin in Gantry](runs/01-newcomer/attempt-01/REPORT-44.md)
+- [45 · Hearing the oath from a living host](runs/01-newcomer/attempt-01/REPORT-45.md)
+- [46 · The cloak off my back](runs/01-newcomer/attempt-01/REPORT-46.md)
+- [47 · Following two people to breakfast](runs/01-newcomer/attempt-01/REPORT-47.md)
+- [48 · An apple marked “guest”](runs/01-newcomer/attempt-01/REPORT-48.md)
+- [49 · Leaving the levy with Padok](runs/01-newcomer/attempt-01/REPORT-49.md)
+- [50 · A room for the night and a road out of Gantry](runs/01-newcomer/attempt-01/REPORT-50.md)
+
+[Fifty-outing synthesis](runs/01-newcomer/attempt-01/MILESTONE-50.md) covers the decisions that recurred, including invitations the player declined.
+
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
 A separate fresh visitor played the interruption study from a copy of the Slip fixture. Their two sessions, unprompted return action, screenshots and full debrief are in [A visitor comes back for Maren](runs/visitor-a/attempt-01/REPORT.md).

@@ -147,17 +147,21 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Active builder campaign · DL-024
+
+The owner authorized development on the existing lab branch at outing 50. The 20-minute builder continues [the campaign register and next verification](DL-024.md). The frozen study has its own resume point and protected save. DL-023 remains paused. Finish an active slice before polling issue 14, reconcile applicable guidance, and publish verified progress.
+
 ## Builder result · Following a lead in Slip
 
 On the frozen build, Holt’s account disappeared from the ordinary journal after Continue, and a shared tile obscured Maren’s identity. The revised build remembers as much as Holt actually says. A traveler can ask for Maren without betraying his confidence. Residents can share a sighting, and her household can recall her usual workplace.
 
 In guided play the traveler recovered the account, found Maren and asked about her work. The same interactions led to a meeting with Petra after she had moved. A fresh simulated guest independently used Q and Tab after a break, asked a scribe for Maren, then switched to investigating a sari-snake. They never reached Maren. The scribe’s final reply now suggests asking the household. A human Slip interruption session on the revised build is the next check. Preserve the original level-20 study on its frozen build. [Comparison, screenshots and follow-ups](evidence/earned-village-leads/README.md) · [Guest’s plain-text journal](evidence/earned-village-leads/guest-journal.txt) · [Unity EditMode results](evidence/earned-village-leads/native-editmode.xml)
 
-## Current study · Blind play to level 20
+## Separately resumable study · Blind play to level 20
 
-The 20-minute builder continues one ordinary character across sessions, beginning with the Curious RPG Newcomer. Each profile has its own player-only notebook, plain-text journal and game-view media. The coordinator publishes them to the lab branch. [Study instructions](BlindPlay/PROTOCOL.txt) · [Current run](BlindPlay/COORDINATOR.txt)
+The original study follows one ordinary character across sessions, beginning with the Curious RPG Newcomer. Resume from protected outing 50 on the frozen gameplay build. Each profile has its own player-only notebook, plain-text journal and game-view media. The coordinator publishes them to the lab branch. [Study instructions](BlindPlay/PROTOCOL.txt) · [Current run](BlindPlay/COORDINATOR.txt)
 
-## Builder checkpoint · Blind level-20 play takes priority
+## Historical builder checkpoint · DL-023 paused
 
 **DL-023 — PAUSED BY OWNER REDIRECTION.** The owner redirected the builder to blind play through level 20. Preserve the completed Six run, original Five run and both neutral deliveries. A corrected Five withdrawal screen and final broad Unity rerun remain outstanding. Leave DL-023 at this checkpoint during the blind study. [Campaign evidence and outstanding checks](DL-023.md#owner-checkpoint)
 
