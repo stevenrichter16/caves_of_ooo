@@ -33,6 +33,8 @@ These are coordinator reports of a single simulated Stormcaller’s successive o
 
 **After outing 26** · [The player left Continue untouched](runs/01-newcomer/attempt-01/RETURN-AFTER-26.md). At the next invitation the player declined to resume, without opening their notes.
 
+**Directed continuation** · [27 · The fire found the chest first](runs/01-newcomer/attempt-01/REPORT-27.md). A steel blade led to forging underground. A burning chest revealed a room, and a charred bystander changed how the player approached the next spell.
+
 [Full Stormcaller journal](runs/01-newcomer/attempt-01/JOURNAL.txt) · [Fresh-profile observations](human-slip/FRESH-PROFILES.md) · [Slip human playtest kit](HUMAN-PLAYTEST-SLIP.md)
 
 A separate fresh visitor played the interruption study from a copy of the Slip fixture. Their two sessions, unprompted return action, screenshots and full debrief are in [A visitor comes back for Maren](runs/visitor-a/attempt-01/REPORT.md).
