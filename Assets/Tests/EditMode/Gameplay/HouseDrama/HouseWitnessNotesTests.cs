@@ -170,6 +170,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void NativeJsonEmptyHeardAtPreservesVerifiedSightingsAndWorkplaceKnowledge()
+        {
+            HearHoltWatching();
+            ConversationManager.EndConversation();
+            string key = "HouseWitnessNote:" + village.ZoneID + "|Thresker|maren";
+            var decoded = JsonUtility.FromJson<HouseWitnessLead>(player.Properties[key]);
+            decoded.HeardAt = string.Empty;
+            player.Properties[key] = JsonUtility.ToJson(decoded);
+            Assert.That(player.Properties[key], Does.Contain("\"HeardAt\":\"\""));
+            Assert.That(AskAbout(corvin), Does.Contain("I can see Maren"));
+            maren.GetPart<BrainPart>().Stay(7, 21);
+            Assert.True(village.MoveEntity(maren, 69, 21));
+            Assert.That(AskAbout(corvin), Does.Contain("usually works in the southwest"));
+        }
+
+        [Test]
         public void ARecruitedHoltDistinguishesHisHomeFromTheSecondHouseholdAfterTravelAndReload()
         {
             var slip = village;

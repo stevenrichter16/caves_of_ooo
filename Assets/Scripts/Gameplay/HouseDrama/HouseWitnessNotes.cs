@@ -11,6 +11,8 @@ namespace CavesOfOoo.Core
         public int DetailLevel;
         // A legacy account can suggest a local question without establishing which household it names.
         public string HeardAt;
+        // The saved property key distinguishes an unplaced account. JsonUtility turns null strings into "".
+        [NonSerialized] internal bool IsUnplaced;
         public string DramaId, NpcId, Name, Description, Note, WorkArea, LastReport;
     }
 
@@ -56,7 +58,7 @@ namespace CavesOfOoo.Core
 
         internal static void RememberDirections(Entity player, Zone zone, HouseWitnessLead lead, string area, string report)
         {
-            if (area == null && report == null) return;
+            if (lead.IsUnplaced || (area == null && report == null)) return;
             if (area != null) lead.WorkArea = area;
             if (report != null) lead.LastReport = report;
             player.Properties[Key(zone.ZoneID, lead.DramaId, lead.NpcId)] = JsonUtility.ToJson(lead);
@@ -104,7 +106,9 @@ namespace CavesOfOoo.Core
                 if (property.Key.StartsWith(prefix, StringComparison.Ordinal))
                 {
                     var lead = JsonUtility.FromJson<HouseWitnessLead>(property.Value);
-                    if (lead != null) leads.Add(lead);
+                    if (lead == null) continue;
+                    lead.IsUnplaced = prefix == Unplaced;
+                    leads.Add(lead);
                 }
             leads.Sort((a, b) => string.CompareOrdinal(a.Note, b.Note));
             return leads;

@@ -92,7 +92,7 @@ namespace CavesOfOoo.Core
                 if (!Matches(person, lead)) continue;
                 var identity = person.GetPart<HouseDramaPart>();
                 if (identity.HomeZone != null && identity.HomeZone != subjectHome) continue;
-                bool identified = lead.HeardAt == null && identity.HomeZone == subjectHome;
+                bool identified = !lead.IsUnplaced && identity.HomeZone == subjectHome;
                 var seen = zone.GetEntityCell(person);
                 if (origin != null && !CombatSystem.IsDeathHandled(person)
                     && person.GetStatValue("Hitpoints", 0) > 0
@@ -122,7 +122,7 @@ namespace CavesOfOoo.Core
             if (away)
                 return "I'd look back home" + (PlaceSiteCatalog.PlaceAt(subjectHome) is string place ? " in " + place : "")
                     + ". I couldn't point out " + lead.Name + "'s workplace from here.";
-            string seenStep = lead.HeardAt == null ? witness.GetProperty(SightingKey(zone, lead.DramaId, lead.NpcId)) : null;
+            string seenStep = !lead.IsUnplaced ? witness.GetProperty(SightingKey(zone, lead.DramaId, lead.NpcId)) : null;
             string homeHint = workArea == null ? null
                 : lead.Name + " usually works " + workArea + ". That's where I'd start looking.";
             if (!string.IsNullOrEmpty(seenStep))
