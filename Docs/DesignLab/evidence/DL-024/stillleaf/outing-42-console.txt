@@ -1,0 +1,27 @@
+Outing 42 · Original Unity Editor console, frozen gameplay 3918d14fe7a5eac6b800a09813b80b66ddfaa892
+Extract from the original study session. Line numbers refer to the local Unity Editor.log.
+SHA-256 of source lines 161414 through 162011 including original line endings: 1526e3345ee46ee50c041ececc8313ff62493d4bfeab0837a5a2e0458dd0316f
+
+161414  [Combat] Arc Bolt - choose a direction.
+161430  [Combat] You jolts pale matriarch for 5 damage!
+161452  [Combat] pale matriarch is electrified!
+161481  [Combat] pale matriarch is stunned!
+161534  [Combat] pale matriarch is stunned and cannot act!
+        Core.StatusEffectsPart:HandleBeginTakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161577  [Combat] pale stalker [left hand: pale talon] hits you in the body for 17 damage! (26 HP remaining)
+        Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161605  [Combat] pale stalker [right hand: pale talon] hits you in the body for 12 damage! (14 HP remaining)
+        Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161653  [Combat] You are killed by pale stalker!
+        Core.CombatSystem:HandleDeath ← Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+161684  [Combat] Your leather armor falls to the ground!
+161718  [Combat] Your leather cap falls to the ground!
+161752  [Combat] Your cloak falls to the ground!
+161786  [Combat] Your pale-salt-edged frost-quenched dagger falls to the ground!
+161820  [Combat] Your glow-quartz-tipped buckler falls to the ground!
+161854  [Combat] Your ironshod boots falls to the ground!
+161888  [Combat] Your leather gloves falls to the ground!
+161922  [Combat] Your slinger's wishbone falls to the ground!
+161956  [Combat] pale stalker [left hand: pale talon] hits you in the handwear for 14 damage!
+        Core.CombatSystem:PerformSingleAttack ← Core.KillGoal:TakeAction ← Core.TurnManager:ProcessUntilPlayerTurn ← Rendering.InputHandler:HandleWaitingForFxResolution
+162004  [Combat] You are dead. Press [L] to load last save, [R] to restart.
