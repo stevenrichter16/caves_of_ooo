@@ -1,0 +1,24 @@
+{
+  "attempt": "0001",
+  "checkpoint": "001-first-outing",
+  "current_at": "2026-12-04T04:00:13Z",
+  "level": 1,
+  "turn": 80,
+  "level_and_turn_source": "public save metadata",
+  "save_evidence": "../../media/007-game-saved.png",
+  "save_handling": "Current ordinary F5 pair; opaque byte copy. No compressed game state inspection. Preserve setbacks.",
+  "files": [
+    {
+      "name": "Quick.json",
+      "source_mtime_utc": "2026-12-04T04:00:13.981799Z",
+      "bytes": 409,
+      "sha256": "3741c2ceeff9a0bbb56eccee1bb48faf8f0150ea4e30fbf1a4e6396048e0d331"
+    },
+    {
+      "name": "Quick.sav.gz",
+      "source_mtime_utc": "2026-12-04T04:00:13.981007Z",
+      "bytes": 78080,
+      "sha256": "521735727d8867d291a4fc18ca3e95b65ff240783dd41b15524b57a5a17637bc"
+    }
+  ]
+}

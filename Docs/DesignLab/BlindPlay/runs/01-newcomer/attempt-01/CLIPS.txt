@@ -16,3 +16,29 @@ clip-003-enter-stormcaller-world.mp4
 clip-004-open-quest-log.mp4
   In the first playable area the map gives way to the quest log. The opening and closing frames match the arrival and quest-log stills, respectively.
   segment-0031.mp4 | 176.667–183.267 s | 6.600 s | 91 frames | SHA-256 1213f86805aa2e17c0e4561ed5751f053323adc4953b4da549115c345512baf3
+
+clip-005-approach-village-fight.mp4
+  The map scrolls as the player approaches figures to the southwest. Combat messages begin, and a floating 5 appears beside a fighter.
+  segment-0043.mp4 | 251.868–257.667 s | 5.799 s | 87 frames | SHA-256 82493658f4a6865db4659dbb774327c198109238a5d071e38dc7e95f69c194d5
+
+clip-006-look-at-wounded-vellin.mp4
+  The Look cursor moves from Perret to wounded Vellin Mosswick. The focus panel shows Vellin as Friendly with 7/20 HP.
+  segment-0047.mp4 | 274.333–279.867 s | 5.534 s | 83 frames | SHA-256 a088991cc3a88ee23b101f899fd9d79a900c2b0e0f2091c3ec68788ab9e50ee0
+
+clip-007-vellin-falls.mp4
+  After the first Kindle direction prompt is cancelled, the player moves. The log reports that the marlback scrabbler killed Vellin.
+  segment-0052.mp4 | 302.401–308.067 s | 5.666 s | 85 frames | SHA-256 9f96616dc3607ee88526d84265eb462b309f1a098badb80d2aa8ce30646e7796
+
+clip-008-first-kindle-hit.mp4
+  The player chooses a direction for Kindle. The log reports three damage to the marlback scrabbler, and the hotbar starts the cooldown.
+  segment-0053.mp4 | 308.067–313.666 s | 5.599 s | 84 frames | SHA-256 11a33d9c7f52430ef5659be8284e21905a6260d9036fe411e6c888cf3a143d26
+
+clip-009-after-kindle.mp4
+  The player moves closer after casting. Kindle remains on cooldown as the log reports the marlback gleaner attacking Perret.
+  segment-0054.mp4 | 313.666–319.268 s | 5.602 s | 84 frames | SHA-256 6aa1e859765469b0653dfbd92b3baf12d539db36f8a76d8fd10b745aa45083d8
+
+Restart recording session 20261204T040335587Z-f62ee27a (UTC). The elapsed times below begin at this second recording’s start.
+
+clip-010-continue-after-restart.mp4
+  After restarting Play mode, the log offers C to continue. Choosing Continue restores the player at [40,16] with five rites and the encounter log. Kindle still shows four turns of cooldown.
+  segment-0002.mp4 | 6.266–12.400 s | 6.134 s | 90 frames | SHA-256 df8b5bff52637c85203e719329dfdc2e8515b133719ae06b47a933d3cf384776
