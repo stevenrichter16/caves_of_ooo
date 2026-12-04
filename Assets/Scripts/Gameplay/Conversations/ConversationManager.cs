@@ -90,7 +90,6 @@ namespace CavesOfOoo.Core
             }
 
             CurrentConversation = data;
-            CurrentNode = startNode;
             Speaker = speaker;
             Listener = listener;
             TallyRentalDialogue.Begin(speaker, listener, convID);
@@ -100,7 +99,7 @@ namespace CavesOfOoo.Core
             if (brain != null)
                 brain.InConversation = true;
 
-            RefreshVisibleChoices();
+            EnterNode(startNode);
             return true;
         }
 
@@ -152,9 +151,16 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            CurrentNode = targetNode;
-            RefreshVisibleChoices();
+            EnterNode(targetNode);
             return true;
+        }
+
+        private static void EnterNode(NodeData node)
+        {
+            CurrentNode = node;
+            if (node.WitnessLead != null)
+                HouseWitnessNotes.Hear(Listener, Speaker, CurrentConversation.ID, node.WitnessLead);
+            RefreshVisibleChoices();
         }
 
         /// <summary>
@@ -235,6 +241,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            HouseWitnessDirections.AppendChoices(_visibleChoices);
             PosyPitchpodDirections.AppendChoice(_visibleChoices);
             RegionalGuidance.AppendChoices(_visibleChoices);
             CavesOfOoo.Concerns.ConcernConversation.AppendChoices(_visibleChoices);

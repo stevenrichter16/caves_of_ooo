@@ -313,6 +313,14 @@ namespace CavesOfOoo.Core
                     ViewPileCommand, 'g', 40);
             }
 
+            foreach (var person in cell.Occupants)
+            {
+                var known = HouseWitnessNotes.Recognized(actor, cell.ParentZone, person);
+                if (known != null && !string.IsNullOrEmpty(person.ID))
+                    rows.AddAction("PickTarget", known.Name + " (" + known.Description + ")",
+                        PickTargetCommandPrefix + person.ID, '\0', 30);
+            }
+
             rows.AddAction("Examine", "examine", "Examine", 'x', 0);
             rows.AddAction("PickCell", "<< everything here", PickCellCommand, '\0', -1);
 
@@ -569,7 +577,7 @@ namespace CavesOfOoo.Core
                     if (IsTerrain(e) != terrainPass) continue;
 
                     rows.Add(new InventoryAction(
-                        "PickTarget", e.GetDisplayName(),
+                        "PickTarget", HouseWitnessNotes.Recognized(actor, cell.ParentZone, e)?.Name ?? e.GetDisplayName(),
                         PickTargetCommandPrefix + e.ID, '\0', 0));
                 }
             }

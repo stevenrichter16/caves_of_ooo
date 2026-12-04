@@ -42,7 +42,18 @@ namespace CavesOfOoo.Data
         public string ID;
         public string Text;
         public bool AllowEscape = true;
+        // Optional testimony learned when this speaker's words appear.
+        public WitnessLeadData WitnessLead;
         public List<ChoiceData> Choices = new List<ChoiceData>();
+    }
+
+    [Serializable]
+    public class WitnessLeadData
+    {
+        public string NpcId;
+        public string Name;
+        public string Description;
+        public string Note;
     }
 
     [Serializable]

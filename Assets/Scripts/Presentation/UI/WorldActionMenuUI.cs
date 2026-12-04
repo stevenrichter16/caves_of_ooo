@@ -53,6 +53,7 @@ namespace CavesOfOoo.Rendering
         // ---- Open state ----
         private bool _isOpen;
         private Entity _target;
+        private Entity _viewer;
         private Cell _cell;
         private string _titleOverride;
         private readonly List<string> _statusLines = new List<string>();
@@ -213,10 +214,7 @@ namespace CavesOfOoo.Rendering
         }
 
         /// <summary>
-        /// Show the menu. <paramref name="actor"/> is accepted for call-site
-        /// symmetry but unused (the menu never needed the actor; the dead
-        /// field that stored it was removed in the 2026-08 simplification
-        /// pass). <paramref name="zone"/> is REQUIRED — the status section
+        /// Show the menu for the acting viewer. The status section
         /// reads tile state through it. Caller is responsible for having run target
         /// resolution + action gathering (via <see cref="WorldInteractionSystem"/>).
         /// An empty/null actions list means the menu renders a single row
@@ -230,6 +228,7 @@ namespace CavesOfOoo.Rendering
         {
             _isOpen = true;
             _target = target;
+            _viewer = actor;
             _cell = cell;
             _titleOverride = string.IsNullOrWhiteSpace(title) ? null : title;
             _statusLines.Clear();
@@ -486,9 +485,18 @@ namespace CavesOfOoo.Rendering
         /// target picker instead describes the cell as a whole.
         /// Status remains in its own section (see <see cref="BuildStatusLinesFor"/>).
         /// </summary>
-        public static string BuildTitleFor(Cell cell, Entity target, bool summarizeCell = false)
+        public static string BuildTitleFor(Cell cell, Entity target, bool summarizeCell = false, Entity viewer = null)
         {
+            if (summarizeCell && viewer != null && cell != null)
+                foreach (var person in cell.Occupants)
+                {
+                    var known = HouseWitnessNotes.Recognized(viewer, cell.ParentZone, person);
+                    if (known != null) return "You recognize " + known.Name + " among the people and things here.";
+                }
+
             string title = summarizeCell ? null : WorldInteractionSystem.DescribeEntity(target);
+            var named = summarizeCell ? null : HouseWitnessNotes.Recognized(viewer, cell?.ParentZone, target);
+            if (named != null) title = "You recognize " + named.Name + ", " + named.Description + ".";
             if (title == null) return WorldInteractionSystem.DescribeCell(cell);
 
             string health = HealthReadout.Describe(target);
@@ -577,7 +585,7 @@ namespace CavesOfOoo.Rendering
             return lines;
         }
 
-        private string BuildTitle() => _titleOverride ?? BuildTitleFor(_cell, _target, _cellIsPile || IsTargetPicker);
+        private string BuildTitle() => _titleOverride ?? BuildTitleFor(_cell, _target, _cellIsPile || IsTargetPicker, _viewer);
 
         private void Render()
         {

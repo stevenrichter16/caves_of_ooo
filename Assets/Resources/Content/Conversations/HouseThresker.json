@@ -17,9 +17,8 @@
               "Target": "Deflection"
             },
             {
-              "Text": "I heard your daughter Petra is still learning.",
-              "Target": "PetraHope",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }]
+              "Text": "Is anybody still learning the salt-weave?",
+              "Target": "PetraHope"
             },
             {
               "Text": "I've found something you should see.",
@@ -136,7 +135,13 @@
         },
         {
           "ID": "PetraHope",
-          "Text": "'Petra tries. She has the patience for it, which is more than most.' A flicker of something — pride, or grief. 'What she doesn't have is enough thread left to practice on.'",
+          "Text": "'Petra tries. She's the weaver who counts the threads under her breath. She has the patience for it, which is more than most.' A flicker of something — pride, or grief. 'What she doesn't have is enough thread left to practice on. Ask anyone here for Petra if you'd like to hear it from her.'",
+          "WitnessLead": {
+            "NpcId": "petra",
+            "Name": "Petra",
+            "Description": "weaver",
+            "Note": "Corvin said Petra, the weaver who counts her threads, is short of thread to practice with. I can ask someone here where to find her."
+          },
           "Choices": [
             {
               "Text": "Why is there so little thread?",
@@ -618,7 +623,13 @@
         },
         {
           "ID": "HoltBreaks",
-          "Text": "'The salt stores aren't empty.' He says it quickly, like pulling a splinter. 'They're in the lower cellar, behind the grain. Full crates. Maren's been moving them out at night — selling them to a merchant from the upland route. Three seasons.' He exhales. 'There. It's said.'",
+          "Text": "'The salt stores aren't empty.' He says it quickly, like pulling a splinter. 'They're in the lower cellar, behind the grain. Full crates. Maren's been moving them out at night — selling them to a merchant from the upland route. Three seasons. Ask for Maren, the cloth merchant. She's always measuring and folding it.' He exhales. 'There. It's said.'",
+          "WitnessLead": {
+            "NpcId": "maren",
+            "Name": "Maren",
+            "Description": "cloth merchant",
+            "Note": "Holt said full salt crates were hidden behind the grain in the lower cellar. He said Maren, the cloth merchant, sells the salt on the upland route. I can ask someone here where to find her."
+          },
           "Choices": [
             {
               "Text": "Thank you, Holt. That took courage.",

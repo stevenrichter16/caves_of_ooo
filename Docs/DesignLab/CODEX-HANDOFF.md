@@ -93,6 +93,10 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder checkpoint · Following a lead in Slip
+
+The owner requested this development study after the baseline outings. The starting study revision is `82b66b92f`. The continuing character’s paired save and plain-text journals remain preserved. Development and guided verification use separate profiles. The first revised prototype let residents report a person within sight. From Holt’s room it supplied no direction to Maren. The revised conversation lets a household member recall the rough area of a stationary relative’s established workplace. It uses the saved home, so someone can still be elsewhere when the player arrives. Paired baseline and revised captures, the two disclosed leads, the restored Field Notes and focused test results are in the [verification folder](evidence/earned-village-leads/). Full route observations will follow.
+
 ## Current study · Blind play to level 20
 
 The 20-minute builder continues one ordinary character across sessions, beginning with the Curious RPG Newcomer. Each profile has its own player-only notebook, plain-text journal and game-view media. The coordinator publishes them to the lab branch. [Study instructions](BlindPlay/PROTOCOL.txt) · [Current run](BlindPlay/COORDINATOR.txt)

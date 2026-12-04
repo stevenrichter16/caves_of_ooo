@@ -111,6 +111,7 @@ namespace CavesOfOoo.Rendering
             _noteLines.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
             AppendNotes(RegionalSituationNotes.Read(StoryletPart.LocalPlayer));
+            AppendNotes(HouseWitnessNotes.Read(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
             var zone = player?.SpatialZone;
             var manager = WorldLocationContext.For(zone);
