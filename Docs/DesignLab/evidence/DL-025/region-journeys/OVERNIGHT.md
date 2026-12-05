@@ -1,6 +1,12 @@
 # Overnight builder checkpoint
 
-## Resume here · 6:31 a.m. Chicago
+## Resume here · 07:02 Chicago
+
+Ashbell, one of the travelers who originally stayed on the chart, independently followed Nerrel’s request out of town, mined actual ore and returned. They stopped when delivery repeatedly closed without spending or paying anything. The original character and an independent ordinary repro are retained. The smith was physically full at 150/150. Source candidate `c72f4a2a6` now explains that refusal and how buying stock can help. The managed regional fixture passed 15/15. The private and Desktop builds and expanded native suite are running. Next verify the explanation and possible recovery on the exact character, then play both fresh seeded worlds on the candidate. [Return and why it failed](THE-SMITHS-DELIVERY.md)
+
+Brook’s original first choice after open recall was to look for Nyla. The player found Kess at the familiar loading verge and took Nerrel’s job. Turn 1520. [Brook’s journal and stop](CARRYING-WATER.md#brook-looks-for-the-people-theron-named) Teal pursued the gold crate remembered across the break, then stopped with coins for a possible flask. [Teal’s return](READING-THE-RIVER.md#teal-comes-back-for-the-gold-object) Larkspur is on the marked Editor for their free return. Wren A has the older signed standalone for their 07:05 open recall. Reed 07:12, Plover 07:15, Wren B 07:25, Marsh 07:32 and Oak 07:38 remain reserved. Finish each station before switching, then close the campaign at 08:00 Chicago.
+
+## Previous checkpoint · 6:31 a.m. Chicago
 
 The installed release is `a91e2cdc0`. Marsh and Oak both reached Cinderhold on new worlds, turns 750 and 580. Oak widened the real window to choose a fork and planted by a sack. Marsh's one-sentence directions subsequently brought a fresh traveler on the same unvisited seed to the camp west of Gantry. The objects were visible on landing; the visitor selected the right chunk and verified the paper by reading it. The original travelers still have separate undisturbed stops. The 1,934-case release gate, signed desktop and private app, easternmost narrow-sheet navigation, and original Oriole’s follow-up are recorded. [New journeys and directions exchange](WINDOW-JOURNEYS.md) · [Signed build](technical/window-regression.json)
 
