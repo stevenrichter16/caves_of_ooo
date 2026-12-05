@@ -21,11 +21,12 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "The regional chart joins the surface chunks of your region. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. The marks describe the whole cell. Find the banks, paths and rows on foot.";
+        private const string MapLegend = "The regional chart shows the surface chunks and towns in your current region. Open the whole overworld to find towns across the border. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. Each kind of mark has a fixed slot in every cell. A wave in the upper right means the chunk contains a river. Its banks may lie anywhere in the chunk. Find the banks, paths and rows on foot.";
         private const string WalkMap = "Amber = you. Arrows move.\n[> / Shift+.] Enter your cell\n";
-        private const string ReadMap = "Up to 3 marks. [L] All terrain";
+        private const string MarkSlots = "Marks have fixed slots by type.\nTerrain can lie anywhere here.";
+        private const string ReadMap = "Up to 3 marks. [L] All terrain\n" + MarkSlots;
         private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";
-        private const string RoofMap = "Roof = village    [V] Compact\n[Shift+V] World terrain";
+        private const string RoofMap = "Roof = village    [V] Compact\n[Shift+V] Towns in all regions";
         private const string WorldTerrainMap = "World terrain / roof = village\n[V] Compact   [Shift+V] Region";
         private const string CompactMap = "! = village     [V] Region\n[Shift+V] World terrain";
 
@@ -35,19 +36,21 @@ namespace CavesOfOoo.Rendering
             bool worldwide = chart == WorldChartView.DetailedOverworld;
             if (controller)
             {
-                if (looking) return "Move cyan cursor with stick.\n[B] Back to travel";
+                const string padLook = "Stick moves cyan cursor.\n[B] Back to travel";
+                if (looking) return !compact && surveyed ? padLook + "\n" + MarkSlots : padLook;
                 const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n";
                 if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: world terrain.";
-                if (worldwide) return padWalk + "World terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
-                return surveyed
-                    ? padWalk + "Roof = village. Up to 3 marks. Right stick: full terrain.\nLT + D-pad right: world terrain."
-                    : padWalk + "Roof = village. Right stick: Look.\nLT + D-pad right: world terrain.";
+                const string padRead = "Up to 3 marks. Right stick: Look for all terrain.\n" + MarkSlots;
+                const string padWorld = padWalk + "World terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
+                const string padRegion = padWalk + "Roof = village. LT + D-pad right: towns in all regions.";
+                if (worldwide) return surveyed ? padWorld + "\n" + padRead : padWorld;
+                return surveyed ? padRegion + "\n" + padRead : padRegion + "\nRight stick: Look.";
             }
             if (looking)
             {
                 if (compact) return CursorMap + CompactMap;
-                if (worldwide) return CursorMap + WorldTerrainMap;
-                return surveyed ? CursorMap + RoofMap + "\nBright ground = explored." : CursorMap + RoofMap;
+                if (worldwide) return surveyed ? CursorMap + WorldTerrainMap + "\n" + MarkSlots : CursorMap + WorldTerrainMap;
+                return surveyed ? CursorMap + RoofMap + "\n" + MarkSlots : CursorMap + RoofMap;
             }
             if (compact) return WalkMap + CompactMap + "\n[L] Inspect a cell";
             if (worldwide) return surveyed ? WalkMap + WorldTerrainMap + "\n" + ReadMap : WalkMap + WorldTerrainMap + "\n[L] Inspect a cell";
@@ -63,7 +66,7 @@ namespace CavesOfOoo.Rendering
             new Row("G / ,", "pick up what's underfoot"),
             new Row("L", "look mode: move the cursor, Enter for actions, Esc to return"),
             new Row("V (world map)", "open the compact settlement overview, or return from it to your region"),
-            new Row("Shift+V (world map)", "show terrain marks across the whole overworld. Press Shift+V again for your region. L inspects a cell"),
+            new Row("Shift+V (world map)", "show towns and terrain across the whole overworld. Press Shift+V again for your region. L inspects a cell"),
             new Row("Page Up / Page Down", "world zoom in/out (Mac: Fn+Up/Down; flat pixels: 1x-4x)"),
             new Row("X", "skills (spend skill points)"),
             new Row("M", "ability manager (bind abilities to slots)"),
@@ -84,7 +87,7 @@ namespace CavesOfOoo.Rendering
         {
             const string cursor = "Look\n\nArrows or WASD move the inspection cursor. A period returns it to your traveler. Enter opens the actions at the inspected cell. Esc leaves Look.";
             if (!chart) return cursor;
-            const string travel = "\n\nThe amber cell is your location. The cyan outline marks the cell you are inspecting. Check terrain across regional borders with Shift+V. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press > (Shift+.) to enter that cell.";
+            const string travel = "\n\nThe amber cell is your location. The cyan outline marks the cell you are inspecting. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press > (Shift+.) to enter that cell.";
             return surveyed ? cursor + travel + "\n\n" + MapLegend : cursor + travel;
         }
 
@@ -135,7 +138,7 @@ namespace CavesOfOoo.Rendering
                 log("Controller: LS direction; RT step/wait; A use; X ability; Menu character; View pause; LT + Menu controls.");
             log("Move with WASD/arrows; bump enemies to attack. [I]nventory, [C] talk, [G]et, [L]ook.");
             log("[X] skills, [M] abilities, [F5] save, [F1] full controls.");
-            log("Surface: [< / Shift+,] world map. [V] compact overworld. [Shift+V] world terrain. Villages: roof (compact: !). Move onto a destination, then [> / Shift+.] to enter your cell.");
+            log("Surface: [< / Shift+,] world map. [V] compact overworld. [Shift+V] towns and terrain in all regions. Villages: roof (compact: !). Move onto a destination, then [> / Shift+.] to enter your cell.");
             log("Ask villagers about work with [C]. [Q] records accepted quests. [Tab] there opens Field Notes.");
         }
     }

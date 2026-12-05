@@ -84,9 +84,12 @@ namespace CavesOfOoo.Tests
             zone.ZoneID = WorldMap.WorldMapZoneID;
             StringAssert.Contains("your cell", Hint());
             StringAssert.Contains("3 marks", Hint());
+            StringAssert.Contains("fixed slots by type", Hint());
+            StringAssert.Contains("all regions", Hint());
             f.State("LookMode");
             StringAssert.Contains("cursor", Hint().ToLowerInvariant());
             StringAssert.Contains("travel", Hint().ToLowerInvariant());
+            StringAssert.Contains("anywhere", Hint());
             StringAssert.DoesNotContain("enter", Hint().ToLowerInvariant());
             f.State("InventoryOpen");
             Assert.IsNull(Hint());
@@ -103,6 +106,8 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Look lists all major terrain", guide);
             StringAssert.Contains("Shift+V", guide);
             StringAssert.Contains("whole overworld", guide);
+            StringAssert.Contains("fixed slot", guide);
+            StringAssert.Contains("anywhere in the chunk", guide);
             StringAssert.Contains("crop rows", guide);
         }
 
