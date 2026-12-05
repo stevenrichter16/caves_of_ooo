@@ -1,0 +1,16 @@
+Gameplay source b1c0f293d4624f557f496d7a6cc558d96587eb9d
+Unity 6000.3.4f1, macOS standalone.
+
+Caves of Ooo Wilderness Pilot.app
+Bundle ID com.stevenrichter.cavesofooo.wildernesspilot
+Unity build: Success.
+Native architectures: x86_64 arm64
+macOS bundle signature verified with codesign --verify --strict --deep.
+
+Caves of Ooo Map Study.app
+Bundle ID com.stevenrichter.cavesofooo.mapstudy
+Unity build: Success.
+Native architectures: x86_64 arm64
+macOS bundle signature verified with codesign --verify --strict --deep.
+
+The isolated Map Study player loaded the supplied Gantry start with C at the title, reached [39,11] with 40 HP, then closed without a movement or save command. The starter JSON and gzip hashes matched before and after closing. See post-fix/mac-study.

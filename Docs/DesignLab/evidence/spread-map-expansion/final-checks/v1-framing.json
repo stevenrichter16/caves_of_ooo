@@ -1,0 +1,26 @@
+{
+  "runtime": "8e9ce126f6f20827baa1660edeb0ad0bc1f2ef7c",
+  "prior_runtime": "a3e5410cd8e9b760ae78e35515e04de4b68fd178",
+  "prior": "baseline-v1/03-prior-ground.png",
+  "resume": "final-checks/seed-625/01-v1-continue-on-final.png",
+  "prior_sha256": "38acc1614954153b40c87f1ee08b3a282ee487f3c6d761c6ad0875b147645217",
+  "resume_sha256": "99accc206d67a1ff7cf1878947fcc885b8aec60aa8f32ec91ec5cd2a13893a81",
+  "frame_wh": [
+    2311,
+    1173
+  ],
+  "playfield_crop_xywh": [
+    0,
+    0,
+    1800,
+    990
+  ],
+  "exact_pixel_fraction": 0.9984321,
+  "architecture_crop_xywh": [
+    400,
+    130,
+    850,
+    300
+  ],
+  "architecture_exact_pixel_fraction": 1.0
+}

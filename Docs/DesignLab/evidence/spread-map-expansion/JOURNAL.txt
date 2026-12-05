@@ -1,0 +1,203 @@
+Spread map expansion | live Game-view journal
+
+The two playthrough seeds (84 and 137) were registered before inspecting their new terrain. Seed 625 is a separate saved-world and camera comparison profile. It supplies no route hints to the travelers. UTC timestamps.
+
+2026-12-05 01:20:54Z | Seed 625 | Screen: baseline-v1/01-prior-detailed.png
+
+2026-12-05 01:20:55Z | Seed 625 | Screen: baseline-v1/02-prior-compact.png
+
+2026-12-05 01:20:57Z | Seed 625 | Screen: baseline-v1/03-prior-ground.png
+
+2026-12-05 01:21:06Z | Seed 625 | Coordinator baseline on the prior a3e5410cd runtime. The initial detail, V overview and F5 ground frames used the same 2311 by 1173 Game view. The Classic character saved in Sill at ground [39,11], 40 HP. The presentation comparison will resume this exact save without moving the character.
+
+2026-12-05 01:26:14Z | Seed 625 | Screen: baseline-v1/04-resumed-ground.png
+
+2026-12-05 01:26:22Z | Seed 625 | Screen: baseline-v1/05-widened-detailed.png
+
+2026-12-05 01:26:40Z | Seed 625 | Screen: baseline-v1/06-widened-compact.png
+
+2026-12-05 01:26:42Z | Seed 625 | Screen: baseline-v1/07-widened-mixed-look.png
+
+2026-12-05 01:26:50Z | Seed 625 | Screen: baseline-v1/08-narrow-mixed.png
+
+2026-12-05 01:26:50Z | Seed 625 | Screen: baseline-v1/09-narrow-compact.png
+
+2026-12-05 01:27:05Z | Seed 625 | Map-only 9ab8ca09b. Both widescreen and the 16:10 Game view showed the entire rectangular world in detail; V brought up the compact view and kept the same selection. Immediately west of Sill, Look reads river, woodland, road, crossing. The upper and lower rows were both drawn. The Sill ground save resumed beside the same walls at [39,11].
+
+2026-12-05 01:29:33Z | Seed 84 | Screen: seed-84/00-coordinator-arrival-map.png
+
+2026-12-05 01:29:35Z | Seed 84 | Screen: seed-84/01-gantry.png
+
+2026-12-05 01:30:06Z | Seed 84 | Screen: seed-84/02-opening-map.png
+
+2026-12-05 01:30:32Z | Seed 84 | Screen: seed-84/03-first-village.png
+
+2026-12-05 01:30:55Z | Seed 84 | Screen: seed-84/04-second-village.png
+
+2026-12-05 01:31:13Z | Seed 84 | Screen: seed-84/05-chosen-west-map.png
+
+2026-12-05 01:31:14Z | Seed 84 | Screen: seed-84/06-first-descent.png
+
+2026-12-05 01:31:25Z | Seed 84 | Screen: seed-84/07-save-on-chosen-route.png
+
+2026-12-05 01:31:38Z | Seed 84 | Screen: seed-84/08-continue-on-route.png
+
+2026-12-05 01:32:07Z | Seed 84 | Screen: seed-84/09-north-edge.png
+
+2026-12-05 01:32:08Z | Seed 84 | Screen: seed-84/10-new-area.png
+
+2026-12-05 01:32:20Z | Seed 84 | Operator check. After the participant chose the western cell and saw its ground, F5, stop Play, launch and C restored the same [40,12] grass/water-and-fields scene at 40 HP. Their next request was to go due north along the bank. Twelve ordinary Up presses reached [40,0]; the thirteenth entered the next area at [40,24].
+
+2026-12-05 01:32:28Z | Seed 84 | Screen: seed-84/11-map-after-walk.png
+
+2026-12-05 01:32:47Z | Seed 84 | Screen: seed-84/12-destination-map.png
+
+2026-12-05 01:32:48Z | Seed 84 | Screen: seed-84/13-destination-ground.png
+
+2026-12-05 01:32:59Z | Seed 84 | Screen: seed-84/14-save-in-cinderhold.png
+
+2026-12-05 01:33:36Z | Seed 84 | Screen: seed-84/15-final-continue.png
+
+2026-12-05 01:33:42Z | Seed 84 | The participant stopped after reaching Cinderhold on e1673c706. I saved and restarted on 6e2f84df1. Fresh Continue returned to the same packed road at [39,11], 40 HP, with the well and buildings in the same places. This post-session check had no player input.
+
+2026-12-05 01:33:54Z | Seed 137 | Screen: seed-137/00-coordinator-arrival-map.png
+
+2026-12-05 01:33:56Z | Seed 137 | Screen: seed-137/01-gantry.png
+
+2026-12-05 01:34:17Z | Seed 137 | Screen: seed-137/02-opening-map.png
+
+2026-12-05 01:34:33Z | Seed 137 | Screen: seed-137/03-north-inspection.png
+
+2026-12-05 01:34:52Z | Seed 137 | Screen: seed-137/04-chosen-north-map.png
+
+2026-12-05 01:34:53Z | Seed 137 | Screen: seed-137/05-chosen-north-ground.png
+
+2026-12-05 01:34:54Z | Seed 137 | Screen: seed-137/06-save-on-route.png
+
+2026-12-05 01:35:05Z | Seed 137 | Screen: seed-137/07-continue-on-route.png
+
+2026-12-05 01:35:29Z | Seed 137 | Screen: seed-137/08-crate-look.png
+
+2026-12-05 01:35:49Z | Seed 137 | Screen: seed-137/09-compact-bearings.png
+
+2026-12-05 01:36:05Z | Seed 137 | Screen: seed-137/10-destination-in-compact.png
+
+2026-12-05 01:36:28Z | Seed 137 | Screen: seed-137/11-destination-map.png
+
+2026-12-05 01:36:29Z | Seed 137 | Screen: seed-137/12-destination-ground.png
+
+2026-12-05 01:36:42Z | Seed 137 | Screen: seed-137/13-save-in-cinderhold.png
+
+2026-12-05 01:36:56Z | Seed 137 | The second participant played 6e2f84df1 on a newly generated save. The north choice put them in grass with water at [40,12]. F5 and a fresh C restored the same arrival at 40 HP. Look identified their southeast target at [51,20] as a wooden crate. They stopped on Cinderhold’s packed road after using compact Look to identify the town.
+
+2026-12-05 01:37:51Z | Seed 137 | Screen: final-checks/seed-137/01-continue-in-cinderhold.png
+
+2026-12-05 01:38:02Z | Seed 137 | Screen: final-checks/seed-137/02-occupied-ford.png
+
+2026-12-05 01:38:03Z | Seed 137 | Screen: final-checks/seed-137/03-occupied-no-ford-text.png
+
+2026-12-05 01:38:04Z | Seed 137 | Screen: final-checks/seed-137/04-before-look-at-ford.png
+
+2026-12-05 01:38:05Z | Seed 137 | Screen: final-checks/seed-137/05-ford-look.png
+
+2026-12-05 01:38:22Z | Seed 137 | Screen: final-checks/seed-137/06-north-arrival.png
+
+2026-12-05 01:38:52Z | Seed 137 | Screen: final-checks/seed-137/07-paving-beside-water.png
+
+2026-12-05 01:39:12Z | Seed 137 | Screen: final-checks/seed-137/08-road-after-walking-west.png
+
+2026-12-05 01:40:20Z | Seed 137 | Screen: final-checks/seed-137/09-standing-on-ford.png
+
+2026-12-05 01:40:20Z | Seed 137 | Screen: final-checks/seed-137/10-second-ford-stone.png
+
+2026-12-05 01:40:21Z | Seed 137 | Screen: final-checks/seed-137/11-water-next-to-ford.png
+
+2026-12-05 01:40:47Z | Seed 137 | Post-session technical verification in a separate copy. I used a regional-plan probe to locate the two actual marked ford tiles, then reached them with ordinary ground movement. Both [34,13] and [35,13] showed packed road; [36,13] showed puddle and water. A viper bit the verification traveler en route. The visible watercourse ends where it meets this road. The screenshot does not show a blue channel on both sides of the ford.
+
+2026-12-05 01:40:57Z | Seed 625 | Screen: final-checks/seed-625/01-v1-continue-on-final.png
+
+2026-12-05 01:40:59Z | Seed 625 | Screen: final-checks/seed-625/02-full-detailed.png
+
+2026-12-05 01:40:59Z | Seed 625 | Screen: final-checks/seed-625/03-compact.png
+
+2026-12-05 01:41:01Z | Seed 625 | Screen: final-checks/seed-625/04-mixed-ford.png
+
+2026-12-05 01:41:10Z | Seed 625 | Screen: final-checks/seed-625/05-narrow-detail.png
+
+2026-12-05 01:41:11Z | Seed 625 | Screen: final-checks/seed-625/06-narrow-compact.png
+
+2026-12-05 01:41:25Z | Seed 625 | Final 8e9ce126f presentation check in a private copy of the original seed-625 v1 save. It resumed Sill at [39,11] and displayed only its original 4×4 regional geography. The full chart, compact overview, mixed Look and neighboring village markers remained legible on widescreen and 16:10.
+
+2026-12-05 01:44:05Z | Seed 84 | Screen: final-checks/seed-84/01-northwest-candidate-map.png
+
+2026-12-05 01:44:07Z | Seed 84 | Screen: final-checks/seed-84/02-northwest-ground.png
+
+2026-12-05 01:44:21Z | Seed 84 | Screen: final-checks/seed-84/03-north-approach.png
+
+2026-12-05 01:44:24Z | Seed 84 | Screen: final-checks/seed-84/04-stones-between-banks.png
+
+2026-12-05 01:44:33Z | Seed 84 | Screen: final-checks/seed-84/05-south-approach.png
+
+2026-12-05 01:44:44Z | Seed 84 | Post-session positive control in a copy of seed 84. The regional plan identified a second crossing in the cell northwest of Gantry, [36,10] on the chart. I walked the continuous packed road from [41,8] through [44,12] to [48,19]. The exposed water was on my west going in and my east coming out. The field was navigable in both halves. The player did not receive these coordinates.
+
+2026-12-05 01:45:30Z | Seed 625 | Screen: post-fix/seed-625/01-sill-ground.png
+
+2026-12-05 01:45:57Z | Seed 625 | Screen: post-fix/seed-625/02-try-overview.png
+
+2026-12-05 01:46:38Z | Seed 625 | Screen: post-fix/seed-625/03-field-notes.png
+
+2026-12-05 01:47:15Z | Seed 625 | Screen: post-fix/seed-625/04-speaking-west.png
+
+2026-12-05 01:47:42Z | Seed 625 | Screen: post-fix/seed-625/05-opening-map.png
+
+2026-12-05 01:48:13Z | Seed 625 | Screen: post-fix/seed-625/06-southeast-icon.png
+
+2026-12-05 01:48:43Z | Seed 625 | Screen: post-fix/seed-625/07-southern-icon.png
+
+2026-12-05 01:48:54Z | Seed 625 | Screen: post-fix/seed-625/08-gantry-identified.png
+
+2026-12-05 01:49:31Z | Seed 625 | Screen: post-fix/seed-625/09-road-by-water.png
+
+2026-12-05 01:49:58Z | Seed 625 | Screen: post-fix/seed-625/10-ford-ground.png
+
+2026-12-05 01:50:57Z | Seed 625 | Screen: post-fix/seed-625/11-stopped-by-snake.png
+
+2026-12-05 01:51:26Z | Seed 625 | Screen: post-fix/seed-625/12-look-at-blue-mark.png
+
+2026-12-05 01:52:01Z | Seed 625 | Screen: post-fix/seed-625/13-arrive-at-gantry.png
+
+2026-12-05 01:52:30Z | Seed 625 | Screen: post-fix/seed-625/14-gantry-ground.png
+
+2026-12-05 01:52:38Z | Seed 625 | Screen: post-fix/seed-625/15-final-save.png
+
+2026-12-05 01:52:47Z | Seed 625 | Screen: post-fix/seed-625/16-final-continue.png
+
+2026-12-05 01:53:06Z | Seed 625 | After the participant stopped, F5 and a fresh Continue on b1c0f293d returned the original v1 traveler to [39,11], 37 HP, in Gantry. This profile is an isolated copy of a synthetic Sill starter created earlier today in the Play-mode verification project.
+
+2026-12-05 01:53:17Z | Seed 137 | Screen: final-checks/seed-137/12-release-river-with-road.png
+
+2026-12-05 01:53:23Z | Seed 137 | Screen: final-checks/seed-137/13-release-gantry-opening.png
+
+2026-12-05 01:53:25Z | Seed 137 | Screen: final-checks/seed-137/14-release-north-look.png
+
+2026-12-05 01:53:25Z | Seed 137 | Screen: final-checks/seed-137/15-release-north-compact.png
+
+2026-12-05 01:53:36Z | Seed 137 | Screen: final-checks/seed-137/16-release-narrow-detail.png
+
+2026-12-05 01:53:37Z | Seed 137 | Screen: final-checks/seed-137/17-release-narrow-compact.png
+
+2026-12-05 01:53:47Z | Seed 137 | Release b1c0f293d now lists only river, woodland and road on the cell directly north of Gantry. I checked the selected cell at widescreen and 16:10 in both map modes; the old ford symbol and text are gone.
+
+2026-12-05 01:54:03Z | Seed 84 | Screen: final-checks/seed-84/06-release-south-approach.png
+
+2026-12-05 01:54:04Z | Seed 84 | Screen: final-checks/seed-84/07-release-ford-look.png
+
+2026-12-05 01:54:05Z | Seed 84 | Screen: final-checks/seed-84/08-release-grazing-west-look.png
+
+2026-12-05 01:54:07Z | Seed 84 | Screen: final-checks/seed-84/09-release-descent.png
+
+2026-12-05 01:54:21Z | Seed 84 | Screen: final-checks/seed-84/10-release-on-stones.png
+
+2026-12-05 01:54:24Z | Seed 84 | Screen: final-checks/seed-84/11-release-north-approach.png
+
+2026-12-05 01:54:33Z | Seed 84 | On b1c0f293d, seed 84 retained the ford in the cell northwest of Gantry, and the direct western approach below lost it. I walked the genuine ford in reverse, on packed road from [48,19] through [44,12] to [41,8]. The dry road was continuous between the water on its east and west sides.

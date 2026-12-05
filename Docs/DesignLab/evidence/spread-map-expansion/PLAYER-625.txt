@@ -1,0 +1,41 @@
+Sill to Gantry | seed 625 | ordinary Game-view session
+A fresh agent played from rendered frames. Its instructions named the origin and destination. Ordinary keyboard input only. UTC timestamps.
+
+2026-12-05 01:45:57Z | Player
+I want to work out which direction Gantry is before walking. The log offers an overview, so I expect a larger map with a route or place names. Please press V.
+
+2026-12-05 01:46:32Z | Player
+I still see the same grass, tracks and buildings with no destination labels. I’ll try the Field Notes mentioned in the log for directions. Please press Q, then Tab if Q opens the quest list.
+
+2026-12-05 01:47:08Z | Player
+The notes say a scribe or innkeeper knows nearby destinations. The gold figure two tiles west might be a villager. Close with Esc, take one step west and press C to talk. If prompted for a direction, choose west.
+
+2026-12-05 01:47:41Z | Player
+That was an alchemy still. The log says > enters a destination, so I’ll try its partner < to leave Sill and look at the travel map. Back out of the still with Esc, then press Shift+,.
+
+2026-12-05 01:48:11Z | Player
+Now the focus says Sill village and shows my world coordinates. I want to identify the nearest village-shaped icons before I start travelling. Press L, then move the inspection cursor two east and two south to the tan icon southeast of Sill. I expect the focus panel to give its name.
+
+2026-12-05 01:48:42Z | Player
+That one is Marrowstye. I’ll survey the other village icons with L before committing to a route. From here inspect the one directly south of Sill at [40,17], then [37,11] northwest, [44,12] east and [43,10] northeast. I’ll stop inspecting as soon as the focus says Gantry. Please show that frame or the last one if none match.
+
+2026-12-05 01:49:30Z | Player
+Gantry is three west and two north of me. Its tile says road and has a tan slash. I can trace those slashes from Sill by going west, north, west, west, north. I’ll follow that road since I can check each turn. First close inspection and go one west. I expect a road by water on that first tile, from the slash and blue marks.
+
+2026-12-05 01:49:57Z | Player
+That is the crossing I was looking for. The focus calls it a stone ford. I’d like to see what crossing it looks like on foot before carrying on to Gantry. Press > here. I expect a road meeting the river and a shallow or stony place to get across.
+
+2026-12-05 01:50:45Z | Player
+I’m standing on packed road. Southwest of me it fills a break in the blue water, and there are two blue-and-brown marks just below that break. I want to see if those are the ford stones. From [40,12] step west four and south six toward the first mark at [36,18]. Stop if the game warns me, blocks me, or labels the ford on the way.
+
+2026-12-05 01:51:21Z | Player
+The snake is right beside me. I’m going to inspect the crossing from here, then try to get back to the travel map with my health intact. Press L and move the inspection cursor six south to the blue-and-brown mark.
+
+2026-12-05 01:51:53Z | Player
+It's a peat bog. I recognize the road and the river here, though I can’t pick out a stone ford from this view. I’ll leave the snake and go to Gantry. Exit inspection, press <, and once I’m back on the map go north one, west two, north one along the slashes. Stop early if something interrupts. At the last step I expect the focus to say Gantry.
+
+2026-12-05 01:52:29Z | Player
+The focus says I’m on Gantry village. Press > to go inside. I’ll stop when I’m standing in the village.
+
+2026-12-05 01:53:06Z | Player
+I’m inside Gantry and I’ll stop here. If I picked this up again, I’d talk to the villager with the yellow exclamation mark across the road. I’m curious whether anyone here knows why the air keeps saying ‘sari’, especially after the snake with that name bit me at the crossing. I don’t yet have a reason to walk back to the ford.

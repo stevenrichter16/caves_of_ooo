@@ -1,0 +1,25 @@
+Cinderhold Elder count — native evidence and independent managed replay
+
+Native CinderholdCompositionTests.RealVillagePipelineKeepsResidentsAndServicesWithoutTheUnmappedRiver
+unity-2abf76af6-baseline-cinderhold.xml.gz — 3/3 Elder cases passed; group 32 passed, 2 failed.
+unity-2abf76af6-clean-comparison.xml.gz — 3/3 Elder cases passed; group 176 passed, 2 failed.
+unity-8e9ce126f-full.xml.gz — 0/3 Elder cases passed; group 198 passed, 5 failed.
+  RealVillagePipelineKeepsResidentsAndServicesWithoutTheUnmappedRiver(64): [HouseDramaZoneBuilder] Seeded drama 'Thresker' into zone 'Overworld.6.6.0'.
+  RealVillagePipelineKeepsResidentsAndServicesWithoutTheUnmappedRiver(1729): [HouseDramaZoneBuilder] Seeded drama 'Vex' into zone 'Overworld.6.6.0'.
+  RealVillagePipelineKeepsResidentsAndServicesWithoutTheUnmappedRiver(729490642): [HouseDramaZoneBuilder] Seeded drama 'Thresker' into zone 'Overworld.6.6.0'.
+
+Managed replay of the real Cinderhold generation pipeline. The baseline used the archived 2abf76af6 game sources. The candidate used b1c0f293d. Both used the same shipping blueprints, loot, and house drama JSON. The clean variation had no registered house dramas; the warm variation registered both shipping dramas as GameBootstrap does. Each row is a newly generated town.
+2abf76af6 clean seed 64: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+2abf76af6 clean seed 1729: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+2abf76af6 clean seed 729490642: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+2abf76af6 warm seed 64: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Thresker / DiminishedHead / corvin)
+2abf76af6 warm seed 1729: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Vex / DiminishedHead / theron)
+2abf76af6 warm seed 729490642: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Thresker / DiminishedHead / corvin)
+b1c0f293d clean seed 64: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+b1c0f293d clean seed 1729: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+b1c0f293d clean seed 729490642: 1 Elder entities, 1 registered civic Elder, 0 house-drama Elder
+b1c0f293d warm seed 64: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Thresker / DiminishedHead / corvin)
+b1c0f293d warm seed 1729: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Vex / DiminishedHead / theron)
+b1c0f293d warm seed 729490642: 2 Elder entities, 1 registered civic Elder, 1 house-drama Elder (Thresker / DiminishedHead / corvin)
+
+The fixture counts every entity with BlueprintName Elder. VillagePopulationBuilder stamps the civic worker with SettlementId. HouseDramaZoneBuilder creates a separate actor for DiminishedHead and stamps its HouseDramaPart. The three warm failures reproduce on the pre-change source. These geography fixtures do not register house dramas. The native warm registry’s original activation is not recorded by the test XML. The gameplay bootstrap registers the shipping dramas.

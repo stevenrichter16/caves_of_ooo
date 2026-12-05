@@ -1,0 +1,20 @@
+Regional stone-ford census — chart geometry
+Sample: seeds 1 through 256 inclusive, plus 625 (257 distinct seeds).
+Original chart: eligible cells in (7..10, 8..11), generation edition 1. New approaches: (6,8), (6,7), (7,7), (7,6), generation edition 2.
+Count one advertised cell if raw Crossing is set. Within its 80 x 25 tile mask, partition river-only, road-only, and river+road overlap tiles into cardinally connected components. Keep the advertised ford only if one connected overlap touches at least two distinct open-water components AND two distinct dry-road components. Each counted water or dry-road arm must contain at least six local tiles (two rows at the planned 3-tile width). This examines planned geometry; no ground chunks, saves or fixed placements were changed.
+
+Sill/Gantry pilot (v1)
+1 9,10 overlap=6 credible=False water-through=False road-through=False
+625 9,10 overlap=77 credible=True water-through=True road-through=True
+257 seeds; 4085 eligible seed/cell pairs; 303 advertised before; 219 qualify after; 84 suppressed.
+Among previously advertised cells, 78 lack two open-water arms, 60 lack two dry-road arms; these categories overlap. 8 had three or fewer overlapping tiles.
+
+Gantry/Cinderhold approaches (v2 additions)
+84 6,8 overlap=24 credible=False water-through=False road-through=True
+84 6,7 overlap=30 credible=True water-through=True road-through=True
+137 7,7 overlap=2 credible=False water-through=False road-through=False
+137 7,6 overlap=14 credible=False water-through=False road-through=True
+625 7,7 overlap=30 credible=True water-through=True road-through=True
+625 7,6 overlap=19 credible=True water-through=True road-through=True
+257 seeds; 1028 eligible seed/cell pairs; 393 advertised before; 175 qualify after; 218 suppressed.
+Among previously advertised cells, 198 lack two open-water arms, 118 lack two dry-road arms; these categories overlap. 21 had three or fewer overlapping tiles.

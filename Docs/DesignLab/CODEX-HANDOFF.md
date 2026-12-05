@@ -147,6 +147,12 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder result · Full-world chart and Cinderhold approaches
+
+The detailed chart now shows all 20 × 20 cells with 96 × 48 pixel tile artwork. The compact chart remains available with V. New worlds add four seed-driven wilderness cells linking Gantry’s north and west approaches to Cinderhold. Existing characters get the chart and retain their saved geography.
+
+Two independent simulated travelers chose different exits from Gantry, west on seed 84 and north on seed 137. Both expected a bridge. Walking the ground exposed a false ford at the tip of a river, so the release requires river and road continuity on both sides of every advertised ford. Source `b1c0f293d` matched an independent survey of 9,455 chart cases. A third unfamiliar simulated player used the road signs to reach Gantry from Sill, descended to look for the ford and mistook a peat bog for its stones. Keep both routes and the full-world frame. Before extending again, watch an unfamiliar human choose a route and recognize its crossing on foot. The Gantry and Sill starter saves use disposable study characters. [Journeys and verification](evidence/spread-map-expansion/README.md) · [Human session guide](evidence/spread-map-expansion/HUMAN-PLAYTEST.md)
+
 ## Builder result · Sill wilderness map pilot
 
 Two preregistered seeds sent the guided traveler out of Sill by different routes. Seed 42 rewarded a detour north to find firm ground. Seed 73 offered a shorter northwest road that the traveler later followed across the chunk boundary while wounded. Both reached Gantry and resumed there with the well remembered. Final gameplay revision `a3e5410cd` passed 67 native cases and a 125-seed visit-order and Continue replay. Extend the experiment to one adjoining region with established crossings. Before a world-wide rollout, give an unfamiliar player the map at Sill and see whether they choose a route and find the promised ground without a legend prompt. [Two journeys, screenshots and first-person journal](evidence/spread-terrain-pilot/README.md) · [Rules, save compatibility and verification](evidence/spread-terrain-pilot/RULES.md)
