@@ -1,0 +1,394 @@
+Free simulated continuation after a prompted, pre-frame recollection. The same seed-84 traveler from the first pass resumes their own planted Cinderhold save on the map-copy revision. The facilitator provides no goal reminder or crop instructions. The standalone adapter replaces their earlier Editor keyboard.
+Gameplay 78998805294b0083cc659315ee57cd83dd8a52dc, private standalone, saved character 0c66facd585d4b17b786113164a8e628 at tick 930 in Overworld.6.6.0, 31/40 HP.
+
+Before the resumed frame, the coordinator asked what place I remembered and how to find it.
+“I’d go back to the little patch of grass where I planted emberwheat in Cinderhold. From Gantry I’d open the whole-world map, go one square west and two north, then enter the village. Inside, I’d look just north of the main crossroads, a little west of center, beside the pale P-shaped marker. I remember [38,8] because I stopped on the crop. I’d also recognize the berry fields one square south of Gantry. The bush I picked was on the west side of the water behind a hedge, and I’d watch for the viper on the way in. I haven’t taken another frame or pressed a key.”
+
+2026-12-05T05:22:17.045+00:00
+Frame view-001.png (published)
+
+2026-12-05T05:22:27.581+00:00
+Yes, this is the pale P, and the focus says emberwheat underneath me. The sari-snake is southwest of me.
+I want to know what the crop needs. I remember pressing C then period to tend things underfoot.
+Keys requested: c .
+Keys sent: c
+Frame view-002.png (published)
+
+2026-12-05T05:22:35.934+00:00
+The direction prompt is open.
+I want to read the plant menu for the crop under my feet.
+Keys requested: .
+Keys sent: .
+Frame view-003.png (published)
+
+2026-12-05T05:22:39.451+00:00
+There is no harvest option yet.
+I want to see if this emberwheat is thirsty or ready.
+Keys requested: x
+Keys sent: x
+Frame view-004.png (published)
+
+2026-12-05T05:22:44.145+00:00
+It needs moist soil and world time, then the grain drops at my feet. A prepared bed would also take a carried vessel.
+The seed is dry. I want to read the watering grimoire in my pack to learn Conjure Rain.
+Keys requested: enter i
+Keys sent: enter i
+Frame view-005.png (published)
+
+2026-12-05T05:22:49.394+00:00
+Tab changes to the inventory.
+I remember my grimoire at the bottom of the inventory.
+Keys requested: tab end enter
+Keys sent: tab
+Frame view-006.png (published)
+
+2026-12-05T05:22:53.799+00:00
+The pack still has my two wild berries and one remaining emberwheat seed.
+I want the last item in the list and its actions.
+Keys requested: end enter
+
+2026-12-05T05:22:56.747+00:00
+I can navigate with arrows.
+I will move down through the pack toward the book.
+Keys requested: down down down down down
+Keys sent: down
+Frame view-007.png (published)
+
+2026-12-05T05:23:07.390+00:00
+Dried meat heals 3d4, so I have healing with me if the snake gets another bite.
+I want the books at the bottom.
+Keys requested: down down down down down
+Keys sent: down down
+Frame view-008.png (published)
+
+2026-12-05T05:23:12.303+00:00
+I still have four gladroot seeds to try once I learn how to water.
+I want the last of the two books.
+Keys requested: down down down down
+Keys sent: down
+Frame view-009.png (published)
+
+2026-12-05T05:23:17.478+00:00
+I can see the book three entries beneath the emberwheat seed.
+I will continue to the watering grimoire and open it.
+Keys requested: down down down enter
+Keys sent: down
+Frame view-010.png (published)
+
+2026-12-05T05:23:22.539+00:00
+The healing tonic is still in my pack.
+I want the book after the recipe book.
+Keys requested: down down enter
+Keys sent: down
+Frame view-011.png (published)
+
+2026-12-05T05:23:26.970+00:00
+I can use the recipe book later if I have grain worth cooking.
+I want to open the watering grimoire now.
+Keys requested: down enter
+Keys sent: down
+Frame view-012.png (published)
+
+2026-12-05T05:23:31.870+00:00
+This is the right book.
+I will read how to call those small polite rainclouds.
+Keys requested: enter
+Keys sent: enter
+Frame view-013.png (published)
+
+2026-12-05T05:23:35.843+00:00
+Read is the first action.
+I want to learn Conjure Rain.
+Keys requested: a
+Keys sent: a
+Frame view-014.png (published)
+
+2026-12-05T05:23:40.678+00:00
+Cool mist rose from the pages and I learned Conjure Rain.
+I will close my pack to see whether rain is on the hotbar.
+Keys requested: enter esc
+Keys sent: enter
+Frame view-015.png (published)
+
+2026-12-05T05:23:44.986+00:00
+The book is still in my pack after reading.
+I want to try my spell in the village.
+Keys requested: esc
+Keys sent: esc
+Frame view-016.png (published)
+
+2026-12-05T05:23:51.431+00:00
+The grimoire put Conjure Rain directly on my hotbar.
+I want rain on the northern fork. I am standing over my wheat, and slot 7 is ready.
+Keys requested: 7 enter
+Keys sent: 7
+Frame view-017.png (published)
+
+2026-12-05T05:23:58.102+00:00
+Rain pattered over the crop. Slot 7 cast immediately.
+I want to make the fork safe while my wheat grows. I will calm the sari-snake a step southwest.
+Keys requested: 6 kp1
+Keys sent: 6
+Frame view-018.png (published)
+
+2026-12-05T05:24:02.869+00:00
+The bite took me to 27 HP and I am bleeding.
+Calm the snake to the southwest before the bleeding gets worse.
+Keys requested: kp1
+Keys sent: kp1
+Frame view-019.png (published)
+
+2026-12-05T05:24:09.527+00:00
+The sari-snake is peaceful now. I am at 27 health with healing food in my pack.
+I want to find out whether standing still or resting will stop my bleeding while the crop grows.
+Keys requested: f1
+Keys sent: f1
+Frame view-020.png (published)
+
+2026-12-05T05:24:18.633+00:00
+The help says a nearby fire can restore health. I remember the one southwest of the crossroads.
+I stopped bleeding. I will go to the campfire to recover while the moist seed grows.
+Keys requested: esc left kp1 kp1 down
+Keys sent: esc left kp1 kp1
+Frame view-021.png (published)
+
+2026-12-05T05:24:27.005+00:00
+The fire is immediately southwest. My seed is visible beside the P across the road.
+I want to rest by this crackling campfire and recover.
+Keys requested: c kp1
+Keys sent: c
+Frame view-022.png (published)
+
+2026-12-05T05:24:32.732+00:00
+It is close enough to use from here.
+Choose the campfire southwest.
+Keys requested: kp1
+Keys sent: kp1
+Frame view-023.png (published)
+
+2026-12-05T05:24:37.621+00:00
+There is fuel here and I can rest until the next time of day.
+I want to spend the rest of the night by this fire. At first light I will check my crop.
+Keys requested: s
+Keys sent: s
+Frame view-024.png (published)
+
+2026-12-05T05:24:46.376+00:00
+I can see my patch three steps northeast of the fire.
+I cannot sleep because the snake is nearby, even after Calm. I will check how far my wheat grew and then find a quieter place for the night.
+Keys requested: up kp9 right
+Keys sent: up
+Frame view-025.png (published)
+
+2026-12-05T05:24:52.195+00:00
+I do not want to kill the snake just to use the fire. Morning would be a reasonable time to check for grain.
+I will water again near the crop, then travel to Gantry where I came from. I remember a campfire there and I know the way back.
+Keys requested: kp9 right 7 <
+Keys sent: kp9 right 7
+Frame view-026.png (published)
+
+2026-12-05T05:25:04.257+00:00
+Another rain shower reached the wheat from one tile away.
+I want the world map so I can go to Gantry, two south and one east.
+Keys requested: <
+Keys sent: <
+Frame view-027.png (published)
+
+2026-12-05T05:25:12.048+00:00
+Cinderhold is in the Grovelands; this explains why I missed it on the regional map before.
+I want to follow the road back to Gantry on the full map.
+Keys requested: shift+v down down right >
+Keys sent: shift+v
+Frame view-028.png (published)
+
+2026-12-05T05:25:17.494+00:00
+The brown road marks help me recognize the short route on the full map.
+I can see the roof two south and one east. I will enter there.
+Keys requested: down down right >
+Keys sent: down
+Frame view-029.png (published)
+
+2026-12-05T05:25:23.032+00:00
+This mixed river and woodland cell has a stone ford. It sounds like another place to explore when I am healthy.
+I want Gantry, one diagonal southeast from the stone ford.
+Keys requested: kp3 >
+Keys sent: kp3 >
+Frame view-030.png (published)
+
+2026-12-05T05:25:34.368+00:00
+I recognize the village layout. There is something snake-shaped here too, closer to the central well than the distant fire.
+There is the Gantry fire along the southwest fence. I will follow the west road toward it.
+Keys requested: kp1 kp1 left left left
+Keys sent: kp1
+Frame view-031.png (published)
+
+2026-12-05T05:25:41.343+00:00
+Calm has seven turns left before I can use it again.
+I will keep heading southwest of the snake, watching my health.
+Keys requested: kp1 kp1 kp1 kp1 left
+Keys sent: kp1 kp1 kp1 kp1 left
+Frame view-032.png (published)
+
+2026-12-05T05:25:48.810+00:00
+The black snake is following me, three tiles away. Calm is almost ready.
+I will continue west just above the fence. The far building also has villagers and furniture where I might sleep.
+Keys requested: left left left left left
+Keys sent: left left left
+Frame view-033.png (published)
+
+2026-12-05T05:25:54.847+00:00
+I took five damage to the head. I have 22 health.
+The snake caught me northeast. I want to calm it here, far away from the fire.
+Keys requested: 6 kp9
+Keys sent: 6
+Frame view-034.png (published)
+
+2026-12-05T05:25:59.781+00:00
+Its nose is one step above and right of me.
+Cast northeast at the sari-snake.
+Keys requested: kp9
+Keys sent: kp9
+Frame view-035.png (published)
+
+2026-12-05T05:26:06.339+00:00
+The second sari-snake is peaceful. I can walk away.
+I will follow the fence west toward the villager with the exclamation point, and find a resting place nearby.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-036.png (published)
+
+2026-12-05T05:26:15.134+00:00
+Something or someone to my immediate left blocked my last few steps.
+Dawn has broken. I want a short rest before returning to Cinderhold, so I will go around this villager and west to the fire.
+Keys requested: kp7 left left left left
+Keys sent: kp7 left left left left
+Frame view-037.png (published)
+
+2026-12-05T05:26:22.878+00:00
+I do not remember this object from my first visit.
+I am standing on a torn guest-cloth. Perhaps this marks an inn, or someone in the village needs it.
+Keys requested: c .
+Keys sent: c
+Frame view-038.png (published)
+
+2026-12-05T05:26:28.898+00:00
+I am at [22,15] in Gantry.
+Look at the guest-cloth underfoot.
+Keys requested: .
+Keys sent: .
+Frame view-039.png (published)
+
+2026-12-05T05:26:35.290+00:00
+Now I know where I could do something for Gantry: the guest-cloth is at [22,15].
+A cloak and a haft would mend this cloth. I should look for them on my next trip. I will carry on to the fire.
+Keys requested: esc kp1 left left left
+Keys sent: esc
+Frame view-040.png (published)
+
+2026-12-05T05:26:46.800+00:00
+I can still see it straight west, one row below me.
+I will walk on the north side of the fence to the fire.
+Keys requested: kp1 left left left left
+Keys sent: kp1
+Frame view-041.png (published)
+
+2026-12-05T05:26:51.179+00:00
+My route is clear along the fence.
+I want to get close enough to the western campfire to restore my health.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-042.png (published)
+
+2026-12-05T05:26:58.574+00:00
+I can see two separate fires. The closer one is near the end of this fence.
+Keep walking toward the closer fire.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-043.png (published)
+
+2026-12-05T05:27:05.657+00:00
+The snake stayed behind and I can see the fire near me.
+I will stop northeast of the fire and use it from there.
+Keys requested: left left c kp1
+Keys sent: left left
+Frame view-044.png (published)
+
+2026-12-05T05:27:10.906+00:00
+The campfire crackles warmly. It is one tile southwest.
+I want the campfire menu.
+Keys requested: c kp1
+Keys sent: c
+Frame view-045.png (published)
+
+2026-12-05T05:27:16.321+00:00
+I am well away from the Gantry snake now.
+Choose the campfire and rest.
+Keys requested: kp1 r
+Keys sent: kp1 r
+Frame view-046.png (published)
+
+2026-12-05T05:27:22.614+00:00
+Resting restored all 18 missing health. This fire is worth remembering even though it is far west of the Gantry entrance.
+I feel ready to collect the grain now. I will go back to my Cinderhold patch directly by the ford.
+Keys requested: < kp7 up >
+Keys sent: <
+Frame view-047.png (published)
+
+2026-12-05T05:27:29.741+00:00
+The roof northwest of me is easy to pick out on the full-world map this time.
+Take the first diagonal to the stone ford, go one north, then enter Cinderhold.
+Keys requested: kp7 up >
+Keys sent: kp7
+Frame view-048.png (published)
+
+2026-12-05T05:27:34.786+00:00
+The stone ford is halfway between the two villages on my diagonal route.
+Cinderhold is one step north from here.
+Keys requested: up >
+Keys sent: up
+Frame view-049.png (published)
+
+2026-12-05T05:27:39.899+00:00
+It is Height now. My crop has had all morning while I was in Gantry.
+I will enter and look for grain by the P marker.
+Keys requested: >
+Keys sent: >
+Frame view-050.png (published)
+
+2026-12-05T05:27:48.290+00:00
+I recognize the fork as soon as I enter. The trip made a visible difference.
+The speck by the P has grown green leaves. I want to examine them and give the wheat another rain shower.
+Keys requested: kp7 up up 7 c
+Keys sent: kp7
+Frame view-051.png (published)
+
+2026-12-05T05:27:53.248+00:00
+The snake stayed put in Cinderhold while I was gone.
+I want to examine the crop to tell whether its roots are dry again.
+Keys requested: up up c . x
+Keys sent: up up
+Frame view-052.png (published)
+
+2026-12-05T05:27:58.888+00:00
+I am back on [38,8] at full health.
+I want to see its current growth stage before watering.
+Keys requested: c . x
+Keys sent: c
+Frame view-053.png (published)
+
+2026-12-05T05:28:04.664+00:00
+The leaves have appeared, but I have seen no loose produce.
+Inspect the wheat underfoot.
+Keys requested: . x
+Keys sent: . x
+Frame view-054.png (published)
+
+2026-12-05T05:28:13.432+00:00
+My rest and walk to Gantry lasted longer than the first rain. It is a sprout now, dry again. Coming back once was not enough to harvest.
+I want to water the dry sprout before I leave it for the day. I have seen it grow from the seed I planted.
+Keys requested: enter 7
+Keys sent: enter 7
+Frame view-055.png (published)
+
+2026-12-05T05:28:21.157+00:00
+What, if anything, would you come back to do? I would check the emberwheat again, but I would give the trip another purpose this time: ask around for a cloak and a sound oak or rough field haft to mend the torn guest-cloth in Gantry. It was just above the south fence, east of the fire that healed me. I could check my patch at the northern fork on both legs. I am stopping at full health on the newly watered sprout.
