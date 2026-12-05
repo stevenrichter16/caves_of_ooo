@@ -98,7 +98,7 @@ namespace CavesOfOoo.Core
                 directions.Add("At " + post.Name + " (world map " + post.X + "," + post.Y + "), look for " + role + ".");
             }
             return directions.Count == 0 ? "I have no parcel post to direct you to."
-                : string.Join(" ", directions) + " Take the goods along. You can hear the rate and the travel time before deciding whether to send them.";
+                : string.Join(" ", directions) + " Take the goods along and ask for the rate and travel time before you decide.";
         }
     }
 }

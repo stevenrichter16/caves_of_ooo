@@ -62,6 +62,9 @@ namespace CavesOfOoo.Tests
         {
             int money = TradeSystem.GetDrams(player), graphs = manager.CachedZoneCount;
             var inventory = player.GetPart<InventoryPart>();
+            if (!ask) Assert.True(inventory.AddObject(factory.CreateEntity("Codex06")));
+            int copies = ask ? 1 : 2;
+            Assert.AreEqual(copies, form.GetPart<StackerPart>().StackCount);
             var original = inventory.Objects.ToArray();
             Assert.GreaterOrEqual(Index("Any reports from the wilderness?"), 0);
             Assert.GreaterOrEqual(Index("What exactly do you do?"), 0);
@@ -83,6 +86,7 @@ namespace CavesOfOoo.Tests
             Assert.False(ConversationManager.IsActive);
             Assert.AreEqual(money, TradeSystem.GetDrams(player));
             CollectionAssert.AreEqual(original, inventory.Objects);
+            Assert.AreEqual(copies, form.GetPart<StackerPart>().StackCount);
             Assert.AreSame(player, form.GetPart<PhysicsPart>().InInventory);
             Assert.IsNull(player.GetPart<ConcordCarriagePart>());
             Assert.AreEqual(graphs, manager.CachedZoneCount);
