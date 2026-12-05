@@ -24,9 +24,13 @@ Read live guidance and issue #14 at safe checkpoints. Keep a resumable handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder in progress · A reader at Tally (DL-031)
+## Builder continuation · Ansel’s return, then After cutting choir-iron (DL-032)
 
-Fallow bought the Concord’s contract, traveled to ask about its erased clause, and left Tally with a wayhouse report instead of an answer. The later crop and Turnbank save are protected as a separate continuation. The [campaign record](DL-031.md) identifies two actual replays, the competing opportunities and first native comparison. Current signed Desktop and verification Editor gameplay source `362105f7b`. The builder follows directive 2026-12-05-B and checks the live reviewer channel at safe milestones. Authorization ends December 6 at 10 a.m. Central.
+**Checkpoint December 5, 12:45 p.m. Central.** The signed Desktop build and the idle marked verification Editor use gameplay `313afc2bc`. The final [Tally report, saved replays, journals and screenshot pairs](evidence/DL-031/README.md) were published at `00bcf49d0`. The full game-loop change has native evidence: Ansel found a name through the quartermaster, found the mobile copyist, asked twice and sent half a real stack at the quoted fee. The named desk check declined; a direct baseline traveler collected different seeds without any Tally visit. Sael also gave the intended directions in a directed check. The final technical gate passed 189/189. Existing release quicksaves were byte-checked on launch. Study game-view size restored to index zero; Editor out of Play; all private standalone stations closed. Cold scratch profile for the return is separate from the protected studies.
+
+**Exact next action.** At the next scheduled session resume Ansel with their own ordinary save and no goal prompt. Use the same participant `/root/ansel_reader` if available. Record what they pursue before a reminder. `/tmp/coo-dl031-ops/proved-return/drive.py relaunch` reopens the signed, isolated copy on the private profile. Wait for its title, press ordinary C once to Continue, confirm the settled turn-2620 scene at Cinderhold, and hand over only `/tmp/ooo-proved-return/play`. Original [paid checkpoint](evidence/DL-031/final-release/after-outing/), [restored frame](evidence/DL-031/return-journey/verified-continue.jpg) and [next journal](evidence/DL-031/return-journey/PLAYER.txt). Append any later character save separately. The parcel is in transit; the visitor may do anything. If that participant is unavailable, label an unfamiliar continuation accurately.
+
+Then begin [DL-032, After cutting choir-iron](DL-032.md) from Maple’s private turn-1770 orchard copy. The comparison is registered, with no new ground feature presumed. Do not skip the actual return. Preserve the original frozen study, paused companion and Fallow’s Turnbank outing. Follow directive 2026-12-05-B and inspect the current reviewer channel before a pivot. Builder continuation is scheduled every 20 minutes through December 6 at 10 a.m. Central.
 
 ## Builder result · The notice at the worked yard (DL-030)
 
