@@ -1,0 +1,29 @@
+{
+  "build_source": "1f9d9b09bff69a0cd8d4844633b739df7d09c828",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "bf4f61b463c4f3b68c65fa5c64ddd76c980989a2bcd85a545362721c7990e4dc",
+    "resource_data_sha256": "20beced524c29ca4ba86165ca0388e5878ac9299235e253475a7cf05d8d83fa4",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "672b4743e2df3ec0f60a886eeb90215140d4f9d6c1e43441e7c048ac898af27d",
+    "resource_data_sha256": "b08d7e6a6674847f0b638253cae73fd532deea33931a9eb22c909fdff57d1cb0",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "7066de1b9fe2e50a971bf816e55e3928a367fdfc",
+  "replay": "return-to-dovelle/PLAYER.txt identifies the cold Continue made on this staged bundle with a private development copy before installation.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}
