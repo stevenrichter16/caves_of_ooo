@@ -1,0 +1,81 @@
+Directed native Editor comparison on gameplay 69418a811, private copy of Juniper turn 1980, seed 137 edition 2. Asked to use the moved supper stool, test an occupied seat across Save and Continue and then leave it, and check the historical request text in Field Notes. Source-informed observer. No changes to the freely played standalone.
+
+2026-12-05T19:21:22+00:00
+Directed persistence check, seed 137 after Farra’s stool-moving task. Assigned to identify the moved spare seat, sit there, and read the old request. No new outing.
+Look at the room and the last recorded activity before identifying the seats.
+Frame: view-001.png
+
+2026-12-05T19:21:33+00:00
+Look at the east stool immediately north of me and then compare it with the west one.
+Keys: L UpArrow
+Frame: view-002.png
+
+2026-12-05T19:21:41+00:00
+Check the stool on the west side of the same table.
+Keys: LeftArrow LeftArrow
+Frame: view-003.png
+
+2026-12-05T19:21:47+00:00
+The fixed stools at (30,11) and (28,11) are Eastern and Western supper stools. I see another stool between the two surfaces in the row above.
+Identify the stool at (30,10).
+Keys: UpArrow RightArrow RightArrow
+Frame: view-004.png
+
+2026-12-05T19:21:54+00:00
+Move onto the spare supper stool two cells north, passing over the eastern stool.
+Keys: Escape UpArrow UpArrow
+Frame: view-005.png
+
+2026-12-05T19:22:02+00:00
+Inspect the moved spare stool's available actions underfoot.
+Keys: C Period
+Frame: view-006.png
+
+2026-12-05T19:22:08+00:00
+Use the displayed sit in chair action.
+Keys: S
+Frame: view-007.png
+
+2026-12-05T19:22:14+00:00
+The site and status both show Sitting on the Spare supper stool (30,10), 32/40 HP. The eastern fixed stool is one cell south.
+Open the quest journal and check the old regional request's status heading.
+Keys: Q
+Frame: view-008.png
+
+2026-12-05T19:22:18+00:00
+Read the stored terms and compare their description to the active heading.
+Keys: Tab
+Frame: view-009.png
+
+2026-12-05T19:22:25+00:00
+Quest log lists Iron for the pruning-post smith [accepted] under ACTIVE and Room for Supper under COMPLETED. The Field notes heading says 'Regional requests use world-map coordinates. Recorded supply may have changed.' The stored entry says 'The marked source is currently available.' It names (5,6), Nerrel Mosswick in Cinderhold (6,6), one choir-iron ore, 24 drams and one fire clay, and the standing cost of digging.
+Close Field Notes and quick-save without leaving the seat.
+Keys: Escape F5
+Frame: view-010.png
+
+2026-12-05T19:23:18+00:00
+Coordinator relaunched the Editor game, used ordinary Continue from the preserved turn-2010 seated save, then returned control for a directed stand check.
+Observe position, posture, health and furniture before sending a new key.
+Frame: view-011.png
+
+2026-12-05T19:23:27+00:00
+First frame after the clean Continue shows ST sitting, Sitting in focus, 32/40 HP, on Spare supper stool at (30,10).
+Inspect the restored underfoot stool for Stand.
+Keys: C Period
+Frame: view-012.png
+
+2026-12-05T19:23:32+00:00
+Use S for the displayed stand up action and observe status and position.
+Keys: S
+Frame: view-013.png
+
+2026-12-05T19:23:38+00:00
+Reopen the same stool's actions to see whether the seat is free again.
+Keys: C Period
+Frame: view-014.png
+
+2026-12-05T19:23:44+00:00
+Stand cleared Sitting at (30,10) and logged 'You stand up.' Reopening the spare stool offered 'sit in chair' again, and removal was available again too.
+Leave the stool in place and step back to the original open floor, then save as a separate diagnostic stopping point.
+Keys: Escape DownArrow DownArrow F5
+Frame: view-015.png

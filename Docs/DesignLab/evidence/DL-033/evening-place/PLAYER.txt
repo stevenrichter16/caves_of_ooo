@@ -1,0 +1,129 @@
+2026-12-05T19:22:28+00:00 | New simulated observer, directed usability comparison, seed 84 edition 2 after prior gatherer field journey. Tired traveler wants to take a seat in Morrowfast before deciding whether to stay or leave. No target stool, route, NPC or solution supplied, source 69418a81184a319c53f2725f57c9c59b7d917b58. Native executable SHA-256 515e1703b2ccb54adcb303aa3f125930435e930d9a8c034e639c9a080088a9ff.
+2026-12-05T19:22:28+00:00 | Continue independent fresh profile from DL-032/after-cut/back-with-farra/0706f1e3decd49f59c4267304500d5d6, turn 3290, Overworld.3.6.0. Quick.sav.gz SHA-256 2f2813a2a8c9ade7d4a70ce87d8dce063621b9ccb8df382f09c630579813ec9c; Quick.json SHA-256 18f03ddb9bd3a12571644500cf7c50252c961646cbc6ba5ac69e9064420cc0f4.
+2026-12-05T19:22:37+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T19:22:53+00:00
+I am tired and looking for a place indoors to sit. I will take a look around.
+Frame: view-001.png
+
+2026-12-05T19:23:02+00:00
+The yellow figure in the middle might be me. I see a row of stools west of here inside stone walls, so I head that way.
+Requested keys: left left left left
+Keys: left left left left
+Frame: view-002.png
+
+2026-12-05T19:23:06+00:00
+The map looked the same after I tried moving. I will check where the focus says I am.
+Frame: view-003.png
+
+2026-12-05T19:23:09+00:00
+I will go north a step to get around the person on my left.
+Requested keys: up
+Keys: up
+Frame: view-004.png
+
+2026-12-05T19:23:13+00:00
+I am level with the door but there is another person in that row. I will come at the door from below.
+Requested keys: down down left left left left left left
+Keys: down down left left left left left left
+Frame: view-005.png
+
+2026-12-05T19:23:19+00:00
+The brown door is two steps left and two up. I will walk up to it.
+Requested keys: up left left up
+Keys: up left left up
+Frame: view-006.png
+
+2026-12-05T19:23:24+00:00
+The building says The Dry Hem. Bumping the door did not open it. I will try interacting.
+Requested keys: c
+Keys: c
+Frame: view-007.png
+
+2026-12-05T19:23:27+00:00
+North is the door. I hope it lets me in.
+Requested keys: up
+Keys: up
+Frame: view-008.png
+
+2026-12-05T19:23:31+00:00
+I will open the door and step through.
+Requested keys: o up up
+Keys: o up up
+Frame: view-009.png
+
+2026-12-05T19:23:35+00:00
+It is quiet here except for a sari sound. The small brown shape ahead-left looks like a stool. I will try the same interact sequence.
+Requested keys: left c up
+Keys: left c up
+Frame: view-010.png
+
+2026-12-05T19:23:41+00:00
+It really is a spare supper stool. I will sit first. Make room for supper sounds like inviting someone to join me.
+Requested keys: s
+Keys: s
+Frame: view-011.png
+
+2026-12-05T19:23:47+00:00
+Sitting from beside it failed with a clear message. I will step onto the stool to sit.
+Requested keys: up
+Keys: up
+Frame: view-012.png
+
+2026-12-05T19:23:51+00:00
+The focus says I share the stool tile, but there was no sitting message. I will interact underfoot.
+Requested keys: c .
+Keys: c .
+Frame: view-013.png
+
+2026-12-05T19:23:54+00:00
+I expect I can sit now.
+Requested keys: s
+Keys: s
+Frame: view-014.png
+
+2026-12-05T19:23:59+00:00
+It says I am already sitting or the seat is in use. There is no one else here, so I will wait a little and make room for supper to see who comes.
+Requested keys: . . c . m
+Keys: . . c . m
+Frame: view-015.png
+
+2026-12-05T19:24:04+00:00
+The make-room menu closed, but I cannot see a visitor or a new supper message yet.
+Frame: view-016.png
+
+2026-12-05T19:24:07+00:00
+I will examine the stool for a clue to whether it was used or someone is expected.
+Requested keys: c . x
+Keys: c . x
+Frame: view-017.png
+
+2026-12-05T19:24:13+00:00
+The description mentions a walkway and guest beds. Maybe it means moving the spare stool up to the table. I will step off and try it from the side.
+Requested keys: enter down c up
+Keys: enter down c up
+Frame: view-018.png
+
+2026-12-05T19:24:17+00:00
+With nobody on the stool, I can pull it up to the table.
+Requested keys: enter
+Keys: enter
+Frame: view-019.png
+
+2026-12-05T19:24:22+00:00
+Still no movement or supper message. I will take the stool immediately next to the table instead of the spare one.
+Requested keys: left up c .
+Keys: left up c .
+Frame: view-020.png
+
+2026-12-05T19:24:27+00:00
+On the Eastern supper stool I will choose sit. I like having my back to the guest beds and the table to hand.
+Requested keys: s
+Keys: s
+Frame: view-021.png
+
+2026-12-05T19:24:32+00:00
+Now the status actually says sitting, and the log confirms it. I will save here. I would come back to the Dry Hem for an indoor seat after dark and to see whether I can sleep in a guest bed. I still wonder who eats supper here.
+Requested keys: f5
+Keys: f5
+Frame: view-022.png
