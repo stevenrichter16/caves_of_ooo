@@ -1,0 +1,74 @@
+{
+  "comparison": "Directed, source-informed. Ordinary native UI. Matched candidate begins with the same unaltered source files.",
+  "edition": "Classic",
+  "seed": 84,
+  "buildSource": "687ca418abc060364b17d537d6b1602e85194675",
+  "lastGameplayChange": "427d7e2bcdb26c0f41010e394a9c8d456d26da2e",
+  "nativeBundle": "/private/tmp/coo-region-journeys/final-standalone/builds/687ca418a/Caves of Ooo North Journey.app",
+  "identifier": "com.stevenrichter.cavesofooo.northjourney",
+  "signature": "codesign --verify --deep --strict passed",
+  "gameplaySha256": "9902171510e09027ffcc1b7d336e981a84f9d28f879935f9755c52dc547d5805",
+  "start": {
+    "repoPath": "Docs/DesignLab/evidence/DL-026/replay/willow-home/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 3440,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "aa4b0a8ab7221dff0c924492a735be290d5a2ebedd7c6c67d9a243899211861c",
+      "Quick.sav.gz": "0004e02cf27057eae38557738858cd7b38595f2a7429afc5d7bf233534ad1ce3"
+    }
+  },
+  "returnBeforeFreshContinue": {
+    "repoPath": "Docs/DesignLab/evidence/DL-027/wood-baseline/return-replay/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 4150,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "1faf76d8bf64500622b95041d204ac1e4d9f3ea0ef4139a26e9d9529bff82f95",
+      "Quick.sav.gz": "e1869d68225de07e50cb3cc682b816c3b0dc03cdda4ca5c47a105b49b48f86ce"
+    }
+  },
+  "end": {
+    "developmentCopy": "/tmp/coo-dl027-wood-baseline/profile/Library/Application Support/CavesOfOooPlaytests/Caves of Ooo North Journey/Saves/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 4340,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "4ed7e2d890cc058f764d4c8dedbf3cd1c64c3868c86e630adc45d385214ca4d1",
+      "Quick.sav.gz": "f60d092132291a9b9ce462a4300b024357b45452821abdf952e3f2fab1cc8e44"
+    }
+  },
+  "isolation": {
+    "launchEnvironment": {
+      "CFFIXED_USER_HOME": "/tmp/coo-dl027-wood-baseline/profile"
+    },
+    "actualSaveRoot": "/tmp/coo-dl027-wood-baseline/profile/Library/Application Support/CavesOfOooPlaytests/Caves of Ooo North Journey/Saves",
+    "driver": "/tmp/coo-dl027-wood-baseline/drive.py",
+    "keys": "PID-targeted, exact private bundle",
+    "screen": "screencapture of the exact private window; JPEG resized to 1180 px"
+  },
+  "operations": {
+    "prepare": "copy source Quick.json and Quick.sav.gz to actualSaveRoot/gameId; launch private bundle",
+    "launch": [
+      "open",
+      "-n",
+      "-g",
+      "--env",
+      "CFFIXED_USER_HOME=/tmp/coo-dl027-wood-baseline/profile",
+      "/private/tmp/coo-region-journeys/final-standalone/builds/687ca418a/Caves of Ooo North Journey.app",
+      "--args",
+      "-screen-fullscreen",
+      "0",
+      "-screen-width",
+      "1420",
+      "-screen-height",
+      "870",
+      "-logFile",
+      "/tmp/coo-dl027-wood-baseline/player.log"
+    ],
+    "gameplay": "Exact physical keys and intent in PLAYER.txt. Across-launch check quit the private bundle, reopened with the same environment and return.log, then chose C."
+  }
+}

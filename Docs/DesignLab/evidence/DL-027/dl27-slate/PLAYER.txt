@@ -18,3 +18,171 @@ Frame: view-003.png
 2026-12-05T16:40:36+00:00
 I took one step south and stopped with someone directly ahead of me. I can walk around their left.
 I will use the clear side of the path and step back across near the door.
+Keys: LeftArrow DownArrow DownArrow DownArrow DownArrow DownArrow RightArrow
+Frame: view-004.png
+
+2026-12-05T16:40:48+00:00
+I am standing directly north of the purple figure. I can see a chest behind the wall to my left.
+I will try C to chat with the person at the door.
+Keys: C
+Frame: view-005.png
+
+2026-12-05T16:40:54+00:00
+C asks for the direction of my interaction.
+I will speak to the purple figure south of me.
+Keys: DownArrow
+Frame: view-006.png
+
+2026-12-05T16:41:01+00:00
+This is a scribe. The give option offers my hatchet. The scribe has a chat option.
+I will chat before deciding whether to trade anything.
+Keys: C
+Frame: view-007.png
+
+2026-12-05T16:41:08+00:00
+His name is Holt. He is stacking empty salt sacks and he will trade.
+I will see what Holt will pay for lumber and whether I want anything he carries.
+Keys: E
+Frame: view-008.png
+
+2026-12-05T16:41:16+00:00
+He values the timber at 2 drams and his cheapest book is 22. I have two pieces and only 1 dram.
+I will look at my timber before I sell any. I want to know whether it has a better use.
+Keys: Tab DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow F1
+Frame: view-009.png
+
+2026-12-05T16:41:33+00:00
+Field notes say two lengths can brace a jammed wooden gate. The 2 drams would buy nothing here. I am keeping the timber for that gate.
+I will leave the trade and ask Holt whether his shortage is connected with a blocked route.
+Keys: Escape Escape
+Frame: view-010.png
+
+2026-12-05T16:41:41+00:00
+Closing trade returns me to the road by Holt.
+I will ask him about the salt shortage and listen for directions.
+Keys: C DownArrow C B
+Frame: view-011.png
+
+2026-12-05T16:41:51+00:00
+Holt claims he is just doing inventory. The salt question is still available.
+I will press him on the missing salt.
+Keys: B
+Frame: view-012.png
+
+2026-12-05T16:41:57+00:00
+Holt offers no direction. He repeats Corvin’s line about supply problems.
+I will tell him he sounds unconvinced.
+Keys: A
+Frame: view-013.png
+
+2026-12-05T16:42:05+00:00
+He is afraid to tell the truth. This feels personal now.
+I will ask what he would tell me if it cost him nothing.
+Keys: A
+Frame: view-014.png
+
+2026-12-05T16:42:12+00:00
+He thinks someone always pays. Corvin suspects Maren; this sounds bigger than a slow shipment.
+I will give him the specific reason to talk: Corvin may already suspect her.
+Keys: A
+Frame: view-015.png
+
+2026-12-05T16:42:19+00:00
+Holt finally admitted the salt stores are not empty. My field notes gained an entry on Maren.
+I want to read the rest of his account, then see what my journal recorded.
+
+2026-12-05T16:42:22+00:00
+Holt finally admitted the salt stores are not empty. My field notes gained an entry on Maren.
+I will thank him and open the field notes to see what I learned.
+Keys: A Q
+Frame: view-016.png
+
+2026-12-05T16:42:31+00:00
+The log confirms I now know the salt stores are intact. Holt seems less tense.
+I will take my leave and open Q to find out where to follow this lead.
+Keys: A Q
+Frame: view-017.png
+
+2026-12-05T16:42:38+00:00
+There is no active quest. I see that Iron for the pruning-post smith was already completed.
+I will switch from quests to notes for Holt’s clue and any directions.
+Keys: Tab
+Frame: view-018.png
+
+2026-12-05T16:42:46+00:00
+The notes say Maren sells hidden salt on the upland route. I would rather find out what she is doing than wander randomly for a gate.
+I will ask Holt where he last saw Maren. His first set of conversation choices mentioned her.
+Keys: Escape C DownArrow C
+Frame: view-019.png
+
+2026-12-05T16:42:55+00:00
+Holt still has a response about seeing Maren.
+I will ask for Maren’s whereabouts.
+Keys: D
+Frame: view-020.png
+
+2026-12-05T16:43:05+00:00
+He can see Maren from here, to his east.
+I will look inside the eastern part of this storehouse for the cloth merchant.
+Keys: Escape RightArrow DownArrow DownArrow RightArrow C RightArrow
+Frame: view-021.png
+
+2026-12-05T16:43:17+00:00
+I found her straight away. The interaction menu recognizes Maren, cloth merchant.
+I will ask for her version before taking Holt’s information to anybody else.
+Keys: C
+Frame: view-022.png
+
+2026-12-05T16:43:23+00:00
+She opens with cloth, without volunteering anything about salt. My choices include asking what keeps her busy.
+I will ask what she is busy with and see if she mentions the route.
+Keys: B
+Frame: view-023.png
+
+2026-12-05T16:43:31+00:00
+Maren puts the cloth down and invites questions. I still see no direct way to mention the salt.
+I will follow the cloth question and see where her goods go.
+Keys: A
+Frame: view-024.png
+
+2026-12-05T16:43:38+00:00
+Her weaving uses salt. Now I see the difficulty question.
+I will ask whether salt is actually unavailable and give her space to admit what happened.
+Keys: A
+Frame: view-025.png
+
+2026-12-05T16:43:45+00:00
+She hesitates. I have Holt’s account and a chance to ask about her role.
+I will ask if she is responsible for the shortage.
+Keys: A
+Frame: view-026.png
+
+2026-12-05T16:43:54+00:00
+She says someone has to be responsible. I can leave or trade, but her words are still appearing.
+I will finish reading what she says about Corvin before choosing whether to tell him.
+Keys: Enter
+Frame: view-027.png
+
+2026-12-05T16:44:13+00:00
+I left her shop with what Holt told me. Before going to Corvin I want to look at the little wooden structure outside the storehouse, near where Holt stood.
+If it is a gate I have the two braces. If it is storage I might learn something about the hidden salt.
+Keys: UpArrow UpArrow LeftArrow LeftArrow LeftArrow C LeftArrow
+Frame: view-028.png
+
+2026-12-05T16:44:26+00:00
+It is a wooden crate outside the storehouse. I can open or break it.
+I will open it intact and see whether there is any corroboration.
+Keys: O
+Frame: view-029.png
+
+2026-12-05T16:44:36+00:00
+The outside crate holds dried meat, spark-root, and two coins. Nothing connects it to the salt. I will leave those alone.
+I am done for now. Next time I want to look for the lower cellar behind the grain and see the salt for myself before I tell Corvin. I will close the crate and look for Save.
+Keys: Escape Escape
+Frame: view-030.png
+
+2026-12-05T16:44:44+00:00
+Save game is selected. My timber is still in my pack and the crate is intact.
+I will save at the storehouse so I can come back for the lower cellar.
+Keys: Enter
+Frame: view-031.png
