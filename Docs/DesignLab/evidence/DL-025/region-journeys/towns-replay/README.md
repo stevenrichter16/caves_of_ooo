@@ -12,3 +12,5 @@ Two fresh Classic, edition-2 worlds on gameplay `be8492955edb71d0f28aeebd061a6cb
 The departing visitors’ natural stops were [the Cinderhold fire, seed 84, turn 600](fire-84/53f1d864d8294b72a798441f8c02758c/) and [beside the elder, seed 137, turn 420](elder-137/6113944ddd554391977ec51601e3cf67/). Both were at 40/40 HP. Only seed 84 was soaked.
 
 A separate seed-84 camper who began on `7012acae0` later returned on the town-finder build. They took their own [turn-1510 Cinderhold fire](../release-replay/README.md) to Gantry, traded for one spike and one fire clay, and stopped on [turn 1780 at Gantry’s two counters](alder-84/172db252d2aa4d448d96770e21d1f71e/), 40/40 HP. [Player’s return journal](../alder-later/PLAYER.txt)
+
+The original seed-84 tally reader resumed on `cfd876a90`, built an empty hearth near the ford, then voluntarily returned to the drover’s fire and slept. The paper was still underfoot at Dawn. [Seed 84, turn 1200, 40/40 HP](drover-84/53f1d864d8294b72a798441f8c02758c/) · [First-person return](../aspen-back/PLAYER.txt)

@@ -68,4 +68,4 @@ Each new seed-84 and seed-137 character was brought to Gantry with the same ordi
 
 The final native gate on `cfd876a90` ran 1,474 cases. It kept all 1,412 cases from `167dfc002` and added 62. All 62 passed. The full result was 1,419 passes, the same 49 previously recorded Sill provisioner failures and six inconclusive allocation probes. The tests compare failure identities as well as totals. [Final native results](unity-cfd876a90-clean.xml.gz)
 
-The broad run’s fixture filter missed the nested `CavesOfOoo.Tests.Gameplay.Effects.EffectDescriberTests` namespace. Its separate final-build native check is running.
+The broad run’s fixture filter missed the nested `CavesOfOoo.Tests.Gameplay.Effects.EffectDescriberTests` namespace. A separate run of the correctly qualified fixture on the same native build passed all four cases. [Effect inspection results](effect-describer-cfd876a90.xml.gz)
