@@ -167,6 +167,7 @@ namespace CavesOfOoo.Core
             else if (command == MoveStoolCommand)
             {
                 if (id != "guest-stool-south" || !Active(SupperQuestId) || Flag(actor, SupperMoved)) return false;
+                if (target.GetPart<ChairPart>()?.Occupied == true) { MessageLog.Add("The stool is in use."); return false; }
                 var from = zone.GetEntityPosition(target); bool moved = false;
                 // Runtime validates same room, actual authored floor, occupancy and reach for each candidate.
                 int[] dx = { -1, 1, 0, 0, -1, 1, -1, 1 }, dy = { 0, 0, -1, 1, -1, -1, 1, 1 };

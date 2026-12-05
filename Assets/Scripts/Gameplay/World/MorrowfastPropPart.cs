@@ -7,6 +7,7 @@ namespace CavesOfOoo.Core
         public string ComponentId="";
         public bool MiddleBayLifted;
         private bool BayWorkInProgress => ComponentId == "western-footbridge" && MaterialProcessService.IsProtected(ParentEntity);
+        private bool SeatInUse => ParentEntity.GetPart<ChairPart>()?.Occupied == true;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
         public string DescribeState(DescribeContext context) => MorrowfastBridgeBay.Describe(this, context);
@@ -24,6 +25,7 @@ namespace CavesOfOoo.Core
                 if (Clearable)
                 {
                     if (HoldsGuestServing) a?.AddDisabled("Clear", "remove component", "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
+                    else if (SeatInUse) a?.AddDisabled("Clear", "remove component", "seat-in-use", "The seat is in use.", 'r', 15);
                     else a?.AddAction("Clear", "remove component", ClearCommand, 'r', 15);
                 }
                 if(Spec?.kind=="roof")a?.AddAction("Roof","lift / lower roof",RoofCommand,'r',15);
@@ -36,7 +38,7 @@ namespace CavesOfOoo.Core
                     if (!MorrowfastBridgeBay.Perform(this, actor, zone, cmd, e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
                     e.Handled=true; return false;
                 }
-                if(cmd==ClearCommand && BayWorkInProgress) return true;
+                if(cmd==ClearCommand && (BayWorkInProgress || SeatInUse)) return true;
                 if(cmd==ClearCommand){TryRemove(actor,zone);e.Handled=true;return false;}
                 if(cmd==RoofCommand){TrySetRoofLifted(actor,zone,!MorrowfastSceneRuntime.IsRoofLifted(zone,ComponentId));e.Handled=true;return false;}
             }
@@ -45,7 +47,7 @@ namespace CavesOfOoo.Core
         private bool Authorized(Entity actor,Zone zone)=>MorrowfastSceneRuntime.IsValidActor(actor,zone)&&ParentEntity!=null&&MorrowfastSceneRuntime.FindOwner(zone,ComponentId)==ParentEntity&&MorrowfastSceneRuntime.WithinOwnerReach(actor,ParentEntity,zone);
         public bool TryRemove(Entity actor,Zone zone)
         {
-            if(!Clearable||!Authorized(actor,zone)||BayWorkInProgress)return false;
+            if(!Clearable||!Authorized(actor,zone)||BayWorkInProgress||SeatInUse)return false;
             var o=Spec;var at=zone.GetEntityPosition(ParentEntity);
             if(at!=(o.anchorX,o.anchorY)&&o.kind!="stool")return false;
             if (HoldsGuestServing) { MessageLog.Add(ServingInStove); return false; }

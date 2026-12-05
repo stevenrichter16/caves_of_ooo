@@ -155,12 +155,13 @@ namespace CavesOfOoo.Core
         {
             var owner=FindOwner(zone,id);var o=MorrowfastSceneDefinition.Load()?.FindOwner(id);
             if(o?.kind!="stool"||!IsValidActor(actor,zone)||owner==null||!WithinOwnerReach(actor,owner,zone))return false;
+            if (owner.GetPart<ChairPart>()?.Occupied == true) return false;
             var cell=zone.GetCell(x,y);var old=zone.GetEntityCell(owner);
             if(cell==null||old==cell||MorrowfastSceneDefinition.Load().RoomAt(x,y)!=o.roomId||cell.BlocksMovement(owner))return false;
             foreach(var e in cell.Objects)if(e!=owner&&!e.HasTag(TerrainTag))return false;
             if(!FurniturePreservesRoomAccess(zone,owner,o,x,y))return false;
             if(!zone.MoveEntity(owner,x,y))return false;
-            owner.GetPart<PhysicsPart>().Solid=true;
+            owner.GetPart<PhysicsPart>().Solid=o.blocksMovement;
             ZoneRenderHooks.MarkCellDirty(old.X,old.Y,"MorrowfastFurniture");ZoneRenderHooks.MarkCellDirty(x,y,"MorrowfastFurniture");return true;
         }
         // Prediction happens only for an explicit furniture action. No speculative world moves,
@@ -176,7 +177,7 @@ namespace CavesOfOoo.Core
             var blockedAfter=(bool[,])blockedBefore.Clone();var old=zone.GetEntityPosition(moving);
             blockedBefore[old.x,old.y]=true;
             if(old==(spec.anchorX,spec.anchorY))foreach(var point in spec.footprint)blockedBefore[point.x,point.y]=true;
-            blockedAfter[x,y]=true; // Moved stools use their actual single-cell Physics body.
+            blockedAfter[x,y]=true; // Keep an aisle even when someone is seated here.
             var before=FurnitureFlood(blockedBefore,room.entryX,room.entryY);
             var after=FurnitureFlood(blockedAfter,room.entryX,room.entryY);bool reachedRoom=false;
             foreach(var point in room.interior)
@@ -203,6 +204,7 @@ namespace CavesOfOoo.Core
             foreach(var item in cell.Objects)
             {
                 if(item==moving||item==roomDoor||item.HasTag("Player")||item.HasTag("Creature")||item.HasPart<BrainPart>())continue;
+                if(item.HasPart<ChairPart>())return true;
                 if(item.HasTag("Solid")||item.GetPart<PhysicsPart>()?.Solid==true||item.GetPart<SealedLibraryBarrierPart>()?.IsClosed==true)return true;
             }
             return false;
@@ -239,6 +241,10 @@ namespace CavesOfOoo.Core
             {
                 if (existing.Revision != 1) return false;
                 MorrowfastContent.EnsureRegistered();
+                // Earlier saves made a moved stool solid. Keep its position and reservation.
+                foreach (var spec in MorrowfastSceneDefinition.Load().owners)
+                    if (spec.kind == "stool" && FindOwner(zone, spec.id)?.GetPart<PhysicsPart>() is { } body)
+                        body.Solid = spec.blocksMovement;
                 RestoreInteriors(zone);
                 NameTerrain(zone, MorrowfastSceneDefinition.Load());
                 bool habitatComplete = MorrowfastFaunaPart.EnsureHabitat(zone);

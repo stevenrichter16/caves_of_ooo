@@ -437,6 +437,56 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Talk("farra-sprig", "report-supper")); Assert.IsTrue(StoryletPart.Current.IsQuestCompleted(MorrowfastQuests.SupperQuestId));
             Assert.IsFalse(Act("guest-stool-south", MorrowfastQuests.MoveStoolCommand, out labor)); Assert.AreEqual(0, labor);
         }
+        [TestCase("guest-stool-east")]
+        [TestCase("guest-stool-west")]
+        [TestCase("guest-stool-south")]
+        public void AGuestCanTakeASupperStoolAndReleaseItByStandingOrWalking(string id)
+        {
+            var stool = Approach(id);
+            var seat = stool.GetPart<ChairPart>();
+            var from = zone.GetEntityPosition(player);
+            var to = zone.GetEntityPosition(stool);
+            Assert.IsFalse(InventorySystem.PerformAction(player, stool, PlayerSeatService.SitCommand, zone));
+            Assert.IsTrue(MovementSystem.TryMoveDetailed(player, zone, to.x - from.x, to.y - from.y).Moved);
+            Assert.IsTrue(InventorySystem.PerformAction(player, stool, PlayerSeatService.SitCommand, zone));
+            Assert.AreSame(player, seat.Occupant);
+            Assert.AreSame(stool, player.GetEffect<SittingEffect>().Furniture);
+            Assert.IsFalse(InventorySystem.PerformAction(player, stool, MorrowfastPropPart.ClearCommand, zone));
+            Assert.IsFalse(MorrowfastSceneRuntime.TryMoveFurniture(player, zone, id, from.x, from.y));
+
+            Assert.IsTrue(InventorySystem.PerformAction(player, stool, PlayerSeatService.StandCommand, zone));
+            Assert.IsFalse(seat.Occupied);
+            Assert.IsTrue(InventorySystem.PerformAction(player, stool, PlayerSeatService.SitCommand, zone));
+            Assert.IsTrue(MovementSystem.TryMoveDetailed(player, zone, from.x - to.x, from.y - to.y).Moved);
+            Assert.IsNull(seat.Occupant);
+            Assert.IsFalse(seat.Occupied);
+            Assert.IsNull(player.GetEffect<SittingEffect>());
+        }
+
+        [Test]
+        public void LoadingAnOldMovedSupperStoolPreservesItsPlaceAndOpensItForSitting()
+        {
+            manager.SetActiveZone(zone);
+            var stool = Approach("guest-stool-south");
+            Assert.IsTrue(MorrowfastSceneRuntime.TryMoveFurniture(player, zone, "guest-stool-south", 30, 10));
+            stool.GetPart<PhysicsPart>().Solid = true; // The stored body from before stools could be entered.
+            var removed = Approach("guest-stool-west");
+            Assert.IsTrue(removed.GetPart<MorrowfastPropPart>().TryRemove(player, zone));
+
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var room = loaded.ZoneManager.ActiveZone;
+            var guest = loaded.Player;
+            var restored = MorrowfastSceneRuntime.FindOwner(room, "guest-stool-south");
+            Assert.That(room.GetEntityPosition(restored), Is.EqualTo((30, 10)));
+            Assert.That(room.GetReadOnlyEntities().Count(e => e.ID == stool.ID), Is.EqualTo(1));
+            Assert.IsNull(MorrowfastSceneRuntime.FindOwner(room, "guest-stool-west"));
+            Assert.IsFalse(room.GetCell(30, 11).BlocksMovement(guest), "The eastern place is still available.");
+            Assert.IsTrue(room.MoveEntity(guest, 30, 11));
+            Assert.IsTrue(MovementSystem.TryMoveDetailed(guest, room, 0, -1).Moved);
+            Assert.IsTrue(InventorySystem.PerformAction(guest, restored, PlayerSeatService.SitCommand, room));
+            Assert.AreSame(guest, restored.GetPart<ChairPart>().Occupant);
+        }
+
         [Test] public void GuestRestUsesNativeHealingAndHostileRefusalWithoutChargingMoney()
         {
             var previousClock = TurnManager.Active;

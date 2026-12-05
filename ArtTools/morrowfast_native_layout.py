@@ -77,10 +77,11 @@ def create_layout():
         if kind=='bridge':
             mask=np.asarray(Image.open(PACKAGE/'build/masks'/f"{c['id']}.png"))>0
             crossing=coarse_mask(mask,.22);blocked-=crossing;support=[point(p) for p in sorted(crossing&water)]
-        # The art's roofs and facades are reached from the outside entry.
+        # Guests step onto a supper stool to sit. Keep its footprint for interaction.
+        blocks_movement=c['blocksMovement'] and not (kind=='stool' and room_id=='dry-hem-guesthouse')
         owners.append({'id':c['id'],'name':c['name'],'kind':kind,'description':c['description'],
                        'roomId':room_id,'anchorX':anchor[0],'anchorY':anchor[1],
-                       'mutable':c['mutable'],'blocksMovement':c['blocksMovement'],
+                       'mutable':c['mutable'],'blocksMovement':blocks_movement,
                        'footprint':[point(p) for p in sorted(fp)],'bridgeSupport':support})
     cells=[{'x':x,'y':y,'solid':(x,y) in blocked,'opaque':(x,y) in opaque,'water':(x,y) in water,
             'interior':any((x,y) in f for f in floors.values())} for y in range(25) for x in range(80)]
