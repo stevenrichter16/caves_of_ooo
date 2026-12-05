@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
             string worldKey = manager?.Exploration?.WorldKey;
             if (!SpreadDiscoveryNotes.ValidWorldKey(worldKey)
                 || player == null || player != StoryletPart.LocalPlayer || !player.HasTag("Player")
-                || player.GetStatValue("Hitpoints", 0) <= 0 || player.SpatialZone != zone
+                || player.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(player) || player.SpatialZone != zone
                 || zone.GetEntityCell(player)?.Objects.Contains(player) != true
                 || cell == null || !cell.Explored || !cell.IsVisible || cell.ParentZone != zone
                 || sign.SpatialZone != zone || zone.GetEntityCell(sign) != cell || !cell.Objects.Contains(sign)
@@ -32,6 +32,8 @@ namespace CavesOfOoo.Core
 
             // Version-one wayhouses already stored their anchor and notice four cells apart.
             // Only the sign at that station can identify this place, even in an older save.
+            foreach (var owner in cell.Objects)
+                if (owner != sign && owner.GetProperty(SpreadWayhouseBuilder.RoleKey) == "notice") return;
             if (AnchorAt(zone, cell.X, cell.Y - 4) != null)
                 player.Properties[Memory] = worldKey + "|" + zone.ZoneID;
         }
@@ -43,16 +45,21 @@ namespace CavesOfOoo.Core
                 || manager.Wayhouse?.Retain(manager, zone.ZoneID) != true) return null;
             var origin = zone.GetCell(x, y);
             if (origin == null) return null;
+            Entity match = null;
             foreach (var anchor in origin.Objects)
             {
                 if (anchor.BlueprintName == "SpreadWayhouseState" && anchor.SpatialZone == zone
+                    && zone.GetEntityCell(anchor) == origin
                     && anchor.GetProperty(SpreadWayhouseBuilder.RoleKey) == "anchor"
                     && anchor.GetIntProperty("SpreadWayhouse.Version") == 1
                     && anchor.GetIntProperty("SpreadWayhouse.X", -1) == origin.X
                     && anchor.GetIntProperty("SpreadWayhouse.Y", -1) == origin.Y)
-                    return anchor;
+                {
+                    if (match != null) return null;
+                    match = anchor;
+                }
             }
-            return null;
+            return match;
         }
     }
 }

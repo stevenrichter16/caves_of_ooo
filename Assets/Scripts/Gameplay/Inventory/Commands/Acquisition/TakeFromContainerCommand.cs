@@ -200,6 +200,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "currency_overflow", "You cannot carry that much currency.");
             var gathering = LocalGatheringClaims.CaptureTake(context.Actor, _item, context.Zone, _container);
             var progress = ConnectedSpreadProgress.CaptureTransfer(context.Actor, _item, context.Zone, _container);
+            if (_item.BlueprintName == "IronKey")
+                TurnbankKeyMemory.WatchTransfer(context, transaction, _container, _item, deposit: false);
             var source = InventoryTransferSnapshot.Capture(containerPart);
             transaction.Do(apply: null, undo: source.Restore);
             if (!source.Apply(() => containerPart.RemoveItem(_item)))

@@ -141,6 +141,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The tray's stock or access has changed.");
             if (_cargo?.WatchTransfer(context.Actor, _item, context.Zone ?? context.Actor.SpatialZone, transaction, deposit: true) == false)
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The cargo crate's stock or access has changed.");
+            if (_item.BlueprintName == "IronKey")
+                TurnbankKeyMemory.WatchTransfer(context, transaction, _container, _item, deposit: true);
             var source = InventoryTransferSnapshot.Capture(inventory);
             transaction.Do(apply: null, undo: source.Restore);
             if (!source.Apply(() => inventory.RemoveObject(_item)))

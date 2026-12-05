@@ -24,7 +24,10 @@ namespace CavesOfOoo.Tests
         {
             previousPlayer = StoryletPart.LocalPlayer;
             scope = new DensityLootTestScope();
-            manager = OverworldZoneManager.CreateDetached(scope.Factory, 1);
+            manager = OverworldZoneManager.CreateDetached(scope.Factory, 1, enableExploration: true);
+            // Nell's original world has a v2 report identity and edition-zero terrain.
+            typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(manager.WorldMap, new object[] { 0 });
             manager.SetActiveZone(manager.Wayhouse.ZoneID);
             zone = manager.ActiveZone;
             notice = zone.GetReadOnlyEntities().Single(e => e.GetProperty(SpreadWayhouseBuilder.RoleKey) == "notice");
@@ -96,6 +99,7 @@ namespace CavesOfOoo.Tests
         [TestCase("other-reader")]
         [TestCase("changed-inscription")]
         [TestCase("copied-sign")]
+        [TestCase("duplicate-at-site")]
         [TestCase("uninstalled")]
         public void IneligibleReadsDoNotGrantFirsthandKnowledge(string kind)
         {
@@ -105,10 +109,11 @@ namespace CavesOfOoo.Tests
                 case "other-reader": StoryletPart.LocalPlayer = null; break;
                 case "changed-inscription": notice.GetPart<ExaminablePart>().Text = "Keep off the grass."; break;
                 case "copied-sign":
+                case "duplicate-at-site":
                     var copy = scope.Factory.CreateEntity("Signpost");
                     copy.GetPart<ExaminablePart>().Text = notice.GetPart<ExaminablePart>().Text;
                     copy.Properties[SpreadWayhouseBuilder.RoleKey] = "notice";
-                    Assert.IsTrue(zone.AddEntity(copy, noticeCell.X + 1, noticeCell.Y));
+                    Assert.IsTrue(zone.AddEntity(copy, noticeCell.X + (kind == "copied-sign" ? 1 : 0), noticeCell.Y));
                     notice = copy;
                     noticeCell = zone.GetEntityCell(copy);
                     noticeCell.IsVisible = noticeCell.Explored = true;
