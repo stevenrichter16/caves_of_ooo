@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
         private static readonly Sign[] legend =
         {
             new Sign(SpreadTerrainFeature.Crossing, 0, 1, new Color32(255,207,132,255),
-                "##...##", "#######", "#######", "##...##", "##...##"),
+                ".....##", ".....##", ".......", "..###..", "..###..", "##.....", "##....."),
             new Sign(SpreadTerrainFeature.Road, 0, 0, new Color32(218,191,164,255),
                 "...##.#", "..##.##", "..##.##", ".##.##.", ".##.##.", "##.##..", "#.##..."),
             new Sign(SpreadTerrainFeature.River, 2, 1, new Color32(120,222,254,255),

@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "The detailed map shows the whole world in wide cells. Waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing. Marks show what is present anywhere in the chunk. Use Look for the full list.";
+        private const string MapLegend = "The detailed map shows the whole world in wide cells. Waves mark a river, reeds a wetland, pine a woodland, furrows a field, and twin tracks a road. Three stepping stones mark a ford where the road crosses water. Marks show what is present anywhere in the chunk. Use Look for the full list.";
 
         public static readonly Row[] Bindings =
         {

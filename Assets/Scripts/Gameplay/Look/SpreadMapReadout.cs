@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
             if ((factors & SpreadTerrainFeature.Woodland) != 0) names.Add("woodland");
             if ((factors & SpreadTerrainFeature.Fields) != 0) names.Add("fields");
             if ((factors & SpreadTerrainFeature.Road) != 0) names.Add("road");
-            if ((factors & SpreadTerrainFeature.Crossing) != 0) names.Add("crossing");
+            if ((factors & SpreadTerrainFeature.Crossing) != 0) names.Add("stone ford");
             if (names.Count > 0) lines.Add("Terrain: " + string.Join(", ", names));
 
             if (player?.SpatialZone != mapZone) return;
