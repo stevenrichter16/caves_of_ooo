@@ -93,10 +93,22 @@ namespace CavesOfOoo.Core
         public static IReadOnlyList<string> Read(Entity player, string currentWorldKey)
         {
             var result = new List<string>(Read(player));
-            if (player == null || !ValidWorldKey(currentWorldKey)) return result;
+            foreach (var record in ExpeditionRecords(player, currentWorldKey))
+            {
+                string note = Describe(record);
+                if (record.Family == Wayhouse && TurnbankVisit.HasWitnessed(player, currentWorldKey, record.DestinationZoneID))
+                    note += " On your visit you read the notice at Turnbank wayhouse.";
+                result.Add(note);
+            }
+            return result;
+        }
+
+        internal static IEnumerable<Record> ExpeditionRecords(Entity player, string currentWorldKey)
+        {
             // Keep a bounded, deterministic selection even for an externally
             // malformed save containing more slots than the writer can create.
             var selected = new SortedDictionary<string, Record>(StringComparer.Ordinal);
+            if (player == null || !ValidWorldKey(currentWorldKey)) return selected.Values;
             foreach (var property in player.Properties)
             {
                 if (!property.Key.StartsWith(ExpeditionPrefix, StringComparison.Ordinal)
@@ -115,8 +127,7 @@ namespace CavesOfOoo.Core
                 }
                 catch (ArgumentException) { /* Optional corrupt history is ignored, never repaired. */ }
             }
-            foreach (var record in selected.Values) result.Add(Describe(record));
-            return result;
+            return selected.Values;
         }
 
         internal static bool ValidWorldKey(string key)

@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Historical reports from frozen eligible addresses, never remote owners.
     /// Only the current bounded offer can authorize an explicit note write.</summary>
-    public static class SpreadDiscoveryReports
+    public static partial class SpreadDiscoveryReports
     {
         public const string ActionName = "RememberSpreadDiscovery";
         private static Offer[] offers = Array.Empty<Offer>();
@@ -39,17 +39,25 @@ namespace CavesOfOoo.Core
             internal SpreadDiscoveryNotes.Record Record;
         }
 
-        public static void ClearOffers() => offers = Array.Empty<Offer>();
+        public static void ClearOffers()
+        {
+            offers = Array.Empty<Offer>();
+            offeredNews = null;
+        }
 
         public static void AppendChoices(List<ChoiceData> choices)
         {
             ClearOffers();
             if (choices == null || !TryContext(out var context)) return;
-            var records = Build(context);
-            var current = new List<Offer>(3);
             // This is a UI revision, not gameplay randomness or saved discovery state.
             revision = revision == ulong.MaxValue ? 1 : revision + 1;
-            foreach (var record in records)
+            if (context.NodeID == "Start")
+            {
+                AppendTurnbankNews(choices, context);
+                return;
+            }
+            var current = new List<Offer>(3);
+            foreach (var record in Build(context))
             {
                 string token = record.Family + "|" + record.DestinationZoneID + "|" + revision;
                 current.Add(new Offer { Token = token, Source = context, Record = record });
@@ -58,7 +66,9 @@ namespace CavesOfOoo.Core
                     Text = record.Family == SpreadDiscoveryNotes.Pair
                         ? "Remember ditch-cutters (unconfirmed)"
                         : record.Family == SpreadDiscoveryNotes.Viper ? "Remember chalk-ring vipers (unconfirmed)"
-                        : record.Family == SpreadDiscoveryNotes.Wayhouse ? "Remember Turnbank wayhouse (unconfirmed)"
+                        : record.Family == SpreadDiscoveryNotes.Wayhouse
+                            ? (ReadTurnbankWord(context, out var visited, out _) && visited == record.DestinationZoneID
+                                ? "Remember the route to Turnbank" : "Remember Turnbank wayhouse (unconfirmed)")
                         : record.Family == SpreadDiscoveryNotes.PeatWorks ? "Remember peat-packing mallet (unconfirmed)"
                         : "Remember " + SpreadDiscoveryNotes.FieldPlaceName(record.Family) + " (unconfirmed)",
                     Target = "",
@@ -70,10 +80,15 @@ namespace CavesOfOoo.Core
 
         public static string AppendText(string original)
         {
-            if (!TryContext(out var context)) return original;
+            if (!TryContext(out var context) || context.NodeID == "Start") return original;
             string text = original ?? "";
             foreach (var record in Build(context))
+            {
                 text += (text.Length == 0 ? "" : "\n\n") + SpreadDiscoveryNotes.Describe(record);
+                if (record.Family == SpreadDiscoveryNotes.Wayhouse && ReadTurnbankWord(context, out var visited, out bool toldKey)
+                    && visited == record.DestinationZoneID)
+                    text += " " + WhatITellTravelers(toldKey);
+            }
             return text;
         }
 
@@ -112,8 +127,8 @@ namespace CavesOfOoo.Core
             var node = ConversationManager.CurrentNode;
             string conversationID = conversation?.ID;
             bool resident = ResidentNode(speaker, conversationID, node?.ID);
-            if (!((conversationID == "Scribe_1" && node?.ID == "WildernessReports")
-                || (conversationID == "Innkeeper_1" && node?.ID == "Rumors") || resident)) return false;
+            if (!((conversationID == "Scribe_1" && (node?.ID == "WildernessReports" || node?.ID == "Start"))
+                || (conversationID == "Innkeeper_1" && (node?.ID == "Rumors" || node?.ID == "Start")) || resident)) return false;
             var zone = speaker?.SpatialZone;
             var manager = WorldLocationContext.For(zone);
             if (zone == null || manager?.WorldMap == null || !SpreadDiscoveryNotes.CanonicalSurface(zone.ZoneID)

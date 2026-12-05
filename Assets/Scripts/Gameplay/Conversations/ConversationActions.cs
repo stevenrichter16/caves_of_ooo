@@ -148,6 +148,7 @@ namespace CavesOfOoo.Core
             RegisterRequired("AskSmithAboutGrove", (speaker, listener, topic) =>
                 RegionalRequestPart.CanAskSmithAboutGrove(speaker, listener, topic) ? null : "grove_referral_unavailable");
             RegisterRequired(SpreadDiscoveryReports.ActionName, SpreadDiscoveryReports.TryRemember);
+            RegisterRequired(SpreadDiscoveryReports.ShareNewsAction, SpreadDiscoveryReports.ShareTurnbankNews);
             RegisterRequired(RegionalGuidance.ActionName, (speaker, listener, id) => RegionalGuidance.TryRemember(SettlementRuntime.ActiveZone, speaker, listener, id));
 
             // Add a message to the game log
