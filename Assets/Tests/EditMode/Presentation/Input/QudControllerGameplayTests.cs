@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -57,6 +58,40 @@ namespace CavesOfOoo.Tests
             State(new GamepadState {leftStick=new Vector2(dx,-dy),rightTrigger=1});
             Assert.AreEqual((10+dx,10+dy),zone.GetEntityPosition(player)); Assert.Greater(turns.TickCount,tick);
         }
+
+        [Test]
+        public void TriggerStopsAtCrateAndAOpensTheIndicatedCratesMenu()
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(Resources.Load<TextAsset>("Content/Blueprints/Objects").text);
+            var crate = factory.CreateEntity("Crate");
+            Assert.True(zone.AddEntity(crate, 11, 10));
+            int hp = crate.GetPart<DestructiblePart>().HP;
+            int tick = turns.TickCount;
+            int energy = turns.GetEnergy(player);
+            var aim = new GamepadState { leftStick = Vector2.right };
+            State(aim);
+            State(new GamepadState { leftStick = Vector2.right, rightTrigger = 1 });
+            Assert.AreEqual("Normal", Mode);
+            StringAssert.Contains("press A", MessageLog.GetLast());
+            AssertUnharmed();
+
+            State(aim);
+            State(aim.WithButton(GamepadButton.South));
+            Assert.AreEqual("WorldActionMenuOpen", Mode);
+            Assert.AreSame(crate, input.WorldActionMenuUI.SelectedTarget);
+            Assert.AreSame(zone.GetEntityCell(crate), input.WorldActionMenuUI.SelectedCell);
+            AssertUnharmed();
+
+            void AssertUnharmed()
+            {
+                Assert.AreEqual(hp, crate.GetPart<DestructiblePart>().HP);
+                Assert.AreEqual((10, 10), zone.GetEntityPosition(player));
+                Assert.AreEqual(tick, turns.TickCount);
+                Assert.AreEqual(energy, turns.GetEnergy(player));
+            }
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void AttackConfirmationAcceptsAAndBCancels(bool accept)
         {
