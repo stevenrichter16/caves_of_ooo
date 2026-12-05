@@ -114,8 +114,9 @@ namespace CavesOfOoo.Tests
             Assert.True(revisit.Success, revisit.ErrorReason);
             Assert.AreSame(loadedGallery, revisit.NewZone);
             Assert.IsEmpty(loadedGallery.GetReadOnlyEntitiesWithPart<ContainerPart>().Single().GetPart<ContainerPart>().Contents);
-            StringAssert.DoesNotContain("hatchet", CinderholdPumpGallery.ArrivalHint(loadedGallery));
-            StringAssert.Contains("east passage", CinderholdPumpGallery.CribLead(loadedGallery));
+            string returnHint = CinderholdPumpGallery.ArrivalHint(loadedGallery);
+            StringAssert.DoesNotContain("hatchet", returnHint);
+            StringAssert.Contains("east passage", returnHint);
             Assert.AreEqual(1, loadedActor.GetPart<InventoryPart>().Objects.Count(i => i.BlueprintName == "Hatchet"));
             Assert.AreEqual(1, loadedWorld.GetConnections(loadedGallery.ZoneID).Count);
         }
