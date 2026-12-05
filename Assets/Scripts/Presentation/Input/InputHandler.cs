@@ -3638,18 +3638,10 @@ namespace CavesOfOoo.Rendering
             // Clearing is a real turn only on successful simulation mutation. The
             // generic inventory event path deliberately has no turn cost, so this
             // belongs beside Take/Break and cannot be dispatched through that path.
-            if (EndingSpine.IsWorldCommand(action.Command))
+            if (EndingSpine.IsWorldCommand(action.Command) || EndingRoutes.IsWorldCommand(action.Command))
             {
                 _inputState = _worldActionMenuReturnState;
-                OpenCircleChoice(target, action.Command);
-                return;
-            }
-            if (EndingRoutes.IsWorldCommand(action.Command))
-            {
-                if (EndingRoutes.TryWorldAction(target, PlayerEntity, CurrentZone, action.Command, out int routeCost) && routeCost > 0)
-                    EndTurnAndProcess();
-                _inputState = _worldActionMenuReturnState;
-                RequestZoneRedraw("Ending.Route");
+                OpenEndingChoice(target, action.Command);
                 return;
             }
             if (StillleafCustody.IsWorldCommand(action.Command))

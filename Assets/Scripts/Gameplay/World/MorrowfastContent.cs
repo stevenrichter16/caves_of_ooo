@@ -38,6 +38,8 @@ namespace CavesOfOoo.Core
             ConversationActions.RegisterRequired("MorrowfastExpedition", (speaker, player, command) =>
                 MorrowfastExpedition.TryConversation(speaker, player, command) ? null : "supply_errand_unavailable");
             ConversationPredicates.Register("IfMorrowfastExpeditionCan", MorrowfastExpedition.CanConversation);
+            ConversationPredicates.Register("IfFarraGroveDirections", FarraGroveDirections.CanAsk);
+            ConversationActions.RegisterRequired("FarraGroveDirections", FarraGroveDirections.Select);
             FactionManager.RegisterFaction("Stillcord");
             // Get initializes all shipped content before loading our additive definitions; never clear another registry.
             if (ConversationLoader.Get("Morrowfast_Hesta") == null) LoadConversations();

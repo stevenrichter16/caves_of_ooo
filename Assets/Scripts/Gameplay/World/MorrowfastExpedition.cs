@@ -84,7 +84,7 @@ namespace CavesOfOoo.Core
             return best;
         }
 
-        private static bool ValidConversation(Entity speaker, Entity player, out Zone zone)
+        internal static bool ValidConversation(Entity speaker, Entity player, out Zone zone)
         {
             zone = SettlementRuntime.ActiveZone;
             if (zone?.ZoneID != MorrowfastSceneRuntime.ZoneID || WorldLocationContext.For(zone) == null

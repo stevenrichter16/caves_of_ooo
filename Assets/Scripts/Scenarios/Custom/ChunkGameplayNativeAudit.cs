@@ -371,9 +371,13 @@ namespace CavesOfOoo.Scenarios.Custom
             Check("route_native_face_offers_both",Actions().Any(a=>a.Command==EndingRoutes.SealCommand)&&Actions().Any(a=>a.Command==EndingRoutes.GatherCommand)
                 &&Actions().Where(a=>EndingRoutes.IsWorldCommand(a.Command)).All(a=>a.Display.Length<=40),string.Join(" | ",Actions().Select(a=>a.Display)));
             yield return Capture("route-face-menu");
+            int beforeChoiceTick=input.TurnManager.TickCount;
             yield return SelectCommand(EndingRoutes.SealCommand);
+            Require(State()=="ControllerMenu"&&input.WorldActionMenuUI.HighlightedAction?.Display=="Leave the choice open"
+                &&EndingSpine.Enacted(player)==0&&input.TurnManager.TickCount==beforeChoiceTick,"The seal can be considered without paying a turn.");
             if(KeptRoute)
             {
+                yield return SelectEndingChoice("Yes, seal the Root");
                 double began=Time.realtimeSinceStartupAsDouble;
                 while(State()!="AnnouncementOpen"){Require(Time.realtimeSinceStartupAsDouble-began<5,"The Kept epilogue is announced natively.");yield return null;}
                 string epilogue=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(input.AnnouncementUI)??"";
@@ -388,9 +392,11 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             else
             {
-                Check("route_native_seal_refused_names_missing",EndingSpine.Enacted(player)==0&&MessageLog.GetRecent(3).Any(m=>m.Contains("you lack")),string.Join(" / ",MessageLog.GetRecent(3)));
+                string missing=EndingCardText();
+                Check("route_native_seal_refused_names_missing",EndingSpine.Enacted(player)==0&&missing.Contains("Missing from your pack")
+                    &&!Actions().Any(a=>a.Display=="Yes, seal the Root"),missing);
                 yield return Capture("route-face-refused");
-                if(State()=="WorldActionMenuOpen")yield return Tap(Key.Escape);Require(State()=="Normal","Face menu closes natively.");
+                yield return Tap(Key.Escape);Require(State()=="Normal","Face menu closes natively.");
             }
             yield return UseStairs(false,RootSiteBuilder.MouthZoneID);
             yield return Tap(Key.F12);Check("route_native_debug_restored",!DebugInvincibility.IsEnabled(player));
@@ -418,7 +424,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 yield return SelectCommand(EndingSpine.StrikeCommand);
                 Require(State()=="ControllerMenu"&&input.WorldActionMenuUI.HighlightedAction?.Display=="Leave the choice open","Consideration opens with the safe choice highlighted.");
                 Check("ending_native_adjacent_consideration",!Actions().Any(a=>a.Display=="Yes, bear the Strike")
-                    &&CircleCardText().Contains("far generation")&&CircleCardText().Contains("Stand on it to choose"));
+                    &&EndingCardText().Contains("far generation")&&EndingCardText().Contains("Stand on it to choose"));
                 yield return Tap(Key.Enter);
                 Check("ending_native_leave_choice_open",State()=="Normal"&&Position()==beside&&EndingSpine.Enacted(player)==0
                     &&input.TurnManager.TickCount==ticks&&input.TurnManager.GetEnergy(player)==energy);
@@ -446,11 +452,11 @@ namespace CavesOfOoo.Scenarios.Custom
             if(!clean)
             {
                 string firstOpen=StoryletPart.ClosureTitle(StoryletPart.Current.GetClosure(currentReading.OpenIds[0]));
-                string blocked=CircleCardText();
+                string blocked=EndingCardText();
                 Check("ending_native_practice_refused_names_open",EndingSpine.Enacted(player)==0
                     &&!Actions().Any(a=>a.Display=="Yes, name the world")&&blocked.Contains("fulfill or release")&&blocked.Contains(firstOpen),blocked);
                 yield return Capture("ending-practice-refused");
-                yield return SelectCircleChoice("Read the open promises");
+                yield return SelectEndingChoice("Read the open promises");
                 Require(State()=="AnnouncementOpen","The open promises can be inspected before the decision.");
                 string promises=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(input.AnnouncementUI);
                 Check("ending_native_open_promise_reader",currentReading.Descriptions.All(description=>promises.Contains(description)));
@@ -463,9 +469,9 @@ namespace CavesOfOoo.Scenarios.Custom
             Require(State()=="ControllerMenu"&&input.WorldActionMenuUI.HighlightedAction?.Display=="Leave the choice open"&&Actions().Any(a=>a.Display==confirm),
                 "The live eligible card offers a separate confirmation.");
             Check("ending_native_card_costs_nothing",EndingSpine.Enacted(player)==0&&input.TurnManager.TickCount==beforeTick
-                &&input.TurnManager.GetEnergy(player)==beforeEnergy&&player.GetIntProperty(WorldAmbience.TurnProperty)==beforeTurns,CircleCardText());
+                &&input.TurnManager.GetEnergy(player)==beforeEnergy&&player.GetIntProperty(WorldAmbience.TurnProperty)==beforeTurns,EndingCardText());
             yield return Capture("ending-seventh-menu");
-            yield return SelectCircleChoice(confirm);
+            yield return SelectEndingChoice(confirm);
             double began=Time.realtimeSinceStartupAsDouble;
             while(State()!="AnnouncementOpen"){Require(Time.realtimeSinceStartupAsDouble-began<5,"The epilogue is announced natively.");yield return null;}
             string epilogue=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(input.AnnouncementUI)??"";
@@ -494,10 +500,10 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             Require(input.WorldActionMenuUI.SelectedTarget==seventh&&!input.WorldActionMenuUI.SelectedCellIsPile,"The actual seventh is underfoot.");
         }
-        private string CircleCardText()=>string.Join(" ",(List<string>)typeof(WorldActionMenuUI).GetField("_statusLines",Private).GetValue(input.WorldActionMenuUI));
-        private IEnumerator SelectCircleChoice(string label)
+        private string EndingCardText()=>string.Join(" ",(List<string>)typeof(WorldActionMenuUI).GetField("_statusLines",Private).GetValue(input.WorldActionMenuUI));
+        private IEnumerator SelectEndingChoice(string label)
         {
-            Require(State()=="ControllerMenu","A circle decision card is open.");
+            Require(State()=="ControllerMenu","An ending decision card is open.");
             var row=Actions().SingleOrDefault(a=>a.Display==label);
             Require(row!=null,"The card visibly offers "+label);
             yield return SelectCommand(row.Command);

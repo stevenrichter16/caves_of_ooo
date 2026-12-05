@@ -172,31 +172,47 @@ namespace CavesOfOoo.Rendering
             else ControllerForceAttack(dx, dy);
         }
 
-        private void OpenCircleChoice(Entity target, string command)
+        private void OpenEndingChoice(Entity target, string command)
         {
-            if (!EndingSpine.TryConsider(target, PlayerEntity, CurrentZone, command, out var lines, out bool canEnact))
+            bool atRoot = EndingRoutes.IsWorldCommand(command);
+            List<string> lines;
+            bool canEnact;
+            bool available = atRoot
+                ? EndingRoutes.TryConsider(target, PlayerEntity, CurrentZone, command, out lines, out canEnact)
+                : EndingSpine.TryConsider(target, PlayerEntity, CurrentZone, command, out lines, out canEnact);
+            if (!available)
             {
                 MessageLog.Add("You can no longer consider that choice here.");
                 return;
             }
-            bool strike = command == EndingSpine.StrikeCommand;
+            var (title, confirmation) = command switch
+            {
+                EndingRoutes.GatherCommand => ("Letting the Choir in", "Yes, let the Choir in"),
+                EndingRoutes.SealCommand => ("Sealing the Root", "Yes, seal the Root"),
+                EndingSpine.StrikeCommand => ("Bearing the Strike", "Yes, bear the Strike"),
+                _ => ("Naming the world", "Yes, name the world")
+            };
             var choices = new List<(string, Action)> { ("Leave the choice open", null) };
             if (canEnact)
             {
-                choices.Add((strike ? "Yes, bear the Strike" : "Yes, name the world", () =>
+                choices.Add((confirmation, () =>
                 {
-                    if (EndingSpine.TryWorldAction(target, PlayerEntity, CurrentZone, command, out int cost) && cost > 0)
+                    int cost;
+                    bool enacted = atRoot
+                        ? EndingRoutes.TryWorldAction(target, PlayerEntity, CurrentZone, command, out cost)
+                        : EndingSpine.TryWorldAction(target, PlayerEntity, CurrentZone, command, out cost);
+                    if (enacted && cost > 0)
                         EndTurnAndProcess();
                     RequestZoneRedraw("Ending.Enact");
                 }));
             }
-            if (CavesOfOoo.Storylets.StoryletPart.Current.InspectLedger().Open > 0)
+            if (!atRoot && CavesOfOoo.Storylets.StoryletPart.Current.InspectLedger().Open > 0)
                 choices.Add(("Read the open promises", () =>
                 {
                     if (EndingSpine.TryReadChoices(target, PlayerEntity, CurrentZone, out var reading))
                         OpenDecisionReader("Open promises\n\n" + string.Join("\n\n", reading.Descriptions));
                 }));
-            OpenControllerMenu(strike ? "Bearing the Strike" : "Naming the world", choices, false, lines);
+            OpenControllerMenu(title, choices, false, lines);
         }
 
         private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true,

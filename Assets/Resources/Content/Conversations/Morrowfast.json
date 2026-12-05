@@ -736,6 +736,12 @@
               "Actions": []
             },
             {
+              "Text": "Whose word would you want heard about a cut in the roots?",
+              "Target": "GroveVoices",
+              "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "ask"}],
+              "Actions": [{"Key": "FarraGroveDirections", "Value": "ask"}]
+            },
+            {
               "Text": "I moved the spare supper stool onto clear floor.",
               "Target": "End",
               "Predicates": [
@@ -786,8 +792,30 @@
               "Predicates": [{"Key": "IfMorrowfastExpeditionCan", "Value": "accept"}],
               "Actions": [{"Key": "MorrowfastExpedition", "Value": "accept"}]
             },
+            {"Text": "Who could tell me what the Choir remembers?", "Target": "GroveVoices", "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "ask"}], "Actions": [{"Key": "FarraGroveDirections", "Value": "ask"}]},
             {"Text": "Back.", "Target": "Start", "Predicates": [], "Actions": []},
             {"Text": "Leave.", "Target": "End", "Predicates": [], "Actions": []}
+          ]
+        },
+        {
+          "ID": "GroveVoices",
+          "Text": "'I'd keep a place for anyone coming back, and leave them free to pass my door. Hesta's post is east of the north arch. Ask her what she's seen of people coming home, if she's on duty. I didn't see the iron cut. I'd leave the next piece in the ground. If you find a shrine fire in the fungal fields, ask a keeper what the roots felt. There's no blood price for a question.'",
+          "AllowEscape": true,
+          "Choices": [
+            {"Text": "Is there somewhere else to hear the Choir?", "Target": "GroveVault", "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "vault"}], "Actions": [{"Key": "FarraGroveDirections", "Value": "vault"}]},
+            {"Text": "I'll write down where to ask.", "Target": "Start", "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "surface-note"}], "Actions": [{"Key": "FarraGroveDirections", "Value": "surface-note"}]},
+            {"Text": "Back.", "Target": "Start"},
+            {"Text": "Leave.", "Target": "End"}
+          ]
+        },
+        {
+          "ID": "GroveVault",
+          "Text": "'Northeast of Morrowfast there's a sinkhole called the Deepest Cathedral. I've heard the Choir speaks in the vault, below the first ledges. That's two descents, and a dangerous climb back. I can't tell you who you'd find. I'd sooner wait for a keeper above ground, myself.'",
+          "AllowEscape": true,
+          "Choices": [
+            {"Text": "I'll note both ways of hearing the Choir.", "Target": "Start", "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "vault-note"}], "Actions": [{"Key": "FarraGroveDirections", "Value": "vault-note"}]},
+            {"Text": "Back.", "Target": "GroveVoices"},
+            {"Text": "Leave.", "Target": "End"}
           ]
         },
         {
@@ -830,6 +858,7 @@
           "Text": "'For me, yes. Attention to what shares a room. Other people here would describe it differently. No one has to use my words to sit at the table.'",
           "AllowEscape": true,
           "Choices": [
+            {"Text": "Whose word would you hear about the roots?", "Target": "GroveVoices", "Predicates": [{"Key": "IfFarraGroveDirections", "Value": "ask"}], "Actions": [{"Key": "FarraGroveDirections", "Value": "ask"}]},
             {
               "Text": "Back.",
               "Target": "Start",
