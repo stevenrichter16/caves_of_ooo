@@ -68,9 +68,11 @@ namespace CavesOfOoo.Core
             {
                 case "decline-register": return resident == "north-guard-east" || resident == "north-guard-west";
                 case "accept-return": return resident == "north-guard-east" && Available(ReturnQuestId);
-                case "eddens-account": return resident == "edden-brack" && Active(ReturnQuestId) && !Flag(actor, EddenConsent);
+                case "eddens-account": return resident == "edden-brack"
+                    && (Available(ReturnQuestId) || (Active(ReturnQuestId) && !Flag(actor, EddenConsent)));
                 case "report-return": return resident == "north-guard-east" && Active(ReturnQuestId) && Flag(actor, EddenConsent);
-                case "refuse-return": return resident == "north-guard-east" && Active(ReturnQuestId);
+                case "refuse-return": return Active(ReturnQuestId) && (resident == "north-guard-east"
+                    || (resident == "edden-brack" && Flag(actor, EddenConsent)));
                 case "accept-bell": return resident == "north-guard-west" && Available(BellQuestId);
                 case "report-bell": return resident == "north-guard-west" && Active(BellQuestId) && Flag(actor, BellWorked);
                 case "refuse-bell": return resident == "north-guard-west" && Active(BellQuestId);
@@ -88,12 +90,23 @@ namespace CavesOfOoo.Core
             switch (command)
             {
                 case "decline-register": MessageLog.Add("The watchkeeper steps aside. The northern arch is open; no name, payment, or favor is owed."); return true;
-                case "accept-return": Start(ReturnQuestId); StoryletPart.Current.SetGiver(ReturnQuestId, speaker, SettlementRuntime.ActiveZone); if (Flag(actor, EddenConsent)) Finish(ReturnQuestId, "account", actor); MessageLog.Add("Ask Edden, here in Morrowfast, whether he wants Hesta told he is safe. Bring back only what he permits."); return true;
+                case "accept-return":
+                    // A new promise to Hesta requires asking Edden afresh, including
+                    // after a lost giver was renounced through the general ledger.
+                    actor.SetIntProperty(EddenConsent, 0);
+                    StartReturnWith(speaker);
+                    MessageLog.Add("Ask Edden, here in Morrowfast, whether he wants Hesta told he is safe. Bring back only what he permits.");
+                    return true;
                 case "eddens-account":
+                    if (!Active(ReturnQuestId)) StartReturnWith(speaker);
                     actor.SetIntProperty(EddenConsent, 1); Finish(ReturnQuestId, "account", actor);
-                    MessageLog.Add("Edden: 'Tell her I am safe. That is all I am asking you to carry.'"); return true;
+                    MessageLog.Add("Edden: 'Hesta keeps watch on the east side of the northern arch. Tell her I am safe. That is all.'");
+                    return true;
                 case "report-return": return Complete(ReturnQuestId, actor, "Hesta erases the open notch. 'Safe. I can let that be the whole sentence.'");
-                case "refuse-return": return Refuse(ReturnQuestId, actor, "You release the promise. Hesta accepts that Edden's account is his to give.");
+                case "refuse-return":
+                    return Refuse(ReturnQuestId, actor, speaker.GetPart<MorrowfastResidentPart>().ResidentId == "edden-brack"
+                        ? "Edden folds his cuff back. 'All right. I'll speak for myself when I'm ready.'"
+                        : "You release the promise. Hesta accepts that Edden's account is his to give.");
                 case "accept-bell": Start(BellQuestId); StoryletPart.Current.SetGiver(BellQuestId, speaker, SettlementRuntime.ActiveZone); if (Flag(actor, BellDiagnosed)) Finish(BellQuestId, "cord", actor); if (Flag(actor, BellWorked)) Finish(BellQuestId, "bell", actor); MessageLog.Add("Examine the reserve cord inside the southwest rope shop, then work at the northern arch. Fire clay or prepared lining clay makes a quiet sleeve. Leaving the clapper bare costs no material."); return true;
                 case "report-bell": return Complete(BellQuestId, actor, "Nemm checks the bell's new voice. The setting remains yours to change at the arch.");
                 case "refuse-bell": return Refuse(BellQuestId, actor, "You leave the bell work to the watch. Any work already done remains in place.");
@@ -107,6 +120,11 @@ namespace CavesOfOoo.Core
         }
         private static void Start(string quest)
         { StoryletPart.Current.StartQuest(new QuestState { QuestId = quest, CurrentStageIndex = 0, EnteredStageAtTurn = TurnManager.Active?.TickCount ?? 0 }); }
+        private static void StartReturnWith(Entity speaker)
+        {
+            Start(ReturnQuestId);
+            StoryletPart.Current.SetGiver(ReturnQuestId, speaker, SettlementRuntime.ActiveZone);
+        }
         private static void Finish(string quest, string objective, Entity actor) { if (Active(quest)) StoryletPart.Current.FinishObjective(quest, objective, actor); }
         private static bool Complete(string quest, Entity actor, string text)
         {

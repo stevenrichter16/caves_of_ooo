@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Hesta keeps a finger on an unfinished notch. 'North is the Felling. The arch is open. I can give you the path's cautions, if you want them.'",
+          "Text": "Hesta balances her slate on the crook of her arm. 'North is the Felling. The arch is open. I can give you the path's cautions, if you want them.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -17,7 +17,23 @@
             {
               "Text": "What is the unfinished notch?",
               "Target": "Notch",
-              "Predicates": [],
+              "Predicates": [
+                {
+                  "Key": "IfNotQuestCompleted",
+                  "Value": "MorrowfastReturnNotch"
+                }
+              ],
+              "Actions": []
+            },
+            {
+              "Text": "May I see where Edden's notch was?",
+              "Target": "Erased",
+              "Predicates": [
+                {
+                  "Key": "IfQuestCompleted",
+                  "Value": "MorrowfastReturnNotch"
+                }
+              ],
               "Actions": []
             },
             {
@@ -118,6 +134,25 @@
             },
             {
               "Text": "I will leave his account to him.",
+              "Target": "Start",
+              "Predicates": [],
+              "Actions": []
+            },
+            {
+              "Text": "Leave.",
+              "Target": "End",
+              "Predicates": [],
+              "Actions": []
+            }
+          ]
+        },
+        {
+          "ID": "Erased",
+          "Text": "Hesta tips the slate toward you. A thumb-wide smudge is all that's left of the line. 'I saw him in the square and still kept that mark open. You brought me his word. I rubbed it out.'",
+          "AllowEscape": true,
+          "Choices": [
+            {
+              "Text": "Back.",
               "Target": "Start",
               "Predicates": [],
               "Actions": []
@@ -784,13 +819,49 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Edden is mending a torn cuff in the southern square. 'If Hesta sent you, I am not missing. I am sitting.'",
+          "Text": "Edden draws the thread through his torn cuff. 'Walked far enough today,' he says. 'Think I will finish this bit sitting down.'",
           "AllowEscape": true,
           "Choices": [
             {
               "Text": "What would you like Hesta told?",
               "Target": "Account",
-              "Predicates": [],
+              "Predicates": [
+                {
+                  "Key": "IfNotQuestCompleted",
+                  "Value": "MorrowfastReturnNotch"
+                },
+                {
+                  "Key": "IfNotMorrowfastCan",
+                  "Value": "refuse-return"
+                }
+              ],
+              "Actions": []
+            },
+            {
+              "Text": "I need to leave your message with you.",
+              "Target": "End",
+              "Predicates": [
+                {
+                  "Key": "IfMorrowfastCan",
+                  "Value": "refuse-return"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "MorrowfastAction",
+                  "Value": "refuse-return"
+                }
+              ]
+            },
+            {
+              "Text": "Hesta rubbed out the notch. I gave her just the one sentence.",
+              "Target": "Heard",
+              "Predicates": [
+                {
+                  "Key": "IfQuestCompleted",
+                  "Value": "MorrowfastReturnNotch"
+                }
+              ],
               "Actions": []
             },
             {
@@ -845,6 +916,25 @@
         {
           "ID": "Quiet",
           "Text": "'Thank you. It is possible to return somewhere without being ready to be received by the whole place at once.'",
+          "AllowEscape": true,
+          "Choices": [
+            {
+              "Text": "Back.",
+              "Target": "Start",
+              "Predicates": [],
+              "Actions": []
+            },
+            {
+              "Text": "Leave.",
+              "Target": "End",
+              "Predicates": [],
+              "Actions": []
+            }
+          ]
+        },
+        {
+          "ID": "Heard",
+          "Text": "'Just the one?' Edden looks up from the cuff. 'Good. I can finish this in peace, then.' He bites the thread off short.",
           "AllowEscape": true,
           "Choices": [
             {
