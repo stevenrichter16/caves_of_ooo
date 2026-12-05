@@ -84,17 +84,18 @@ namespace CavesOfOoo.Core
             part.LastZoneX = srcCell.X;
             part.LastZoneY = srcCell.Y;
             EnsureWorldMapTravelCostPart(player);
+            var oz = zoneManager as OverworldZoneManager;
+            if (oz?.WorldMap?.SpreadGeography != null && player.GetIntProperty("SpreadMap.ReadMapHint") == 0)
+            {
+                MessageLog.Add("Up to three marks show major terrain. [L] inspect all terrain, [Esc] back to travel. Move onto a cell to enter it.");
+                player.SetIntProperty("SpreadMap.ReadMapHint", 1);
+            }
             WorldMapCompanions.SetOut(player, part, currentZone, zoneManager);
 
             // Discovery becomes visible on this return, even when the map
             // was cached before the visit. Failed ascents reveal nothing.
-            if (zoneManager is OverworldZoneManager oz && oz.WorldMap != null)
+            if (oz?.WorldMap != null)
             {
-                if (oz.WorldMap.SpreadGeography != null && player.GetIntProperty("SpreadMap.ReadMapHint") == 0)
-                {
-                    MessageLog.Add("Up to three marks show major terrain. [L] inspect all terrain, [Esc] back to travel. Move onto a cell to enter it.");
-                    player.SetIntProperty("SpreadMap.ReadMapHint", 1);
-                }
                 oz.WorldMap.MarkVisited(wx, wy);
                 new WorldMapZoneBuilder(oz.WorldMap).RefreshAppearance(worldMap);
                 HeldFixtureReader.OnMapOpened(oz, wx, wy);
