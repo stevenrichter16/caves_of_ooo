@@ -15,3 +15,5 @@ Both new characters were saved in Cinderhold at 2:20 a.m. CST on the same gamepl
 | 137 | [Turn 570, beside Darret](elder-137/3b95f44ff53d47b697eb7a7d8258876f/) | 40/40 HP, 12 drams, bog sap and the blank grimoire. Accepted The Drowned Level. [Player journal](../willow/PLAYER.txt) |
 
 The seed-137 return includes a pre-frame recall question from 4:45 a.m. Chicago. The seed-84 save is available for an unprompted return from 6:00 a.m. These are the registered earliest times. [Outward journeys and return protocol](../HOMECOMING.md)
+
+Willow’s original buyer returned to the remembered river for lining clay, then to Cinderhold and its workshop chest. [After learning the rite, turn 950](willow-workshop/3b95f44ff53d47b697eb7a7d8258876f/) · [Journal](../willow-back/PLAYER.txt)
