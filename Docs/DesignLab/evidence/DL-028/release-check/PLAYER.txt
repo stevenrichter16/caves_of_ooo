@@ -1,0 +1,35 @@
+2026-12-05T17:19:39+00:00 | Source-informed release check on the staged signed Desktop standalone, source 27b6ade078e31d659c4b4ace06aed7e95c0f5afc. Native executable SHA-256 911e40ec555e795aa9b33fbd48c06bf99ac7e949934cf5f122327cc432780b2d.
+2026-12-05T17:19:39+00:00 | Continue independent holt profile from DL-027/dl27-slate/return-replay/1ed8c1d7000a4a14bad759948c5dd678, turn 3790, Overworld.6.6.0. Quick.sav.gz SHA-256 86f909c8be8ae8687aac8ec10bc55632572a393133a8970c59674443b0ba198b; Quick.json SHA-256 48458d20a7722bed76c0198767e1580c07f64274bd27998b512a38b0f08fd002.
+2026-12-05T17:19:52+00:00 | Continue the older testimony and approach the scribe at the storehouse. | Keys c
+2026-12-05T17:19:59+00:00 | The old log still says the stores are intact. Ask Holt what he counted. | Keys right c down c
+2026-12-05T17:20:03+00:00 | The first reply asks to see the counted crates. Select it. | Keys a
+2026-12-05T17:20:07+00:00 | Holt answers at the old store. Let him finish his account. | holt-clarifies.jpg
+2026-12-05T17:20:11+00:00 | Three seasons ago; the sacks here cannot establish a present balance. Look at the Field Notes alongside the older entry. | Keys a q tab | holt-field-notes.jpg
+2026-12-05T17:20:15+00:00 | Both the old Cinderhold testimony and the new clarification are present as separate entries. End this private process.
+2026-12-05T17:20:19+00:00 | Continue independent maren profile from DL-028/directed/consent-replay/1ed8c1d7000a4a14bad759948c5dd678, turn 3840, Overworld.6.6.0. Quick.sav.gz SHA-256 1be47bd07bab6bb1ed3309a245bec48da634a02df25fd425d98890fbc1d47f13; Quick.json SHA-256 dbd4fa00fae3d73008a9fcda31358f7a7e8b0b7d62fcca2de64579f6a5b2c692.
+2026-12-05T17:20:27+00:00 | Continue the older save with a still-open invitation beside Maren. | Keys c
+2026-12-05T17:20:30+00:00 | Inspect Maren’s adjacent actions before changing the invitation. | Keys c right
+2026-12-05T17:20:33+00:00 | The read row is present from the old save. Chat first and ask whether I may still read it. | Keys c c
+2026-12-05T17:20:37+00:00 | Select May I still read the dispatch? | Keys c
+2026-12-05T17:20:41+00:00 | Choose Fold it away. Reopen her adjacent actions to check the offered read has gone. | Keys b c right | folded-actions.jpg
+2026-12-05T17:20:45+00:00 | The full menu has chat and examine, and no read row. Request another invitation. | Keys c
+2026-12-05T17:20:48+00:00 | Ask about one shipment, accept the offer, then inspect Maren again. | Keys c a c right
+2026-12-05T17:20:53+00:00 | The rapid inputs opened the merchant trade screen while the offer was appearing. Close it and check the current conversation. | Keys esc
+2026-12-05T17:20:56+00:00 | Use the adjacent chat again. | Keys c right c
+2026-12-05T17:21:00+00:00 | Ask to check one shipment. | Keys c
+2026-12-05T17:21:03+00:00 | Ask Maren to hold it open. | Keys a
+2026-12-05T17:21:07+00:00 | Maren offers the tally again. Read it through her adjacent action. | Keys c right r | restored-page.jpg
+2026-12-05T17:21:11+00:00 | One paid upland dispatch and a blank balance. Ask Maren what the load bought. | Keys enter c right c
+2026-12-05T17:21:15+00:00 | Select the paid-mark question. | Keys c
+2026-12-05T17:21:20+00:00 | Maren says meal first, then lamp oil. Ask how I will know Corvin. | Keys b
+2026-12-05T17:21:24+00:00 | She describes an elder who knots thread. Return to her questions and ask for the actual direction. | Keys a
+2026-12-05T17:21:28+00:00 | Ask Maren: Have you seen Corvin? | Keys e
+2026-12-05T17:21:31+00:00 | Read her complete reply before attempting the walk. | corvin-direction.jpg
+2026-12-05T17:21:44+00:00 | She last saw him in the southeast walking northwest, and says he usually works in the south. I know the southern building from prior directed play and will check the elder there. | Keys esc left up*4 left*23
+2026-12-05T17:21:54+00:00 | Step through the north opening of the southern building and approach the elder. | Keys left*13 down*6 right*4 c right
+2026-12-05T17:22:03+00:00 | Ordinary adjacent interaction identifies Corvin, elder, with chat and examine available. | recognized-corvin.jpg
+2026-12-05T17:22:06+00:00 | Check the ordinary examine description on the recognized elder. | Keys x
+2026-12-05T17:22:11+00:00 | Examine itself shows generic elder, creature and flesh. Check the available conversation with that recognized target. | Keys enter c right c
+2026-12-05T17:22:15+00:00 | His greeting identifies Corvin Thresker with the knot. Report only the one paid dispatch. | Keys d
+2026-12-05T17:22:22+00:00 | Corvin accepts one load and will ask what the money bought. Finish the private check. | Keys a
+2026-12-05T17:23:05+00:00 | Staged release contents after play (SHA-256): Resources/Data/Managed/CavesOfOoo.dll 2049e0a35888a345c6b796c83aad64b29325be2f5e47785ddcfe6fcc8777eb03, Resources/Data/resources.assets 5565f78e034e1796b0a781eb603e6104690183edb5296b035138b1158099de9f, _CodeSignature/CodeResources 89ca4f6138f150029fc47a21c28ebbbde565eeeb6179904c336ebef9822dbe93. The two private native processes have terminated.
