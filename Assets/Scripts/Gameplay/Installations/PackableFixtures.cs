@@ -227,7 +227,7 @@ namespace CavesOfOoo.Core
                     guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
                 else if (Kind == CampKinds.Box)
-                    guide.How.Add("In your pack, Set down lists the directions with room beside you. Use clear wild ground or a marked loading verge.");
+                    guide.How.Add("Select the box in your pack to see where you can set down a cache. Use clear wild ground or a marked loading verge.");
                 else if (!pumpIntake && Kind != CampKinds.Tray && Kind != CampKinds.FishTrap && Kind != CampKinds.Trough)
                     guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");
