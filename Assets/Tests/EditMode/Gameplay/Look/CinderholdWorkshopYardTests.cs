@@ -34,7 +34,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("No fire-moss is visible", Examine());
             Assert.IsFalse(bed.Objects.Contains(patch));
             apron.IsVisible = false;
-            Assert.IsNull(CinderholdWorkshopYard.Describe(town, apron));
+            StringAssert.DoesNotContain("forge yard", CellStatusReadout.GroundLine(town, apron) ?? "");
         }
 
         [Test]
@@ -47,9 +47,9 @@ namespace CavesOfOoo.Tests
             var bed = town.GetEntityCell(patch);
             var outside = town.GetCell(bed.X + 2, bed.Y);
             outside.Explored = outside.IsVisible = bed.Explored = bed.IsVisible = true;
-            Assert.IsNull(CinderholdWorkshopYard.Describe(town, outside));
+            StringAssert.DoesNotContain("forge yard", CellStatusReadout.GroundLine(town, outside) ?? "");
             Assert.True(town.RemoveEntity(town.GetReadOnlyEntities().Single(e => e.BlueprintName == "SmithAnvil")));
-            Assert.IsNull(CinderholdWorkshopYard.Describe(town, bed));
+            StringAssert.DoesNotContain("forge yard", CellStatusReadout.GroundLine(town, bed) ?? "");
         }
     }
 }
