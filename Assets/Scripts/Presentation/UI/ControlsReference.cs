@@ -21,11 +21,13 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
+        private const string ChartOutlines = "The cyan outline marks your cell. The yellow outline marks the cell you are inspecting. When you inspect your own cell, yellow sits inside cyan.";
         private const string MapLegend = "The regional chart shows the surface chunks and towns in your current region. Open the whole overworld to see terrain and towns across a regional border. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. Each kind of mark has a fixed slot in every cell. A wave in the upper right means the chunk contains a river. Its banks may lie anywhere in the chunk. Find the banks, paths and rows on foot.";
-        private const string WalkMap = "Amber = you. Arrows move.\n[Shift+T] Find town\n[Shift+period] Enter your cell\n";
+        private const string WalkMap = "Cyan = you. Arrows move.\n[Shift+T] Find town\n[Shift+period] Enter your cell\n";
         private const string MarkSlots = "Marks have fixed slots by type.\nTerrain can lie anywhere here.";
         private const string ReadMap = "Up to 3 marks. [L] All terrain\n" + MarkSlots;
-        private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n[Shift+T] Find town\n";
+        private const string CursorKey = "Cyan = you   Yellow = cursor";
+        private const string CursorMap = CursorKey + "\n[Arrows] Inspect   [Esc] Travel\n[F1] Help   [Shift+T] Find town\n";
         private const string GroundKey = "Bright=on foot  Hatch=uncharted";
         private const string RoofMap = GroundKey + "\nRoof = village    [V] Compact\n[Shift+V] World terrain & towns";
         private const string WorldTerrainMap = GroundKey + "\nWorld terrain / roof = village\n[V] Compact   [Shift+V] Region";
@@ -37,13 +39,13 @@ namespace CavesOfOoo.Rendering
             bool worldwide = chart == WorldChartView.DetailedOverworld;
             if (controller)
             {
-                const string padLook = "Stick moves cyan cursor.\n[B] Travel   [LS click] Find town";
+                const string padLook = CursorKey + "\n[Stick] Inspect   [B] Travel\n[LS click] Find town";
                 if (looking)
                 {
                     if (compact) return padLook;
                     return surveyed ? padLook + "\n" + GroundKey + "\n" + MarkSlots : padLook + "\n" + GroundKey;
                 }
-                const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n[LS click] Find town\n";
+                const string padWalk = "Cyan = you. LS + RT move. D-pad down enters your cell.\n[LS click] Find town\n";
                 if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: world terrain.";
                 const string padRead = "Up to 3 marks. Right stick: Look for all terrain.\n" + MarkSlots;
                 const string padWorld = padWalk + GroundKey + "\nWorld terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
@@ -93,7 +95,7 @@ namespace CavesOfOoo.Rendering
         {
             const string cursor = "Look\n\nArrows or WASD move the inspection cursor. A period returns it to your traveler. Enter opens the actions at the inspected cell. Esc leaves Look.";
             if (!chart) return cursor;
-            const string travel = "\n\nThe amber cell is your location. The cyan outline marks the cell you are inspecting. Shift+T finds a town by name. Choosing it moves the inspection cursor. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press Shift+period (>) to enter that cell.";
+            const string travel = "\n\n" + ChartOutlines + " Shift+T finds a town by name. Choosing it moves the inspection cursor. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press Shift+period (>) to enter that cell.";
             return surveyed ? cursor + travel + "\n\n" + MapLegend : cursor + travel;
         }
 
@@ -118,7 +120,7 @@ namespace CavesOfOoo.Rendering
             lines.Add("At save/death prompts: A continue/load; X new game/restart. At character selection: D-pad browse, A begin.");
             lines.Add("");
             foreach (var row in Bindings) lines.Add(row.Key + " - " + row.What);
-            lines.Add("\n" + MapLegend);
+            lines.Add("\n" + ChartOutlines + " " + MapLegend);
             lines.Add("\nInside inventory: / search names; F1 selected item/craft details; F2 current effects. Escape first exits search.");
             lines.Add("Inside loot and trade: F1 selected item details. Reading is free; Escape returns to the same selection.");
             lines.Add("Skills and abilities: D full details. Ability manager: P optional rite preview, then direction when requested.");
@@ -132,7 +134,7 @@ namespace CavesOfOoo.Rendering
             log("── Controls ──");
             for (int i = 0; i < Bindings.Length; i++)
                 log($"{Bindings[i].Key} — {Bindings[i].What}");
-            log(MapLegend);
+            log(ChartOutlines + " " + MapLegend);
         }
 
         /// <summary>The glanceable first-boot text: core keys, the

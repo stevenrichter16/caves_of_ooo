@@ -99,11 +99,11 @@ namespace CavesOfOoo.Rendering
             float chartWidth = CurrentZone?.ZoneID == WorldMap.WorldMapZoneID && _flatCamera?.CurrentZone == CurrentZone
                 ? _flatCamera.DetailedMapCellWidth : 0f;
             _spreadSymbols?.SetVisible(chartWidth > 0f && !Paused);
-            _spreadSymbols?.UpdateLocation(!Paused && WorldMap.IsWorldMapZoneID(CurrentZone?.ZoneID) ? CurrentZone : null, PlayerEntity);
             if ((active || chartWidth > 0f) && _flatProjection == null && _tilemap.GetComponentInParent<Grid>() != null)
                 _flatProjection = new FlatPixelWorldProjection(_tilemap, _flatCamera, ResetProjectedViews);
             if (active || chartWidth > 0f) _flatProjection?.Apply(active, Paused, chartWidth);
             else { _flatProjection?.Dispose(); _flatProjection = null; }
+            _spreadSymbols?.UpdateLocation(!Paused && WorldMap.IsWorldMapZoneID(CurrentZone?.ZoneID) ? CurrentZone : null, PlayerEntity);
             if (_envSpriteRenderer != null) _envSpriteRenderer.FlatPixelGreyboxEnabled = active;
             _entityVisualRenderer?.SetFlatPixelMode(active);
             _entityVisualRenderer?.SetPresentationVisible(!Paused

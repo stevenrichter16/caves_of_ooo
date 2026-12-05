@@ -267,9 +267,30 @@ namespace CavesOfOoo.Tests
             renderer.RenderZone();
             Assert.AreNotSame(paperBeforeExploring, paper.GetTile(pos), "Explored surface supplies the chunk drawing.");
             Assert.That(paper.GetTransformMatrix(pos).lossyScale.x, Is.EqualTo(detailedPitch.x).Within(.001f));
-            var cellHighlight = renderer.transform.parent.Find("Traveler cell").GetComponent<SpriteRenderer>();
-            Assert.True(cellHighlight.enabled);
-            Assert.AreEqual(centerWorld, cellHighlight.transform.position);
+            var cellHighlight = renderer.transform.parent.Find("Traveler cell").GetComponent<LineRenderer>();
+            var lookHighlight = renderer.transform.parent.Find("WorldCursor").GetComponent<LineRenderer>();
+            Assert.IsNull(cellHighlight.GetComponent<SpriteRenderer>());
+            void AssertOutline(LineRenderer outline, Color color, Vector3Int tile)
+            {
+                Assert.True(outline.enabled && outline.loop);
+                Assert.AreEqual(4, outline.positionCount);
+                Assert.AreEqual((Color32)color, (Color32)outline.startColor);
+                Assert.AreEqual((Color32)color, (Color32)outline.endColor);
+                var middle = (outline.GetPosition(0) + outline.GetPosition(2)) * .5f;
+                Assert.That(Vector2.Distance(middle, main.GetCellCenterWorld(tile)), Is.LessThan(.0001f));
+            }
+
+            void AssertOverlappingOutlines()
+            {
+                InvokeNonPublic(renderer, "LateUpdate");
+                AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
+                AssertOutline(lookHighlight, QudColorParser.BrightYellow, pos);
+                float strokeRadii = (cellHighlight.widthMultiplier + lookHighlight.widthMultiplier) * .5f;
+                var gap = lookHighlight.GetPosition(0) - cellHighlight.GetPosition(0);
+                Assert.Greater(Mathf.Min(gap.x, gap.y), strokeRadii, "Both strokes need space on the occupied cell.");
+            }
+            AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
+            Assert.False(lookHighlight.enabled);
             Assert.AreSame(player, zone.GetCell(x, y).GetTopVisibleObject(), "Gameplay still owns the real traveler.");
             var disclosedTownArt = paper.GetTile(pos);
             townName.Visible = false;
@@ -283,7 +304,7 @@ namespace CavesOfOoo.Tests
             EntireWorldFits();
             if (width > height) Assert.Less(grid.cellSize.x, detailedPitch.x);
             Assert.False(paper.gameObject.activeSelf);
-            Assert.True(cellHighlight.enabled && cellHighlight.gameObject.activeInHierarchy);
+            AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
             follow.ToggleMapOverview();
             renderer.RenderZone();
             follow.SnapToPlayer();
@@ -294,6 +315,9 @@ namespace CavesOfOoo.Tests
             input.ZoneRenderer = renderer;
             input.CameraFollow = follow;
             Assert.True((bool)InvokeNonPublic(input, "EnterLookMode"));
+            AssertOverlappingOutlines();
+            follow.ToggleMapOverview();
+            AssertOverlappingOutlines();
             follow.ToggleDetailedOverworld();
             renderer.RenderZone();
             follow.SnapToPlayer();
@@ -306,7 +330,9 @@ namespace CavesOfOoo.Tests
             for (int i = 0; i < 4; i++) InvokeNonPublic(input, "MoveLookCursor", -1, -1);
             Assert.AreEqual(new Vector2Int(otherX, otherY), follow.OverrideZoneCell);
             Assert.AreEqual((x, y), zone.GetEntityPosition(player));
-            Assert.AreEqual(centerWorld, cellHighlight.transform.position);
+            InvokeNonPublic(renderer, "LateUpdate");
+            AssertOutline(lookHighlight, QudColorParser.BrightYellow, other);
+            AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
             follow.ToggleMapOverview();
             Assert.AreEqual(WorldChartView.CompactOverworld, follow.ChartView);
             follow.ToggleDetailedOverworld();
@@ -326,7 +352,7 @@ namespace CavesOfOoo.Tests
             var (edgeZoneX, edgeZoneY) = WorldMap.WorldCellToZoneCell(edgeX, edgeY);
             Assert.AreEqual(new Vector2Int(edgeZoneX, edgeZoneY), follow.OverrideZoneCell);
             Assert.AreEqual((x, y), zone.GetEntityPosition(player));
-            Assert.AreEqual(centerWorld, cellHighlight.transform.position, "Look does not move the traveler highlight.");
+            AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
             AssertChartCellPick(renderer, camera, main, edgeX, edgeY);
             Assert.False(renderer.ScreenToLookCell(camera.WorldToScreenPoint(main.GetCellCenterWorld(other)), camera, out _, out _));
             var resized = new RenderTexture(1366, 768, 16);
@@ -337,6 +363,8 @@ namespace CavesOfOoo.Tests
             AssertChartCellPick(renderer, camera, main, edgeX, edgeY);
             Assert.AreEqual(new Vector2Int(edgeZoneX, edgeZoneY), follow.OverrideZoneCell);
             InvokeNonPublic(input, "ExitLookMode");
+            Assert.False(lookHighlight.enabled);
+            AssertOutline(cellHighlight, QudColorParser.BrightCyan, pos);
             Assert.False(follow.HasOverrideTarget);
             var back = camera.WorldToViewportPoint(main.GetCellCenterWorld(centerTile));
             Assert.That(back.x, Is.InRange(.01f, .99f));

@@ -53,10 +53,12 @@ namespace CavesOfOoo.Rendering
         private BiomeType? sheetBiome;
         private Vector3 sheetPitch;
         private Tile margin;
-        private SpriteRenderer traveler;
+        private readonly WorldCursorRenderer cursor;
+        private LineRenderer traveler;
 
-        public SpreadMapSymbols(Tilemap main, Tilemap background)
+        public SpreadMapSymbols(Tilemap main, Tilemap background, WorldCursorRenderer cursor)
         {
+            this.cursor = cursor;
             worldBackground = background != null ? background.GetComponent<TilemapRenderer>() : null;
             previousBackgroundOrder = worldBackground != null ? worldBackground.sortingOrder : -1;
             layer = AddLayer(main, "Regional map symbols", 4);
@@ -193,23 +195,8 @@ namespace CavesOfOoo.Rendering
             var (wx, wy) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
             if (wx >= 0 && sheetWorld != null && sheetBiome.HasValue && sheetWorld.GetBiome(wx, wy) != sheetBiome.Value)
                 Paint(zone, sheetWorld, player, wholeWorld: false);
-            if (traveler == null)
-            {
-                var go = new GameObject("Traveler cell");
-                go.layer = layer.gameObject.layer;
-                go.transform.SetParent(layer.transform.parent, false);
-                traveler = go.AddComponent<SpriteRenderer>();
-                var bands = layer.GetComponent<TilemapRenderer>();
-                traveler.sortingLayerID = bands.sortingLayerID;
-                // Leave the terrain ink above the amber wash.
-                traveler.sortingOrder = bands.sortingOrder - 1;
-                traveler.sprite = MakeLocationHighlight();
-            }
-            var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
-            traveler.transform.position = layer.GetCellCenterWorld(pos);
-            var size = layer.layoutGrid.cellSize;
-            traveler.transform.localScale = new Vector3(size.x, size.y * TileWidth / TileHeight, 1f);
-            traveler.enabled = true;
+            if (traveler == null) traveler = cursor.CreateMapLocationOutline();
+            cursor.DrawChartOutline(traveler, cell, QudColorParser.BrightCyan, inside: false);
         }
 
         internal static bool DisclosedVillage(Cell cell, WorldMap map, int wx, int wy)
@@ -223,18 +210,6 @@ namespace CavesOfOoo.Rendering
                     && render?.Visible == true && render.RenderString == "!") return true;
             }
             return false;
-        }
-
-        private static Sprite MakeLocationHighlight()
-        {
-            var pixels = new Color32[TileWidth * TileHeight];
-            var wash = new Color32(253, 183, 67, 75);
-            var underline = new Color32(255, 192, 79, 255);
-            for (int y = 0; y < TileHeight; y++)
-                for (int x = 0; x < TileWidth; x++)
-                    pixels[y * TileWidth + x] = y >= 2 && y < 7 && x >= 5 && x < TileWidth - 5
-                        ? underline : wash;
-            return MakeSprite(pixels, TileWidth, TileHeight, TileWidth);
         }
 
         // Unexplored ground retains the region hatch. The only spatial detail
@@ -407,12 +382,7 @@ namespace CavesOfOoo.Rendering
             if (margin != null) ReleaseTile(margin);
             if (outsideRegion != null) Release(outsideRegion.gameObject);
             if (worldBackground != null) worldBackground.sortingOrder = previousBackgroundOrder;
-            if (traveler != null)
-            {
-                Release(traveler.sprite.texture);
-                Release(traveler.sprite);
-                Release(traveler.gameObject);
-            }
+            if (traveler != null) Release(traveler.gameObject);
             if (layer != null) Release(layer.gameObject);
             if (paper != null) Release(paper.gameObject);
         }

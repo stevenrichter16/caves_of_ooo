@@ -1221,7 +1221,7 @@ namespace CavesOfOoo.Rendering
                     var map = WorldLocationContext.For(CurrentZone)?.WorldMap;
                     if (map != null)
                     {
-                        _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap);
+                        _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap, _worldCursorRenderer);
                         if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
                         _spreadSymbols.Paint(CurrentZone, map, PlayerEntity, _mapFollow?.ChartView == WorldChartView.DetailedOverworld);
                         _spreadSymbols.UpdateLocation(CurrentZone, PlayerEntity);

@@ -52,11 +52,11 @@ namespace CavesOfOoo.Rendering
             _landingRenderer.widthMultiplier=0.12f;_landingRenderer.sortingOrder=8;
             _landingRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;_landingRenderer.receiveShadows=false;
             _landingRenderer.sharedMaterial=_lineRenderer.sharedMaterial;_landingRenderer.enabled=false;
-            _throwPath=MakeThrowLine(parent,renderLayer,"ThrowRoute",false);
-            for(int i=0;i<_throwAreas.Length;i++)_throwAreas[i]=MakeThrowLine(parent,renderLayer,"ThrowArea"+i,true);
+            _throwPath=MakeLine(parent,renderLayer,"ThrowRoute",false);
+            for(int i=0;i<_throwAreas.Length;i++)_throwAreas[i]=MakeLine(parent,renderLayer,"ThrowArea"+i,true);
         }
 
-        LineRenderer MakeThrowLine(Transform parent,int layer,string name,bool loop)
+        LineRenderer MakeLine(Transform parent,int layer,string name,bool loop)
         {
             var go=new GameObject(name);go.transform.SetParent(parent,false);go.layer=layer;
             var line=go.AddComponent<LineRenderer>();line.loop=loop;line.useWorldSpace=true;line.positionCount=loop?4:0;
@@ -117,41 +117,54 @@ namespace CavesOfOoo.Rendering
             _vaultActor=null;_landingRenderer.enabled=false;LandingCell=new Vector2Int(-1,-1);
             CurrentCell = new Vector2Int(state.X, state.Y);
             bool mapLook = state.Mode == WorldCursorMode.Look && WorldMap.IsWorldMapZoneID(_currentZone.ZoneID);
-            _lineRenderer.widthMultiplier = mapLook ? 0.14f : 0.08f;
-            CurrentColor = mapLook ? new Color32(95, 236, 255, 255) : GetCursorColor(cell, player);
+            if (mapLook)
+            {
+                CurrentColor = QudColorParser.BrightYellow;
+                DrawChartOutline(_lineRenderer, cell, CurrentColor, inside: player != null && cell == _currentZone.GetEntityCell(player));
+                return;
+            }
 
-            _lineRenderer.startColor = CurrentColor;
-            _lineRenderer.endColor = CurrentColor;
-            _lineRenderer.enabled = true;
-
-            Vector3Int tileCell = new Vector3Int(state.X, Zone.Height - 1 - state.Y, 0);
-            Vector3 worldMin = _tilemap != null
-                ? _tilemap.CellToWorld(tileCell)
-                : new Vector3(state.X, Zone.Height - 1 - state.Y, 0f);
-            Vector3 worldMax = _tilemap != null
-                ? _tilemap.CellToWorld(tileCell + new Vector3Int(1, 1, 0))
-                : worldMin + Vector3.one;
-
-            float minX = worldMin.x;
-            float maxX = worldMax.x;
-            float minY = worldMin.y;
-            float maxY = worldMax.y;
-
-            _lineRenderer.SetPosition(0, new Vector3(minX, minY, -0.1f));
-            _lineRenderer.SetPosition(1, new Vector3(maxX, minY, -0.1f));
-            _lineRenderer.SetPosition(2, new Vector3(maxX, maxY, -0.1f));
-            _lineRenderer.SetPosition(3, new Vector3(minX, maxY, -0.1f));
+            _lineRenderer.widthMultiplier = 0.08f;
+            CurrentColor = GetCursorColor(cell, player);
+            DrawOutline(_lineRenderer, state.X, state.Y, CurrentColor, depth: -0.1f);
         }
 
-        private void DrawOutline(LineRenderer line,int x,int y,Color color,float inset=0)
+        internal LineRenderer CreateMapLocationOutline()
         {
-            var cell=new Vector3Int(x,Zone.Height-1-y,0);
-            var min=_tilemap!=null?_tilemap.CellToWorld(cell):new Vector3(x,Zone.Height-1-y,0);
-            var max=_tilemap!=null?_tilemap.CellToWorld(cell+new Vector3Int(1,1,0)):min+Vector3.one;
-            var boundsMin=min;min=Vector3.Lerp(boundsMin,max,inset);max=Vector3.Lerp(max,boundsMin,inset);
-            line.startColor=color;line.endColor=color;line.enabled=true;
-            line.SetPosition(0,new Vector3(min.x,min.y,-.15f));line.SetPosition(1,new Vector3(max.x,min.y,-.15f));
-            line.SetPosition(2,new Vector3(max.x,max.y,-.15f));line.SetPosition(3,new Vector3(min.x,max.y,-.15f));
+            var line = MakeLine(_lineRenderer.transform.parent, _lineRenderer.gameObject.layer, "Traveler cell", true);
+            line.sortingOrder = _lineRenderer.sortingOrder;
+            return line;
+        }
+
+        internal void DrawChartOutline(LineRenderer line, Cell cell, Color color, bool inside)
+        {
+            // Scale both strokes and the gap with the shorter side of the current chart cell.
+            var tile = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+            var min = _tilemap != null ? _tilemap.CellToWorld(tile) : (Vector3)tile;
+            var max = _tilemap != null ? _tilemap.CellToWorld(tile + new Vector3Int(1, 1, 0)) : min + Vector3.one;
+            float side = Mathf.Min(max.x - min.x, max.y - min.y);
+            line.widthMultiplier = side * 0.075f;
+            var inset = new Vector3(1f, 1f, 0f) * (side * (inside ? 0.19f : 0.045f));
+            DrawOutline(line, min + inset, max - inset, color);
+        }
+
+        private void DrawOutline(LineRenderer line, int x, int y, Color color, float inset = 0f, float depth = -0.15f)
+        {
+            var cell = new Vector3Int(x, Zone.Height - 1 - y, 0);
+            var min = _tilemap != null ? _tilemap.CellToWorld(cell) : (Vector3)cell;
+            var max = _tilemap != null ? _tilemap.CellToWorld(cell + new Vector3Int(1, 1, 0)) : min + Vector3.one;
+            var padding = (max - min) * inset;
+            DrawOutline(line, min + padding, max - padding, color, depth);
+        }
+
+        private static void DrawOutline(LineRenderer line, Vector3 min, Vector3 max, Color color, float depth = -0.15f)
+        {
+            line.startColor = line.endColor = color;
+            line.enabled = true;
+            line.SetPosition(0, new Vector3(min.x, min.y, depth));
+            line.SetPosition(1, new Vector3(max.x, min.y, depth));
+            line.SetPosition(2, new Vector3(max.x, max.y, depth));
+            line.SetPosition(3, new Vector3(min.x, max.y, depth));
         }
 
         public void Clear()

@@ -82,12 +82,14 @@ namespace CavesOfOoo.Tests
             zone.ZoneID = "Overworld.-1.8.0";
             Assert.IsNull(Hint());
             zone.ZoneID = WorldMap.WorldMapZoneID;
+            StringAssert.Contains("Cyan = you", Hint());
             StringAssert.Contains("[Shift+period] Enter your cell", Hint());
             StringAssert.Contains("3 marks", Hint());
             StringAssert.Contains("fixed slots by type", Hint());
             StringAssert.Contains("[Shift+V] World terrain & towns", Hint());
             f.State("LookMode");
-            StringAssert.Contains("cursor", Hint().ToLowerInvariant());
+            StringAssert.Contains("Yellow = cursor", Hint());
+            StringAssert.Contains("Cyan = you", Hint());
             StringAssert.Contains("travel", Hint().ToLowerInvariant());
             StringAssert.Contains("anywhere", Hint());
             StringAssert.DoesNotContain("enter", Hint().ToLowerInvariant());
@@ -102,6 +104,9 @@ namespace CavesOfOoo.Tests
         public void FullHelpExplainsCrowdedAndSparseTerrain()
         {
             string guide = ControlsReference.BuildReaderText();
+            StringAssert.Contains("cyan outline marks your cell", guide);
+            StringAssert.Contains("yellow outline marks the cell you are inspecting", guide);
+            StringAssert.Contains("yellow sits inside cyan", guide);
             StringAssert.Contains("up to three terrain marks", guide);
             StringAssert.Contains("Look lists all major terrain", guide);
             StringAssert.Contains("Shift+V", guide);
