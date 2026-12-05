@@ -8,3 +8,5 @@ Fresh Classic edition-3 characters on Unity gameplay `f22df42987a018606979f88677
 | 137 | [Gantry save](seed-137/0724a16fdb29490a9680122a25834f2f/) | [Ground](../technical/paper-137/gantry-ground.png) · [Spread](../technical/paper-137/gantry-region.png) · [World terrain](../technical/paper-137/world-terrain.png) |
 
 Both outward travelers reached Cinderhold at dusk. [84, town square after reading, turn 700](cedar-square/cf8a243e2e74464a8588b678d9971449/) · [137, packed road after a viper encounter, turn 840](rye-town/0724a16fdb29490a9680122a25834f2f/) · [What they chose](../FINAL-JOURNEYS.md)
+
+Cedar's original seed-84 save resumed in Cinderhold, reached the remembered ford and stopped on its stones on turn 770. [Return save](cedar-ford/cf8a243e2e74464a8588b678d9971449/) · [Recall and subsequent actions](../cedar-back/PLAYER.txt)

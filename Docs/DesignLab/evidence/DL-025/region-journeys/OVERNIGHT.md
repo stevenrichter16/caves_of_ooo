@@ -1,8 +1,16 @@
 # Overnight builder checkpoint
 
-Updated December 5 at **4:20 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
+## Resume here · 4:47 a.m. Chicago
 
-## Where the work stands
+**Objective and boundary.** DL-025 is the Gantry–Cinderhold journey and a later return using learned geography. This builder owns the isolated lab checkout and the two private stations until 8:00 a.m. Chicago (14:00 UTC). The frozen Outing 50 and paused companion campaign have separate saves.
+
+**Current state.** Published `4131e9034` returns new games to edition 3. Published trial edition 4 retains its landfall for old trial games. The signed Desktop release is `3fb946e40`. The marked Editor and trial private app have `7ee26f531`. Two final-world travelers reached Cinderhold, a third learned the dry way around the ford, and Rowan’s remembered directions led a different reader to the crate. [Continuous journeys](ENTRY-JOURNEYS.md) · [Original and experimental banks](BANK-LANDING.md) · [Directions](OVERLAND.md)
+
+**Active work.** Compare a truthful local river readout with the original center landing. At the experiment’s genuine ford every inspected channel tile said “Puddle of water.” The new bank did not fix that. The six-seed technical census and both trial saves are retained. Four additional native companion cases exposed an older ordering problem: the first chart hint displaced Hallun’s departure sentence at the bottom of the log. The builder is checking a message-order change. Current native gate produced XML for 1,716 named cases. The 1,621 prior results match; the four companion cases are among 95 additional cases. Save positions and generation remain unchanged by the message ordering.
+
+**Next action.** Finish human-readable local water identification; compare ordinary on-foot inspections on 84/137 and a real incidental puddle, then resume the final worlds through Continue. Willow has their original edition-2 character in the verification Editor. Cedar finished their original return at the ford and left their saved character there. Rye is registered for 05:05; subsequent return times and profile instructions are below. Two readers have now voluntarily searched for the drover’s carved token. Elm left the search after visiting Sill, Cedar tried picking it up on the ford. Preserve the words and outcomes before testing any story change. [Elm’s return](ASH-AND-FEN.md) · [Cedar’s journal](cedar-back/PLAYER.txt)
+
+## Earlier checkpoints
 
 - The regional sheet shows the actual surface chunks of the traveler’s region. V opens the compact world, Shift+V the terrain chart, L inspects and Shift+T finds a town. The traveler and Look cursor use separate colors. The seed-84 and seed-137 charts on edition 3 matched all eight corresponding edition-2 full-screen captures. [Regional report](README.md) · [Technical results](technical/README.md)
 - On earlier release `7d485de01` the same river-seeking player went north on 137 to the drover’s letter, and west on 84 to a genuine ford. They crossed two actual boundaries on each journey. On `cfd876a90` a different traveler on 137 sought timber and met Nerrel. On 84 their counterpart took berries and a sword and left a frost tonic they hoped to find again. [Matched grounds](CROSSING.md) · [Release walks and saves](OVERLAND.md)
