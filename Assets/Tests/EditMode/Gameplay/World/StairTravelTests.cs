@@ -36,6 +36,7 @@ namespace CavesOfOoo.Tests
         {
             var s = new Entity { ID = $"s{x}_{y}", BlueprintName = down ? "StairsDown" : "StairsUp" };
             s.AddPart(new RenderPart { DisplayName = down ? "stairs down" : "stairs up" });
+            s.AddPart(new PhysicsPart { Solid = false });
             if (down) s.AddPart(new StairsDownPart()); else s.AddPart(new StairsUpPart());
             zone.AddEntity(s, x, y);
             return s;
@@ -57,6 +58,88 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════
         //   Finding the stairs
         // ════════════════════════════════════════════════════════════
+
+        [TestCase(false, -6, -1, "Up stairs 6 west, 1 north.")]
+        [TestCase(true, 2, 3, "Down stairs 2 east, 3 south.")]
+        [TestCase(false, 0, -2, "Up stairs 2 north.")]
+        [TestCase(true, -1, 0, "Down stairs 1 west.")]
+        [TestCase(false, 0, 0, "Up stairs underfoot.")]
+        public void DangerNamesTheVisibleRequestedStairFromCurrentFooting(bool down, int dx, int dy, string bearing)
+        {
+            var zone = Floored();
+            var you = Walker(zone, 12, 10);
+            var stairs = Stairs(zone, 12 + dx, 10 + dy, down);
+            var cell = zone.GetEntityCell(stairs);
+            cell.IsVisible = cell.Explored = true;
+            string message = StairTravel.DangerMessage(zone, you, cell, down);
+            StringAssert.StartsWith(bearing, message);
+            StringAssert.Contains("climb", message.ToLowerInvariant());
+        }
+
+        [TestCase("fog")]
+        [TestCase("unexplored")]
+        [TestCase("hidden stairs")]
+        [TestCase("wrong direction")]
+        [TestCase("removed stairs")]
+        public void HiddenOrStaleDestinationGivesOnlyTheManualClimbAdvice(string condition)
+        {
+            var zone = Floored();
+            var you = Walker(zone, 12, 10);
+            var stairs = Stairs(zone, 6, 9, down: false);
+            var cell = zone.GetEntityCell(stairs);
+            cell.IsVisible = condition != "fog";
+            cell.Explored = condition != "unexplored";
+            stairs.GetPart<RenderPart>().Visible = condition != "hidden stairs";
+            if (condition == "removed stairs") Assert.IsTrue(zone.RemoveEntity(stairs));
+            var other = Stairs(zone, 12, 11, down: false);
+            var otherCell = zone.GetEntityCell(other);
+            otherCell.IsVisible = otherCell.Explored = true;
+            Assert.AreEqual("Danger stops the automatic walk. You can still climb from the stairs.",
+                StairTravel.DangerMessage(zone, you, cell, goingDown: condition == "wrong direction"));
+        }
+
+        [Test]
+        public void StartingAndInterruptingUseTheActualWalkTargetWithoutPayingForTheRefusal()
+        {
+            using var scope = new HotbarSaveFixture(true, false);
+            var zone = Floored();
+            var you = Walker(zone, 10, 10);
+            you.Tags["Faction"] = "Villagers";
+            var input = scope.Input;
+            input.CurrentZone = zone;
+            input.PlayerEntity = you;
+            var turns = new TurnManager();
+            input.TurnManager = turns;
+            turns.AddEntity(you);
+            turns.ProcessUntilPlayerTurn();
+            var stair = Stairs(zone, 16, 10, down: false);
+            var destination = zone.GetEntityCell(stair);
+            destination.IsVisible = destination.Explored = true;
+            var beast = FarBeast(zone, 9, 8);
+            var use = typeof(CavesOfOoo.Rendering.InputHandler).GetMethod("TryUseStairs", HotbarSaveFixture.Flags);
+            var step = typeof(CavesOfOoo.Rendering.InputHandler).GetMethod("StepStairTravel", HotbarSaveFixture.Flags);
+            int before = turns.TickCount;
+            use.Invoke(input, new object[] { false });
+            StringAssert.StartsWith("Up stairs 6 east.", MessageLog.GetLast());
+            Assert.AreEqual(before, turns.TickCount);
+            Assert.AreEqual((10, 10), zone.GetEntityPosition(you));
+
+            Assert.IsTrue(zone.RemoveEntity(beast));
+            use.Invoke(input, new object[] { false });
+            var from = zone.GetEntityCell(you);
+            Assert.AreNotEqual((10, 10), (from.X, from.Y));
+            // A newly available closer stair must not replace the still active destination in the warning.
+            var closer = Stairs(zone, from.X, from.Y + 1, down: false);
+            var closerCell = zone.GetEntityCell(closer);
+            closerCell.Explored = closerCell.IsVisible = true;
+            FarBeast(zone, 9, 8);
+            before = turns.TickCount;
+            Assert.AreEqual(false, step.Invoke(input, null));
+            Assert.AreEqual(StairTravel.DangerMessage(zone, you, destination, false), MessageLog.GetLast());
+            Assert.AreNotEqual(StairTravel.DangerMessage(zone, you, closerCell, false), MessageLog.GetLast());
+            Assert.AreSame(from, zone.GetEntityCell(you));
+            Assert.AreEqual(before, turns.TickCount);
+        }
 
         [Test]
         public void ItFindsTheStairsYouAskedFor()
