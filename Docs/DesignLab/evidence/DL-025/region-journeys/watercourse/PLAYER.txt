@@ -1,0 +1,45 @@
+Directed unfamiliar river search; gameplay d1a927bd908b6073c8c753e8d1103240b19cc514, seed 84, edition 2. Campfire save at tick 640, 40 HP. Asked to find a river for a future walk and decide what to do on foot. No bearings, prior photograph, menu coaching, region names, or ground coordinates. Can stop at will.
+
+2026-12-05T06:03:29+00:00
+Frame: view-001.png
+
+2026-12-05T06:03:35+00:00
+I expect the world map to show water near this town. I want to look for a winding river.
+Keys: LeftShift+Comma
+Frame: view-002.png
+
+2026-12-05T06:03:40+00:00
+I expect the larger terrain map with towns to let me compare the surroundings and find a river-shaped trail.
+Keys: LeftShift+V
+Frame: view-003.png
+
+2026-12-05T06:03:46+00:00
+The little blue curving marks just southeast of town might be water. I expect the legend to tell me which mark means river.
+Keys: L
+Frame: view-004.png
+
+2026-12-05T06:03:53+00:00
+I expect the cursor to tell me what that blue mark one square directly south of town is.
+Keys: DownArrow
+Frame: view-005.png
+
+2026-12-05T06:04:01+00:00
+The Spread directly south of Cinderhold has river and stone ford in its terrain listing. I choose it because it is close and a ford sounds like an accessible stretch to walk from.
+Escape should leave inspection, down should travel south from town, and greater-than should put me on foot at the ford.
+Keys: Escape DownArrow LeftShift+Period
+Frame: view-006.png
+
+2026-12-05T06:04:13+00:00
+On foot I see a narrow band of repeated bright blue ripples running from upper left to lower right. A patch of pale stones crosses it, with reeds in a much wider green-blue area. That looks like the river at the ford, although the floodplain extends offscreen. I would follow the ripples southeast.
+I expect southeast steps to take me along the visible line of water beside the stones.
+Keys: Numpad3 Numpad3 Numpad3
+Frame: view-007.png
+
+2026-12-05T06:04:22+00:00
+Past the stones I expect the blue channel to continue southeast. I will walk toward its bank to see if I can keep using the edge as a guide.
+Keys: Numpad3 Numpad3 Numpad3 RightArrow RightArrow RightArrow
+Frame: view-008.png
+
+2026-12-05T06:04:33+00:00
+At the lower end of the stones I got Wet and the focus said Drenched in water. The ripples still lead southeast beyond the crossing. I would come back here for a river walk and stay on their southwest side to keep dry. I can find this spot again from Cinderhold, so I stop here.
+Frame: view-009.png

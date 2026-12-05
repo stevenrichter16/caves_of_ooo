@@ -13,3 +13,13 @@ Before the resumed frame, the coordinator asked what place they remembered and h
 - **Preserve** the pale marker beside the fork. It let the traveler recognize their planting from the village entrance.
 - **Problem observed** The fire still treated the calmed snake as a reason to refuse sleep. The traveler gave up on that fire and went to Gantry.
 - **Next check** On the planned third outing, see whether the traveler follows their stated interest in a cloak and haft for Gantry’s guest-cloth and notices loose grain if it appears. Their closing thought was “I could check my patch at the northern fork on both legs.” Grain pickup and cloth repair remain unverified. [Closing response](north-fork/PLAYER.txt)
+
+## What they did after the next Continue
+
+On `0aff9d993`, the same character Continued at tick 1550 and stopped at tick 2490 with 40/40 HP. The traveler received the keyboard with no recap or assigned purpose. Before seeing a frame they named the cloak and haft for the guest-cloth. They opened their pack, read a recipe book and traveled to the ford for wood. A real timber tree required a sound hatchet. They left the tree standing and tried Gantry’s traders. Neither stall had the items they sought. [Their first action](north-fork-later/view-001.png) · [What the tree required](north-fork-later/view-038.png) · [Kesset’s stock](north-fork-later/view-066.png)
+
+Kesset asked for two sheaves. “I can use my own crop, and my last seed can grow beside it.” The conversation then identified ripe rows immediately north of Gantry. “I can deliver those today and let my Cinderhold crop grow.” They went to the northwest waterline, calmed a snake, harvested the two rows and returned to the same counter by dawn. The six-dram payment raised their purse from 55 to 61. This was the same below-threshold pair of rows that earlier travelers had passed or harvested. [Commission](north-fork-later/view-074.png) · [Changed plan](north-fork-later/view-076.png) · [Ripe row](north-fork-later/view-087.png) · [Delivery](north-fork-later/view-104.png) · [Full journal](north-fork-later/PLAYER.txt)
+
+The Cinderhold crop was still a reason they gave for a later visit. This outing established that a familiar place could support a new decision even when the player did something else. Its final crop stage was unseen.
+
+**Preserve** the chance to act on different knowledge of the same chunk. The public chart described a wet, wooded road; the merchant knew where the two ripe sheaves were. **Problem observed**: the traveler spent a shopping trip looking for a hatchet at two stalls without finding one. **Next check**: on a later unrecapped visit, see whether the traveler pursues the repair, their crop, or the paid commission’s aftermath.

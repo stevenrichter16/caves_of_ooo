@@ -8,3 +8,5 @@ Use gameplay `0aff9d993d3aaebc1f404a99bf7111cb16b65595`. Each of these new Class
 For an unfamiliar participant, offer only this purpose: “You are in Gantry. Visit Cinderhold and learn where food grows for a future journey. Take the trip as you see fit.” Offer their own notes when they return.
 
 For reproduction, open the map on the surface with **Shift+,**. **V** opens the compact overworld. **Shift+V** opens the full terrain sheet. **L** moves an inspection cursor. Leave Look with **Esc**, move the traveler and use **Shift+.** to enter the occupied cell. On the seed-84 start, compare Look west and north before going on foot. To see the cross-border drawing immediately, use either [campfire save](../final-replay/) on this build. Earlier characters on the same saved geological edition retain their own exploration.
+
+The older planter continued through three sessions to tick 2490 and handed over two local sheaves in Gantry. [Planter after delivery](planter-at-kesset/0c66facd585d4b17b786113164a8e628/) · [Three outings](../NORTH-FORK.md). This is a different character from either new Gantry start above.
