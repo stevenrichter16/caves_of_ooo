@@ -279,6 +279,7 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(document);
             var directions = document.Sections.Single(section => section.Text?.Contains("southwest corner") == true);
             StringAssert.Contains("arrange pickup with the weaponsmith", directions.Text);
+            StringAssert.Contains("4 sound salvaged timber", directions.Text);
 
             if (outcome == "authority changed")
             {
