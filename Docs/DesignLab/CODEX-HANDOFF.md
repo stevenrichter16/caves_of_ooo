@@ -24,9 +24,13 @@ Read live guidance and issue #14 at safe checkpoints. Keep a resumable handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder in progress · The notice at the worked yard (DL-030)
+## Builder in progress · A reader at Tally (DL-031)
 
-Lark followed the old notice and stopped beside Nerrel at turn 6570 with 11 drams, after mistaking a campfire for the workshop yard. The revised candidate `1ccc142e1` is built. The public board gives a route from the well, local paving reports visible growth, and the actual smith can show a current flame quench without a purchase. Two independent private native sessions are active in the owning chat: the same Lark returning on the marked Editor and an unfamiliar traveler in the staged release from turn 1140. The installed Desktop build remains `b3f7f7229` pending final checks. Resume by reading the [campaign record](DL-030.md) and its turn-6570 checkpoint. Reviewer directive 2026-12-05-B is acknowledged. The 20-minute continuation and December 6, 10 a.m. Central cutoff remain in force.
+Fallow bought the Concord’s contract, traveled to ask about its erased clause, and left Tally with a wayhouse report instead of an answer. The later crop and Turnbank save are protected as a separate continuation. The [campaign record](DL-031.md) identifies two actual replays, the competing opportunities and first native comparison. Current signed Desktop and verification Editor gameplay source `362105f7b`. The builder follows directive 2026-12-05-B and checks the live reviewer channel at safe milestones. Authorization ends December 6 at 10 a.m. Central.
+
+## Builder result · The notice at the worked yard (DL-030)
+
+Dale gathered and sold the last three mats, returned to find two mats and a real flame-quenched sword, and kept their 36 drams. The revised trade header then made both facts readable before scrolling. Lark recognized the spent site after a marsh detour and left to do Farra a favor. Birch followed the found board, chose loose hand delivery and kept their only dram when the yard proved bare. The signed, installed `362105f7b` passed 255 native checks, and all three characters have separate replay copies. [Short report, raw play, screenshots and build](evidence/DL-030/README.md).
 
 ## Builder result · Passing the storehouse (DL-029)
 
