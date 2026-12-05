@@ -1533,6 +1533,20 @@ namespace CavesOfOoo.Rendering
             var cell = CurrentZone.GetEntityCell(PlayerEntity);
             if (cell == null) return;
 
+            if (CinderholdPumpGallery.TryUse(PlayerEntity, CurrentZone, goingDown, ZoneManager, out var gallery))
+            {
+                if (gallery.Success)
+                {
+                    HandleZoneTransition(gallery);
+                    MessageLog.Add(goingDown
+                        ? "You climb into the pump gallery. The tool crib is east. Steam hisses in the short crosscut; the upper drift goes around it. The ladder behind you leads home."
+                        : "You climb out beside Cinderhold's mine pump.");
+                    EndTurnAndProcess();
+                }
+                else MessageLog.Add(gallery.ErrorReason);
+                return;
+            }
+
             if (HelmwoodPassages.HasPassage(cell))
             {
                 var passage = HelmwoodPassages.TryTravel(PlayerEntity, CurrentZone, goingDown, ZoneManager);

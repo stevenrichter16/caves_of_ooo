@@ -263,7 +263,7 @@ namespace CavesOfOoo.Core
         // Automatic arrivals must not place actors in a sealed interior.
         // Tags survive save/load and are checked beneath any dropped objects.
         // Ordinary walking and restoration deliberately do not use this rule.
-        private static bool CanArrive(Zone zone, Entity actor, int x, int y)
+        internal static bool CanArrive(Zone zone, Entity actor, int x, int y)
         {
             if (zone == null) return false;
             // Keep the ordinary one-cell arrival contract. Opted-in shapes

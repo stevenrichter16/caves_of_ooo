@@ -108,6 +108,13 @@ namespace CavesOfOoo.Core
             if (WorldMap.IsWorldMapZoneID(zoneID))
                 return CreateWorldMapPipeline();
 
+            if (zoneID == CinderholdPumpGallery.Gallery)
+            {
+                var gallery = new ZoneGenerationPipeline();
+                gallery.AddBuilder(new CinderholdPumpGallery());
+                return gallery;
+            }
+
             if (!WorldMap.IsOverworldZoneID(zoneID))
                 return base.GetPipelineForZone(zoneID);
 
@@ -1308,7 +1315,7 @@ namespace CavesOfOoo.Core
             }
             return accepted;
         }
-        protected override bool CanUnloadZone(string zoneID) => !LairStacks.RetainOnUnload(this, zoneID)
+        protected override bool CanUnloadZone(string zoneID) => zoneID != CinderholdPumpGallery.Gallery && !LairStacks.RetainOnUnload(this, zoneID)
             && !CivilianAidPart.RetainSillFavor(this, zoneID)
             && zoneID != CartHarnessPart.Site
             && !GleanersDistrict.Retain(zoneID)

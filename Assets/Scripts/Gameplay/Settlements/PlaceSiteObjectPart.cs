@@ -78,7 +78,8 @@ namespace CavesOfOoo.Core
                 return site.Stage >= RepairStage.StableRepair ? "Mended and working. The sealed consignment is still here for withdrawal."
                     : site.Stage == RepairStage.TemporarilyPurified ? "The sealed shipment balances the pans. A separate temporary patch also holds."
                     : "The Exchange’s sealed filter-sand parcel balances the cracked pans. Local traders use their working rate.";
-            if (site.Stage >= RepairStage.StableRepair) return "Mended, and working.";
+            if (site.Stage >= RepairStage.StableRepair) return "Mended, and working." +
+                (CinderholdPumpGallery.LadderHint(ParentEntity) is string ladder ? " " + ladder : "");
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
             return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "");
@@ -125,10 +126,12 @@ namespace CavesOfOoo.Core
             var data = Data; var site = Site; if (data == null || site == null) return;
             if (ContractStatus != null) return;
             bool bonded = BondedParcel(context.Zone ?? ParentEntity?.SpatialZone) != null;
+            string ladder = CinderholdPumpGallery.LadderHint(ParentEntity);
+            if (ladder != null) guide.How.Add(ladder + " The crew left a timber hatchet in the east tool crib. The upper drift skirts the steam.");
             if (bonded) guide.How.Add("Stand beside the pans to withdraw the sealed shipment. It goes to your pack, or to your feet if the pack is full.");
             if (site.Stage >= RepairStage.StableRepair)
             {
-                if (!data.OffersShelteredRest && !bonded) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
+                if (!data.OffersShelteredRest && !bonded && ladder == null) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
                 return;
             }
             guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
@@ -159,6 +162,7 @@ namespace CavesOfOoo.Core
             if (ContractStatus is string booked) { lines.Add(booked); return; }
             string left = Remaining(site);
             lines.Add("The " + data.Name + (Plural ? " are " : " is ") + StateWord(site) + (left == "" || bonded ? "." : " (" + left + ")."));
+            if (CinderholdPumpGallery.LadderHint(ParentEntity) is string hint) lines.Add(hint);
             if (bonded && left != "") lines.Add("Separate patch: " + left + ".");
             if (site.Stage >= RepairStage.StableRepair) return;
             AddFix(lines, "Mend for good: ", data.Lasting, context.Viewer);
