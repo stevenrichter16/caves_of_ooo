@@ -1,0 +1,25 @@
+{
+  "baseline": "e68741c2f",
+  "candidate": "6e48e3d37",
+  "matched_without_rename": 1734,
+  "explicit_edition_2_argument": {
+    "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(84,\"Overworld.6.8.0\")": "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(84,\"Overworld.6.8.0\",2)",
+    "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(137,\"Overworld.7.6.0\")": "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(137,\"Overworld.7.6.0\",2)"
+  },
+  "additional_passing_cases": [
+    "CavesOfOoo.Tests.CinderholdApproachTests.ContinueKeepsTheEditionForVisitedAndUnvisitedApproaches(5)",
+    "CavesOfOoo.Tests.DroversTallyTests.ContinueKeepsTheCarriedCopyAndTheEditionOfUnseenGround(4)",
+    "CavesOfOoo.Tests.DroversTallyTests.ContinueKeepsTheCarriedCopyAndTheEditionOfUnseenGround(5)",
+    "CavesOfOoo.Tests.DroversTallyTests.IncompleteEditionsAreRejectedByTheCatalog(\"after offering\",\"\")",
+    "CavesOfOoo.Tests.DroversTallyTests.IncompleteEditionsAreRejectedByTheCatalog(\"at camp\",\"\")",
+    "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(137,\"Overworld.7.6.0\",3)",
+    "CavesOfOoo.Tests.DroversTallyTests.NewEditionKeepsEveryGroundOwnerAndPlacement(84,\"Overworld.6.8.0\",3)",
+    "CavesOfOoo.Tests.SpreadWaterLookTests.ContinueKeepsThePhysicalRiverOwnerInEachPlannedEdition(5,6,7)"
+  ],
+  "totals": {
+    "total": 1744,
+    "passed": 1689,
+    "failed": 49,
+    "inconclusive": 6
+  }
+}
