@@ -1,0 +1,29 @@
+{
+  "private": {
+    "identifier": "com.stevenrichter.cavesofooo.northjourney",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "9902171510e09027ffcc1b7d336e981a84f9d28f879935f9755c52dc547d5805",
+    "signature": "verified --strict --deep"
+  },
+  "release": {
+    "identifier": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "9902171510e09027ffcc1b7d336e981a84f9d28f879935f9755c52dc547d5805",
+    "signature": "verified --strict --deep"
+  },
+  "build_source": "687ca418abc060364b17d537d6b1602e85194675",
+  "last_gameplay_change": "427d7e2bcdb26c0f41010e394a9c8d456d26da2e",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "previous_installed_gameplay": "c72f4a2a6c3d8b5c4237022400d8af43fe4e1cd1",
+  "rollback_path": "/tmp/coo-lab-mac.LKGnrx/final/687ca418abc0/previous-install/Caves of Ooo Wilderness Pilot.app",
+  "installed_hash_verified": true,
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}

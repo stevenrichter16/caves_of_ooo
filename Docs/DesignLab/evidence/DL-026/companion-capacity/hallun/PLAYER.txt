@@ -1,0 +1,46 @@
+Controlled UI check. Disposable copy of outing 011 with its original player and recruited Hallun. Placed adjacent and staged 92 lb of fire clay plus 100 lb of timber on top of his original 19 lb. Existing gear and native 150 hard/210 soft limits were preserved. I will use Stay and ordinary pack/transfer controls.
+Gameplay 431040ba9b2b123ef38ab6217b516e1b7b4ced04, private standalone, saved character ebdb9042bced4817b54e63cb953cc097 at tick 14182 in Overworld.10.10.0, 44/44 HP.
+
+2026-12-05T15:10:23.669+00:00 I approach Hallun and look for his Stay order and companion pack.
+Keys: c right
+Frame 01-companion.png (retained)
+
+2026-12-05T15:10:28.165+00:00 I tell him to stay here and check whether the order takes.
+Keys: s
+Frame 02-stay.png (retained)
+
+2026-12-05T15:10:40.652+00:00 Hallun says he will stay. I open his interaction list and scroll to the pack inspection and retrieval actions.
+Keys: c right down*24
+Frame 03-find-pack.png (retained)
+
+2026-12-05T15:10:50.322+00:00 I scroll one more row for the companion pack.
+Keys: down*3
+Frame 04-pack-row.png
+
+2026-12-05T15:10:55.281+00:00 I open Inspect companion pack and equipment. I want the carried load, both limits, and what it means for travel or transfers.
+Keys: up*2 enter
+Frame 05-overloaded-pack.png (retained)
+
+2026-12-05T15:11:01.081+00:00 The report says 211 carried, soft limit 210 and hard limit 150. I try to give Hallun my single healing tonic anyway.
+Keys: enter c right v
+Frame 06-give-refusal.png (retained)
+
+2026-12-05T15:11:21.799+00:00 The tonic did not transfer and I saw no refusal message. I reopen his actions and choose the original pair of spears for my pack.
+Keys: c right down*30
+Frame 07-retrieve-row.png (retained)
+
+2026-12-05T15:11:33.952+00:00 I retrieve the selected two-spears stack. At 7 lb each, carrying weight should move by 14 lb.
+Keys: enter
+Frame 08-retrieved.png (retained)
+
+2026-12-05T15:11:41.119+00:00 My weight rose from 64 to 78 and the log confirms the transfer. I return to Hallun’s pack report to verify his remaining load.
+Keys: c right down*23
+Frame 09-readback-row.png
+
+2026-12-05T15:11:50.806+00:00 I expect 197 pounds on Hallun and the spear absent from his list. That would still exceed the hard pack limit.
+Keys: enter
+Frame 10-remaining.png (retained)
+
+2026-12-05T15:12:01.669+00:00 Hallun’s new pack report shows 197 lb, his original tonic, and no spears. I close it with his Stay order intact.
+Keys: enter
+Frame 11-stop.png

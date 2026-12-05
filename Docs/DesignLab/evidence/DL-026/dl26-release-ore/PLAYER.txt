@@ -1,0 +1,22 @@
+Release gameplay 427d7e2bc, source/test checkout 687ca418a. Directed recheck from the retained original failed return at turn 1140, Cinderhold, seed 84. No purchases or fixture changes.
+
+2026-12-05T15:23:17+00:00
+I want Nerrel to accept the choir-iron. I will open his menu and choose the delivery without buying stock.
+Keys: C UpArrow G
+Frame: view-001.png
+
+2026-12-05T15:23:20+00:00
+I will save and return to this paid delivery, then check whether the reward can be repeated.
+Keys: F5
+Frame: view-002.png
+
+2026-12-05T15:23:27+00:00
+I will try the old hand-in key with Nerrel again after Continue.
+Keys: C UpArrow G
+Frame: view-003.png
+
+2026-12-05T15:24:30+00:00
+The hand-in disappeared after payment. After Continue, the old key did not pay again. I have thirty drams.
+Close the menu.
+Keys: Escape
+Frame: view-004.png

@@ -1,0 +1,18 @@
+Recheck from the preserved prior refusal. Same adjacent Hallun, already on Stay at 211 lb, and same untransferred tonic at tick 14182. I will inspect the overloaded transfer row and attempt ordinary recovery on the released private app.
+Gameplay 687ca418abc060364b17d537d6b1602e85194675, private standalone, saved character ebdb9042bced4817b54e63cb953cc097 at tick 14182 in Overworld.10.10.0, 44/44 HP.
+
+2026-12-05T15:22:23.555+00:00 Continue restored Hallun. I open his action list and look for the tonic that silently failed last time.
+Keys: c right
+Frame 01-staying.png (retained)
+
+2026-12-05T15:22:28.377+00:00 I highlight Give whole stack for the healing tonic and check the limit before trying it.
+Keys: down*18
+Frame 02-tonic-refusal.png (retained)
+
+2026-12-05T15:22:36.703+00:00 The tonic row says Unavailable and explains 211 carried, 1 incoming and 150 allowed. I press Enter once.
+Keys: enter
+Frame 03-attempt.png (retained)
+
+2026-12-05T15:22:42.101+00:00 The row stayed open and the log repeated the reason. I select the same pair of spears to see whether recovery still works.
+Keys: down*12 enter
+Frame 04-retrieve.png (retained)

@@ -1,0 +1,27 @@
+{
+  "build": "431040ba9b2b123ef38ab6217b516e1b7b4ced04",
+  "originalSha256": "9f1e47520150aa084bc5d128c21544c18503dc8247110e8a6295c4391b702cfd",
+  "checkpoints": {
+    "staged": {
+      "gameID": "ebdb9042bced4817b54e63cb953cc097",
+      "tick": 14182,
+      "sha256": "1525be00f4a64b1f791b9809f7d32758fd3acb8f877a9a845b0008e66610d879"
+    },
+    "refused": {
+      "gameID": "ebdb9042bced4817b54e63cb953cc097",
+      "tick": 14182,
+      "sha256": "218a4b980fd32735dd0879a27cdfcf9d10f056af4c6c7d1a0cf23950b90bbc06"
+    },
+    "retrieved": {
+      "gameID": "ebdb9042bced4817b54e63cb953cc097",
+      "tick": 14193,
+      "sha256": "9abde8adb2cfedc87209cf2f1794a83922edb09aa0dc0f25f4bb8bb1de4fe5ff"
+    },
+    "released": {
+      "build": "687ca418abc060364b17d537d6b1602e85194675",
+      "gameID": "ebdb9042bced4817b54e63cb953cc097",
+      "tick": 14193,
+      "sha256": "33f468a17dff4cf792a2b851a3c49c55dc90098e4756e8b9bf1846ea9a923b7d"
+    }
+  }
+}

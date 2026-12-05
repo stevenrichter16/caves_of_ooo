@@ -147,9 +147,9 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Active builder campaign · The tools below Cinderhold (DL-026)
+## Builder result · The tools below Cinderhold (DL-026)
 
-Ashbell's original ore return has paid once through ordinary play. The repaired pump now opens a finite crew tool crib. On the first playable build a traveler crossed all three steam vents at 40/40, so the longer passage had little practical value. The builder is revising that choice, then playing the expedition through the return and use of its tool. The Sill shopper and sealed recruitment comparisons use isolated development profiles. [Campaign and current checkpoint](DL-026.md) · [Journals and receipts](evidence/DL-026)
+**Closed for review, December 5.** The installed Mac release is `687ca418a`, last gameplay change `427d7e2bc`. Willow mended the pump, followed the northern passage to the hatchet, harvested timber and returned to Cinderhold. A broke traveler used a clay patch on seed 419 and tested the short crossing against the longer dry route. Independent merchants now receive otherwise eligible goods without a weight limit. Recruited Hallun retained his limit through Stay, separation and Continue. Kesset's independently filled vessels survived purchase and later restocks. The development stations have returned their profiles, the frozen study passed both checksum checks, and the separate companion campaign remains paused. The next design question is whether an unfamiliar human can identify usable wood when buying a board is easier. [Play, release and reproduction](evidence/DL-026/README.md) · [Campaign register](DL-026.md) · [Native regression results](evidence/DL-026/technical/NATIVE.md)
 
 ## Builder result · Learning the way to Cinderhold (DL-025)
 
