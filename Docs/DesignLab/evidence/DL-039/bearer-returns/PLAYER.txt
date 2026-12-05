@@ -1,0 +1,37 @@
+2026-12-05T22:25:38+00:00 | Directed final signed regression, seed 137 edition 2. Load the unmodified prior-build bearer save at turn 9170. Inspect Focus, underfoot action list, and Examine, and try an ordinary departure and revisit. No new ending should be available., source 7f7dc2a9b8e52916255afde7dcfcd7ceabb3cfe3. Native executable SHA-256 4a96983e529e51c104a606f259f63e7b12293a9ff083eb98575f24b2a55dc213.
+2026-12-05T22:25:38+00:00 | Continue independent fresh profile from DL-039/taking-the-strike/after-cold-continue/6eae7f1e4f6d4c22b0b4b9a20bc221c2, turn 9170, Overworld.3.5.0. Quick.sav.gz SHA-256 63ede6ffa4f8d8ef7952b58777a9c064067ee9c609d3dd05b23b65248da42850; Quick.json SHA-256 1340ef00eb0786fe542018be05d80a92ddd8bae6e6968b9ed33a28d5cbbe651b.
+2026-12-05T22:25:46+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T22:25:57+00:00
+This character already bore the Strike before this version existed. I'll check what I am standing on after Continue.
+Frame: view-001.png
+
+2026-12-05T22:26:00+00:00
+Focus now lists the held seventh position. I'll open its underfoot actions and check that both endings are settled.
+Requested keys: c kp5
+Keys: c kp5
+Frame: view-002.png
+
+2026-12-05T22:26:04+00:00
+The held position offers Examine. I want to see whether the heading now matches what the passage says happened.
+Requested keys: x
+Keys: x
+Frame: view-003.png
+
+2026-12-05T22:26:08+00:00
+The heading and description both say the position is held. I will close, wait out the last turn of confusion, leave the gap, then look back from its side.
+Requested keys: enter . right
+Keys: enter . right
+Frame: view-004.png
+
+2026-12-05T22:26:14+00:00
+I am clear-headed again, east of the spot. I'll look back at it with the same action I used when the ending was still open.
+Requested keys: c left
+Keys: c left
+Frame: view-005.png
+
+2026-12-05T22:26:24+00:00
+I can still examine the held place and there are no ending choices. I will save this revisit beside it.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-006.png
