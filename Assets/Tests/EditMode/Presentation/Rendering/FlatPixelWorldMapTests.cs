@@ -123,6 +123,7 @@ namespace CavesOfOoo.Tests
         {
             using(var paint=new Paint(art,zone))
             {
+                paint.Renderer.gameObject.AddComponent<UnityEngine.Tilemaps.TilemapRenderer>();
                 paint.Step(); On(); var ground=paint.GroundAt(X,Y); var foreground=paint.At(X,Y);
                 var player=content.Factory.CreateEntity("Player");zone.AddEntity(player,X,Y);paint.Dirty(X,Y);paint.Step();
                 Assert.AreSame(ground,paint.GroundAt(X,Y));Assert.AreSame(floor,On().Owner); Assert.AreSame(foreground,paint.At(X,Y));
