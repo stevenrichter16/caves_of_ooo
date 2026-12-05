@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
             {
                 if (oz.WorldMap.SpreadGeography != null && player.GetIntProperty("SpreadMap.ReadMapHint") == 0)
                 {
-                    MessageLog.Add("Map symbols show terrain. [L] inspect a cell. [V] switch between detail and overview.");
+                    MessageLog.Add("Map symbols show terrain. [L] inspect a cell. [V] switch between the detailed and compact world map.");
                     player.SetIntProperty("SpreadMap.ReadMapHint", 1);
                 }
                 oz.WorldMap.MarkVisited(wx, wy);
