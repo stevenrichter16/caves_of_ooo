@@ -105,13 +105,14 @@ namespace CavesOfOoo.Core
         // choice of a different limb can give the same item different coverage.
         static string LacquerCoverage(Entity actor, Entity item)
         {
-            const string unknown = "Coverage depends on where the piece is worn.";
+            bool worn = Worn(actor, item);
+            string pack = worn ? "" : "Stays in your pack. ";
+            string unknown = pack + "Coverage depends on where the piece is worn.";
             var body = actor.GetPart<Body>();
             if (body == null) return unknown;
             var parts = body.GetParts();
             if (!parts.Any(part => part.IsNormalHitLocation)) return unknown;
 
-            bool worn = Worn(actor, item);
             var slots = parts.Where(part => part._Equipped == item).ToList();
             if (!worn)
             {
@@ -121,7 +122,7 @@ namespace CavesOfOoo.Core
             }
             if (slots.Count == 0) return unknown;
             var covered = slots.Where(part => part.IsNormalHitLocation).ToList();
-            string placement = worn ? "Worn here" : "If auto-equipped";
+            string placement = worn ? "Worn here" : pack + "If auto-equipped";
             if (covered.Count == 0)
                 return placement + " on your " + string.Join(", ", slots.Select(part => part.GetDisplayName()))
                     + ", it covers no normal hit location.";

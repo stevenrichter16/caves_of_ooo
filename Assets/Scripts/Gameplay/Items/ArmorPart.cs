@@ -14,6 +14,20 @@ namespace CavesOfOoo.Core
         /// </summary>
         public int AV = 0;
 
+        /// <summary>Item AV after equipping. A worn piece already includes applied lacquer in AV.</summary>
+        public int AVWhenWorn
+        {
+            get
+            {
+                int value = AV;
+                if (ParentEntity == null) return value;
+                foreach (var part in ParentEntity.Parts)
+                    if (part is EnhancementLacquered lacquer && !lacquer.AppliedBonus)
+                        value += lacquer.AvBonus;
+                return value;
+            }
+        }
+
         /// <summary>
         /// Dodge Value — added to dodge defense.
         /// </summary>

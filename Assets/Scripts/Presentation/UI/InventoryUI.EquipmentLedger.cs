@@ -248,9 +248,9 @@ namespace CavesOfOoo.Rendering
             var weapon = item.GetPart<MeleeWeaponPart>();
             var armor = item.GetPart<ArmorPart>();
             if (weapon != null && armor != null)
-                return $"{weapon.BaseDamage} P{Signed(weapon.PenBonus)} AV{Signed(armor.AV)} DV{Signed(armor.DV)}";
+                return $"{weapon.BaseDamage} P{Signed(weapon.PenBonus)} AV{Signed(armor.AVWhenWorn)} DV{Signed(armor.DV)}";
             if (weapon != null) return $"DMG {weapon.BaseDamage}  PEN {Signed(weapon.PenBonus)}";
-            return armor == null ? "" : $"AV {Signed(armor.AV)}  DV {Signed(armor.DV)}";
+            return armor == null ? "" : $"AV {Signed(armor.AVWhenWorn)}  DV {Signed(armor.DV)}";
         }
 
         private static string Signed(int value) => value >= 0 ? "+" + value : value.ToString();

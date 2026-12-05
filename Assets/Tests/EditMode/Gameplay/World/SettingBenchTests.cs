@@ -162,12 +162,14 @@ namespace CavesOfOoo.Tests
             var shortQuote = Rows(bench).Single(row => row.Command.EndsWith(Lacquer(cloak, 1)));
             Assert.That(shortQuote.DisabledReason, Does.Contain("1 pitchpod resin").And.Contain("your back")
                 .And.Contain("no normal hit location").And.Contain("permanent"));
+            Assert.That(Rows(bench).Single(row => row.Command.EndsWith(Lacquer(cap, 1))).DisabledReason,
+                Does.Contain("Stays in your pack"));
             Give("PitchpodResin", 1);
             var rows = Rows(bench);
             Assert.That(rows.Single(row => row.Command == Lacquer(cloak, 1)).Hint,
-                Does.Contain("Worn here").And.Contain("no normal hit location"));
+                Does.Contain("Worn here").And.Contain("no normal hit location").And.Not.Contain("in your pack"));
             Assert.That(rows.Single(row => row.Command == Lacquer(cap, 1)).Hint,
-                Does.Contain("auto-equipped").And.Contain("hits to your head"));
+                Does.Contain("Stays in your pack").And.Contain("auto-equipped").And.Contain("hits to your head"));
             Assert.AreEqual(1, Got("PitchpodResin"));
             var head = Actor.GetPart<Body>().GetPartsByType("Head").Single();
             int before = CombatSystem.GetPartAV(Actor, head);

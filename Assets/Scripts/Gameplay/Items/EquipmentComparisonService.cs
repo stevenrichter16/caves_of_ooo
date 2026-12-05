@@ -279,10 +279,11 @@ namespace CavesOfOoo.Core
             // A displaced multi-slot item also leaves any released slots that
             // the new item does not claim. AV belongs to each physical location;
             // it is neither an item-total nor a projection of natural armor.
+            int candidateAV = plan.Item.GetPart<ArmorPart>()?.AVWhenWorn ?? 0;
             foreach (var part in plan.ClaimedParts.Concat(plan.Displacements.Select(d => d.BodyPart)).Distinct())
             {
                 long before = part._Equipped?.GetPart<ArmorPart>()?.AV ?? 0;
-                long after = plan.ClaimedParts.Contains(part) ? plan.Item.GetPart<ArmorPart>()?.AV ?? 0 : 0;
+                long after = plan.ClaimedParts.Contains(part) ? candidateAV : 0;
                 if (before == 0 && after == 0) continue;
                 if (!part.IsNormalHitLocation)
                     lines.Add("  " + part.GetDisplayName() + ": not a normal hit location; listed item AV does not protect other parts.");

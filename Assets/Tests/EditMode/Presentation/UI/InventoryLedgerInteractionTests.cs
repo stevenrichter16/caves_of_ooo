@@ -348,6 +348,26 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AvailableGearPaintsLacqueredArmorAtItsWornValueWhileStillInPack()
+        {
+            using (var r = new Rig())
+            {
+                var item = r.Carry("LeatherArmor");
+                var lacquer = new EnhancementLacquered();
+                lacquer.ApplyTier(1);
+                item.AddPart(lacquer);
+                r.Open();
+                var rows = (List<(string heading, Entity item, bool fits)>)Get(r.UI, "_equipmentGear");
+                var bounds = Bounds(r.FindHit("EquipmentGear", rows.FindIndex(row => row.item == item)));
+                Assert.That(r.Labels().Any(label => bounds.Contains(r.BoundsOf(label).center)
+                    && label.Content.StartsWith("AV +4", StringComparison.Ordinal)));
+                Assert.True(r.Pack.Contains(item));
+                Assert.AreEqual(3, item.GetPart<ArmorPart>().AV);
+                Assert.False(lacquer.AppliedBonus);
+            }
+        }
+
+        [Test]
         public void SelectingAvailableGearShowsBothPlacementChoicesAndExactAutomaticReplacements()
         {
             using (var r = new Rig())

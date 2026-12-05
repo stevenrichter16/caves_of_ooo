@@ -26,6 +26,53 @@ namespace CavesOfOoo.Tests
         {var item=Carry("Cloak");Assert.True(InventorySystem.Equip(Actor,item));StringAssert.Contains("back: not a normal hit location",Text(item));}
         [Test] public void AlreadyWornPhysicalArmorNamesItsHitLocation()
         {var item=Carry("IronshodBoots");Assert.True(InventorySystem.Equip(Actor,item));StringAssert.Contains("feet: worn AV +2 applies only when this part is struck",Text(item));}
+        [Test]
+        public void LacqueredArmorKeepsItsQuotedValueThroughEquipReloadAndRemoval()
+        {
+            var item = Carry("LeatherArmor");
+            var lacquer = new EnhancementLacquered();
+            lacquer.ApplyTier(1);
+            item.AddPart(lacquer);
+            Assert.That(Text(item), Does.Contain("body: AV 0 -> 4 (change: +4)")
+                .And.Contain("Armor value (AV): +4. Includes lacquer while worn.")
+                .And.Not.Contain("Armor value (AV): +3."));
+            Assert.AreEqual(3, item.GetPart<ArmorPart>().AV);
+            Assert.False(lacquer.AppliedBonus);
+            Assert.True(InventorySystem.Equip(Actor, item));
+            var torso = Body.GetPartsByType("Body").Single();
+            Assert.AreEqual(4, CombatSystem.GetPartAV(Actor, torso) - Actor.GetPart<ArmorPart>().AV);
+            Assert.That(Text(item), Does.Contain("body: worn AV +4"));
+
+            Actor = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Actor);
+            Body = Actor.GetPart<Body>();
+            item = Body.GetPartsByType("Body").Single()._Equipped;
+            Assert.True(item.GetPart<EnhancementLacquered>().AppliedBonus);
+            Assert.AreEqual(4, item.GetPart<ArmorPart>().AVWhenWorn);
+            Assert.True(InventorySystem.UnequipItem(Actor, item));
+            Assert.False(item.GetPart<EnhancementLacquered>().AppliedBonus);
+            Assert.AreEqual(3, item.GetPart<ArmorPart>().AV);
+            Actor = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Actor);
+            item = Pack.Objects.Single(candidate => candidate.BlueprintName == "LeatherArmor");
+            Assert.That(Text(item), Does.Contain("body: AV 0 -> 4 (change: +4)"));
+        }
+
+        [Test]
+        public void LacqueredMultiSlotItemProjectsTheSameBonusAtEachClaimedLocation()
+        {
+            var shield = Carry("Buckler");
+            shield.GetPart<EquippablePart>().UsesSlots = "Hand,Hand";
+            var lacquer = new EnhancementLacquered();
+            lacquer.ApplyTier(1);
+            shield.AddPart(lacquer);
+            string preview = Text(shield);
+            Assert.True(InventorySystem.Equip(Actor, shield));
+            foreach (var hand in Body.GetPartsByType("Hand"))
+            {
+                Assert.That(preview, Does.Contain(hand.GetDisplayName() + ": AV 0 -> 2 (change: +2)"));
+                Assert.AreSame(shield, hand._Equipped);
+                Assert.AreEqual(2, CombatSystem.GetPartAV(Actor, hand) - Actor.GetPart<ArmorPart>().AV);
+            }
+        }
         [Test] public void TwoSlotReplacementReportsLostShieldProtectionOnItsActualHand()
         {var shield=Carry("Buckler");var hand=Body.GetPartsByType("Hand")[0];Assert.True(InventorySystem.Equip(Actor,shield,hand));StringAssert.Contains(hand.GetDisplayName()+": AV 1 -> 0 (change: -1)",Text(Carry("DissolutionMaul")));}
         [Test] public void BodylessComparisonKeepsHonestUnavailableSlots()

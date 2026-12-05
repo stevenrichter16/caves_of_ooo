@@ -2906,7 +2906,8 @@ namespace CavesOfOoo.Rendering
             var armor = item.GetPart<ArmorPart>();
             if (armor != null)
             {
-                if (armor.AV != 0) parts.Add(armor.AV + "AV");
+                int whenWorn = armor.AVWhenWorn;
+                if (whenWorn != 0) parts.Add(whenWorn + "AV");
                 if (armor.DV != 0) parts.Add(armor.DV + "DV");
             }
 

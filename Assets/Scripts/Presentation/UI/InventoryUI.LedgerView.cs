@@ -310,7 +310,7 @@ namespace CavesOfOoo.Rendering
             if (weapon != null) return weapon.BaseDamage ?? "1d2";
             var armor = item.GetPart<ArmorPart>();
             if (armor != null)
-                return armor.AV + " AV " + (armor.DV > 0 ? "+" : "") + armor.DV + " DV";
+                return armor.AVWhenWorn + " AV " + (armor.DV > 0 ? "+" : "") + armor.DV + " DV";
             return "-";
         }
 
