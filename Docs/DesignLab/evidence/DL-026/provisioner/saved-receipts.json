@@ -1,0 +1,553 @@
+{
+  "source": {
+    "tick": 1450,
+    "save_sha256": "356e768ea8f6fdf9c216051a1d4b177ac6cdd8ddf4f37683c5b509eabeb743cc",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 50,
+      "rows": 6,
+      "flasks": []
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 200,
+      "rows": 12,
+      "flasks": []
+    },
+    "consignment": null
+  },
+  "baseline": {
+    "tick": 1450,
+    "save_sha256": "978944747c8f71092136e08bbfa6d97987ac1088afa8a24308960a13d95e0c6a",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 50,
+      "rows": 6,
+      "flasks": []
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 200,
+      "rows": 12,
+      "flasks": []
+    },
+    "consignment": null
+  },
+  "opening": {
+    "tick": 1450,
+    "save_sha256": "f5f3dbf4e6aedd620587a6ef569f15dfe80c9f49fb36ed818459e25a5f804035",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 50,
+      "rows": 6,
+      "flasks": []
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 200,
+      "rows": 16,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20346",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1450,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "paid": {
+    "tick": 1450,
+    "save_sha256": "cb449a74f4980453dc9d8ae22d77890ad4b3790fe1367f6ca706a99a6549d8e3",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 32,
+      "rows": 8,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 218,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1450,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "continued": {
+    "tick": 1450,
+    "save_sha256": "705275fb7b5241170c8568c02153e27f7ac67ad609ab8d55ea386567327dfa12",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 32,
+      "rows": 8,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 218,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1450,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "filled": {
+    "tick": 1570,
+    "save_sha256": "9aa0489e4d3ad0989cff7dc2e4dccdf73a7a8d79c1f67a632636876f33a31268",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 32,
+      "rows": 8,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 218,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1450,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "boundary": {
+    "tick": 1750,
+    "save_sha256": "9320acf4a05c0151ac01796abb1e439c676c1a19ca13cde255573d4046b40800",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 32,
+      "rows": 8,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 218,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1450,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "restocked": {
+    "tick": 1760,
+    "save_sha256": "10f2ce5c1b2de73a960d6d78bccd12a6882355e21899529dd03b9350f6b65222",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 32,
+      "rows": 8,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 218,
+      "rows": 16,
+      "flasks": [
+        {
+          "id": "20357",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20358",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1760,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "paid-again": {
+    "tick": 1760,
+    "save_sha256": "d6cbb13ba8f57d670dc611a49cc12b7f7c7fcc1d18183c215cc15033fcd9e367",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 14,
+      "rows": 10,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20357",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20358",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 236,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1760,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "second-boundary": {
+    "tick": 2060,
+    "save_sha256": "e844d22df28d5a111f8b647913dbcf7e62af0f446813443a35ff6b12705c8dc1",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 14,
+      "rows": 10,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20357",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20358",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 236,
+      "rows": 14,
+      "flasks": []
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 1760,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "second-refill": {
+    "tick": 2070,
+    "save_sha256": "a80d42c80f95459a21d9c18a629b12a08e1444e46ab620e2c41b9747e7f9873b",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 14,
+      "rows": 10,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20357",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20358",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 236,
+      "rows": 16,
+      "flasks": [
+        {
+          "id": "20367",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20368",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 2070,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  },
+  "final-continue": {
+    "tick": 2070,
+    "save_sha256": "92d6fbb3fc488ab9070d276240c98822e35a05ab7e8f8e94f79dd40ee355fa25",
+    "game_id": "d712f418808244cf9d9006e7986fa4b7",
+    "seed": 84,
+    "zone": "Overworld.10.10.0",
+    "player": {
+      "owner_id": "2706",
+      "drams": 14,
+      "rows": 10,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 4,
+          "liquid": "water"
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20357",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20358",
+          "owner": "2706",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "merchant": {
+      "owner_id": "19981",
+      "drams": 236,
+      "rows": 16,
+      "flasks": [
+        {
+          "id": "20367",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        },
+        {
+          "id": "20368",
+          "owner": "19981",
+          "capacity": 4,
+          "volume": 0,
+          "liquid": ""
+        }
+      ]
+    },
+    "consignment": {
+      "ProfileId": "ProvisionerStock",
+      "Generation": 0,
+      "LastStapleTick": 2070,
+      "LastSpecialTick": 1450,
+      "SelectionRaw": "RawMeat|EmberwheatSeed"
+    }
+  }
+}

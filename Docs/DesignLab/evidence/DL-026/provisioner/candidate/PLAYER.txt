@@ -1,0 +1,154 @@
+Matched designer purchase and restock from Elm’s same archived visit, using the signed candidate and ordinary keys.
+Gameplay cfb9806a25ccedb6eb65bbc4b9225193504b4543, private standalone, saved character d712f418808244cf9d9006e7986fa4b7 at tick 1450 in Overworld.10.10.0, 40/40 HP.
+
+2026-12-05T14:48:55.285+00:00 Follow the same northeast interaction, chat and Trade choice as the twelve-row baseline.
+Keys: c kp9 c c
+Frame opening.png (retained)
+
+2026-12-05T14:49:09.840+00:00 Choose the green Trade response after the dialogue finishes.
+Keys: c
+Frame shelf.png (retained)
+
+2026-12-05T14:49:36.605+00:00 I leave the first shelf to save its exact inventory before buying.
+Keys: esc
+Frame closing.png
+
+2026-12-05T14:49:43.394+00:00 I return to Kesset’s trade list to buy the two nine-dram vessels one at a time.
+Keys: c kp9 c c
+Frame first-selection.png
+
+2026-12-05T14:49:51.802+00:00 Highlight the first single tonic flask and inspect its purchase confirmation.
+Keys: c down*12 enter
+Frame quote-one.png (retained)
+
+2026-12-05T14:50:08.370+00:00 Pay nine. I expect 41 drams and one remaining flask.
+Keys: y
+Frame paid-one.png (retained)
+
+2026-12-05T14:50:09.309+00:00 Check the second vessel’s separate nine-dram offer.
+Keys: enter
+Frame quote-two.png (retained)
+
+2026-12-05T14:50:29.281+00:00 Confirm the second flask. I expect 32 drams, two carried flasks and no flask remaining on the shelf.
+Keys: y
+Frame paid-two.png (retained)
+
+2026-12-05T14:50:30.319+00:00 Close the shelf and save after both purchases.
+Keys: esc
+Frame before-restart.png
+
+2026-12-05T14:50:44.515+00:00 Fresh native process, ordinary Continue from the paid save. I reopen the same counter to check whether opening grants another flask.
+Keys: c kp9 c c
+Frame continued-talk.png
+
+2026-12-05T14:50:46.139+00:00 Choose Trade again to check the two owners after Continue.
+Keys: c
+Frame continued-shelf.png (retained)
+
+2026-12-05T14:50:56.312+00:00 Fresh Continue shows the original two vessels in Elm’s pack. Close Trade and save the loaded state.
+Keys: esc
+Frame after-continue.png
+
+2026-12-05T14:51:00.167+00:00 Wait one ordinary input beside the provisioner to measure the character’s game-tick step.
+Keys: .
+Frame waited.png
+
+2026-12-05T14:51:12.722+00:00 Carry the two purchased flasks to the village well, just west of the ground square by the plaza.
+Keys: left*4 down*6
+Frame at-well.png
+
+2026-12-05T14:51:15.654+00:00 Interact with the well to choose one bottle to fill.
+Keys: c left
+Frame well-menu.png (retained)
+
+2026-12-05T14:51:37.078+00:00 Fill a single tonic flask with four units of well water. Leave the second empty.
+Keys: a
+Frame filled-one.png (retained)
+
+2026-12-05T14:51:41.006+00:00 Walk back to Kesset with the filled flask beside the empty one.
+Keys: up*6 right*4
+Frame back-at-shop.png
+
+2026-12-05T14:51:57.850+00:00 The shop wall is between us. I take the west doorway and return to the original speaking square.
+Keys: kp7 left kp7 kp9 right right
+Frame approach.png
+
+2026-12-05T14:52:17.998+00:00 Wait five actions, then ask for Trade at exactly 300 game ticks after the first lot.
+Keys: .*5 c kp9 c c
+Frame at-boundary.png
+
+2026-12-05T14:52:20.740+00:00 At the strict boundary, I expect both sale rows still absent.
+Keys: c
+Frame boundary-shelf.png (retained)
+
+2026-12-05T14:52:21.695+00:00 Leave and save this boundary before waiting again.
+Keys: esc
+Frame boundary-close.png
+
+2026-12-05T14:52:25.711+00:00 Wait one more ordinary action, ten game ticks, then ask Kesset for the first new lot.
+Keys: . c kp9 c c
+Frame next-action.png
+
+2026-12-05T14:52:27.547+00:00 Read the first eligible offer after the boundary.
+Keys: c
+Frame first-refill.png (retained)
+
+2026-12-05T14:52:46.029+00:00 Save the first pair of replacement vessels on Kesset’s shelf.
+Keys: esc
+Frame refill-close.png
+
+2026-12-05T14:52:49.948+00:00 Return without advancing time to buy out the first replacement pair.
+Keys: c kp9 c c
+Frame return-to-refill.png
+
+2026-12-05T14:52:51.585+00:00 Inspect the replacement at the same quoted nine drams before paying.
+Keys: c down*14 enter
+Frame quote-again.png
+
+2026-12-05T14:52:55.905+00:00 Buy the two replacement flasks individually. I expect 14 drams left and four owned bottles.
+Keys: y enter y
+Frame second-cycle-paid.png (retained)
+
+2026-12-05T14:52:57.326+00:00 Leave Kesset’s empty shelf and save before timing the second cycle.
+Keys: esc
+Frame second-cycle-close.png
+
+2026-12-05T14:53:27.603+00:00 Wait thirty ordinary actions on this square. At ten ticks per action the clock should reach 2060, exactly 300 after the replacement.
+Keys: .*30
+Frame wait-second.png
+
+2026-12-05T14:53:53.990+00:00 Ask Kesset at tick 2060, exactly 300 after the first refill.
+Keys: c kp9 c c
+Frame second-talk.png
+
+2026-12-05T14:53:55.610+00:00 Read the shelf before another action; all four purchased vessels should still be on Elm’s side.
+Keys: c
+Frame second-boundary.png (retained)
+
+2026-12-05T14:53:56.571+00:00 Close the shop and save this second boundary.
+Keys: esc
+Frame second-leave.png
+
+2026-12-05T14:54:00.417+00:00 Wait one ten-tick action to reach 2070. Reopen the counter.
+Keys: . c kp9 c c
+Frame second-due.png
+
+2026-12-05T14:54:02.258+00:00 Inspect the newly supplied second pair. Keep these two for future customers.
+Keys: c
+Frame second-refill.png (retained)
+
+2026-12-05T14:54:03.197+00:00 Leave the two newly supplied empty flasks on Kesset’s shelf and save.
+Keys: esc
+Frame handback-save.png
+
+2026-12-05T14:54:17.814+00:00 Continue in a fresh process. Open Kesset’s counter again without passing time.
+Keys: c kp9 c c
+Frame final-talk.png
+
+2026-12-05T14:54:19.432+00:00 Check the same two stock rows against the four owned vessels after the second Continue.
+Keys: c
+Frame final-reopen.png (retained)
+
+2026-12-05T14:54:20.419+00:00 Close the shelf and save this exact returned state.
+Keys: esc
+Frame final-close.png

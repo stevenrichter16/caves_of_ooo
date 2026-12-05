@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "gameplay_revision": "c72f4a2a6c3d8b5c4237022400d8af43fe4e1cd1",
+    "bundle_id": "com.stevenrichter.cavesofooo.northjourney",
+    "bundle_name": "Caves of Ooo North Journey.app",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_dll_sha256": "7cc24f9acf50cf61d08b8f132309f0e410e0478f605a4e10b63ee44e6acd77d3",
+    "signature_check": "codesign --verify --strict --deep succeeded"
+  },
+  "candidate": {
+    "gameplay_revision": "cfb9806a25ccedb6eb65bbc4b9225193504b4543",
+    "bundle_id": "com.stevenrichter.cavesofooo.northjourney",
+    "bundle_name": "Caves of Ooo North Journey.app",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_dll_sha256": "261861d3e3d7b2041bb104466c4fc7d4f5b0868cb8220e5eb3196c3ed7fe0315",
+    "signature_check": "codesign --verify --strict --deep succeeded"
+  },
+  "input_save_sha256": "356e768ea8f6fdf9c216051a1d4b177ac6cdd8ddf4f37683c5b509eabeb743cc"
+}
