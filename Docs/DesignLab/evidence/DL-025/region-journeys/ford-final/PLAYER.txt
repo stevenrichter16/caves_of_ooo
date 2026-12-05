@@ -1,0 +1,84 @@
+Directed simulated play on 78998805294b0083cc659315ee57cd83dd8a52dc. Seed 84, edition 2. Disposable copy of the fresh final Gantry start at tick 110. The visitor is asked to find, investigate and cross a stone ford near Gantry. No location, control sequence or picture of the crossing provided. The visitor chooses ordinary keyboard inputs.
+
+2026-12-05T05:17:36+00:00
+Frame: view-001.png
+
+2026-12-05T05:17:42+00:00
+I am on grass among buildings with no water in sight. The focus panel advertises a world map.
+I expect the world map to show nearby destinations or water.
+Keys: LeftShift+Comma
+Frame: view-002.png
+
+2026-12-05T05:17:50+00:00
+Gantry is on road at [7,8]. The symbols cluster around the village. I cannot tell which mark is a ford yet.
+L should let me inspect nearby cells before traveling.
+Keys: L
+Frame: view-003.png
+
+2026-12-05T05:17:55+00:00
+I will inspect the cell immediately west, where I see a pale blue wave.
+Keys: LeftArrow
+Frame: view-004.png
+
+2026-12-05T05:18:01+00:00
+The cell west of Gantry has river, wetland, fields and road. Road plus river is my first candidate. I have not seen a ford named yet.
+I will check the adjacent upstream cell for a named site before descending.
+Keys: UpArrow
+Frame: view-005.png
+
+2026-12-05T05:18:09+00:00
+Northwest at [6,7] explicitly lists a stone ford. At the site I want to see two banks with water on both sides of a connected row of stones, and actually walk from dry ground to dry ground.
+Escape exits look. I can travel west then north from Gantry and enter my cell.
+Keys: Escape LeftArrow UpArrow LeftShift+Period
+Frame: view-006.png
+
+2026-12-05T05:18:21+00:00
+I arrived beside a diagonal band of pale stones with blue wave marks alongside it. The teal area is broad, so I cannot identify the banks by silhouette alone. My square says grass and water.
+Local look should identify the nearest stones and the blue marks.
+Keys: L RightArrow RightArrow RightArrow
+Frame: view-007.png
+
+2026-12-05T05:18:28+00:00
+The wave immediately west of these stones should be water from the underlying stream.
+Keys: LeftArrow
+Frame: view-008.png
+
+2026-12-05T05:18:37+00:00
+Look calls [43,12] stone ford and [42,12] a puddle of water on grass. I can follow the road from its northern end and see where stone gives way to road again.
+Heading north from my starting square should bring me to the road approaching the stones.
+Keys: Escape UpArrow UpArrow UpArrow UpArrow RightArrow RightArrow
+Frame: view-009.png
+
+2026-12-05T05:18:50+00:00
+At [42,8] Focus says Packed road. Walking through waves to get here drenched me, which confirms actual water nearby.
+Down should put me onto the first visible stones. I will follow the diagonal ribbon.
+Keys: DownArrow
+Frame: view-010.png
+
+2026-12-05T05:18:57+00:00
+At [42,9] the Focus panel explicitly says Underfoot: stone ford. Waves are visible west of the northern stones and east of the southern stones.
+The visible stepping stones curve southeast, so I will go south then follow that bend.
+Keys: DownArrow RightArrow DownArrow RightArrow DownArrow DownArrow RightArrow DownArrow RightArrow DownArrow
+Frame: view-011.png
+
+2026-12-05T05:19:12+00:00
+Halfway along at [46,15] I still have stone ford underfoot, and my wetness is falling. I can see blue waves on both sides at this row. I will inspect each.
+The blue line one step west should be water.
+Keys: L LeftArrow
+Frame: view-012.png
+
+2026-12-05T05:19:20+00:00
+At [45,15] west of my stones, the bright blue line is a Puddle of water.
+The blue line on the other edge in this same row should be water as well.
+Keys: RightArrow RightArrow RightArrow RightArrow
+Frame: view-013.png
+
+2026-12-05T05:19:29+00:00
+The east edge at [49,15] also reads Puddle of water. I am convinced this stretch passes through water.
+From the middle of the stones I will follow them south, then step past their tip onto the southern road.
+Keys: Escape RightArrow DownArrow RightArrow DownArrow DownArrow DownArrow
+Frame: view-014.png
+
+2026-12-05T05:19:39+00:00
+Crossed. At [48,19] past the last pale stone I stand on Packed road with no water listed. Blue waves now run to my east, whereas they were to my west where I stepped on. I am leaving the keyboard in normal local movement.
+Frame: view-015.png
