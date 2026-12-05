@@ -4,7 +4,7 @@ using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
-    public class SettlementManager
+    public partial class SettlementManager
     {
         public static SettlementManager Current { get; private set; }
 
@@ -274,26 +274,16 @@ namespace CavesOfOoo.Core
                     break;
 
                 case RepairMethodId.ManualRepair:
-                    if (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker)
+                    if (site.Stage >= RepairStage.StableRepair)
                     {
                         MessageLog.Add("The well's filtration ring is already repaired.");
                         return false;
                     }
 
-                    if (!HasInventoryItem(player, SettlementRepairDefinitions.WellMaintenanceManualBlueprint)
-                        || !ConsumeInventoryItem(player, SettlementRepairDefinitions.SilverSandBlueprint))
-                    {
-                        MessageLog.Add(SettlementRepairDefinitions.GetMethodFailureMessage(method));
-                        return false;
-                    }
-
-                    site.Stage = RepairStage.StableRepair;
-                    site.OutcomeTier = RepairOutcomeTier.Stable;
-                    site.ResolvedByMethod = method;
-                    site.ResolvedAtTurn = GetCurrentTurn();
-                    site.RelapseAtTurn = null;
-                    MessageLog.AddAnnouncement("You rebuild the well's filtration ring with silver sand and set the water running clear again.");
-                    break;
+                    if (siteId == SettlementSiteDefinitions.MainWellSiteId && TryManualWellRepair(settlementId, player))
+                        return true;
+                    MessageLog.Add(SettlementRepairDefinitions.GetMethodFailureMessage(method));
+                    return false;
 
                 case RepairMethodId.TeachCaretaker:
                     if (site.Stage != RepairStage.StableRepair)
@@ -302,6 +292,7 @@ namespace CavesOfOoo.Core
                         return false;
                     }
 
+                    RememberWellOwnership(state, site);
                     site.Stage = RepairStage.ImprovedWithCaretaker;
                     site.OutcomeTier = RepairOutcomeTier.Improved;
                     site.ResolvedByMethod = method;
@@ -653,6 +644,9 @@ namespace CavesOfOoo.Core
             _settlements.Clear();
             if (settlements == null)
                 return;
+
+            if (settlements.TryGetValue(SillCourtComposition.ZoneID, out var sill) && sill != null)
+                RememberWellOwnership(sill, sill.GetSite(SettlementSiteDefinitions.MainWellSiteId));
 
             foreach (var kvp in settlements)
             {

@@ -119,6 +119,7 @@ namespace CavesOfOoo.Rendering
             AppendNotes(HouseWitnessNotes.Read(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
             AppendNotes(SillSoundAccount.Read(player));
+            AppendNotes(SillWellDirections.Read(player));
             AppendNotes(FarraGroveDirections.Read(player));
             var zone = player?.SpatialZone;
             var manager = WorldLocationContext.For(zone);

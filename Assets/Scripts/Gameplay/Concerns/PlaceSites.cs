@@ -41,7 +41,11 @@ namespace CavesOfOoo.Concerns
             var parts = arg?.Split(':');
             if (parts == null || parts.Length != 3 || !TryName(parts[2], out RepairMethodId method)) return false;
             var site = Site(parts[0], parts[1]);
-            return site != null && site.ResolvedByMethod == method;
+            if (site == null) return false;
+            if (parts[0] == "Sill" && parts[1] == SettlementSiteDefinitions.MainWellSiteId
+                && (method == RepairMethodId.Contracted || method == RepairMethodId.ManualRepair))
+                return SettlementManager.Current.WellOwnership(site) == method;
+            return site.ResolvedByMethod == method;
         }
 
         /// <summary>Only an exact enum name counts: Enum.TryParse would also accept "3",

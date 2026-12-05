@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
     /// - Aura lifecycle (starts/stops particle FX based on repair stage)
     /// - Proximity ambient messages (one-shot per zone visit when player is adjacent)
     /// </summary>
-    public class WellSitePart : Part
+    public partial class WellSitePart : Part
     {
         public override string Name => "WellSite";
 
@@ -23,6 +23,8 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == "GetInventoryActions" || e.ID == "InventoryAction")
+                return HandleRingAction(e);
             if (e.ID == "Render")
                 return HandleRender(e);
             if (e.ID == "EndTurn")

@@ -27,8 +27,8 @@
               "Value": "Sill:MainWell:StableRepair"
             },
             {
-              "Key": "IfNotPlaceSiteMethod",
-              "Value": "Sill:MainWell:Contracted"
+              "Key": "IfPlaceSiteMethod",
+              "Value": "Sill:MainWell:ManualRepair"
             }
           ],
           "Outcome": [

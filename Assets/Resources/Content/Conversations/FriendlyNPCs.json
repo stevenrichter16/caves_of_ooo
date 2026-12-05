@@ -826,7 +826,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "I keep the village well, or try to. These days it keeps its own bitterness better than I do. Can I help you?",
+          "Text": "I keep the village well. What brings you here?",
           "Choices": [
             {
               "Text": "Tell me what the well is doing.",
@@ -989,6 +989,11 @@
           "Text": "The old builders packed silver sand into the filtration ring to keep the water sweet. If you've got the manual and a pouch of the stuff, I can lower the bucket and keep everyone clear while you work.",
           "Choices": [
             {
+              "Text": "Where would you look for the manual and sand?",
+              "Predicates": [{ "Key": "IfCanAskSillWellDirections", "Value": "keeper" }],
+              "Actions": [{ "Key": "AskSillWellDirections", "Value": "keeper" }]
+            },
+            {
               "Text": "I'll come back prepared.",
               "Target": "Start"
             }
@@ -1016,7 +1021,7 @@
         },
         {
           "ID": "Stable",
-          "Text": "I'd like that. I know the well's moods, but not the old maintenance sequence. If you can teach me the order, I can keep it from slipping again.",
+          "Text": "I'd like that. I know the draw by ear. Show me when to flush the ring and where to pack the sand.",
           "Choices": [
             {
               "Text": "I'll teach you the maintenance cycle.",
@@ -1036,7 +1041,7 @@
         },
         {
           "ID": "AfterTeach",
-          "Text": "Monthly flush, silver sand in the outer groove, listen for the clear note in the draw. I've got it. Next time the ring starts to drift, I won't have to wait for a wanderer to save us.",
+          "Text": "Monthly flush, silver sand in the outer groove, listen for the clear note in the draw. I've got it. I can do that work myself.",
           "Choices": [
             {
               "Text": "That's the point.",
@@ -1046,7 +1051,7 @@
         },
         {
           "ID": "Improved",
-          "Text": "Cleanest it's been in years. The children stopped complaining, the watervines are sweet again, and I've got the maintenance cycle down cold. That's the kind of fix a village remembers.",
+          "Text": "Cleanest it's been in years. The children stopped complaining, the watervines are sweet again, and I've got the maintenance cycle down cold.",
           "Choices": [
             {
               "Text": "Glad to hear it.",
@@ -1300,6 +1305,11 @@
           "ID": "Start",
           "Text": "I copy texts for the village. Bring me a grimoire and I'll make a copy — useful if you want to teach someone else what's in it.",
           "Choices": [
+            {
+              "Text": "Who keeps the builders' records for the bitter well?",
+              "Predicates": [{ "Key": "IfCanAskSillWellDirections", "Value": "scribe" }],
+              "Actions": [{ "Key": "AskSillWellDirections", "Value": "scribe" }]
+            },
             {
               "Text": "I'd like a copy of this grimoire.",
               "Target": "CopyConfirm",

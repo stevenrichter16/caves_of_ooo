@@ -1,0 +1,277 @@
+Returning simulated player, seed 84, generation edition 3, turn 3280, 28/40 HP, Sill. Before a new frame or reminder: “I’d like to go to Quillhold this time. I remember turning back to give Kesset my account of the strange voice. That feels finished. I still owe Yevven a repair, so I’d ask the people in Quillhold if they have the maintenance manual or know where to look for it.”
+2026-12-05T23:46:11+00:00 | Original returning simulated player, fresh independent copy of their own saved ending. No assigned route or purpose. Obtain recall before a frame. Prior notebook only if requested., source c889f1cf76b683ee4f4d3d9870e96649c43d347a. Native executable SHA-256 1f39089d793876bb217a0685d087a2f6322ddb429be5c95edb84acc184d19451.
+2026-12-05T23:46:11+00:00 | Continue independent fresh profile from DL-041/beside-yevven/after-filing/d712f418808244cf9d9006e7986fa4b7, turn 3280, Overworld.10.10.0. Quick.sav.gz SHA-256 0705951488517940c71315c942be089e5d132d7684d129808745c7c73f29cb2c; Quick.json SHA-256 c12c56ca273268e23418ee1c1b7b23c1f39cbb9c94fe490a995ba0f109fbab27.
+2026-12-05T23:46:19+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T23:46:41+00:00
+I want to get to Quillhold and ask about a maintenance manual for Yevven.
+Frame: view-001.png
+
+2026-12-05T23:46:54+00:00
+I am still hurt from the snake. Kesset has a straw bed right beside me, and I'd like to heal before heading out.
+I check whether I can rest at the bed.
+Requested keys: c kp7 a b
+Keys: c kp7 a b
+Frame: view-002.png
+
+2026-12-05T23:47:00+00:00
+The bed offers sleep. I have a day of travel ahead.
+I sleep to recover from the snakebite.
+Requested keys: s
+Keys: s
+Frame: view-003.png
+
+2026-12-05T23:47:05+00:00
+I'd need to be on the bed, and Kesset is sitting there. I'll use the chart and avoid fighting instead.
+I head for Quillhold, four world cells east and one north.
+Requested keys: < kp9 right right right
+Keys: < kp9
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-004.png
+
+2026-12-05T23:47:14+00:00
+The chart puts me northeast of Sill at 11,9. Quillhold is three squares east along this row.
+I travel due east.
+Requested keys: right right right
+Keys: right right right
+Frame: view-005.png
+
+2026-12-05T23:47:20+00:00
+I have reached Quillhold. It is already dark.
+I enter the town looking for its scribe, and a free bed if there is one.
+Requested keys: >
+Keys: >
+Frame: view-006.png
+
+2026-12-05T23:47:25+00:00
+I can still see the chart; it is asking for Shift+Period.
+I enter my cell now that the map has caught up.
+Requested keys: >
+Keys: >
+Frame: view-007.png
+
+2026-12-05T23:47:31+00:00
+A shelf of books is visible southwest of the crossroads. There is also a shape north of me that looks just like the snake in Sill.
+I head west toward the books, keeping away from the creature.
+Requested keys: kp1 left left left
+Keys: kp1 left left left
+Frame: view-008.png
+
+2026-12-05T23:47:38+00:00
+The creature is close at my back. I can't afford a second bite before I have even looked for the book.
+I cast Calm straight north at it.
+Requested keys: 6 up
+Keys: 6 up
+Frame: view-009.png
+
+2026-12-05T23:47:43+00:00
+The snake is peaceful. I can see the books outside the wall at the far end of this road.
+I walk to the shelf.
+Requested keys: kp1 kp1 left left left left left left left left
+Keys: kp1 kp1 left left left left left left left left
+Frame: view-010.png
+
+2026-12-05T23:47:52+00:00
+I am level with the bookcase on the outside wall. There is a table full of people in the hall across the road, too.
+I continue west to the books first.
+Requested keys: left left left left left left left left left left
+Keys: left left left left left left left left left left
+Frame: view-011.png
+
+2026-12-05T23:48:01+00:00
+The shelf is six paces away. It is dawn and the town is waking up.
+I check what is on the shelf.
+Requested keys: left left left left left c left
+Keys: left left left left left c left
+Frame: view-012.png
+
+2026-12-05T23:48:10+00:00
+The loan shelf offers two spells. Someone in a purple robe is in the hall across the road. I know what a scribe looks like now.
+I head for the main entrance to speak with them.
+Requested keys: esc kp9 kp9 kp9 kp9 right right right right
+Keys: esc kp9 kp9 kp9 kp9 right right right right
+Frame: view-013.png
+
+2026-12-05T23:48:19+00:00
+The purple-robed person is still in the northeast corner of the hall.
+I enter through the open doorway to approach them.
+Requested keys: kp9 kp9 up kp9 kp9 kp9 kp9
+Keys: kp9 kp9 up kp9 kp9 kp9 kp9
+Frame: view-014.png
+
+2026-12-05T23:48:26+00:00
+There are several people here and the one with the ink-stained robes is beside the wall.
+I step within earshot and speak to them.
+Requested keys: right right c kp9 c
+Keys: right right c kp9 c
+Frame: view-015.png
+
+2026-12-05T23:48:33+00:00
+The scribe mentions an empty salt store. I'll listen, but first I want to see if they have my book.
+I look at the scribe's books for sale.
+Requested keys: f
+Keys: f
+Frame: view-016.png
+
+2026-12-05T23:48:39+00:00
+Water-Keeper's Grimoire costs 136 drams, and I've only got 50. I want to know whether it teaches the rite for Sill's water.
+I read the description of the Water-Keeper's Grimoire.
+Requested keys: down down down down f1
+Keys: down down down down f1
+Frame: view-017.png
+
+2026-12-05T23:48:47+00:00
+The price tag tells me nothing about the rite. It would cost 86 more drams than I have. I want to ask about the work Kesset mentioned.
+I close the shop and ask the scribe what is wrong here.
+Requested keys: esc esc c kp9 c e enter
+Keys: esc esc c kp9 c e enter
+Frame: view-018.png
+
+2026-12-05T23:48:55+00:00
+Holt seems jumpy about that salt. I want to hear why.
+I ask what they are watching for.
+Requested keys: a enter
+Keys: a enter
+Frame: view-019.png
+
+2026-12-05T23:49:00+00:00
+Holt wants to know whether Maren can overhear us.
+I tell Holt they can tell me what they know.
+Requested keys: b enter
+Keys: b enter
+Frame: view-020.png
+
+2026-12-05T23:49:59+00:00
+I listen to what Holt has to say about the salt.
+Frame: view-021.png
+
+2026-12-05T23:50:02+00:00
+I don't know Maren well enough to promise Holt protection.
+I will leave Holt out of it and see who else is in the hall.
+Requested keys: esc l
+Keys: esc l
+Frame: view-022.png
+
+2026-12-05T23:50:06+00:00
+There is another person directly south of me.
+I want to see who the person in green is.
+Requested keys: down
+Keys: down
+Frame: view-023.png
+
+2026-12-05T23:50:10+00:00
+Orriel Vell is a warden. If anyone knows about a hidden shrine or another salt worker it could be her.
+I'll introduce myself and listen for a lead.
+Requested keys: esc c down c
+Keys: esc c down c
+Frame: view-024.png
+
+2026-12-05T23:50:15+00:00
+I can ask the warden directly about Maren now. I want to know whether she's around.
+I ask where I can meet Maren.
+Requested keys: e
+Keys: e
+Frame: view-025.png
+
+2026-12-05T23:50:18+00:00
+I listen for where to ask next.
+Frame: view-026.png
+
+2026-12-05T23:50:22+00:00
+The warden sends me to the household Maren works at, without naming it. I'd like to look at Yevven's exact request while I'm here.
+I open my quest journal for the well instructions.
+Requested keys: esc q
+Keys: esc q
+Frame: view-027.png
+
+2026-12-05T23:50:26+00:00
+The quest says silver sand but doesn't tell me where to dig it out.
+I look at Field Notes for places and names people have given me.
+Requested keys: tab
+Keys: tab
+Frame: view-028.png
+
+2026-12-05T23:50:30+00:00
+Quillhold's lead is the Hidden Shrine. I haven't asked Holt if something is wrong here.
+I want to ask Holt about the town itself while he's still here.
+Requested keys: esc c kp9 c
+Keys: esc c kp9 c
+Frame: view-029.png
+
+2026-12-05T23:50:34+00:00
+I can ask what's wrong here as a separate question.
+I ask that, in case Holt knows where the shrine is.
+Requested keys: f
+Keys: f
+Frame: view-030.png
+
+2026-12-05T23:50:37+00:00
+I read the copy-room's record in full before saying yes to anything.
+Frame: view-031.png
+
+2026-12-05T23:50:40+00:00
+Three measures of lamp oil sounds doable. I'd like to know what they can copy.
+I wait for the last line.
+Requested keys: enter
+Keys: enter
+Frame: view-032.png
+
+2026-12-05T23:50:45+00:00
+I can sit with a conservators' report instead of buying oil. I came here for a book; this is the first person who'll put a manuscript in front of me.
+I'll take on the collation and see what the First Account is.
+Requested keys: a
+Keys: a
+Frame: view-033.png
+
+2026-12-05T23:50:49+00:00
+There is a table west of us. I'd expect a report there or at the lending shelf.
+I walk to the table and inspect what's on it.
+Requested keys: esc left left left left left kp1 l down
+Keys: esc left left left left left kp1 l down
+Frame: view-034.png
+
+2026-12-05T23:50:56+00:00
+There is a white page or marker just west of me beside the table.
+I look at that page.
+Requested keys: kp7
+Keys: kp7
+Frame: view-035.png
+
+2026-12-05T23:51:00+00:00
+The pale shape is a pilgrim on a chair. There's a blue object down the hall, directly south.
+I look at that from here before heading down.
+Requested keys: right down down down down down down down down down down down down down down down
+Keys: right down down down down down down down down down down down down down down down
+Frame: view-036.png
+
+2026-12-05T23:51:10+00:00
+That's an actual shrine! Kesset's directions did point to something I can see.
+I head through the southern doors to the shrine before going back to the books.
+Requested keys: esc down down down down down down down down down down down down down down
+Keys: esc down down down down down down down down down down down down down down
+Frame: view-037.png
+
+2026-12-05T23:51:19+00:00
+There are desks in here with several people. The shrine is a step in front of me.
+I'll see whether there is anything written on the shrine.
+Requested keys: c down
+Keys: c down
+Frame: view-038.png
+
+2026-12-05T23:51:24+00:00
+I can donate or examine. I'm saving our coin for the well.
+I examine it for a name or story.
+Requested keys: x
+Keys: x
+Frame: view-039.png
+
+2026-12-05T23:51:29+00:00
+People leave their own coins and stones here. The scribe didn't have Yevven's manual, but I have a reason to stay in Quillhold awhile.
+I'll stop beside the shrine and save my traveler here.
+Requested keys: enter f5
+Keys: enter f5
+Frame: view-040.png
+
+2026-12-05T23:51:34+00:00
+I would come back to read the conservators’ report on the First Account. I want to see what the last copyist left mid-line and take my reading back to Holt. The people at the desks by this shrine are where I would start. I still want to fix Yevven’s well, but I would need a better lead on silver sand or the right book.
+Frame: view-041.png
