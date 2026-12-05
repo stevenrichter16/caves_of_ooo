@@ -33,6 +33,10 @@ resumable checkpoint and finish this window with a playable, candid handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder in progress · A reason to carry timber (DL-027)
+
+December 5–6 window, ending 10 a.m. Central on December 6. [Campaign and exact resume point](DL-027.md). The first fresh traveler has resumed a private copy of Willow in Cinderhold. Their first purpose was to find someone with a use for the timber. The 20-minute builder heartbeat in the owning chat is active. The release remains the DL-026 Mac build until a verified successor is installed.
+
 ## Builder result · The tools below Cinderhold (DL-026)
 
 **Closed for review, December 5.** The installed Mac release is `687ca418a`, last gameplay change `427d7e2bc`. Willow mended the pump, followed the northern passage to the hatchet, harvested timber and returned to Cinderhold. A broke traveler used a clay patch on seed 419 and tested the short crossing against the longer dry route. Independent merchants now receive otherwise eligible goods without a weight limit. Recruited Hallun retained his limit through Stay, separation and Continue. Kesset's independently filled vessels survived purchase and later restocks. The development stations have returned their profiles, the frozen study passed both checksum checks, and the separate companion campaign remains paused. The next design question is whether an unfamiliar human can identify usable wood when buying a board is easier. [Play, release and reproduction](evidence/DL-026/README.md) · [Campaign register](DL-026.md) · [Native regression results](evidence/DL-026/technical/NATIVE.md)
