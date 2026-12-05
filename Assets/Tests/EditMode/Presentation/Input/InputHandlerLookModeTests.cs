@@ -97,6 +97,11 @@ namespace CavesOfOoo.Tests
             manager.SetActiveZone(zone);
             var player = CreatePlayer();
             var (x, y) = WorldMap.WorldCellToZoneCell(10, 10);
+            var marker = new Entity { ID = "sill-sign", BlueprintName = "WorldMapCell" };
+            marker.AddPart(new WorldMapCellPart { WorldX = 10, WorldY = 10 });
+            var townName = new RenderPart { RenderString = "!", Visible = true, DisplayName = "Sill village" };
+            marker.AddPart(townName);
+            zone.AddEntity(marker, x, y);
             zone.AddEntity(player, x, y);
             CreateZoneTilemap(out var renderer);
             renderer.SetZone(zone);
@@ -114,6 +119,14 @@ namespace CavesOfOoo.Tests
             renderer.RenderZone();
             var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
             Assert.NotNull(indicators.GetTile(new Vector3Int(x, Zone.Height - 1 - y, 0)), "Sill has a terrain cluster");
+            var village = indicators.transform.Find("Occupied village").GetComponent<SpriteRenderer>();
+            Assert.True(village.enabled);
+            Assert.Greater(village.transform.position.x, indicators.GetCellCenterWorld(new Vector3Int(x, Zone.Height - 1 - y, 0)).x);
+            townName.Visible = false;
+            renderer.RenderZone();
+            Assert.False(village.enabled, "an undisclosed village marker cannot be repeated");
+            townName.Visible = true;
+            renderer.RenderZone();
 
             follow.ToggleMapOverview();
             Assert.Greater(camera.orthographicSize, detailSize);

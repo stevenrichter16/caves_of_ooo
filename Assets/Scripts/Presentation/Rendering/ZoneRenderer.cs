@@ -975,8 +975,10 @@ namespace CavesOfOoo.Rendering
                 if (_spreadSymbols != null)
                 {
                     if (_mapFollow == null && _mainCamera != null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
-                    _spreadSymbols.SetVisible(!Paused && CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
-                        && _mapFollow != null && _mapFollow.IsRegionalMap && !_mapFollow.MapOverview);
+                    bool detailed = !Paused && CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
+                        && _mapFollow != null && _mapFollow.IsRegionalMap && !_mapFollow.MapOverview;
+                    _spreadSymbols.SetVisible(detailed);
+                    if (detailed) _spreadSymbols.UpdateOccupiedVillage(CurrentZone, PlayerEntity, WorldLocationContext.For(CurrentZone)?.WorldMap);
                 }
                 SyncFlatPixelMode();
                 UpdatePopupOverlayGridLayout();
@@ -1227,6 +1229,7 @@ namespace CavesOfOoo.Rendering
                     {
                         _spreadSymbols ??= new SpreadMapSymbols(_tilemap);
                         _spreadSymbols.Paint(CurrentZone, map);
+                        _spreadSymbols.UpdateOccupiedVillage(CurrentZone, PlayerEntity, map);
                         if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
                         _spreadSymbols.SetVisible(!Paused && _mapFollow != null && !_mapFollow.MapOverview);
                     }

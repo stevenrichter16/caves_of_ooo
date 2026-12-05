@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
@@ -84,7 +83,7 @@ namespace CavesOfOoo.Tests
                     if (crossing && paved && !water) ford++;
                 }
                 var actual = SpreadRegionCell.Classify(channel > 0, wet, trees, fields, paving, ford);
-                Assert.That(cell.Features & ~actual, Is.EqualTo(SpreadTerrainFeature.None),
+                Assert.That(cell.Features, Is.EqualTo(actual),
                     $"{id} promised {cell.Features}, found {actual} (wet ground {wet}, trees {trees}, crops {fields}, ford {ford}).");
                 int mask = (int)cell.Features;
                 if ((mask & (mask - 1)) != 0) mixed++;

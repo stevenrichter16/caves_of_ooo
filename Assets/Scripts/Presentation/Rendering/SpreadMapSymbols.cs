@@ -40,6 +40,7 @@ namespace CavesOfOoo.Rendering
         };
 
         private readonly Tilemap layer;
+        private SpriteRenderer occupiedVillage;
         private readonly Dictionary<(SpreadTerrainFeature, int), Tile> tiles = new Dictionary<(SpreadTerrainFeature, int), Tile>();
 
         public SpreadMapSymbols(Tilemap main)
@@ -80,6 +81,70 @@ namespace CavesOfOoo.Rendering
                     if (!tiles.TryGetValue(key, out var tile)) tiles.Add(key, tile = MakeTile(region.Features, height));
                     layer.SetTile(new Vector3Int(x, Zone.Height - 1 - y, 0), tile);
                 }
+        }
+
+        // The normal player replaces the terrain glyph on its own square.
+        // Repeat the disclosed village's familiar ! in the free middle-right slot.
+        public void UpdateOccupiedVillage(Zone zone, Entity player, WorldMap map)
+        {
+            var cell = player == null ? null : zone?.GetEntityCell(player);
+            bool shown = false;
+            if (cell?.IsVisible == true && cell.Explored && player?.SpatialZone == zone)
+            {
+                var (x, y) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
+                if (map?.GetPOI(x, y)?.Type == POIType.Village)
+                {
+                    foreach (var floor in cell.Objects)
+                    {
+                        var marker = floor.GetPart<WorldMapCellPart>();
+                        var render = floor.GetPart<RenderPart>();
+                        if (marker == null || marker.WorldX != x || marker.WorldY != y || floor.SpatialZone != zone
+                            || render?.Visible != true || render.RenderString != "!") continue;
+                        shown = true;
+                        break;
+                    }
+                }
+            }
+            if (!shown)
+            {
+                if (occupiedVillage != null) occupiedVillage.enabled = false;
+                return;
+            }
+            if (occupiedVillage == null)
+            {
+                var go = new GameObject("Occupied village");
+                go.layer = layer.gameObject.layer;
+                go.transform.SetParent(layer.transform, false);
+                occupiedVillage = go.AddComponent<SpriteRenderer>();
+                var bands = layer.GetComponent<TilemapRenderer>();
+                occupiedVillage.sortingLayerID = bands.sortingLayerID;
+                occupiedVillage.sortingOrder = bands.sortingOrder + 1;
+                occupiedVillage.sprite = MakeVillageSign();
+            }
+            var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+            Vector3 center = layer.GetCellCenterWorld(pos);
+            Vector3 step = layer.GetCellCenterWorld(pos + Vector3Int.right) - center;
+            occupiedVillage.transform.position = center + .36f * step;
+            occupiedVillage.enabled = true;
+        }
+
+        private static Sprite MakeVillageSign()
+        {
+            const int width = 14, height = 25;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    bool ink = x >= 4 && x <= 9 && (y >= 3 && y <= 7 || y >= 11 && y <= 21);
+                    pixels[y * width + x] = ink ? new Color32(254, 217, 114, 255) : new Color32(20, 26, 24, 230);
+                }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(.5f, .5f), 64, 0, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
         private static Tile MakeTile(SpreadTerrainFeature factors, int height)
@@ -126,6 +191,11 @@ namespace CavesOfOoo.Rendering
                 Release(tile.sprite.texture);
                 Release(tile.sprite);
                 Release(tile);
+            }
+            if (occupiedVillage != null)
+            {
+                Release(occupiedVillage.sprite.texture);
+                Release(occupiedVillage.sprite);
             }
             if (layer != null) Release(layer.gameObject);
         }

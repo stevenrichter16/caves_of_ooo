@@ -40,7 +40,8 @@ namespace CavesOfOoo.Core
                     if(cell.IsInterior || !cell.IsPassable())continue;
                     var water=BuilderSpawn.TryPlace(zone,factory,"WaterPuddle",x,y);
                     if(water==null)return false;
-                    water.SetTag("FlowsEast","0.50");
+                    string flow=region.SillFlowTag(x,y);
+                    if (flow!=null) water.SetTag(flow,"0.50");
                     zone.TileState.WriteCoating(x,y,"water",ZoneTileState.Permanent);
                 }
                 zone.GenReservedCells.Add((x,y));

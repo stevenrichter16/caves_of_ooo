@@ -197,6 +197,19 @@ namespace CavesOfOoo.Core
             return result;
         }
 
+        internal string SillFlowTag(int x,int y)
+        {
+            // Sill's western reach flows east and its outlet turns south.
+            // Only animate an axis when there is an actual downstream water cell.
+            // The bend and the dry passage retain their ordinary substrate.
+            if (!Sill) return null;
+            var center=Hub(true);
+            bool OpenWater(int xx,int yy) => (TileAt(xx,yy)&(SpreadTerrainFeature.River|SpreadTerrainFeature.Crossing))==SpreadTerrainFeature.River;
+            if(x<center.x-2 && OpenWater(x+1,y)) return "FlowsEast";
+            if(y>center.y && OpenWater(x,y+1)) return "FlowsSouth";
+            return null;
+        }
+
         internal bool IntersectsTownRoute(int x,int y,int width,int height)
         {
             for(int yy=y-1; yy<=y+height; yy++)

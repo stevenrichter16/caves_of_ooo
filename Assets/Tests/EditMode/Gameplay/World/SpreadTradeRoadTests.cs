@@ -54,6 +54,49 @@ namespace CavesOfOoo.Tests
             Assert.Greater(differentFirstExits.Count,1,"The road always leaves Sill by the same border.");
         }
 
+        [Test]
+        public void AdvertisedPassagesAreDryPavingAndSillCurrentStaysInWater()
+        {
+            using var fixture=new HotbarSaveFixture(false,false);
+            int passages=0, riverCells=0;
+            foreach(int seed in new[]{17,59,127,199})
+            {
+                var manager=OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(),seed,true);
+                var plan=manager.WorldMap.SpreadGeography;
+                for(int y=SpreadRegionalGeography.North;y<=SpreadRegionalGeography.South;y++)
+                for(int x=SpreadRegionalGeography.West;x<=SpreadRegionalGeography.East;x++)
+                {
+                    var land=plan.At(x,y);
+                    if(land==null || (land.Features&SpreadTerrainFeature.River)==0)continue;
+                    var zone=manager.GetZone(WorldMap.ToZoneID(x,y));
+                    int dry=0, wet=0;
+                    for(int j=0;j<Zone.Height;j++)
+                    for(int i=0;i<Zone.Width;i++)
+                    {
+                        var f=land.TileAt(i,j);
+                        if((f&SpreadTerrainFeature.River)==0)continue;
+                        var cell=zone.GetCell(i,j);
+                        if((f&SpreadTerrainFeature.Crossing)!=0)
+                        {
+                            Assert.False(zone.TileState.HasCoating(i,j,"water"),$"{zone.ZoneID} {i},{j} wet ford");
+                            Assert.True(cell.Objects.Any(e=>e.BlueprintName=="RoadStone"||e.BlueprintName=="Cobblestone"),$"{zone.ZoneID} {i},{j} missing stone");
+                            Assert.False(cell.Objects.Any(e=>e.HasTag("Solid")&&!e.HasTag("Creature")),$"{zone.ZoneID} {i},{j} fixed obstruction");
+                            dry++;continue;
+                        }
+                        var water=cell.Objects.FirstOrDefault(e=>e.BlueprintName=="WaterPuddle");
+                        if(water==null)continue;
+                        wet++;
+                        if(water.HasTag("FlowsEast"))Assert.True(zone.GetCell(i+1,j)?.Objects.Any(e=>e.BlueprintName=="WaterPuddle")==true);
+                        if(water.HasTag("FlowsSouth"))Assert.True(zone.GetCell(i,j+1)?.Objects.Any(e=>e.BlueprintName=="WaterPuddle")==true);
+                    }
+                    Assert.Positive(wet,$"Seed {seed}: river entirely lost at {zone.ZoneID}");
+                    Assert.AreEqual(dry>0,(land.Features&SpreadTerrainFeature.Crossing)!=0);
+                    passages+=dry;riverCells++;
+                }
+            }
+            Assert.Positive(passages);Assert.Positive(riverCells);
+        }
+
         [TestCase(101)]
         [TestCase(107)]
         [TestCase(119)]
