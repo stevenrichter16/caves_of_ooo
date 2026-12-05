@@ -255,6 +255,39 @@ namespace CavesOfOoo.Tests
             Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "competing_merchant_valdris"));
         }
 
+        [TestCase("HarvestRefused", "NestsSpared", "NestsPromised", "The nests stay")]
+        [TestCase("HarvestStripped", "NestsPromised", "NestsSpared", "whole early harvest")]
+        public void AskingAboutTheHarvestAfterADecisionRecallsItWithoutRepeatingAdvice(
+            string decision, string remembered, string other, string expectedWords)
+        {
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            Talk(theron);
+            Assert.True(Offers("TheronWeight"));
+            Assert.False(Offers(remembered));
+            Choose("CraftExplain");
+            Choose("KessDemand");
+            Assert.True(Offers("HarvestRefused"));
+            Assert.True(Offers("HarvestStripped"));
+            Choose(decision);
+
+            Talk(theron);
+            Assert.False(Offers("TheronWeight"));
+            Assert.False(Offers(other));
+            Choose(remembered);
+            Assert.That(ConversationManager.CurrentText, Does.Contain(expectedWords));
+            Choose("PressTheron");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("ask Sael"));
+            Talk(theron);
+            Choose("CraftExplain");
+            Assert.False(Offers("KessDemand"));
+            Assert.False(Offers(other));
+            Choose(remembered);
+            Assert.False(Offers("HarvestRefused"));
+            Assert.False(Offers("HarvestStripped"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "poisons_reach_warlords"));
+        }
+
         [Test]
         public void DistantSaelHasNoReportedWorkplaceUntilTheHouseholdKnowsAStation()
         {

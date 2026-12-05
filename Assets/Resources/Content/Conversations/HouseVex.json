@@ -14,7 +14,21 @@
             },
             {
               "Text": "You carry yourself like a man waiting for bad news.",
-              "Target": "TheronWeight"
+              "Target": "TheronWeight",
+              "Predicates": [
+                { "Key": "IfNotPathTaken", "Value": "Vex:VenomVault:RespectfulHarvest" },
+                { "Key": "IfNotPathTaken", "Value": "Vex:VenomVault:Overharvest" }
+              ]
+            },
+            {
+              "Text": "What did you decide about the early harvest?",
+              "Target": "NestsSpared",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:VenomVault:RespectfulHarvest" }]
+            },
+            {
+              "Text": "What did you decide about the early harvest?",
+              "Target": "NestsPromised",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:VenomVault:Overharvest" }]
             },
             {
               "Text": "Tell me about Lyra.",
@@ -59,7 +73,21 @@
             },
             {
               "Text": "What other orders?",
-              "Target": "KessDemand"
+              "Target": "KessDemand",
+              "Predicates": [
+                { "Key": "IfNotPathTaken", "Value": "Vex:VenomVault:RespectfulHarvest" },
+                { "Key": "IfNotPathTaken", "Value": "Vex:VenomVault:Overharvest" }
+              ]
+            },
+            {
+              "Text": "What did you decide about the early harvest?",
+              "Target": "NestsSpared",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:VenomVault:RespectfulHarvest" }]
+            },
+            {
+              "Text": "What did you decide about the early harvest?",
+              "Target": "NestsPromised",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:VenomVault:Overharvest" }]
             },
             {
               "Text": "Farewell.",
@@ -154,7 +182,7 @@
         },
         {
           "ID": "HarvestRefused",
-          "Text": "'Then it's decided. We take what the jungle can spare and not a fang more.' Saying it seems to cost him something and pay him back at once. 'Kess will hear his no by monsoon's end.'",
+          "Text": "'Then it's decided. We take what the jungle can spare and not a fang more.' Saying it seems to cost him something and pay him back at once. 'If Kess comes to ask for the rest, he can hear that from me.'",
           "Choices": [
             {
               "Text": "Hold to it.",
@@ -173,11 +201,27 @@
           ]
         },
         {
+          "ID": "NestsSpared",
+          "Text": "'The nests stay. My father always left enough for the following season, and so will I.' He puts the stopper back in the vial. 'Kess can order as many crates as he likes. He won't get the whole monsoon harvest from me.'",
+          "Choices": [
+            { "Text": "Who sees where the crates you do send end up?", "Target": "PressTheron" },
+            { "Text": "Thank you. Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "NestsPromised",
+          "Text": "'I promised Kess the whole early harvest. The crews have leave to take the nests this season.' He rolls the sealed vial between his palms. 'I wanted time for my family. Next year I'll have to walk those paths and see what the bargain cost.'",
+          "Choices": [
+            { "Text": "Who sees where those crates end up?", "Target": "PressTheron" },
+            { "Text": "Thank you. Farewell.", "Target": "End" }
+          ]
+        },
+        {
           "ID": "TheronWeight",
           "Text": "'Waiting is most of what I do now. I meet Kess's orders with one hand and draft my refusal with the other, and I tell myself a man can do both.' He almost smiles. 'You don't have to say it. I know what half-measures distill down to.'",
           "Choices": [
             {
-              "Text": "Which hand wins?",
+              "Text": "What do you know about the orders you fill?",
               "Target": "PressTheron"
             },
             {
@@ -188,12 +232,12 @@
         },
         {
           "ID": "PressTheron",
-          "Text": "'The one holding my family. Whichever that turns out to be.' He rubs his eyes. 'If you want to know what my hesitation costs, ask Sael. She loads the crates. She watches the road they leave on. If you miss her, ask around for Sael.' It is as close to asking for help as he will come.",
+          "Text": "He rubs his eyes. 'All I have to go on are the orders. If you want to know what filling them costs, ask Sael. She loads the crates. She watches the road they leave on. If you miss her, ask around for Sael.' It is as close to asking for help as he will come.",
           "WitnessLead": {
             "NpcId": "sael",
             "Name": "Sael",
             "Description": "loads the Vex crates",
-            "Note": "Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her."
+            "Note": "Theron said to ask Sael what filling the orders costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her."
           },
           "Choices": [
             {
@@ -368,7 +412,7 @@
               ]
             },
             {
-              "Text": "You need to see where Kess's bottles actually go.",
+              "Text": "Let me tell you where Kess's bottles go and what Valdris asked Sael to sell him.",
               "Target": "Confrontation",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
