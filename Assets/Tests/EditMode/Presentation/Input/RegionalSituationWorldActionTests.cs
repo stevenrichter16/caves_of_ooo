@@ -101,6 +101,43 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void SmithExplainsFullStockAndAcceptsOreAfterAStockPurchase()
+        {
+            var job = RegionalSituations.Find("cinderhold-iron");
+            var b = Bind(job.Id);
+            StandBy(b.zone, b.recipient);
+            BuildInput(b.zone);
+            Select(b.zone, b.recipient, "RegionalRequest:accept");
+            Carry(job.ItemBlueprint, 1);
+            var inventory = b.recipient.GetPart<InventoryPart>();
+            var dagger = factory.CreateEntity("Dagger");
+            inventory.MaxWeight = -1;
+            Assert.IsTrue(inventory.AddObject(dagger));
+            inventory.MaxWeight = inventory.GetCarriedWeight();
+            TradeSystem.SetDrams(player, 100);
+            int stock = Units(b.recipient, job.ItemBlueprint), clay = Units(player, job.RewardBlueprint);
+            MessageLog.Clear();
+
+            Select(b.zone, b.recipient, "RegionalRequest:deliver");
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(message => message.Contains("too little room for this delivery")));
+            Assert.IsTrue(b.request.Accepted);
+            Assert.IsFalse(b.request.Completed);
+            Assert.AreEqual(stock, Units(b.recipient, job.ItemBlueprint));
+            Assert.AreEqual(1, Units(player, job.ItemBlueprint));
+            Assert.AreEqual(clay, Units(player, job.RewardBlueprint));
+            Assert.AreEqual(100, TradeSystem.GetDrams(player));
+
+            Assert.IsTrue(TradeSystem.BuyFromTrader(player, b.recipient, dagger, out string refusal), refusal);
+            int afterPurchase = TradeSystem.GetDrams(player);
+            Select(b.zone, b.recipient, "RegionalRequest:deliver");
+            Assert.IsTrue(b.request.Completed);
+            Assert.AreEqual(stock + 1, Units(b.recipient, job.ItemBlueprint));
+            Assert.AreEqual(0, Units(player, job.ItemBlueprint));
+            Assert.AreEqual(clay + 1, Units(player, job.RewardBlueprint));
+            Assert.AreEqual(afterPurchase + job.RewardDrams, TradeSystem.GetDrams(player));
+        }
+
         [Test] public void OrdinaryExamineStillUsesItsDirectWorldEventAndRemainsFree()
         {
             var b=Bind("gantry-grain");StandBy(b.zone,b.recipient);BuildInput(b.zone);

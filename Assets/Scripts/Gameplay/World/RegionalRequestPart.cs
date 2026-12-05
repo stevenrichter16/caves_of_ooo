@@ -329,9 +329,14 @@ namespace CavesOfOoo.Core
             {
                 if(!tx.TryClaim(output,actor,"RegionalDelivery"))throw new InvalidOperationException("The outgoing stock is already in use.");
                 var receipt=InventoryTransferSnapshot.Capture(stock,output);tx.Do(null,receipt.Restore);
-                if(!receipt.Apply(()=>stock.AddObject(output))||!receipt.ClaimChanges(tx,actor,"RegionalDelivery")
+                if(!receipt.Apply(()=>stock.AddObject(output))
                     ||stock.MaxWeight>=0&&stock.GetCarriedWeight()>stock.MaxWeight)
+                {
+                    Reject(actor, worker == null ? "deliver" : CarrierDelivery, "stock-full");
                     throw new InvalidOperationException("The recipient cannot carry this delivery.");
+                }
+                if(!receipt.ClaimChanges(tx,actor,"RegionalDelivery"))
+                    throw new InvalidOperationException("The outgoing stock is already in use.");
                 workerTransfers?.Add(receipt);
             }
             var rewardReceipt=InventoryTransferSnapshot.Capture(inventory,reward);tx.Do(null,rewardReceipt.Restore);
@@ -445,6 +450,8 @@ namespace CavesOfOoo.Core
                     message="The marked consignment is no longer available. This request has not been accepted.";
                 else if(reason=="missing-reward"||reason=="missing-stock")
                     message="The recipient cannot fulfill this delivery just now. No goods or payment changed hands.";
+                else if(reason=="stock-full")
+                    message="The trader has too little room for this delivery. Buying from their stock can free space. The request stays open.";
                 else if(reason=="stock-busy"||reason=="payment-busy"||reason=="unavailable-or-busy")
                     message="Those goods or that recipient are already involved in another exchange. No delivery was made.";
                 else message="This request action is unavailable here. No goods or payment changed hands.";

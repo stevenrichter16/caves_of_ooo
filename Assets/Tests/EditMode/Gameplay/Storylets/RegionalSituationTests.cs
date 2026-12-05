@@ -235,6 +235,20 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
             Assert.AreSame(player, cargo.GetPart<PhysicsPart>().InInventory);
             StandBy(b.zone, b.recipient);
+            // Both consignments unpack into two units. Let the first fit, then
+            // check that refusal of the second returns the intact original parcel.
+            var recipientPack = b.recipient.GetPart<InventoryPart>();
+            int stockLimit = recipientPack.MaxWeight;
+            recipientPack.MaxWeight = recipientPack.GetCarriedWeight() + InventoryPart.GetItemWeight(factory.CreateEntity(d.ItemBlueprint));
+            MessageLog.Clear();
+            Assert.IsFalse(b.request.TryAct(player, b.zone, "deliver"));
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(message => message.Contains("too little room for this delivery")));
+            Assert.AreSame(player, cargo.GetPart<PhysicsPart>().InInventory);
+            Assert.Contains(cargo, player.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(stock, Units(b.recipient, d.ItemBlueprint));
+            Assert.AreEqual(money, TradeSystem.GetDrams(player));
+            Assert.IsTrue(b.request.Accepted);
+            recipientPack.MaxWeight = stockLimit;
             Assert.IsTrue(b.request.TryAct(player, b.zone, "deliver"));
             Assert.IsFalse(player.GetPart<InventoryPart>().Objects.Contains(cargo));
             Assert.AreEqual(originalLoose, Units(player, d.ItemBlueprint), "Unrelated loose goods must remain carried.");
