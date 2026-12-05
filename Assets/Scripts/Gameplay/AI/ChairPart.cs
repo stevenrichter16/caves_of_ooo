@@ -41,10 +41,13 @@ namespace CavesOfOoo.Core
                 var actor = e.GetParameter<Entity>("Actor");
                 if (actor?.HasTag("Player") == true)
                 {
-                    bool seatedHere = actor.GetPart<StatusEffectsPart>()?.GetEffect<SittingEffect>()?.Furniture == ParentEntity;
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction(
-                        seatedHere ? "Stand" : "Sit", seatedHere ? "stand up" : "sit in chair",
-                        seatedHere ? PlayerSeatService.StandCommand : PlayerSeatService.SitCommand, 's', 10);
+                    var actions = e.GetParameter<InventoryActionList>("Actions");
+                    if (Occupant == actor && actor.GetEffect<SittingEffect>()?.Furniture == ParentEntity)
+                        actions?.AddAction("Stand", "stand up", PlayerSeatService.StandCommand, 's', 10);
+                    else if (Occupied || Occupant != null)
+                        actions?.AddDisabled("Sit", "sit in chair", "seat-in-use", PlayerSeatService.ClaimedMessage, 's', 10);
+                    else
+                        actions?.AddActionWithHint("Sit", "sit in chair", PlayerSeatService.SitCommand, PlayerSeatService.ApproachHint, 's', 10);
                 }
             }
             if (e.ID == "InventoryAction")

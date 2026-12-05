@@ -57,6 +57,36 @@ namespace CavesOfOoo.Tests
         {actor.SetTag("Stillcord");chair.GetPart<ChairPart>().Owner=owner;Assert.AreEqual(allowed,Act("SitOnChair"));Assert.AreEqual(allowed,chair.GetPart<ChairPart>().Occupied);}
         [Test]public void OutstandingNpcReservation_CannotBeStolenOrStoodFrom()
         {chair.GetPart<ChairPart>().Occupied=true;Assert.False(Act("SitOnChair"));Assert.False(Act("StandFromChair"));Assert.True(chair.GetPart<ChairPart>().Occupied);}
+        [Test] public void WorldMenuExplainsAReservedChairAndLetsItsSeatedPlayerStand()
+        {
+            InventoryAction SeatRow() => WorldInteractionSystem.GatherCellActions(chair, zone.GetEntityCell(chair), actor)
+                .Single(row => row.Name == "Sit" || row.Name == "Stand");
+            Assert.True(zone.MoveEntity(actor, 9, 10));
+            var free = SeatRow();
+            Assert.AreEqual(PlayerSeatService.SitCommand, free.Command);
+            StringAssert.Contains("Step onto", free.Hint);
+
+            var resident = new Entity { ID = "resident" };
+            resident.SetTag("AllowIdleBehavior");
+            resident.AddPart(new BrainPart { CurrentZone = zone });
+            Assert.True(zone.AddEntity(resident, 8, 10));
+            var offer = IdleQueryEvent.QueryOffer(chair, resident);
+            Assert.NotNull(offer);
+            var reserved = SeatRow();
+            Assert.AreEqual("Sit", reserved.Name);
+            Assert.True(reserved.IsDisabled);
+            StringAssert.Contains("reserved", reserved.DisabledReason);
+            Assert.True(zone.MoveEntity(actor, 10, 10));
+            Assert.False(Act(free.Command), "An earlier menu still cannot take the reserved seat.");
+
+            offer.Cleanup(null);
+            Assert.True(Act(SeatRow().Command));
+            var stand = SeatRow();
+            Assert.False(stand.IsDisabled);
+            Assert.AreEqual(PlayerSeatService.StandCommand, stand.Command);
+            Assert.True(Act(stand.Command));
+            Assert.AreEqual(PlayerSeatService.SitCommand, SeatRow().Command);
+        }
         [Test]public void AdjacentOrRemoteChair_RequiresStandingAtSeat()
         {zone.MoveEntity(chair,11,10);Assert.False(Act("SitOnChair"));Assert.False(chair.GetPart<ChairPart>().Occupied);zone.MoveEntity(chair,20,10);Assert.False(Act("SitOnChair"));}
         [Test]public void BedInventoryTransaction_DoesNotGrantFreeInnHealing()

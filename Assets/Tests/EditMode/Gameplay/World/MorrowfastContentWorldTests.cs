@@ -549,6 +549,30 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ContinueKeepsAStoolReferencedByALaterSittingEffect()
+        {
+            manager.SetActiveZone(zone);
+            var resident = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            var spare = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-south");
+            var west = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-west");
+            resident.SetTag("AllowIdleBehavior");
+            foreach (var seat in new[] { west, spare })
+            {
+                var offer = IdleQueryEvent.QueryOffer(seat, resident);
+                Assert.NotNull(offer);
+                new DelegateGoal(offer.Action) { ParentBrain = resident.GetPart<BrainPart>() }.TakeAction();
+            }
+            Assert.AreSame(west, resident.GetEffect<SittingEffect>().Furniture);
+            Assert.AreNotSame(zone.GetEntityCell(spare), zone.GetEntityCell(resident));
+
+            var room = MorrowfastTestWorld.RoundTrip(manager, player, factory).ZoneManager.ActiveZone;
+            var restored = MorrowfastSceneRuntime.FindOwner(room, "guest-stool-south");
+            var effects = MorrowfastSceneRuntime.FindOwner(room, "north-guard-east").GetPart<StatusEffectsPart>().GetAllEffects();
+            Assert.True(effects.OfType<SittingEffect>().Any(s => s.Furniture == restored));
+            Assert.True(restored.GetPart<ChairPart>().Occupied);
+        }
+
+        [Test]
         public void LoadingAnOldMovedSupperStoolPreservesItsPlaceAndOpensItForSitting()
         {
             manager.SetActiveZone(zone);

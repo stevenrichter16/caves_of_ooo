@@ -9,6 +9,8 @@ namespace CavesOfOoo.Core
     public static class PlayerSeatService
     {
         public const string SitCommand = "SitOnChair", StandCommand = "StandFromChair";
+        internal const string ApproachHint = "Step onto the chair's tile to sit.";
+        internal const string ClaimedMessage = "That seat is in use or reserved.";
         public static bool TryAct(Entity actor, Entity furniture, Zone zone, string command, InventoryTransaction transaction = null)
         {
             if (CombatSystem.IsDeathHandled(actor) || (actor?.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
@@ -30,13 +32,13 @@ namespace CavesOfOoo.Core
             else
             {
                 if (SpatialQuery.Distance(zone, actor, furniture) != 0)
-                    return Reject(actor, furniture, "not_on_seat", "Step onto the chair's tile to sit.");
+                    return Reject(actor, furniture, "not_on_seat", ApproachHint);
                 if (!string.IsNullOrEmpty(chair.Owner) && chair.Owner != actor.ID && !actor.HasTag(chair.Owner))
                     return Reject(actor, furniture, "owned", "That chair is reserved for someone else.");
                 if (seated != null)
                     return Reject(actor, furniture, "occupied", "You are already sitting.");
                 if (chair.Occupied || chair.Occupant != null)
-                    return Reject(actor, furniture, "occupied", "That seat is in use or reserved.");
+                    return Reject(actor, furniture, "occupied", ClaimedMessage);
             }
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();

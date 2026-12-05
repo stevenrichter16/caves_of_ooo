@@ -30,7 +30,10 @@ namespace CavesOfOoo.Core
             // a claim when neither an exact seated effect nor a possible arrival remains.
             foreach (var actor in reader.LoadedEntities)
             {
-                if (actor.GetEffect<SittingEffect>()?.Furniture == stool) return;
+                var effects = actor.GetPart<StatusEffectsPart>()?.GetAllEffects();
+                if (effects != null)
+                    foreach (var effect in effects)
+                        if (effect is SittingEffect seated && seated.Furniture == stool) return;
                 var brain = actor.GetPart<BrainPart>();
                 if (brain == null || actor.SpatialZone != zone || actor.HasTag("Player")) continue;
                 if (zone.GetEntityCell(actor) == cell) return;
