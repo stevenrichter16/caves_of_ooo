@@ -33,9 +33,13 @@ resumable checkpoint and finish this window with a playable, candid handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder in progress · What left Maren’s counter (DL-028)
+## Builder in progress · Passing the storehouse (DL-029)
 
-Slate went looking for Holt’s cellar before they would tell Corvin anything. [DL-028 baseline, candidate question and exact station](DL-028.md). Builder continuation remains active through December 6 at 10 a.m. Central. The installed and verified release is still DL-027. Juniper completed the disclosure and saved beside Corvin at turn 5050. The first signed comparison survived two fresh Continues. Candidate `27b6ade07` adds an earned way to ask directions to Corvin and lets returning players ask Holt which store he counted. Release and directed navigation checks are active in separate development copies; see DL-028 for the station owners.
+Two travelers independently spilled the contents of the same Cinderhold crate while trying to pass it. The active comparison asks whether an ordinary blocked step can stop harmlessly while a deliberate break still makes a usable shortcut. Seed 84, edition 5, private copy of Slate’s intact storehouse. The marked verification Editor is assigned to the DL-029 baseline operator. The builder heartbeat remains active through December 6 at 10 a.m. Central. [Current work and exact next action](DL-029.md).
+
+## Builder result · What left Maren’s counter (DL-028)
+
+Maren can hold out a paid dispatch, Corvin can hear the traveler’s limited account, and a return visit recalls the original knot. Juniper independently chose to share the one sale and later returned to ask him whether he remembered. Elm used a resident’s reported sighting and another witness’s update to reach him. Signed, installed Desktop source `5f76f4ffb`. [Short report](evidence/DL-028/README.md) · [Campaign and remaining uncertainty](DL-028.md).
 
 ## Builder result · A reason to carry timber (DL-027)
 
