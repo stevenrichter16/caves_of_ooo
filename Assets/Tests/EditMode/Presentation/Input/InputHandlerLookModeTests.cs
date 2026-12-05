@@ -94,7 +94,7 @@ namespace CavesOfOoo.Tests
         [TestCase(1024, 768, true)]
         [TestCase(720, 960, true)]
         [TestCase(1920, 1080, false)]
-        public void RegionalMapFitsAllCornersInBothModesAndRestoresGroundGeometry(int width, int height, bool generated)
+        public void RegionalChartTracksInspectionAndCompactChartFitsTheWorld(int width, int height, bool generated)
         {
             var manager = OverworldZoneManager.CreateDetached(null, 311, generated);
             var zone = new Zone(WorldMap.WorldMapZoneID);
@@ -139,13 +139,17 @@ namespace CavesOfOoo.Tests
                 var max = camera.WorldToViewportPoint(high);
                 Assert.That(min.x, Is.InRange(-.001f, .5f)); Assert.That(max.x, Is.InRange(.5f, 1.001f));
                 Assert.That(min.y, Is.InRange(-.001f, .5f)); Assert.That(max.y, Is.InRange(.5f, 1.001f));
-                if (!follow.MapOverview && width >= height)
-                {
-                    Assert.Greater(max.x - min.x, .93f, "The detailed sheet should fill the available HUD pane.");
-                    Assert.Greater(max.y - min.y, .93f);
-                }
             }
-            EntireWorldFits();
+
+            var centerTile = new Vector3Int(x, Zone.Height - 1 - y, 0);
+            var lowCorner = camera.WorldToViewportPoint(main.CellToWorld(centerTile - new Vector3Int(4, 4, 0)));
+            var highCorner = camera.WorldToViewportPoint(main.CellToWorld(centerTile + new Vector3Int(5, 5, 0)));
+            Assert.That(lowCorner.x, Is.InRange(-.001f, .5f)); Assert.That(highCorner.x, Is.InRange(.5f, 1.001f));
+            Assert.That(lowCorner.y, Is.InRange(-.001f, .5f)); Assert.That(highCorner.y, Is.InRange(.5f, 1.001f));
+            Assert.That(Mathf.Max(highCorner.x - lowCorner.x, highCorner.y - lowCorner.y), Is.EqualTo(1f).Within(.003f),
+                "Nine complete cells should fill at least one axis.");
+            AssertChartCellPick(renderer, camera, main, 6, 6);
+            AssertChartCellPick(renderer, camera, main, 14, 14);
             var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
             var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
             var signTile = indicators.GetTile<Tile>(pos);
@@ -186,17 +190,37 @@ namespace CavesOfOoo.Tests
             input.ZoneRenderer = renderer;
             input.CameraFollow = follow;
             Assert.True((bool)InvokeNonPublic(input, "EnterLookMode"));
+            follow.SetOverrideTargetCell(x + 2, y + 1, pointerSelection: true);
+            Assert.AreEqual(chartCenter, camera.transform.position, "Mouse inspection must leave the paper under the pointer.");
             for (int i = 0; i < 13; i++) InvokeNonPublic(input, "MoveLookCursor", -1, -1);
             Assert.AreEqual(new Vector2Int(WorldMap.WorldMapXOffset, WorldMap.WorldMapYOffset), follow.OverrideZoneCell);
             Assert.AreEqual((x, y), zone.GetEntityPosition(player));
+            Assert.AreNotEqual(chartCenter, camera.transform.position);
+            AssertChartCellPick(renderer, camera, main, 0, 0);
+            var edge = new Vector3Int(WorldMap.WorldMapXOffset, Zone.Height - 1 - WorldMap.WorldMapYOffset, 0);
+            Vector3 northwest = camera.WorldToViewportPoint(main.CellToWorld(edge + Vector3Int.up));
+            Assert.That(northwest.x, Is.EqualTo(0f).Within(.002f), "The chart stops at the western world edge.");
+            if (width >= height)
+                Assert.That(northwest.y, Is.EqualTo(1f).Within(.002f), "The northern edge aligns with the pane.");
+
+            var resized = new RenderTexture(1366, 768, 16);
+            camera.targetTexture = resized;
+            follow.SnapToPlayer();
+            renderer.RenderZone();
+            follow.SnapToPlayer();
+            AssertChartCellPick(renderer, camera, main, 0, 0);
+            Assert.AreEqual(new Vector2Int(edge.x, WorldMap.WorldMapYOffset), follow.OverrideZoneCell);
             InvokeNonPublic(input, "ExitLookMode");
             Assert.False(follow.HasOverrideTarget);
-            Assert.AreEqual(chartCenter, camera.transform.position, "Looking at the far corner keeps the world in view.");
+            var back = camera.WorldToViewportPoint(main.GetCellCenterWorld(centerTile));
+            Assert.That(back.x, Is.EqualTo(.5f).Within(.002f));
+            Assert.That(back.y, Is.EqualTo(.5f).Within(.002f));
             Assert.AreEqual(1, manager.CachedZoneCount, "Reading a map must not create ground chunks.");
             Assert.False(manager.WorldMap.IsVisited(0,0), "Looking at a region does not discover a specific place.");
             renderer.SetZone(new Zone("Ground"));
             Assert.AreEqual(Vector3.one.x, grid.cellSize.x);
             camera.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(resized);
             UnityEngine.Object.DestroyImmediate(target);
         }
 
@@ -204,20 +228,7 @@ namespace CavesOfOoo.Tests
             Vector3 chartLow, Vector3 chartHigh)
         {
             foreach (var (wx, wy) in new[] { (0,0), (19,19), (10,10), (11,10) })
-            {
-                var (x,y) = WorldMap.WorldCellToZoneCell(wx, wy);
-                var tile = new Vector3Int(x, Zone.Height - 1 - y, 0);
-                var min = main.CellToWorld(tile);
-                var max = main.CellToWorld(tile + new Vector3Int(1,1,0));
-                // Both sides of the seam between the two middle test cells must
-                // resolve to the exact logical cell under the pointer.
-                foreach (float offset in new[] { .04f, .5f, .96f })
-                {
-                    Vector2 screen = camera.WorldToScreenPoint(Vector3.Lerp(min, max, offset));
-                    Assert.True(renderer.ScreenToLookCell(screen, camera, out int hitX, out int hitY));
-                    Assert.AreEqual((x,y), (hitX,hitY));
-                }
-            }
+                AssertChartCellPick(renderer, camera, main, wx, wy);
 
             Rect pane = camera.pixelRect;
             Vector2 lo = camera.WorldToScreenPoint(chartLow), hi = camera.WorldToScreenPoint(chartHigh);
@@ -233,6 +244,20 @@ namespace CavesOfOoo.Tests
             }
             Assert.False(renderer.ScreenToZoneCell(new Vector2(pane.xMax + 2, middle.y), camera, out _, out _), "Sidebar");
             Assert.False(renderer.ScreenToZoneCell(new Vector2(middle.x, pane.yMin - 2), camera, out _, out _), "Hotbar");
+        }
+
+        private static void AssertChartCellPick(ZoneRenderer renderer, Camera camera, Tilemap main, int wx, int wy)
+        {
+            var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
+            var tile = new Vector3Int(x, Zone.Height - 1 - y, 0);
+            Vector3 min = main.CellToWorld(tile);
+            Vector3 max = main.CellToWorld(tile + new Vector3Int(1, 1, 0));
+            foreach (float offset in new[] { .04f, .5f, .96f })
+            {
+                Vector2 screen = camera.WorldToScreenPoint(Vector3.Lerp(min, max, offset));
+                Assert.True(renderer.ScreenToLookCell(screen, camera, out int hitX, out int hitY));
+                Assert.AreEqual((x, y), (hitX, hitY));
+            }
         }
 
         [Test]

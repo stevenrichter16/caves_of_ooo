@@ -33,6 +33,8 @@ namespace CavesOfOoo.Rendering
         public Camera PopupOverlayCamera { get; set; }
         public bool HasOverrideTarget { get; private set; }
         public Vector2Int OverrideZoneCell { get; private set; }
+        private Vector2Int? _regionalPointerAnchor;
+        private const int RegionalMapSpan = 9;
         public float OverrideViewportMarginFraction = 0.25f;
 
         /// <summary>
@@ -92,6 +94,7 @@ namespace CavesOfOoo.Rendering
         public void ToggleMapOverview()
         {
             if (!IsRegionalMap) return;
+            _regionalPointerAnchor = null;
             MapOverview = !MapOverview;
             MapPresentationChanged?.Invoke();
             SnapToPlayer();
@@ -103,6 +106,7 @@ namespace CavesOfOoo.Rendering
             if (_paused || CurrentZone == null || Player == null) return;
             if (IsRegionalMap)
             {
+                _regionalPointerAnchor = null;
                 MapOverview = !zoomIn;
                 MapPresentationChanged?.Invoke();
                 SnapToPlayer();
@@ -294,8 +298,14 @@ namespace CavesOfOoo.Rendering
             SnapToPlayer();
         }
 
-        public void SetOverrideTargetCell(int x, int y)
+        public void SetOverrideTargetCell(int x, int y, bool pointerSelection = false)
         {
+            // Moving the mouse across a chart must not move the paper underneath
+            // it. Keyboard inspection and travel center their own region.
+            if (pointerSelection && IsRegionalMap && !MapOverview && HasOverrideTarget)
+                _regionalPointerAnchor ??= OverrideZoneCell;
+            else
+                _regionalPointerAnchor = null;
             OverrideZoneCell = new Vector2Int(x, y);
             HasOverrideTarget = true;
 
@@ -305,7 +315,10 @@ namespace CavesOfOoo.Rendering
 
         public void ClearOverrideTarget()
         {
+            bool restoreMap = HasOverrideTarget && !_paused && IsRegionalMap;
             HasOverrideTarget = false;
+            _regionalPointerAnchor = null;
+            if (restoreMap) FollowTrackedTarget();
         }
 
         /// <summary>
@@ -373,7 +386,7 @@ namespace CavesOfOoo.Rendering
 
             if (IsRegionalMap)
             {
-                FrameRegionalMap();
+                FrameRegionalMap(zoneX, zoneY);
                 return;
             }
 
@@ -498,8 +511,9 @@ namespace CavesOfOoo.Rendering
             transform.position = new Vector3(clampedX, clampedY, transform.position.z);
         }
 
-        // Frame the 20x20 travel area independently of the padding in its 80x25 zone.
-        private void FrameRegionalMap()
+        // Only the travel area belongs to the chart. The backing zone also
+        // contains empty padding, which must not enter a region at the border.
+        private void FrameRegionalMap(int zoneX, int zoneY)
         {
             Vector3 Center(int x, int y)
             {
@@ -513,11 +527,35 @@ namespace CavesOfOoo.Rendering
             float width = (se.x - nw.x) / (WorldMap.Width - 1);
             float height = (nw.y - se.y) / (WorldMap.Height - 1);
             float aspect = Mathf.Max(.1f, _camera.aspect);
-            float margin = MapOverview ? .5f : .15f;
-            _camera.orthographicSize = .5f * Mathf.Max((WorldMap.Height + margin) * height,
-                (WorldMap.Width + margin) * width / aspect);
-            Vector3 center = (nw + se) * .5f;
-            transform.position = new Vector3(center.x, center.y, transform.position.z);
+            if (MapOverview)
+            {
+                _camera.orthographicSize = .5f * Mathf.Max((WorldMap.Height + .5f) * height,
+                    (WorldMap.Width + .5f) * width / aspect);
+                Vector3 midpoint = (nw + se) * .5f;
+                transform.position = new Vector3(midpoint.x, midpoint.y, transform.position.z);
+                return;
+            }
+
+            float halfHeight = .5f * RegionalMapSpan * Mathf.Max(height, width / aspect);
+            float halfWidth = halfHeight * aspect;
+            _camera.orthographicSize = halfHeight;
+            Vector3 focus = Center(zoneX, zoneY);
+            Vector3 center = focus;
+            if (_regionalPointerAnchor is Vector2Int anchor)
+            {
+                center = Center(anchor.x, anchor.y);
+                // A resize can push the inspected tile outside an anchored frame.
+                float roomX = Mathf.Max(0f, halfWidth - width * .5f);
+                float roomY = Mathf.Max(0f, halfHeight - height * .5f);
+                center.x = Mathf.Clamp(center.x, focus.x - roomX, focus.x + roomX);
+                center.y = Mathf.Clamp(center.y, focus.y - roomY, focus.y + roomY);
+            }
+            float BoundedCenter(float value, float half, float low, float high) =>
+                high - low <= 2f * half ? (low + high) * .5f : Mathf.Clamp(value, low + half, high - half);
+            transform.position = new Vector3(
+                BoundedCenter(center.x, halfWidth, nw.x - width * .5f, se.x + width * .5f),
+                BoundedCenter(center.y, halfHeight, se.y - height * .5f, nw.y + height * .5f),
+                transform.position.z);
         }
 
         /// <summary>Automatic framing only: the whole-number native scale nearest the one at which

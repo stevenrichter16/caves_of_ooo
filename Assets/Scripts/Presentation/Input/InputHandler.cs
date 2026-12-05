@@ -2526,7 +2526,7 @@ namespace CavesOfOoo.Rendering
                 if (screenResolved)
                 {
                     _worldCursorState.SetPosition(clickX, clickY);
-                    ClampLookCursorToVisibleFrame();
+                    ClampLookCursorToVisibleFrame(pointerSelection: true);
                     RefreshLookSnapshot();
                     if (pickedSceneOwner)
                     {
@@ -2660,7 +2660,7 @@ namespace CavesOfOoo.Rendering
                 return;
 
             _worldCursorState.SetPosition(x, y);
-            ClampLookCursorToVisibleFrame();
+            ClampLookCursorToVisibleFrame(pointerSelection: true);
             RefreshLookSnapshot();
         }
 
@@ -2680,7 +2680,7 @@ namespace CavesOfOoo.Rendering
             ZoneRenderer?.SetLookSnapshot(snapshot);
         }
 
-        private void ClampLookCursorToVisibleFrame()
+        private void ClampLookCursorToVisibleFrame(bool pointerSelection = false)
         {
             if (!_worldCursorState.Active || ZoneRenderer == null)
                 return;
@@ -2692,7 +2692,7 @@ namespace CavesOfOoo.Rendering
                 int x = Mathf.Clamp(_worldCursorState.X, left, left + CavesOfOoo.Core.WorldMap.Width - 1);
                 int y = Mathf.Clamp(_worldCursorState.Y, top, top + CavesOfOoo.Core.WorldMap.Height - 1);
                 _worldCursorState.SetPosition(x, y);
-                CameraFollow.SetOverrideTargetCell(x, y);
+                CameraFollow.SetOverrideTargetCell(x, y, pointerSelection);
                 return;
             }
             if (!ZoneRenderer.TryGetVisibleZoneBounds(Camera.main, out int minX, out int maxX, out int minY, out int maxY))
