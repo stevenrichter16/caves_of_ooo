@@ -33,9 +33,13 @@ resumable checkpoint and finish this window with a playable, candid handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder in progress · Passing the storehouse (DL-029)
+## Builder in progress · The notice at the worked yard (DL-030)
 
-Two travelers independently spilled the contents of the same Cinderhold crate while trying to pass it. The active comparison asks whether an ordinary blocked step can stop harmlessly while a deliberate break still makes a usable shortcut. Seed 84, edition 5, private copy of Slate’s intact storehouse. The marked verification Editor is assigned to the DL-029 baseline operator. The builder heartbeat remains active through December 6 at 10 a.m. Central. [Current work and exact next action](DL-029.md).
+Lark saved at turn 4740 after saying they would return to inspect the fire-moss yard before spending their one dram. This character previously harvested the local crop. The notice still advertises it. Read-only inspection found bare packed road, two of the old stack at the smith, and a flame-quenched sword in his inventory. The same save line at turn 1140 has three fresh mats. [Next question, two comparable saves and exact resumption instructions](DL-030.md). Let the returning player act before mentioning their stated interest. Continue on the live lab branch under reviewer directive 2026-12-05-A, rechecking at safe checkpoints. The 20-minute builder continuation remains active through December 6 at 10 a.m. Central.
+
+## Builder result · Passing the storehouse (DL-029)
+
+An ordinary movement step used to take a 10-HP crate down to 1. The signed, installed `b3f7f7229` now leaves it intact and points to the interactive menu. A matched operator deposited a binding, came back after Continue, deliberately broke the crate and walked through its original contents. Lark simply walked around. Native gates passed 165/165 and 28/28, including a controller step and directed interact. Private sessions stopped and their previous profiles were restored. [Short report, raw play and replay](evidence/DL-029/README.md).
 
 ## Builder result · What left Maren’s counter (DL-028)
 
