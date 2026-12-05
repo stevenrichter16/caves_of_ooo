@@ -20,12 +20,12 @@ namespace CavesOfOoo.Core
             {
                 this.row = row;
                 Id = row.Id; Blueprint = row.Blueprint; Title = row.Title; Source = row.Source;
-                Text = row.TallyEndings == null ? row.Text : row.Text + " " + row.TallyEndings.Original;
+                Text = row.Id == DroversTally.DocumentId ? row.Text + " " + row.TallyEndings.Original : row.Text;
             }
 
             internal string TextFor(Entity copy)
             {
-                if (row.TallyEndings == null || copy?.BlueprintName != Blueprint) return Text;
+                if (Id != DroversTally.DocumentId || copy?.BlueprintName != Blueprint) return Text;
                 string bearing = copy.GetProperty(DroversTally.Invitation);
                 switch (bearing)
                 {
@@ -41,7 +41,11 @@ namespace CavesOfOoo.Core
         [Serializable] internal sealed class Row
         { public string Id, Blueprint, Title, Text, Source; public TallyEndings TallyEndings; }
         [Serializable] internal sealed class TallyEndings
-        { public string Original, Nearby, OnTheRoad; }
+        {
+            public string Original, Nearby, OnTheRoad;
+            public bool HasText => !string.IsNullOrWhiteSpace(Original)
+                || !string.IsNullOrWhiteSpace(Nearby) || !string.IsNullOrWhiteSpace(OnTheRoad);
+        }
         [Serializable] private sealed class FileData { public Row[] Documents; }
         private static Dictionary<string, Document> byId;
         private static IReadOnlyList<Document> documents;
@@ -86,7 +90,8 @@ namespace CavesOfOoo.Core
                     || string.IsNullOrWhiteSpace(row.Blueprint) || string.IsNullOrWhiteSpace(row.Title)
                     || string.IsNullOrWhiteSpace(row.Text) || string.IsNullOrWhiteSpace(row.Source))
                 { issues.Add("Document row is missing an ID, blueprint, title, text or source."); continue; }
-                if (row.TallyEndings != null || row.Id == DroversTally.DocumentId)
+                // Unity can materialize an empty nested object when the JSON field is absent.
+                if (row.Id == DroversTally.DocumentId || row.TallyEndings?.HasText == true)
                 {
                     var endings = row.TallyEndings;
                     if (row.Id != DroversTally.DocumentId || row.Blueprint != DroversTally.Blueprint

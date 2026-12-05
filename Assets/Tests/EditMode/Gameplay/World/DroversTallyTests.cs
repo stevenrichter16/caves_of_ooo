@@ -98,6 +98,18 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(ReadableDocumentCatalog.Get("waysite-drover-3"));
         }
 
+        [TestCase("")]
+        [TestCase(",\"TallyEndings\":{}")]
+        public void OrdinaryPagesKeepTheirExactTextWhenTheOptionalObjectIsEmpty(string optionalField)
+        {
+            string json = "{\"Documents\":[{\"Id\":\"village-history\",\"Blueprint\":\"VillageHistory\"," +
+                "\"Title\":\"History\",\"Text\":\"A remembered village.\",\"Source\":\"test\"" + optionalField + "}]}";
+            typeof(ReadableDocumentCatalog).GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { json });
+            CollectionAssert.IsEmpty(ReadableDocumentCatalog.Validate());
+            Assert.AreEqual("A remembered village.", ReadableDocumentCatalog.Get("village-history").Text);
+        }
+
         [Test] public void AShippedHedgeCampPointsTowardAnActualNearbyHarvest()
         {
             using var scope = new HotbarSaveFixture(false, false);
