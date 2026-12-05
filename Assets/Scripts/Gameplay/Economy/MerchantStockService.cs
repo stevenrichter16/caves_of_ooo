@@ -511,6 +511,33 @@ namespace CavesOfOoo.Core
                 s.LastStapleTick = stapleTick; s.BonusApplied = bonus; s.Specials = members; s.SpecialKeys = keys;
             }
         }
+        internal static bool CanDiscussQuenching(Entity smith, Entity visitor)
+        {
+            var profile = ProfileFor(smith);
+            return HasWeaponWorkshop(profile) && Valid(smith, smith.SpatialZone, profile)
+                && visitor?.HasTag("Player") == true && WorldResourceActions.Nearby(visitor, smith, smith.SpatialZone)
+                && !FactionManager.IsHostile(smith, visitor);
+        }
+
+        // Spoken at the counter. Only the current special on this smith's own rack can be shown.
+        internal static string DescribeQuenchLot(Entity smith, Entity visitor)
+        {
+            const string method = "A mat of fire-moss and a pinch of chaff go into my quench. You can offer loose mats right over this counter.";
+            var blade = TradeSystem.GetTraderStock(smith).FirstOrDefault(item => IsSpecial(smith, item)
+                && item.GetPart<WeaponTemperPart>() is { TemperCount: > 0 } temper
+                && OnHitEffectSpec.Parse(temper.AppliedSpecsRaw).Any(spec => spec.EffectName == "Burning")
+                && OnHitEffectSpec.Parse(item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw).Any(spec => spec.EffectName == "Burning"));
+            if (blade != null)
+            {
+                int price = TradeSystem.GetBuyPrice(blade, TradeSystem.GetTradePerformance(visitor), smith);
+                return method + " Here, see the color along this edge? This " + blade.GetDisplayName()
+                    + " can set a foe alight. I'd ask " + price + " drams for it.";
+            }
+            return method + (WorkshopMoss(smith) != null
+                ? " I've got moss for my next lot. Come back after I've worked it."
+                : " Nothing flame-quenched in my current lot. Bring me moss and I can put an edge like that in the next one.");
+        }
+
         public static string Describe(Entity merchant)
         {
             var state = merchant?.GetPart<MerchantStockPart>(); if (state == null) return "";

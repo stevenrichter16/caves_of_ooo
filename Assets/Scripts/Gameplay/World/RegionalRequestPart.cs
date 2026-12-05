@@ -133,7 +133,7 @@ namespace CavesOfOoo.Core
                 // an accepted/released receipt just to explain the terms.
                 string preview=RegionalSituationNotes.Preview(definition,ParentEntity,manager.Factory,
                     ObservedAvailability(actor,manager),Accepted) + SandHandlingTerms(actor);
-                transaction.AfterCommit(()=>MessageLog.Add(preview));
+                transaction.AfterCommit(()=>MessageLog.Add(RegionalSituationNotes.CoordinateHint + " " + preview));
             }
             else if(action=="accept")
             {
@@ -145,7 +145,7 @@ namespace CavesOfOoo.Core
                 {Reject(actor,action,"source-unavailable");return true;}
                 Accepted=true;
                 string note=RecordNote(actor,manager,"accepted");
-                transaction.AfterCommit(()=>MessageLog.Add(note+" Recorded in [Q], [Tab] Field Notes."));
+                transaction.AfterCommit(()=>MessageLog.Add(RegionalSituationNotes.CoordinateHint + " " + note + " Recorded in [Q], [Tab] Field Notes."));
             }
             else if(action=="release")
             {
@@ -242,7 +242,7 @@ namespace CavesOfOoo.Core
             }
 
             string missing = holder != null ? "The salt-carrier holds the parcel. Retrieve it from her pack to deliver it yourself."
-                : recovery ? $"Bring the original parcel from ({definition.SourceX},{definition.SourceY})."
+                : recovery ? $"Bring the original parcel from world-map tile ({definition.SourceX},{definition.SourceY})."
                 : $"You have {carried} of {goods}.";
             actions.AddDisabled("RegionalRequestDeliver", label, "regional-delivery-not-ready", $"{missing} {reward}{bonus}", 'g', 9);
         }
@@ -444,7 +444,7 @@ namespace CavesOfOoo.Core
                     message="This delivery needs "+definition.ItemCount+" x "+RegionalSituationNotes.ItemName(manager?.Factory,definition.ItemBlueprint)
                         +" in your carried inventory. Bought or already carried goods are accepted; no goods were taken.";
                 else if(reason=="wrong-cargo"&&definition!=null)
-                    message="Bring the marked sealed consignment intact from ("+definition.SourceX+","+definition.SourceY
+                    message="Bring the marked sealed consignment intact from world-map tile ("+definition.SourceX+","+definition.SourceY
                         +"). Ordinary sacks and loose goods do not replace that cargo; no goods were taken.";
                 else if(reason=="source-unavailable")
                     message="The marked consignment is no longer available. This request has not been accepted.";

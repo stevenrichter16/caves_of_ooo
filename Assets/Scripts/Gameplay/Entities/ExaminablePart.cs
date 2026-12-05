@@ -60,6 +60,7 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (owner?.BlueprintName == "CinderholdNoticeBoard") return CinderholdWorkshopNotice.Read(this);
             if (SpreadRegionalGeography.IsObservedFordStone(owner))
                 return "Broad, pale slabs show through the shallows. Their tops are worn smooth where the road crosses the river.";
             // Exact old stock wording only: keep custom prose and saved fields
@@ -212,7 +213,6 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(ground)) baseLine += "\n" + ground;
                 if (!string.IsNullOrEmpty(cooking)) baseLine += "\n" + cooking;
                 if (!string.IsNullOrEmpty(growth)) baseLine += "\n" + growth;
-                if (CinderholdLoadingVerge.Notice(ParentEntity, zone) is { } vergeNotice) baseLine += "\n" + vergeNotice;
             }
             // How to use it, what it needs and whether it can be used right now (machines and tools): ahead of the flavor, which is only what the thing is.
             var useLines = new System.Collections.Generic.List<string>();
@@ -224,6 +224,8 @@ namespace CavesOfOoo.Core
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText(riverWater);
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (statusFirst || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
+            if (statusFirst && CinderholdLoadingVerge.Notice(ParentEntity, zone) is { } vergeNotice)
+                baseLine += "\n" + vergeNotice;
 
             var carriedReward = ParentEntity?.GetPart<LegendaryIdentityPart>()?.DescribeCarriedReward();
             if (!string.IsNullOrWhiteSpace(carriedReward))

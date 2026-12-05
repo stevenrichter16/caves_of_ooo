@@ -8,6 +8,12 @@
           "Text": "Mind the sparks. Everything on the rack holds an edge, and the forge in the corner is mine — but for a paying customer I'll let you work it. Looking to buy?",
           "Choices": [
             { "Text": "What should I carry out there?", "Target": "Advice" },
+            {
+              "Text": "What do you make with fire-moss?",
+              "Target": "",
+              "Predicates": [{ "Key": "IfCanDiscussFlameQuench", "Value": "" }],
+              "Actions": [{ "Key": "ShowWorkshopQuench", "Value": "" }]
+            },
             { "Text": "Just browsing.", "Target": "End" }
           ]
         },

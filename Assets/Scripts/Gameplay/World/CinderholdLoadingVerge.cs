@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
         internal static string Notice(Entity owner, Zone zone) =>
             owner?.BlueprintName == "CinderholdNoticeBoard" && owner.GetProperty("SettlementId") == zone?.ZoneID
             && WorldResourceActions.Ground(owner, zone) && IsMarked(zone.GetCell(X, Y))
-                ? "Set a camp box on the marked grass just west of the well square’s southwest corner. Leave fire-moss in the box and arrange pickup with the weaponsmith. "
+                ? "For porter pickup, set a camp box on the marked grass just west of the well square’s southwest corner. Leave fire-moss in the box and arrange pickup with the weaponsmith. "
                   + "Quartermasters sometimes sell camp boxes. You can also make one from 4 sound salvaged timber in your pack."
                 : null;
     }

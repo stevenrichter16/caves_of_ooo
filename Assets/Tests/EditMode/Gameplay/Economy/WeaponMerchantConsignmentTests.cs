@@ -169,6 +169,43 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void CounterShowsOnlyTheSmithsActualQuenchedLotWithoutBuyingAnything()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            string Ask()
+            {
+                try
+                {
+                    Assert.True(ConversationManager.StartConversation(smith, Actor));
+                    int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("make with fire-moss"));
+                    Assert.That(choice, Is.GreaterThanOrEqualTo(0));
+                    Assert.True(ConversationManager.SelectChoice(choice));
+                    Assert.AreEqual("WorkshopQuench", ConversationManager.CurrentNode.ID);
+                    return ConversationManager.CurrentText;
+                }
+                finally { ConversationManager.EndConversation(); }
+            }
+            StringAssert.Contains("Nothing flame-quenched", Ask());
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            StringAssert.Contains("moss for my next lot", Ask());
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
+            var blade = stock.Specials.Single(item => item.HasPart<WeaponTemperPart>());
+            int ask = TradeSystem.GetBuyPrice(blade, TradeSystem.GetTradePerformance(Actor), smith);
+            TradeSystem.SetDrams(Actor, 1);
+            string answer = Ask();
+            StringAssert.Contains(blade.GetDisplayName(), answer);
+            StringAssert.Contains(ask + " drams", answer);
+            Assert.AreEqual(1, TradeSystem.GetDrams(Actor));
+            Assert.True(MerchantStockService.IsSpecial(smith, blade));
+
+            TradeSystem.SetDrams(Actor, ask);
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, blade));
+            StringAssert.Contains("Nothing flame-quenched", Ask());
+            CollectionAssert.Contains(Pack.Objects, blade);
+        }
+
+        [Test]
         public void TheSmithsMossAndItsNextConsignmentSurviveContinue()
         {
             var original = Smith();

@@ -56,6 +56,7 @@ namespace CavesOfOoo.Rendering
         }
         private const int NotesLinesPerPage=34;
         private readonly List<string> _noteLines=new List<string>();
+        private string _notesHeading;
         private sealed class JournalKeys:IInputProbe {public bool GetKeyDown(KeyCode key)=>InputHelper.GetKeyDown(key);}
         private static readonly IInputProbe LiveKeys=new JournalKeys();
 
@@ -110,7 +111,9 @@ namespace CavesOfOoo.Rendering
             _snapshot = QuestLogStateBuilder.Build(StoryletPart.Current, reader: StoryletPart.LocalPlayer);
             _noteLines.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
-            AppendNotes(RegionalSituationNotes.Read(StoryletPart.LocalPlayer));
+            var requests = RegionalSituationNotes.Read(StoryletPart.LocalPlayer);
+            _notesHeading = requests.Count > 0 ? RegionalSituationNotes.CoordinateHint : "Requests and directions";
+            AppendNotes(requests);
             AppendNotes(HouseWitnessNotes.Read(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
             var zone = player?.SpatialZone;
@@ -173,10 +176,11 @@ namespace CavesOfOoo.Rendering
             if(NotesVisible)
             {
                 DrawText(2,1,"===== FIELD NOTES =====",ColTitle);
+                DrawText(2,2,_notesHeading,ColHeader);
                 if(_noteLines.Count==0)DrawText(2,3,"Ask a scribe or innkeeper for nearby destinations.",ColDim);
                 for(int i=0;i<NotesLinesPerPage&&NotesPage*NotesLinesPerPage+i<_noteLines.Count;i++)
                     DrawText(2,3+i,_noteLines[NotesPage*NotesLinesPerPage+i],ColQuest);
-                DrawText(2,H-4,"Requests and directions: page "+(NotesPage+1)+" / "+Mathf.Max(1,(_noteLines.Count+NotesLinesPerPage-1)/NotesLinesPerPage),ColDim);
+                DrawText(2,H-4,"Page "+(NotesPage+1)+" / "+Mathf.Max(1,(_noteLines.Count+NotesLinesPerPage-1)/NotesLinesPerPage),ColDim);
                 DrawFooter();return;
             }
 
@@ -210,7 +214,7 @@ namespace CavesOfOoo.Rendering
             if (_ledgerView == null) _ledgerView = LedgerModalView.Create(transform, "QuestJournalLedger");
             _ledgerView.Begin(GameplayCamera, width, height);
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
-            string summary = NotesVisible ? "Requests and directions"
+            string summary = NotesVisible ? _notesHeading
                 : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
             _ledgerView.Label(new Rect(inset, 76, 670, 26), summary, LMuted, 17, bold: true);
             _ledgerView.Label(new Rect(width - inset - 220, 76, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,

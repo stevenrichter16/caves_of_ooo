@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CavesOfOoo.Data;
 using UnityEngine;
 
 namespace CavesOfOoo.Core
@@ -215,6 +216,18 @@ namespace CavesOfOoo.Core
             // A handover removes one positive carried unit, not its whole stack.
             RegisterRequired("TakeItem", (speaker, listener, arg) =>
                 TakeOne(listener, arg, matchTag: false));
+
+            RegisterRequired("ShowWorkshopQuench", (smith, visitor, _) =>
+            {
+                if (ConversationManager.CurrentConversation?.ID != "Shop_Weaponsmith"
+                    || ConversationManager.CurrentNode?.ID != "Start"
+                    || ConversationManager.Speaker != smith || ConversationManager.Listener != visitor
+                    || !MerchantStockService.CanDiscussQuenching(smith, visitor)) return "workshop_unavailable";
+                var page = new NodeData { ID = "WorkshopQuench", Text = MerchantStockService.DescribeQuenchLot(smith, visitor) };
+                page.Choices.Add(new ChoiceData { Text = "[Back]", Target = "Start" });
+                ConversationManager.CurrentNode = page;
+                return null;
+            });
 
             // Open the trade screen after conversation ends
             Register("StartTrade", (speaker, listener, arg) =>

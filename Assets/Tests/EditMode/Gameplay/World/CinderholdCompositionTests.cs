@@ -133,7 +133,8 @@ namespace CavesOfOoo.Tests
                 manager.SetActiveZone(zone);
                 var source = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdFireMossPatch");
                 var notice = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
-                StringAssert.Contains("Fire-moss grows", notice.GetPart<ExaminablePart>().Text);
+                string posting = notice.GetPart<ExaminablePart>().GetDescriptionText();
+                StringAssert.Contains("eastern end of the yard", posting);
                 var (x, y) = zone.GetEntityPosition(source);
                 var footprint = zone.GetCell(x, y);
                 Assert.IsFalse(footprint.IsInterior);
@@ -148,6 +149,7 @@ namespace CavesOfOoo.Tests
                 var action = new PerformInventoryActionCommand(source, "Harvest");
                 Assert.IsTrue(InventorySystem.ExecuteCommand(action, actor, zone).Success);
                 Assert.IsNull(zone.GetEntityCell(source));
+                Assert.AreEqual(posting, notice.GetPart<ExaminablePart>().GetDescriptionText(), "The posting does not observe a distant harvest.");
                 Assert.IsFalse(InventorySystem.ExecuteCommand(action, actor, zone).Success);
                 var moss = actor.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "FireMoss");
                 Assert.AreEqual(3, moss.GetPart<StackerPart>().StackCount);
@@ -170,7 +172,72 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, zone.GetAllEntities().Count(e => e.BlueprintName == "Weaponsmith"));
             Assert.IsFalse(zone.GetAllEntities().Any(e => e.BlueprintName == "CinderholdFireMossPatch"));
             var notice = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
-            StringAssert.DoesNotContain("Fire-moss grows", notice.GetPart<ExaminablePart>().Text);
+            string posting = notice.GetPart<ExaminablePart>().GetDescriptionText();
+            StringAssert.Contains("follow the road east", posting);
+            StringAssert.DoesNotContain("eastern end of the yard", posting);
+        }
+
+        [Test]
+        public void BothBoardReadersGiveTheHistoricWorkshopRouteBeforeAnyAvailablePickup()
+        {
+            var factory = Factory();
+            var manager = new OverworldZoneManager(factory, 84);
+            var zone = manager.GetZone(Id);
+            manager.SetActiveZone(zone);
+            var board = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+            var cell = zone.GetEntityCell(board);
+            cell.Explored = cell.IsVisible = true;
+            var examine = board.GetPart<ExaminablePart>();
+            const string original = "The Concord's old posted line.\n"
+                + "The workshop's opening shelf includes a cinderhook axe head, an oak haft and a leather binding. The broad head strikes hard but is inaccurate. Its kilnfelt apron offers 50 heat resistance while worn, at the cost of little physical armor and slower movement. Both are for sale. The smith lists them as the last pieces from a shuttered extraction crew.\n"
+                + "Fire-moss grows on the warm stone at the far end of the workshop yard. The smith buys it for flame quenching.\n"
+                + "Leave a stack of fire-moss in your camp box and speak to the smith to book pickup.\nAn unrelated margin note.";
+            examine.Text = original;
+            var patch = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdFireMossPatch");
+            string posted = examine.GetDescriptionText();
+            Assert.True(zone.RemoveEntity(patch));
+            Assert.AreEqual(posted, examine.GetDescriptionText());
+            CheckReaders(true);
+            var worker = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdWorkshopPorter");
+            Assert.True(zone.RemoveEntity(worker));
+            CheckReaders(false);
+            Assert.AreEqual(original, examine.Text, "Reading the historic board leaves the stored inscription unchanged.");
+
+            void CheckReaders(bool pickup)
+            {
+                var document = ExamineDocumentBuilder.BuildWorld(board, zone, cell);
+                Assert.NotNull(document);
+                foreach (var text in new[] { examine.BuildWorldExamineLine(zone, cell), string.Join("\n", document.Sections.Select(s => s.Text)) })
+                {
+                    Assert.That(text, Does.Contain("follow the road east").And.Contain("eastern end of the yard")
+                        .And.Contain("carry fire-moss straight to the weaponsmith").And.Contain("Ask the smith what remains")
+                        .And.Contain("The Concord's old posted line.").And.Contain("An unrelated margin note."));
+                    Assert.That(text, Does.Not.Contain("Fire-moss grows").And.Not.Contain("Both are for sale").And.Not.Contain("book pickup"));
+                    int box = text.IndexOf("For porter pickup", StringComparison.Ordinal);
+                    if (pickup) Assert.Greater(box, text.IndexOf("carry fire-moss", StringComparison.Ordinal));
+                    else Assert.AreEqual(-1, box);
+                }
+            }
+        }
+
+        [Test]
+        public void ForeignAndCustomNoticesKeepTheirOwnInscription()
+        {
+            const string historic = "Fire-moss grows on the warm stone at the far end of the workshop yard. The smith buys it for flame quenching.";
+            var factory = Factory();
+            var manager = new OverworldZoneManager(factory, 84);
+            var zone = manager.GetZone(Id);
+            var board = zone.GetAllEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+            var examine = board.GetPart<ExaminablePart>();
+            examine.Text = "An old visitor quoted: " + historic;
+            Assert.AreEqual(examine.Text, examine.GetDescriptionText(), "Only a complete authored paragraph is replaced.");
+            examine.Text = historic;
+            var away = new Zone("Overworld.5.6.0");
+            Assert.True(zone.TryTransferEntityTo(board, away, 5, 5));
+            Assert.AreEqual(historic, examine.GetDescriptionText());
+            Assert.True(away.TryTransferEntityTo(board, zone, 5, 5));
+            board.Properties["SettlementId"] = away.ZoneID;
+            Assert.AreEqual(historic, examine.GetDescriptionText(), "A visiting object does not speak for this workshop.");
         }
 
         [TestCase(64)] [TestCase(1729)] [TestCase(729490642)]

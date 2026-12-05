@@ -9,6 +9,7 @@ namespace CavesOfOoo.Core
     /// receipt without world queries. Cues read the integer completion key directly.</summary>
     public static class RegionalSituationNotes
     {
+        internal const string CoordinateHint = "Regional requests use world-map coordinates.";
         private const string Prefix="RegionalSituationNote:";
         internal static string NoteKey(string instance)=>Prefix+instance;
         internal static string CompletionKey(string instance)=>"RegionalSituationComplete:"+instance;

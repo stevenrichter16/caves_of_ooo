@@ -271,22 +271,17 @@ namespace CavesOfOoo.Core
                             ||(item.GetPart<StackerPart>()?.StackCount??1)!=1||!owner.GetPart<InventoryPart>().AddObject(item))return Reject(zone,"regional-stock-refused");
                     }
                 }
-                if(p.Blueprint=="CinderholdNoticeBoard")
-                    owner.GetPart<ExaminablePart>().Text+="\nThe workshop's opening shelf includes a cinderhook axe head, an oak haft and a leather binding. The broad head strikes hard but is inaccurate. Its kilnfelt apron offers 50 heat resistance while worn, at the cost of little physical armor and slower movement. Both are for sale. The smith lists them as the last pieces from a shuttered extraction crew.";
                 staged.Add((owner,p.X,p.Y));
             }
             if(!staged.Where(s=>s.e.BlueprintName=="Weaponsmith").All(s=>CinderholdCompositionBuilder.RegionalShelfValid(s.e)))return Reject(zone,"changed-regional-stock");
-            if (staged.Any(entry => entry.e.BlueprintName == CinderholdCompositionPlan.FireMossPatch))
-                staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
-                    += "\nFire-moss grows on the warm stone at the far end of the workshop yard. The smith buys it for flame quenching.";
+            var notice = staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>();
+            notice.Text = CinderholdWorkshopNotice.Post(notice.Text, staged.Any(entry => entry.e.BlueprintName == CinderholdCompositionPlan.FireMossPatch));
             if (staged.FirstOrDefault(entry => entry.e.BlueprintName == CinderholdCompositionPlan.WorkshopPorter).e is { } worker
                 && staged.First(entry => entry.e.BlueprintName == "Weaponsmith").e is { } buyer
                 && !buyer.HasPart<MerchantPickupPart>())
             {
                 buyer.AddPart(new MerchantPickupPart { Worker = worker, MaterialBlueprint = "FireMoss", MaterialName = "fire-moss", MaxUnits = 3 });
                 worker.AddPart(new MerchantPickupCarrierPart { Buyer = buyer });
-                staged.First(entry => entry.e.BlueprintName == "CinderholdNoticeBoard").e.GetPart<ExaminablePart>().Text
-                    += "\nLeave a stack of fire-moss in your camp box and speak to the smith to book pickup.";
             }
             var added=new List<Entity>();
             foreach(var s in staged)

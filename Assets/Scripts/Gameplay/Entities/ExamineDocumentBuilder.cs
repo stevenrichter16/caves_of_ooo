@@ -139,7 +139,6 @@ namespace CavesOfOoo.Core
             {
                 Add(state,owner.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone,cell));
                 Add(state,owner.GetPart<CropPart>()?.DescribeGrowth(zone,cell));
-                Add(state,CinderholdLoadingVerge.Notice(owner,zone));
             }
             Add(sections,"Current state",string.Join("\n",state));
             bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections);
@@ -165,6 +164,7 @@ namespace CavesOfOoo.Core
                 sections.Add(new AnnouncementSection("Description",flavor.Trim(),
                     detailsOnly: hasFixtureGuide || materialOverview != null || ReviewedFlavor(owner)));
             }
+            if (inWorld) Add(sections,"Porter pickup",CinderholdLoadingVerge.Notice(owner,zone));
 
             var uses=new List<string>();
             if(owner.HasPart<CultivatedSoilPart>())Add(uses,"Tilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.");
