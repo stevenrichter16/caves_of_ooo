@@ -140,6 +140,24 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void NonstackableCatalogueStapleGetsOnePhysicalItemPerMissingUnit()
+        {
+            var parts = Factory.Blueprints["DriedMeat"].Parts;
+            var original = parts["Stacker"];
+            parts.Remove("Stacker");
+            try
+            {
+                var keeper = Keeper();
+                Start(keeper);
+                var cuts = keeper.GetPart<InventoryPart>().Objects.Where(i => i.BlueprintName == "DriedMeat").ToArray();
+                Assert.AreEqual(2, cuts.Length);
+                Assert.AreNotEqual(cuts[0].ID, cuts[1].ID);
+                Assert.True(cuts.All(i => !i.HasPart<StackerPart>()));
+            }
+            finally { parts["Stacker"] = original; }
+        }
+
+        [Test]
         public void MissingOilStackCapabilityStillDefersTheWholeLot()
         {
             var keeper = Keeper();

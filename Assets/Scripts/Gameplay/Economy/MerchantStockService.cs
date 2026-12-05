@@ -361,10 +361,11 @@ namespace CavesOfOoo.Core
                 var staging = new Entity(); var stagedPack = new InventoryPart { MaxWeight = -1 }; staging.AddPart(stagedPack);
                 Func<string, Entity> create = bp =>
                 {
-                    if (!factory.Blueprints.ContainsKey(bp)) throw new InvalidOperationException("Missing consignment good.");
+                    if (!factory.Blueprints.TryGetValue(bp, out var blueprint)) throw new InvalidOperationException("Missing consignment good.");
                     var item = factory.CreateEntity(bp);
                     var physics = item?.GetPart<PhysicsPart>();
                     if (item == null || item.BlueprintName != bp || !ValidFreshPayload(item) || string.IsNullOrEmpty(item.ID)
+                        || item.HasPart<StackerPart>() != blueprint.Parts.ContainsKey("Stacker")
                         || item.ID == merchant.ID || pack.Objects.Concat(stagedPack.Objects).Any(i => i?.ID == item.ID)
                         || zone.GetReadOnlyEntities().Any(i => i?.ID == item.ID)
                         || BarterDeal.Units(item) != 1 || item.SpatialZone != null || physics?.ParentEntity != item
@@ -382,8 +383,8 @@ namespace CavesOfOoo.Core
                         int missing = (int)Math.Max(0, profile.Floors[n] - held);
                         if (missing == 0) continue;
                         var stack = sample.GetPart<StackerPart>();
-                        // A flask owns its contents. Stage a distinct factory item for each missing vessel.
-                        int unitsPerItem = sample.BlueprintName == "TonicFlask" ? 1 : missing;
+                        // Goods without a stack keep one physical identity per unit.
+                        int unitsPerItem = stack == null ? 1 : missing;
                         if (unitsPerItem > 1 && (stack == null || stack.MaxStack < unitsPerItem))
                             throw new InvalidOperationException("Invalid staple stack.");
                         if (stack != null) stack.StackCount = unitsPerItem;
