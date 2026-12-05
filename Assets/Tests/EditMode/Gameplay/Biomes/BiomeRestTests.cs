@@ -211,12 +211,12 @@ namespace CavesOfOoo.Tests
         {
             var zone = new Zone("T");
             var player = MakePlayer(zone, 10, 10);
-            // A finite reservoir without the ambient water coating stamped by river terrain.
-            var puddle = new Entity { ID = "finite-pool" };
-            var pool = new LiquidPoolPart { LiquidId = "water" };
-            puddle.AddPart(pool);
+            var puddle = _factory.CreateEntity("WaterPuddle");
             Assert.True(zone.AddEntity(puddle, 10, 10));
-            pool.Volume = volume; // contact rejects all nonpositive amounts
+            puddle.GetPart<LiquidPoolPart>().Volume = volume; // contact rejects all nonpositive amounts
+            // Placing a pool stamps a separate coating. Start with the tile wicked
+            // clear so the control measures the reservoir's own exposure.
+            Assert.True(zone.TileState.RemoveCoating(10, 10, "water"));
             if (otherExposure == "coating") zone.TileState.WriteCoating(10, 10, "water", ZoneTileState.Permanent);
             if (otherExposure == "gas")
             {

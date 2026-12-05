@@ -118,6 +118,7 @@ namespace CavesOfOoo.Tests
                 var pool = new Entity { ID = "drained-pool" };
                 pool.AddPart(new LiquidPoolPart { LiquidId = "water", Volume = 0 });
                 Assert.True(zone.AddEntity(pool, position.X, position.Y));
+                Assert.True(zone.TileState.RemoveCoating(position.X, position.Y, "water"));
             }
             else zone.TileState.WriteCoating(position.X, position.Y, "water", ZoneTileState.Permanent);
             Assert.False(Act(row.Via ?? shelf, row.Command));
