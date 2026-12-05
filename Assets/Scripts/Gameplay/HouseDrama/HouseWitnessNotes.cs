@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
         // The saved property key distinguishes an unplaced account. JsonUtility turns null strings into "".
         [NonSerialized] internal bool IsUnplaced;
         public string DramaId, NpcId, Name, Description, Note, WorkArea, LastReport;
-        public string TallyObservation, TallyDisclosure;
+        public string StoreClarification, TallyObservation, TallyDisclosure;
     }
 
     /// <summary>Testimony belongs to the listener. Reading it never queries the named person's whereabouts.</summary>
@@ -80,6 +80,7 @@ namespace CavesOfOoo.Core
                     text += " The household says " + lead.Name + " usually works " + lead.WorkArea + ".";
                 if (!string.IsNullOrEmpty(lead.LastReport)) text += " " + lead.LastReport;
                 notes.Add(text);
+                if (!string.IsNullOrEmpty(lead.StoreClarification)) notes.Add(lead.StoreClarification);
                 if (!string.IsNullOrEmpty(lead.TallyObservation)) notes.Add(lead.TallyObservation);
                 if (!string.IsNullOrEmpty(lead.TallyDisclosure)) notes.Add(lead.TallyDisclosure);
             }
@@ -131,13 +132,20 @@ namespace CavesOfOoo.Core
             return saved == null ? null : JsonUtility.FromJson<HouseWitnessLead>(saved);
         }
 
+        private static string SaltRole(string npc) => npc switch
+        {
+            "holt" => "SilencedHelper",
+            "maren" => "NamedAntagonist",
+            "corvin" => "DiminishedHead",
+            _ => null
+        };
+
         // Only Holt's account from this household identifies whose dispatch the traveler can ask about.
-        private static HouseWitnessLead SaltAccount(Entity player, Entity speaker, Zone zone, bool merchant)
+        private static HouseWitnessLead SaltAccount(Entity player, Entity speaker, Zone zone, string npc)
         {
             var house = speaker?.GetPart<HouseDramaPart>();
             if (zone == null || house?.DramaID != "Thresker" || house.HomeZone != zone.ZoneID
-                || house.NpcRole != (merchant ? "NamedAntagonist" : "DiminishedHead")
-                || house.NpcId != (merchant ? "maren" : "corvin")
+                || house.NpcId != npc || house.NpcRole != SaltRole(npc)
                 || player?.HasTag("Player") != true || string.IsNullOrEmpty(player.ID)
                 || !WorldResourceActions.Nearby(player, speaker, zone) || !WorldResourceActions.ActorCurrent(speaker, zone)
                 || speaker.GetStatValue("Hitpoints") <= 0 || FactionManager.IsHostile(speaker, player)) return null;
@@ -149,12 +157,12 @@ namespace CavesOfOoo.Core
                 && (lead.DetailLevel == 0 || lead.DetailLevel == WitnessLeadData.FullAccount) ? lead : null;
         }
 
-        private static HouseWitnessLead SpokenSaltAccount(Entity speaker, Entity listener, bool merchant)
+        private static HouseWitnessLead SpokenSaltAccount(Entity speaker, Entity listener, string npc)
         {
-            string conversation = merchant ? "Drama_Thresker_NamedAntagonist" : "Drama_Thresker_DiminishedHead";
+            string conversation = "Drama_Thresker_" + SaltRole(npc);
             if (ConversationManager.CurrentConversation?.ID != conversation || ConversationManager.Speaker != speaker
                 || ConversationManager.Listener != listener) return null;
-            return SaltAccount(listener, speaker, SettlementRuntime.ActiveZone, merchant);
+            return SaltAccount(listener, speaker, SettlementRuntime.ActiveZone, npc);
         }
 
         private static bool HasTallyPermission(Entity listener, Entity maren, Zone zone) =>
@@ -162,13 +170,21 @@ namespace CavesOfOoo.Core
 
         internal static bool HasSaltAccountState(Entity speaker, Entity listener, string state)
         {
-            bool merchant = state == "heard" || state == "offered" || state == "read";
-            var lead = SpokenSaltAccount(speaker, listener, merchant);
+            string npc = state switch
+            {
+                "source" => "holt",
+                "heard" or "offered" or "read" => "maren",
+                "unreported" or "reported" => "corvin",
+                _ => null
+            };
+            if (npc == null) return false;
+            var lead = SpokenSaltAccount(speaker, listener, npc);
             if (lead == null) return false;
             bool read = !string.IsNullOrEmpty(lead.TallyObservation);
             bool reported = !string.IsNullOrEmpty(lead.TallyDisclosure);
             switch (state)
             {
+                case "source": return true;
                 case "heard": return !read && !HasTallyPermission(listener, speaker, SettlementRuntime.ActiveZone);
                 case "offered": return !read && HasTallyPermission(listener, speaker, SettlementRuntime.ActiveZone);
                 case "read": return read;
@@ -178,12 +194,32 @@ namespace CavesOfOoo.Core
             }
         }
 
+        internal static string ClarifySaltStore(Entity holt, Entity reader, string argument)
+        {
+            var lead = SpokenSaltAccount(holt, reader, "holt");
+            if (ConversationManager.CurrentNode?.ID != "Start" || lead == null) return "salt_store_unknown";
+            if (!string.IsNullOrEmpty(lead.StoreClarification)) return null;
+            var zone = SettlementRuntime.ActiveZone;
+            lead.StoreClarification = SaltNote(zone, "Holt clarified that his count was at the old store three seasons ago. He has no current count. Maren handled the last dispatch he saw.");
+            reader.Properties[Key(zone.ZoneID, "Thresker", "maren")] = JsonUtility.ToJson(lead);
+            MessageLog.Add("Recorded in [Q], [Tab] Field Notes: Holt’s old count.");
+            return null;
+        }
+
         internal static string OfferSaltTally(Entity maren, Entity reader, string argument)
         {
-            var lead = SpokenSaltAccount(maren, reader, true);
+            var lead = SpokenSaltAccount(maren, reader, "maren");
             if (ConversationManager.CurrentNode?.ID != "MarenTallyOffer" || lead == null || !string.IsNullOrEmpty(lead.TallyObservation))
                 return "salt_tally_unavailable";
             maren.Properties[SaltTallyPermission + reader.ID] = SettlementRuntime.ActiveZone.ZoneID;
+            return null;
+        }
+
+        internal static string FoldSaltTally(Entity maren, Entity reader, string argument)
+        {
+            if (ConversationManager.CurrentNode?.ID != "MarenTallyOffer" || SpokenSaltAccount(maren, reader, "maren") == null)
+                return "salt_tally_unavailable";
+            maren.Properties.Remove(SaltTallyPermission + reader.ID);
             return null;
         }
 
@@ -192,7 +228,7 @@ namespace CavesOfOoo.Core
             if (ConversationManager.IsActive || zone == null || maren == null || reader == null
                 || !HasTallyPermission(reader, maren, zone) || zone != SettlementRuntime.ActiveZone
                 || !WorldResourceActions.DisclosedGroundOccupant(maren, zone, zone.GetEntityCell(maren))) return null;
-            return SaltAccount(reader, maren, zone, true);
+            return SaltAccount(reader, maren, zone, "maren");
         }
 
         public static bool CanReadSaltTally(Entity reader, Entity maren, Zone zone) =>
@@ -214,7 +250,7 @@ namespace CavesOfOoo.Core
 
         internal static string ReportSaltTally(Entity corvin, Entity reader, string argument)
         {
-            var lead = SpokenSaltAccount(corvin, reader, false);
+            var lead = SpokenSaltAccount(corvin, reader, "corvin");
             if (ConversationManager.CurrentNode?.ID != "Start" || lead == null || string.IsNullOrEmpty(lead.TallyObservation)
                 || !string.IsNullOrEmpty(lead.TallyDisclosure)) return "salt_tally_not_reportable";
             var zone = SettlementRuntime.ActiveZone;

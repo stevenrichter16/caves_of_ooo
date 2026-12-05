@@ -541,7 +541,11 @@
                 { "Key": "AddMessage", "Value": "Maren holds out the tally. Interact with her to read the dispatch." }
               ]
             },
-            { "Text": "Fold it away. That's enough for now.", "Target": "End" }
+            {
+              "Text": "Fold it away. That's enough for now.",
+              "Target": "End",
+              "Actions": [{ "Key": "FoldHouseSaltTally", "Value": "" }]
+            }
           ]
         },
         {
@@ -579,6 +583,12 @@
           "ID": "Start",
           "Text": "Holt is stacking empty salt sacks near the storehouse wall. He notices you and straightens up quickly. 'Just doing inventory. Nothing interesting here.'",
           "Choices": [
+            {
+              "Text": "Can I see the crates you counted?",
+              "Target": "HoltLastCount",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "source" }],
+              "Actions": [{ "Key": "ClarifyHouseSaltStore", "Value": "" }]
+            },
             {
               "Text": "You seem nervous.",
               "Target": "HoltNervous"
@@ -688,13 +698,13 @@
         },
         {
           "ID": "HoltBreaks",
-          "Text": "'I counted full crates in the lower cellar once, behind the grain. Three seasons ago.' He rubs salt from a seam in an empty sack. 'I haven't counted them since. I saw a load go up the upland road for Maren. Ask the cloth merchant what she sent. Leave my name out of it.' He exhales. 'There. It's said.'",
+          "Text": "'I counted full crates in the lower cellar at the old store. Behind the grain. Three seasons ago.' He rubs salt from a seam in an empty sack. 'I haven't counted them since. I saw a load go up the upland road for Maren. Ask the cloth merchant what she sent. Leave my name out of it.' He exhales. 'There. It's said.'",
           "WitnessLead": {
             "DetailLevel": 3,
             "NpcId": "maren",
             "Name": "Maren",
             "Description": "cloth merchant",
-            "Note": "Holt last counted full crates in the lower cellar three seasons ago. He says Maren, the cloth merchant, sells house salt on the upland route. I can ask her about a dispatch, or ask someone here where to find her."
+            "Note": "Holt last counted full crates in the lower cellar at the old store three seasons ago. He says Maren, the cloth merchant, sells house salt on the upland route. I can ask her about a dispatch, or ask someone here where to find her."
           },
           "Choices": [
             {
@@ -707,6 +717,11 @@
               ]
             }
           ]
+        },
+        {
+          "ID": "HoltLastCount",
+          "Text": "'That lower cellar was at the old store. Three seasons ago, traveler. These sacks here won't tell you what the house has left.' Holt smooths one flat. 'The last thing I saw go out was a cart for Maren. Ask her what she sent. She keeps the figures herself.'",
+          "Choices": [{ "Text": "Thank you. I'll leave your name out of it.", "Target": "End" }]
         },
         {
           "ID": "HoltAfter",
