@@ -28,7 +28,7 @@ namespace CavesOfOoo.Tests
    Assert.AreEqual(keyboard,SidebarTextFormatter.FormatActionHint(q,false));Assert.AreEqual(keyboard,q.Hint);
    Assert.IsNull(SidebarTextFormatter.FormatActionHint(null,true));}}
   [Test]public void NormalAndLookUseRealDifferentMenuKeysWithoutPaying()
-  {using(var f=new Fixture()){f.Core.Row();int ticks=WorldClock.CurrentTick;int energy=f.Input.TurnManager.GetEnergy(f.Core.Player);Assert.AreEqual("C, D: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));var cursor=(WorldCursorState)typeof(InputHandler).GetField("_worldCursorState",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(f.Input);cursor.Activate(WorldCursorMode.Look,f.Core.Zone,11,10,10,10);f.State("LookMode");Assert.AreEqual("Enter: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));Assert.AreEqual(ticks,WorldClock.CurrentTick);Assert.AreEqual(energy,f.Input.TurnManager.GetEnergy(f.Core.Player));}}
+  {using(var f=new Fixture()){f.Core.Row();int ticks=WorldClock.CurrentTick;int energy=f.Input.TurnManager.GetEnergy(f.Core.Player);Assert.AreEqual("C then D: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));var cursor=(WorldCursorState)typeof(InputHandler).GetField("_worldCursorState",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(f.Input);cursor.Activate(WorldCursorMode.Look,f.Core.Zone,11,10,10,10);f.State("LookMode");Assert.AreEqual("Enter: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));Assert.AreEqual(ticks,WorldClock.CurrentTick);Assert.AreEqual(energy,f.Input.TurnManager.GetEnergy(f.Core.Player));}}
   [TestCase("InventoryOpen")][TestCase("WorldActionMenuOpen")][TestCase("AwaitingTalkDirection")][TestCase("WaitingForFxResolution")][TestCase("AnnouncementOpen")]
   public void NonWorldInputStatesShowNoActionCue(string state){using(var f=new Fixture()){f.Core.Row();Assert.NotNull(f.Query());f.State(state);Assert.IsNull(f.Query());}}
   [TestCase("no-menu")][TestCase("not-turn")][TestCase("other-actor")][TestCase("disabled")][TestCase("foreign-zone")]
@@ -41,7 +41,15 @@ namespace CavesOfOoo.Tests
   public void RetainedMarkerCannotRevealOrKeepStaleSource(string changed){using(var f=new Fixture()){var row=f.Core.Row();f.CreateMarker();var q=f.Core.Find();f.Refresh(q);Assert.True(f.Visible);if(changed=="spent")row.GetPart<FieldHarvestPart>().Harvested=true;if(changed=="hidden")f.Core.Zone.GetEntityCell(row).IsVisible=false;if(changed=="foreign"){f.Core.Zone.RemoveEntity(row);new Zone("foreign").AddEntity(row,11,10);}f.Refresh(q);Assert.False(f.Visible);Assert.AreEqual(new Vector2Int(-1,-1),f.Marker.GetType().GetProperty("CurrentCell").GetValue(f.Marker));}}
   [Test]public void DisposeReleasesOwnedMarkerMaterialAndChildrenOnly()
   {using(var f=new Fixture()){f.Core.Row();var foreign=new GameObject("foreign");foreign.transform.SetParent(f.Root.transform);f.CreateMarker();f.Refresh(f.Core.Find());var lines=f.Root.GetComponentsInChildren<LineRenderer>();var material=lines[0].sharedMaterial;((IDisposable)f.Marker).Dispose();Assert.True(material==null);Assert.True(lines.All(l=>l==null));Assert.True(foreign!=null);f.Marker=null;}}
-  [Test]public void HintIsFirstFocusLineAndSharesItsExistingLineBudget()
-  {var m=typeof(SidebarTextFormatter).GetMethod("FormatFocus",new[]{typeof(LookSnapshot),typeof(int),typeof(int),typeof(string)});Assert.NotNull(m,"Missing bounded focus hint layout");var snapshot=new LookSnapshot(1,1,"row","",new[]{"detail"},null,null);var lines=(System.Collections.Generic.List<string>)m.Invoke(null,new object[]{snapshot,40,2,"C, .: menu / harvest"});Assert.AreEqual(2,lines.Count);Assert.AreEqual("C, .: menu / harvest",lines[0]);Assert.AreEqual("row",lines[1]);}
+  [Test] public void UnderfootHarvestFitsTheFirstFocusLineAtTheShippedWidth()
+  {
+   using var f = new Fixture();
+   f.Core.Row(10, 10);
+   var cue = (WorldAffordance)f.Query();
+   var snapshot = new LookSnapshot(1, 1, "row", "", new[] { "detail" }, null, null);
+   // Both shipped scenes reserve 34 columns; the sidebar keeps three for its margins.
+   var lines = SidebarTextFormatter.FormatFocus(snapshot, 31, 2, SidebarTextFormatter.FormatActionHint(cue, false));
+   Assert.That(lines, Is.EqualTo(new[] { "C then Period: menu / harvest", "row" }));
+  }
  }
 }

@@ -23,8 +23,11 @@ namespace CavesOfOoo.Core
     public static class WorldAffordanceQuery
     {
         internal static readonly string[] Commands={"Harvest","OpenContainer",DoorPart.OpenCommand,DoorPart.CloseCommand,"Examine",HandlingPart.HaulCommand,HandlingPart.ReleaseCommand,TrapJammingPart.JamCommand};
-        internal static readonly string[] MenuPrefixes={"C, Y: menu / ","C, W: menu / ","C, U: menu / ","C, A: menu / ","C, .: menu / ",
-            "C, D: menu / ","C, B: menu / ","C, S: menu / ","C, N: menu / ","Enter: menu / "};
+        internal static readonly string[] MenuPrefixes={
+            "C then Y: menu / ", "C then W: menu / ",      "C then U: menu / ",
+            "C then A: menu / ", "C then Period: menu / ", "C then D: menu / ",
+            "C then B: menu / ", "C then S: menu / ",      "C then N: menu / ",
+            "Enter: menu / "};
         internal static readonly string[] Hints=BuildHints();
         private static string[] BuildHints()
         {
