@@ -1,0 +1,37 @@
+2026-12-05T17:32:50+00:00 | Directed matched storage and passage comparison on the staged signed native standalone, source b3f7f72292690ad94aa97e2f8e2313da499886f0. Native executable SHA-256 5b62e8fd60958eaefe5c5d63254c1191edd437ee13d972b1bacebd99b088ea00.
+2026-12-05T17:32:50+00:00 | Continue independent holt profile from DL-027/dl27-slate/return-replay/1ed8c1d7000a4a14bad759948c5dd678, turn 3790, Overworld.6.6.0. Quick.sav.gz SHA-256 86f909c8be8ae8687aac8ec10bc55632572a393133a8970c59674443b0ba198b; Quick.json SHA-256 48458d20a7722bed76c0198767e1580c07f64274bd27998b512a38b0f08fd002.
+2026-12-05T17:32:59+00:00 | First launch with the copied fixture; looking for Continue.
+2026-12-05T17:33:02+00:00 | The launch log offers C to continue. I will load the copy and establish my position. | Keys c | 01-start.jpg
+2026-12-05T17:33:06+00:00 | Waiting for the Continue transition to show the loaded position. | 01-start.jpg
+2026-12-05T17:33:09+00:00 | At (56,17), I see a crate immediately west. I will try a single ordinary left step. | Keys left | 02-first-bump.jpg
+2026-12-05T17:33:14+00:00 | The first left step stopped me at (56,17). The log says the crate blocks the way and offers C and a direction to inspect it or choose Break. I will try three more ordinary left steps, then look at the crate. | Keys left*3 l left | 03-repeated-bumps.jpg
+2026-12-05T17:33:20+00:00 | After all four westward steps I remain east of the wooden crate. Look shows (55,17), HP 10/10, solid container. I will use the prompted C and direction. | Keys esc c left | 04-crate-menu.jpg
+2026-12-05T17:33:24+00:00 | Open is selected, with Break on the next row. I will open it to see what the three items are. | Keys o | 05-open.jpg
+2026-12-05T17:33:29+00:00 | The crate holds dried meat, spark-root and two gold coins. I will see what I can leave from my pack. | Keys right
+2026-12-05T17:33:33+00:00 | I have a single leather binding in my pack and none in the crate. I choose to store it. I will select its labeled row. | Keys f | 06-chosen-item.jpg
+2026-12-05T17:33:37+00:00 | The pack no longer lists leather binding. The log says I put it in the wooden crate and I see Stored leather binding. I will check the crate side. | Keys left | 07-stored.jpg
+2026-12-05T17:33:42+00:00 | Contents now show dried meat, spark-root, my leather binding, and two gold coins. I will walk three open squares north and save away from the crate. | Keys esc up*3 f5 | 08-away-saved.jpg
+2026-12-05T17:34:08+00:00 | Replay capture after confirmed process exit | private native profile F5 save; source b3f7f72292690ad94aa97e2f8e2313da499886f0 | before-break-replay/1ed8c1d7000a4a14bad759948c5dd678 | turn 3820 | Overworld.6.6.0 | Quick.json SHA-256 0a8eb22a19f79e97660c845334baca513de0162e954e9f1e658118ca81896ed8; Quick.sav.gz SHA-256 b4d0bda3a749df3bacc659f88c042f6087451e6d69df0ad5a8e7b6ab9bc40e04
+2026-12-05T17:34:12+00:00 | The exact staged process exited after the away save. I relaunched the same app and profile. I will wait for its Continue prompt.
+2026-12-05T17:34:15+00:00 | Watching the second launch finish.
+2026-12-05T17:34:19+00:00 | The second launch now offers C to continue; I will press C. | Keys c
+2026-12-05T17:34:23+00:00 | Checking where Continue placed me before any movement. | 09-continued.jpg
+2026-12-05T17:34:27+00:00 | Continue restored me on the road at (56,14). I will step three south, reopen the crate west of me, and check where the binding is. | Keys down*3 c left o | 10-revisited.jpg
+2026-12-05T17:34:33+00:00 | After Continue the crate again lists my single leather binding alongside the same other three rows. I will check the pack side to rule out a second binding. | Keys right | 11-pack-after-continue.jpg
+2026-12-05T17:34:38+00:00 | There is no leather binding on the pack side. For the passage comparison I now deliberately want the square clear. I will close storage, reopen the action menu and highlight Break to see what it promises. | Keys esc c left down | 12-break-action.jpg
+2026-12-05T17:34:43+00:00 | Break is selected at 10/10 HP. I will confirm once, then inspect the result. | Keys enter | 13-first-break.jpg
+2026-12-05T17:34:48+00:00 | The log says I struck the wooden crate; it is still visible. I will use C and left again to inspect its condition. | Keys c left | 14-damaged-crate.jpg
+2026-12-05T17:34:53+00:00 | The first deliberate hit reduced the crate to 5/10. I will choose its labeled Break action a second time to finish clearing the square. | Keys a | 15-second-strike.jpg
+2026-12-05T17:34:59+00:00 | After the second hit I still see the crate and a strike message. I will reopen its menu to check remaining HP. | Keys c left | 16-after-second-break.jpg
+2026-12-05T17:35:03+00:00 | The second strike left the crate at 1/10. I will choose Break again. | Keys a | 17-third-break.jpg
+2026-12-05T17:35:07+00:00 | The third strike destroyed the crate and the log says its four contents spilled onto the ground. I will use Look on the former crate square. | Keys l left | 18-spill.jpg
+2026-12-05T17:35:11+00:00 | Look at (55,17) shows grass, leather binding, dried meat, spark-root, and gold coin ×2. I will step onto the former crate square. | Keys esc left | 19-on-crate-square.jpg
+2026-12-05T17:35:16+00:00 | I am standing at (55,17) with all four rows underfoot. I will walk another square west and save beyond the former obstruction. | Keys left f5 | 20-through-saved.jpg
+2026-12-05T17:35:26+00:00 | I walked through to (54,17). Game saved appeared, and all four stacks remain on the former crate square one step east.
+2026-12-05T17:35:27+00:00 | Replay capture after confirmed process exit | private native profile F5 save; source b3f7f72292690ad94aa97e2f8e2313da499886f0 | after-break-replay/1ed8c1d7000a4a14bad759948c5dd678 | turn 3900 | Overworld.6.6.0 | Quick.json SHA-256 2c8c5de4f4f7385b0a18d5a3b830529b4cb6a974dcfd0953019e1712d994aac7; Quick.sav.gz SHA-256 846581bfaf83359ef1d53211fb45efc8fa49aabbc8c724c112d78053866488cf
+
+Technical replay custody check after play
+The read-only SaveGameService reader loaded the original turn 3790 and the archived turns 3820 and 3900. Game ID 1ed8c1d7000a4a14bad759948c5dd678 and zone Overworld.6.6.0 matched throughout.
+Turn 3790. Player (56,17) carried one leather binding, entity 21571. The wooden crate (entity 9531) at (55,17) held gold coins (entity 9532, quantity 2), spark-root (9534, quantity 1) and dried meat (9535, quantity 1).
+Turn 3820. Player (56,14) carried no leather binding. Crate 9531 at (55,17) held the same original stacks plus binding 21571, quantity 1.
+Turn 3900. Player (54,17) carried no leather binding. The four item entities 21571, 9535, 9534 and 9532 lay on the grass at (55,17) in the quantities above. The square contained no crate. The exact staged app was shut down after the final F5 save.
