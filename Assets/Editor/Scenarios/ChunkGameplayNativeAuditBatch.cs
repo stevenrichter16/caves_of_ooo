@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Scenarios.Custom;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -74,6 +75,7 @@ namespace CavesOfOoo.Editor
                 Configure1080p();
                 string token=NativeSaveIsolation.Begin(Prefix,"ChunkGameplay-native-marker-"+Guid.NewGuid().ToString("N"),false);
                 SessionState.SetString(Prefix+"token",token);SessionState.SetString(Prefix+"root",SaveGameService.SaveRootOverride);
+                NativeSaveIsolation.SetPresentation(Prefix,token,WorldPresentationMode.Previous);
                 SessionState.SetBool(Prefix+"active",true);SessionState.SetFloat(Prefix+"deadline",(float)EditorApplication.timeSinceStartup+1100);
                 Subscribe();EditorSceneManager.OpenScene("Assets/Scenes/Main/SampleScene.unity");EditorApplication.isPlaying=true;
             }
