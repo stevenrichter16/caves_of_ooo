@@ -16,7 +16,7 @@ namespace CavesOfOoo.Core
             if (plan == null) return;
 
             var names = new List<string>(6);
-            var factors = plan.Features;
+            var factors = plan.MapFeatures;
             if ((factors & SpreadTerrainFeature.River) != 0) names.Add("river");
             if ((factors & SpreadTerrainFeature.Wetland) != 0) names.Add("wetland");
             if ((factors & SpreadTerrainFeature.Woodland) != 0) names.Add("woodland");

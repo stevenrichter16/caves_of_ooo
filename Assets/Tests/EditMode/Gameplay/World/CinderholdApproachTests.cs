@@ -38,6 +38,37 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEquivalent(new[]{(true,false),(false,true)},wetDepartures);
         }
 
+        [TestCase(2, 137, 7, 7, false)] // Two paving tiles brush the tip of the water.
+        [TestCase(2, 84, 6, 8, false)]
+        [TestCase(2, 84, 6, 7, true)]  // The western approach crosses one chunk farther north.
+        [TestCase(2, 625, 7, 7, true)]
+        [TestCase(1, 84, 9, 10, false)]
+        [TestCase(1, 625, 9, 10, true)]
+        public void LookNamesOnlyBankToBankFords(int version, int seed, int wx, int wy, bool genuineFord)
+        {
+            var manager = OverworldZoneManager.CreateDetached(null, seed, true);
+            SetDetachedEdition(manager, version);
+            var cell = manager.WorldMap.SpreadGeography.At(wx, wy);
+            const SpreadTerrainFeature roadsAtWater = SpreadTerrainFeature.Road | SpreadTerrainFeature.River;
+            Assert.AreEqual(roadsAtWater | SpreadTerrainFeature.Crossing,
+                cell.Features & (roadsAtWater | SpreadTerrainFeature.Crossing));
+            Assert.AreEqual(genuineFord ? cell.Features : cell.Features & ~SpreadTerrainFeature.Crossing,
+                cell.MapFeatures);
+            Assert.Zero(manager.CachedZoneCount);
+
+            var chart = new Zone(WorldMap.WorldMapZoneID);
+            manager.SetActiveZone(chart);
+            var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
+            var tile = chart.GetCell(x, y);
+            tile.Explored = tile.IsVisible = true;
+            var lines = new List<string>();
+            SpreadMapReadout.Append(null, chart, tile, lines);
+            var terrain = lines.Single(s => s.StartsWith("Terrain:"));
+            StringAssert.Contains("road", terrain);
+            StringAssert.Contains("river", terrain);
+            Assert.AreEqual(genuineFord, terrain.Contains("stone ford"));
+        }
+
         [Test]
         public void AForeignSiteOrSettlementDoesNotGainAnInventedApproach()
         {

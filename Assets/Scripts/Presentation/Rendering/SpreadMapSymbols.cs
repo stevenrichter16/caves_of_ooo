@@ -104,7 +104,7 @@ namespace CavesOfOoo.Rendering
                         grounds.Add(key, ground = MakePaper(biome, variant, village));
                     paper.SetTile(pos, ground);
                     paper.SetTransformMatrix(pos, matrix);
-                    var factors = map.SpreadGeography?.At(wx, wy)?.Features ?? SpreadTerrainFeature.None;
+                    var factors = map.SpreadGeography?.At(wx, wy)?.MapFeatures ?? SpreadTerrainFeature.None;
                     if (factors == SpreadTerrainFeature.None) continue;
                     if (!tiles.TryGetValue(factors, out var tile))
                         tiles.Add(factors, tile = MakeSigns(factors));

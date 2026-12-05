@@ -203,7 +203,11 @@ namespace CavesOfOoo.Core
         private readonly int wx,wy,seed;
         private bool Sill => wx==10 && wy==10;
         internal bool Gantry => wx==7 && wy==8;
+        // Features describes the generated materials, including every dry stone tile
+        // that overlaps the channel. The chart only calls a bank-to-bank route a ford.
         public SpreadTerrainFeature Features { get; private set; }
+        public SpreadTerrainFeature MapFeatures { get; private set; }
+        private static readonly (int dx,int dy)[] Neighbors = { (0,-1), (1,0), (0,1), (-1,0) };
         internal bool Foothills { get; }
         internal SpreadRegionCell(int x,int y,int worldSeed,bool foothills=false)
         {
@@ -335,6 +339,85 @@ namespace CavesOfOoo.Core
                 crops = CompleteBorderlinePatch(SpreadTerrainFeature.Fields, crops, 40, 4);
             }
             Features=Classify(river,wet,trees,crops,roads,fords);
+            MapFeatures = Features;
+            if (fords > 0 && !HasBankToBankFord())
+                MapFeatures &= ~SpreadTerrainFeature.Crossing;
+        }
+
+        private bool HasBankToBankFord()
+        {
+            const SpreadTerrainFeature water = SpreadTerrainFeature.River;
+            const SpreadTerrainFeature road = SpreadTerrainFeature.Road;
+            const SpreadTerrainFeature overlap = water | road;
+            var patches = new int[tiles.Length];
+            var queue = new int[tiles.Length];
+
+            // Label cardinally connected patches of one material. A tiny cap at a
+            // road or river tip cannot represent the continuation on the other side.
+            // Six tiles are two rows at the generator's three-tile channel width.
+            int Flood(int start, SpreadTerrainFeature material)
+            {
+                int count = 1;
+                int id = start + 1;
+                queue[0] = start;
+                patches[start] = id;
+                for (int read = 0; read < count; read++)
+                {
+                    int current = queue[read];
+                    foreach (var step in Neighbors)
+                    {
+                        int x = current % Zone.Width + step.dx, y = current / Zone.Width + step.dy;
+                        if (x < 0 || x >= Zone.Width || y < 0 || y >= Zone.Height) continue;
+                        int next = y * Zone.Width + x;
+                        if (patches[next] != 0 || (tiles[next] & overlap) != material) continue;
+                        patches[next] = id;
+                        queue[count++] = next;
+                    }
+                }
+                return count;
+            }
+
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                var material = tiles[i] & overlap;
+                if (patches[i] != 0 || (material != water && material != road)) continue;
+                int size = Flood(i, material);
+                if (size < 6)
+                    for (int j = 0; j < size; j++) patches[queue[j]] = -1;
+            }
+
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                if (patches[i] != 0 || (tiles[i] & overlap) != overlap) continue;
+                int size = Flood(i, overlap);
+                int firstRoad = 0, firstWater = 0;
+                bool twoBanks = false, twoReaches = false;
+                for (int j = 0; j < size; j++)
+                {
+                    int current = queue[j];
+                    foreach (var step in Neighbors)
+                    {
+                        int x = current % Zone.Width + step.dx, y = current / Zone.Width + step.dy;
+                        if (x < 0 || x >= Zone.Width || y < 0 || y >= Zone.Height) continue;
+                        int next = y * Zone.Width + x;
+                        int patch = patches[next];
+                        if (patch <= 0) continue;
+                        switch (tiles[next] & overlap)
+                        {
+                            case road:
+                                if (firstRoad == 0) firstRoad = patch;
+                                else if (firstRoad != patch) twoBanks = true;
+                                break;
+                            case water:
+                                if (firstWater == 0) firstWater = patch;
+                                else if (firstWater != patch) twoReaches = true;
+                                break;
+                        }
+                        if (twoBanks && twoReaches) return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private int CompleteBorderlinePatch(SpreadTerrainFeature feature,int count,int threshold,int margin)
