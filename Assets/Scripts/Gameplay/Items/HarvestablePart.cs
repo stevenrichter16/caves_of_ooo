@@ -70,6 +70,15 @@ namespace CavesOfOoo.Core
                 return "The wood is burning.";
             return null;
         }
+        internal string NaturalTimberPreview()
+        {
+            if (!IsTimberChop || !HasChopDefinition(ParentEntity)) return null;
+            string blocker = TimberBlocker();
+            if (blocker != null) return blocker;
+            if (YieldMin != YieldMax || YieldChance != 100 || YieldMin is < 1 or > MaximumYieldCount) return null;
+            return $"A sound hatchet yields {YieldMin} {(YieldMin == 1 ? "length" : "lengths")} of timber.";
+        }
+
         ReaderScope IDescribeState.Scope => ReaderScope.Both;
         int IDescribeState.Order => 38;
         string IDescribeState.DescribeState(DescribeContext context)
@@ -78,11 +87,8 @@ namespace CavesOfOoo.Core
             string tools = TimberBlocker();
             if (tools == null)
             {
-                bool fixedAmount = YieldMin == YieldMax && YieldChance == 100
-                    && YieldMin is > 0 and <= MaximumYieldCount && !RetainsFixedSource;
-                tools = fixedAmount
-                    ? $"A sound hatchet yields {YieldMin} {(YieldMin == 1 ? "length" : "lengths")} of timber. Cutting removes it."
-                    : HatchetRequired;
+                var preview = NaturalTimberPreview();
+                tools = preview == null ? HatchetRequired : preview + " Chopping removes it.";
                 if (ParentEntity?.HasPart<ContainerPart>() == true && !RetainsFixedSource)
                     tools += " Chopping spills any contents onto the ground.";
             }

@@ -81,6 +81,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("dry, exposed fallen branch", text);
             StringAssert.Contains("standing trees", text);
             StringAssert.Contains("Search a hollow log", text);
+            StringAssert.Contains("Chopping a tree or a hollow log removes it.", text);
             StringAssert.DoesNotContain("prepared material", text);
         }
         [Test] public void AuthoredShortSwordCutsOneBindingWithNoOtherFlexibleStockTool()

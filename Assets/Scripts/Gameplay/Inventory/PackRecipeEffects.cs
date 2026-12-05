@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
             if (blueprint.Parts.ContainsKey("Food")) return "Eat it as a prepared meal.";
             return product switch
             {
-                "CampBox" => "Carry up to 12 stacks of supplies or set it down at camp.",
+                "CampBox" => "Holds up to 12 stacks. For a cache, set it down on clear wild ground outside settlements.",
                 "FieldSatchel" => "Carry up to six stacks of supplies in your pack.",
                 "BaseChest" => "Set it down to store up to 24 stacks of supplies at your base.",
                 "TonicFlask" => "Carry up to four units of liquid or use it to bottle one dose of a brew.",

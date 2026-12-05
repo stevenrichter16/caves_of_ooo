@@ -226,6 +226,8 @@ namespace CavesOfOoo.Core
                     guide.How.Add(GuardAssignmentInstructions);
                     guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
+                else if (Kind == CampKinds.Box)
+                    guide.How.Add("Outside settlements, open the camp box actions in your pack. Set down lists the directions with room beside you.");
                 else if (!pumpIntake && Kind != CampKinds.Tray && Kind != CampKinds.FishTrap && Kind != CampKinds.Trough)
                     guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");

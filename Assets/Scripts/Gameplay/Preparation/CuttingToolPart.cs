@@ -43,9 +43,9 @@ namespace CavesOfOoo.Core
             const string keepTool = "Keep one sound tool carried or equipped. ";
             if (WoodStock)
             {
-                guide.How.Add(keepTool + "Examine standing trees, dead trees and hollow logs to see how much timber each would give. Stand beside your choice and use Chop.");
+                guide.How.Add(keepTool + "Look at standing trees, dead trees and hollow logs to compare their timber. Stand beside your choice and use Chop.");
                 guide.Choices.Add("Search a hollow log before cutting it, or leave the log intact. A dry, exposed fallen branch supplies one length without felling a tree.");
-                guide.Limits.Add("Chopping removes the source. You keep the hatchet. Pallets, collapsed frames and field work rigs also offer timber salvage.");
+                guide.Limits.Add("Chopping a tree or a hollow log removes it. You keep the hatchet. Pallets, collapsed frames and field work rigs also offer timber salvage.");
             }
             if (!FlexibleStock)
             {

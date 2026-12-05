@@ -95,19 +95,21 @@ namespace CavesOfOoo.Core
                     if (companion != null) names.Add(companion.GetDisplayName());
                 if (names.Count > 0) details.Add("Traveling with " + string.Join(", ", names) + ".");
             }
-            var fireAnchor = primary == null ? null : zone.GetEntityCell(primary);
-            bool currentFireCell = cell.Explored && cell.IsVisible && cell.ParentZone == zone
+            var focusAnchor = primary == null ? null : zone.GetEntityCell(primary);
+            bool currentVisibleTarget = cell.Explored && cell.IsVisible && cell.ParentZone == zone
                 && zone.GetCell(cell.X, cell.Y) == cell && primary?.SpatialZone == zone
-                && fireAnchor?.ParentZone == zone && zone.GetCell(fireAnchor.X, fireAnchor.Y) == fireAnchor
-                && fireAnchor.Objects.Contains(primary)
+                && focusAnchor?.ParentZone == zone && zone.GetCell(focusAnchor.X, focusAnchor.Y) == focusAnchor
+                && focusAnchor.Objects.Contains(primary)
                 && cell.Occupants.Contains(primary) && primary.GetPart<RenderPart>()?.ParentEntity == primary
                 && primary.GetPart<RenderPart>().Visible && primary.GetPart<PhysicsPart>()?.ParentEntity == primary
                 && primary.GetPart<PhysicsPart>().InInventory == null && primary.GetPart<PhysicsPart>().Equipped == null;
+            if (currentVisibleTarget && primary.GetPart<HarvestablePart>()?.NaturalTimberPreview() is string timber)
+                details.Add(timber);
             bool compactFire = CellStatusReadout.TryFireLines(primary, out var fireFuel, out var fireTurns)
                 || CellStatusReadout.TryTorchLines(primary, out fireFuel, out fireTurns, out _);
             if (compactFire)
             {
-                if (currentFireCell) { details.Add(fireFuel); details.Add(fireTurns); }
+                if (currentVisibleTarget) { details.Add(fireFuel); details.Add(fireTurns); }
             }
             else
             {

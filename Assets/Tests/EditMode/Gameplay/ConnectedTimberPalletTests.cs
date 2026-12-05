@@ -110,6 +110,14 @@ namespace CavesOfOoo.Tests
             var info = source.GetPart<ExaminablePart>().BuildExamineLine();
             Assert.That(info, Does.Contain(count + (count == 1 ? " length of timber" : " lengths of timber")));
             Assert.That(info.Contains("spills any contents"), Is.EqualTo(blueprint == "HollowLog"));
+            var cell = zone.GetEntityCell(source);
+            cell.Explored = true;
+            cell.IsVisible = true;
+            var visible = LookQueryService.BuildSnapshot(actor, zone, cell.X, cell.Y);
+            Assert.That(visible.DetailLines.Any(line => line.Contains("hatchet yields " + count)), Is.True);
+            cell.IsVisible = false;
+            var remembered = LookQueryService.BuildSnapshot(actor, zone, cell.X, cell.Y);
+            Assert.That(remembered.DetailLines.Any(line => line.Contains("hatchet yields")), Is.False);
             Assert.False(source.GetPart<HarvestablePart>().Harvested);
             Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(source));
         }
