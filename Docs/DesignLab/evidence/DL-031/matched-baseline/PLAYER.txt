@@ -1,0 +1,217 @@
+2026-12-05T18:17:36+00:00 | Directed, limited-knowledge check of an earlier reader’s reported difficulty in Tally on the staged signed native standalone, source 362105f7b3a701601bb7e12612c45754e176230e. Native executable SHA-256 b9e6a0a416eb33c6a9de502a02f828b58b3865f7d7b16f629ebf0e9bda036154.
+2026-12-05T18:17:36+00:00 | Continue independent fresh profile from DL-025/region-journeys/river-replay/fallow-turnbank/c3932df3dcaa4e8f99497d1fcd526bc3, turn 1790, Overworld.7.11.0. Quick.sav.gz SHA-256 a4ccad21d24562394ad5c7b9ec27ed351e5031271039ae38a3c10716e68c1ffa; Quick.json SHA-256 b2d7d35edd56db45e60c0097cef817ab0ca7b1e054f16589ae70c99a5336f831.
+2026-12-05T18:18:01+00:00 | Setup correction. The turn-1790 title was closed without loading or input. Rue independently chose to visit Tally from the 670 copy. Use the identical 670 start here for the direct alternative: explore what this town can offer a would-be parcel sender, then leave the carrying decision to the player.
+2026-12-05T18:18:02+00:00 | Continue independent direct profile from DL-025/region-journeys/river-replay/fallow-counter/c3932df3dcaa4e8f99497d1fcd526bc3, turn 670, Overworld.6.6.0. Quick.sav.gz SHA-256 593ed474105ec4e2ed64d6c4d0a384599407772cffe82ebab4d68e72f58e77a6; Quick.json SHA-256 2d3eb93e2fb90b6f9f1aa0175b8b8203410454ecda575732b95d2dad4a6e8596.
+2026-12-05T18:18:26+00:00 | Coordinator continues the unaltered 670 copy. The player gets the ordinary view and a purpose of investigating local carriage; no route, fee, clerk or intended answer is supplied. | Keys c
+
+2026-12-05T18:18:58+00:00
+Frame: view-001.png
+
+2026-12-05T18:19:08+00:00
+I am on a packed road in town, with several figures in the building south of me and a signed paper in the log. I have 50 drams and 18 weight.
+Find the controls for examining townsfolk, talking, and checking my pack.
+Keys: f1
+Frame: view-002.png
+
+2026-12-05T18:19:13+00:00
+Find keyboard equivalents for inventory and speaking.
+Keys: right right
+Frame: view-003.png
+
+2026-12-05T18:19:17+00:00
+Take stock before asking about prices.
+Keys: esc i
+Frame: view-004.png
+
+2026-12-05T18:19:20+00:00
+Read what I actually carry.
+Keys: tab
+Frame: view-005.png
+
+2026-12-05T18:19:25+00:00
+Pack screen says 13 lb, 50 drams. I want the dagger, tonics and meat on me. Seeds can go ahead if useful there, or the grimoire if safe.
+Find who is immediately in talking distance.
+Keys: esc c
+Frame: view-006.png
+
+2026-12-05T18:19:29+00:00
+Ask the person at the doorway below me.
+Keys: down
+Frame: view-007.png
+
+2026-12-05T18:19:32+00:00
+Find out what the merchant offers.
+Keys: c
+Frame: view-008.png
+
+2026-12-05T18:19:37+00:00
+Learn whether House Vex deals in transport.
+Keys: a
+Frame: view-009.png
+
+2026-12-05T18:19:41+00:00
+Kess trades in supplies. I will look around at the marked people in the same room.
+Identify the person southeast by looking at them.
+Keys: esc l right down down
+Frame: view-010.png
+
+2026-12-05T18:19:46+00:00
+Read the name of the other marked figure.
+Keys: left down down
+Frame: view-011.png
+
+2026-12-05T18:19:49+00:00
+Identify the purple figure beside the table.
+Keys: right right right right right right
+Frame: view-012.png
+
+2026-12-05T18:19:55+00:00
+Check the people closer to the door first.
+Keys: esc l left left down
+Frame: view-013.png
+
+2026-12-05T18:19:59+00:00
+Identify the figure wearing blue.
+Keys: left down
+Frame: view-014.png
+
+2026-12-05T18:20:04+00:00
+Read my existing signed contract for a shipping clause, counter, or destination.
+Keys: esc i tab end enter
+Frame: view-015.png
+
+2026-12-05T18:20:11+00:00
+Check the contract of carriage terms for the actual risk of sending my seeds.
+Keys: a
+Frame: view-016.png
+
+2026-12-05T18:20:14+00:00
+Check the next clause for loss and delivery conditions.
+Keys: right
+Frame: view-017.png
+
+2026-12-05T18:20:18+00:00
+Read the Hush exclusion before risking even the grimoire.
+Keys: right
+Frame: view-018.png
+
+2026-12-05T18:20:21+00:00
+Find the named office or person who hears a dispute.
+Keys: right
+Frame: view-019.png
+
+2026-12-05T18:20:27+00:00
+This copy has an empty signature line. Whole, dry, unopened goods are promised for a desk rate plus dust surcharge, and arrival is not guaranteed past Last Counter. The book itself is not a receipt. I would risk a few seeds but keep my only watering grimoire.
+Go in toward the scribe and the desk to see whether the writing has a local use.
+Keys: esc esc right down right right right down down right right
+Frame: view-020.png
+
+2026-12-05T18:20:33+00:00
+Ask the seated scribe about transporting goods.
+Keys: c down c
+Frame: view-021.png
+
+2026-12-05T18:20:37+00:00
+Ask the Concord scribe what settlements a traveler might reach.
+Keys: c
+Frame: view-022.png
+
+2026-12-05T18:20:41+00:00
+Keep directions to Gantry, where there is local work.
+Keys: c
+Frame: view-023.png
+
+2026-12-05T18:20:45+00:00
+Silven Rosset is a Concord scribe. He offers grimoire copies and directions, and marked Gantry in my travel notes.
+Check the fixture beside Silven for a carriage desk.
+Keys: esc c left
+Frame: view-024.png
+
+2026-12-05T18:20:50+00:00
+Get back to the street and check for public notices or a trade counter.
+Keys: esc left left left left left up up up up up up up up up
+Frame: view-025.png
+
+2026-12-05T18:20:58+00:00
+Walk round the elder, out of the doorway, then west toward the notice.
+Keys: right up up left up up up up up up up left left left left left c up
+Frame: view-026.png
+
+2026-12-05T18:21:05+00:00
+Read the Concord board for a local route and rate.
+Keys: x
+Frame: view-027.png
+
+2026-12-05T18:21:11+00:00
+Read exactly what the porters will accept.
+Keys: right
+Frame: view-028.png
+
+2026-12-05T18:21:17+00:00
+The public board posts a specific porter pickup for fire-moss from a camp box by the well to the weaponsmith. It says I can also offer moss at the forge myself. The notice names no other goods. I want to ask at the forge before buying a box.
+Follow the road east to its paved yard and the forge on the north side.
+Keys: esc right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right
+Frame: view-029.png
+
+2026-12-05T18:21:29+00:00
+Speak to the person outside the forge.
+Keys: left left left c up c
+Frame: view-030.png
+
+2026-12-05T18:21:34+00:00
+Enter the forge and find the person beside the anvil.
+Keys: esc right right right right up up up up up up up right right right right right right right right
+Frame: view-031.png
+
+2026-12-05T18:21:42+00:00
+Ask this shopkeeper what he handles.
+Keys: c right c
+Frame: view-032.png
+
+2026-12-05T18:21:47+00:00
+Ask the merchant where his goods come from and who carries them.
+Keys: a enter
+Frame: view-033.png
+
+2026-12-05T18:21:52+00:00
+Ask the workshop worker in the southeast corner about porter pickup.
+Keys: esc down right right right right down c down c
+Frame: view-034.png
+
+2026-12-05T18:21:58+00:00
+Speak to the person next to the workbench farther along this wall.
+Keys: esc left down down c right c enter
+Frame: view-035.png
+
+2026-12-05T18:22:03+00:00
+Identify the worker just beyond the crate before talking.
+Keys: esc l right down
+Frame: view-036.png
+
+2026-12-05T18:22:08+00:00
+Ask the worker next to the hot forge on the other side of the room.
+Keys: esc left left left left left left left left left left left left left c up c enter
+Frame: view-037.png
+
+2026-12-05T18:22:16+00:00
+Price a camp box here to judge the cost of the porter route.
+Keys: e
+Frame: view-038.png
+
+2026-12-05T18:22:23+00:00
+The quartermaster has no box today. The pack trade list values my four gladroot seeds at four drams and two emberwheat at three; they weigh zero. A box for some other person's moss seems a poor way to send my own seeds.
+Go to the building behind the Concord board, the most likely place to find a desk for the contract.
+Keys: esc esc right right down down down down down down left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left up up up up up up
+Frame: view-039.png
+
+2026-12-05T18:22:37+00:00
+Frame: view-040.png
+
+2026-12-05T18:22:41+00:00
+Leave the pause screen and cross the road to the building behind the board.
+Keys: esc right right down down down down down down left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left left up up up up up up
+Frame: view-041.png
+
+2026-12-05T18:22:57+00:00
+Take the lane above the well to find the building entrance.
+Keys: down down down down down left left left left left left left left left left left left left left left left left left up up up up up up
