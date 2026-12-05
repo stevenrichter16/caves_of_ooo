@@ -82,7 +82,7 @@ namespace CavesOfOoo.Tests
             zone.ZoneID = "Overworld.-1.8.0";
             Assert.IsNull(Hint());
             zone.ZoneID = WorldMap.WorldMapZoneID;
-            StringAssert.Contains("your cell", Hint());
+            StringAssert.Contains("[Shift+period] Enter your cell", Hint());
             StringAssert.Contains("3 marks", Hint());
             StringAssert.Contains("fixed slots by type", Hint());
             StringAssert.Contains("[Shift+V] World terrain & towns", Hint());
