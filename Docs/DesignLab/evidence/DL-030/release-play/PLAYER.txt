@@ -1,0 +1,229 @@
+2026-12-05T18:01:39+00:00 | Fresh-growth comparison with an unfamiliar simulated traveler on the staged signed native standalone, source 1ccc142e1da7892379295a2dd888be8c7b4e76e5. Native executable SHA-256 16a01937f30e8576c3e72b9903579697e308c07cce3eb2b381ab548d81f0c7a8.
+2026-12-05T18:01:39+00:00 | Continue independent fresh profile from DL-026/replay/ashbell-paid/1ed8c1d7000a4a14bad759948c5dd678, turn 1140, Overworld.6.6.0. Quick.sav.gz SHA-256 5f1fb0da1cff5912c2f928b54d888d6ae409be8704f324598afeb725258a871e; Quick.json SHA-256 2f6ed5945216720273e4753b6b1fc2686990fccceca8b1b6b5e90f30457e1ba1.
+2026-12-05T18:01:54+00:00 | Coordinator setup. Continue the archived turn-1140 traveler before handing over to the unfamiliar player. Their purpose will be to find out what the workshop offers and decide for themselves what is worth doing. | Keys c
+
+2026-12-05T18:02:15+00:00
+Frame: view-001.png
+
+2026-12-05T18:02:24+00:00
+The last log says I delivered iron to a smith and it joined their stock. I see an anvil in this lit room, and have 30 DR. I want to see what that delivery changed.
+Help should tell me how to inspect people and objects before I buy anything.
+Keys: f1
+Frame: view-002.png
+
+2026-12-05T18:02:27+00:00
+Keys: right right
+
+2026-12-05T18:02:29+00:00
+The keyboard controls should follow the controller pages.
+Keys: right right
+Frame: view-003.png
+
+2026-12-05T18:02:34+00:00
+C talks in a direction and L inspects. A figure is directly above my yellow figure, and the delivery just happened, so this could already be the smith.
+Talking north should identify them and show whether they have work or trade.
+Keys: esc c up
+Frame: view-004.png
+
+2026-12-05T18:02:39+00:00
+Nerrel Driftbent offers a fire-moss pickup, but my camp box needs a stack, and he also offers loadouts. Chat seems the likeliest way to hear what this workshop actually makes.
+I will ask Nerrel about local work.
+Keys: c
+Frame: view-005.png
+
+2026-12-05T18:02:42+00:00
+I want to hear what the moss becomes before I decide whether to fetch it.
+Keys: b
+Frame: view-006.png
+
+2026-12-05T18:02:45+00:00
+Frame: view-007.png
+
+2026-12-05T18:02:47+00:00
+Frame: view-008.png
+
+2026-12-05T18:02:52+00:00
+Nerrel says his current lot has no flame-quenched edge. He says moss at the far end of the paving east outside the forge lifts by hand, and loose mats can go over his counter. I want to see a finished blade before I spend my 30.
+I will take the short errand for one mat and try giving it directly instead of arranging a porter.
+Keys: esc down down
+Frame: view-009.png
+
+2026-12-05T18:02:56+00:00
+There is a dark red tuft on the east stretch, two rows south of me. I will move along that row and inspect it.
+Keys: down down right right right right
+Frame: view-010.png
+
+2026-12-05T18:03:01+00:00
+The red mark is six steps along this road. I will check my focus on that tile.
+Keys: right right right right right right
+Frame: view-011.png
+
+2026-12-05T18:03:06+00:00
+Focus calls this eastern forge yard a patch of three and explicitly gives C then Period. That settles how to lift one.
+I will interact underfoot and gather.
+Keys: c .
+Frame: view-012.png
+
+2026-12-05T18:03:09+00:00
+The highlighted gather action will show me how much I took.
+Keys: h
+Frame: view-013.png
+
+2026-12-05T18:03:13+00:00
+One gather lifted all three and the patch vanished. With three mats I would trade the stack if the smith pays fairly.
+Heading west brings me to the door.
+Keys: left left left left left left
+Frame: view-014.png
+
+2026-12-05T18:03:18+00:00
+The gray smith is still inside, four west and four north bring me back to the counter.
+Keys: left left left left up up up up
+Frame: view-015.png
+
+2026-12-05T18:03:23+00:00
+Nerrel may offer a new action for the moss I carry.
+Keys: c up
+Frame: view-016.png
+
+2026-12-05T18:03:28+00:00
+There is still no direct moss handoff. The Give line only offers my warhammer, so I will use Trade from his chat.
+Trade should let me offer the moss and check his existing stock before handing it over.
+Keys: c e
+Frame: view-017.png
+
+2026-12-05T18:03:31+00:00
+The greeting finished; now E should open Trade.
+Keys: e
+Frame: view-018.png
+
+2026-12-05T18:03:35+00:00
+Trade says Sell fire-moss for flame quenching. Three moss pay six drams total. I will sell the stack since I wanted to see the blade more than save the mats.
+Tab then selecting the bottom stack will show the offer.
+Keys: tab down down down down down down
+Frame: view-019.png
+
+2026-12-05T18:03:40+00:00
+Four more rows and Enter will sell my fire-moss to Nerrel.
+Keys: down down down down enter
+Frame: view-020.png
+
+2026-12-05T18:03:45+00:00
+There is a quantity choice. I will commit all three for six drams so the smith has the full harvest.
+Keys: a y
+Frame: view-021.png
+
+2026-12-05T18:03:50+00:00
+My purse is 36 and the shop now says Fire-moss ready for the next lot. A finished blade is what I wanted to see. I will ask when he makes that lot.
+Talking again may explain when to check back.
+Keys: esc
+Frame: view-022.png
+
+2026-12-05T18:03:53+00:00
+I will ask the fire-moss question again with the moss sold.
+Keys: c up c
+Frame: view-023.png
+
+2026-12-05T18:03:57+00:00
+Nerrel should now know he has my moss and tell me when to return.
+Keys: b enter
+Frame: view-024.png
+
+2026-12-05T18:04:02+00:00
+He acknowledges the moss and says come back after he has worked it. No time given. The shop calls it Daily specials, so I will wait through a day before checking on the lot.
+Field notes should list a keyboard command to wait longer than a turn.
+Keys: esc f1 right right right
+Frame: view-025.png
+
+2026-12-05T18:04:08+00:00
+Continue through the remaining key list for wait or rest.
+Keys: right
+Frame: view-026.png
+
+2026-12-05T18:04:14+00:00
+I found Period for waiting one turn, but the long-wait menu is listed for controllers only. I can spend some of the morning looking around his workshop and check the lot again.
+I will look at the anvil in the corner while he works.
+Keys: esc right right right right up up
+Frame: view-027.png
+
+2026-12-05T18:04:19+00:00
+I can stand under the anvil and inspect it to see what counts as workshop use.
+Keys: right c up
+Frame: view-028.png
+
+2026-12-05T18:04:26+00:00
+The anvil offers only haul and examine. I will leave it in place. It is already Height after seven more steps, so waiting a day seems manageable.
+I will return to the smith and wait for his stock to turn over.
+Keys: esc down down left left left left left
+Frame: view-029.png
+
+2026-12-05T18:04:31+00:00
+I will wait at the forge and watch the time and log for a fresh lot.
+Keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Frame: view-030.png
+
+2026-12-05T18:04:41+00:00
+It is Dusk and no fresh-stock notice has appeared. I'll check after dawn.
+Another period of waiting should get me through the night.
+Keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Frame: view-031.png
+
+2026-12-05T18:04:57+00:00
+Dawn has come again. I will ask Nerrel for his latest stock.
+Keys: c up c enter e
+Frame: view-032.png
+
+2026-12-05T18:05:04+00:00
+It is the next Dawn, but the header still says fire-moss ready for the next lot. I did wait in his doorway. I'll check the bottom of the list in case the header is just counting spare moss.
+Page Down should show the rest of his stock before I leave the shop.
+Keys: pgdown
+Frame: view-033.png
+
+2026-12-05T18:05:08+00:00
+Three rows remain past the choir-iron ore; I want to read all of them.
+Keys: down down down
+Frame: view-034.png
+
+2026-12-05T18:05:15+00:00
+The two specials are a warhammer and a steel blade. My three mats are on the merchant side. I will make a short trip outside town then return, rather than spend another day tapping wait.
+The world map should let me leave and come back to the same town.
+Keys: esc down down down down shift+,
+Frame: view-035.png
+
+2026-12-05T18:05:21+00:00
+There is another roof west of Cinderhold. I'll go there on the road then head back and see how much time traveling takes.
+Keys: left left left
+Frame: view-036.png
+
+2026-12-05T18:05:28+00:00
+The neighboring roof is Morrowfast. The trip has barely moved the clock, so I will head back to Cinderhold and see what the workshop says.
+Three east and enter should put me back in town.
+Keys: right right right shift+.
+Frame: view-037.png
+
+2026-12-05T18:05:33+00:00
+Back from Morrowfast I will check what he says about the lot, since I might have missed a modifier in the shop.
+Keys: up up up up c up c enter b enter
+Frame: view-038.png
+
+2026-12-05T18:05:43+00:00
+He repeats that the lot is pending. It was late Dawn when I sold, and it's still Dawn, so perhaps I came back early. I am willing to give it until the afternoon; then I'll go do something else.
+By Height more than one full day should have passed since the sale.
+Keys: esc . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Frame: view-039.png
+
+2026-12-05T18:05:54+00:00
+I will check the merchant's specials again now that enough time for a day has passed.
+Keys: c up c enter e pgdown down down down
+Frame: view-040.png
+
+2026-12-05T18:06:01+00:00
+There it is at the bottom: a flame-quenched long sword for 68, and the smith has only two mats left. The header never changed, so I nearly missed the work. I only have 36.
+I will examine the sword before deciding whether its effect is worth saving for or trading supplies away.
+Keys: f1
+Frame: view-041.png
+
+2026-12-05T18:06:07+00:00
+My moss bought a real change: this sword has a 40 percent chance to set a target ablaze and costs 68. I am 32 short. My warhammer only sells for 16, and I want to keep my grimoire, food and tonics. I'll leave with my 36 drams. I would come back with something worth selling and check what the other two mats turned into.
+I will save by Nerrel and end my visit here.
+Keys: esc esc f5
+Frame: view-042.png

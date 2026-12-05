@@ -1,0 +1,27 @@
+{
+  "build_source": "362105f7b3a701601bb7e12612c45754e176230e",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "83a315c23134f6f035f8eb9f3a2389b0ea70b7b9097c34cc78121b94e681d213",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "970562e9b64cf6aee7b1d4594823399af21df5014652a1ba8a5fd0da18e9bd29",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "b3f7f72292690ad94aa97e2f8e2313da499886f0",
+  "replay": "final-release/PLAYER.txt used this staged bundle with a private copy of Dale\u2019s turn-2980 saved game. The extended original outing is release-play/PLAYER.txt.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}
