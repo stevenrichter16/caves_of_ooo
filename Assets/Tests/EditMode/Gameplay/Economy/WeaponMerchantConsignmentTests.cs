@@ -161,6 +161,8 @@ namespace CavesOfOoo.Tests
                 Assert.That(sword.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.StartWith("Burning,"));
                 Assert.AreEqual(1, sword.GetPart<WeaponTemperPart>().TemperCount);
                 Assert.AreEqual(2 - day, Units(smith, "FireMoss"));
+                StringAssert.Contains("Flame-quenched blade on rack", MerchantStockService.Describe(smith));
+                StringAssert.Contains(day == 1 ? "Moss held" : "Accepting fire-moss", MerchantStockService.Describe(smith));
             }
             Assert.True(MerchantStockService.Reconcile(smith, Zone, 3610));
             Assert.False(stock.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
@@ -205,6 +207,7 @@ namespace CavesOfOoo.Tests
             TradeSystem.SetDrams(Actor, ask);
             Assert.True(TradeSystem.BuyFromTrader(Actor, smith, blade));
             StringAssert.Contains("Nothing flame-quenched", Ask());
+            StringAssert.DoesNotContain("blade on rack", MerchantStockService.Describe(smith));
             CollectionAssert.Contains(Pack.Objects, blade);
         }
 

@@ -525,10 +525,7 @@ namespace CavesOfOoo.Core
             string method = "Fire-moss and dry chaff go into my quench. You can offer loose mats right over this counter.";
             if (CinderholdWorkshopNotice.HasPostedMossSite(smith))
                 method += " Walk east along the paving outside the forge door. At the far end, any moss still on the stone lifts off by hand.";
-            var blade = TradeSystem.GetTraderStock(smith).FirstOrDefault(item => IsSpecial(smith, item)
-                && item.GetPart<WeaponTemperPart>() is { TemperCount: > 0 } temper
-                && OnHitEffectSpec.Parse(temper.AppliedSpecsRaw).Any(spec => spec.EffectName == "Burning")
-                && OnHitEffectSpec.Parse(item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw).Any(spec => spec.EffectName == "Burning"));
+            var blade = QuenchedSpecial(smith);
             if (blade != null)
             {
                 return method + " See the color along this edge? This " + blade.GetDisplayName() + " can set a foe alight.";
@@ -538,6 +535,18 @@ namespace CavesOfOoo.Core
                 : " Nothing flame-quenched in my current lot. Bring me moss and I can put an edge like that in the next one.");
         }
 
+        private static Entity QuenchedSpecial(Entity smith)
+        {
+            // Match the trade rack's stock policy. A blade bought off the rack immediately loses its special status.
+            var specials = smith.GetPart<MerchantStockPart>()?.Specials;
+            if (specials == null || specials.Count > 3) return null;
+            return specials.FirstOrDefault(item => IsSpecial(smith, item) && item.HasPart<CommercePart>()
+                && TradeSystem.AllowsTraderItem(smith, item, fromTrader: true)
+                && item.GetPart<WeaponTemperPart>() is { TemperCount: > 0 } temper
+                && OnHitEffectSpec.Parse(temper.AppliedSpecsRaw).Any(spec => spec.EffectName == "Burning")
+                && OnHitEffectSpec.Parse(item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw).Any(spec => spec.EffectName == "Burning"));
+        }
+
         public static string Describe(Entity merchant)
         {
             var state = merchant?.GetPart<MerchantStockPart>(); if (state == null) return "";
@@ -545,8 +554,14 @@ namespace CavesOfOoo.Core
                 return state.BonusApplied && ProfileFor(merchant) == GantryCaravan
                     ? "* Wellmeet imports restock after a game day." : "";
             if (HasWeaponWorkshop(ProfileFor(merchant)))
-                return WorkshopMoss(merchant) != null ? "* Daily specials. Fire-moss ready for the next lot."
+            {
+                bool hasMoss = WorkshopMoss(merchant) != null;
+                if (QuenchedSpecial(merchant) != null)
+                    return hasMoss ? "* Flame-quenched blade on rack. Moss held for next lot."
+                        : "* Flame-quenched blade on rack. Accepting fire-moss.";
+                return hasMoss ? "* Daily specials. Fire-moss ready for the next lot."
                     : "* Daily specials. Sell fire-moss for flame quenching.";
+            }
             return "* Specials change after a game day. Staples return periodically.";
         }
         public static string ProjectBenefit(Entity merchant)
