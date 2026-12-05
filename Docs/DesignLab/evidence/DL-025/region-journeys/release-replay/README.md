@@ -8,3 +8,7 @@ Both are independent, disposable Classic journeys from gameplay `7012acae02e1c35
 | 137 | [Gantry start](seed-137/c0988506a90e497d88284e9a69906ee8) | [Chart](../technical/release-137/gantry-region.png) | [Look](../technical/release-137/west-in-look.png) | [Look](../technical/release-137/north-in-look.png) |
 
 To reproduce, copy one entire character directory into an empty development profile’s Saves folder and Continue. Entering the occupied map square uses Shift+Period. Keep seed-specific ground pictures and this register away from unfamiliar players.
+
+The same seed-137 traveler stopped at the [Cinderhold well at tick 1320](well-137/c0988506a90e497d88284e9a69906ee8/), 32/40 HP, after choosing to leave a ripe crop standing. [Outward journal](../release-137/PLAYER.txt).
+
+The same seed-84 traveler stopped [with one harvested grain at night](grain-84/172db252d2aa4d448d96770e21d1f71e/), tick 950 and 35/40 HP. [Outward journal](../release-84/PLAYER.txt).

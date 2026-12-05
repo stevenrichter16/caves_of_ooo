@@ -12,3 +12,5 @@ For reproduction, open the map on the surface with **Shift+,**. **V** opens the 
 The older planter continued through three sessions to tick 2490 and handed over two local sheaves in Gantry. [Planter after delivery](planter-at-kesset/0c66facd585d4b17b786113164a8e628/) · [Three outings](../NORTH-FORK.md). This is a different character from either new Gantry start above.
 
 The same characters later saved [with three moss in the Cinderhold workshop](workshop-84/) and [at dawn beside the seed planted by the Cinderhold fire](town-crop-137/). Both continued on the original shipping gameplay build.
+
+After Continue on `7012acae0`, the same workshop traveler bought a hatchet, made the box, followed the porter and collected the six-dram payment. [Paid delivery at turn 4000](workshop-paid-84/10a94be3c1e84952b3945d06e9cbab13/).
