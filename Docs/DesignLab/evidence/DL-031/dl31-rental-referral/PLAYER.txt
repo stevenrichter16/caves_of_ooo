@@ -1,0 +1,88 @@
+Directed designer verification on a private copy of Rue’s turn-1410 save. Starting at the elder in Tally, ask the actual rental quartermaster about the labeled carriage form and check the local referral. Build identity and any interventions will be recorded before input.
+Coordinator verified native Editor source 313afc2bc2503b9f33ad69dd356c36a98c439859 and the loaded referral implementation before Continue.
+Coordinator setup note, about the launch before player input. The first Editor launch returned to the startup view at turn zero around a script reload. The save remained at turn 1410. Stopped Play, reopened the same private profile and verified Continue reached 1410 before handing it to the player. During setup an independent standalone visitor had already asked the quartermaster for directions. The directed check was therefore changed to the household scribe Sael in the southeast inn. The inherited directory name records the original plan. Sael's name and area were supplied.
+
+2026-12-05T18:38:19+00:00
+I am checking the household scribe Sael, directed to the southeast inn across the well.
+Frame: view-001.png
+
+2026-12-05T18:38:25+00:00
+I can reach the south doorway by moving west and south.
+
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-002.png
+
+2026-12-05T18:38:38+00:00
+A villager blocks the straight path.
+The west edge of the doorway should let me pass and reach the road.
+Keys: LeftArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-003.png
+
+2026-12-05T18:38:49+00:00
+I can cross toward the well along this road.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-004.png
+
+2026-12-05T18:39:02+00:00
+Continue east across the square toward the inn.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-005.png
+
+2026-12-05T18:39:15+00:00
+The purple traveler blocked my path at 32,15. I will pass on another row.
+One row north should be open to the east.
+Keys: UpArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-006.png
+
+2026-12-05T18:39:27+00:00
+The southeast doorway is beyond the next dozen steps.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-007.png
+
+2026-12-05T18:39:40+00:00
+Heading five east then south should take me into the inn.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-008.png
+
+2026-12-05T18:39:51+00:00
+The purple-robed person at the south wall looks like a scribe. I will stand beside them and check.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow DownArrow DownArrow C DownArrow
+Frame: view-009.png
+
+2026-12-05T18:40:03+00:00
+I landed two cells further east and selected a child. The purple robe is still at the south wall.
+Now I can step two west and interact south.
+Keys: Escape LeftArrow LeftArrow C DownArrow
+Frame: view-010.png
+
+2026-12-05T18:40:10+00:00
+Chat should identify the scribe and show whether I can bring out my copy.
+Keys: C
+Frame: view-011.png
+
+2026-12-05T18:40:15+00:00
+Sael is named in the prose under a generic scribe heading. I see Who in Tally can look at this carriage form? alongside the House Vex questions.
+I expect Sael to tell me who can inspect the physical form and ideally where to look.
+Keys: C
+Frame: view-012.png
+
+2026-12-05T18:40:19+00:00
+I will wait to read the whole reply.
+Frame: view-013.png
+
+2026-12-05T18:40:23+00:00
+I can use that reply: look northwest for Istren Drav, who copies grimoires, instead of trying every scribe in Tally.
+Putting the form away should restore Sael’s household conversation.
+Keys: A
+Frame: view-014.png
+
+2026-12-05T18:40:27+00:00
+Say farewell and inspect my document in the inventory tab.
+Keys: D I Tab DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-015.png
+
+2026-12-05T18:40:39+00:00
+In my pack I see one copy of Standard contract of carriage (short form), weighing one pound. The selected row still bears the clause eight label.
+Close the pack and save beside Sael.
+Keys: Escape F5
+Frame: view-016.png
