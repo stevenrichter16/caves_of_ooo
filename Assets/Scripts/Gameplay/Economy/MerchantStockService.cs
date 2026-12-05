@@ -362,9 +362,9 @@ namespace CavesOfOoo.Core
                 Func<string, Entity> create = bp =>
                 {
                     if (!factory.Blueprints.TryGetValue(bp, out var blueprint)) throw new InvalidOperationException("Missing consignment good.");
-                    var item = factory.CreateEntity(bp);
+                    var item = factory.CreateEntity(blueprint, out string issuedId);
                     var physics = item?.GetPart<PhysicsPart>();
-                    if (item == null || item.BlueprintName != bp || !ValidFreshPayload(item) || string.IsNullOrEmpty(item.ID)
+                    if (item == null || item.BlueprintName != bp || !ValidFreshPayload(item) || item.ID != issuedId
                         || item.HasPart<StackerPart>() != blueprint.Parts.ContainsKey("Stacker")
                         || item.ID == merchant.ID || pack.Objects.Concat(stagedPack.Objects).Any(i => i?.ID == item.ID)
                         || zone.GetReadOnlyEntities().Any(i => i?.ID == item.ID)

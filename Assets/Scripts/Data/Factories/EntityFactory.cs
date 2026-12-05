@@ -181,14 +181,18 @@ namespace CavesOfOoo.Data
         /// <summary>
         /// Create an entity from a blueprint.
         /// </summary>
-        public Entity CreateEntity(Blueprint blueprint)
+        public Entity CreateEntity(Blueprint blueprint) => CreateEntity(blueprint, out _);
+
+        // Capture the allocator's identity before initialization and ObjectCreated callbacks run.
+        internal Entity CreateEntity(Blueprint blueprint, out string issuedId)
         {
             var entity = new Entity();
             // A loaded maximum must never wrap or be issued again. GUID-N is
             // already the identity convention for independently split items.
-            entity.ID = _nextEntityID == int.MaxValue
+            issuedId = _nextEntityID == int.MaxValue
                 ? Guid.NewGuid().ToString("N")
                 : (_nextEntityID++).ToString(CultureInfo.InvariantCulture);
+            entity.ID = issuedId;
             entity.BlueprintName = blueprint.Name;
 
             // Copy properties

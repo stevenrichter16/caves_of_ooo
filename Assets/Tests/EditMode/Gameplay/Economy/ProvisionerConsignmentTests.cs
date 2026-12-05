@@ -109,12 +109,18 @@ namespace CavesOfOoo.Tests
             if (reserved) Assert.False(TradeSystem.BuyFromTrader(Actor, keeper, existing[0]));
         }
 
-        [TestCase("filled")] [TestCase("stacked")] [TestCase("duplicate-id")]
+        [TestCase("filled")] [TestCase("stacked")] [TestCase("duplicate-id")] [TestCase("purchased-id")]
         public void InvalidSecondFlaskLeavesTheWholeRestockDueForRetry(string fault)
         {
             var keeper = Keeper();
             var state = Start(keeper);
-            foreach (var flask in Flasks(keeper)) Assert.True(TradeSystem.BuyFromTrader(Actor, keeper, flask));
+            var purchased = Flasks(keeper);
+            foreach (var flask in purchased) Assert.True(TradeSystem.BuyFromTrader(Actor, keeper, flask));
+            var filled = purchased[0].GetPart<LiquidVesselPart>();
+            filled.LiquidId = "water";
+            filled.Volume = filled.Capacity;
+            var carried = Pack.Objects.ToArray();
+            int purse = TradeSystem.GetDrams(Actor), till = TradeSystem.GetDrams(keeper);
             var shelf = keeper.GetPart<InventoryPart>();
             var before = shelf.Objects.ToArray();
             Entity first = null;
@@ -129,14 +135,25 @@ namespace CavesOfOoo.Tests
                 }
                 if (fault == "stacked") item.AddPart(new StackerPart());
                 if (fault == "duplicate-id") item.ID = first.ID;
+                if (fault == "purchased-id") item.ID = purchased[0].ID;
             });
             Assert.False(MerchantStockService.Reconcile(keeper, Zone, 311));
             Assert.AreEqual(2, created);
             CollectionAssert.AreEqual(before, shelf.Objects);
+            CollectionAssert.AreEqual(carried, Pack.Objects);
             Assert.AreEqual(10, state.LastStapleTick);
             QuillholdFactoryProbe.CreatedCallback = null;
             Assert.True(MerchantStockService.Reconcile(keeper, Zone, 311));
-            Assert.AreEqual(2, Flasks(keeper).Length);
+            var replacements = Flasks(keeper);
+            Assert.AreEqual(2, replacements.Length);
+            Assert.AreEqual(4, replacements.Concat(purchased).Select(item => item.ID).Distinct().Count());
+            Assert.True(replacements.All(item => item.GetPart<LiquidVesselPart>().Volume == 0));
+            Assert.AreEqual("water", filled.LiquidId);
+            Assert.AreEqual(4, filled.Volume);
+            Assert.AreEqual(0, purchased[1].GetPart<LiquidVesselPart>().Volume);
+            Assert.True(purchased.All(item => item.GetPart<PhysicsPart>().InInventory == Actor));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(till, TradeSystem.GetDrams(keeper));
         }
 
         [Test]
