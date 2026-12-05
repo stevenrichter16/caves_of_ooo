@@ -439,7 +439,7 @@ namespace CavesOfOoo.Core
                 resident.AddPart(new CivilianAidPart());
         }
 
-        static Entity FindSillScribe(Zone zone, OverworldZoneManager manager)
+        internal static Entity FindSillScribe(Zone zone, OverworldZoneManager manager)
         {
             if (zone == null || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)) return null;
             var residents = zone.GetReadOnlyEntitiesWithPart<ConversationPart>().Where(owner =>

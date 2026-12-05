@@ -1316,7 +1316,7 @@ namespace CavesOfOoo.Core
             return accepted;
         }
         protected override bool CanUnloadZone(string zoneID) => zoneID != CinderholdPumpGallery.Gallery && !LairStacks.RetainOnUnload(this, zoneID)
-            && !CivilianAidPart.RetainSillFavor(this, zoneID)
+            && !CivilianAidPart.RetainSillFavor(this, zoneID) && !SillSoundAccount.Retain(this, zoneID)
             && zoneID != CartHarnessPart.Site
             && !GleanersDistrict.Retain(zoneID)
             && !CinderholdCompositionPlan.IsSupportedZone(zoneID)

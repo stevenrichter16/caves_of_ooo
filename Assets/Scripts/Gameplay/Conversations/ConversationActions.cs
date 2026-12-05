@@ -136,6 +136,7 @@ namespace CavesOfOoo.Core
 
         private static void RegisterDefaults()
         {
+            RegisterRequired("SillSoundDialogue", SillSoundDialogue.Select);
             RegisterRequired(HouseWitnessDirections.AskAction, HouseWitnessDirections.Ask);
             RegisterRequired(PosyMessageDirections.Action, PosyMessageDirections.Ask);
             RegisterRequired("HearVexTestimony", VexTestimony.Hear);

@@ -129,7 +129,7 @@ namespace CavesOfOoo.Core
             }
             return refreshed;
         }
-        private (string glyph, string color, string displayName) GetCellAppearance(int worldX, int worldY)
+        internal (string glyph, string color, string displayName) GetCellAppearance(int worldX, int worldY)
         {
             var biome = _worldMap.GetBiome(worldX, worldY);
             var (glyph, color, displayName) = GetBiomeRender(biome);

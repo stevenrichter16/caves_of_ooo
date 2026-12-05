@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
             var place = GetPlace(zone);
             if (place.Tier != 5 || player.GetIntProperty(place.ArrivalKey) != 0) return false;
             player.IntProperties[place.ArrivalKey] = 1;
-            Emit(player, place, "arrival");
+            Emit(player, zone, place, "arrival");
             return true;
         }
 
@@ -45,7 +45,7 @@ namespace CavesOfOoo.Core
             var place = GetPlace(zone);
             int chance = place.Tier == 3 ? 2 : place.Tier == 4 ? 5 : place.Tier == 5 ? 10 : 0;
             if (chance == 0 || Sample(place.Hash, turn) >= chance) return false;
-            Emit(player, place, "periodic");
+            Emit(player, zone, place, "periodic");
             return true;
         }
 
@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static void Emit(Entity player, Place place, string reason)
+        private static void Emit(Entity player, Zone zone, Place place, string reason)
         {
             bool practice = EndingSpine.Enacted(player) == EndingSpine.PracticePath;
             string variant = practice ? "practice" : place.Tier == 3 ? "soft" : place.Tier == 4 ? "clear" : "loud";
@@ -93,7 +93,7 @@ namespace CavesOfOoo.Core
             WorldAmbience.MarkEmission(player);
             Diag.Record("event", "SariHeard", actor: player,
                 payload: new { zone = place.CanonicalId, tier = place.Tier, variant, reason });
-            try { MessageLog.Add(line); }
+            try { SillSoundAccount.LogHearing(player, zone, line); }
             catch (Exception error)
             {
                 // MessageLog already stored the line before invoking observers.

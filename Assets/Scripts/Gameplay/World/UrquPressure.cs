@@ -155,7 +155,7 @@ namespace CavesOfOoo.Core
             var biome = WorldMapAuthoring.InBounds(x, y) ? WorldMapAuthoring.BiomeAt(x, y) : BiomeType.Cave;
             if (biome == BiomeType.Stump || biome == BiomeType.Beating)
                 placed += Place(zone, factory, "SkySari", at, 7, "urqu:" + key + ":sky");
-            if (placed > 0) MessageLog.Add(ArrivalLine);
+            if (placed > 0) SillSoundAccount.LogHearing(player, zone, ArrivalLine);
             if (Diag.IsChannelEnabled("urqu"))
                 Diag.Record("urqu", "ArrivalFauna", actor: player, payload: new { zone = zone.ZoneID, key, placed });
             return placed;

@@ -8,6 +8,11 @@
           "Text": "Live and drink, wanderer. I am the elder of this village. What brings you to these parts?",
           "Choices": [
             {
+              "Text": "What did people hear down by the water?",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "elder" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "elder" }]
+            },
+            {
               "Text": "Tell me about this place.",
               "Target": "AboutPlace"
             },
@@ -453,6 +458,11 @@
           "ID": "Start",
           "Text": "Live and drink, wanderer. Our village endures, though the well has made that harder of late. What do you need?",
           "Choices": [
+            {
+              "Text": "What did people hear down by the water?",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "elder" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "elder" }]
+            },
             {
               "Text": "Tell me about the bitter well.",
               "Target": "WellTrouble",

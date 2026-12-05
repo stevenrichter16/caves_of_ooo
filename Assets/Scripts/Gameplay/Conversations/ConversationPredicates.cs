@@ -85,6 +85,7 @@ namespace CavesOfOoo.Core
         {
             Register("IfCanDiscussFlameQuench", (speaker, listener, _) => MerchantStockService.CanDiscussQuenching(speaker, listener));
             Register("IfCanAskSmithAboutGrove", RegionalRequestPart.CanAskSmithAboutGrove);
+            Register("IfSillSoundDialogue", SillSoundDialogue.Available);
             Register("IfVexTestimony", VexTestimony.Check);
             Register("IfHouseSaltAccount", HouseWitnessNotes.HasSaltAccountState);
             Register("IfFoundingBloom", (speaker, listener, arg) => FoundingPlumePart.HasBloom(listener));

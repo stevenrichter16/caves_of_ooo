@@ -1325,16 +1325,24 @@
             {
               "Text": "Something's been said, down by the water.",
               "Target": "AboutTheSound",
-              "Predicates": [
-                {
-                  "Key": "IfFact",
-                  "Value": "sill_sari_heard:>=:1"
-                },
-                {
-                  "Key": "IfPlayerInZone",
-                  "Value": "Overworld.10.10.0"
-                }
-              ]
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "offer" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "offer" }]
+            },
+            {
+              "Text": "What was it you wanted me to listen for?",
+              "Target": "SoundWaiting",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "waiting" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "waiting" }]
+            },
+            {
+              "Text": "I've heard that sound again.",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "report" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "report" }]
+            },
+            {
+              "Text": "Could you read my entry back to me?",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "read" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "read" }]
             },
             {
               "Text": "Farewell.",
@@ -1344,13 +1352,21 @@
         },
         {
           "ID": "AboutTheSound",
-          "Text": "I copy what's put in front of me — I don't chase rumors. But if the elder went quiet at a sound like that, I'd sooner have it written down before it wears smooth in the telling. Sari, was it? Twice, or once? ...No matter. I've made a note. If it comes again, tell me the hour.",
+          "Text": "I've put down what people said about the sound by the water. If you hear sari again on your travels, will you bring me your own account? Where you were, and what part of the day it was. I don't need you to go looking for it.",
           "Choices": [
             {
-              "Text": "I will.",
-              "Target": "Start"
-            }
+              "Text": "I will. I'll keep an ear out.",
+              "Target": "SoundWaiting",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "begin" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "begin" }]
+            },
+            { "Text": "I was only asking about the story.", "Target": "Start" }
           ]
+        },
+        {
+          "ID": "SoundWaiting",
+          "Text": "If you hear it, make a note of the place and the time of day. Come back to me here in Sill when it suits you.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "Explain",

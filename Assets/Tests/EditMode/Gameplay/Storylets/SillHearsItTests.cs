@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -175,60 +175,194 @@ namespace CavesOfOoo.Tests
                 "already-fired must win regardless of what the fact store says");
         }
 
-        // ════════════════════════════════════════════════════════════
-        // 4. The Recension scribe's reactive branch — the topic exists
-        //    only after the fact is set (Lore/Factions/02_Recension.md:270:
-        //    "the first NPC who can explain the sari... sari...")
-        // ════════════════════════════════════════════════════════════
+    }
 
-        private static ChoiceData LoadTheScribesSariChoice()
+    public class SillSoundDialogueTests
+    {
+        private HotbarSaveFixture scope;
+        private OverworldZoneManager manager;
+        private EntityFactory factory;
+        private Zone town;
+        private Entity player, scribe, elder;
+
+        [SetUp]
+        public void SetUp()
         {
-            ConversationLoader.Reset();
-            string path = Path.Combine(Application.dataPath,
-                "Resources/Content/Conversations/FriendlyNPCs.json");
-            ConversationLoader.LoadFromJson(File.ReadAllText(path));
+            scope = new HotbarSaveFixture(false, false);
+            factory = GrovelandsCompositionTests.Factory();
+            manager = OverworldZoneManager.CreateDetached(factory, 65, true);
+            town = manager.GetZone(WorldMap.StartingZoneID);
+            manager.SetActiveZone(town);
+            SettlementRuntime.ActiveZone = town;
+            ConversationLoader.LoadAll();
+            player = factory.CreateEntity("Player");
+            StoryletPart.LocalPlayer = player;
+            NarrativeStatePart.Current = new NarrativeStatePart();
+            scribe = town.GetReadOnlyEntitiesWithPart<ConversationPart>().Single(e => e.BlueprintName == "Scribe"
+                && e.GetProperty("SettlementId") == town.ZoneID && e.GetPart<ConversationPart>().ConversationID == "Scribe_1");
+            elder = town.GetReadOnlyEntitiesWithPart<ConversationPart>().Single(e => e.BlueprintName == "Elder"
+                && e.GetProperty("SettlementId") == town.ZoneID);
+        }
 
-            var conv = ConversationLoader.Get("Scribe_1");
-            Assert.IsNotNull(conv, "Scribe_1 should load");
+        [TearDown]
+        public void TearDown()
+        {
+            ConversationManager.EndConversation();
+            scope.Dispose();
+        }
 
-            ChoiceData sariChoice = null;
-            foreach (var c in conv.GetStartNode().Choices)
-                if (c.Target == "AboutTheSound") sariChoice = c;
-            Assert.IsNotNull(sariChoice, "the new choice should exist in the data");
-            Assert.IsNotNull(sariChoice.Predicates, "it must be gated, not always-on");
-            return sariChoice;
+        private void Visit(Entity resident)
+        {
+            ConversationManager.EndConversation();
+            var cell = town.GetEntityCell(resident);
+            if (player.SpatialZone != null) Assert.True(player.SpatialZone.RemoveEntity(player));
+            Assert.True(town.AddEntity(player, cell.X + (cell.X == Zone.Width - 1 ? -1 : 1), cell.Y));
+            Assert.True(ConversationManager.StartConversation(resident, player));
+        }
+
+        private static int Row(string action) => ConversationManager.VisibleChoices.ToList().FindIndex(
+            c => c.GetAction("SillSoundDialogue") == action);
+
+        private static void Choose(string action)
+        {
+            int row = Row(action);
+            Assert.GreaterOrEqual(row, 0, action);
+            Assert.True(ConversationManager.SelectChoice(row));
+        }
+
+        private static void Back()
+        {
+            int row = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "Start");
+            Assert.GreaterOrEqual(row, 0);
+            Assert.True(ConversationManager.SelectChoice(row));
         }
 
         [Test]
         public void ScribeConversation_GainsTheSariTopic_OnlyAfterTheFactIsSet()
         {
-            var sariChoice = LoadTheScribesSariChoice();
-            SettlementRuntime.ActiveZone = new Zone(WorldMap.StartingZoneID);   // in Sill
-
-            // Counter-check: before the fact is set, the gate fails.
-            _narrativeState.SetFact("sill_sari_heard", 0);
-            Assert.IsFalse(ConversationPredicates.CheckAll(sariChoice.Predicates, null, null));
-
-            _narrativeState.SetFact("sill_sari_heard", 1);
-            Assert.IsTrue(ConversationPredicates.CheckAll(sariChoice.Predicates, null, null));
+            Visit(scribe);
+            Assert.AreEqual(-1, Row("offer"));
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            ConversationManager.RefreshVisibleChoices();
+            Choose("offer");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("what part of the day"));
+            Back();
+            Assert.True(SillSoundAccount.CanBegin(player), "Asking or declining does not make a promise.");
+            Assert.That(ConversationManager.VisibleChoices.Any(c => c.Target == "Explain"));
+            Choose("offer");
+            Choose("begin");
+            Back();
+            Assert.AreEqual(-1, Row("offer"));
+            Assert.AreEqual(-1, Row("report"));
+            Choose("waiting");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("when it suits you"));
         }
 
         [Test]
         public void ScribeConversation_SariTopic_IsSillsScribeOnly()
         {
-            // Scribe_1 is the conversation of EVERY village's scribe. Canon
-            // names "Sill's seasonal scribe" as the first who can explain
-            // the sound (Lore/Factions/02_Recension.md:270) — Gantry's
-            // scribe should not be talking about Sill's elder.
-            var sariChoice = LoadTheScribesSariChoice();
-            _narrativeState.SetFact("sill_sari_heard", 1);
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            var visitor = factory.CreateEntity("Scribe");
+            visitor.GetPart<ConversationPart>().ConversationID = "Scribe_1";
+            visitor.Properties["SettlementId"] = "Overworld.7.8.0";
+            Assert.True(town.AddEntity(visitor, 20, 12));
+            Visit(visitor);
+            Assert.AreEqual(-1, Row("offer"));
+            Visit(scribe);
+            Choose("offer");
+            int begin = Row("begin");
+            Assert.GreaterOrEqual(begin, 0);
+            Assert.True(town.RemoveEntity(scribe));
+            Assert.True(ConversationManager.SelectChoice(begin));
+            Assert.AreEqual("AboutTheSound", ConversationManager.CurrentNode.ID);
+            Assert.True(SillSoundAccount.CanBegin(player), "Losing the speaker invalidates even a displayed acceptance.");
+        }
 
-            SettlementRuntime.ActiveZone = new Zone("Overworld.7.8.0");   // Gantry
-            Assert.IsFalse(ConversationPredicates.CheckAll(sariChoice.Predicates, null, null),
-                "another village's scribe must not offer Sill's topic");
+        [Test]
+        public void AnInvitationCannotBeOfferedFromAnotherTravelersLedger()
+        {
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            Visit(scribe);
+            Choose("offer");
+            Choose("begin");
 
-            SettlementRuntime.ActiveZone = new Zone(WorldMap.StartingZoneID);
-            Assert.IsTrue(ConversationPredicates.CheckAll(sariChoice.Predicates, null, null));
+            Assert.True(town.RemoveEntity(player));
+            player = factory.CreateEntity("Player");
+            StoryletPart.LocalPlayer = player;
+            Visit(scribe);
+            Assert.True(SillSoundAccount.CanBegin(player), "The second traveler has made no promise.");
+            Assert.AreEqual(-1, Row("offer"));
+            Assert.AreEqual(-1, Row("waiting"));
+            Assert.AreEqual(-1, Row("read"));
+        }
+
+        [TestCase("Elder_Well_1")]
+        [TestCase("Elder_1")]
+        public void ElderGivesTheRiverVersionAndNamesOnlyAPresentLocalScribe(string conversation)
+        {
+            elder.GetPart<ConversationPart>().ConversationID = conversation;
+            Visit(elder);
+            Assert.AreEqual(-1, Row("elder"));
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            ConversationManager.RefreshVisibleChoices();
+            Choose("elder");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("old river story").And.Contain("couldn't tell you"));
+            Choose("scribe-directions");
+            Assert.That(ConversationManager.CurrentText, Does.Contain(scribe.GetProperty("LocalPersonalName")));
+            Back();
+            Choose("elder");
+            int row = Row("scribe-directions");
+            Assert.GreaterOrEqual(row, 0);
+            Assert.True(town.RemoveEntity(scribe));
+            Assert.True(ConversationManager.SelectChoice(row));
+            Assert.AreEqual("SillRiverStory", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, Row("scribe-directions"));
+            Assert.True(SillSoundAccount.CanBegin(player));
+        }
+
+        [Test]
+        public void ActualFutureHearingCanBeWithheldFiledAndReadBackByItsScribe()
+        {
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            Visit(scribe);
+            int purse = TradeSystem.GetDrams(player);
+            Choose("offer");
+            Choose("begin");
+            ConversationManager.EndConversation();
+
+            var away = manager.GetZone("Overworld.11.10.0");
+            manager.SetActiveZone(away);
+            SettlementRuntime.ActiveZone = away;
+            Assert.True(town.RemoveEntity(player));
+            Assert.True(away.AddEntity(player, 40, 12));
+            // A genuine new arrival line is the evidence. Loading, asking about the story,
+            // or presenting a manuscript would not write this observation.
+            NarrativeStatePart.Current.SetFact(UrquPressure.StoryFact, 1);
+            Assert.Greater(UrquPressure.OnZoneEntered(player, away), 0);
+            string actual = SillSoundAccount.Observation(player);
+            Assert.IsNotEmpty(actual);
+            // The mutual promise is its own record, even if the introductory
+            // town fact is absent on restore.
+            NarrativeStatePart.Current.ClearFact("sill_sari_heard");
+
+            manager.SetActiveZone(town);
+            SettlementRuntime.ActiveZone = town;
+            Visit(scribe);
+            Choose("report");
+            Assert.That(ConversationManager.CurrentText, Does.Contain(actual));
+            Back();
+            Assert.True(SillSoundAccount.CanFile(player, scribe));
+            Assert.AreEqual(-1, Row("read"));
+            Assert.IsFalse(ConversationActions.TryExecute("SillSoundDialogue", scribe, player, "file"), "Filing requires the preview node.");
+            Choose("report");
+            Choose("file");
+            Assert.That(ConversationManager.CurrentText, Does.Contain(actual).And.Contain("unknown"));
+            Back();
+            Assert.AreEqual(-1, Row("report"));
+            Assert.AreEqual(-1, Row("offer"));
+            Choose("read");
+            Assert.That(ConversationManager.CurrentText, Does.Contain(actual));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(player));
         }
     }
 }

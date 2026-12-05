@@ -21,6 +21,36 @@ namespace CavesOfOoo.Tests
   [Test]public void PeriodicMessagesRespectSharedTwentyActionSpacing(){int last=-100;for(int i=1;i<=1500;i++){int before=Heard();WorldAmbience.OnPlayerTurnEnded(player,zone);if(Heard()>before){Assert.GreaterOrEqual(i-last,20);last=i;}}Assert.Greater(last,0);}
   [TestCase("dead")][TestCase("death-handled")][TestCase("npc")][TestCase("removed")][TestCase("foreign")]
   public void InvalidActorsNeitherSoundNorAdvanceCosmeticState(string state){Place(5);if(state=="dead")player.GetStat("Hitpoints").BaseValue=0;if(state=="death-handled")player.SetTag("_DeathHandled");if(state=="npc")player.Tags.Remove("Player");if(state=="removed")zone.RemoveEntity(player);if(state=="foreign")zone=new Zone(zone.ZoneID);Assert.False(SariAmbience.OnZoneEntered(player,zone));WorldAmbience.OnPlayerTurnEnded(player,zone);Assert.Zero(Heard());Assert.Zero(player.GetIntProperty(WorldAmbience.TurnProperty));}
+  [Test]
+  public void EntryBeforePromiseAndSilentReentryCannotSupplyTestimony()
+  {
+      Place(5);
+      Assert.True(SariAmbience.OnZoneEntered(player, zone));
+      Assert.That(SillSoundAccount.Read(player), Is.Empty);
+      player.Properties["SillSoundIssuer"] = "resident";
+      player.Properties["SillSoundIssuerName"] = "Kesset";
+      Assert.False(SariAmbience.OnZoneEntered(player, zone));
+      Assert.That(SillSoundAccount.Observation(player), Is.Empty);
+      Assert.That(SillSoundAccount.Read(player).Single(), Does.Contain("Kesset").And.Contain("again"));
+      // A later periodic sound in the same place *is* eligible.
+      for (int i = 0; i < 2000 && SillSoundAccount.Observation(player).Length == 0; i++)
+          WorldAmbience.OnPlayerTurnEnded(player, zone);
+      Assert.That(SillSoundAccount.Observation(player), Does.Contain("on the surface").And.Contain("sari, sari"));
+      Assert.That(SillSoundAccount.Read(player).Single(), Does.Contain("promised to tell Kesset"));
+  }
+
+  [Test]
+  public void ADeepHearingUsesTheUndergroundTimeAndDepth()
+  {
+      Place(4, 2);
+      player.Properties["SillSoundIssuer"] = "resident";
+      player.Properties["SillSoundIssuerName"] = "Kesset";
+      Assert.True(SariAmbience.OnZoneEntered(player, zone));
+      string band = WorldClock.BandName(WorldClock.GetBand(WorldClock.CurrentTick), 2);
+      Assert.That(SillSoundAccount.Observation(player), Does.Contain(band).And.Contain("at depth 2"));
+      var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+      CollectionAssert.AreEqual(SillSoundAccount.Read(player), SillSoundAccount.Read(restored));
+  }
   [Test]public void RealSchedulerCallsAmbienceAfterPlayerTurn(){Place(5);var old=TurnManager.Active;var oldWorld=TurnManager.World;try{TurnManager.World=null;var turns=new TurnManager();turns.AddEntity(player);turns.EndTurn(player,zone);Assert.AreEqual(1,Heard());Assert.AreEqual(1,player.GetIntProperty(WorldAmbience.TurnProperty));}finally{TurnManager.World=oldWorld;typeof(TurnManager).GetProperty("Active").SetValue(null,old);}}
  }
 }

@@ -187,6 +187,51 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, UrquPressure.OnZoneEntered(player, zone), "a later manifestation can bring a new snake");
         }
 
+        [Test] public void OnlyTheFirstAudibleUrquArrivalAfterThePromiseBecomesTheSavedAccount()
+        {
+            int ArrivalLines() => MessageLog.GetRecent(MessageLog.Count).Count(line => line == UrquPressure.ArrivalLine);
+
+            var wild = new Zone(Z(11, 6));
+            Assert.True(wild.AddEntity(player, 40, 12));
+            UrquPressure.Manifest(11, 6, "test");
+            Assert.AreEqual(1, UrquPressure.OnZoneEntered(player, wild));
+            Assert.AreEqual(1, ArrivalLines());
+            Assert.That(SillSoundAccount.Observation(player), Is.Null.Or.Empty, "this hearing predates the promise");
+
+            var issuer = factory.CreateEntity("Scribe");
+            player.Properties["SillSoundIssuer"] = issuer.ID;
+            player.Properties["SillSoundIssuerName"] = "Kesset Lowbank";
+            issuer.Properties["SillSoundWitness"] = player.ID;
+            Assert.Zero(UrquPressure.OnZoneEntered(player, wild), "same manifestation");
+            SetTick(4 * WorldClock.DayLengthTicks);
+            UrquPressure.Manifest(11, 6, "test");
+            Assert.Zero(UrquPressure.OnZoneEntered(player, wild), "new manifestation, but its snake is already here");
+            Assert.AreEqual(1, ArrivalLines());
+            Assert.That(SillSoundAccount.Observation(player), Is.Null.Or.Empty, "neither silent visit supplies the hour");
+
+            var felling = new Zone(Z(FellingSiteBuilder.WorldX, FellingSiteBuilder.WorldY));
+            Assert.True(wild.RemoveEntity(player));
+            Assert.True(felling.AddEntity(player, 40, 12));
+            UrquPressure.Manifest(FellingSiteBuilder.WorldX, FellingSiteBuilder.WorldY, "test");
+            Assert.Positive(UrquPressure.OnZoneEntered(player, felling));
+            Assert.AreEqual(2, ArrivalLines());
+            string first = SillSoundAccount.Observation(player);
+            StringAssert.Contains("Dawn", first);
+            StringAssert.Contains("(3,5)", first);
+
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            Assert.AreEqual(first, SillSoundAccount.Observation(restored));
+            Assert.AreEqual(issuer.ID, restored.GetProperty("SillSoundIssuer"));
+            Assert.True(felling.RemoveEntity(player));
+            var sill = new Zone(Z(10, 10));
+            Assert.True(sill.AddEntity(restored, 40, 12));
+            SetTick(4 * WorldClock.DayLengthTicks + WorldClock.BandLengthTicks);
+            UrquPressure.Manifest(10, 10, "test");
+            Assert.Positive(UrquPressure.OnZoneEntered(restored, sill));
+            Assert.AreEqual(3, ArrivalLines());
+            Assert.AreEqual(first, SillSoundAccount.Observation(restored), "hearing it again at Height in Sill leaves the first field note intact");
+        }
+
         [Test] public void TheSkySariCirclesOnlyOverTheStumpAndTheBeating()
         {
             var spread = new Zone("Overworld.11.6.0"); spread.AddEntity(player, 40, 12);
