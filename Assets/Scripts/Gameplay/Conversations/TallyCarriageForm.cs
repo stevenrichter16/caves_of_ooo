@@ -8,22 +8,60 @@ namespace CavesOfOoo.Core
     internal static class TallyCarriageForm
     {
         internal const string Action = "DiscussTallyCarriageForm";
-        const string Show = "TallyForm", Clause = "TallyClause", Posts = "TallyPosts";
+        const string Show = "TallyForm", Clause = "TallyClause", Posts = "TallyPosts", Refer = "TallyCopyist";
 
-        static bool AtScribe(Entity scribe, Entity reader)
+        static bool AtDesk(Entity speaker, Entity reader)
         {
             var zone = SettlementRuntime.ActiveZone;
-            if (zone?.ZoneID != TallyCompositionPlan.ZoneID || scribe?.BlueprintName != "Scribe"
-                || scribe.GetProperty("SettlementId") != zone.ZoneID || scribe.GetTag("Faction") != ConcordAccount.Faction
-                || scribe.GetPart<ConversationPart>()?.ConversationID != "Scribe_1" || reader?.HasTag("Player") != true
-                || ConversationManager.CurrentConversation?.ID != "Scribe_1"
-                || ConversationManager.Speaker != scribe || ConversationManager.Listener != reader
-                || !WorldResourceActions.Nearby(reader, scribe, zone)
-                || scribe.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(scribe)
-                || FactionManager.IsHostile(scribe, reader)) return false;
+            if (zone?.ZoneID != TallyCompositionPlan.ZoneID || speaker == null || reader?.HasTag("Player") != true
+                || ConversationManager.CurrentConversation == null
+                || ConversationManager.CurrentConversation.ID != speaker.GetPart<ConversationPart>()?.ConversationID
+                || ConversationManager.Speaker != speaker || ConversationManager.Listener != reader
+                || !WorldResourceActions.Nearby(reader, speaker, zone)
+                || speaker.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(speaker)
+                || FactionManager.IsHostile(speaker, reader)) return false;
             var manager = WorldLocationContext.For(zone);
             var (x, y, _) = WorldMap.FromZoneID(zone.ZoneID);
             return manager?.ActiveZone == zone && AreaCompositionScope.IsTallySite(manager.WorldMap?.GetPOI(x, y));
+        }
+
+        static bool ConcordResident(Entity person) => person.GetProperty("SettlementId") == TallyCompositionPlan.ZoneID
+            && person.GetTag("Faction") == ConcordAccount.Faction && !person.HasPart<HouseDramaPart>();
+
+        static bool IsCopyist(Entity person) => person.BlueprintName == "Scribe" && ConcordResident(person)
+            && person.GetPart<ConversationPart>()?.ConversationID == "Scribe_1";
+
+        static bool CanRefer(Entity speaker)
+        {
+            string conversation = speaker.GetPart<ConversationPart>()?.ConversationID;
+            if (speaker.GetPart<HouseDramaPart>() is { } house)
+            {
+                return speaker.BlueprintName == "Scribe" && house.HomeZone == TallyCompositionPlan.ZoneID
+                    && !house.IsTravelling && house.DramaID == "Vex" && house.NpcRole == "SilencedHelper"
+                    && house.NpcId == "sael" && conversation == "Drama_Vex_SilencedHelper";
+            }
+            return speaker.BlueprintName == "Quartermaster" && conversation == "Quartermaster_1" && ConcordResident(speaker);
+        }
+
+        static Entity FindCopyist(Zone town, Entity reader)
+        {
+            var matches = town.GetReadOnlyEntitiesWithPart<ConversationPart>().Where(person => IsCopyist(person)
+                && WorldResourceActions.Ground(person, town) && person.GetStatValue("Hitpoints") > 0
+                && !CombatSystem.IsDeathHandled(person) && !FactionManager.IsHostile(person, reader)).Take(2).ToArray();
+            return matches.Length == 1 ? matches[0] : null;
+        }
+
+        static string Referral(Entity copyist, Zone town)
+        {
+            string name = copyist.GetProperty("LocalPersonalName");
+            string reply = string.IsNullOrWhiteSpace(name) ? "Ask the town copyist, the scribe who copies grimoires."
+                : "Ask " + name + ", the town copyist. That's who copies grimoires here.";
+            // A resident can describe a colleague's usual workplace without seeing where they are now.
+            var brain = copyist.GetPart<BrainPart>();
+            if (brain?.Staying == true && brain.HasStartingCell && brain.PartyLeader == null
+                && town.GetCell(brain.StartingCellX, brain.StartingCellY)?.IsInterior == true)
+                reply += " The copyist usually works " + HouseWitnessDirections.VillageArea(brain.StartingCellX, brain.StartingCellY) + ".";
+            return reply;
         }
 
         static bool IsForm(Entity reader, Entity item) => item?.BlueprintName == "Codex06"
@@ -34,14 +72,21 @@ namespace CavesOfOoo.Core
         {
             var reader = ConversationManager.Listener;
             string node = ConversationManager.CurrentNode?.ID;
-            if (node == null || !AtScribe(ConversationManager.Speaker, reader)) return;
+            var speaker = ConversationManager.Speaker;
+            if (node == null || !AtDesk(speaker, reader)) return;
+            bool official = IsCopyist(speaker);
             if (node == "Start")
             {
+                if (!official && !CanRefer(speaker)) return;
                 var form = reader.GetPart<InventoryPart>()?.Objects.FirstOrDefault(item => IsForm(reader, item));
-                if (form != null)
+                if (form == null) return;
+                if (official)
                     AddChoice(choices, "Show the scribe my copy of the standard carriage form.", Show, Uri.EscapeDataString(form.ID));
+                else if (FindCopyist(SettlementRuntime.ActiveZone, reader) != null)
+                    AddChoice(choices, "Who in Tally can look at this carriage form?", Refer, Uri.EscapeDataString(form.ID));
                 return;
             }
+            if (!official) return;
             var parts = node.Split('|');
             if (parts.Length != 2 || (parts[0] != Show && parts[0] != Clause)
                 || !IsForm(reader, WorldResourceActions.ExactCarried(reader, parts[1]))) return;
@@ -58,15 +103,22 @@ namespace CavesOfOoo.Core
             choices.Insert(exit < 0 ? choices.Count : exit, row);
         }
 
-        internal static string Open(Entity scribe, Entity reader, string requested)
+        internal static string Open(Entity speaker, Entity reader, string requested)
         {
             var parts = requested?.Split('|');
-            if (parts?.Length != 2 || !AtScribe(scribe, reader)
+            if (parts?.Length != 2 || !AtDesk(speaker, reader)
                 || !IsForm(reader, WorldResourceActions.ExactCarried(reader, parts[1]))) return "form_unavailable";
             string node = ConversationManager.CurrentNode?.ID;
+            if (parts[0] != Refer && !IsCopyist(speaker)) return "form_unavailable";
             string text;
             switch (parts[0])
             {
+                case Refer when node == "Start" && CanRefer(speaker):
+                    var town = SettlementRuntime.ActiveZone;
+                    var copyist = FindCopyist(town, reader);
+                    if (copyist == null) return "form_unavailable";
+                    text = Referral(copyist, town);
+                    break;
                 case Show when node == "Start":
                     text = "The scribe looks over the form in your hands. “Sixth revision. The signature line is still blank. What would you like to ask?”";
                     break;

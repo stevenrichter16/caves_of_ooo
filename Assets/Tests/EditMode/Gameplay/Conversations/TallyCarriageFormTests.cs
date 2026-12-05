@@ -12,6 +12,7 @@ namespace CavesOfOoo.Tests
         const string Show = "Show the scribe my copy of the standard carriage form.";
         const string Ask = "What was scraped out of clause eight?";
         const string Rate = "Where can I get a rate for a parcel?";
+        const string Refer = "Who in Tally can look at this carriage form?";
         EntityFactory factory;
         OverworldZoneManager manager;
         Zone town, previous;
@@ -145,6 +146,89 @@ namespace CavesOfOoo.Tests
             manager.WorldMap.SetPOI(18, 18, null);
             Choose(Rate);
             Assert.That(ConversationManager.CurrentText, Does.Contain("Cinderhold").And.Not.Contain("the Last Counter"));
+        }
+
+        Entity AskAtOtherDesk(string blueprint)
+        {
+            ConversationManager.EndConversation();
+            var clerk = factory.CreateEntity(blueprint);
+            if (blueprint == "Scribe")
+            {
+                clerk.Properties["HouseDramaHomeZone"] = town.ZoneID;
+                clerk.AddPart(new HouseDramaPart { DramaID = "Vex", NpcRole = "SilencedHelper", NpcId = "sael" });
+                clerk.GetPart<ConversationPart>().ConversationID = "Drama_Vex_SilencedHelper";
+            }
+            else
+            {
+                clerk.Properties["SettlementId"] = town.ZoneID;
+                clerk.SetTag("Faction", "SaccharineConcord");
+            }
+            Assert.True(town.AddEntity(clerk, 10, 11));
+            Assert.True(ConversationManager.StartConversation(clerk, player));
+            return clerk;
+        }
+
+        [TestCase("Quartermaster")] [TestCase("Scribe")]
+        public void ResidentsIdentifyTheWorkingCopyistAndGiveTheUsualWorkArea(string role)
+        {
+            scribe.Properties["LocalPersonalName"] = "Istren Drav";
+            scribe.GetPart<BrainPart>().Stay(19, 5);
+            town.GetCell(19, 5).IsInterior = true;
+            Assert.True(town.MoveEntity(scribe, 68, 20));
+            AskAtOtherDesk(role);
+            Assert.AreEqual(-1, Index(Show));
+            int money = TradeSystem.GetDrams(player);
+            Choose(Refer);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Istren Drav").And.Contain("northwest")
+                .And.Not.Contain("southeast").And.Not.Contain("68,20").And.Not.Contain("The rate is the rate"));
+            Assert.AreEqual(-1, Index(Ask));
+            Assert.AreSame(player, form.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(money, TradeSystem.GetDrams(player));
+            Choose("Put the form away.");
+            Assert.GreaterOrEqual(Index(Refer), 0);
+        }
+
+        [TestCase("copy-removed")] [TestCase("clerk-absent")] [TestCase("wrong-office")]
+        [TestCase("foreign-house")] [TestCase("second-copyist")] [TestCase("foreign-copyist")]
+        public void ReferralRechecksReaderReferrerAndOfficialAfterTheQuestionAppears(string change)
+        {
+            var helper = AskAtOtherDesk("Scribe");
+            int row = Index(Refer);
+            Assert.GreaterOrEqual(row, 0);
+            if (change == "copy-removed") Assert.True(player.GetPart<InventoryPart>().RemoveObject(form));
+            if (change == "clerk-absent") Assert.True(town.RemoveEntity(scribe));
+            if (change == "wrong-office") helper.GetPart<HouseDramaPart>().NpcRole = "NamedAntagonist";
+            if (change == "foreign-house") helper.Properties["HouseDramaHomeZone"] = "Overworld.6.6.0";
+            if (change == "foreign-copyist") scribe.Properties["SettlementId"] = "Overworld.6.6.0";
+            if (change == "second-copyist")
+            {
+                var other = factory.CreateEntity("Scribe");
+                other.Properties["SettlementId"] = town.ZoneID;
+                other.SetTag("Faction", "SaccharineConcord");
+                Assert.True(town.AddEntity(other, 15, 12));
+            }
+            Assert.True(ConversationManager.SelectChoice(row));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, Index(Refer));
+        }
+
+        [TestCase("Merchant")] [TestCase("Elder")]
+        public void OtherVillageServicesKeepTheirOwnBusiness(string role)
+        {
+            AskAtOtherDesk(role);
+            Assert.AreEqual(-1, Index(Refer));
+            Assert.AreEqual(-1, Index(Show));
+        }
+
+        [Test] public void ClerkWithNoFixedIndoorWorkplaceCanBeNamedWithoutGivingLiveCoordinates()
+        {
+            scribe.Properties["LocalPersonalName"] = "Istren Drav";
+            scribe.GetPart<BrainPart>().Stay(17, 4);
+            Assert.False(town.GetCell(17, 4).IsInterior);
+            AskAtOtherDesk("Quartermaster");
+            Choose(Refer);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Istren Drav").And.Not.Contain("usually works")
+                .And.Not.Contain("17,4").And.Not.Contain("northwest"));
         }
     }
 }
