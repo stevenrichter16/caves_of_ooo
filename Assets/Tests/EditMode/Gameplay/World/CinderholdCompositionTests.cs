@@ -277,7 +277,8 @@ namespace CavesOfOoo.Tests
             noticeCell.Explored = noticeCell.IsVisible = true;
             var document = ExamineDocumentBuilder.BuildWorld(notice, zone, noticeCell, player);
             Assert.NotNull(document);
-            Assert.That(document.Sections.Any(section => section.Text?.Contains("southwest corner") == true), Is.True);
+            var directions = document.Sections.Single(section => section.Text?.Contains("southwest corner") == true);
+            StringAssert.Contains("arrange pickup with the weaponsmith", directions.Text);
 
             if (outcome == "authority changed")
             {
