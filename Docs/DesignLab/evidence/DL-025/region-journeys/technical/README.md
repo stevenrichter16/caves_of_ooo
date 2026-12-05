@@ -69,3 +69,7 @@ Each new seed-84 and seed-137 character was brought to Gantry with the same ordi
 The final native gate on `cfd876a90` ran 1,474 cases. It kept all 1,412 cases from `167dfc002` and added 62. All 62 passed. The full result was 1,419 passes, the same 49 previously recorded Sill provisioner failures and six inconclusive allocation probes. The tests compare failure identities as well as totals. [Final native results](unity-cfd876a90-clean.xml.gz)
 
 The broad run’s fixture filter missed the nested `CavesOfOoo.Tests.Gameplay.Effects.EffectDescriberTests` namespace. A separate run of the correctly qualified fixture on the same native build passed all four cases. [Effect inspection results](effect-describer-cfd876a90.xml.gz)
+
+### Edition 3 camp and paper
+
+On `f9a55a03044bd7fb38aa7222bd978d6565ae9898`, the regional sheet, full terrain view, west Look and north Look at Gantry matched the edition-2 release exactly on both seed 84 and seed 137. All eight 1366 × 768 full-frame RGB comparisons had zero differing pixels. The new edition binds words on a freshly placed tally to the available ground. The editor gate on the preceding reading revision ran the 125 camp, paper and presentation regression cases with 125 passes. On the candidate the managed edition/paper suite passed all 193 cases. [Matched new starts](../harvest-replay/README.md) · [Existing-fixture native baseline](paper-baseline-cba9d01b6.xml.gz) · [Managed results](tally-managed-193.xml.gz)
