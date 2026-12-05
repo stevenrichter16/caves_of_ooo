@@ -30,6 +30,7 @@ namespace CavesOfOoo.Tests
             keyboard = InputSystem.AddDevice<Keyboard>();
             pad = InputSystem.AddDevice<Gamepad>();
             fixture = new WorldAffordanceUiTests.Fixture();
+            Input.MoveRepeatDelay = 0; // EditMode key frames can have identical Unity timestamps.
             manager = OverworldZoneManager.CreateDetached(null, 84, true);
             Chart.ZoneID = WorldMap.WorldMapZoneID;
             manager.SetActiveZone(Chart);
