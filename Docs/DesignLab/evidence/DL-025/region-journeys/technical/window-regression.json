@@ -1,0 +1,27 @@
+{
+  "gameplay": "a91e2cdc04d42fd0031bc65aa54e223cd87ebb48",
+  "native_run": "resize-final-a91e2cdc0.xml.gz",
+  "prior_cases_matched": 1934,
+  "new_passes": [],
+  "totals": {
+    "Failed": 49,
+    "Inconclusive": 6,
+    "Passed": 1879
+  },
+  "desktop": {
+    "executable": "Caves of Ooo Wilderness Pilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "fb24aba10dfca52cc27cbeec8b80beea5a54a3470c8186ab97dc720f08271f47"
+  },
+  "private": {
+    "executable": "Caves of Ooo North Journey",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "fb24aba10dfca52cc27cbeec8b80beea5a54a3470c8186ab97dc720f08271f47"
+  }
+}

@@ -1,5 +1,7 @@
 # Learning the countryside between Gantry and Cinderhold
 
+[Final signed Mac journeys on seeds 84 and 137](WINDOW-JOURNEYS.md) · [Paired map and ground screenshots, exact starts and controls](window-replay/README.md) · [What travelers did with only a destination](DESTINATION-ONLY.md)
+
 [What the traveler could identify at the river](READING-THE-RIVER.md) · [Both full journeys on the revised entry hint](ENTRY-JOURNEYS.md) · [One traveler chooses two different river approaches](BANK-LANDING.md) · [A route remembered and followed by a second traveler](OVERLAND.md)
 
 On **gameplay `f22df4298`**, two new travelers went west from Gantry and found different reasons to remember the road. On seed 84 the traveler carried a wet tally across a ford they recognized by its paving, read it in Cinderhold and realized the stones they had just crossed might be the ones the drover meant. On 137 the traveler abandoned a water stop after a bite, crossed on foot into the emberwheat rows and tried too late to rescue the seed keeper. Both original characters are saved at their chosen stopping points in town. The lead question for the return is what each traveler does first after the break. [Final outward journeys, journals and frames](FINAL-JOURNEYS.md) · [Playable saves](paper-replay/README.md) · [Overnight checkpoint](OVERNIGHT.md)
