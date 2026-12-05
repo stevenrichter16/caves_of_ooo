@@ -57,13 +57,23 @@ namespace CavesOfOoo.Tests
             SidebarSnapshot snapshot = SidebarStateBuilder.Build(player, zone, null);
             Assert.AreEqual("Signal flare", snapshot.LogEntriesNewestFirst[0].Text);
 
-            bool opened = (bool)typeof(InputHandler)
-                .GetMethod("TryOpenAnnouncement", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(input, null);
+            const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var openAnnouncement = typeof(InputHandler).GetMethod("TryOpenAnnouncement", privateInstance);
+            var heading = typeof(AnnouncementUI).GetField("_titleLines", privateInstance);
 
-            Assert.IsTrue(opened);
+            Assert.IsTrue((bool)openAnnouncement.Invoke(input, null));
             Assert.IsTrue(announcementUi.IsOpen);
             Assert.IsFalse(zoneRenderer.Paused);
+            CollectionAssert.AreEqual(new[] { "Field notes" }, (System.Collections.IEnumerable)heading.GetValue(announcementUi));
+            announcementUi.Close();
+
+            var paper = new Entity();
+            var readable = new ReadableDocumentPart { DocumentId = "waysite-drover-3" };
+            paper.AddPart(readable);
+            zone.AddEntity(paper, 10, 11);
+            Assert.IsTrue(readable.TryRead(player, zone));
+            Assert.IsTrue((bool)openAnnouncement.Invoke(input, null));
+            CollectionAssert.AreEqual(new[] { "Reading" }, (System.Collections.IEnumerable)heading.GetValue(announcementUi));
         }
 
         private static void CreateMainCamera()

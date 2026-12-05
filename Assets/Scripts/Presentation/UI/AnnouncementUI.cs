@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
 
         private bool _isOpen;
         private DocumentReadAudio _documentAudio;
+        private string PageKind => _showDetails ? "DETAILS" : Document?.Kind ?? (_documentAudio != null ? "DOCUMENT" : "NOTICE");
         private ExaminePortraitRenderer _portraitRenderer;
         private FlatPixelPortraitDrawer _flatPortraitDrawer;
         private ExaminePortrait _portrait;
@@ -135,7 +136,8 @@ namespace CavesOfOoo.Rendering
             _showDetails = false;
             _pageIndex = _overviewPage = 0;
             _titleLines.Clear();
-            WrapText(promptTitle ?? document?.Title ?? "Field notes", 32, _titleLines);
+            string title = promptTitle ?? document?.Title ?? (reading != null ? "Reading" : "Field notes");
+            WrapText(title, 32, _titleLines);
             BuildPages();
             _portrait = default;
             if (Application.isPlaying) RefreshPortrait();
@@ -491,7 +493,7 @@ namespace CavesOfOoo.Rendering
             DrawChar(POPUP_W - 1, 0, CP437TilesetGenerator.BoxTopRight, Bronze);
             DrawChar(0, _popupH - 1, CP437TilesetGenerator.BoxBottomLeft, Bronze);
             DrawChar(POPUP_W - 1, _popupH - 1, CP437TilesetGenerator.BoxBottomRight, Bronze);
-            DrawText(2, 1, HudHotbarPresentation.Fit(_showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", 40), SeaGreen);
+            DrawText(2, 1, HudHotbarPresentation.Fit(PageKind, 40), SeaGreen);
             for (int i = 0; i < System.Math.Min(2,_titleLines.Count); i++)
                 DrawText(2, 3 + i*2, i == 1 && _titleLines.Count > 2 ? HudHotbarPresentation.Fit(_titleLines[i] + ">",32) : _titleLines[i], Amber, 2.1f, 1.25f);
             DrawRule(7);
@@ -531,7 +533,7 @@ namespace CavesOfOoo.Rendering
             if (_titleLines.Count > 2) title += "…";
             _ledgerView.Card(title, BuildFooter(_controllerHints));
             _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
-                _showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
+                PageKind, LMuted, 16, bold: true);
             if (hasPortrait)
             {
                 var portraitFrame = new Rect(LedgerWidth - LedgerInset - 92, 73, 92, 78);
