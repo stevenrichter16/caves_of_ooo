@@ -1,6 +1,6 @@
 # A stretch on foot
 
-Registered December 5 at 2:29 a.m. Chicago before either participant saw the game. The final candidate is `fc0f90abfa37cf11f3f51b9e8d8e907250499700`. Only the two destination readers changed since the [free outward journeys](HOMECOMING.md). One traveler had taken a quest log detour to confirm accepted work. Another inspected a blank book before spending 58 of 70 drams.
+Registered December 5 at 2:29 a.m. Chicago before either participant saw the game. Final runtime source is `fc0f90abfa37cf11f3f51b9e8d8e907250499700`. Unity found an internal test helper inaccessible across its assemblies. Test-only revision `cfd876a90d63afc7b245bfedc8389281467cbff8` constructs the saved receipt directly and is the actual player build. Only the two destination readers changed since the [free outward journeys](HOMECOMING.md). One traveler had taken a quest log detour to confirm accepted work. Another inspected a blank book before spending 58 of 70 drams.
 
 The two new Classic worlds again use seeds 84 and 137, edition 2. The same ordinary controls bring both from Sill to Gantry at world turn 110 with 40/40 HP and 50 drams. The terrain, town positions, travel controls, economy and jobs are the same as on the preceding gameplay revision.
 
