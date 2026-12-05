@@ -108,6 +108,24 @@ namespace CavesOfOoo.Core
         public bool[,] Visited;
         public int Seed;
 
+        // The seed and this saved generation version describe geography for
+        // unexplored cells. A world without the version keeps its original rules.
+        internal const int CurrentSpreadGeographyVersion = 1;
+        internal const string SpreadGeographyVersionKey = "SpreadRegionalGeographyVersion";
+        internal int SpreadGeographyVersion { get; private set; }
+        private SpreadRegionalGeography spreadGeography;
+        public SpreadRegionalGeography SpreadGeography => SpreadGeographyVersion == 0
+            ? null : spreadGeography ??= new SpreadRegionalGeography(this);
+
+        internal void SetSpreadGeographyVersion(int version)
+        {
+            if (version != 0 && version != CurrentSpreadGeographyVersion)
+                throw new System.IO.InvalidDataException($"Unsupported Spread geography version {version}.");
+            if (SpreadGeographyVersion == version) return;
+            SpreadGeographyVersion = version;
+            spreadGeography = null;
+        }
+
         public WorldMap(int seed)
         {
             Seed = seed;

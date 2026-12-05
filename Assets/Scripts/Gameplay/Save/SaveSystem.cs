@@ -365,6 +365,15 @@ namespace CavesOfOoo.Core
             World = SpreadRareEncounterPlan.BindForSave(ZoneManager, World);
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
+            if (ZoneManager?.WorldMap is WorldMap map && map.SpreadGeographyVersion != 0)
+            {
+                if (World == null)
+                {
+                    World = new Entity { BlueprintName = "World", ID = Guid.NewGuid().ToString("N") };
+                    World.SetTag("WorldEntity");
+                }
+                World.SetIntProperty(WorldMap.SpreadGeographyVersionKey, map.SpreadGeographyVersion);
+            }
             writer.WriteHeader(GameVersion);
             writer.WriteCheck("GameSession.Begin");
             writer.Write(SaveWriter.FormatVersion);
@@ -441,6 +450,8 @@ namespace CavesOfOoo.Core
             LairStacks.Restore(state.ZoneManager, state.World);
             if (state.ZoneManager != null)
             {
+                state.ZoneManager.WorldMap.SetSpreadGeographyVersion(
+                    state.World?.GetIntProperty(WorldMap.SpreadGeographyVersionKey) ?? 0);
                 state.ZoneManager.RareEncounters = SpreadRareEncounterPlan.Restore(state.World);
                 state.ZoneManager.Wayhouse = SpreadWayhousePlan.Restore(state.World);
                 state.ZoneManager.Wayhouse.RestoreInstalledGraph(state.ZoneManager,state.World);

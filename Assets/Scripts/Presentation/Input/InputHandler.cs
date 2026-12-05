@@ -575,6 +575,14 @@ namespace CavesOfOoo.Rendering
                 && _pauseMenuUI?.IsOpen != true && InputHelper.GetKeyboardKeyDown(KeyCode.F2))
             { OpenLogHistory(); return; }
 
+            if ((_inputState == InputState.Normal || _inputState == InputState.LookMode)
+                && _pauseMenuUI?.IsOpen != true && CameraFollow != null
+                && CameraFollow.IsRegionalMap && InputHelper.GetKeyboardKeyDown(KeyCode.V))
+            {
+                CameraFollow.ToggleMapOverview();
+                return;
+            }
+
             if (_inputState == InputState.LookMode)
             {
                 HandleLookModeInput();
@@ -2638,6 +2646,7 @@ namespace CavesOfOoo.Rendering
                 _worldCursorState.Y);
 
             ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+            SpreadMapReadout.Observe(PlayerEntity, _worldCursorState.Zone, snapshot.Cell);
             ZoneRenderer?.SetLookSnapshot(snapshot);
         }
 
@@ -2646,6 +2655,16 @@ namespace CavesOfOoo.Rendering
             if (!_worldCursorState.Active || ZoneRenderer == null)
                 return;
 
+            if (CameraFollow != null && CameraFollow.IsRegionalMap)
+            {
+                int left = CavesOfOoo.Core.WorldMap.WorldMapXOffset;
+                int top = CavesOfOoo.Core.WorldMap.WorldMapYOffset;
+                int x = Mathf.Clamp(_worldCursorState.X, left, left + CavesOfOoo.Core.WorldMap.Width - 1);
+                int y = Mathf.Clamp(_worldCursorState.Y, top, top + CavesOfOoo.Core.WorldMap.Height - 1);
+                _worldCursorState.SetPosition(x, y);
+                CameraFollow.SetOverrideTargetCell(x, y);
+                return;
+            }
             if (!ZoneRenderer.TryGetVisibleZoneBounds(Camera.main, out int minX, out int maxX, out int minY, out int maxY))
                 return;
 

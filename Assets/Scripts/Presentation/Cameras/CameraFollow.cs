@@ -70,10 +70,27 @@ namespace CavesOfOoo.Rendering
         // Kept separate from legacy zoom so switching presentation is reversible.
         private int _selectedNativePixelScale;
 
+        public bool IsRegionalMap => CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
+            && WorldLocationContext.For(CurrentZone)?.WorldMap?.SpreadGeography != null;
+        public bool MapOverview { get; private set; }
+
+        public void ToggleMapOverview()
+        {
+            if (!IsRegionalMap) return;
+            MapOverview = !MapOverview;
+            SnapToPlayer();
+        }
+
         /// <summary>One visible zoom step without changing simulation or HUD size.</summary>
         public void StepGameplayZoom(bool zoomIn)
         {
             if (_paused || CurrentZone == null || Player == null) return;
+            if (IsRegionalMap)
+            {
+                MapOverview = !zoomIn;
+                SnapToPlayer();
+                return;
+            }
             SnapToPlayer();
             if (_camera == null) return;
             bool authoredScene = _scenePresenter != null && _scenePresenter.PresentationVisible
@@ -337,6 +354,12 @@ namespace CavesOfOoo.Rendering
                 zoneY = pos.y;
             }
 
+            if (IsRegionalMap)
+            {
+                FrameRegionalMap(zoneX, zoneY);
+                return;
+            }
+
             bool felling = _scenePresenter != null && _scenePresenter.PresentationVisible
                 && ReferenceEquals(_scenePresenter.CurrentZone, CurrentZone);
             bool morrowfast = HasMorrowfastPresentation;
@@ -456,6 +479,34 @@ namespace CavesOfOoo.Rendering
             }
 
             transform.position = new Vector3(clampedX, clampedY, transform.position.z);
+        }
+
+        // Frame the 20x20 travel area independently of the padding in its 80x25 zone.
+        private void FrameRegionalMap(int zoneX, int zoneY)
+        {
+            Vector3 Center(int x, int y)
+            {
+                int row = Zone.Height - 1 - y;
+                return WorldTilemap == null ? new Vector3(x + .5f, row + .5f, 0)
+                    : WorldTilemap.GetCellCenterWorld(new Vector3Int(x, row, 0));
+            }
+            var (left, top) = WorldMap.WorldCellToZoneCell(0, 0);
+            Vector3 nw = Center(left, top);
+            Vector3 se = Center(left + WorldMap.Width - 1, top + WorldMap.Height - 1);
+            float width = (se.x - nw.x) / (WorldMap.Width - 1);
+            float height = (nw.y - se.y) / (WorldMap.Height - 1);
+            float aspect = Mathf.Max(.1f, _camera.aspect);
+            float rows = MapOverview ? WorldMap.Height + .5f : 9;
+            float columns = MapOverview ? WorldMap.Width + .5f : 9;
+            float halfH = Mathf.Max(rows * height * .5f, columns * width * .5f / aspect);
+            _camera.orthographicSize = halfH;
+            float halfW = halfH * aspect;
+            Vector3 target = Center(zoneX, zoneY);
+            float x = halfW * 2 >= width * WorldMap.Width ? (nw.x + se.x) * .5f
+                : Mathf.Clamp(target.x, nw.x - .5f * width + halfW, se.x + .5f * width - halfW);
+            float y = halfH * 2 >= height * WorldMap.Height ? (nw.y + se.y) * .5f
+                : Mathf.Clamp(target.y, se.y - .5f * height + halfH, nw.y + .5f * height - halfH);
+            transform.position = new Vector3(x, y, transform.position.z);
         }
 
         /// <summary>Automatic framing only: the whole-number native scale nearest the one at which

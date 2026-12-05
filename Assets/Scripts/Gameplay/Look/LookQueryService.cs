@@ -50,6 +50,8 @@ namespace CavesOfOoo.Core
             string summary = BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();
 
+            SpreadMapReadout.Append(player, zone, cell, details);
+
             // A pending strike must survive the small FOCUS line budget. These
             // readouts independently verify current physical ownership and fog.
             string intent = CombatIntentReadout.ActorLine(primary, zone);

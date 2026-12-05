@@ -40,6 +40,8 @@ namespace CavesOfOoo.Rendering
         /// The player entity. Used for field-of-view calculations.
         /// </summary>
         public Entity PlayerEntity;
+        private SpreadMapSymbols _spreadSymbols;
+        private CameraFollow _mapFollow;
 
         /// <summary>
         /// FOV radius in tiles from the player.
@@ -594,6 +596,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDestroy()
         {
+            _spreadSymbols?.Dispose();
             _hotbarRenderer?.DisposeLedgerView();
             _worldAffordanceRenderer?.Dispose(); _worldAffordanceRenderer = null; _affordanceInput = null;
             _combatIntentRenderer?.Dispose(); _combatIntentRenderer = null;
@@ -969,6 +972,12 @@ namespace CavesOfOoo.Rendering
                 if (_mainCamera == null)
                     _mainCamera = Camera.main;
 
+                if (_spreadSymbols != null)
+                {
+                    if (_mapFollow == null && _mainCamera != null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
+                    _spreadSymbols.SetVisible(!Paused && CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
+                        && _mapFollow != null && _mapFollow.IsRegionalMap && !_mapFollow.MapOverview);
+                }
                 SyncFlatPixelMode();
                 UpdatePopupOverlayGridLayout();
                 UpdateHotbarGridLayout();
@@ -1200,6 +1209,26 @@ namespace CavesOfOoo.Rendering
                     {
                         using (PerformanceMarkers.Zone.ComputeFov.Auto())
                             FieldOfView.Compute(CurrentZone, playerCell.X, playerCell.Y, FovRadius);
+                        if (CurrentZone.ZoneID != WorldMap.WorldMapZoneID
+                            && WorldLocationContext.For(CurrentZone)?.WorldMap?.SpreadGeography != null)
+                        {
+                            for (int dy = -1; dy <= 1; dy++)
+                                for (int dx = -1; dx <= 1; dx++)
+                                    SpreadMapReadout.Observe(PlayerEntity, CurrentZone,
+                                        CurrentZone.GetCell(playerCell.X + dx, playerCell.Y + dy));
+                        }
+                    }
+                }
+
+                if (CurrentZone.ZoneID == WorldMap.WorldMapZoneID)
+                {
+                    var map = WorldLocationContext.For(CurrentZone)?.WorldMap;
+                    if (map?.SpreadGeography != null)
+                    {
+                        _spreadSymbols ??= new SpreadMapSymbols(_tilemap);
+                        _spreadSymbols.Paint(CurrentZone, map);
+                        if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
+                        _spreadSymbols.SetVisible(!Paused && _mapFollow != null && !_mapFollow.MapOverview);
                     }
                 }
 

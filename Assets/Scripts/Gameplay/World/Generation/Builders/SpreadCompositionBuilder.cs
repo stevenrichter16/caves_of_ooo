@@ -48,6 +48,7 @@ namespace CavesOfOoo.Core
             &&ReferenceEquals(Plan,passagePlan)&&receipt.Owners.Count==1
             &&coverSources.TryGetValue(receipt.Owners[0],out var current)&&ReferenceEquals(current,receipt);
         internal SpreadGenerationReceipt CoverSource(Entity tree)=>tree!=null&&coverSources.TryGetValue(tree,out var receipt)&&OwnsCoverReceipt(receipt)?receipt:null;
+        internal SpreadRegionCell RegionalTerrain { get; set; }
         private readonly int seed;
         public SpreadCompositionBuilder(int worldSeed){seed=worldSeed;}
         public bool BuildZone(Zone zone,EntityFactory factory,Random rng)
@@ -59,6 +60,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
             Plan=SpreadCompositionPlan.Create(zone.ZoneID,seed,FormationOverride,Topology);
+            Plan.RegionalTerrain=RegionalTerrain;
             var ripe=SelectGleanings(Plan);
             if(ripe.Count>0&&!factory.Blueprints.ContainsKey("RipeCropRow"))return Reject("missing-ripe-row");
             int objects=0,water=0;

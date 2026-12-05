@@ -15,6 +15,7 @@ namespace CavesOfOoo.Core
         /// <summary>Cold-built local landscape vocabulary. Null retains the
         /// original formation grammar; saved entity graphs never reconstruct it.</summary>
         public readonly string Landscape;
+        internal SpreadRegionCell RegionalTerrain { get; set; }
         private readonly bool[,] road;
         private readonly bool[,] approach=new bool[Zone.Width,Zone.Height];
         private readonly Parcel[] parcels;
@@ -331,7 +332,7 @@ namespace CavesOfOoo.Core
                     if(InBounds(x+dx,y+dy))approach[x+dx,y+dy]=true;
             }
         }
-        public bool IsApproach(int x,int y)=>InBounds(x,y)&&(approach[x,y] || (Formation==Formation.OldRoad && Topology==SpreadExplorationTopology.Legacy && Math.Abs(y-(WestY+(EastY-WestY)*x/79.0))<1.6));
+        public bool IsApproach(int x,int y)=>InBounds(x,y)&&((RegionalTerrain?.TileAt(x,y) & SpreadTerrainFeature.Road)==SpreadTerrainFeature.Road || approach[x,y] || (Formation==Formation.OldRoad && Topology==SpreadExplorationTopology.Legacy && Math.Abs(y-(WestY+(EastY-WestY)*x/79.0))<1.6));
         public bool IsLawn(int x,int y)=>Topology==SpreadExplorationTopology.Legacy
             ?Math.Pow((x-FocalX)/8.0,2)+Math.Pow((y-FocalY)/3.5,2)<1
             :Topology==SpreadExplorationTopology.BrokenEnclosures&&((x>24&&x<30&&y>9&&y<15)||(x>54&&x<61&&y>10&&y<16));
@@ -341,13 +342,37 @@ namespace CavesOfOoo.Core
             if(mirrored)bank=24-bank;
             return Math.Abs(y-bank);
         }
-        public bool IsWater(int x,int y)=>Formation==Formation.RiverMeadow&&x>3&&x<76&&y>1&&y<23
+        public bool IsWater(int x,int y)
+        {
+            if (RegionalTerrain != null)
+            {
+                var flags=RegionalTerrain.TileAt(x,y);
+                return (flags&(SpreadTerrainFeature.River|SpreadTerrainFeature.Wetland))!=0
+                    && (flags&SpreadTerrainFeature.Crossing)==0;
+            }
+            return Formation==Formation.RiverMeadow&&x>3&&x<76&&y>1&&y<23
             &&!IsApproach(x,y)&&!IsLawn(x,y)&&WaterDistance(x,y)<1.35;
-        public string GroundAt(int x,int y)=>Formation==Formation.OldRoad&&(Topology==SpreadExplorationTopology.Legacy
+        }
+        public string GroundAt(int x,int y)=>RegionalTerrain!=null
+            ? ((RegionalTerrain.TileAt(x,y)&SpreadTerrainFeature.Road)!=0?"RoadStone":"Grass")
+            : Formation==Formation.OldRoad&&(Topology==SpreadExplorationTopology.Legacy
             ?Math.Abs(y-(WestY+(EastY-WestY)*x/79.0))<1.6:InBounds(x,y)&&road[x,y])?"RoadStone":"Grass";
         /// <summary>Exactly zero or one above-ground placement per cell. Ground,
         /// water and native activity effects remain distinct, independently mutable.</summary>
         public string ObjectAt(int x,int y)
+        {
+            if (RegionalTerrain == null) return LocalObjectAt(x,y);
+            var flags=RegionalTerrain.TileAt(x,y);
+            if ((flags&SpreadTerrainFeature.Road)!=0) return null;
+            if ((flags&SpreadTerrainFeature.River)!=0) return "WaterPuddle";
+            if ((flags&SpreadTerrainFeature.Wetland)!=0) return Roll(x,y,433)<24 ? "Reeds" : null;
+            if ((flags&SpreadTerrainFeature.Woodland)!=0) return "Tree";
+            if ((flags&SpreadTerrainFeature.Fields)!=0) return "CropRow";
+            string local=LocalObjectAt(x,y);
+            return local=="CropRow" || local=="Tree" ? null : local;
+        }
+
+        private string LocalObjectAt(int x,int y)
         {
             if(!InBounds(x,y)||x<2||x>77||y<2||y>22||IsApproach(x,y)||IsLawn(x,y)||IsWater(x,y))return null;
             if(HadOriginalOpeningFlower(x,y))return (openingFlowers[x,y]&2)!=0?"CharmFlowers":null;

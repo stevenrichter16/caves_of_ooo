@@ -41,6 +41,7 @@ namespace CavesOfOoo.Core
             : base(factory, worldSeed)
         {
             WorldMap = WorldGenerator.Generate(WorldSeed);
+            if (!restoring) WorldMap.SetSpreadGeographyVersion(CavesOfOoo.Core.WorldMap.CurrentSpreadGeographyVersion);
             RareEncounters = SpreadRareEncounterPlan.Create(this);
             Wayhouse = SpreadWayhousePlan.Create(this);
             Exploration = restoring ? SpreadExplorationPlan.Unbound(this)
@@ -60,6 +61,7 @@ namespace CavesOfOoo.Core
         public static OverworldZoneManager CreateDetached(EntityFactory factory,int worldSeed,bool enableExploration)
         {
             var manager=new OverworldZoneManager(factory,worldSeed,activate:false);
+            if (!enableExploration) manager.WorldMap.SetSpreadGeographyVersion(0);
             manager.Exploration=enableExploration?SpreadExplorationPlan.Create(manager):SpreadExplorationPlan.Legacy(manager);
             return manager;
         }
@@ -69,6 +71,11 @@ namespace CavesOfOoo.Core
             var captured=Exploration;
             var guard=captured?.Guard(this,zoneID);
             var pipeline=CreatePipelineForZone(zoneID);
+            var (regionX,regionY,depth)=WorldMap.FromZoneID(zoneID);
+            var region=depth==0 ? WorldMap.SpreadGeography?.At(regionX,regionY) : null;
+            if (region!=null)
+                foreach (var builder in pipeline.Builders)
+                    if (builder is SpreadCompositionBuilder terrain) terrain.RegionalTerrain=region;
             if(captured?.TryGetPlacement(this,zoneID,out var assignment)==true)
             {
                 SpreadCompositionBuilder land=null;PopulationBuilder population=null;ContainerBuilder containers=null;HaulablePropBuilder haul=null;
@@ -1139,7 +1146,13 @@ namespace CavesOfOoo.Core
             // runs before VillagePopulationBuilder (4000) so NPCs don't
             // spawn in water (though they may still spawn on cells where
             // we just removed structures — acceptable collateral).
-            if(!composed)pipeline.AddBuilder(new RiverChunkBuilder(
+            var sillTerrain=isStartingTown ? WorldMap.SpreadGeography?.At(10,10) : null;
+            if (sillTerrain!=null && ordinaryVillage!=null)
+            {
+                ordinaryVillage.RegionalTerrain=sillTerrain;
+                pipeline.AddBuilder(new SillRegionalTerrainBuilder(sillTerrain));
+            }
+            else if(!composed)pipeline.AddBuilder(new RiverChunkBuilder(
                 halfWidthBase: 2.0f,
                 skipBanks: true,
                 direction: RiverFlowDirection.East,
