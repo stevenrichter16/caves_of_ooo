@@ -72,6 +72,29 @@ namespace CavesOfOoo.Core
             return path.Steps;
         }
 
+        /// <summary>Report a bearing only to the requested stair at the actual
+        /// walk destination, while it can still be seen. This does not plan a route.</summary>
+        public static string DangerMessage(Zone zone, Entity actor, Cell destination, bool goingDown)
+        {
+            const string fallback = "Danger stops the automatic walk. You can still climb from the stairs.";
+            if (zone == null || actor == null || destination?.ParentZone != zone) return fallback;
+            var here = zone.GetEntityCell(actor);
+            if (here == null) return fallback;
+            foreach (var owner in destination.Objects)
+            {
+                if (!(goingDown ? owner.HasPart<StairsDownPart>() : owner.HasPart<StairsUpPart>())
+                    || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, destination)) continue;
+                string stairs = goingDown ? "Down stairs" : "Up stairs";
+                if (here == destination) return stairs + " underfoot. Danger stops auto-walk. You can climb here.";
+                var offsets = new List<string>(2);
+                int dx = destination.X - here.X, dy = destination.Y - here.Y;
+                if (dx != 0) offsets.Add(System.Math.Abs(dx) + (dx < 0 ? " west" : " east"));
+                if (dy != 0) offsets.Add(System.Math.Abs(dy) + (dy < 0 ? " north" : " south"));
+                return stairs + " " + string.Join(", ", offsets) + ". Danger stops auto-walk. Climb there.";
+            }
+            return fallback;
+        }
+
         /// <summary>Stop walking. Travel that continues while something
         /// hostile closes on you is how a player loses a character to a
         /// convenience feature — so any hostile in the zone ends it.</summary>

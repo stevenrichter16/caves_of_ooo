@@ -1461,8 +1461,8 @@ namespace CavesOfOoo.Rendering
         // lives here because the walk is per-TURN, not per-call; the
         // decisions (which stairs, what path, when to stop) are pure
         // and live in StairTravel.
-        private const string StairDangerMessage = "Danger stops the automatic walk. You can still climb from the stairs.";
         private List<(int dx, int dy)> _stairPath;
+        private Cell _stairDestination;
         private int _stairStep;
         private bool _stairGoingDown;
 
@@ -1484,6 +1484,7 @@ namespace CavesOfOoo.Rendering
             _stairInterruptRequested = false;
             if (_stairPath == null) return;
             _stairPath = null;
+            _stairDestination = null;
             _stairStep = 0;
             if (!string.IsNullOrEmpty(why)) MessageLog.Add(why);
         }
@@ -1497,12 +1498,13 @@ namespace CavesOfOoo.Rendering
             { CancelStairTravel(null); return false; }
 
             if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
-            { CancelStairTravel(StairDangerMessage); return false; }
+            { CancelStairTravel(StairTravel.DangerMessage(CurrentZone, PlayerEntity, _stairDestination, _stairGoingDown)); return false; }
 
             if (_stairStep >= _stairPath.Count)
             {
                 // Arrived. Use them, which is what was asked for.
                 _stairPath = null;
+                _stairDestination = null;
                 _stairStep = 0;
                 TryUseStairs(_stairGoingDown);
                 return false;
@@ -1523,6 +1525,7 @@ namespace CavesOfOoo.Rendering
                 if (detour == null || detour.Count == 0)
                 { CancelStairTravel("Something is in the way."); return false; }
                 _stairPath = detour;
+                _stairDestination = CurrentZone.GetCell(target.Value.x, target.Value.y);
                 _stairStep = 0;
                 var (rx, ry) = _stairPath[_stairStep++];
                 if (!MovementSystem.TryMove(PlayerEntity, CurrentZone, rx, ry))
@@ -1585,12 +1588,14 @@ namespace CavesOfOoo.Rendering
                             target.Value.x, target.Value.y);
                         if (steps != null && steps.Count > 0)
                         {
+                            var destination = CurrentZone.GetCell(target.Value.x, target.Value.y);
                             if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
                             {
-                                MessageLog.Add(StairDangerMessage);
+                                MessageLog.Add(StairTravel.DangerMessage(CurrentZone, PlayerEntity, destination, goingDown));
                                 return;
                             }
                             _stairPath = steps;
+                            _stairDestination = destination;
                             _stairStep = 0;
                             _stairGoingDown = goingDown;
                             MessageLog.Add(goingDown
