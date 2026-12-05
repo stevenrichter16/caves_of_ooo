@@ -149,7 +149,7 @@ work stays outside Unity.
 
 ## Builder result · Learning the way to Cinderhold (DL-025)
 
-The journeys below use `ee83af8c0`. The owner’s subsequent readability follow-up on `92aceb575` opens a larger regional chart; V switches to the full world. [Current chart and screenshots](evidence/DL-025/regional-cells/README.md)
+The journeys below use `ee83af8c0`. The regional follow-up on `ac5267179` draws explored surface terrain in the chunks of the traveler’s current region. The seed-84 builder walked west of Gantry, recovered the same terrain drawing after Continue and crossed into the Grovelands at Cinderhold. V opens the full overworld. [Regional sheets, play journal and verification](evidence/DL-025/regional-surface-chunks/README.md)
 
 Both fresh travelers found food growing by using the chart and looking at the ground. On 84 the traveler retreated to Cinderhold’s fire, saved, recalled the field before seeing the game, then returned to the same stalk and harvested at full health. On 137 a scribe and the nearer field mark guided the traveler to ripe grain; a viper killed them before harvest. A third visitor chose west on 84 and north on 137 for the same river search, then identified both banks of a genuine ford in directed play. The release also fixes chart coordinates that contradicted carved signposts. Keep the bounded pilot. The next check is a human choosing and revisiting a place after a real break. The paused companion campaign and its scheduler stay separately resumable. [Report and evidence](evidence/DL-025/README.md) · [Register](DL-025.md) · [Replay starts](evidence/DL-025/replay/README.md)
 

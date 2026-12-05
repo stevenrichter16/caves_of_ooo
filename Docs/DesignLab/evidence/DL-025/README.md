@@ -2,7 +2,7 @@
 
 A traveler left a ripe emberwheat stalk behind because a viper had reduced them to 14 HP. After resting in Cinderhold, saving and starting the game again, they returned to the same stalk from the other side of the hedge and harvested it at full health. The chart got them back to the field. What they had learned on foot got them to the grain. [Return journal](release-84/journal.txt) · [Harvest](release-84/view-032.png)
 
-A later owner-requested revision makes the regional cells larger and puts the full world one V press away. [Current chart and screenshots](regional-cells/README.md)
+The current regional sheet joins a region’s actual surface chunks. Exploring on foot fills in their terrain, and V opens the full overworld. [Seed-84 walk, regional sheets and screenshots](regional-surface-chunks/README.md)
 
 **Journey gameplay** `ee83af8c0` on `lab/designer-capability-2026-12-01`. The two final travelers received the same purpose: visit Cinderhold and learn where food grows. They saw ordinary game frames and chose their routes. No humans participated. [Full review](JOURNEY-REVIEW.md) · [Reproduce either journey](replay/README.md)
 

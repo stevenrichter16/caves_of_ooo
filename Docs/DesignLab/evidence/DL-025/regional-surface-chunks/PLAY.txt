@@ -1,0 +1,16 @@
+Regional sheets / directed Unity play
+Candidate ac52671799c72b2a3660e36108bf0cf44bcbd299
+World 84, geography edition 2. Disposable copy of the published Gantry start at turn 110.
+I am the builder operating ordinary game controls. This is a directed check.
+
+The first sheet showed Gantry in the Spread and changed to the Grovelands at Cinderhold. Its region title drew an unintended question mark. The candidate uses an ASCII heading. On the current visit I want to read the Spread's shape with its neighboring regions hidden. I expect the cell I occupy to stay amber when I inspect the river cell west of Gantry. I will compare that chunk before and after walking there, then check my drawing after Continue.
+
+I see "Region / the Spread." Gantry stays amber when I move the cyan outline one cell west. V lets me see the other regions and their towns. On the narrower window the same western cell is still selected. I will move onto it in travel mode and enter it. I expect terrain I walked within sight of to replace some of the dark hatch.
+
+West of Gantry, I walked three steps left and opened the chart again. The amber cell now contains ground shapes between its three marks. I saved on the sheet at tick 190. On Continue I will compare the same cell, then head north toward Cinderhold to see where the region changes.
+
+Continue returned me to the western chunk on the Spread sheet at tick 190. I can still see the same breaks in the field rows. I took two steps north on the chart to Cinderhold [6,6]. The heading now reads "Region / the Grovelands." The patch of country I just crossed has disappeared from this sheet.
+
+I pressed L and tried to look east. The focus stayed on Cinderhold. I pressed V and tried east again: the focus now reads "[7,6] the Spread." V brings me back to the Grovelands with the cyan outline on my amber cell at Cinderhold. I used the overworld to inspect across the boundary.
+
+Frames in order: gantry-ground.png, spread-region.png, same-cell.png, spread-look.png, full-overworld.png, spread-narrow-look.png, west-before-walking.png, west-ground.png, west-after-walking.png, west-continued.png, grovelands-region.png, grovelands-boundary.png, overworld-across-boundary.png, return-to-grovelands.png.
