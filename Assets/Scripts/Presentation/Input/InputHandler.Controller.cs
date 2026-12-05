@@ -17,6 +17,8 @@ namespace CavesOfOoo.Rendering
         private readonly List<Action> _controllerMenuActions = new List<Action>();
         private Entity _controllerMenuActor;
         private Zone _controllerMenuZone;
+        private TurnManager _controllerMenuTurns;
+        private InputState _controllerMenuReturnState;
         private readonly WorldCursorState _controllerDirectionCue = new WorldCursorState();
         private bool _controllerOwnsCue;
         private static readonly GamepadCommand[] ControllerCommands = {
@@ -180,7 +182,8 @@ namespace CavesOfOoo.Rendering
                 rows.Add(new InventoryAction("Controller", option.label, _controllerMenuActions.Count.ToString()));
                 _controllerMenuActions.Add(option.action);
             }
-            _controllerMenuActor = PlayerEntity; _controllerMenuZone = CurrentZone;
+            _controllerMenuActor = PlayerEntity; _controllerMenuZone = CurrentZone; _controllerMenuTurns = TurnManager;
+            _controllerMenuReturnState = _inputState == InputState.LookMode ? InputState.LookMode : InputState.Normal;
             _inputState = InputState.ControllerMenu;
             EnterCenteredPopupOverlayView();
             WorldActionMenuUI.Open(PlayerEntity, PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), rows, CurrentZone, title: title);
@@ -188,9 +191,9 @@ namespace CavesOfOoo.Rendering
         }
         private void HandleControllerMenu()
         {
-            if (WorldActionMenuUI == null || !WorldActionMenuUI.IsOpen
-                || _controllerMenuActor != PlayerEntity || _controllerMenuZone != CurrentZone)
-            { CloseControllerMenu(); return; }
+            if (_controllerMenuActor != PlayerEntity || _controllerMenuZone != CurrentZone || _controllerMenuTurns != TurnManager)
+            { CloseControllerMenu(false); return; }
+            if (WorldActionMenuUI == null || !WorldActionMenuUI.IsOpen) { CloseControllerMenu(); return; }
             WorldActionMenuUI.HandleInput();
             if (WorldActionMenuUI.SelectionCancelled) { CloseControllerMenu(); return; }
             if (!WorldActionMenuUI.SelectionMade) return;
@@ -200,11 +203,15 @@ namespace CavesOfOoo.Rendering
             CloseControllerMenu();
             action?.Invoke();
         }
-        private void CloseControllerMenu()
+        private void CloseControllerMenu(bool restore = true)
         {
             WorldActionMenuUI?.HideForReader(); WorldActionMenuUI?.ConsumeSelection();
-            _controllerMenuActions.Clear(); _controllerMenuActor = null; _controllerMenuZone = null;
-            _inputState = InputState.Normal; ExitCenteredPopupOverlayViewToGameplay();
+            _controllerMenuActions.Clear(); _controllerMenuActor = null; _controllerMenuZone = null; _controllerMenuTurns = null;
+            if (!restore && _controllerMenuReturnState == InputState.LookMode) ExitLookMode();
+            _inputState = restore ? _controllerMenuReturnState : InputState.Normal;
+            ExitCenteredPopupOverlayViewToGameplay();
+            // A click in the list must not move the restored chart cursor on the next frame.
+            if (_inputState == InputState.LookMode) _lastLookMousePosition = Input.mousePosition;
         }
         private void OpenControllerCharacter()
         {

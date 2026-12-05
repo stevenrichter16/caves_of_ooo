@@ -212,9 +212,9 @@ namespace CavesOfOoo.Rendering
             traveler.enabled = true;
         }
 
-        private static bool DisclosedVillage(Cell cell, WorldMap map, int wx, int wy)
+        internal static bool DisclosedVillage(Cell cell, WorldMap map, int wx, int wy)
         {
-            if (map?.GetPOI(wx, wy)?.Type != POIType.Village) return false;
+            if (cell?.IsVisible != true || !cell.Explored || map?.GetPOI(wx, wy)?.Type != POIType.Village) return false;
             foreach (var floor in cell.Objects)
             {
                 var marker = floor.GetPart<WorldMapCellPart>();

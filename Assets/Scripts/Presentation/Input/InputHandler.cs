@@ -618,14 +618,23 @@ namespace CavesOfOoo.Rendering
 
             if ((_inputState == InputState.Normal || _inputState == InputState.LookMode)
                 && _pauseMenuUI?.IsOpen != true && CameraFollow != null
-                && CameraFollow.IsRegionalMap && InputHelper.GetKeyboardKeyDown(KeyCode.V))
+                && CameraFollow.IsRegionalMap)
             {
-                if (InputHelper.GetKeyboardKey(KeyCode.LeftShift) || InputHelper.GetKeyboardKey(KeyCode.RightShift))
-                    CameraFollow.ToggleDetailedOverworld();
-                else
-                    CameraFollow.ToggleMapOverview();
-                KeepLookOnChart();
-                return;
+                bool shift = InputHelper.GetKeyboardKey(KeyCode.LeftShift) || InputHelper.GetKeyboardKey(KeyCode.RightShift);
+                if ((shift && InputHelper.GetKeyboardKeyDown(KeyCode.T))
+                    || NativeGamepadInput.IsPressed(GamepadCommand.PointOfInterest)
+                    || (_inputState == InputState.LookMode && NativeGamepadInput.GetKeyDown(KeyCode.T)))
+                {
+                    OpenChartTowns();
+                    return;
+                }
+                if (InputHelper.GetKeyboardKeyDown(KeyCode.V))
+                {
+                    if (shift) CameraFollow.ToggleDetailedOverworld();
+                    else CameraFollow.ToggleMapOverview();
+                    KeepLookOnChart();
+                    return;
+                }
             }
 
             if (_inputState == InputState.LookMode)
@@ -2636,6 +2645,42 @@ namespace CavesOfOoo.Rendering
             return older
                 ? ZoneRenderer.ScrollSidebarLogOlder()
                 : ZoneRenderer.ScrollSidebarLogNewer();
+        }
+
+        // The index names only the village markers already printed on this world's chart.
+        // Reading it never requests or enters the underlying surface zone.
+        private void OpenChartTowns()
+        {
+            var map = WorldLocationContext.For(CurrentZone)?.WorldMap;
+            if (map == null) return;
+            var towns = new List<(string label, Action action)>();
+            for (int wy = 0; wy < Core.WorldMap.Height; wy++)
+                for (int wx = 0; wx < Core.WorldMap.Width; wx++)
+                {
+                    var (x, y) = Core.WorldMap.WorldCellToZoneCell(wx, wy);
+                    var cell = CurrentZone.GetCell(x, y);
+                    if (!SpreadMapSymbols.DisclosedVillage(cell, map, wx, wy)) continue;
+                    var town = map.GetPOI(wx, wy);
+                    if (string.IsNullOrWhiteSpace(town.Name)) continue;
+                    towns.Add((town.Name, () => InspectChartTown(map, town, x, y)));
+                }
+
+            if (towns.Count == 0)
+            {
+                MessageLog.Add("There are no named towns marked on this chart.");
+                return;
+            }
+            towns.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.label, b.label));
+            OpenControllerMenu("Find town on chart", towns, false);
+        }
+
+        private void InspectChartTown(WorldMap map, PointOfInterest town, int x, int y)
+        {
+            var (wx, wy) = Core.WorldMap.ZoneCellToWorldCell(x, y);
+            if (CameraFollow?.IsRegionalMap != true || WorldLocationContext.For(CurrentZone)?.WorldMap != map
+                || map.GetPOI(wx, wy) != town || !SpreadMapSymbols.DisclosedVillage(CurrentZone.GetCell(x, y), map, wx, wy)) return;
+            if (!CameraFollow.IncludesChartCell(x, y)) CameraFollow.ToggleDetailedOverworld();
+            RestoreLookModeAt(x, y);
         }
 
         private void KeepLookOnChart()

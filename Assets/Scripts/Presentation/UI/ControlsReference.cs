@@ -22,10 +22,10 @@ namespace CavesOfOoo.Rendering
         }
 
         private const string MapLegend = "The regional chart shows the surface chunks and towns in your current region. Open the whole overworld to see terrain and towns across a regional border. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. Each kind of mark has a fixed slot in every cell. A wave in the upper right means the chunk contains a river. Its banks may lie anywhere in the chunk. Find the banks, paths and rows on foot.";
-        private const string WalkMap = "Amber = you. Arrows move.\n[> / Shift+.] Enter your cell\n";
+        private const string WalkMap = "Amber = you. Arrows move.\n[Shift+T] Find town\n[> / Shift+.] Enter your cell\n";
         private const string MarkSlots = "Marks have fixed slots by type.\nTerrain can lie anywhere here.";
         private const string ReadMap = "Up to 3 marks. [L] All terrain\n" + MarkSlots;
-        private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";
+        private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n[Shift+T] Find town\n";
         private const string GroundKey = "Bright=on foot  Hatch=uncharted";
         private const string RoofMap = GroundKey + "\nRoof = village    [V] Compact\n[Shift+V] World terrain & towns";
         private const string WorldTerrainMap = GroundKey + "\nWorld terrain / roof = village\n[V] Compact   [Shift+V] Region";
@@ -37,13 +37,13 @@ namespace CavesOfOoo.Rendering
             bool worldwide = chart == WorldChartView.DetailedOverworld;
             if (controller)
             {
-                const string padLook = "Stick moves cyan cursor.\n[B] Back to travel";
+                const string padLook = "Stick moves cyan cursor.\n[B] Travel   [LS click] Find town";
                 if (looking)
                 {
                     if (compact) return padLook;
                     return surveyed ? padLook + "\n" + GroundKey + "\n" + MarkSlots : padLook + "\n" + GroundKey;
                 }
-                const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n";
+                const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n[LS click] Find town\n";
                 if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: world terrain.";
                 const string padRead = "Up to 3 marks. Right stick: Look for all terrain.\n" + MarkSlots;
                 const string padWorld = padWalk + GroundKey + "\nWorld terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
@@ -70,6 +70,7 @@ namespace CavesOfOoo.Rendering
             new Row("C", "interact / talk (pick a direction)"),
             new Row("G / ,", "pick up what's underfoot"),
             new Row("L", "look mode: move the cursor, Enter for actions, Esc to return"),
+            new Row("Shift+T (world map)", "find a town by name and inspect its cell. Esc returns to travel"),
             new Row("V (world map)", "open the compact settlement overview, or return from it to your region"),
             new Row("Shift+V (world map)", "show towns and terrain across the whole overworld. Press Shift+V again for your region. L inspects a cell"),
             new Row("Page Up / Page Down", "world zoom in/out (Mac: Fn+Up/Down; flat pixels: 1x-4x)"),
@@ -92,7 +93,7 @@ namespace CavesOfOoo.Rendering
         {
             const string cursor = "Look\n\nArrows or WASD move the inspection cursor. A period returns it to your traveler. Enter opens the actions at the inspected cell. Esc leaves Look.";
             if (!chart) return cursor;
-            const string travel = "\n\nThe amber cell is your location. The cyan outline marks the cell you are inspecting. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press > (Shift+.) to enter that cell.";
+            const string travel = "\n\nThe amber cell is your location. The cyan outline marks the cell you are inspecting. Shift+T finds a town by name. Choosing it moves the inspection cursor. The region shows local towns. Press Shift+V to see towns and terrain in all regions. Press it again for your region. V opens the compact overworld (! for a village) and returns to your region. Detailed charts mark villages with a roof. Leave Look with Esc, move the traveler onto a cell, then press > (Shift+.) to enter that cell.";
             return surveyed ? cursor + travel + "\n\n" + MapLegend : cursor + travel;
         }
 
@@ -106,7 +107,7 @@ namespace CavesOfOoo.Rendering
             lines.Add("B: recover at a nearby bed/campfire when injured; full health does nothing. LT + B: wait 1/10/100 turns, stopping for danger. Waiting does not heal.");
             lines.Add("D-pad left/right: select ability. X: use selected ability. LT + X: all abilities. LT + D-pad up/down: one page of ten slots; no other hotbar pages.");
             lines.Add("LB: attack nearest adjacent hostile. LT + LB: force attack in a chosen direction. LT + RB: pick a carried item to throw.");
-            lines.Add("Y: walk toward a local edge. LT + Y: safe local exploration. Left stick click: visible known points of interest. Travel stops for danger/input, stays in this zone and does not auto-loot.");
+            lines.Add("Y: walk toward a local edge. LT + Y: safe local exploration. Left stick click: visible local points of interest, or Find town on the world map. Travel stops for danger/input, stays in this zone and does not auto-loot.");
             lines.Add("Right stick: look. D-pad up/down: stairs/world map. LT + D-pad left/right: zoom in/out. LT + RT: highlight visible points of interest.");
             lines.Add("Menu: character (inventory, attributes, skills, abilities, quests, factions, route journal, controls). View: pause (save/load, graphics, quit). LT + Menu: controls.");
             lines.Add("RB / right stick click / LT + right stick click: reserved fire / reload / replace cell. Missile weapons, reload and energy cells are unavailable in this build.");

@@ -280,6 +280,7 @@ namespace CavesOfOoo.Rendering
             if (button == 2) return KeyCode.Period;
             if (button == 3) return KeyCode.Tab;
             if (button == 4) return KeyCode.F;
+            if (Ordinary[button] == GamepadCommand.PointOfInterest) return KeyCode.T; // Find town while inspecting the chart.
             return KeyCode.None;
         }
         static void Add(KeyCode key) { if (key != KeyCode.None) held.Add(key); }
