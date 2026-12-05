@@ -1,0 +1,44 @@
+2026-12-05T17:10:54+00:00 | before | Directed, source-informed simulated player. I know the prior route/actors; I am checking whether I can read a dispatch or tell Corvin, using ordinary play. Start copy Docs/DesignLab/evidence/DL-026/replay/willow-home/1ed8c1d7000a4a14bad759948c5dd678
+2026-12-05T17:10:54+00:00 | before | Launched signed private standalone, process log before.log; startup save {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 3440, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': 'aa4b0a8ab7221dff0c924492a735be290d5a2ebedd7c6c67d9a243899211861c', 'Quick.sav.gz': '0004e02cf27057eae38557738858cd7b38595f2a7429afc5d7bf233534ad1ce3'}}
+2026-12-05T17:11:04+00:00 | before | Continue the earlier Willow before she heard Holt. | Keys c
+2026-12-05T17:11:14+00:00 | before | Walk to the known warehouse door, passing Holt without speaking. | Keys right*18 down*5 left down*5 right
+2026-12-05T17:11:24+00:00 | before | The west wall stopped me. Take the north opening instead. | Keys up*4 right*5 down*2 right c right
+2026-12-05T17:11:32+00:00 | before | I hit the wooden crate and its three goods spilled. I heard nothing from Holt. At the storehouse door, step around him and inspect the merchant. | Keys esc right down*2 right c right
+2026-12-05T17:11:38+00:00 | before | Her menu already calls her Maren and offers chat. Find the trade choice and check if she offers a dispatch. | Keys c
+2026-12-05T17:11:44+00:00 | before | She trades and speaks about craft, with no dispatch question. Check what the journal actually retained from before. | Keys esc q tab
+2026-12-05T17:11:48+00:00 | before | Correction from Field Notes: Willow had heard Holt feared for people who spoke up. She already recognized the merchant. That concern contains no shipment or cellar claim. The negative is partial vs full testimony, stronger than a stranger contrast. | Keys (observe)
+2026-12-05T17:11:58+00:00 | before | Quit the private app.
+2026-12-05T17:12:00+00:00 | after | Directed, source-informed simulated player. I know the prior route/actors; I am checking whether I can read a dispatch or tell Corvin, using ordinary play. Start copy Docs/DesignLab/evidence/DL-027/dl27-slate/return-replay/1ed8c1d7000a4a14bad759948c5dd678
+2026-12-05T17:12:00+00:00 | after | Launched signed private standalone, process log after.log; startup save {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 3790, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': '48458d20a7722bed76c0198767e1580c07f64274bd27998b512a38b0f08fd002', 'Quick.sav.gz': '86f909c8be8ae8687aac8ec10bc55632572a393133a8970c59674443b0ba198b'}}
+2026-12-05T17:12:09+00:00 | after | Continue the separate turn-3790 copy, the visit on which Holt gave his full prior-version account. | Keys c
+2026-12-05T17:12:16+00:00 | after | The older saved log says the stores are intact. Can I check anything myself? Return to Maren; first see what she permits. | Keys right*2 down*2 right c right c
+2026-12-05T17:12:23+00:00 | after | Ask about one shipment. I will first decline to see whether merely hearing the offer writes anything. | Keys c
+2026-12-05T17:12:29+00:00 | after | Fold it away. Reopen the merchant’s ordinary menu to see whether I can read anyway. | Keys b c right
+2026-12-05T17:12:33+00:00 | after | Declining leaves just the ordinary menu. I will ask again and have her hold the strip open this time. | Keys c c a f5
+2026-12-05T17:12:37+00:00 | after | I got the craft conversation by pressing through the printed greeting too quickly. Return to her first page and let it settle. | Keys esc c right c
+2026-12-05T17:12:41+00:00 | after | Ask specifically about the dispatch. | Keys c
+2026-12-05T17:12:44+00:00 | after | Accept keeping it open. Save before touching the strip. | Keys a f5
+2026-12-05T17:12:48+00:00 | after | Preserved consent-replay | {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 3840, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': 'dbd4fa00fae3d73008a9fcda31358f7a7e8b0b7d62fcca2de64579f6a5b2c692', 'Quick.sav.gz': '1be47bd07bab6bb1ed3309a245bec48da634a02df25fd425d98890fbc1d47f13'}}
+2026-12-05T17:12:50+00:00 | after | The log says she holds it out and I should interact. Open Field Notes before reading it. | Keys q tab
+2026-12-05T17:12:54+00:00 | after | Quit the private app.
+2026-12-05T17:12:56+00:00 | after | Launched signed private standalone, process log after-resume.log; startup save {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 3840, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': 'dbd4fa00fae3d73008a9fcda31358f7a7e8b0b7d62fcca2de64579f6a5b2c692', 'Quick.sav.gz': '1be47bd07bab6bb1ed3309a245bec48da634a02df25fd425d98890fbc1d47f13'}}
+2026-12-05T17:13:05+00:00 | after | Fresh process, same private home. Continue the saved offer before reading. | Keys c
+2026-12-05T17:13:09+00:00 | after | Use the ordinary adjacent C action on the merchant without another conversation. | Keys c right
+2026-12-05T17:13:13+00:00 | after | Read the offered dispatch tally. I want to know her actual document's scope. | Keys r
+2026-12-05T17:13:17+00:00 | after | One paid dispatch; the balance column is blank. It does not settle what is left, where the grain is, or whether Maren stole anything. Check the separate witnessed note. | Keys enter q tab
+2026-12-05T17:13:22+00:00 | after | Before going to Corvin, ask Maren how she explains the paid entry. | Keys esc c right c
+2026-12-05T17:13:26+00:00 | after | What did the load buy? | Keys c
+2026-12-05T17:13:29+00:00 | after | Meal first, then lamp oil. That is her answer. I can give Corvin the narrower fact and let him take his question to her. Go west along the road. | Keys a left up*4 left*23
+2026-12-05T17:13:41+00:00 | after | Approach the southern building's north opening. I am using the previously identified household, so this does not measure finding Corvin unaided. | Keys left*13 down*5
+2026-12-05T17:13:49+00:00 | after | Use the adjacent menu on the elder at the southeast corner. | Keys down right*4 c right c
+2026-12-05T17:13:54+00:00 | after | Tell Corvin only about the single paid entry, without identifying Holt. | Keys d
+2026-12-05T17:14:02+00:00 | after | He says he will ask Maren what the money bought. No confrontation, reward, cellar access or task was necessary. Save beside him and see all three kinds of evidence. | Keys a f5 q tab
+2026-12-05T17:14:06+00:00 | after | Preserved reported-replay | {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 4350, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': '834e46c10e56691b942cb2c8ec3789d50ee9a2440caa6ec5f0fc962a817cce8f', 'Quick.sav.gz': 'abd84feba646263fc1387e6ffb8993a05ad166359de1014273bd7821982130dc'}}
+2026-12-05T17:14:12+00:00 | after | Quit the private app.
+2026-12-05T17:14:14+00:00 | after | Launched signed private standalone, process log after-report-resume.log; startup save {'GameID': '1ed8c1d7000a4a14bad759948c5dd678', 'Turn': 4350, 'ActiveZoneID': 'Overworld.6.6.0', 'HPSummary': '40/40', 'sha256': {'Quick.json': '834e46c10e56691b942cb2c8ec3789d50ee9a2440caa6ec5f0fc962a817cce8f', 'Quick.sav.gz': 'abd84feba646263fc1387e6ffb8993a05ad166359de1014273bd7821982130dc'}}
+2026-12-05T17:14:26+00:00 | after | Continue the reported state in a second fresh process to see how Corvin remembers it. | Keys c
+2026-12-05T17:14:29+00:00 | after | Speak to the same elder again. Look for what he now lets me say. | Keys c right c
+2026-12-05T17:14:38+00:00 | after | After Continue my reply is now a question about that dispatch. Ask it once more and check for a duplicate disclosure. | Keys d
+2026-12-05T17:14:41+00:00 | after | Look at the notebook again after the repeated answer. | Keys esc q tab
+2026-12-05T17:14:47+00:00 | after | Each of the three entries appears once. The return offers the same spoken knot reply, without a fresh errand. I knew where Corvin was; I cannot say a new visitor would find him from this conversation alone. The old contradictory 'intact' log survived the old save. The physical slip settled a shipment and gave me a reason to talk to Corvin; I still have no present cellar inventory.
+2026-12-05T17:14:50+00:00 | after | Quit the private app.

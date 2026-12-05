@@ -1,0 +1,93 @@
+{
+  "buildSource": "ce0cc99ad8d7c29cde1b90613ec10efcc4261d54",
+  "bundle": "/private/tmp/coo-region-journeys/final-standalone/builds/ce0cc99ad/Caves of Ooo North Journey.app",
+  "buildSuccess": "Build Finished, Result: Success; codesign --verify --deep --strict succeeded",
+  "assemblySha256": "eec6d06b49a96134a3ba046954824c8067ed945b64ef652d59268f47f28c9539",
+  "privateHomeSwitch": "CFFIXED_USER_HOME",
+  "privateRoot": "/private/tmp/coo-dl028-directed",
+  "startBefore": {
+    "GameID": "1ed8c1d7000a4a14bad759948c5dd678",
+    "Turn": 3440,
+    "ActiveZoneID": "Overworld.6.6.0",
+    "HPSummary": "40/40",
+    "sha256": {
+      "Quick.json": "aa4b0a8ab7221dff0c924492a735be290d5a2ebedd7c6c67d9a243899211861c",
+      "Quick.sav.gz": "0004e02cf27057eae38557738858cd7b38595f2a7429afc5d7bf233534ad1ce3"
+    },
+    "repoDirectory": "Docs/DesignLab/evidence/DL-026/replay/willow-home/1ed8c1d7000a4a14bad759948c5dd678"
+  },
+  "startAfter": {
+    "GameID": "1ed8c1d7000a4a14bad759948c5dd678",
+    "Turn": 3790,
+    "ActiveZoneID": "Overworld.6.6.0",
+    "HPSummary": "40/40",
+    "sha256": {
+      "Quick.json": "48458d20a7722bed76c0198767e1580c07f64274bd27998b512a38b0f08fd002",
+      "Quick.sav.gz": "86f909c8be8ae8687aac8ec10bc55632572a393133a8970c59674443b0ba198b"
+    },
+    "repoDirectory": "Docs/DesignLab/evidence/DL-027/dl27-slate/return-replay/1ed8c1d7000a4a14bad759948c5dd678"
+  },
+  "checkpoints": {
+    "consent-replay": {
+      "GameID": "1ed8c1d7000a4a14bad759948c5dd678",
+      "Turn": 3840,
+      "ActiveZoneID": "Overworld.6.6.0",
+      "HPSummary": "40/40",
+      "sha256": {
+        "Quick.json": "dbd4fa00fae3d73008a9fcda31358f7a7e8b0b7d62fcca2de64579f6a5b2c692",
+        "Quick.sav.gz": "1be47bd07bab6bb1ed3309a245bec48da634a02df25fd425d98890fbc1d47f13"
+      },
+      "repoDirectory": "Docs/DesignLab/evidence/DL-028/directed/consent-replay/1ed8c1d7000a4a14bad759948c5dd678",
+      "decoded": {
+        "seed": 84,
+        "playerID": "2709",
+        "householdHome": "Overworld.6.6.0",
+        "MarenID": "9545",
+        "CorvinID": "9536",
+        "MarenOffersThisReader": true,
+        "observedDispatch": false,
+        "toldCorvin": false
+      }
+    },
+    "reported-replay": {
+      "GameID": "1ed8c1d7000a4a14bad759948c5dd678",
+      "Turn": 4350,
+      "ActiveZoneID": "Overworld.6.6.0",
+      "HPSummary": "40/40",
+      "sha256": {
+        "Quick.json": "834e46c10e56691b942cb2c8ec3789d50ee9a2440caa6ec5f0fc962a817cce8f",
+        "Quick.sav.gz": "abd84feba646263fc1387e6ffb8993a05ad166359de1014273bd7821982130dc"
+      },
+      "repoDirectory": "Docs/DesignLab/evidence/DL-028/directed/reported-replay/1ed8c1d7000a4a14bad759948c5dd678",
+      "decoded": {
+        "seed": 84,
+        "playerID": "2709",
+        "householdHome": "Overworld.6.6.0",
+        "MarenID": "9545",
+        "CorvinID": "9536",
+        "MarenOffersThisReader": true,
+        "observedDispatch": true,
+        "toldCorvin": true
+      }
+    }
+  },
+  "launch": [
+    "open",
+    "-n",
+    "-g",
+    "--env",
+    "CFFIXED_USER_HOME=<private arm profile>",
+    "/private/tmp/coo-region-journeys/final-standalone/builds/ce0cc99ad/Caves of Ooo North Journey.app",
+    "--args",
+    "-screen-fullscreen",
+    "0",
+    "-screen-width",
+    "1420",
+    "-screen-height",
+    "870",
+    "-logFile",
+    "<private process log>"
+  ],
+  "replay": "Launch a disposable CavesOfOooPlaytests/Caves of Ooo North Journey profile with a copy of one checkpoint game-ID directory under Saves. Continue with C. At consent (3840) Maren is immediately east. At reported (4350) Corvin is immediately east.",
+  "validation": "After both native relaunches, independently loaded each archived Quick.sav.gz read-only with SaveGameService.LoadState. Confirmed the permission on Maren for player 2709 and both conditional fields within the attributed Thresker note. Verified SHA-256 digests against the originals."
+}

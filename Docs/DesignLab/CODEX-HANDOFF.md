@@ -35,7 +35,7 @@ resumable checkpoint and finish this window with a playable, candid handoff.
 
 ## Builder in progress · What left Maren’s counter (DL-028)
 
-Slate went looking for Holt’s cellar before they would tell Corvin anything. [DL-028 baseline, candidate question and exact station](DL-028.md). Builder continuation remains active through December 6 at 10 a.m. Central. The installed and verified release is still DL-027. The new experiment uses copies of Slate's saved Cinderhold household.
+Slate went looking for Holt’s cellar before they would tell Corvin anything. [DL-028 baseline, candidate question and exact station](DL-028.md). Builder continuation remains active through December 6 at 10 a.m. Central. The installed and verified release is still DL-027. Juniper completed the disclosure and saved beside Corvin at turn 5050. The first signed comparison survived two fresh Continues. Candidate `27b6ade07` adds an earned way to ask directions to Corvin and lets returning players ask Holt which store he counted. Release and directed navigation checks are active in separate development copies; see DL-028 for the station owners.
 
 ## Builder result · A reason to carry timber (DL-027)
 
