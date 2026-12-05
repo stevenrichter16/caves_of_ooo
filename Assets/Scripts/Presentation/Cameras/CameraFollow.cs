@@ -74,10 +74,26 @@ namespace CavesOfOoo.Rendering
             && WorldLocationContext.For(CurrentZone)?.WorldMap?.SpreadGeography != null;
         public bool MapOverview { get; private set; }
 
+        internal event System.Action MapPresentationChanged;
+
+        // Reserve the real map pane, including its sidebar and hotbar. The sheet
+        // changes cell pitch, so a wide display buys horizontal drawing space.
+        internal float DetailedMapCellWidth
+        {
+            get
+            {
+                if (!IsRegionalMap || MapOverview || _camera == null) return 0f;
+                var layout = GameplayViewportLayout.Measure(_camera, SidebarReferenceZoom,
+                    ReservedSidebarWidthChars, ReservedHotbarHeightRows);
+                return 1.5f * Mathf.Clamp(Mathf.Round(layout.MapAspect * 32f) / 32f, .9f, 2.5f);
+            }
+        }
+
         public void ToggleMapOverview()
         {
             if (!IsRegionalMap) return;
             MapOverview = !MapOverview;
+            MapPresentationChanged?.Invoke();
             SnapToPlayer();
         }
 
@@ -88,6 +104,7 @@ namespace CavesOfOoo.Rendering
             if (IsRegionalMap)
             {
                 MapOverview = !zoomIn;
+                MapPresentationChanged?.Invoke();
                 SnapToPlayer();
                 return;
             }
@@ -356,7 +373,7 @@ namespace CavesOfOoo.Rendering
 
             if (IsRegionalMap)
             {
-                FrameRegionalMap(zoneX, zoneY);
+                FrameRegionalMap();
                 return;
             }
 
@@ -482,7 +499,7 @@ namespace CavesOfOoo.Rendering
         }
 
         // Frame the 20x20 travel area independently of the padding in its 80x25 zone.
-        private void FrameRegionalMap(int zoneX, int zoneY)
+        private void FrameRegionalMap()
         {
             Vector3 Center(int x, int y)
             {
@@ -496,17 +513,11 @@ namespace CavesOfOoo.Rendering
             float width = (se.x - nw.x) / (WorldMap.Width - 1);
             float height = (nw.y - se.y) / (WorldMap.Height - 1);
             float aspect = Mathf.Max(.1f, _camera.aspect);
-            float rows = MapOverview ? WorldMap.Height + .5f : 6;
-            float columns = MapOverview ? WorldMap.Width + .5f : 6;
-            float halfH = Mathf.Max(rows * height * .5f, columns * width * .5f / aspect);
-            _camera.orthographicSize = halfH;
-            float halfW = halfH * aspect;
-            Vector3 target = Center(zoneX, zoneY);
-            float x = halfW * 2 >= width * WorldMap.Width ? (nw.x + se.x) * .5f
-                : Mathf.Clamp(target.x, nw.x - .5f * width + halfW, se.x + .5f * width - halfW);
-            float y = halfH * 2 >= height * WorldMap.Height ? (nw.y + se.y) * .5f
-                : Mathf.Clamp(target.y, se.y - .5f * height + halfH, nw.y + .5f * height - halfH);
-            transform.position = new Vector3(x, y, transform.position.z);
+            float margin = MapOverview ? .5f : .15f;
+            _camera.orthographicSize = .5f * Mathf.Max((WorldMap.Height + margin) * height,
+                (WorldMap.Width + margin) * width / aspect);
+            Vector3 center = (nw + se) * .5f;
+            transform.position = new Vector3(center.x, center.y, transform.position.z);
         }
 
         /// <summary>Automatic framing only: the whole-number native scale nearest the one at which

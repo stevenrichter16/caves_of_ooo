@@ -596,6 +596,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDestroy()
         {
+            if (_flatCamera != null) _flatCamera.MapPresentationChanged -= SyncFlatPixelMode;
             _spreadSymbols?.Dispose();
             _hotbarRenderer?.DisposeLedgerView();
             _worldAffordanceRenderer?.Dispose(); _worldAffordanceRenderer = null; _affordanceInput = null;
@@ -1227,7 +1228,7 @@ namespace CavesOfOoo.Rendering
                     var map = WorldLocationContext.For(CurrentZone)?.WorldMap;
                     if (map?.SpreadGeography != null)
                     {
-                        _spreadSymbols ??= new SpreadMapSymbols(_tilemap);
+                        _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap);
                         _spreadSymbols.Paint(CurrentZone, map);
                         _spreadSymbols.UpdateOccupiedVillage(CurrentZone, PlayerEntity, map);
                         if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();

@@ -89,8 +89,10 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(turnManager.WaitingForInput);
         }
 
-        [Test]
-        public void RegionalMapOverviewFitsAllCornersAndDetailedLookCanPanAcrossTheMap()
+        [TestCase(1920, 1080)]
+        [TestCase(1024, 768)]
+        [TestCase(720, 960)]
+        public void RegionalMapFitsAllCornersInBothModesAndRestoresGroundGeometry(int width, int height)
         {
             var manager = OverworldZoneManager.CreateDetached(null, 311, true);
             var zone = new Zone(WorldMap.WorldMapZoneID);
@@ -114,11 +116,43 @@ namespace CavesOfOoo.Tests
             var follow = cameraObject.AddComponent<CameraFollow>();
             follow.Player = player;
             follow.CurrentZone = zone;
+            var target = new RenderTexture(width, height, 16);
+            camera.targetTexture = target;
             follow.SnapToPlayer();
-            float detailSize = camera.orthographicSize;
+            renderer.BindFlatPixelCamera(follow);
             renderer.RenderZone();
+            follow.SnapToPlayer();
+            var main = renderer.GetComponent<Tilemap>();
+            var grid = main.layoutGrid;
+            var detailedPitch = grid.cellSize;
+
+            void EntireWorldFits()
+            {
+                var (left, top) = WorldMap.WorldCellToZoneCell(0, 0);
+                var (right, bottom) = WorldMap.WorldCellToZoneCell(19, 19);
+                var low = main.CellToWorld(new Vector3Int(left, Zone.Height - 1 - bottom, 0));
+                var high = main.CellToWorld(new Vector3Int(right + 1, Zone.Height - top, 0));
+                var min = camera.WorldToViewportPoint(low);
+                var max = camera.WorldToViewportPoint(high);
+                Assert.That(min.x, Is.InRange(-.001f, .5f)); Assert.That(max.x, Is.InRange(.5f, 1.001f));
+                Assert.That(min.y, Is.InRange(-.001f, .5f)); Assert.That(max.y, Is.InRange(.5f, 1.001f));
+                if (!follow.MapOverview && width >= height)
+                {
+                    Assert.Greater(max.x - min.x, .93f, "The detailed sheet should fill the available HUD pane.");
+                    Assert.Greater(max.y - min.y, .93f);
+                }
+            }
+            EntireWorldFits();
             var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
-            Assert.NotNull(indicators.GetTile(new Vector3Int(x, Zone.Height - 1 - y, 0)), "Sill has a terrain cluster");
+            var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
+            var signTile = indicators.GetTile<Tile>(pos);
+            Assert.NotNull(signTile, "Sill has a terrain cluster");
+            Assert.AreEqual(new Vector2(96,48), signTile.sprite.rect.size);
+            var paper = renderer.transform.parent.Find("World map paper").GetComponent<Tilemap>();
+            Assert.True(paper.gameObject.activeSelf);
+            Assert.NotNull(paper.GetTile(pos));
+            Assert.That(paper.GetTransformMatrix(pos).lossyScale.x, Is.EqualTo(detailedPitch.x).Within(.001f));
+            Assert.NotNull(indicators.transform.Find("Traveler"));
             var village = indicators.transform.Find("Occupied village").GetComponent<SpriteRenderer>();
             Assert.True(village.enabled);
             Assert.Greater(village.transform.position.x, indicators.GetCellCenterWorld(new Vector3Int(x, Zone.Height - 1 - y, 0)).x);
@@ -129,15 +163,14 @@ namespace CavesOfOoo.Tests
             renderer.RenderZone();
 
             follow.ToggleMapOverview();
-            Assert.Greater(camera.orthographicSize, detailSize);
-            foreach (var corner in new[] { (0, 0), (19, 19) })
-            {
-                var (cx, cy) = WorldMap.WorldCellToZoneCell(corner.Item1, corner.Item2);
-                var v = camera.WorldToViewportPoint(new Vector3(cx + .5f, Zone.Height - cy - .5f, 0));
-                Assert.That(v.x, Is.InRange(0f, 1f));
-                Assert.That(v.y, Is.InRange(0f, 1f));
-            }
+            renderer.RenderZone();
+            EntireWorldFits();
+            if (width > height) Assert.Less(grid.cellSize.x, detailedPitch.x);
+            Assert.False(paper.gameObject.activeSelf);
             follow.ToggleMapOverview();
+            renderer.RenderZone();
+            follow.SnapToPlayer();
+            var chartCenter = camera.transform.position;
             var input = new GameObject("Map input").AddComponent<InputHandler>();
             input.PlayerEntity = player;
             input.CurrentZone = zone;
@@ -149,6 +182,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((x, y), zone.GetEntityPosition(player));
             InvokeNonPublic(input, "ExitLookMode");
             Assert.False(follow.HasOverrideTarget);
+            Assert.AreEqual(chartCenter, camera.transform.position, "Looking at the far corner keeps the world in view.");
+            renderer.SetZone(new Zone("Ground"));
+            Assert.AreEqual(Vector3.one.x, grid.cellSize.x);
+            camera.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(target);
         }
 
         [Test]

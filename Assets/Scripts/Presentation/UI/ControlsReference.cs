@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "Waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing. Marks show what is present anywhere in the chunk. Use Look for the full list.";
+        private const string MapLegend = "The detailed map shows the whole world in wide cells. Waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing. Marks show what is present anywhere in the chunk. Use Look for the full list.";
 
         public static readonly Row[] Bindings =
         {
@@ -31,7 +31,7 @@ namespace CavesOfOoo.Rendering
             new Row("C", "interact / talk (pick a direction)"),
             new Row("G / ,", "pick up what's underfoot"),
             new Row("L", "look mode (Enter on a tile for actions)"),
-            new Row("V (world map)", "terrain detail / full overview; L inspects terrain and remembered places"),
+            new Row("V (world map)", "detailed world / compact world; L inspects terrain and remembered places"),
             new Row("Page Up / Page Down", "world zoom in/out (Mac: Fn+Up/Down; flat pixels: 1x-4x)"),
             new Row("X", "skills (spend skill points)"),
             new Row("M", "ability manager (bind abilities to slots)"),

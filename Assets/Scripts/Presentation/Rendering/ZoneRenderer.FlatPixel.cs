@@ -69,9 +69,12 @@ namespace CavesOfOoo.Rendering
         public void BindFlatPixelCamera(CameraFollow follow)
         {
             if (_flatCamera == follow && _flatProjection != null) return;
+            if (_flatCamera != null) _flatCamera.MapPresentationChanged -= SyncFlatPixelMode;
             _flatProjection?.Dispose();
             _flatProjection = null;
             _flatCamera = follow;
+            _mapFollow = follow;
+            if (_flatCamera != null) _flatCamera.MapPresentationChanged += SyncFlatPixelMode;
             SyncFlatPixelMode();
         }
 
@@ -86,9 +89,11 @@ namespace CavesOfOoo.Rendering
                 _envSpriteRenderer?.ClearFlatPaintReceipts();
                 _fullDirty = true;
             }
-            if (active && _flatProjection == null && _tilemap.GetComponentInParent<Grid>() != null)
+            float chartWidth = CurrentZone?.ZoneID == WorldMap.WorldMapZoneID && _flatCamera?.CurrentZone == CurrentZone
+                ? _flatCamera.DetailedMapCellWidth : 0f;
+            if ((active || chartWidth > 0f) && _flatProjection == null && _tilemap.GetComponentInParent<Grid>() != null)
                 _flatProjection = new FlatPixelWorldProjection(_tilemap, _flatCamera, ResetProjectedViews);
-            if (active) _flatProjection?.Apply(true, Paused);
+            if (active || chartWidth > 0f) _flatProjection?.Apply(active, Paused, chartWidth);
             else { _flatProjection?.Dispose(); _flatProjection = null; }
             if (_envSpriteRenderer != null) _envSpriteRenderer.FlatPixelGreyboxEnabled = active;
             _entityVisualRenderer?.SetFlatPixelMode(active);

@@ -47,22 +47,22 @@ namespace CavesOfOoo.Rendering
         /// after an actual cell-size change and completed camera binding only.
         /// Calls after disposal are harmless.
         /// </summary>
-        public void Apply(bool enabled, bool fullscreen)
+        public void Apply(bool enabled, bool fullscreen, float chartCellWidth = 0f)
         {
             if (_disposed) return;
-            ApplyWorld(enabled && !fullscreen && _main != null && _grid != null);
+            ApplyWorld(enabled && !fullscreen, fullscreen ? 0f : chartCellWidth);
         }
 
-        private void ApplyWorld(bool pixelWorld)
+        private void ApplyWorld(bool pixelWorld, float chartCellWidth = 0f)
         {
             if (_follow != null)
             {
-                _follow.WorldTilemap = pixelWorld ? _main : _previousCameraMap;
+                _follow.WorldTilemap = pixelWorld || chartCellWidth > 0f ? _main : _previousCameraMap;
                 _follow.WorldPixelsPerUnit = pixelWorld ? 16 : _previousPixelsPerUnit;
             }
 
             if (_grid == null) return;
-            Vector3 desired = pixelWorld
+            Vector3 desired = chartCellWidth > 0f ? new Vector3(chartCellWidth, 1.5f, _originalCellSize.z) : pixelWorld
                 ? new Vector3(1f, 1.5f, _originalCellSize.z)
                 : _originalCellSize;
             if (_grid.cellSize == desired) return;
