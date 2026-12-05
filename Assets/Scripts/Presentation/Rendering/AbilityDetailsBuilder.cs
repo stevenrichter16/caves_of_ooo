@@ -158,6 +158,9 @@ namespace CavesOfOoo.Rendering
             text.Append("\nCooldown: ").Append(spec.Cooldown).Append(skill is Persuasion_Recruit
                 ? " turns whether the invitation is accepted or declined."
                 : " turns after successful use.");
+            if (skill is Persuasion_Recruit)
+                text.Append("\nA following companion within ").Append(FollowLeaderGoal.OrdinaryFollowingDistance)
+                    .Append(" squares can set out with you on the world map. A companion asked to stay waits here.");
         }
 
         static void AppendLiveBuffs(StringBuilder text, Entity actor)

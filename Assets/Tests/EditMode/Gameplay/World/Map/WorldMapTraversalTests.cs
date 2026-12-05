@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using CavesOfOoo.Core;
@@ -248,6 +249,199 @@ namespace CavesOfOoo.Tests
             e.AddPart(new RenderPart { DisplayName = "you", RenderString = "@" });
             e.AddPart(new PhysicsPart { Solid = false });
             return e;
+        }
+
+        private sealed class Road
+        {
+            internal OverworldZoneManager Manager = NewZoneManager();
+            internal Zone Home, Field, Map;
+            internal Entity Player, Hallun, Spear;
+
+            internal Road(int distance = 1, bool stay = false)
+            {
+                Home = Manager.GetZone("Overworld.10.10.0");
+                Field = new Zone(WorldMap.ToZoneID(11, 10, 0));
+                Manager.CachedZones.Add(Field.ZoneID, Field);
+                Player = MakePlayer();
+                Player.AddPart(new BrainPart { CurrentZone = Home });
+                Player.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", BaseValue = 40, Max = 40 };
+                Assert.True(Home.AddEntity(Player, 23, 9));
+                Hallun = Recruit("Hallun", distance, stay);
+                Spear = new Entity { ID = "hallun-spear", BlueprintName = "Spear" };
+                Spear.AddPart(new PhysicsPart());
+                Hallun.AddPart(new InventoryPart());
+                Assert.True(Hallun.GetPart<InventoryPart>().AddObject(Spear));
+            }
+
+            internal Entity Recruit(string name, int distance, bool stay)
+            {
+                var follower = new Entity { ID = name + "-road-fixture", BlueprintName = "Villager" };
+                follower.SetTag("Creature");
+                follower.AddPart(new RenderPart { DisplayName = name, RenderString = "h" });
+                follower.AddPart(new PhysicsPart { Solid = true });
+                follower.AddPart(new BrainPart { CurrentZone = Home });
+                follower.AddPart(new StatusEffectsPart());
+                follower.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", BaseValue = 20, Max = 20 };
+                Assert.True(Home.AddEntity(follower, 23 + distance, 9));
+                Assert.True(follower.ApplyEffect(new RecruitedEffect(Player) { StayHere = stay }, Player, Home));
+                return follower;
+            }
+
+            internal void SetOut()
+            {
+                var up = WorldMapTraversal.TryWorldMapVertical(Player, Home, false, Manager);
+                Assert.True(up.Success, up.ErrorReason);
+                Map = up.NewZone;
+                Manager.SetActiveZone(Map);
+                Assert.Null(Map.GetEntityCell(Hallun), "Strategic cells do not simulate local companions.");
+                Assert.True(MovementSystem.TryMove(Player, Map, 1, 0));
+            }
+
+            internal ZoneTransitionResult Land() => WorldMapTraversal.TryWorldMapVertical(Player, Map, true, Manager);
+
+            internal void ContinueOnMap()
+            {
+                var state = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("road", "test", Manager, null, Player));
+                Assert.AreNotSame(Player, state.Player);
+                Manager = state.ZoneManager;
+                Home = Manager.CachedZones[Home.ZoneID];
+                Field = Manager.CachedZones[Field.ZoneID];
+                Player = state.Player;
+                Map = Manager.ActiveZone;
+                Hallun = Home.GetAllEntities().Single(actor => actor.ID == Hallun.ID);
+                Spear = Hallun.GetPart<InventoryPart>().Objects.Single(item => item.ID == Spear.ID);
+            }
+
+            internal void AssertPlacedAt(Zone expected)
+            {
+                Assert.NotNull(expected.GetEntityCell(Hallun), "The exact recruit should be at " + expected.ZoneID);
+                Assert.Null((expected == Home ? Field : Home).GetEntityCell(Hallun));
+                Assert.Null(Map.GetEntityCell(Hallun));
+                Assert.AreSame(expected, Hallun.GetPart<BrainPart>().CurrentZone);
+                Assert.AreSame(Player, Hallun.GetPart<BrainPart>().PartyLeader);
+                Assert.True(Player.GetPart<BrainPart>().PartyMembers.Contains(Hallun));
+                Assert.AreSame(Player, Hallun.GetEffect<RecruitedEffect>().Recruiter);
+                Assert.AreSame(Spear, Hallun.GetPart<InventoryPart>().Objects.Single());
+                Assert.AreSame(Hallun, Spear.GetPart<PhysicsPart>().InInventory);
+            }
+        }
+
+        [TestCase(1, false, true)]
+        [TestCase(2, false, true)]
+        [TestCase(3, false, false)]
+        [TestCase(1, true, false)]
+        public void WorldMapRoadWithRecruitedCompanionHonorsTravelOrderAndFollowingDistance(int distance, bool stay, bool travels)
+        {
+            var road = new Road(distance, stay);
+            road.SetOut();
+            var cue = travels ? "Hallun sets out with you." : stay ? "Hallun stays at" : "Hallun is too far behind";
+            Assert.That(MessageLog.GetMessages().Last(), Does.Contain(cue));
+            Assert.True(road.Land().Success);
+            road.AssertPlacedAt(travels ? road.Field : road.Home);
+            if (travels)
+            {
+                Assert.That(MessageLog.GetMessages().Last(), Does.Contain("Hallun arrives with you."));
+                Assert.That(SpatialQuery.Distance(road.Field, road.Player, road.Hallun), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void ContinueMidJourneyUsesExactSavedCompanionAndGearLeavingUnlistedActorsAtOrigin()
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var road = new Road(2);
+            var stays = road.Recruit("Other", -1, true);
+            road.SetOut();
+            // The new order comes after departure. Re-scanning the origin or current roster on landing would wrongly collect this actor.
+            stays.GetEffect<RecruitedEffect>().StayHere = false;
+            road.ContinueOnMap();
+            var restoredOther = road.Home.GetAllEntities().Single(actor => actor.ID == stays.ID);
+            Assert.True(road.Land().Success);
+            road.AssertPlacedAt(road.Field);
+            Assert.NotNull(road.Home.GetEntityCell(restoredOther));
+            Assert.Null(road.Field.GetEntityCell(restoredOther));
+            Assert.Null(road.Player.GetPart<WorldMapPart>().RoadCompanions);
+        }
+
+        [Test]
+        public void OldSaveOnMapWithoutDepartureRosterDoesNotCollectAnyoneFromLastSurface()
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var road = new Road();
+            road.SetOut();
+            road.Player.GetPart<WorldMapPart>().RoadCompanions = null;
+            road.ContinueOnMap();
+            Assert.True(road.Land().Success);
+            road.AssertPlacedAt(road.Home);
+        }
+
+        [TestCase("reassigned")]
+        [TestCase("missing-leader")]
+        [TestCase("moved")]
+        [TestCase("dead")]
+        [TestCase("hostile")]
+        public void InvalidatedRecruitDoesNotMoveOrMasqueradeAsAnArrival(string invalidation)
+        {
+            var road = new Road();
+            road.SetOut();
+            var brain = road.Hallun.GetPart<BrainPart>();
+            var elsewhere = new Zone("Overworld.9.10.0");
+            switch (invalidation)
+            {
+                case "reassigned":
+                    var other = MakePlayer();
+                    other.AddPart(new BrainPart());
+                    Assert.True(brain.SetPartyLeader(other));
+                    break;
+                case "missing-leader": brain.PartyLeader = null; break;
+                case "moved":
+                    Assert.True(road.Home.TryTransferEntityTo(road.Hallun, elsewhere, 1, 1));
+                    brain.CurrentZone = elsewhere;
+                    break;
+                case "dead": road.Hallun.Statistics["Hitpoints"].BaseValue = 0; break;
+                case "hostile": brain.PersonalEnemies.Add(road.Player); break;
+            }
+            Assert.True(road.Land().Success);
+            Assert.Null(road.Field.GetEntityCell(road.Hallun));
+            Assert.NotNull((invalidation == "moved" ? elsewhere : road.Home).GetEntityCell(road.Hallun));
+            Assert.That(MessageLog.GetMessages().Last(), Does.Contain("Hallun does not arrive with you."));
+        }
+
+        [Test]
+        public void NoPlayerLandingKeepsPartyForRetryAndOccupiedFollowerAnchorsLeaveAReunionAtOrigin()
+        {
+            var road = new Road();
+            road.SetOut();
+            const int x = Zone.Width / 2, y = Zone.Height / 2;
+            for (int dx = -20; dx <= 20; dx++)
+                for (int cy = 0; cy < Zone.Height; cy++)
+                    Assert.True(road.Field.AddEntity(road.Manager.Factory.CreateEntity("Wall"), x + dx, cy));
+            Assert.False(road.Land().Success);
+            Assert.NotNull(road.Map.GetEntityCell(road.Player));
+            Assert.NotNull(road.Home.GetEntityCell(road.Hallun));
+            Assert.AreSame(road.Hallun, road.Player.GetPart<WorldMapPart>().RoadCompanions.Single());
+            // Only the leader can fit. Two apparent openings have a solid body
+            // and a sealed arrival exclusion, respectively.
+            foreach (var dx in new[] { -1, 0, 1 })
+                Assert.True(road.Field.RemoveEntity(road.Field.GetCell(x + dx, y).Objects.Single()));
+            var stranger = new Entity { ID = "physics-only-solid", BlueprintName = "Villager" };
+            stranger.SetTag("Creature");
+            stranger.AddPart(new PhysicsPart { Solid = true });
+            Assert.True(road.Field.AddEntity(stranger, x - 1, y));
+            var excluded = new Entity { ID = "exclude" };
+            excluded.SetTag("ExcludeZoneArrival");
+            Assert.True(road.Field.AddEntity(excluded, x + 1, y));
+            Assert.True(road.Land().Success);
+            road.AssertPlacedAt(road.Home);
+            Assert.That(MessageLog.GetMessages().Last(), Does.Contain("no room for Hallun").And.Contain("meet again at"));
+            Assert.Null(road.Player.GetPart<WorldMapPart>().RoadCompanions);
+            // They can reunite by travelling back. No remote, stale journey draws the follower across later.
+            var up = WorldMapTraversal.TryWorldMapVertical(road.Player, road.Field, false, road.Manager);
+            Assert.True(up.Success);
+            Assert.True(MovementSystem.TryMove(road.Player, up.NewZone, -1, 0));
+            Assert.True(WorldMapTraversal.TryWorldMapVertical(road.Player, up.NewZone, true, road.Manager).Success);
+            Assert.NotNull(road.Home.GetEntityCell(road.Player));
+            road.AssertPlacedAt(road.Home);
         }
 
         [TestCase(false)]

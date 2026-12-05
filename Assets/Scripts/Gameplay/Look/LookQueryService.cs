@@ -71,6 +71,17 @@ namespace CavesOfOoo.Core
             // menu reads the same readout, so a frozen viper can no longer
             // show its status in one surface and not the other).
             CellStatusReadout.AppendAfflictionLines(primary, details);
+            string travel = CompanionOrders.TravelReadout(player, primary, zone, cell);
+            if (travel != null) details.Add(travel);
+            if (WorldMap.IsWorldMapZoneID(zone.ZoneID)
+                && WorldResourceActions.DisclosedGroundOccupant(player, zone, cell)
+                && player.GetPart<WorldMapPart>()?.RoadCompanions is { Length: > 0 } companions)
+            {
+                var names = new List<string>();
+                foreach (var companion in companions)
+                    if (companion != null) names.Add(companion.GetDisplayName());
+                if (names.Count > 0) details.Add("Traveling with " + string.Join(", ", names) + ".");
+            }
             var fireAnchor = primary == null ? null : zone.GetEntityCell(primary);
             bool currentFireCell = cell.Explored && cell.IsVisible && cell.ParentZone == zone
                 && zone.GetCell(cell.X, cell.Y) == cell && primary?.SpatialZone == zone

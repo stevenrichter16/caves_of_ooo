@@ -72,6 +72,8 @@ namespace CavesOfOoo.Tests
                 Assert.That(text, Does.Contain("one turn").IgnoreCase);
                 Assert.That(text, Does.Contain("Cooldown: " + Persuasion_Recruit.COOLDOWN));
                 Assert.That(text, Does.Not.Contain("after successful use").IgnoreCase);
+                Assert.That(text, Does.Contain("within 2 squares"));
+                Assert.That(text, Does.Contain("asked to stay"));
                 Assert.That(text, Does.Contain("Ego"));
                 Assert.That(text, Does.Contain("level").IgnoreCase);
             }

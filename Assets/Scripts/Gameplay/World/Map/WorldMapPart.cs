@@ -25,6 +25,11 @@ namespace CavesOfOoo.Core
         /// <summary>Y coordinate inside <see cref="LastZoneIDOnSurface"/>.</summary>
         public int LastZoneY = -1;
 
+        // Exact save-graph identities. While the map is active these actors
+        // remain in the inactive departure zone, outside the strategic simulation.
+        // A pre-journey save on the map carries no departure party.
+        public Entity[] RoadCompanions;
+
         public bool HasSavedSurface =>
             !string.IsNullOrEmpty(LastZoneIDOnSurface)
             && LastZoneX >= 0 && LastZoneY >= 0;

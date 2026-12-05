@@ -30,10 +30,14 @@ namespace CavesOfOoo.Core
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 if (Eligible(actor, follower, follower?.SpatialZone, out var effect))
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction(
+                    e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint(
                         effect.StayHere ? "FollowMe" : "StayHere",
                         effect.StayHere ? "follow me" : "stay here",
-                        effect.StayHere ? FollowCommand : StayCommand, effect.StayHere ? 'f' : 's', 25);
+                        effect.StayHere ? FollowCommand : StayCommand,
+                        effect.StayHere
+                            ? $"Set out within {FollowLeaderGoal.OrdinaryFollowingDistance} squares to travel together on the world map."
+                            : "They will wait here. Return and choose follow me to travel together again.",
+                        effect.StayHere ? 'f' : 's', 25);
                 return true;
             }
             if (e.ID != "InventoryAction") return true;
@@ -89,7 +93,22 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        private static bool Eligible(Entity leader, Entity follower, Zone zone, out RecruitedEffect effect)
+        internal static string TravelReadout(Entity leader, Entity follower, Zone zone, Cell cell)
+        {
+            if (!CurrentRecruit(leader, follower, zone, out var order)
+                || !WorldResourceActions.DisclosedGroundOccupant(follower, zone, cell)) return null;
+            if (order.StayHere) return "Waiting here on your order.";
+            if (FactionManager.IsHostile(follower, leader)) return "Unwilling to travel with you.";
+            if (WorldMap.GetDepth(zone.ZoneID) != 0) return "Following you.";
+            return SpatialQuery.Distance(zone, leader, follower) <= FollowLeaderGoal.OrdinaryFollowingDistance
+                ? "Following. Close enough for world map travel."
+                : $"Following. Get within {FollowLeaderGoal.OrdinaryFollowingDistance} squares for world map travel.";
+        }
+
+        private static bool Eligible(Entity leader, Entity follower, Zone zone, out RecruitedEffect effect) =>
+            CurrentRecruit(leader, follower, zone, out effect) && SpatialQuery.Distance(zone, leader, follower) <= 1;
+
+        private static bool CurrentRecruit(Entity leader, Entity follower, Zone zone, out RecruitedEffect effect)
         {
             effect = follower?.GetEffect<RecruitedEffect>();
             var brain = follower?.GetPart<BrainPart>();
@@ -97,8 +116,7 @@ namespace CavesOfOoo.Core
                 && effect?.Owner == follower && effect.Duration != 0 && effect.Recruiter == leader
                 && brain?.ParentEntity == follower && brain.PartyLeader == leader && brain.CurrentZone == zone
                 && leader.GetPart<BrainPart>()?.PartyMembers.Contains(follower) == true
-                && Live(leader, zone) && Live(follower, zone)
-                && SpatialQuery.Distance(zone, leader, follower) <= 1;
+                && Live(leader, zone) && Live(follower, zone);
         }
         private static bool Live(Entity actor, Zone zone)
         {

@@ -12,7 +12,7 @@ namespace CavesOfOoo.Tests
         Entity leader, follower;
         [SetUp] public void SetUp()
         {
-            FactionManager.Initialize(); zone = new Zone("companion-orders");
+            FactionManager.Initialize(); zone = new Zone("Overworld.10.10.0");
             leader = Creature("leader", 10, 10); leader.SetTag("Player");
             follower = Creature("follower", 11, 10);
             Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
@@ -38,12 +38,36 @@ namespace CavesOfOoo.Tests
         [Test] public void NormalWorldMenuOffersOnlyTheCurrentOrderAndPreservesRecruitment()
         {
             Assert.True(Has(Stay)); Assert.False(Has(Follow));
+            StringAssert.Contains("wait here", WorldInteractionSystem.GatherActions(follower, leader).Single(a => a.Command == Stay).Hint);
             var effect = follower.GetEffect<RecruitedEffect>(); int slots = leader.GetPart<BrainPart>().PartyMembers.Count;
             Assert.True(Command(Stay)); Assert.True(Has(Follow)); Assert.False(Has(Stay)); Assert.False(Command(Stay));
+            StringAssert.Contains("within 2 squares", WorldInteractionSystem.GatherActions(follower, leader).Single(a => a.Command == Follow).Hint);
             Assert.AreSame(effect, follower.GetEffect<RecruitedEffect>());
             Assert.AreSame(leader, follower.GetPart<BrainPart>().PartyLeader); Assert.AreEqual(slots, leader.GetPart<BrainPart>().PartyMembers.Count);
             Assert.True(Command(Follow)); Assert.True(Has(Stay)); Assert.False(Has(Follow)); Assert.False(Command(Follow));
         }
+        [Test]
+        public void LookDistinguishesFollowingNearbyTooFarAndWaitingWithoutRevealingOtherCreatures()
+        {
+            string TravelLine(Entity viewer)
+            {
+                var cell = zone.GetEntityCell(follower);
+                return string.Join("\n", LookQueryService.BuildSnapshot(viewer, zone, cell.X, cell.Y).DetailLines);
+            }
+            zone.GetEntityCell(follower).Explored = zone.GetEntityCell(follower).IsVisible = true;
+            StringAssert.Contains("Close enough", TravelLine(leader));
+            StringAssert.Contains("world map", TravelLine(leader));
+            Assert.That(TravelLine(Creature("stranger", 9, 9)), Does.Not.Contain("world map"));
+            Assert.True(Command(Stay));
+            StringAssert.Contains("Waiting here", TravelLine(leader));
+            Assert.True(Command(Follow));
+            Assert.True(zone.MoveEntity(follower, 14, 10));
+            zone.GetEntityCell(follower).Explored = zone.GetEntityCell(follower).IsVisible = true;
+            StringAssert.Contains("within 2 squares", TravelLine(leader));
+            zone.GetEntityCell(follower).IsVisible = false;
+            Assert.That(TravelLine(leader), Does.Not.Contain("world map"));
+        }
+
         [TestCase("stranger")] [TestCase("far")] [TestCase("dead-leader")] [TestCase("dead-follower")]
         [TestCase("detached")] [TestCase("changed-leader")] [TestCase("no-effect")]
         public void StaleOrUnauthorizedChoiceCannotSetAnOrder(string mutation)

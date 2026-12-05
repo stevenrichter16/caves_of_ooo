@@ -290,8 +290,19 @@ namespace CavesOfOoo.Core
         /// if nothing's passable within radius 4 — defensively rare;
         /// the caller leaves the follower behind in that case.
         /// </summary>
-        private static (int x, int y) FindAdjacentPassableCell(Zone zone, Entity actor, int cx, int cy)
+        internal static (int x, int y) FindAdjacentPassableCell(Zone zone, Entity actor, int cx, int cy,
+            bool requireUnoccupiedBody = false)
         {
+            bool Eligible(int x, int y)
+            {
+                if (!CanArrive(zone, actor, x, y)) return false;
+                if (!requireUnoccupiedBody) return true;
+                if (!zone.CanPlaceFootprint(actor, x, y)) return false;
+                foreach (var cell in zone.GetOccupiedCells(actor, x, y))
+                    foreach (var occupant in cell.Occupants)
+                        if (occupant != actor && occupant.HasTag("Creature")) return false;
+                return true;
+            }
             // 8-direction order matches SkillCombatHelpers.FindAdjacentCleaveTarget.
             int[] dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
             int[] dy = { -1, -1, 0, 1, 1, 1, 0, -1 };
@@ -300,7 +311,7 @@ namespace CavesOfOoo.Core
                 int x = cx + dx[i];
                 int y = cy + dy[i];
                 if (!zone.InBounds(x, y)) continue;
-                if (CanArrive(zone, actor, x, y))
+                if (Eligible(x, y))
                     return (x, y);
             }
             // Wider spiral if none of the 8 immediate cells work.
@@ -315,7 +326,7 @@ namespace CavesOfOoo.Core
                         int x = cx + ox;
                         int y = cy + oy;
                         if (!zone.InBounds(x, y)) continue;
-                        if (CanArrive(zone, actor, x, y))
+                        if (Eligible(x, y))
                             return (x, y);
                     }
                 }

@@ -62,15 +62,6 @@ namespace CavesOfOoo.Core
             if (srcCell == null)
                 return Fail("Player is detached from current zone.");
 
-            var part = EnsureWorldMapPart(player);
-            part.LastZoneIDOnSurface = currentZone.ZoneID;
-            part.LastZoneX = srcCell.X;
-            part.LastZoneY = srcCell.Y;
-
-            // Auto-attach the travel-cost Part so worldmap steps burn
-            // the 10-tick cost without explicit PlayerBuilder wiring.
-            EnsureWorldMapTravelCostPart(player);
-
             // Resolve the worldmap zone (built on demand) and target cell.
             Zone worldMap = zoneManager.GetZone(WorldMap.WorldMapZoneID);
             if (worldMap == null)
@@ -84,8 +75,15 @@ namespace CavesOfOoo.Core
                 return Fail($"World-map cell ({wx},{wy}) is not passable.");
 
             // Move the player.
-            currentZone.RemoveEntity(player);
-            worldMap.AddEntity(player, targetX, targetY);
+            if (!currentZone.TryTransferEntityTo(player, worldMap, targetX, targetY))
+                return Fail("Could not enter the world map.");
+
+            var part = EnsureWorldMapPart(player);
+            part.LastZoneIDOnSurface = currentZone.ZoneID;
+            part.LastZoneX = srcCell.X;
+            part.LastZoneY = srcCell.Y;
+            EnsureWorldMapTravelCostPart(player);
+            WorldMapCompanions.SetOut(player, part, currentZone, zoneManager);
 
             // Discovery becomes visible on this return, even when the map
             // was cached before the visit. Failed ascents reveal nothing.
@@ -194,8 +192,10 @@ namespace CavesOfOoo.Core
                     return Fail("No passable cell found on target zone.");
             }
 
-            currentZone.RemoveEntity(player);
-            targetZone.AddEntity(player, arriveX, arriveY);
+            if (!currentZone.TryTransferEntityTo(player, targetZone, arriveX, arriveY))
+                return Fail("Could not land on the target ground.");
+
+            WorldMapCompanions.Land(player, part, targetZone, zoneManager, arriveX, arriveY);
 
             if (Diag.IsChannelEnabled("worldmap"))
             {

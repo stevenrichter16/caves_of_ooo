@@ -1540,6 +1540,11 @@ namespace CavesOfOoo.Rendering
                     }
                 }
 
+                if (goingDown && CavesOfOoo.Core.WorldMap.IsWorldMapZoneID(CurrentZone.ZoneID))
+                {
+                    MessageLog.Add("You cannot land here. Choose another spot on the world map.");
+                    return;
+                }
                 MessageLog.Add(goingDown
                     ? "There are no stairs leading down here."
                     : "There are no stairs leading up here.");

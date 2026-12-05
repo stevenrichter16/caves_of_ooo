@@ -75,6 +75,8 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class FollowLeaderGoal : GoalHandler
     {
+        public const int OrdinaryFollowingDistance = 2;
+
         /// <summary>The leader entity this follower is tracking.</summary>
         public Entity Leader;
 
@@ -84,7 +86,7 @@ namespace CavesOfOoo.Core
         /// adjacent-cell combat but not so close as to require occupying
         /// the leader's exact cell (which is impossible while leader is alive).
         /// </summary>
-        public int CloseEnoughDistance = 2;
+        public int CloseEnoughDistance = OrdinaryFollowingDistance;
 
         /// <summary>
         /// Defensive timeout. If the follower can't reach the leader
