@@ -119,13 +119,16 @@ namespace CavesOfOoo.Tests
             }
             Off();
         }
-        [Test] public void CoveredPlayerKeepsGroundAndIncrementalFullRepaintParity()
+        [Test] public void TravelerLeavesTheUnderlyingMapArtVisibleThroughIncrementalAndFullRepaints()
         {
             using(var paint=new Paint(art,zone))
             {
-                paint.Step(); On(); var ground=paint.GroundAt(X,Y);
+                paint.Step(); On(); var ground=paint.GroundAt(X,Y); var foreground=paint.At(X,Y);
                 var player=content.Factory.CreateEntity("Player");zone.AddEntity(player,X,Y);paint.Dirty(X,Y);paint.Step();
-                Assert.AreSame(ground,paint.GroundAt(X,Y));Assert.AreSame(player,On().Owner);Assert.NotNull(paint.At(X,Y));
+                Assert.AreSame(ground,paint.GroundAt(X,Y));Assert.AreSame(floor,On().Owner); Assert.AreSame(foreground,paint.At(X,Y));
+                Assert.AreSame(player,zone.GetCell(X,Y).GetTopVisibleObject());
+                paint.Renderer.MarkDirty("traveler full parity");paint.Step();
+                Assert.AreSame(ground,paint.GroundAt(X,Y)); Assert.AreSame(foreground,paint.At(X,Y));
                 Assert.True(art.TryGetPresentationSubjectSprite(zone,floor,X,Y,out var sprite,out _));Assert.AreSame(ground.sprite,sprite);
                 zone.RemoveEntity(player);paint.Dirty(X,Y);paint.Step();Assert.AreSame(ground,paint.GroundAt(X,Y));
                 paint.Renderer.MarkDirty("map full parity");paint.Step();Assert.AreSame(ground,paint.GroundAt(X,Y));

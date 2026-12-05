@@ -182,7 +182,7 @@ namespace CavesOfOoo.Tests
             EntireWorldFits();
             if (width > height) Assert.Less(grid.cellSize.x, detailedPitch.x);
             Assert.False(paper.gameObject.activeSelf);
-            Assert.True(cellHighlight.isVisible || cellHighlight.enabled && cellHighlight.gameObject.activeInHierarchy);
+            Assert.True(cellHighlight.enabled && cellHighlight.gameObject.activeInHierarchy);
             follow.ToggleMapOverview();
             renderer.RenderZone();
             follow.SnapToPlayer();
