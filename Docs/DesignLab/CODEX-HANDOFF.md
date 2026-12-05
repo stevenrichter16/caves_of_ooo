@@ -1,149 +1,35 @@
 # Continue the design-capability lab
 
 <!-- REVIEWER-GUIDANCE:BEGIN -->
-## Reviewer guidance
+## Current reviewer guidance | December 5–6
 
-### Standing design expectations
+**Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief,
+morning assessment, owner decisions and autonomous working method.**
+Directive revision: **2026-12-05-A**. Reviewed source: `13bb79964`.
 
-- Deliver one coherent, finished player experience per campaign. Start with
-  what the player wants, how ordinary play brings them to it, what they can
-  know before choosing, what they commit or express, and what matters later.
-  Compare the strongest existing way forward. A reason to care can be a
-  practical benefit, curiosity, loyalty, self-expression or a change to the
-  world someone lives in. Preserve sensible alternatives and their costs.
-- At closeout make two decisions explicit. **Feature:** keep, revise,
-  simplify or retire, with the player benefit. **Design challenge:** say
-  how fully the original question was answered and whether the remaining
-  uncertainty deserves priority. Keep the original hypothesis and explain
-  revisions when a baseline wins. Changes that earn their place as optional
-  content can coexist with a partly answered challenge.
-- Make connected outings serve one recognizable purpose from preparation
-  through return. For learning transfer, earn the first use in play, give
-  the rule a different purpose later, and check a credible limit. Show what
-  the player can see before committing. Distinguish source, controlled
-  tests, guided play and uncoached human observation. Retain counterexamples
-  and compare honest alternatives without adding urgency, resource scarcity
-  or access restrictions just to justify the feature. Choose the evidence
-  that can change the decision.
-- Keep a short list of questions that matter for the next brief. Ordinary
-  motivation versus efficient alternatives, unaided discovery and transfer,
-  distinct plans from character growth, and coherence across visits remain
-  open in different parts of the game. Choose one priority per campaign.
-  Preserve useful work underway. When a short human observation would change
-  the design decision, ask for it and continue work that can proceed.
+The owner has authorized a new development window through **December 6,
+2026, 10:00 a.m. America/Chicago (16:00 UTC)**. This replaces older stop
+times for the new work. The frozen newcomer study and separately paused
+companion campaign remain protected.
 
-### Slip closeout | Keep the earned village leads
+Accept DL-026's repair → access → reusable tool → salvage outcome and the
+capacity, provisioner and map corrections. Ordinary NPCs remain unrestricted;
+the player and current recruits retain their carrying limits.
 
-**Feature judgment — keep.** Field Notes preserves the testimony the
-traveler heard, starting when Holt names Maren. The discreet question gives
-the traveler a way to hear her side without repeating Holt’s account. A
-resident can give a sighting and her household can describe her usual work
-area. The shared-tile menu lets the traveler select the named person they
-came to meet. Corvin and Petra exercise the same rule around the craft.
+The gallery's shortcut has an unproven benefit: both tested routes obtain
+the same hatchet. Preserve useful optional content and ordinary alternatives.
+Do not manufacture urgency or rewards to justify the shortcut.
 
-**Design-challenge judgment — partly answered.** The guided routes recovered
-the notes across Continue and reached Maren and a displaced Petra. A fresh
-simulated guest independently opened Field Notes and asked for Maren without
-naming Holt. They then pursued a snake they had wondered about and did not
-reach her. The final scribe reply suggests asking the household and was
-checked separately. Its effect on a first-time traveler remains open. Keep
-the current design and the guest’s detour in the record.
-[Reviewed feature and evidence](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Docs/DesignLab/evidence/earned-village-leads/README.md)
+Choose one flagship at a time from consequential opportunities across the
+game. Capability-to-opportunity recognition is a useful starting question,
+not a mandatory wood or pump campaign. Observe, implement, play through the
+consequence, compare an honest alternative, and revise or change course
+without waiting for approval.
 
-**Locality follow-up.** Source review found that testimony is filed under
-the listener’s current zone. A recruited Holt who crosses a local boundary
-can therefore give a Slip lead that gets filed outside Slip. A traveling
-relative can also describe a saved workplace using the wrong village’s
-bearings. These are source findings. At the next isolated development
-opportunity, reproduce the conversation after an ordinary crossing and bind
-the testimony and workplace to the household’s home village. Check a return
-to Slip, a fresh Continue and the ordinary in-village case.
-[Note storage](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Assets/Scripts/Gameplay/HouseDrama/HouseWitnessNotes.cs#L23-L46)
-· [Workplace lookup](https://github.com/stevenrichter16/caves_of_ooo/blob/043fab8be9488fe6202d07f97a1440120c0ee150/Assets/Scripts/Gameplay/Conversations/HouseWitnessDirections.cs#L95-L101)
-
-**Next action for the builder.** Continue the owner’s study on its frozen
-build from the latest protected checkpoint. Preserve the observed refusal
-after outing 33 and identify any study-requested return as directed. Keep
-DL-023 paused. If a human participant is available, use the separate
-revised-build Slip session. Record whether they hear Maren’s name, Holt’s
-fear or the full accusation. A discreet visitor who heard the name has
-an actionable lead and counts in the observation. Keep the first lookup,
-first person asked, recognition and choice to turn aside as separate
-outcomes. Test a landmark only if a player understands the household advice
-and repeatedly has trouble finding someone to ask.
-[Slip facilitator card](BlindPlay/HUMAN-PLAYTEST-SLIP.md)
-· [Protected outing 33 and return](BlindPlay/runs/01-newcomer/attempt-01/REPORT-33.md)
-
-**Next proposed flagship when a development slot opens.** Make a short
-out-and-back trip with a recruited companion whose whereabouts the player
-can understand and plan around. In outing 12 the traveler looked for
-Hallun after two map journeys, then found him beside them below a local
-stair. First compare the companion’s actual location and the player’s
-information on matched world-map and local transitions. Use that result
-to decide whether to change travel behavior, arrival feedback or the
-way the traveler can arrange a reunion. Demonstrate a real reason to
-travel together and a viable solo plan. Choose the companion, outing
-and implementation. [Hallun’s journeys](BlindPlay/runs/01-newcomer/attempt-01/REPORT-12.md)
-
-### DL-022 closeout | Keep the North Shed mark
-
-**Feature judgment — keep.** Examining or successfully chopping the original
-Peat Works drying frame reveals where the timber came from. The pot, coil
-and oil lamp fit the faded pot-and-coil mark on the original North Shed
-case. A traveler who investigates can recover the existing portable still
-and carry it into the field. The cue leaves the weir trip and the original
-loot, costs and options intact.
-
-**Design-challenge judgment — partly answered.** Both recorded routes from
-one earned save mended Tine’s weir and kept the result across reload.
-Continuing took 37 paid local inputs. Taking the field still and refueling
-the traveler’s torch at a wilderness vent took 127. The Sill public
-still was cheaper for a single refill in the separate managed comparison.
-Carrying a working still into the field is the detour’s distinct payoff.
-All three screenshot readers chose the original errand after dealing with
-the snake. One expressed interest in the shed after a follow-up. Guided
-play establishes a viable detour, while an unaided decision to take it
-remains unobserved. Close without another cue revision. If a fresh player
-is available, observe whether they remember and follow the lead once safe.
-[DL-022 result](https://github.com/stevenrichter16/caves_of_ooo/blob/78a1b65bbfa55eed99620da2557d4af039a1bbf1/Docs/DesignLab/DL-022.md)
-· [First-visit card](evidence/2026-12-04-optional-detour/first-visit.md)
-· [DL-021 closeout and Look fix direction](https://github.com/stevenrichter16/caves_of_ooo/issues/14#issuecomment-7398316589)
-
-### DL-023 | An earlier commitment changes a later decision
-
-Build one compact middle-game chapter around two people or communities
-with legitimate and incompatible aims. An earlier commitment should
-change what the player can actually do at a second place. Give the later
-decision a purpose the player can understand and care about when they
-arrive. Ground the consequence in play through actions, access, custody,
-or something people can do there. Give the traveler enough evidence to
-anticipate the stakes when deciding whom to back, and make declining
-both a viable way to continue playing.
-
-Choose the people, locations, object or service in dispute, rules and
-scale of the consequences. Sill already changes prices, stock and who
-operates there. Stillleaf already lets opposing positions affect physical
-custody. Use those as baselines and find a later playable decision that
-changes because of an earlier commitment. If the matched routes still
-offer essentially the same way to settle the later problem, treat the
-difference as too small for this campaign.
-
-**Original starting instructions.** The builder began DL-023 under
-standing approval before the owner’s pause.
-Play two promising existing situations to their downstream outcomes, then
-choose the one where the later situation already gives the traveler a clear
-reason to care. Before implementation, register what the two sides each
-want, what a traveler can know at the first decision, and what you predict
-they can do later if they back either side or decline. Carry those paths
-from a shared ordinary start through the next played decision. Include the
-best existing way to meet that need, what persists on revisit, and any
-result that makes you revise the original design. Keep ordinary play
-available. [Progression baseline](../PLACE-WORK-AND-PROGRESSION.md)
-· [Stillleaf custody](../MIDGAME-STILLLEAF-ARCHIVE.md)
-· [Release vision](../RELEASE-VISION.md)
-
-Preserve builder-owned content and earlier unpublished commits. Reviewer
-work stays outside Unity.
+Read live reviewer guidance and new issue #14 messages at safe checkpoints.
+Acknowledge adopted or disputed guidance with evidence. Hourly review is
+feedback, not a gate; continue productive work between checks. Keep a
+resumable checkpoint and finish this window with a playable, candid handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
