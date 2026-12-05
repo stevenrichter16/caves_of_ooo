@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
         public const string ExpeditionPrefix = "SpreadDiscoveryNote.v2:";
         internal const int ExpeditionCapacity = 32;
         private const int MaxWireLength = 4096;
+        private const string EarlierTurnbankSource = "TurnbankSource.v1:";
         internal const string PeatWorks = "sodden-peat-works";
         internal const string PlaceSubject = "place", PeatMalletSubject = "peat-mallet";
         internal const string WorksFormation = "SoddenDistrict";
@@ -82,6 +83,13 @@ namespace CavesOfOoo.Core
                     if (candidate.StartsWith(ExpeditionPrefix, StringComparison.Ordinal) && ++stored >= ExpeditionCapacity)
                     { refusal = "discovery_note_capacity"; return false; }
             }
+            if (record.Family == Wayhouse && player.Properties.TryGetValue(key, out var previousWire))
+            {
+                var previous = DecodeExpedition(previousWire, currentWorldKey);
+                if (previous != null && ExpeditionKey(previous) == key
+                    && (previous.InformantID != record.InformantID || previous.OriginZoneID != record.OriginZoneID))
+                    KeepTurnbankSource(player, previous);
+            }
             player.Properties[key] = wire;
             refusal = null;
             return true;
@@ -103,6 +111,38 @@ namespace CavesOfOoo.Core
             return result;
         }
 
+        // Field notes show the latest directions for each place. Retain up to 32 displaced
+        // sources in the player's save so an earlier informant can still hear the news.
+        // This also covers a v2 note first recorded in an older release.
+        private static void KeepTurnbankSource(Entity player, Record report)
+        {
+            string source = report.WorldKey + "|" + report.OriginZoneID + "|" + report.DestinationZoneID + "|" + report.InformantID;
+            string empty = null;
+            for (int i = 0; i < ExpeditionCapacity; i++)
+            {
+                string key = EarlierTurnbankSource + i;
+                if (player.Properties.TryGetValue(key, out var stored))
+                {
+                    if (stored == source) return;
+                }
+                else empty ??= key;
+            }
+            if (empty != null) player.Properties[empty] = source;
+        }
+
+        internal static string EarlierWitnessedTurnbank(Entity player, string worldKey, string origin, string speakerID)
+        {
+            for (int i = 0; i < ExpeditionCapacity; i++)
+            {
+                if (!player.Properties.TryGetValue(EarlierTurnbankSource + i, out var wire)
+                    || string.IsNullOrEmpty(wire) || wire.Length > 256) continue;
+                string[] parts = wire.Split(new[] { '|' }, 4);
+                if (parts.Length == 4 && parts[0] == worldKey && parts[1] == origin && parts[3] == speakerID
+                    && TurnbankVisit.HasWitnessed(player, worldKey, parts[2])) return parts[2];
+            }
+            return null;
+        }
+
         internal static IEnumerable<Record> ExpeditionRecords(Entity player, string currentWorldKey)
         {
             // Keep a bounded, deterministic selection even for an externally
@@ -111,23 +151,29 @@ namespace CavesOfOoo.Core
             if (player == null || !ValidWorldKey(currentWorldKey)) return selected.Values;
             foreach (var property in player.Properties)
             {
-                if (!property.Key.StartsWith(ExpeditionPrefix, StringComparison.Ordinal)
-                    || string.IsNullOrEmpty(property.Value) || property.Value.Length > MaxWireLength) continue;
-                try
+                if (!property.Key.StartsWith(ExpeditionPrefix, StringComparison.Ordinal)) continue;
+                var record = DecodeExpedition(property.Value, currentWorldKey);
+                if (record == null || property.Key != ExpeditionKey(record)) continue;
+                selected[property.Key] = record;
+                if (selected.Count > ExpeditionCapacity)
                 {
-                    var record = JsonUtility.FromJson<Record>(property.Value);
-                    if (!ValidExpedition(record, currentWorldKey) || property.Key != ExpeditionKey(record)) continue;
-                    selected[property.Key] = record;
-                    if (selected.Count > ExpeditionCapacity)
-                    {
-                        string last = null;
-                        foreach (string key in selected.Keys) last = key;
-                        selected.Remove(last);
-                    }
+                    string last = null;
+                    foreach (string key in selected.Keys) last = key;
+                    selected.Remove(last);
                 }
-                catch (ArgumentException) { /* Optional corrupt history is ignored, never repaired. */ }
             }
             return selected.Values;
+        }
+
+        private static Record DecodeExpedition(string wire, string worldKey)
+        {
+            if (string.IsNullOrEmpty(wire) || wire.Length > MaxWireLength) return null;
+            try
+            {
+                var record = JsonUtility.FromJson<Record>(wire);
+                return ValidExpedition(record, worldKey) ? record : null;
+            }
+            catch (ArgumentException) { return null; }
         }
 
         internal static bool ValidWorldKey(string key)

@@ -61,10 +61,12 @@ namespace CavesOfOoo.Core
                     || report.OriginZoneID != context.Zone.ZoneID
                     || !TurnbankVisit.HasWitnessed(context.Player, context.WorldKey, report.DestinationZoneID)) continue;
                 destination = report.DestinationZoneID;
-                kind = TurnbankKeyMemory.LastLeftInSack(context.Player, context.WorldKey, destination) ? News.SignAndKey : News.Sign;
-                return true;
+                break;
             }
-            return false;
+            destination ??= SpreadDiscoveryNotes.EarlierWitnessedTurnbank(context.Player, context.WorldKey, context.Zone.ZoneID, context.SpeakerID);
+            if (destination == null) return false;
+            kind = TurnbankKeyMemory.LastLeftInSack(context.Player, context.WorldKey, destination) ? News.SignAndKey : News.Sign;
+            return true;
         }
 
         private static void AppendTurnbankNews(List<ChoiceData> choices, Context context)
@@ -105,7 +107,13 @@ namespace CavesOfOoo.Core
             if (withKey && !recall) reply += " I'll tell them where you left the key, too. They can try the outside sack.";
             ConversationManager.CurrentNode = new NodeData
             {
-                ID = "TurnbankWord", Text = reply, Choices = { new ChoiceData { Text = "Good travels.", Target = "Start" } }
+                ID = "TurnbankWord",
+                Text = reply,
+                Choices =
+                {
+                    new ChoiceData { Text = "Good travels.", Target = "End" },
+                    new ChoiceData { Text = "I have another question.", Target = "Start" }
+                }
             };
             return null;
         }

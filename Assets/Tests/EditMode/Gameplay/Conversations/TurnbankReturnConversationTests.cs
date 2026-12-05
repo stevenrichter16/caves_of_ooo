@@ -99,6 +99,45 @@ namespace CavesOfOoo.Tests
             SettlementRuntime.ActiveZone = town;
         }
 
+        private void Continue()
+        {
+            ConversationManager.EndConversation();
+            string keeperId = keeper.ID;
+            var loaded = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("turnbank", "test", manager, new TurnManager(), player));
+            manager = loaded.ZoneManager;
+            town = manager.ActiveZone;
+            player = loaded.Player;
+            keeper = town.GetReadOnlyEntities().Single(e => e.ID == keeperId);
+            StoryletPart.LocalPlayer = player;
+            SettlementRuntime.ActiveZone = town;
+        }
+
+        [Test]
+        public void OriginalInformantCanReceiveNewsAfterRecordingAnotherSourceAndContinuing()
+        {
+            RememberReport(keeper);
+            var other = content.Factory.CreateEntity("Innkeeper");
+            other.GetPart<RenderPart>().DisplayName = "second innkeeper";
+            var stranger = content.Factory.CreateEntity("Innkeeper");
+            Assert.True(town.AddEntity(other, 10, 11));
+            Assert.True(town.AddEntity(stranger, 9, 10));
+            RememberReport(other);
+            Assert.That(SpreadDiscoveryNotes.Read(player, manager.Exploration.WorldKey).Single(), Does.Contain("second innkeeper"));
+            Talk(keeper);
+            Assert.IsNull(News);
+            Visit(false);
+            Continue();
+
+            Talk(town.GetReadOnlyEntities().Single(e => e.ID == stranger.ID));
+            Assert.IsNull(News);
+            Talk(keeper);
+            Assert.NotNull(News, "The original reporting innkeeper still knows the traveler heard the route from them.");
+            Select(News);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Thank you"));
+            Talk(town.GetReadOnlyEntities().Single(e => e.ID == other.ID));
+            Assert.That(News.Text, Does.Contain("I found Turnbank"), "Each informant receives the traveler's news independently.");
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void NewsRequiresSavedSourceAndVisitAndTheRecipientRemembersWhatWasSaidAfterContinue(bool returnKey)
@@ -120,6 +159,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(returnKey, ConversationManager.CurrentText.Contains("outside sack"));
             Assert.False(ConversationActions.TryExecuteAll(share.Actions, keeper, player), "A spent topic cannot be applied twice.");
 
+            int farewell = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text == "Good travels.");
+            Assert.That(farewell, Is.GreaterThanOrEqualTo(0));
+            Assert.False(ConversationManager.SelectChoice(farewell));
+            Assert.False(ConversationManager.IsActive, "A farewell should let the traveler open their field notes immediately.");
+
             var other = content.Factory.CreateEntity("Innkeeper");
             Assert.True(town.AddEntity(other, 10, 11));
             Talk(other);
@@ -130,14 +174,7 @@ namespace CavesOfOoo.Tests
             Assert.That(News.Text, Does.Not.Contain("What do you tell"), "Re-recording a source never transfers the first recipient's memory.");
             ConversationManager.EndConversation();
 
-            string keeperId = keeper.ID;
-            var loaded = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("turnbank", "test", manager, new TurnManager(), player));
-            manager = loaded.ZoneManager;
-            town = manager.ActiveZone;
-            player = loaded.Player;
-            keeper = town.GetReadOnlyEntities().Single(e => e.ID == keeperId);
-            StoryletPart.LocalPlayer = player;
-            SettlementRuntime.ActiveZone = town;
+            Continue();
             Talk(keeper);
             Assert.That(News.Text, Does.Contain("What do you tell"));
             Select(News);
