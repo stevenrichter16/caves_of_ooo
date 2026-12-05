@@ -186,7 +186,7 @@ namespace CavesOfOoo.Core
             {
                 arriveX = Zone.Width / 2;
                 arriveY = Zone.Height / 2;
-                if (zoneManager is OverworldZoneManager overworld && overworld.WorldMap.SpreadGeographyVersion >= 4
+                if (zoneManager is OverworldZoneManager overworld && overworld.WorldMap.SpreadGeographyVersion == WorldMap.DryLandfallEdition
                     && overworld.WorldMap.GetPOI(destWorldX, destWorldY) == null
                     && overworld.WorldMap.SpreadGeography?.At(destWorldX, destWorldY) != null)
                     (arriveX, arriveY) = PreferDryFooting(targetZone, player, arriveX, arriveY);

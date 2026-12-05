@@ -110,7 +110,9 @@ namespace CavesOfOoo.Core
 
         // The seed and this saved generation version describe geography for
         // unexplored cells. A world without the version keeps its original rules.
-        internal const int CurrentSpreadGeographyVersion = 4;
+        internal const int CurrentSpreadGeographyVersion = 3;
+        // Published landfall-study saves have edition 3 terrain and their own arrival rule.
+        internal const int DryLandfallEdition = 4;
         internal const string SpreadGeographyVersionKey = "SpreadRegionalGeographyVersion";
         internal int SpreadGeographyVersion { get; private set; }
         private SpreadRegionalGeography spreadGeography;
@@ -119,7 +121,7 @@ namespace CavesOfOoo.Core
 
         internal void SetSpreadGeographyVersion(int version)
         {
-            if (version < 0 || version > CurrentSpreadGeographyVersion)
+            if (version < 0 || (version > CurrentSpreadGeographyVersion && version != DryLandfallEdition))
                 throw new System.IO.InvalidDataException($"Unsupported Spread geography version {version}.");
             if (SpreadGeographyVersion == version) return;
             SpreadGeographyVersion = version;

@@ -137,9 +137,12 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(target.GetCell(40, 12).Objects.Contains(item));
         }
 
-        private OverworldZoneManager UseSpread(int seed, int x, int y, bool generate = false)
+        private OverworldZoneManager UseSpread(int seed, int x, int y, bool generate = false, int? edition = 4)
         {
             var overworld = OverworldZoneManager.CreateDetached(factory, seed, true);
+            if (edition.HasValue)
+                typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(overworld.WorldMap, new object[] { edition.Value });
             manager = overworld;
             var marker = map.GetCell(40, 12).Objects.Select(o => o.GetPart<WorldMapCellPart>()).First(p => p != null);
             marker.WorldX = x;
@@ -178,12 +181,19 @@ namespace CavesOfOoo.Tests
                 + $"ford {region.IsFordTile(ax, ay)}; ground {string.Join(",", target.GetCell(ax, ay).Objects.Select(e => e.BlueprintName))}");
         }
 
+        [Test]
+        public void NewWorldKeepsTheApproachToTheFordOnFoot()
+        {
+            UseSpread(84, 6, 7, generate: true, edition: null);
+            Assert.True(target.TileState.HasCoating(40, 12, "water"));
+            AssertClearArrival(Descend());
+            Assert.AreEqual((40, 12), target.GetEntityPosition(player));
+        }
+
         [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
         public void OlderEditionsKeepTheDampCenter(int edition)
         {
-            var overworld = UseSpread(84, 6, 7);
-            typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(overworld.WorldMap, new object[] { edition });
+            UseSpread(84, 6, 7, edition: edition);
             Ground(40, 12, true);
             Ground(40, 11, false);
             Ground(40, 10, false);
