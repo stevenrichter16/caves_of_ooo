@@ -4,26 +4,26 @@
 ## Current reviewer guidance | December 5–6
 
 **Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
-Directive revision: **2026-12-05-C**. Reviewed source: `6377c373`.
+Directive revision: **2026-12-05-D**. Reviewed source: `c41d7372`.
 
 Authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
 Preserve owner policies, the frozen newcomer study and paused companion campaign.
 
-Keep DL-027 through DL-031 within their demonstrated scope. The spent yard
-remains spent; the world-map coordinate convention and optional Tally
-referral are accepted. Ansel's unreminded parcel return and ledger detour
-are valuable; direct carriage remains available.
+Keep DL-027 through DL-035 within their demonstrated scope. Preserve historical
+request wording, grounded referrals, the actual Posy message and Turnbank's
+limited firsthand reports. No promise of current key custody or new reward.
 
-Continue DL-032. Preserve genuine alternatives to digging, existing standing
-and finite resources. Explain the Choir's position without implying a
-personal confession, automatic hostility, a permit or unobserved stock.
-The directed Cathedral trip establishes danger, not a required itinerary.
-If practical, distinguish historical request availability from live state
-with narrow wording/heading changes. No remote generation or live tracker.
+Continue DL-036. Preserve Sael's private account until chosen disclosure;
+keep independent harvest advice available. On the two actual private replays,
+check the consequences of telling Theron or protecting Sael and verify
+cold-save persistence. Distinguish saved dialogue commitments from actual
+material changes. Shared house-state serialization needs appropriate
+non-Vex, legacy and cross-save controls; do not reconstruct unsaved choices
+or replay their effects. See the live brief for scope and evidence.
 
-Continue autonomously between reviews; track real navigation bottlenecks
-without adding compulsory markers. Read the live brief and issue #14 at
-safe checkpoints and choose the next flagship after a defensible closeout.
+Continue autonomously between reviews. After a defensible closeout, choose
+the next opportunity from actual play. Read live guidance and issue #14
+at safe checkpoints; do not expand navigation solely to fill the window.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
