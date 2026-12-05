@@ -6,9 +6,30 @@ namespace CavesOfOoo.Core
     /// and shows an announcement modal. The grimoire is NOT consumed on use.
     /// Blueprint params: KnowledgeProperty, LearnMessage, AlreadyKnownMessage.
     /// </summary>
-    public class GrimoirePart : Part
+    public class GrimoirePart : Part, IDescribeState
     {
         public override string Name => "Grimoire";
+
+        private const string BlankPages = "The pages are blank.";
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 25;
+
+        public string DescribeState(DescribeContext context)
+        {
+            var book = context.Owner;
+            if (book == null || book != ParentEntity || book.GetPart<GrimoirePart>() != this
+                || !string.IsNullOrEmpty(KnowledgeProperty) || !string.IsNullOrEmpty(SkillClassName))
+                return null;
+
+            // A document or recipe can supply writing independently of a rite.
+            var document = book.GetPart<ReadableDocumentPart>();
+            var recipes = book.GetPart<RecipeBookPart>();
+            if (!string.IsNullOrWhiteSpace(document?.DocumentId)
+                || recipes != null && (recipes.TeachAll || !string.IsNullOrWhiteSpace(recipes.RecipeIds)))
+                return null;
+            return BlankPages;
+        }
 
         /// <summary>Property key granted to the reader (e.g., "KnowsPurifyWater").</summary>
         public string KnowledgeProperty = "";
@@ -98,7 +119,7 @@ namespace CavesOfOoo.Core
             // Knowledge-granting grimoire: sets a property on the reader
             if (string.IsNullOrEmpty(KnowledgeProperty))
             {
-                MessageLog.Add("The pages are blank.");
+                MessageLog.Add(BlankPages);
                 e.Handled = true;
                 return false;
             }
