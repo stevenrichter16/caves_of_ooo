@@ -29,3 +29,5 @@ Birder's seed-84 traveler reached the town pump on turn 460 at full health. [Exa
 Hazelhen resumed the same turn-650 character, crossed south on foot and watered a dry gladroot at the field sign. The [turn-1230 return save](hazelhen-return/10762edaed744ee2be8a532daffccad7/) retains the watered crop. In a separate [turn-2220 save](ashbell-fire-moss/1ed8c1d7000a4a14bad759948c5dd678/) Ashbell’s permanently repaired pump still works after Continue.
 
 Birder’s [turn-1260 return](birder-return/d7e8b7339fb14b59aafd69dc518aa57e/) contains a different permanent pump repair, bought from Nerrel’s stock. The [reed-marsh stop](reed-marsh/d7e8b7339fb14b59aafd69dc518aa57e/) is an independent copy of the same starting game played by a fresh participant. Load one copy at a time.
+
+Birder’s [turn-1600 counter save](birder-at-counter/d7e8b7339fb14b59aafd69dc518aa57e/) retains their directed first visit back to Nerrel after the repair. [Shop state and journal](../birder-consignment/PLAYER.txt)
