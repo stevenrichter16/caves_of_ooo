@@ -1,0 +1,49 @@
+Directed payment persistence check, source fdc567fff4876272b66b1b746e32cae56651cae2. Real original paid test save, seed 84 edition 2 Classic, Continued at turn 3320 in Cinderhold beside Nerrel. Builder conducting a source-informed persistence check on the same character, with the assignment to check saved money, pack and actual shelf before the restock boundary.
+
+2026-12-05T07:27:30+00:00
+I am checking the funded buyer’s saved purse and pack on a clean relaunch. The prior receipt predicts six drams and two iron spikes.
+Keys: Tab
+Frame: view-001.png
+
+2026-12-05T07:27:39+00:00
+Tab alone opened Pause. The saved HUD reads DR 6 and WT 22, and the 44-dram receipt is still in the log.
+I will close Pause, open the character sheet with I and tab to Inventory.
+Keys: Escape I Tab
+Frame: view-002.png
+
+2026-12-05T07:27:46+00:00
+Inventory after Continue shows 2 iron spikes, 6 lb in Components. I still have 6 drams and 22 lb in total.
+I will reopen Nerrel’s regular Trade from the same spot to see whether the shelf was refilled on loading.
+Keys: Escape C UpArrow C C
+Frame: view-003.png
+
+2026-12-05T07:27:54+00:00
+Nerrel now offers Trade on C. I expect 344 drams and nineteen shelf rows, with the spikes only on my side.
+Keys: C
+Frame: view-004.png
+
+2026-12-05T07:28:00+00:00
+I can see rows 1 through 18. I will inspect the last row too, then leave the shop alone.
+Keys: End
+Frame: view-005.png
+
+2026-12-05T07:28:05+00:00
+End leaves the selection on the first row. I will use the down arrow to reach the last entry.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-006.png
+
+2026-12-05T07:28:14+00:00
+I will keep moving the selection down until the last stock row is visible.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-007.png
+
+2026-12-05T07:28:20+00:00
+The selection is on the apron. I will move down to the last special.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-008.png
+
+2026-12-05T07:28:34+00:00
+The shelf has 19 rows. Its two specials are a hatchet and long sword. There are no spikes on the merchant side. His 344 drams and my six match the receipt; both spikes are on my side. I made no trade this visit.
+I will leave the counter and stand beside the same smith.
+Keys: Escape
+Frame: view-009.png
