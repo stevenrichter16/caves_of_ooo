@@ -1,6 +1,12 @@
 # Overnight builder checkpoint
 
-## Resume here · 07:02 Chicago
+## Resume here · 07:10 Chicago
+
+On `c72f4a2a6` the original Ashbell retried the same delivery, read the explanation, found their hammer also too heavy for Nerrel, and chose a second merchant. Ossik bought the hammer and one seed. Ashbell used the proceeds for the two-pound oak haft at Nerrel’s counter, handed over the ore, received the full reward, bought binding, and permanently repaired the pump. The actual saved end is turn 1390; the original failed hand-in is retained at turn 1140. [Both journals, receipts and playable stops](THE-SMITHS-DELIVERY.md)
+
+Final new edition-5 Gantry starts are seed 84 `d7e8b7339fb14b59aafd69dc518aa57e` and 137 `10762edaed744ee2be8a532daffccad7`. All ten ordinary map and ground playfields match the preceding revision. The private signed standalone has Birder on 84; the marked Editor has Hazelhen on 137. Both choose their own route and stop, with one on-foot boundary requested. The complete native run and replacement of the owner’s Desktop build await its outcome. Wren A returned voluntarily on the preceding chart build, found their own dry seed on foot and made rain. Larkspur died in Darret’s northern field, chose to reload and navigated back to the well. The remaining scheduled returns retain the original first-choice conditions. [Exact new starts](delivery-replay/README.md) · [Return to the planted row](WREN.md#a-return-to-the-field-on-137) · [Both destination-only characters after the break](DESTINATION-ONLY.md#what-both-people-actually-did-after-the-break)
+
+## Previous checkpoint · 07:02 Chicago
 
 Ashbell, one of the travelers who originally stayed on the chart, independently followed Nerrel’s request out of town, mined actual ore and returned. They stopped when delivery repeatedly closed without spending or paying anything. The original character and an independent ordinary repro are retained. The smith was physically full at 150/150. Source candidate `c72f4a2a6` now explains that refusal and how buying stock can help. The managed regional fixture passed 15/15. The private and Desktop builds and expanded native suite are running. Next verify the explanation and possible recovery on the exact character, then play both fresh seeded worlds on the candidate. [Return and why it failed](THE-SMITHS-DELIVERY.md)
 
