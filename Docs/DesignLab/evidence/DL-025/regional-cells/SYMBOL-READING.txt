@@ -1,0 +1,9 @@
+Directed screenshot comparison, one fresh simulated reader. Seed 84, same occupied cell and west Look selection at [6,8], 1366 × 768. The reader saw the baseline first and committed before seeing the new image. They were asked to use only the selected cell's artwork and ignore the sidebar. No legend or category names were supplied. No human participated. This is a qualitative comparison; order and familiarity may have influenced the answer.
+
+First frame, before-wxga-look.png (source 1ced32b8e):
+“Frame one, before comparison. I see three distinct small signs in the outline. A tan pair of parallel diagonal strokes at lower left reads like a track or road (moderate confidence). A pale green fork or tuft at upper middle reads like reeds or grass (moderate confidence for vegetation, low on the terrain type). Two blue-green wavy strokes at upper right suggest water (high confidence for water, low on the kind). I don’t pick out a fourth separate sign.”
+
+Second frame, regional-wxga-look.png (gameplay 92aceb575):
+“In the second frame I can still distinguish three signs. The tan mark at lower left resolves into two parallel tracks, the pale green mark near the top looks like a clump of reeds, and the blue-green mark at upper right has two stacked waves. I’m more confident in those shapes at this size. The waves suggest water, but I can’t tell whether they mean a river or standing water. The reeds could mean wetland or ordinary grass. I still see no fourth distinct sign.”
+
+Coordinator: the same three signs were visible both times. The high-priority marks were road, wetland and river. Fields also qualified and appeared in Look. The reader's report supports improved silhouette clarity and leaves exact category interpretation dependent on familiarity or Look.

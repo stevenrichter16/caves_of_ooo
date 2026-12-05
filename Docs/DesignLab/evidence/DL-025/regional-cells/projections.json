@@ -1,0 +1,214 @@
+{
+  "before": {
+    "source": "ee83af8c00fb7630e65119134ed23b51e3e20810",
+    "wide": {
+      "pitch": [
+        89.66138,
+        49.4789429
+      ],
+      "riverInk": [
+        19,
+        21
+      ],
+      "wetlandInk": [
+        19,
+        14
+      ]
+    },
+    "wxga": {
+      "pitch": [
+        51.6128845,
+        32.38202
+      ],
+      "riverInk": [
+        12,
+        14
+      ],
+      "wetlandInk": [
+        11,
+        10
+      ]
+    }
+  },
+  "after": {
+    "source": "92aceb57592bafed8f5f36595545a50e9f8b061a",
+    "nativeProjections": {
+      "regional-wxga-look": {
+        "worldIndexRange": [
+          1.49999785,
+          10.4965334,
+          3.496539,
+          12.5007076
+        ],
+        "travelerZone": "(37, 11)",
+        "rect": "(x:0.00, y:115.20, width:1039.60, height:652.80)",
+        "width": 1040,
+        "height": 653,
+        "pitch": [
+          115.5556,
+          72.4997559
+        ],
+        "center": [
+          520,
+          441.5
+        ],
+        "overview": false,
+        "world": "WorldMap",
+        "target": "(36, 11)",
+        "hasOverride": true
+      },
+      "world-wxga-look": {
+        "worldIndexRange": [
+          -14.9850264,
+          33.96615,
+          -0.750000238,
+          19.7437153
+        ],
+        "travelerZone": "(37, 11)",
+        "rect": "(x:0.00, y:115.20, width:1039.60, height:652.80)",
+        "width": 1040,
+        "height": 653,
+        "pitch": [
+          21.2374878,
+          31.8536682
+        ],
+        "center": [
+          445.668945,
+          489.2805
+        ],
+        "overview": true,
+        "world": "WorldMap",
+        "target": "(36, 11)",
+        "hasOverride": true
+      },
+      "regional-look": {
+        "worldIndexRange": [
+          1.48674536,
+          10.515604,
+          3.49999785,
+          12.5004444
+        ],
+        "travelerZone": "(37, 11)",
+        "rect": "(x:0.00, y:175.95, width:1812.48, height:997.05)",
+        "width": 1812,
+        "height": 997,
+        "pitch": [
+          200.742432,
+          110.777832
+        ],
+        "center": [
+          906,
+          674.5
+        ],
+        "overview": false,
+        "world": "WorldMap",
+        "target": "(36, 11)",
+        "hasOverride": true
+      },
+      "region-edge-look": {
+        "worldIndexRange": [
+          -0.500002146,
+          8.528895,
+          -0.5,
+          8.500447
+        ],
+        "travelerZone": "(37, 11)",
+        "rect": "(x:0.00, y:175.95, width:1812.48, height:997.05)",
+        "width": 1812,
+        "height": 997,
+        "pitch": [
+          200.741577,
+          110.777832
+        ],
+        "center": [
+          1304.8241,
+          231.388916
+        ],
+        "overview": false,
+        "world": "WorldMap",
+        "target": "(30, 3)",
+        "hasOverride": true
+      },
+      "first-open": {
+        "worldIndexRange": [
+          2.48674536,
+          11.515604,
+          3.49999785,
+          12.5004444
+        ],
+        "travelerZone": "(37, 11)",
+        "rect": "(x:0.00, y:175.95, width:1812.48, height:997.05)",
+        "width": 1812,
+        "height": 997,
+        "pitch": [
+          200.742432,
+          110.777832
+        ],
+        "center": [
+          705.257568,
+          674.5
+        ],
+        "overview": false,
+        "world": "WorldMap",
+        "target": "(0, 0)",
+        "hasOverride": false
+      },
+      "travel-west": {
+        "worldIndexRange": [
+          1.48674536,
+          10.515604,
+          3.49999785,
+          12.5004444
+        ],
+        "travelerZone": "(36, 11)",
+        "rect": "(x:0.00, y:175.95, width:1812.48, height:997.05)",
+        "width": 1812,
+        "height": 997,
+        "pitch": [
+          200.742432,
+          110.777832
+        ],
+        "center": [
+          906,
+          674.5
+        ],
+        "overview": false,
+        "world": "WorldMap",
+        "target": "(0, 0)",
+        "hasOverride": false
+      }
+    },
+    "wide": {
+      "riverInk": [
+        44,
+        48
+      ],
+      "wetlandInk": [
+        44,
+        32
+      ]
+    },
+    "wxga": {
+      "riverInk": [
+        25,
+        32
+      ],
+      "wetlandInk": [
+        25,
+        21
+      ]
+    }
+  },
+  "ground": {
+    "topLeft": [
+      0,
+      0
+    ],
+    "bottomRightExclusive": [
+      1810,
+      996
+    ],
+    "exactRgbMatches": 1802760,
+    "total": 1802760
+  }
+}
