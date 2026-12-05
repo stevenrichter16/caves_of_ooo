@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
 
         internal static Entity BindForSave(OverworldZoneManager manager, Entity world)
         {
-            if (manager == null && world == null && _dramas.Count == 0) return null;
+            if (manager == null && world == null) return null; // No world to write.
             if (world == null)
             {
                 world = new Entity { BlueprintName = "World", ID = Guid.NewGuid().ToString("N") };
