@@ -36,14 +36,36 @@ namespace CavesOfOoo.Tests
         private static string LastPayload(string kind) => DiagQuery.Apply(new DiagQuery.Filter { Category = "ending", Kind = kind, Limit = 40 }).Records.Last().PayloadJson;
 
         [Test]
-        public void TheEmptySeventh_IsUnderfootInteractable_AndOffersBothEnactments()
+        public void TheEmptySeventh_IsUnderfootInteractable_AndOffersBothChoicesForConsideration()
         {
             Assert.IsTrue(seventh.HasTag("UnderfootInteractable")); Assert.IsFalse(string.IsNullOrEmpty(seventh.ID), "the underfoot pick needs an id");
             var offered = Offered(seventh).Actions.Select(a => a.Command).ToList();
             CollectionAssert.Contains(offered, EndingSpine.StrikeCommand); CollectionAssert.Contains(offered, EndingSpine.NameCommand);
+            foreach (var action in Offered(seventh).Actions.Where(a => EndingSpine.IsWorldCommand(a.Command)))
+                StringAssert.StartsWith("consider", action.Display.ToLowerInvariant());
             var bare = site.GetAllEntities().First(e => e.BlueprintName == "FellingBarePosition");
             Assert.IsFalse(Offered(bare).Actions.Any(a => EndingSpine.IsWorldCommand(a.Command)), "the six bare positions offer nothing");
             Assert.IsTrue(Diag.IsChannelEnabled("ending"));
+        }
+
+        [Test]
+        public void ExaminingTheSeventhFromBesideItShowsBothCostsAndTheTravelersOpenPromises()
+        {
+            var cell = site.GetEntityCell(seventh);
+            Assert.IsTrue(site.MoveEntity(player, cell.X - 1, cell.Y));
+            StoryletPart.Current.UndertakeAct("cord", "Return the borrowed cord");
+            StoryletPart.Current.UndertakeAct("clay", "Bring clay to the watch");
+            string text = UseGuides.SectionText(seventh, site, cell, player);
+            Assert.IsNotEmpty(text);
+            StringAssert.Contains("far generation", text);
+            StringAssert.Contains("Six begin to age", text);
+            StringAssert.Contains("Root dissolves", text);
+            StringAssert.Contains("Return the borrowed cord", text);
+            StringAssert.Contains("Bring clay to the watch", text);
+            Assert.AreEqual(ClosureState.Open, StoryletPart.Current.GetClosure("cord").State);
+            Assert.AreEqual(ClosureState.Open, StoryletPart.Current.GetClosure("clay").State);
+            Assert.AreEqual(0, EndingSpine.Enacted(player));
+            Assert.IsFalse(MessageLog.HasPendingAnnouncement);
         }
 
         [Test]
@@ -76,6 +98,10 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("wakes without fear", epilogue); StringAssert.Contains("never finishes", epilogue); StringAssert.Contains("begin to age", epilogue);
             StringAssert.Contains("answered, not filled", seventh.GetPart<ExaminablePart>().Text);
             StringAssert.Contains("\"path\":\"practice\"", LastPayload("Enacted").Replace(" ", ""));
+            Assert.IsFalse(Enact(EndingSpine.NameCommand, out cost)); Assert.AreEqual(0, cost);
+            Assert.IsFalse(Enact(EndingSpine.StrikeCommand, out cost)); Assert.AreEqual(0, cost);
+            Assert.IsFalse(MessageLog.HasPendingAnnouncement);
+            Assert.AreEqual(1, Count("Enacted"));
         }
 
         [Test]
@@ -139,8 +165,6 @@ namespace CavesOfOoo.Tests
             }
             StringAssert.Contains("crack", EndingSpine.VesselEpilogue); StringAssert.Contains("no one can choose it for you", EndingSpine.VesselEpilogue);
             StringAssert.Contains("begin to age", EndingSpine.PracticeEpilogue); StringAssert.Contains("never finishes", EndingSpine.PracticeEpilogue); StringAssert.Contains("wakes without fear", EndingSpine.PracticeEpilogue);
-            var offered = Offered(seventh).Actions.Where(a => EndingSpine.IsWorldCommand(a.Command)).Select(a => a.Display).ToList();
-            Assert.IsTrue(offered.Any(d => d.Contains("cracks")), "the strike's cost is stated on the menu"); Assert.IsTrue(offered.Any(d => d.Contains("clean ledger")), "the practice's gate is stated on the menu");
         }
     }
 }

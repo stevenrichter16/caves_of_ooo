@@ -1,11 +1,14 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace CavesOfOoo.Tests
 {
@@ -48,6 +51,133 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(after, turns.TickCount, "A stale menu must not clear twice or spend another turn.");
             }
             finally { Object.DestroyImmediate(go); }
+        }
+    }
+
+    public sealed class EndingSpineMenuTests : ShortcutFixture
+    {
+        private HotbarSaveFixture scope;
+        private InputHandler input;
+        private Entity seventh;
+        private Cell position;
+        private int initialTick, initialEnergy;
+
+        [SetUp]
+        public void SetUpCircle()
+        {
+            scope = new HotbarSaveFixture(true, false);
+            Assert.IsTrue(Zone.RemoveEntity(Player));
+            Zone = new Zone(FellingSiteBuilder.ZoneID);
+            Assert.IsTrue(FellingSceneRuntime.Install(Zone, Factory));
+            seventh = Zone.GetAllEntities().Single(entity => entity.HasPart<SeventhPositionPart>());
+            position = Zone.GetEntityCell(seventh);
+            position.IsVisible = position.Explored = true;
+            Assert.IsTrue(Zone.AddEntity(Player, position.X - 1, position.Y));
+            StoryletPart.Current = new StoryletPart();
+            StoryletPart.LocalPlayer = Player;
+            NarrativeStatePart.Current = new NarrativeStatePart();
+            SettlementRuntime.ActiveZone = Zone;
+            input = scope.Input;
+            input.PlayerEntity = Player;
+            input.CurrentZone = Zone;
+            input.TurnManager = new TurnManager();
+            input.TurnManager.AddEntity(Player);
+            input.TurnManager.ProcessUntilPlayerTurn();
+            input.WorldActionMenuUI = scope.Root.AddComponent<WorldActionMenuUI>();
+            input.AnnouncementUI = scope.Root.AddComponent<AnnouncementUI>();
+            initialTick = input.TurnManager.TickCount;
+            initialEnergy = input.TurnManager.GetEnergy(Player);
+        }
+
+        [TearDown] public void RestoreCircle() => scope?.Dispose();
+
+        private List<InventoryAction> Rows => (List<InventoryAction>)Get(input.WorldActionMenuUI, "_actions");
+
+        private void Consider(string command)
+        {
+            State(input, "_worldActionMenuReturnState", "Normal");
+            Call(input, "OpenWorldActionMenu", position.X, position.Y);
+            Assert.AreSame(seventh, input.WorldActionMenuUI.SelectedTarget);
+            int row = Rows.FindIndex(action => action.Command == command);
+            Assert.That(row, Is.GreaterThanOrEqualTo(0), command);
+            Set(input.WorldActionMenuUI, "_cursorIndex", row);
+            Press(Key.Enter, () => Call(input, "HandleWorldActionMenuInput"));
+            Assert.AreEqual("ControllerMenu", Get(input, "_inputState").ToString());
+            Assert.IsTrue(input.WorldActionMenuUI.IsOpen);
+            Assert.AreEqual("Leave the choice open", input.WorldActionMenuUI.HighlightedAction.Display);
+            string text = string.Join(" ", (List<string>)Get(input.WorldActionMenuUI, "_statusLines"));
+            StringAssert.Contains("leave it open and return", text);
+            StringAssert.Contains(command == EndingSpine.StrikeCommand ? "far generation" : "Six begin to age", text);
+            AssertUncommitted();
+        }
+
+        private void AssertUncommitted()
+        {
+            Assert.AreEqual(0, EndingSpine.Enacted(Player));
+            Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(EndingSpine.EndingFact));
+            Assert.IsFalse(MessageLog.HasPendingAnnouncement);
+            Assert.AreEqual(initialTick, input.TurnManager.TickCount);
+            Assert.AreEqual(initialEnergy, input.TurnManager.GetEnergy(Player));
+        }
+
+        [TestCase(EndingSpine.StrikeCommand, Key.Enter)]
+        [TestCase(EndingSpine.NameCommand, Key.Escape)]
+        public void AdjacentTravelerCanReadAndLeaveWithoutSpendingOrEnacting(string command, Key leave)
+        {
+            Consider(command);
+            Assert.AreEqual(1, Rows.Count, "An adjacent traveler with an empty ledger may only leave.");
+            Press(leave, () => Call(input, "HandleControllerMenu"));
+            Assert.AreEqual("Normal", Get(input, "_inputState").ToString());
+            Assert.AreSame(Zone.GetCell(position.X - 1, position.Y), Zone.GetEntityCell(Player));
+            AssertUncommitted();
+        }
+
+        [TestCase(EndingSpine.StrikeCommand, EndingSpine.VesselPath)]
+        [TestCase(EndingSpine.NameCommand, EndingSpine.PracticePath)]
+        public void UnderfootTravelerCanDeclineThenDeliberatelyEnactOnce(string command, int expectedPath)
+        {
+            Assert.IsTrue(Zone.MoveEntity(Player, position.X, position.Y));
+            Consider(command);
+            Assert.AreEqual(2, Rows.Count, "A traveler with no open promises can either leave or enact.");
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            AssertUncommitted();
+
+            Consider(command);
+            Press(Key.DownArrow, () => Call(input, "HandleControllerMenu"));
+            Assert.AreEqual(command == EndingSpine.StrikeCommand ? "Yes, bear the Strike" : "Yes, name the world",
+                input.WorldActionMenuUI.HighlightedAction.Display);
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            Assert.AreEqual(expectedPath, EndingSpine.Enacted(Player));
+            Assert.AreEqual(expectedPath, NarrativeStatePart.Current.GetFact(EndingSpine.EndingFact));
+            Assert.IsTrue(MessageLog.HasPendingAnnouncement);
+            Assert.That(input.TurnManager.TickCount, Is.GreaterThan(initialTick));
+            Assert.AreEqual(initialEnergy - EndingSpine.EnactCost
+                + (input.TurnManager.TickCount - initialTick) * Player.GetStatValue("Speed"),
+                input.TurnManager.GetEnergy(Player), "Exactly one action was paid.");
+            Call(input, "OpenWorldActionMenu", position.X, position.Y);
+            Assert.IsFalse(Rows.Any(action => EndingSpine.IsWorldCommand(action.Command)));
+        }
+
+        [Test]
+        public void AnOpenPromiseBarsNamingEvenIfItOpenedAfterTheCardWasRead()
+        {
+            Assert.IsTrue(Zone.MoveEntity(Player, position.X, position.Y));
+            Consider(EndingSpine.NameCommand);
+            Assert.AreEqual(2, Rows.Count);
+            StoryletPart.Current.UndertakeAct("unfinished", "Return the borrowed cord");
+            Press(Key.DownArrow, () => Call(input, "HandleControllerMenu"));
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            AssertUncommitted();
+
+            Consider(EndingSpine.NameCommand);
+            Assert.AreEqual(2, Rows.Count);
+            StringAssert.Contains("open promises", Rows[1].Display.ToLowerInvariant());
+            Press(Key.DownArrow, () => Call(input, "HandleControllerMenu"));
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            Assert.IsTrue(input.AnnouncementUI.IsOpen);
+            StringAssert.Contains("Return the borrowed cord", (string)Get(input.AnnouncementUI, "_message"));
+            Assert.AreEqual(ClosureState.Open, StoryletPart.Current.GetClosure("unfinished").State);
+            AssertUncommitted();
         }
     }
 }
