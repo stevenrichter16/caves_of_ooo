@@ -1,0 +1,5 @@
+Unity native diagnostic, source edebb031d, isolated legacy voxel presentation, seed 64. Selected original log lines.
+1681: [ChunkGameplayNativeAudit] PASS native_N_real_new_game zone=Overworld.11.10.0, seed=64, state=Normal, bootActive=False
+2527: [ChunkGameplayNativeAudit] PASS field_camera_restored 
+2666: [Combat] You are killed by mosshulk!
+2851: [ChunkGameplayNativeAudit] FAIL fatal System.InvalidOperationException: Native movement failed: (74, 11) -> (73, 11); state=Normal
