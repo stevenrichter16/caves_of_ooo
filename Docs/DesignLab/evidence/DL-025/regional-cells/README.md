@@ -2,6 +2,10 @@
 
 The chart opens on a roughly **9 × 9 region** around the traveler. Press **V** for the whole **20 × 20 world**, and V again to see larger cells around the same selection. **L** inspects terrain. Keyboard Look can pan beyond the first region; Escape returns the view to the traveler.
 
+![The same selected cell from three 1366 × 768 screenshots at one pixel scale](same-cell-same-scale.png)
+
+Each panel is an unscaled 222 × 148 crop centered on the same selected cell. The regional change is in the camera framing. Its 96 × 48 detailed tile art and the share of the tile occupied by each symbol are unchanged.
+
 | Gantry, same mixed cell at 1366 × 768 | Actual cell size |
 | --- | --- |
 | [Previous detailed chart](before-wxga-look.png) | 52 × 32 screen pixels |
