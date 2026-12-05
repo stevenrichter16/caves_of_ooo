@@ -1,0 +1,66 @@
+Designer verification using a copy of the previous fdc567fff edition-2 seed-84 turn-110 save at Gantry on be8492955. Checks selection vs occupancy, cancelled Look, keyboard, virtual pad, window resizing and a non-first public town. The source-informed coordinator controls the station.
+
+2026-12-05T07:48:04+00:00
+I will open the local regional sheet from the saved Gantry traveler and confirm both Find town and occupied-cell entry are visible.
+Keys: LeftShift+Comma
+Frame: view-001.png
+
+2026-12-05T07:48:05+00:00
+I will inspect the western approach. The amber traveler should stay at Gantry.
+Keys: L LeftArrow
+Frame: view-002.png
+
+2026-12-05T07:48:06+00:00
+I will open the town list from this already-displaced Look cursor.
+Keys: LeftShift+T
+Frame: view-003.png
+
+2026-12-05T07:48:52+00:00
+I changed the verification window from 1366 by 768 to 1024 by 768 with the list open.
+Frame: view-004.png
+
+2026-12-05T07:48:53+00:00
+I will cancel. I expect the old western Look selection at [6,8], the amber player still at Gantry and the same regional chart.
+Keys: Escape
+Frame: view-005.png
+
+2026-12-05T07:48:54+00:00
+I will open the list again and choose Sill, lower down than the first entry. Sill is in the current region.
+Keys: LeftShift+T
+Frame: view-006.png
+
+2026-12-05T07:48:55+00:00
+The list shows G beside Sill. I will select it. Only my Look cursor should move.
+Keys: G
+Frame: view-007.png
+
+2026-12-05T07:49:29+00:00
+I pressed the left-stick button on a virtual standard gamepad while inspecting Sill in the narrow regional chart. I am checking whether the same town list is visible.
+Frame: view-008.png
+
+2026-12-05T07:49:42+00:00
+I chose Cinderhold on the virtual pad. I expect a full terrain chart with cyan on [6,6] and the traveler still in Gantry.
+Frame: view-009.png
+
+2026-12-05T07:50:08+00:00
+B left Look; a fresh left-stick click in travel reopened the same list. I will cancel and check where descent takes me.
+Frame: view-010.png
+
+2026-12-05T07:50:26+00:00
+I will cancel the list from travel and use compact Look to check a different village.
+Keys: Escape V L LeftShift+T
+Frame: view-011.png
+
+2026-12-05T07:50:29+00:00
+H is beside Slip. Selecting it on the compact chart should leave the compact chart open.
+Keys: H
+Frame: view-012.png
+
+2026-12-05T07:50:29+00:00
+I will leave Look and descend from my occupied square. I expect Gantry, not the village I last inspected.
+Keys: Escape LeftShift+Period
+Frame: view-013.png
+
+2026-12-05T07:50:51+00:00
+The compact selection on Slip and descent led back to the original Gantry cell. I removed the QA pad and 1024 preset; the session is back at 1366 by 768.
+Frame: view-014.png
