@@ -33,3 +33,5 @@ Seeing the anvil redirected their shopping. Nerrel offered a hatchet for 33 dram
 At Veldra’s counter they intended to sell both sheaves for the displayed stack price of seven. Enter sold one for three. The purse rose from 28 to 31 and their pack lost one pound. The surviving crop, tool and spare sheaf carry into the turn-3220 save at full health. Their stated next interest was a cloak from another town, then Gantry’s torn guest-cloth. They had not repaired it. [Stack quote](planter-revisit/view-044.png) · [Receipt](planter-revisit/view-045.png) · [Playable garden and tools](shipping-replay/planter-haft/0c66facd585d4b17b786113164a8e628/)
 
 **Preserve** the different growth times and the sign beside the fork. They made an ordinary tool trip a reason to visit a remembered patch twice. **Problem observed** The stack quote led this player to expect a two-sheaf sale from a single confirmation. **Next check** Watch a first-time seller at the quantity step and see whether they can predict the amount before they commit.
+
+The partial-sale wording and the same harvest on a later build have a [separate before-and-after account](AFTER-HARVEST.md).

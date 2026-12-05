@@ -1,0 +1,5 @@
+# Reproducing a harvest for the trade check
+
+The builder used the same seed-84 planter, edition 2, from the [pre-harvest Gantry save](../../shipping-replay/planter-at-kesset/). In a private copy running `7890193d8`, ordinary keypresses reproduced the earlier trip into Cinderhold and the two-sheaf pickup. At the corresponding frame 007, the ground area of the replay and original differed by less than 0.001 units per 8-bit color channel on average. [Original pickup](../../planter-revisit/view-007.png) · [Replay](two-sheaves.png)
+
+The shopping replay later diverged. By the original frame 023 the original player was at the ford with 28 drams; the replay was in the town pause menu with 61. The builder stopped replaying keys, closed that menu and saved the town state. No one was told they had performed the original hatchet trip. The new seller resumed this turn-2820 town copy, found a merchant through normal play and made their own quantity choice. [Before-sale copy](0c66facd585d4b17b786113164a8e628/) · [Sale](../../AFTER-HARVEST.md)

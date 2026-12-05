@@ -1,0 +1,109 @@
+Directed simulated sale on gameplay 7890193d8933a47a149f7f0db4e09f5dea0f423f. Seed 84, edition 2, Classic private development profile, turn 2820. A technical replay from the real planter’s turn-2490 save collected the two wheat sheaves and replanted at the fork. Its later shopping inputs diverged, so the builder stopped in Cinderhold without completing the hatchet trip. This is a separate copied state. The player is asked to sell the grain they are carrying and choose the bargain; allowed ordinary game frames, controls and freedom to leave.
+
+2026-12-05T06:50:35+00:00
+Frame: view-001.png
+
+2026-12-05T06:50:45+00:00
+I see a town road. I cannot tell which little figure buys grain yet.
+I want to look in my pack and see what grain I brought.
+Keys: I
+Frame: view-002.png
+
+2026-12-05T06:50:48+00:00
+I start with 61 drams.
+I expect Tab to show Inventory next.
+Keys: Tab
+Frame: view-003.png
+
+2026-12-05T06:50:52+00:00
+I have two emberwheat sheaves. I would like to see a price before deciding how many to part with.
+I want to find a market sign or a shopkeeper in town.
+Keys: Escape
+Frame: view-004.png
+
+2026-12-05T06:50:58+00:00
+I want to look around and identify the people or signs.
+Keys: L
+Frame: view-005.png
+
+2026-12-05T06:51:02+00:00
+The Look cursor starts on my golden figure at the doorway.
+I want to inspect the small light to my left.
+Keys: LeftArrow LeftArrow LeftArrow
+Frame: view-006.png
+
+2026-12-05T06:51:08+00:00
+That is a watch lantern. I see a wooden chest to the south and a person beyond it.
+I am heading down to that person and looking for shop signs.
+Keys: Escape DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow RightArrow RightArrow
+Frame: view-007.png
+
+2026-12-05T06:51:18+00:00
+The chest is a crate. I see someone inside the building to the southeast.
+I want to see who is on the other side of this wall.
+Keys: L RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow DownArrow DownArrow
+Frame: view-008.png
+
+2026-12-05T06:51:29+00:00
+That room is dark now. There is a doorway a few paces east of the crate.
+I will step around the crate and through the south doorway.
+Keys: Escape UpArrow RightArrow RightArrow RightArrow RightArrow DownArrow DownArrow DownArrow
+Frame: view-009.png
+
+2026-12-05T06:51:38+00:00
+There are several people inside and goods by the walls.
+I want to speak to the brown-clad person beside me.
+Keys: RightArrow C RightArrow
+Frame: view-010.png
+
+2026-12-05T06:51:43+00:00
+Found a merchant! The action list has chat, but no prices yet.
+I expect chat to let me ask about trading.
+Keys: C
+Frame: view-011.png
+
+2026-12-05T06:51:47+00:00
+Maren has a Trade response. No price or commitment mentioned so far.
+I expect Trade to show what Maren will give for grain.
+Keys: D
+Frame: view-012.png
+
+2026-12-05T06:51:52+00:00
+The emberwheat row shows quantity two and 7 drams. I think that is seven each, though the bottom says Buy stack. A torch costs nine, so selling one would nearly pay for it.
+I want to select my sheaves and read the details before deciding.
+Keys: Tab DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-013.png
+
+2026-12-05T06:52:01+00:00
+Now I read '2 items · whole stack · 2 lb total · 7 drams'. That sounds like seven for both, which makes me less sure of the unit price. Enter says Choose sale quantity.
+I will open the quantity picker. I want to sell one and keep the other for food.
+Keys: Enter
+Frame: view-014.png
+
+2026-12-05T06:52:06+00:00
+One of two gets me three drams, and I can see my balance would go from 61 to 64. Before taking that I am curious if the stack really pays seven.
+I expect All to preview the deal for both and leave me able to change my mind.
+Keys: A
+Frame: view-015.png
+
+2026-12-05T06:52:10+00:00
+Both would pay seven, leaving me with 68 drams and no wheat. The one extra dram for selling the pair is tempting, but I would like to keep one to eat.
+I expect Left to lower the sale back to one sheaf at three drams.
+Keys: LeftArrow
+Frame: view-016.png
+
+2026-12-05T06:52:14+00:00
+Back at one for three. That is the trade I want.
+I expect Y to sell one, leave one, and give me 64 drams.
+Keys: Y
+Frame: view-017.png
+
+2026-12-05T06:52:17+00:00
+My balance is 64, one sheaf is in my pack, and Maren has the other. Seeing my sheaf offered back for 28 makes me glad I kept one. I have what I came for.
+I expect Escape to close trade.
+Keys: Escape
+Frame: view-018.png
+
+2026-12-05T06:52:21+00:00
+Back on the town map. The log says I sold one emberwheat sheaf for three drams. I would compare a different buyer next time, or bring several spare sheaves together. I would keep the other one for supper today.
+Frame: view-019.png

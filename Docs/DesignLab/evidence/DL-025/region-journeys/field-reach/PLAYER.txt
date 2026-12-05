@@ -1,0 +1,169 @@
+Directed diagnostic on the final seed-137 Gantry character copy, Classic edition 2. Asked to inspect a ripe field row from a distance, read its action and examine it, then approach and harvest if useful. Given the field one cell east of Gantry and the existence of a ripe crop in its western half. The protocol is an explicit diagnostic. No inventory or geography edits.
+Gameplay 7d485de01d0e1d0af55a361a08e2001a9cd73df0, private standalone, saved character 332af2d4958747439158b5c1193c9121 at tick 110 in Overworld.7.8.0, 40/40 HP.
+
+2026-12-05T06:56:48.351+00:00
+Frame view-001.png
+
+2026-12-05T06:56:55.521+00:00
+I expect to open the chart from Gantry and see my current square.
+Keys requested: <
+Keys sent: <
+Frame view-002.png
+
+2026-12-05T06:56:59.893+00:00
+I expect one step east to mark the cell with the yellow field rows and show its terrain.
+Keys requested: right
+Keys sent: right
+Frame view-003.png
+
+2026-12-05T06:57:03.282+00:00
+I expect to enter the fields and see which rows are within sight.
+Keys requested: >
+Keys sent: >
+Frame view-004.png
+
+2026-12-05T06:57:08.407+00:00
+I expect Look to give me a cursor I can move onto the field while my character stays on the road.
+Keys requested: l
+Keys sent: l
+Frame view-005.png
+
+2026-12-05T06:57:17.278+00:00
+I expect these steps to move the cursor five squares toward the brighter plant.
+Keys requested: kp7 kp7 kp7 kp7 kp7
+Keys sent: kp7 kp7 kp7 kp7 kp7
+Frame view-006.png
+
+2026-12-05T06:57:23.762+00:00
+I expect to align the cursor with the bright western plants and check the row I cross.
+Keys requested: kp7 kp7 kp7 kp7 left
+Keys sent: kp7 kp7 kp7 kp7 left
+Frame view-007.png
+
+2026-12-05T06:57:32.111+00:00
+I expect Look to tell me what is around the garden without moving my character.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-008.png
+
+2026-12-05T06:57:39.037+00:00
+I expect the gold wheat five tiles west of this cut row to show a different condition.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-009.png
+
+2026-12-05T06:57:45.141+00:00
+I see only Esc Leave Look, but I expect Enter on the focused ripe row may open its actions.
+Keys requested: enter
+Keys sent: enter
+Frame view-010.png (published)
+
+2026-12-05T06:57:49.299+00:00
+I infer harvest needs me on or beside the row and will not collect it from here. I expect moving the highlight onto examine to show whether I can inspect it here.
+Keys requested: down
+Keys sent: down
+Frame view-011.png (published)
+
+2026-12-05T06:57:55.219+00:00
+Before selecting anything: [20,3] is labeled ripe, with my character still on the road at [40,12]. The harvest highlight says Stand on or beside the row to gather by hand. I infer I cannot harvest here, although the option looks active. Examine has no details and no range restriction shown. I expect it to work at this distance because I can already see the row, but the menu never says so. Everything here sounds like going back to the other contents at the cursor.
+
+2026-12-05T06:57:58.264+00:00
+I expect Enter on examine to describe the row immediately with me still on the road.
+Keys requested: enter
+Keys sent: enter
+Frame view-012.png (published)
+
+2026-12-05T06:58:03.140+00:00
+I expect Esc Back to return to the row actions so I can check what the distance restriction does.
+Keys requested: esc
+Keys sent: esc
+Frame view-013.png
+
+2026-12-05T06:58:07.273+00:00
+Esc returned to Look with the same target. I expect opening the actions again and choosing harvest from the road to refuse and leave the row ripe.
+Keys requested: enter enter
+Keys sent: enter
+Frame view-014.png (published)
+
+2026-12-05T06:58:11.542+00:00
+I expect Enter on the highlighted harvest to refuse because I am still on the road, with no crop collected.
+Keys requested: enter
+Keys sent: enter
+Frame view-015.png (published)
+
+2026-12-05T06:58:15.647+00:00
+I expect Esc to release the Look cursor so I can start walking west along the road.
+Keys requested: esc
+Keys sent: esc
+Frame view-016.png
+
+2026-12-05T06:58:19.663+00:00
+I expect to walk west on the packed road and stay south of the marks around the crops.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-017.png
+
+2026-12-05T06:58:24.249+00:00
+I expect the road to remain open for another five steps west; I am watching for any threat moving out from the field.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-018.png
+
+2026-12-05T06:58:31.137+00:00
+I expect five more road steps to put me southeast of the same [20,3] plant and farther from the creatures above the road.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-019.png
+
+2026-12-05T06:58:37.899+00:00
+I expect five diagonal steps to put me in the field a few squares southeast of [20,3].
+Keys requested: kp7 kp7 kp7 kp7 kp7
+Keys sent: kp7 kp7 kp7 kp7 kp7
+Frame view-020.png
+
+2026-12-05T06:58:44.829+00:00
+I expect three northwest steps to leave me diagonally beside the same ripe row. I will be close enough if beside includes diagonals.
+Keys requested: kp7 kp7 kp7
+Keys sent: kp7 kp7 kp7
+Frame view-021.png
+
+2026-12-05T06:58:50.651+00:00
+The focus now says C then Y: menu / harvest. I expect C to prompt me for the row direction.
+Keys requested: c
+Keys sent: c
+Frame view-022.png (published)
+
+2026-12-05T06:58:56.438+00:00
+I expect choosing northwest to open the actions for the ripe row at [20,3].
+Keys requested: kp7
+Keys sent: kp7
+Frame view-023.png (published)
+
+2026-12-05T06:59:00.705+00:00
+I expect Enter on harvest to gather emberwheat in hand and leave a cut row. I have no sign yet of anything threatening me.
+Keys requested: enter
+Keys sent: enter
+Frame view-024.png (published)
+
+2026-12-05T06:59:05.433+00:00
+I expect local Look northwest to confirm that the gold plant changed to a cut row after the log reported one packed.
+Keys requested: l
+Keys sent: l
+Frame view-025.png
+
+2026-12-05T06:59:10.976+00:00
+I expect the exact [20,3] tile to read cut emberwheat row.
+Keys requested: kp7
+Keys sent: kp7
+Frame view-026.png (published)
+
+2026-12-05T06:59:15.116+00:00
+I expect Esc to leave my character in ordinary movement beside the harvested row.
+Keys requested: esc
+Keys sent: esc
+Frame view-027.png
+
+2026-12-05T06:59:23.635+00:00
+Examining from [40,12] worked; the panel depicted the ripe heads, described gathering and remaining stubble, and typed the object as Terrain. Esc Back returned to the Look cursor. Choosing harvest from the same distance gave ripe emberwheat row is out of reach. The plant stayed bright. Walked five-plus west on the road and then northwest through the rows. From [21,4] the directional hint C then Y: menu / harvest appeared. C asked for a direction or . for underfoot. KP7 opened the row menu, also offering build campfire. Enter on harvest logged You gather the grain: 1 packed, 0 left on the cut row. Weight increased 12 to 13. Gold heads disappeared. Look verified [20,3] cut emberwheat row. No threat, logged attack, or health loss (40/40). Returned to ordinary movement at [21,4] without a manual save.
+
+Coordinator receipt. F5 saved this directed copy at turn 350 and 40/40 HP. The standalone was closed and its previous private profile restored.
