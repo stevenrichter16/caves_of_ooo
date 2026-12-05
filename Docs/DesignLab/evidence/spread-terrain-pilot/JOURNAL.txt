@@ -1,0 +1,171 @@
+Sill to Gantry · two directed map journeys
+
+Seeds 42 and 73 were selected before looking at their new terrain. I will choose Classic on each new-game screen, walk or use the ordinary world map to reach Sill, then travel northwest toward Gantry. I want a usable line through the country. At Sill I will inspect my alternatives and write down what the map suggests before descending. I will also save, leave Play and Continue in a fresh session during each journey.
+
+This is developer-guided play. I know the destination, the controls and the proposed purpose of the indicators. The seed is the only world-generation setting supplied by the verification harness. I choose the build and give ordinary keyboard inputs one at a time. An unrelated seed 333 was used to check the keyboard and save transport on the earlier build.
+
+00:36:34Z | Seed 42 | Screen: seed-42/01-first-map.png
+
+00:36:46Z | Seed 42 | Screen: seed-42/02-sill-look.png
+
+00:36:55Z | Seed 42 | I chose Classic and reached Sill from the starting field. Looking at my tile says river and road. I expect both in the village, though the map does not tell me which way the water goes.
+
+00:36:57Z | Seed 42 | Screen: seed-42/03-sill-ground.png
+
+00:37:04Z | Seed 42 | In Sill I landed beside walls, hedges, and what looks like a dark band curling west. Water is visible farther south. I will use Look to compare the west and northwest approaches to Gantry.
+
+00:37:06Z | Seed 42 | Screen: seed-42/04-west-option.png
+
+00:37:11Z | Seed 42 | Screen: seed-42/05-northwest-option.png
+
+00:37:15Z | Seed 42 | Screen: seed-42/06-north-option.png
+
+00:37:21Z | Seed 42 | West lists river, wetland, woodland and fields. Northwest lists woods and fields. North lists wetland, fields and a road. I will go north first because I expect a road I can actually walk through the wetland, even though northwest would be shorter. I cannot tell the road's direction from these marks.
+
+00:37:23Z | Seed 42 | Screen: seed-42/07-north-ground.png
+
+00:37:30Z | Seed 42 | I arrived standing in water. A broad diagonal strip divides the reed-covered wet ground and the field lies west of it. I want to walk to the strip and check its surface before trusting it farther north.
+
+00:37:33Z | Seed 42 | Screen: seed-42/08-walk-to-strip.png
+
+00:37:40Z | Seed 42 | Five steps west put me at [35,12]. Look says packed road; there is open water to either side and rows of crops to the west. The road marker paid off. I will save on it and try to pick it up again after Continue.
+
+00:37:40Z | Seed 42 | Screen: seed-42/09-save-on-road.png
+
+00:37:48Z | Seed 42 | Screen: seed-42/10-continue-on-road.png
+
+00:37:55Z | Seed 42 | Fresh Continue put me back on packed road at [35,12], with the same field and diagonal road. I will check ahead toward Gantry.
+
+00:37:57Z | Seed 42 | Screen: seed-42/11-overview.png
+
+00:38:03Z | Seed 42 | Screen: seed-42/12-road-ahead.png
+
+00:38:10Z | Seed 42 | The full overview shows the distant settlement markers. In the closer map the tile northwest [39,11] says wetland and road. I want to stay with the strip of firm ground and see if a cell without the fields mark looks different.
+
+00:38:16Z | Seed 42 | Screen: seed-42/13-road-ahead-ground.png
+
+00:38:29Z | Seed 42 | This landing put me directly on packed road, bending west across reeds. A few crop-like rows still appear at the lower edge despite no fields label. I take the mark to mean a substantial field rather than a guarantee that every unmarked tile is bare of crops. The road leads west on this screen, so I will aim west toward the settlement.
+
+00:38:32Z | Seed 42 | Screen: seed-42/14-gantry-map.png
+
+00:38:36Z | Seed 42 | Two tiles west is Gantry village, marked road. I expect a settlement approach and will look for a landmark I can recognize again.
+
+00:38:38Z | Seed 42 | Screen: seed-42/15-gantry-arrival.png
+
+00:38:45Z | Seed 42 | Screen: seed-42/16-gantry-look.png
+
+00:38:51Z | Seed 42 | Gantry's central lanes and wooden buildings are visible. I looked southeast at [40,12] and identified a well. I will save here and check whether the map remembers it.
+
+00:38:52Z | Seed 42 | Screen: seed-42/17-gantry-save.png
+
+00:39:12Z | Seed 42 | Screen: seed-42/18-revised-gantry-memory.png
+
+00:39:20Z | Seed 42 | After exiting and reopening with the larger-symbol revision, Continue returned me to Gantry. On the map at Gantry, Look now says 'Seen here: well.' The terrain symbols are visible in separate slots within a cell. I will inspect the same four-factor tile west of Sill again.
+
+00:39:23Z | Seed 42 | Screen: seed-42/19-revised-west-option.png
+
+00:39:31Z | Seed 42 | On the mixed tile the blue waves, green reeds and tree are now readable within its border. Look adds fields as the fourth property. The third picture alone would not have told me about fields. The squares have the same symbol positions on their neighbors.
+
+00:39:32Z | Seed 42 | Screen: seed-42/20-revised-compact.png
+
+00:39:53Z | Seed 73 | Screen: seed-73/01-sill-map.png
+
+00:39:59Z | Seed 73 | Fresh Classic start. I returned to Sill; the town is in the same place and shows river and road. I expect a village with access to water. I will check its approaches before choosing my route to Gantry.
+
+00:40:01Z | Seed 73 | Screen: seed-73/02-sill-ground.png
+
+00:40:08Z | Seed 73 | Screen: seed-73/03-west-option.png
+
+00:40:15Z | Seed 73 | Screen: seed-73/04-northwest-option.png
+
+00:40:20Z | Seed 73 | Screen: seed-73/05-north-option.png
+
+00:40:26Z | Seed 73 | West looks like river, wetland and woodland. North has wetland, fields and road, and this time northwest also has wetland, fields and road. The road symbol gives me no reason to take the extra north step. I will take the direct northwest diagonal to Gantry and look for a firm strip and cultivation among the reeds.
+
+00:40:28Z | Seed 73 | Screen: seed-73/06-northwest-ground.png
+
+00:40:37Z | Seed 73 | I landed on grass rather than in water. There are crops to the southwest and a road bending through marsh to the north. I will follow the northbound road on foot until the next chunk, then turn west toward Gantry.
+
+00:40:39Z | Seed 73 | Screen: seed-73/07-northwest-walk.png
+
+00:40:47Z | Seed 73 | Screen: seed-73/08-across-wetland.png
+
+00:40:54Z | Seed 73 | Look says water at [39,4]. I had cut the road's bend too closely; I will move east to the darker strip before crossing the north edge. The markers told me there was a route, but I still had to read the ground to stay on it.
+
+00:40:58Z | Seed 73 | Screen: seed-73/09-north-edge.png
+
+00:41:05Z | Seed 73 | A marlback scrabbler and a sari-snake caught me near the edge. I have 31/40 HP. I am on packed road at [42,0]. I will cross north now to get away; I expect to arrive on the continuation of this same road.
+
+00:41:05Z | Seed 73 | Screen: seed-73/10-across-boundary.png
+
+00:41:12Z | Seed 73 | The very next step took me from [42,0] packed road to [42,24] packed road in the next chunk. I can see the road curling left through cultivated ground away from the water. I will save at 31 HP and resume here.
+
+00:41:13Z | Seed 73 | Screen: seed-73/11-save-after-crossing.png
+
+00:41:20Z | Seed 73 | Screen: seed-73/12-continue-after-crossing.png
+
+00:41:36Z | Seed 73 | Fresh Continue preserved [42,24], 31 HP, the packed road, the field and the marsh. I will take the map from here rather than risk another long exposed walk. I want to enter Gantry with the gear I have.
+
+00:41:37Z | Seed 73 | Screen: seed-73/13-final-approach.png
+
+00:41:42Z | Seed 73 | Screen: seed-73/14-gantry-map.png
+
+00:41:48Z | Seed 73 | Gantry is two map steps west. Its cell names the village and marks road, with no remembered landmark yet. I expect to arrive inside the same town, though I do not know which part of it I will land in.
+
+00:41:50Z | Seed 73 | Screen: seed-73/15-gantry-arrival.png
+
+00:41:58Z | Seed 73 | Screen: seed-73/16-look-at-well.png
+
+00:41:59Z | Seed 73 | Screen: seed-73/17-gantry-save.png
+
+00:42:17Z | Seed 73 | Screen: seed-73/18-final-occupied-detail.png
+
+00:42:25Z | Seed 73 | Screen: seed-73/19-final-occupied-overview.png
+
+00:42:34Z | Seed 73 | I reached Gantry alive at 31 HP. I looked at its well, saved, exited and chose Continue on the final build. On the town's map cell I can see myself inside the cursor, the small settlement mark, the road symbol, and 'Seen here: well'. Pressing V with Look open shows the full map with the same tile selected. I would keep the road information because it changed my first step from Sill in both journeys. I relied on Look for full names; with the large overview I mainly used the map to find the destination.
+
+00:50:06Z | Seed 42 | Screen: seed-42/21-candidate-continue.png
+
+00:50:30Z | Seed 42 | The saved game on d2b2564d3 reopened on the Gantry world-map tile with 40 HP and Seen here: well. I checked its neighboring Spread tiles in Look. West of Sill still lists four factors including fields.
+
+00:50:53Z | Seed 42 | Screen: seed-42/22-controls-terrain-legend.png
+
+00:50:53Z | Seed 42 | F1 opens a five-page field-notes reader. On page five I found the shape meanings, the wording that they can occur anywhere in the chunk, and the reminder to use Look for the full list.
+
+00:51:07Z | Seed 73 | Screen: seed-73/20-candidate-continue.png
+
+00:51:31Z | Seed 73 | Screen: seed-73/21-road-on-chosen-cell.png
+
+00:51:31Z | Seed 73 | On d2b2564d3, Continue returned me to Gantry at 31 HP with the well remembered. Look still gives my original northwest choice wetland, fields and road. Here the small twin-track road occupies its own position alongside the other marks.
+
+01:02:29Z | Seed 42 | Screen: seed-42/23-release-continue-detail.png
+
+01:02:29Z | Seed 42 | Screen: seed-42/24-release-overview.png
+
+01:02:37Z | Seed 42 | Screen: seed-42/25-release-enter-gantry.png
+
+01:02:37Z | Seed 42 | On release candidate a3e5410cd, continuing the original 40 HP traveler again showed Gantry and the remembered well. V showed the full world and returned to the same selection. Descending placed me on grass at [39,11], with the well one square southeast inside the same square of streets.
+
+01:02:51Z | Seed 73 | Screen: seed-73/22-release-continue-detail.png
+
+01:02:51Z | Seed 73 | Screen: seed-73/23-release-overview.png
+
+01:03:01Z | Seed 73 | Screen: seed-73/24-release-enter-gantry.png
+
+01:03:01Z | Seed 73 | On a3e5410cd the original injured traveler still had 31 HP in Gantry and Seen here: well. Switching to overview and back held the same cell. Entering brought me back to the square one diagonal from the well.
+
+01:03:26Z | Seed 42 | Screen: seed-42/26-fresh-release-north-map.png
+
+01:03:26Z | Seed 42 | Final-source reproduction on a separate fresh Classic character. From Sill the north option names wetland, fields, road. I am retracing the original 42 choice; I expect the wet landing, road west and crop rows seen on the first trip.
+
+01:03:34Z | Seed 42 | Screen: seed-42/27-fresh-release-north-ground.png
+
+01:03:34Z | Seed 42 | I landed on water at [40,12]. The diagonal firm strip ran to my west, with the little cultivated rows farther west. The original wet-approach picture and this newly generated tile agree where it matters for the route.
+
+01:03:52Z | Seed 73 | Screen: seed-73/25-fresh-release-northwest-map.png
+
+01:03:52Z | Seed 73 | Final-source reproduction on another fresh Classic character. The direct northwest option again shows wetland, fields and road. I will descend there, expecting the grass landing, cultivation to the southwest and the track bending north.
+
+01:04:01Z | Seed 73 | Screen: seed-73/26-fresh-release-northwest-ground.png
+
+01:04:01Z | Seed 73 | This new world also landed me on grass at [40,12], with the field strips southwest and the curving band through the marsh to the north. It is the different approach I chose in the first seed 73 journey. I saved the replay here.

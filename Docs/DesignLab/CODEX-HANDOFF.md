@@ -147,6 +147,10 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder result · Sill wilderness map pilot
+
+Two preregistered seeds sent the guided traveler out of Sill by different routes. Seed 42 rewarded a detour north to find firm ground. Seed 73 offered a shorter northwest road that the traveler later followed across the chunk boundary while wounded. Both reached Gantry and resumed there with the well remembered. Final gameplay revision `a3e5410cd` passed 67 native cases and a 125-seed visit-order and Continue replay. Extend the experiment to one adjoining region with established crossings. Before a world-wide rollout, give an unfamiliar player the map at Sill and see whether they choose a route and find the promised ground without a legend prompt. [Two journeys, screenshots and first-person journal](evidence/spread-terrain-pilot/README.md) · [Rules, save compatibility and verification](evidence/spread-terrain-pilot/RULES.md)
+
 ## Active builder campaign · DL-024
 
 The owner authorized development on the existing lab branch at outing 50. The 20-minute builder continues [the campaign register and next verification](DL-024.md). The frozen study has its own resume point and protected save. DL-023 remains paused. Finish an active slice before polling issue 14, reconcile applicable guidance, and publish verified progress.
