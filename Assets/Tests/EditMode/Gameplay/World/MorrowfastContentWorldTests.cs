@@ -468,6 +468,87 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SpareStoolOffersTheMoveOnlyForFarrasUnfinishedWork()
+        {
+            var stool = Approach("guest-stool-south");
+            InventoryAction Work() => WorldInteractionSystem.GatherCellActions(stool, zone.GetEntityCell(stool), player)
+                .SingleOrDefault(row => row.Name == "MoveSupperStool");
+            Assert.IsNull(Work());
+            Assert.IsTrue(Talk("farra-sprig", "accept-supper"));
+            Approach("guest-stool-south");
+            Assert.AreEqual(MorrowfastQuests.MoveStoolCommand, Work()?.Command);
+            var resident = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            resident.SetTag("AllowIdleBehavior");
+            var reserved = IdleQueryEvent.QueryOffer(stool, resident);
+            Assert.IsNotNull(reserved);
+            Assert.AreEqual("supper-stool-in-use", Work()?.DisabledCode);
+            Assert.IsFalse(MorrowfastQuests.TryWorldAction(stool, player, zone, MorrowfastQuests.MoveStoolCommand, out int cost));
+            Assert.Zero(cost);
+            reserved.Cleanup(null);
+            Assert.IsTrue(MorrowfastQuests.TryWorldAction(stool, player, zone, MorrowfastQuests.MoveStoolCommand, out cost));
+            Assert.AreEqual(1000, cost);
+            Approach("guest-stool-south");
+            Assert.IsNull(Work());
+            Assert.IsTrue(Talk("farra-sprig", "report-supper"));
+            Approach("guest-stool-south");
+            Assert.IsNull(Work());
+        }
+
+        [Test]
+        public void ContinueReleasesAnOrphanedStoolAndKeepsActualPlayerAndResidentSeats()
+        {
+            manager.SetActiveZone(zone);
+            var spare = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-south");
+            var east = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-east");
+            var west = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-west");
+            Assert.IsTrue(zone.MoveEntity(player, 30, 11));
+            Assert.IsTrue(InventorySystem.PerformAction(player, east, PlayerSeatService.SitCommand, zone));
+            var resident = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            resident.SetTag("AllowIdleBehavior");
+            Assert.IsTrue(zone.MoveEntity(resident, 28, 11));
+            var offer = IdleQueryEvent.QueryOffer(west, resident);
+            Assert.IsNotNull(offer);
+            new DelegateGoal(offer.Action) { ParentBrain = resident.GetPart<BrainPart>() }.TakeAction();
+            Assert.AreSame(west, resident.GetEffect<SittingEffect>()?.Furniture);
+            spare.GetPart<ChairPart>().Occupied = true;
+            Assert.IsTrue(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory));
+            Assert.IsTrue(spare.GetPart<ChairPart>().Occupied, "Revisiting a live zone cannot cancel a reservation.");
+
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var room = loaded.ZoneManager.ActiveZone;
+            var free = MorrowfastSceneRuntime.FindOwner(room, "guest-stool-south");
+            var playerSeat = MorrowfastSceneRuntime.FindOwner(room, "guest-stool-east");
+            var residentSeat = MorrowfastSceneRuntime.FindOwner(room, "guest-stool-west");
+            Assert.IsFalse(free.GetPart<ChairPart>().Occupied);
+            Assert.AreSame(loaded.Player, playerSeat.GetPart<ChairPart>().Occupant);
+            Assert.AreSame(playerSeat, loaded.Player.GetEffect<SittingEffect>()?.Furniture);
+            Assert.IsTrue(residentSeat.GetPart<ChairPart>().Occupied);
+            Assert.AreSame(residentSeat, MorrowfastSceneRuntime.FindOwner(room, "north-guard-east").GetEffect<SittingEffect>()?.Furniture);
+            Assert.IsTrue(MovementSystem.TryMoveDetailed(loaded.Player, room, 1, 0).Moved);
+            Assert.IsTrue(InventorySystem.PerformAction(loaded.Player, free, PlayerSeatService.SitCommand, room));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ContinueKeepsAPossibleIdleClaimDuringTheWalkOrAtArrival(bool arrived)
+        {
+            manager.SetActiveZone(zone);
+            var stool = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-south");
+            var resident = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            resident.SetTag("AllowIdleBehavior");
+            var offer = IdleQueryEvent.QueryOffer(stool, resident);
+            Assert.IsNotNull(offer);
+            var brain = resident.GetPart<BrainPart>();
+            brain.PushGoal(new DelegateGoal(offer.Action, offer.Cleanup, offer.TargetX, offer.TargetY));
+            if (arrived) Assert.IsTrue(zone.MoveEntity(resident, offer.TargetX, offer.TargetY));
+            else brain.PushGoal(new MoveToGoal(offer.TargetX, offer.TargetY, 50));
+
+            var loaded = MorrowfastTestWorld.RoundTrip(manager, player, factory);
+            var room = loaded.ZoneManager.ActiveZone;
+            Assert.IsTrue(MorrowfastSceneRuntime.FindOwner(room, "guest-stool-south").GetPart<ChairPart>().Occupied);
+        }
+
+        [Test]
         public void LoadingAnOldMovedSupperStoolPreservesItsPlaceAndOpensItForSitting()
         {
             manager.SetActiveZone(zone);

@@ -16,6 +16,30 @@ namespace CavesOfOoo.Core
         private bool Clearable=>Spec!=null&&Spec.mutable&&Spec.kind!="npc"&&Spec.kind!="creature"&&Spec.kind!="door"&&Spec.kind!="roof"&&Spec.kind!="building-shell";
         private const string ServingInStove = "The stove is holding a serving for a guest.";
         private bool HoldsGuestServing => ComponentId == DryHemServingPart.StoveComponentId && DryHemServingPart.HasServingStock(ParentEntity);
+
+        public override void FinalizeLoad(SaveReader reader)
+        {
+            var stool = ParentEntity;
+            if (stool?.GetPart<ChairPart>() is not { Occupied: true, Occupant: null } chair
+                || Spec is not { kind: "stool", roomId: "dry-hem-guesthouse" }) return;
+            var zone = stool.SpatialZone;
+            var cell = zone?.GetEntityCell(stool);
+            if (cell == null || MorrowfastSceneRuntime.FindOwner(zone, ComponentId) != stool) return;
+
+            // The arrival/cancellation DelegateGoal is not written to a save. Only release
+            // a claim when neither an exact seated effect nor a possible arrival remains.
+            foreach (var actor in reader.LoadedEntities)
+            {
+                if (actor.GetEffect<SittingEffect>()?.Furniture == stool) return;
+                var brain = actor.GetPart<BrainPart>();
+                if (brain == null || actor.SpatialZone != zone || actor.HasTag("Player")) continue;
+                if (zone.GetEntityCell(actor) == cell) return;
+                foreach (var goal in brain.GetGoalsSnapshot())
+                    if (goal is MoveToGoal walk && walk.TargetX == cell.X && walk.TargetY == cell.Y) return;
+            }
+            chair.Occupied = false;
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if(e.ID=="GetInventoryActions")

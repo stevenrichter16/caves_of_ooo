@@ -46,6 +46,20 @@ namespace CavesOfOoo.Core
         private static bool Active(string quest) => StoryletPart.Current?.IsQuestActive(quest) == true;
         private static bool Available(string quest) => StoryletPart.Current != null && !Active(quest) && !StoryletPart.Current.IsQuestCompleted(quest);
         private static bool Flag(Entity actor, string key) => actor?.GetIntProperty(key) == 1;
+        private static bool SupperStoolWorkPending(Entity actor) => Active(SupperQuestId) && !Flag(actor, SupperMoved);
+
+        internal static void OfferStoolWork(Entity stool, Entity actor, InventoryActionList actions)
+        {
+            var zone = stool?.SpatialZone;
+            if (!SupperStoolWorkPending(actor) || !Present(stool, actor, zone)
+                || MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-south") != stool
+                || !MorrowfastSceneRuntime.WithinOwnerReach(actor, stool, zone)) return;
+            const string label = "move the spare stool onto clear floor";
+            if (stool.GetPart<ChairPart>()?.Occupied == true)
+                actions.AddDisabled("MoveSupperStool", label, "supper-stool-in-use", "This stool is in use or reserved.", 'm', 20);
+            else
+                actions.AddAction("MoveSupperStool", label, MoveStoolCommand, 'm', 20);
+        }
 
         public static bool CanConversation(Entity speaker, Entity actor, string command)
         {
@@ -166,7 +180,7 @@ namespace CavesOfOoo.Core
             }
             else if (command == MoveStoolCommand)
             {
-                if (id != "guest-stool-south" || !Active(SupperQuestId) || Flag(actor, SupperMoved)) return false;
+                if (id != "guest-stool-south" || !SupperStoolWorkPending(actor)) return false;
                 if (target.GetPart<ChairPart>()?.Occupied == true) { MessageLog.Add("The stool is in use."); return false; }
                 var from = zone.GetEntityPosition(target); bool moved = false;
                 // Runtime validates same room, actual authored floor, occupancy and reach for each candidate.
@@ -197,7 +211,7 @@ namespace CavesOfOoo.Core
                 actions.AddAction("LoudBell", "set a bare clapper (free)", MorrowfastQuests.LoudBellCommand, 'l', 20);
                 actions.AddAction("RingBell", "ring the watch bell", MorrowfastQuests.RingBellCommand, 'b', 19);
             }
-            if (ComponentId == "guest-stool-south") actions.AddAction("MoveSupperStool", "make room for supper", MorrowfastQuests.MoveStoolCommand, 'm', 20);
+            if (ComponentId == "guest-stool-south") MorrowfastQuests.OfferStoolWork(ParentEntity, e.GetParameter<Entity>("Actor"), actions);
             if (ComponentId == "guest-bed-west" || ComponentId == "guest-bed-east")
             {
                 actions.AddAction("RestGuest", "rest in the guest bed (free)", MorrowfastQuests.RestCommand, 's', 20);

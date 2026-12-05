@@ -33,8 +33,10 @@ namespace CavesOfOoo.Core
                     return Reject(actor, furniture, "not_on_seat", "Step onto the chair's tile to sit.");
                 if (!string.IsNullOrEmpty(chair.Owner) && chair.Owner != actor.ID && !actor.HasTag(chair.Owner))
                     return Reject(actor, furniture, "owned", "That chair is reserved for someone else.");
-                if (chair.Occupied || chair.Occupant != null || seated != null)
-                    return Reject(actor, furniture, "occupied", "That seat is already in use, or you are already sitting.");
+                if (seated != null)
+                    return Reject(actor, furniture, "occupied", "You are already sitting.");
+                if (chair.Occupied || chair.Occupant != null)
+                    return Reject(actor, furniture, "occupied", "That seat is in use or reserved.");
             }
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
