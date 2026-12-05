@@ -347,7 +347,7 @@ namespace CavesOfOoo.Rendering
             if (state != null)
                 foreach (var coating in state.Coatings)
                     if (coating.Id == "water" && coating.Turns == ZoneTileState.Permanent)
-                        return new Color32(86, 142, 124, 255);
+                        return new Color32(28, 134, 149, 255);
             return ink;
         }
 

@@ -106,12 +106,20 @@ namespace CavesOfOoo.Tests
             Place("RoadStone", 40, 12, false);
             Place("Tree", 12, 0, true, actor: true);
             surface.GetCell(13, 0).Explored = true;
+            for (int x = 20; x <= 22; x++) surface.GetCell(x, 0).Explored = true;
+            surface.TileState.WriteCoating(20, 0, "water", ZoneTileState.Permanent);
+            surface.TileState.WriteCoating(21, 0, "water", ZoneTileState.Permanent);
+            Place("Reeds", 21, 0, true);
+            surface.TileState.WriteCoating(22, 0, "water", 3);
             var paper = new Color32[96 * 48];
             var brush = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.SpreadMapSymbols")
                 .GetMethod("DrawExploredSurface", BindingFlags.Static | BindingFlags.NonPublic);
             brush.Invoke(null, new object[] {paper, surface, (Color32)Color.gray});
             Assert.AreEqual(new Color32(214,186,130,255), paper[47 * 96], "Northwest road");
             Assert.AreEqual(new Color32(80,157,184,255), paper[95], "Southeast pool");
+            Assert.AreEqual(new Color32(28,134,149,255), paper[47 * 96 + 24], "Permanently wet bank");
+            Assert.AreEqual(new Color32(86,142,124,255), paper[47 * 96 + 25], "Reeds remain visible over wet ground");
+            Assert.AreEqual(paper[47 * 96 + 15], paper[47 * 96 + 26], "Temporary water does not change the drawing");
             Assert.AreEqual(default(Color32), paper[24 * 96 + 48], "Unseen road");
             Assert.AreEqual(paper[47 * 96 + 15], paper[47 * 96 + 14], "An actor must leave the land ink unchanged.");
         }
