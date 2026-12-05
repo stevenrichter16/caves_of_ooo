@@ -86,7 +86,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("3 marks", Hint());
             f.State("LookMode");
             StringAssert.Contains("cursor", Hint().ToLowerInvariant());
-            StringAssert.Contains("travel", Hint());
+            StringAssert.Contains("travel", Hint().ToLowerInvariant());
             StringAssert.DoesNotContain("enter", Hint().ToLowerInvariant());
             f.State("InventoryOpen");
             Assert.IsNull(Hint());

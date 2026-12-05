@@ -110,6 +110,31 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void FieldSignpostAndChartLookUseTheSameCinderholdAddress()
+        {
+            var field = new Zone(WorldMap.ToZoneID(6, 7));
+            Assert.True(zone.TryTransferEntityTo(player, field, 10, 10));
+            Assert.True(zone.TryTransferEntityTo(sign, field, 11, 10));
+            zone = field;
+            manager.SetActiveZone(zone);
+            StringAssert.Contains("Cinderhold (6,6)", Examine());
+            var local = LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            StringAssert.StartsWith("[11,10] ", local.Header);
+
+            Zone chart = manager.GetZone(WorldMap.WorldMapZoneID);
+            var (x, y) = WorldMap.WorldCellToZoneCell(6, 6);
+            Assert.AreEqual((36, 9), (x, y));
+            var looked = LookQueryService.BuildSnapshot(player, chart, x, y);
+            StringAssert.StartsWith("[6,6] ", looked.Header);
+            Assert.AreEqual((x, y), (looked.X, looked.Y), "Actions retain the actual map tile.");
+            Assert.AreSame(chart.GetCell(x, y), looked.Cell);
+            var margin = LookQueryService.BuildSnapshot(player, chart, 0, 0);
+            Assert.AreEqual("Outside the world map", margin.Header);
+            Assert.IsNull(margin.PrimaryEntity);
+            Assert.IsEmpty(margin.DetailLines);
+        }
+
+        [Test]
         public void CardinalDirectionsAndEqualDistanceTies_AgreeWithMapAxes()
         {
             UseCardinalDestinations();

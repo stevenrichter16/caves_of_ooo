@@ -177,6 +177,14 @@ namespace CavesOfOoo.Rendering
             return text.ToString();
         }
 
-        private static string RoutePointText(RecordedRoutePoint point) => $"{point.ZoneId} ({point.X}, {point.Y})";
+        private static string RoutePointText(RecordedRoutePoint point)
+        {
+            if (Core.WorldMap.IsWorldMapZoneID(point.ZoneId))
+            {
+                string address = Core.WorldMap.CellCoordinateLabel(point.ZoneId, point.X, point.Y);
+                return address == null ? "World map" : "World map " + address;
+            }
+            return $"{point.ZoneId} ({point.X}, {point.Y})";
+        }
     }
 }

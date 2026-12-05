@@ -15,12 +15,17 @@ namespace CavesOfOoo.Core
 
         internal static LookSnapshot BuildSnapshot(Entity player, Zone zone, int x, int y, bool includeFishActivity)
         {
+            string address = WorldMap.CellCoordinateLabel(zone?.ZoneID, x, y);
+            if (address == null)
+                return new LookSnapshot(x, y, "Outside the world map", "There is nothing there.",
+                    System.Array.Empty<string>(), null, null);
+
             if (zone == null || !zone.InBounds(x, y))
             {
                 return new LookSnapshot(
                     x,
                     y,
-                    "[" + x + "," + y + "] out of bounds",
+                    address + " out of bounds",
                     "There is nothing there.",
                     new List<string>(),
                     null,
@@ -35,7 +40,7 @@ namespace CavesOfOoo.Core
                 return new LookSnapshot(
                     x,
                     y,
-                    "[" + x + "," + y + "] empty ground",
+                    address + " empty ground",
                     "There is nothing there.",
                     new List<string>(),
                     null,
@@ -44,8 +49,8 @@ namespace CavesOfOoo.Core
 
             List<Entity> visibleObjects = GetVisibleObjects(cell);
             string header = primary != null
-                ? "[" + x + "," + y + "] " + primary.GetDisplayName()
-                : "[" + x + "," + y + "] empty ground";
+                ? address + " " + primary.GetDisplayName()
+                : address + " empty ground";
 
             string summary = BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();

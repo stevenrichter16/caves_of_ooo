@@ -375,6 +375,18 @@ namespace CavesOfOoo.Core
             return (worldX + WorldMapXOffset, worldY + WorldMapYOffset);
         }
 
+        /// <summary>A player-facing coordinate. Chart cells use the same address as
+        /// village signposts. The unplayable margin has no chart address.</summary>
+        public static string CellCoordinateLabel(string zoneID, int x, int y)
+        {
+            if (IsWorldMapZoneID(zoneID))
+            {
+                (x, y) = ZoneCellToWorldCell(x, y);
+                if (x < 0) return null;
+            }
+            return $"[{x},{y}]";
+        }
+
         /// <summary>
         /// Translate a zone cell coordinate on the world-map zone into
         /// the logical world-map coordinate (0..19). Returns (-1, -1)
