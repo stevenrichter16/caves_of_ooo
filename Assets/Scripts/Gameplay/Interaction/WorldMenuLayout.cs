@@ -229,7 +229,7 @@ namespace CavesOfOoo.Core
         {
             FuelFire => "Choose which fuel to add and how much.",
             DistilBrine => "Choose the flasks and whether to keep the brine crust.",
-            LacquerGear => "Each tier uses one pitchpod resin and adds one armor while worn.",
+            LacquerGear => "One resin per tier. Highlight a piece to see which hits its lacquer would protect against.",
             SetBowerSign => "Use one glow-quartz to mark a piece. It gives +5 Bower regard while worn.",
             DryGear => "Choose a wet item to dry beside the fire.",
             PickupPlan => "Choose where a buyer will collect the output.",

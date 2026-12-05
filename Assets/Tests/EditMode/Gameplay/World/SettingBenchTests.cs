@@ -131,6 +131,78 @@ namespace CavesOfOoo.Tests
 
         // ── lacquer ──
 
+        [Test]
+        public void TheDaggerOnlyTravelerCanSeeTheMissingArmorBeforeLeavingForResin()
+        {
+            var bench = StandingBench();
+            Regard(8);
+            var dagger = Carry("Dagger");
+            Assert.True(InventorySystem.Equip(Actor, dagger));
+
+            var rows = Rows(bench);
+            Assert.That(rows.Single(row => row.DisabledCode == "need-armor").DisabledReason,
+                Does.Contain("cap or buckler").And.Contain("pitchpod resin"));
+            Assert.That(rows.Single(row => row.DisabledCode == "short-quartz").Key, Is.EqualTo('s'));
+            Assert.True(Zone.MoveEntity(Actor, 15, 10));
+            Assert.That(Read(bench), Does.Contain("no piece to lacquer").And.Contain("cap or buckler"));
+            var cap = Carry("LeatherCap");
+            Assert.That(Read(bench), Does.Contain(cap.GetDisplayName()).And.Not.Contain("no piece"));
+            Assert.True(ItemEnhancing.Apply(cap, "EnhancementLacquered"));
+            Assert.That(Read(bench), Does.Contain("Bring another piece").And.Not.Contain("no piece"));
+        }
+
+        [Test]
+        public void WornCloakAndCarriedCapQuoteTheirNormalCoverageBeforePayment()
+        {
+            var bench = StandingBench();
+            Regard(8);
+            var cap = Carry("LeatherCap");
+            var cloak = Carry("Cloak");
+            Assert.True(InventorySystem.Equip(Actor, cloak));
+            var shortQuote = Rows(bench).Single(row => row.Command.EndsWith(Lacquer(cloak, 1)));
+            Assert.That(shortQuote.DisabledReason, Does.Contain("1 pitchpod resin").And.Contain("your back")
+                .And.Contain("no normal hit location").And.Contain("permanent"));
+            Give("PitchpodResin", 1);
+            var rows = Rows(bench);
+            Assert.That(rows.Single(row => row.Command == Lacquer(cloak, 1)).Hint,
+                Does.Contain("Worn here").And.Contain("no normal hit location"));
+            Assert.That(rows.Single(row => row.Command == Lacquer(cap, 1)).Hint,
+                Does.Contain("auto-equipped").And.Contain("hits to your head"));
+            Assert.AreEqual(1, Got("PitchpodResin"));
+            var head = Actor.GetPart<Body>().GetPartsByType("Head").Single();
+            int before = CombatSystem.GetPartAV(Actor, head);
+            Assert.True(Act(bench, Lacquer(cap, 1)));
+            Assert.AreEqual(before, CombatSystem.GetPartAV(Actor, head));
+            Assert.True(InventorySystem.Equip(Actor, cap));
+            Assert.AreEqual(before + cap.GetPart<ArmorPart>().AV, CombatSystem.GetPartAV(Actor, head));
+            Assert.AreEqual(2, cap.GetPart<ArmorPart>().AV);
+        }
+
+        [Test]
+        public void MultiSlotCoverageUsesTheWearersCurrentAnatomyAndTheActualWornSlots()
+        {
+            var bench = StandingBench();
+            Regard(8);
+            Give("PitchpodResin", 1);
+            var cloak = Carry("Cloak");
+            cloak.GetPart<EquippablePart>().UsesSlots = "Back,Head";
+            string Hint() => Rows(bench).Single(row => row.Command == Lacquer(cloak, 1)).Hint;
+            Assert.That(Hint(), Does.Contain("auto-equipped").And.Contain("hits to your head"));
+            Assert.True(InventorySystem.Equip(Actor, cloak));
+            var body = Actor.GetPart<Body>();
+            var back = body.GetPartsByType("Back").Single();
+            var head = body.GetPartsByType("Head").Single();
+            Assert.AreSame(cloak, back._Equipped);
+            Assert.AreSame(cloak, head._Equipped);
+            back.TargetWeight = 5;
+            string both = Hint();
+            Assert.That(both, Does.Contain("Worn here").And.Contain("head").And.Contain("back"));
+            head.Abstract = true;
+            Assert.That(Hint(), Does.Contain("hits to your back").And.Not.Contain("head"));
+            foreach (var part in body.GetParts()) part.TargetWeight = 0;
+            Assert.That(Hint(), Does.Contain("Coverage depends").And.Not.Contain("no normal hit location"));
+        }
+
         [Test] public void LacquerCostsATierInResinAndAddsThatMuchArmorWornOrNot()
         {
             var bench = StandingBench(); var armor = Carry("LeatherArmor"); Give("PitchpodResin", 4); Regard(18); Assert.True(InventorySystem.Equip(Actor, armor)); int before = armor.GetPart<ArmorPart>().AV;

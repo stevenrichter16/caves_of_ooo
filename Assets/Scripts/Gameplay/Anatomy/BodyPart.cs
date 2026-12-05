@@ -60,6 +60,7 @@ namespace CavesOfOoo.Core.Anatomy
         public int RequiresLaterality = Laterality.ANY;
         public int Mobility;
         public int TargetWeight;
+        public bool IsNormalHitLocation => !Abstract && TargetWeight > 0;
         public int Flags = FLAG_CONTACT; // Contact is default on in Qud
         public int Position = -1;
 

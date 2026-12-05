@@ -1661,8 +1661,7 @@ namespace CavesOfOoo.Core
 
             for (int i = 0; i < parts.Count; i++)
             {
-                if (parts[i].Abstract) continue;
-                if (parts[i].TargetWeight <= 0) continue;
+                if (!parts[i].IsNormalHitLocation) continue;
                 totalWeight += parts[i].TargetWeight;
             }
 
@@ -1673,8 +1672,7 @@ namespace CavesOfOoo.Core
 
             for (int i = 0; i < parts.Count; i++)
             {
-                if (parts[i].Abstract) continue;
-                if (parts[i].TargetWeight <= 0) continue;
+                if (!parts[i].IsNormalHitLocation) continue;
                 cumulative += parts[i].TargetWeight;
                 if (roll < cumulative)
                     return parts[i];
