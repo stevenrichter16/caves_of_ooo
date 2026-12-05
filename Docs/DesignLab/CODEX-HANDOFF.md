@@ -147,6 +147,10 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Active builder campaign · DL-025
+
+The owner commissioned the full Gantry–Cinderhold journey, through saved return and recognition of the crossing on foot. The two registered final new-world seeds are 84 and 137. The current chat owns the separate verification Editor. DL-024 and its scheduled builder remain paused. [Campaign and resume point](DL-025.md)
+
 ## Builder result · Full-world chart and Cinderhold approaches
 
 The detailed chart now shows all 20 × 20 cells with 96 × 48 pixel tile artwork. The compact chart remains available with V. New worlds add four seed-driven wilderness cells linking Gantry’s north and west approaches to Cinderhold. Existing characters get the chart and retain their saved geography.
