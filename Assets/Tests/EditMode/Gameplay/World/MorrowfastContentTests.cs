@@ -198,6 +198,40 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(MorrowfastQuests.TryConversation(s.speaker, s.player, "report-return"));
         }
 
+        private static Entity TalkToResident(MorrowfastStartFixture f, string id)
+        {
+            ConversationManager.EndConversation();
+            SettlementRuntime.ActiveZone = f.Zone;
+            var resident = MorrowfastSceneRuntime.FindOwner(f.Zone, id);
+            var at = MorrowfastTestWorld.Approach(f.Zone, f.Player, resident);
+            if (f.Zone.GetEntityPosition(f.Player) != at)
+                Assert.True(f.Zone.MoveEntity(f.Player, at.x, at.y));
+            Assert.True(ConversationManager.StartConversation(resident, f.Player), id);
+            return resident;
+        }
+
+        private static bool OffersTopic(string target) =>
+            ConversationManager.VisibleChoices.Any(choice => choice.Target == target);
+
+        private static bool OffersReturnAction(string command) =>
+            ConversationManager.VisibleChoices.Any(choice => choice.GetAction("MorrowfastAction") == command);
+
+        private static void ChooseVisible(Predicate<ChoiceData> match, string description)
+        {
+            var choices = ConversationManager.VisibleChoices.ToList();
+            int index = choices.FindIndex(match);
+            Assert.GreaterOrEqual(index, 0, description + " missing from " + ConversationManager.CurrentNode?.ID);
+            string target = choices[index].Target;
+            ConversationManager.SelectChoice(index);
+            Assert.AreEqual(target == "End" ? null : target, ConversationManager.CurrentNode?.ID, description);
+        }
+
+        private static void ChooseTopic(string target) =>
+            ChooseVisible(choice => choice.Target == target, target);
+
+        private static void ChooseReturnAction(string command) =>
+            ChooseVisible(choice => choice.GetAction("MorrowfastAction") == command, command);
+
         [TestCase(false)]
         [TestCase(true)]
         public void TheSafeOnlyPromiseSurvivesEitherMeetingOrderAndClosesOnce(bool hestaFirst)
@@ -206,56 +240,83 @@ namespace CavesOfOoo.Tests
             using var f = new MorrowfastStartFixture();
             f.UseActualVillage();
             f.Place();
-            Entity Approach(string id)
-            {
-                SettlementRuntime.ActiveZone = f.Zone;
-                var person = MorrowfastSceneRuntime.FindOwner(f.Zone, id);
-                var at = MorrowfastTestWorld.Approach(f.Zone, f.Player, person);
-                Assert.True(f.Zone.MoveEntity(f.Player, at.x, at.y));
-                return person;
-            }
-
-            // Hearing the public topic and putting the game away makes no old
-            // promise on this character's behalf, even on the first Continue.
-            var edden = Approach("edden-brack");
-            Assert.True(ConversationManager.StartConversation(edden, f.Player));
-            int topic = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "Account");
-            Assert.GreaterOrEqual(topic, 0);
-            Assert.True(ConversationManager.SelectChoice(topic));
-            Assert.True(ConversationManager.VisibleChoices.Any(choice => choice.Actions?.Any(a => a.Value == "eddens-account") == true));
-            ConversationManager.EndConversation();
-            f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
-            var hesta = Approach("north-guard-east");
-            Assert.Null(StoryletPart.Current.GetClosure(quest));
-            Assert.AreEqual(0, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
-            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            string giver;
             if (hestaFirst)
             {
-                Assert.True(MorrowfastQuests.TryConversation(hesta, f.Player, "accept-return"));
+                giver = TalkToResident(f, "north-guard-east").ID;
+                Assert.False(OffersTopic("Erased"));
+                Assert.False(OffersReturnAction("report-return"));
+                ChooseTopic("Notch");
+                ChooseReturnAction("accept-return");
                 Assert.AreEqual(0, StoryletPart.Current.GetQuestState(quest).CurrentStageIndex);
-                Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+                Assert.AreEqual(0, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
+                TalkToResident(f, "edden-brack");
+            }
+            else
+            {
+                giver = TalkToResident(f, "edden-brack").ID;
+                Assert.Null(StoryletPart.Current.GetClosure(quest));
             }
 
-            edden = Approach("edden-brack");
-            Assert.True(MorrowfastQuests.TryConversation(edden, f.Player, "eddens-account"));
-            Assert.False(MorrowfastQuests.TryConversation(edden, f.Player, "eddens-account"));
-            string giver = hestaFirst ? hesta.ID : edden.ID;
+            ChooseTopic("Account");
+            ChooseReturnAction("eddens-account");
             f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
             Assert.AreEqual(1, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
             Assert.AreEqual(1, StoryletPart.Current.GetQuestState(quest).CurrentStageIndex);
             Assert.AreEqual(giver, StoryletPart.Current.GetClosure(quest).GiverId);
 
-            hesta = Approach("north-guard-east");
-            Assert.True(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            TalkToResident(f, "north-guard-east");
+            Assert.True(OffersTopic("Notch"));
+            Assert.False(OffersTopic("Erased"));
+            Assert.True(OffersReturnAction("report-return"));
+            if (!hestaFirst)
+            {
+                ChooseTopic("Notch");
+                Assert.False(OffersReturnAction("accept-return"));
+                Assert.True(ConversationManager.VisibleChoices.Any(choice => choice.Target == "Start" && choice.Text == "Back."));
+            }
+            ChooseReturnAction("report-return");
             f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
-            hesta = Approach("north-guard-east");
             Assert.True(StoryletPart.Current.IsQuestCompleted(quest));
             Assert.AreEqual(ClosureState.Closed, StoryletPart.Current.GetClosure(quest).State);
-            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
-            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "accept-return"));
-            Assert.False(MorrowfastQuests.TryConversation(Approach("edden-brack"), f.Player, "eddens-account"));
+
+            TalkToResident(f, "north-guard-east");
+            Assert.False(OffersTopic("Notch"));
+            Assert.False(OffersReturnAction("report-return"));
+            Assert.False(OffersReturnAction("refuse-return"));
+            ChooseTopic("Erased");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("smudge"));
+            TalkToResident(f, "edden-brack");
+            Assert.False(OffersTopic("Account"));
+            Assert.False(OffersReturnAction("refuse-return"));
+            ChooseTopic("Heard");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Just the one"));
             string deed = StoryletRegistry.FindQuest(quest).Accomplishment;
             Assert.AreEqual(1, NarrativeStatePart.Current.EventLog.Count(entry => entry == deed));
+        }
+
+        [Test]
+        public void HearingEddensWordsAndLeavingCreatesNoPromiseAcrossContinue()
+        {
+            const string quest = MorrowfastQuests.ReturnQuestId;
+            using var f = new MorrowfastStartFixture();
+            f.UseActualVillage();
+            f.Place();
+            TalkToResident(f, "edden-brack");
+            ChooseTopic("Account");
+            Assert.True(OffersReturnAction("eddens-account"));
+            ChooseTopic("Start"); // Explicitly leave his words with him.
+            Assert.Null(StoryletPart.Current.GetClosure(quest));
+            ChooseTopic("Account");
+            ChooseVisible(choice => choice.Target == "End" && choice.Text == "Leave.", "Leave without answering");
+            f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
+            Assert.Null(StoryletPart.Current.GetClosure(quest));
+            Assert.AreEqual(0, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            TalkToResident(f, "north-guard-east");
+            Assert.False(OffersReturnAction("report-return"));
+            Assert.False(OffersTopic("Erased"));
+            ChooseTopic("Notch");
+            Assert.True(OffersReturnAction("accept-return"));
         }
 
         [Test]
@@ -265,20 +326,31 @@ namespace CavesOfOoo.Tests
             var s = Session("edden-brack");
             var hesta = MorrowfastSceneRuntime.FindOwner(s.zone, "north-guard-east");
             Assert.True(s.zone.MoveEntity(hesta, 11, 9));
-            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
-            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "refuse-return"));
+            Assert.True(ConversationManager.StartConversation(s.speaker, s.player));
+            ChooseTopic("Account");
+            ChooseReturnAction("eddens-account");
+            Assert.True(ConversationManager.StartConversation(s.speaker, s.player));
+            Assert.False(OffersTopic("Account"));
+            ChooseReturnAction("refuse-return");
             Assert.AreEqual(ClosureState.Refused, StoryletPart.Current.GetClosure(quest).State);
             Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
-            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+            Assert.True(ConversationManager.StartConversation(hesta, s.player));
+            Assert.False(OffersReturnAction("report-return"));
+            Assert.False(OffersTopic("Erased"));
 
-            // The general lost-giver ledger can close a quest without running
-            // the local refusal action. Its old player flag grants no new right.
+            // A lost giver can be renounced in the general ledger without the local refusal action.
             s.player.SetIntProperty(MorrowfastQuests.EddenConsent, 1);
-            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "accept-return"));
+            ChooseTopic("Notch");
+            ChooseReturnAction("accept-return");
             Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
-            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
-            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
-            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+            Assert.True(ConversationManager.StartConversation(hesta, s.player));
+            Assert.False(OffersReturnAction("report-return"));
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(s.speaker, s.player));
+            ChooseTopic("Account");
+            ChooseReturnAction("eddens-account");
+            Assert.True(ConversationManager.StartConversation(hesta, s.player));
+            ChooseReturnAction("report-return");
         }
 
         [Test] public void RemoteDetachedDeadOrWrongResidentCallsCannotGrantQuestProgress()
