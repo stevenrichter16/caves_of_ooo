@@ -147,6 +147,10 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Active builder campaign · The tools below Cinderhold (DL-026)
+
+Ashbell's original ore return has paid once through ordinary play. The repaired pump now opens a finite crew tool crib. On the first playable build a traveler crossed all three steam vents at 40/40, so the longer passage had little practical value. The builder is revising that choice, then playing the expedition through the return and use of its tool. The Sill shopper and sealed recruitment comparisons use isolated development profiles. [Campaign and current checkpoint](DL-026.md) · [Journals and receipts](evidence/DL-026)
+
 ## Builder result · Learning the way to Cinderhold (DL-025)
 
 **Morning handoff · December 5, 08:00 CST.** The overnight builder has finished. All play stations have handed back, and the same-chat companion heartbeat is restored to its previous paused state. Review the final signed pilot on seeds 84 and 137. [What players did](evidence/DL-025/region-journeys/MORNING.md) · [Replay and screenshot filenames](evidence/DL-025/region-journeys/delivery-replay/README.md) · [Safe continuation](evidence/DL-025/region-journeys/OVERNIGHT.md)
