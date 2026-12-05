@@ -55,7 +55,8 @@ namespace CavesOfOoo.Tests
             var ripe=Row(z);var spent=Row(z,"CropRow",12,10);
             Assert.NotNull(ripe.GetPart<FieldHarvestPart>());
             Assert.IsNull(ripe.GetPart<CropPart>(),"Standing ripe grain must not also mature into duplicate produce.");
-            Assert.IsTrue(WorldInteractionSystem.GatherActions(ripe,actor).Any(a=>a.Command=="Harvest"));
+            var harvest = WorldInteractionSystem.GatherActions(ripe, actor).Single(a => a.Command == "Harvest");
+            StringAssert.Contains("on or beside the row", harvest.Hint);
             Assert.IsFalse(WorldInteractionSystem.GatherActions(spent,actor).Any(a=>a.Command=="Harvest"));
             StringAssert.Contains("emberwheat",ripe.GetDisplayName().ToLowerInvariant());
             StringAssert.Contains("cut",spent.GetPart<ExaminablePart>().Text.ToLowerInvariant());

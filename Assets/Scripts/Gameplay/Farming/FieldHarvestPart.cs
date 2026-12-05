@@ -22,7 +22,9 @@ namespace CavesOfOoo.Core
             {
                 zone ??= actor?.SpatialZone;
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                if (!Harvested) actions?.AddAction("Harvest", "harvest", "Harvest", 'h', 20);
+                if (!Harvested)
+                    actions?.AddActionWithHint("Harvest", "harvest", "Harvest",
+                        "Gather by hand from on or beside the row.", 'h', 20);
                 if (FieldworkActions.CanPrepare(actor, this, zone)) actions?.AddAction("PrepareFieldBed", "prepare cut stubble for planting", "PrepareFieldBed", '\0', 19);
                 return true;
             }
