@@ -2,7 +2,7 @@
 
 **Give the player this starting situation.** “You’re in Gantry. Make your way to Cinderhold. What you do along the way and when you stop are up to you.”
 
-Give each participant a fresh copy of one [Gantry start](window-replay/README.md) on the resizable package a91e2cdc0. Both characters already carry the same empty skin. Alternate seeds 84 and 137 between people. The observer should accept a direct chart journey to town as readily as an on-foot detour. Let them use their usual window size. Start at the ordinary ground view, with no tour of the chart. The observer keeps this sheet and the other travelers’ evidence out of view. If the participant asks for controls, help them and record the exact help.
+Give each participant a fresh copy of one [Gantry start](delivery-replay/README.md) on the resizable package `c72f4a2a6`. Both characters already carry the same empty skin. Alternate seeds 84 and 137 between people. The observer should accept a direct chart journey to town as readily as an on-foot detour. Let them use their usual window size. Start at the ordinary ground view, with no tour of the chart. The observer keeps this sheet and the other travelers’ evidence out of view. If the participant asks for controls, help them and record the exact help.
 
 1. Record their first goal and how they try to locate the town. At the first actual route decision, ask what they expect to find before they enter. Save the chart frame and the first ground view. Record whether what they find changes their next action.
 2. If they encounter a crossing or a road along water, record what they inspect and where they step. Let them decide whether to wade, follow the bank, use the chart or leave. Record what they do in town.

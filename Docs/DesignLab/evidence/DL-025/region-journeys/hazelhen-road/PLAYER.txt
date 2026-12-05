@@ -1,0 +1,125 @@
+Fresh simulated player, new Classic edition-5 seed 137. Directed destination Cinderhold, a journey including one on-foot chunk boundary if feasible, and an activity of their choosing at the destination. No route, feature, intended meaning of a sign or suggested activity supplied. The player chooses their own detours, ending and practical purpose. Gameplay c72f4a2a6c3d8b5c4237022400d8af43fe4e1cd1; seed 137; start 10762edaed744ee2be8a532daffccad7, turn 150, Overworld.7.8.0, 40/40 HP.
+
+2026-12-05T13:10:22+00:00
+Frame: view-001.png
+
+2026-12-05T13:10:31+00:00
+The focus panel gives Shift+comma for the world map. I want to locate Cinderhold before deciding which road to walk.
+Keys: LeftShift+Comma
+Frame: view-002.png
+
+2026-12-05T13:10:34+00:00
+Find town should identify Cinderhold among the roofs on the map.
+Keys: LeftShift+T
+Frame: view-003.png
+
+2026-12-05T13:10:38+00:00
+Cinderhold is already highlighted. I expect Enter to mark its position.
+
+2026-12-05T13:10:40+00:00
+Cinderhold is highlighted. I will select it with Enter.
+Keys: Enter
+Frame: view-004.png
+
+2026-12-05T13:10:44+00:00
+Gantry was 7,8 and Cinderhold is 6,6. The road just south of it has gold and green marks. I want to see what those are before walking north into Cinderhold.
+Escape should restore travel. I will take one west and one north to the road south of town.
+Keys: Escape LeftArrow UpArrow
+Frame: view-005.png
+
+2026-12-05T13:10:49+00:00
+The cell promises woodland, fields and road. I want to walk the fields north toward Cinderhold.
+Keys: LeftShift+Period
+Frame: view-006.png
+
+2026-12-05T13:10:56+00:00
+There is a sign west and a little south, beside the fields. I will start toward it.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow
+Frame: view-007.png
+
+2026-12-05T13:11:03+00:00
+A viper bit me before I reached the sign. The North exit now matters more than that detour.
+The viper appears just north of me. With Ember Spit ready I want to aim at it.
+Keys: Enter
+Frame: view-008.png
+
+2026-12-05T13:11:07+00:00
+Aim asks for a direction and the snake is immediately north.
+Keys: UpArrow
+Frame: view-009.png
+
+2026-12-05T13:11:13+00:00
+The snake caught fire. I will step west, then run north along the road to avoid it.
+Keys: LeftArrow
+Frame: view-010.png
+
+2026-12-05T13:11:16+00:00
+I lost nine points trying to move. The wounded viper is northeast of me. I will try Flaming Hands.
+Keys: Digit2 Enter
+Frame: view-011.png
+
+2026-12-05T13:11:20+00:00
+The charred target is one square northeast. Numpad 9 should aim there.
+Keys: Numpad9
+Frame: view-012.png
+
+2026-12-05T13:11:24+00:00
+I see fire and only one damage. Jet Blast sounds like it could push it away from me.
+Keys: Digit3 Enter Numpad9
+Frame: view-013.png
+
+2026-12-05T13:11:29+00:00
+Jet Blast finished the viper and I can move again. I still want shelter before trying that sign.
+There are twelve squares to the north edge. The strip by the fields heads in that direction.
+Keys: UpArrow
+Frame: view-014.png
+
+2026-12-05T13:11:33+00:00
+Now I am on packed road, poison has one turn left and the charred square is to my east. I will continue toward the north edge.
+Keys: UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow
+Frame: view-015.png
+
+2026-12-05T13:11:46+00:00
+I walked straight from the road into a walled settlement at its south edge. The crossroad has something like a well and a fire.
+I want to inspect the well after being poisoned. I will head north to the junction.
+Keys: UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow
+Frame: view-016.png
+
+2026-12-05T13:11:57+00:00
+The campfire log confirms the fire. The well-looking thing is seven spaces east along the road. I want to see its interaction.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-017.png
+
+2026-12-05T13:12:04+00:00
+I will step onto the well to read the focus panel.
+Keys: RightArrow
+Frame: view-018.png
+
+2026-12-05T13:12:08+00:00
+The well blocked movement. C was the contextual menu for a tree, so I will try it beside the well.
+Keys: C
+Frame: view-019.png
+
+2026-12-05T13:12:13+00:00
+Interact asks for a direction. The well is to my right.
+Keys: RightArrow
+Frame: view-020.png
+
+2026-12-05T13:12:16+00:00
+My waterskin reads 0/3. I want to fill it here after the trip.
+Keys: A
+Frame: view-021.png
+
+2026-12-05T13:12:21+00:00 | Before seeing the resumed game
+I left Gantry and went west then north to fields below Cinderhold. A viper interrupted my attempt to read the sign. I ran north into the village and filled an empty waterskin by its fire.
+
+2026-12-05T13:12:24+00:00
+The crossing gave me buildings but no name, so I will confirm which town I entered.
+Keys: LeftShift+Comma
+Frame: view-022.png
+
+2026-12-05T13:12:29+00:00
+The chart confirms Cinderhold, and it remembers the well. I would come back to read the sign in the fields to the south. The viper cost nearly half my health before I got there. The well is a good place to start that second trip.
+I am in Cinderhold. I will return to the village ground and stop beside the well.
+Keys: LeftShift+Period
+Frame: view-023.png

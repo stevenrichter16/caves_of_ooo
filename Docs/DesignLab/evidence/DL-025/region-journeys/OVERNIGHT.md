@@ -1,6 +1,14 @@
 # Overnight builder checkpoint
 
-## Resume here · 07:10 Chicago
+## Resume here · 07:19 Chicago
+
+Birder (84) followed a road north, initially misread the blue wetland as a river, followed the reeds on foot across the boundary, identified a friendly tatterjay and investigated the town pump. Hazelhen (137) chose fields south of town, abandoned a sign after a viper encounter, and reached the well at 22/40 HP. Both new starts and stops are saved. On a separate continued character Plover chose to cross the learned ford in both directions. Reed returned for a crop, harvested two gladroots and went to the campfire. [New journeys](DELIVERY-JOURNEYS.md) · [Plover’s return](FORD.md#a-voluntary-crossing-in-both-directions) · [Reed’s harvest](CARRYING-WATER.md#reed-harvests-the-patch-in-town)
+
+The first expanded native suite ran 2,001 cases including the 49 inherited failures and one new fixture failure: it tried to buy a dagger reference that had been merged into stock. The normal purchase had already succeeded in Ashbell’s recorded native replay. Test-only revision `52b4a6c35` uses the seller’s actual haft stock entry. The corrected C-menu regression passed in the marked Editor. A full 2,001-case repeat is now running on the separate batch project; both signed binaries are already built from gameplay `c72f4a2a6`. Install on Desktop after comparing the per-case results. The developer correction changes no gameplay assembly, terrain or save data.
+
+Next return slots: Wren's second character 07:25, Ashbell’s working pump 07:30, Marsh 07:32 open recall, Oak 07:38, Hazelhen 07:40 open recall, and Birder 07:44. Wait for a free station if a participant is still playing. If neither final character uses learned geography for a return, ask for a separate directed journey back to Gantry on the same save. Both private stations are currently free. Close them and restore the separate companion’s paused heartbeat by 08:00.
+
+## Previous checkpoint · 07:10 Chicago
 
 On `c72f4a2a6` the original Ashbell retried the same delivery, read the explanation, found their hammer also too heavy for Nerrel, and chose a second merchant. Ossik bought the hammer and one seed. Ashbell used the proceeds for the two-pound oak haft at Nerrel’s counter, handed over the ore, received the full reward, bought binding, and permanently repaired the pump. The actual saved end is turn 1390; the original failed hand-in is retained at turn 1140. [Both journals, receipts and playable stops](THE-SMITHS-DELIVERY.md)
 

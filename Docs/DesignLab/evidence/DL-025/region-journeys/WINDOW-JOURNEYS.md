@@ -1,6 +1,6 @@
 # A route worth describing
 
-Two fresh simulated travelers played new Classic edition-5 worlds on the final signed `a91e2cdc0` Mac package. Both started in Gantry, turn 150, 40/40 HP, with an ordinary empty waterskin. They received Cinderhold as a destination, a request for one on-foot boundary if feasible and an invitation to remember a useful place on the way. The player chose which place, when to leave the chart, what to do there and when to stop. Both started at 1024 × 768 with the option to change window width. Neither heard the other’s directions. [Playable starts, both charts and ground](window-replay/README.md)
+Two fresh simulated travelers played new Classic edition-5 worlds on the signed `a91e2cdc0` Mac package that introduced live resizing. Both started in Gantry, turn 150, 40/40 HP, with an ordinary empty waterskin. They received Cinderhold as a destination, a request for one on-foot boundary if feasible and an invitation to remember a useful place on the way. The player chose which place, when to leave the chart, what to do there and when to stop. Both started at 1024 × 768 with the option to change window width. Neither heard the other’s directions. [Playable starts, both charts and ground](window-replay/README.md)
 
 ### Marsh · seed 84
 

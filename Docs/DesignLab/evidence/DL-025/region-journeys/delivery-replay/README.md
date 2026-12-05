@@ -21,3 +21,7 @@ The private play stations use separate product identities. [The successful resiz
 All ten playfield images matched their corresponding earlier empty-waterskin starts pixel for pixel to the left of x=1030. The separately generated games produced differences in the sidebar. The gameplay change concerns the result of delivering goods to a merchant whose stock is full. [Compared pixel bounds](../technical/delivery-frame-comparison.json) · [Previous starts](../window-replay/README.md)
 
 For the smith comparison, use [Ashbell’s actual full-stock stop](../carrier-replay/ashbell-ore/1ed8c1d7000a4a14bad759948c5dd678/) in the empty test profile. The character is directly south of Nerrel in Cinderhold on turn 1140 with six drams and one choir-iron ore. On the revised release use C, up, and G to offer delivery. A separate [turn-1390 save](ashbell-pump/1ed8c1d7000a4a14bad759948c5dd678/) contains the player’s later permanent pump repair. [What happened between the two saves](../THE-SMITHS-DELIVERY.md)
+
+Hazelhen’s seed-137 road through the southern fields reached Cinderhold, where they used the well and stopped at turn 650. Their original save retains 22/40 HP after the encounter, three drinks and the visited route. [Exact saved stop](hazelhen-at-well/10762edaed744ee2be8a532daffccad7/) · [First-person journal](../hazelhen-road/PLAYER.txt)
+
+Birder's seed-84 traveler reached the town pump on turn 460 at full health. [Exact saved stop](birder-at-pump/d7e8b7339fb14b59aafd69dc518aa57e/) · [Both journeys](../DELIVERY-JOURNEYS.md)
