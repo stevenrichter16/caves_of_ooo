@@ -1461,6 +1461,7 @@ namespace CavesOfOoo.Rendering
         // lives here because the walk is per-TURN, not per-call; the
         // decisions (which stairs, what path, when to stop) are pure
         // and live in StairTravel.
+        private const string StairDangerMessage = "Danger stops the automatic walk. You can still climb from the stairs.";
         private List<(int dx, int dy)> _stairPath;
         private int _stairStep;
         private bool _stairGoingDown;
@@ -1496,7 +1497,7 @@ namespace CavesOfOoo.Rendering
             { CancelStairTravel(null); return false; }
 
             if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
-            { CancelStairTravel("You stop — you are not alone."); return false; }
+            { CancelStairTravel(StairDangerMessage); return false; }
 
             if (_stairStep >= _stairPath.Count)
             {
@@ -1586,7 +1587,7 @@ namespace CavesOfOoo.Rendering
                         {
                             if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
                             {
-                                MessageLog.Add("Not with company this close.");
+                                MessageLog.Add(StairDangerMessage);
                                 return;
                             }
                             _stairPath = steps;
