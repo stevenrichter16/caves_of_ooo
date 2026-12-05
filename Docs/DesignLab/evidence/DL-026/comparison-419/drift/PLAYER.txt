@@ -1,0 +1,78 @@
+Matched replay of the same traveler and patched pump, on the ladder before choosing a route. I want that hatchet intact. This time I will keep both trips on the northern drift.
+Gameplay 431040ba9b2b123ef38ab6217b516e1b7b4ced04, private standalone, saved character b4253e0891f24c8fa9bbf39c50c58991 at tick 60 in Cinderhold.PumpGallery, 40/40 HP.
+
+2026-12-05T15:03:32.904+00:00 Continue put me back on the ladder, at full health, before the plate. This time I take the dry northern drift and follow it east.
+Keys: up*6 right*10
+Frame 01-fork.png (retained)
+
+2026-12-05T15:03:41.050+00:00 The northern passage crosses the full gallery. I turn south at its eastern end and take the hatchet.
+Keys: right*10 down*5 c down o enter
+Frame 02-crib.png (retained)
+
+2026-12-05T15:03:49.239+00:00 I have the same hatchet at full health. The plate on the lower route is still live. I retrace the drift.
+Keys: up*5 left*20
+Frame 03-retrace.png
+
+2026-12-05T15:03:58.828+00:00 I have reached the western passage at dusk. I head south to the ladder before attempting the climb.
+Keys: down*6
+Frame 04-ladder.png (retained)
+
+2026-12-05T15:04:29.602+00:00 After F5, quitting, and Continue, I am back on the ladder with 40 HP and the hatchet. I try the climb after the deadline.
+Keys: shift+comma
+Frame 05-continued.png (retained)
+
+2026-12-05T15:04:33.641+00:00 The log says the collar has cracked and water is rising, but I escaped with the axe. I try once to descend again.
+Keys: shift+period
+Frame 06-reflood.png (retained)
+
+2026-12-05T15:05:17.281+00:00 I can carry the axe out. Before I leave town I want the smith’s actual price for an axe or timber.
+Keys: right*10 kp3*3 right*3 kp9 up
+Frame 07-market-road.png
+
+2026-12-05T15:05:25.550+00:00 I approach the smith northeast of me and look for the barter menu.
+Keys: c kp9
+Frame 08-smith.png
+
+2026-12-05T15:05:29.993+00:00 I chat with Dovrin Rillpost to ask about trade.
+Keys: c
+Frame 09-dovrin.png
+
+2026-12-05T15:05:34.488+00:00 I open Trade to compare the tools for sale with the axe I carried back.
+Keys: c
+Frame 10-buy-axe.png (retained)
+
+2026-12-05T15:05:40.780+00:00 Dovrin asks 35 for a hatchet and 9 for one timber. My axe sells for only 4. I try to buy the timber directly with my empty purse.
+Keys: down*13 enter
+Frame 11-bare-purse.png (retained)
+
+2026-12-05T15:05:47.913+00:00 The forecast is minus nine drams. I confirm once to see whether the smith gives credit.
+Keys: y
+Frame 12-refused.png (retained)
+
+2026-12-05T15:05:55.795+00:00 The smith refused credit. I want one piece of timber before I leave. The watering grimoire would cover it without giving up the hatchet, so I offer the book.
+Keys: tab enter
+Frame 13-sell-book.png
+
+2026-12-05T15:06:00.323+00:00 I accept 10 drams for the grimoire and switch to the smith’s goods.
+Keys: y tab
+Frame 14-trade-cash.png (retained)
+
+2026-12-05T15:06:05.183+00:00 I buy the smith’s only timber for 9 drams. I expect to keep the recovered axe and have 1 dram.
+Keys: enter y
+Frame 15-bought-timber.png (retained)
+
+2026-12-05T15:06:11.482+00:00 I now have the timber, hatchet and one dram. I leave the trade screen and save beside the smith.
+Keys: esc
+Frame 16-market-exit.png
+
+2026-12-05T15:06:38.903+00:00 After F5, quit, and Continue I check my pack. I expect the axe and the purchased timber, with the sold book apart from my belongings.
+Keys: i
+Frame 17-continued-pack.png (retained)
+
+2026-12-05T15:06:43.380+00:00 The equipment page still shows my axe. I switch to Inventory to check the timber alongside it.
+Keys: tab
+Frame 18-continued-items.png (retained)
+
+2026-12-05T15:06:47.455+00:00 One hatchet, one timber, one dram. The watering grimoire remains sold. I close the pack and stop here.
+Keys: esc
+Frame 19-stop.png

@@ -1,0 +1,54 @@
+Seed 419. Source-informed alternate. The controlled opening places a 40-HP traveler with two fire clay and zero drams on the Cinderhold chart cell. The town and gallery are unvisited. I want an axe for timber and cannot pay a smith out of pocket.
+Gameplay 431040ba9b2b123ef38ab6217b516e1b7b4ced04, private standalone, saved character b4253e0891f24c8fa9bbf39c50c58991 at tick 10 in WorldMap, 40/40 HP.
+
+2026-12-05T15:01:38.182+00:00 Cinderhold is the place I want to search. I will land on its chart cell.
+Keys: (observe)
+Frame 01-chart.png (retained)
+
+2026-12-05T15:01:42.514+00:00 I enter Cinderhold from the chart and look for the pump or a tool seller.
+Keys: shift+period
+Frame 02-town.png (retained)
+
+2026-12-05T15:01:54.714+00:00 I walk up to the pump and check what the clay could do.
+Keys: up*2 c up
+Frame 03-pump.png (retained)
+
+2026-12-05T15:01:59.740+00:00 I lack all three permanent-repair supplies. The panel offers 600 turns for my two clay. I spend both to go below.
+Keys: p
+Frame 04-patched.png (retained)
+
+2026-12-05T15:02:03.676+00:00 I take the ladder while the clay holds and read the directions before spending more time.
+Keys: enter shift+period
+Frame 05-gallery.png (retained)
+
+2026-12-05T15:02:21.909+00:00 I want to leave before the patch breaks. I take the short crosscut and inspect the plate before stepping on it.
+Keys: right*9 c right x
+Frame 06-plate.png (retained)
+
+2026-12-05T15:02:28.646+00:00 I have neither timber nor a field haft to jam this. I have all 40 HP. I risk the crossing to save time.
+Keys: enter right
+Frame 07-hit.png (retained)
+
+2026-12-05T15:02:33.076+00:00 The trap has taken 12 HP. With the crosscut clear I finish the trip to the tool crib.
+Keys: right*9 c right o
+Frame 08-hatchet.png (retained)
+
+2026-12-05T15:02:39.607+00:00 I take the 6 lb hatchet and use the spent crosscut to head back to the ladder.
+Keys: enter esc left*9
+Frame 09-recovered.png
+
+2026-12-05T15:02:45.452+00:00 Taking the last tool closed the crib automatically, so Escape opened Pause. I close it and walk back over the spent plate.
+Keys: esc left*10
+Frame 10-spent-crosscut.png
+
+2026-12-05T15:02:51.719+00:00 The return crossing cost no further health. I climb out to see whether the patch is still good.
+Keys: left*9 shift+comma c up
+Frame 11-short-return.png (retained)
+
+2026-12-05T15:02:59.450+00:00 I arrived north of the pump, so I inspect south. I want to know if there is time to go back.
+Keys: esc c down
+Frame 12-short-pump.png (retained)
+
+2026-12-05T15:03:08.958+00:00 The pump still has about 180 turns. I close its panel to preserve the short crossing result.
+Keys: esc
+Frame 13-pack.png
