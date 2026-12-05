@@ -1,0 +1,170 @@
+DL-027 | Fresh limited-knowledge simulated player. Directed purpose: a traveler thinking about a place for expedition supplies; can choose whether/where/how to pursue it. No source, solution, tree, candidate changes, town location or prior travel supplied. Candidate 9c7f3f516, seed 84 edition 5, native verification Editor. Fresh copy of Willow at home, turn 3440.
+
+2026-12-05T16:51:25+00:00
+Frame: view-001.png
+
+2026-12-05T16:51:57+00:00
+I am in a settlement on a packed road at full health. The log says I took two supplies and harvested a hollow log into timber.
+I want to check what I already carry and whether any of it can make storage.
+Keys: I
+Frame: view-002.png
+
+2026-12-05T16:52:02+00:00
+I carry 36 of 270 pounds. I have room, so a stash is a convenience for a future outing. There is a Crafting tab.
+I want to see whether a chest is already within reach.
+Keys: Tab Tab Tab Tab
+Frame: view-003.png
+
+2026-12-05T16:52:08+00:00
+Crafting opens on weapon forging. There is also a Recipes tab.
+I will check my known recipes for a crate or chest.
+Keys: P
+Frame: view-004.png
+
+2026-12-05T16:52:13+00:00
+I know no recipes, although I can already forge a weapon. I saw a dark box a step southeast of me on the road.
+I will consult the ordinary controls to see if there is building outside the pack and how to examine the box.
+Keys: Escape F1
+Frame: view-005.png
+
+2026-12-05T16:52:18+00:00
+Field notes start with controller instructions. I see I can recover at an existing campfire or bed.
+I want the keyboard interaction and building controls.
+Keys: RightArrow RightArrow
+Frame: view-006.png
+
+2026-12-05T16:52:25+00:00
+C interacts, G picks up items, L looks, and I can drop from inventory.
+I will check the rest of the keyboard list for camp options.
+Keys: RightArrow
+Frame: view-007.png
+
+2026-12-05T16:52:29+00:00
+I found no camp-building shortcut in the keyboard list. I know how to look and interact now.
+I will identify the box southeast of me before I spend any supplies.
+Keys: Escape L RightArrow DownArrow
+Frame: view-008.png
+
+2026-12-05T16:52:41+00:00
+The box was a well. A well by a road is easy to find again. I can leave a spare at this landmark and see whether it stays.
+I will inspect my inventory and pick something I am comfortable leaving by the well.
+Keys: Escape I Tab
+Frame: view-009.png
+
+2026-12-05T16:52:48+00:00
+Wait, I already own a God Recipe Book, fire clay and two salvaged timbers. The recipe page told me to read a book. I want to try it before I settle for the ground.
+I will select the book and look for a read action.
+
+2026-12-05T16:52:51+00:00
+The last inventory entry is the book. Reading it may make storage affordable without a trip.
+I want the action menu for the last item.
+Keys: Enter
+Frame: view-010.png
+
+2026-12-05T16:52:55+00:00
+The book says I will learn every recipe even when I have none of its ingredients.
+I will read it and see what my timber can do.
+Keys: Enter
+Frame: view-011.png
+
+2026-12-05T16:53:00+00:00
+All recipes are now listed in Crafting.
+I am going back to Recipes to compare the item costs.
+Keys: Enter I Tab Tab Tab Tab P
+Frame: view-012.png
+
+2026-12-05T16:53:08+00:00
+Storage has its own category; that is exactly where I would look.
+I will open Storage to see what I can build now and what it needs.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow Enter DownArrow
+Frame: view-013.png
+
+2026-12-05T16:53:22+00:00
+A camp box needs four timbers, I have two, and it can hold twelve stacks on clear wild ground or a marked loading verge. The well may be an invalid place. I want a real camp box if I can find two more logs nearby.
+I will compare the field satchel before leaving town to gather timber.
+Keys: DownArrow
+Frame: view-014.png
+
+2026-12-05T16:53:32+00:00
+A field satchel carries six stacks, but I have zero of two cord and ample pack space. I already have half the timber for a fixed camp.
+I will look at the world map for a nearby harvest site or loading verge that I can recognize on return.
+Keys: Escape LeftShift+Comma
+Frame: view-015.png
+
+2026-12-05T16:53:39+00:00
+Cinderhold village is at [6,6]. One tile west is bright ground, so it should be close enough to walk back if my new camp has trouble.
+I will travel one tile west and see what has been spotted there.
+Keys: LeftArrow
+Frame: view-016.png
+
+2026-12-05T16:53:44+00:00
+This is the Grovelands [5,6], charted on foot with no marked site. It is adjacent to Cinderhold.
+I will enter here to look for a second hollow log or a tree my hatchet could harvest.
+Keys: LeftShift+Period
+Frame: view-017.png
+
+2026-12-05T16:53:50+00:00
+I can see trees and two little tan shapes, one due south of my arrival. I would camp close to where the map sets me down.
+I will look at the nearer tan shape before walking there.
+Keys: L DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-018.png
+
+2026-12-05T16:54:01+00:00
+The tan shape is a woven basket flagged container, at [40,19], seven steps south of the world-map landing. This might be my camp for free.
+I will walk to it and see whether I can deposit a spare and leave it here.
+Keys: Escape DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow C DownArrow
+Frame: view-019.png
+
+2026-12-05T16:54:15+00:00
+The basket says I can store pack items. That solves the immediate need and lets me keep both timber.
+I will open it and choose a reserve item I might need to come back for.
+Keys: Enter
+Frame: view-020.png
+
+2026-12-05T16:54:20+00:00
+It already holds honeycomb and a mendleaf sprig. I can recognize that combination if I return to the correct basket.
+I will store the leather binding as a future forging supply and leave its food and reagent alone.
+Keys: RightArrow
+Frame: view-021.png
+
+2026-12-05T16:54:25+00:00
+My two timber, hatchet, tonics and water are still useful on the road. The binding weighs three pounds and can wait here.
+I will put the binding in and check the basket contents before I head back.
+Keys: F LeftArrow
+Frame: view-022.png
+
+2026-12-05T16:54:31+00:00
+The basket now lists my binding beside the honeycomb and mendleaf. My pack reads 33 pounds. I will check if the world map remembers this spot.
+I will leave the cell, go east, and enter Cinderhold village again.
+Keys: Escape LeftShift+Comma RightArrow LeftShift+Period
+Frame: view-023.png
+
+2026-12-05T16:54:38+00:00
+I am back beside the Cinderhold well with the lighter pack. I remember the basket location because it is exactly one cell west.
+I will revisit the western map tile to look for any reminder before I enter it.
+Keys: LeftShift+Comma LeftArrow
+Frame: view-024.png
+
+2026-12-05T16:54:44+00:00
+The world map still just says the Grovelands and charted on foot. There is no reminder of the basket on the tile. I remember where I put the binding.
+I will descend and see whether I return to the original landing or my last position.
+Keys: LeftShift+Period
+Frame: view-025.png
+
+2026-12-05T16:54:49+00:00
+I arrived at [40,12] again. I can see the basket due south. That predictable landing makes it workable even without a map marker.
+I will walk six steps south, open the basket, and check whether my item survived the trip.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow C DownArrow Enter
+Frame: view-026.png
+
+2026-12-05T16:55:02+00:00
+All three entries are still here on the return. I can use this basket on a westbound outing without spending four timber. My binding can stay here until I find a blade and haft.
+I will take the honeycomb as trail food and leave the binding and mendleaf as the start of my supply camp.
+Keys: Enter
+Frame: view-027.png
+
+2026-12-05T16:55:08+00:00
+I came back for supplies, left my leather binding in the basket with a mendleaf sprig, and have a honeycomb in my pack for the road. I would return for the binding when I have parts to forge. I would build a box farther afield if I had a regular route without a basket near the landing.
+I am stopping beside my supply basket and saving here so I can set off west with the honeycomb next time.
+Keys: Escape F5
+Frame: view-028.png

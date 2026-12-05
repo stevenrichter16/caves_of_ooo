@@ -1,0 +1,61 @@
+{
+  "comparison": "Directed, source-informed matched arm. Same seed 84, generation edition 5, initial save, player, counter and inspected tree. The operator knew the former route and selected a town destination after reading the recipe.",
+  "buildSource": "051942cf660080824d8cd89564bcb836d58002e0",
+  "nativeBundle": "/private/tmp/coo-dl027-ops/private-build-ram/builds/051942cf6/Caves of Ooo North Journey.app",
+  "signature": "codesign --verify --deep --strict passed after Build Finished, Result: Success",
+  "identifier": "com.stevenrichter.cavesofooo.northjourney",
+  "gameplaySha256": "f969f1a62ca5aa579fc9821733494f501fbf70e62e3e43871943158b5cdf46b1",
+  "start": {
+    "repoPath": "Docs/DesignLab/evidence/DL-026/replay/willow-home/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 3440,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "aa4b0a8ab7221dff0c924492a735be290d5a2ebedd7c6c67d9a243899211861c",
+      "Quick.sav.gz": "0004e02cf27057eae38557738858cd7b38595f2a7429afc5d7bf233534ad1ce3"
+    }
+  },
+  "beforeFreshContinue": {
+    "privateCopy": "/tmp/coo-dl027-wood-candidate/before-continue/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 4410,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "f6b2383d149b2ac2604b87d8c38d3e001bd216907b913e7f07c7e105f73e104b",
+      "Quick.sav.gz": "15ec6aed9fcc8da7ca7195d38f96f46ac2fb7126ccbd596e29bd1c398011c932"
+    }
+  },
+  "end": {
+    "repoPath": "Docs/DesignLab/evidence/DL-027/wood-baseline/matched-candidate/replay/1ed8c1d7000a4a14bad759948c5dd678",
+    "gameId": "1ed8c1d7000a4a14bad759948c5dd678",
+    "turn": 4680,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "sha256": {
+      "Quick.json": "cb12fad81400687aaec6cacc3562241e0ec1b33b18578f59696e781992e412cf",
+      "Quick.sav.gz": "bd20f2fc5b14b01646b042de454ded070aae734c32c62ad3ffdfc48ff6dd4128"
+    }
+  },
+  "driver": "/tmp/coo-dl027-wood-candidate/drive.py",
+  "launch": [
+    "open",
+    "-n",
+    "-g",
+    "--env",
+    "CFFIXED_USER_HOME=/tmp/coo-dl027-wood-candidate/profile",
+    "/private/tmp/coo-dl027-ops/private-build-ram/builds/051942cf6/Caves of Ooo North Journey.app",
+    "--args",
+    "-screen-fullscreen",
+    "0",
+    "-screen-width",
+    "1420",
+    "-screen-height",
+    "870",
+    "-logFile",
+    "/tmp/coo-dl027-wood-candidate/player.log"
+  ],
+  "keys": "Exact physical keys in PLAYER.txt, sent to exact private-bundle PID. Closed and relaunched with same profile; second native logfile return.log.",
+  "activeProfile": "/tmp/coo-dl027-wood-candidate/profile/Library/Application Support/CavesOfOooPlaytests/Caves of Ooo North Journey/Saves"
+}

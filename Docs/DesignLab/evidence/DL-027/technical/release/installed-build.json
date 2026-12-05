@@ -1,0 +1,26 @@
+{
+  "build_source": "159f027c59d8be8c2031be766970ea3f04aaef5c",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "identifier": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "1987e6846717c3ed1e1053632e038a52b47730c0c99ef95c5f41ce7db0001125",
+    "signature": "verified --strict --deep"
+  },
+  "previous_release": {
+    "identifier": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "9902171510e09027ffcc1b7d336e981a84f9d28f879935f9755c52dc547d5805",
+    "signature": "verified --strict --deep"
+  },
+  "private_replay": "replayed development copy of turn-4680 save before installing these same signed bytes",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}

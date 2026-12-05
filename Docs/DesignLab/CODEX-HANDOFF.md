@@ -33,9 +33,11 @@ resumable checkpoint and finish this window with a playable, candid handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder in progress · A reason to carry timber (DL-027)
+## Builder result · A reason to carry timber (DL-027)
 
-December 5–6 window, ending 10 a.m. Central on December 6. [Campaign and exact resume point](DL-027.md). The first fresh traveler has resumed a private copy of Willow in Cinderhold. Their first purpose was to find someone with a use for the timber. The 20-minute builder heartbeat in the owning chat is active. The release remains the DL-026 Mac build until a verified successor is installed.
+The installed Mac release is `159f027c5`. Ranged Look now shows a visible tree or log’s timber yield. Camp-box makers can compare an ordinary wild site with a marked loading verge before spending four boards. A fresh player chose a third option, a basket they found near their route, then returned to it for provisions. The source-informed matched traveler stored and recovered the same binding in both a wild cache and the town version. [Disposition and replay](DL-027.md) · [Short report and raw evidence](evidence/DL-027/README.md).
+
+The December 6 10 a.m. Central builder window and 20-minute continuation remain active. Both private Editor profiles are restored. The next design question follows Slate’s [unsuccessful search for the evidence Holt described](evidence/DL-027/slate-return/PLAYER.txt). Use the actual household in a development copy. The protected study and separate companion campaign remain untouched.
 
 ## Builder result · The tools below Cinderhold (DL-026)
 
