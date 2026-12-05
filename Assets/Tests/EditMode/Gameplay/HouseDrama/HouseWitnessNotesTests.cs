@@ -95,6 +95,133 @@ namespace CavesOfOoo.Tests
             player = restored;
         }
 
+        void MeetMaren()
+        {
+            ConversationManager.EndConversation();
+            Assert.True(village.MoveEntity(maren, 6, 6));
+            var cell = village.GetEntityCell(maren);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(ConversationManager.StartConversation(maren, player));
+        }
+
+        static void AcceptTallyOffer()
+        {
+            Choose("MarenTallyOffer");
+            int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c =>
+                c.Actions?.Any(a => a.Key == "OfferHouseSaltTally") == true);
+            Assert.GreaterOrEqual(choice, 0);
+            Assert.False(ConversationManager.SelectChoice(choice), "accepting leaves the conversation");
+        }
+
+        [Test]
+        public void TallyPermissionObservationAndDisclosureRemainDistinctThroughContinue()
+        {
+            AskHolt();
+            MeetMaren();
+            string testimony = HouseWitnessNotes.Read(player).Single();
+            Assert.NotNull(ConversationActions.ExecuteRequired("OfferHouseSaltTally", maren, player, ""), "outside her offer");
+            Choose("MarenTallyOffer");
+            Assert.AreEqual(testimony, HouseWitnessNotes.Read(player).Single(), "hearing her offer alone");
+            int decline = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.StartsWith("Fold it away"));
+            Assert.GreaterOrEqual(decline, 0);
+            Assert.False(ConversationManager.SelectChoice(decline));
+            Assert.False(HouseWitnessNotes.CanReadSaltTally(player, maren, village));
+            Assert.True(ConversationManager.StartConversation(maren, player));
+            AcceptTallyOffer();
+            Assert.AreEqual(testimony, HouseWitnessNotes.Read(player).Single(), "permission alone");
+            Assert.True(ConversationManager.StartConversation(corvin, player));
+            Assert.False(ConversationPredicates.Evaluate("IfHouseSaltAccount", corvin, player, "unreported"));
+            Assert.NotNull(ConversationActions.ExecuteRequired("ReportHouseSaltTally", corvin, player, ""));
+            ConversationManager.EndConversation();
+
+            using var globals = new HotbarSaveFixture(false, false);
+            var zones = new OverworldZoneManager(factory, 21);
+            zones.CachedZones[village.ZoneID] = village;
+            zones.SetActiveZone(village);
+            var restored = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("dispatch", "test", zones, null, player));
+            player = restored.Player;
+            village = SettlementRuntime.ActiveZone = restored.ZoneManager.ActiveZone;
+            maren = village.GetAllEntities().Single(e => e.ID == maren.ID);
+            corvin = village.GetAllEntities().Single(e => e.ID == corvin.ID);
+            var cell = village.GetEntityCell(maren);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(ConversationManager.StartConversation(maren, player));
+            Assert.True(ConversationPredicates.Evaluate("IfHouseSaltAccount", maren, player, "offered"));
+            AcceptTallyOffer();
+            Assert.True(HouseWitnessNotes.TryReadSaltTally(player, maren, village));
+            var seen = HouseWitnessNotes.Read(player);
+            Assert.That(seen, Has.Count.EqualTo(2));
+            Assert.That(seen[1], Does.Contain("Slip").And.Contain("I saw one dispatch").And.Contain("no count of the stores"));
+            var otherCorvin = Person("Elder", "DiminishedHead", "corvin", 4, 5);
+            otherCorvin.Properties["HouseDramaHomeZone"] = "Overworld.7.8.0";
+            Assert.True(ConversationManager.StartConversation(otherCorvin, player));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "CorvinOneDispatch"));
+            Assert.NotNull(ConversationActions.ExecuteRequired("ReportHouseSaltTally", otherCorvin, player, ""));
+            Assert.NotNull(ConversationActions.ExecuteRequired("ReportHouseSaltTally", corvin, player, ""), "not the current interlocutor");
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(corvin, player));
+            Choose("CorvinOneDispatch");
+            ConversationManager.EndConversation();
+            ReloadPlayer();
+            var told = HouseWitnessNotes.Read(player).ToArray();
+            Assert.That(told, Has.Length.EqualTo(3));
+            Assert.AreEqual(testimony, told[0]);
+            Assert.AreEqual(seen[1], told[1]);
+            Assert.That(told[2], Does.Contain("Slip").And.Contain("I told Corvin about that dispatch without naming Holt."));
+            Assert.True(HouseWitnessNotes.TryReadSaltTally(player, maren, village), "permission persists after rereading");
+            Assert.True(ConversationManager.StartConversation(corvin, player));
+            Assert.True(ConversationPredicates.Evaluate("IfHouseSaltAccount", corvin, player, "reported"));
+            Assert.NotNull(ConversationActions.ExecuteRequired("ReportHouseSaltTally", corvin, player, ""), "duplicate disclosure");
+            Choose("CorvinOneDispatch");
+            CollectionAssert.AreEqual(told, HouseWitnessNotes.Read(player));
+        }
+
+        [TestCase("introduction")]
+        [TestCase("concern")]
+        [TestCase("unplaced")]
+        [TestCase("another household")]
+        [TestCase("wrong Holt")]
+        public void TallyPermissionRequiresFullAttributedHoltAccount(string caseName)
+        {
+            if (caseName == "unplaced") holt.Properties.Remove("HouseDramaHomeZone");
+            if (caseName == "another household") holt.Properties["HouseDramaHomeZone"] = "Overworld.7.8.0";
+            if (caseName == "wrong Holt") holt.GetPart<HouseDramaPart>().NpcId = "someone_else";
+            if (caseName == "introduction") HearHoltWatching();
+            else if (caseName == "concern")
+            {
+                Assert.True(ConversationManager.StartConversation(holt, player));
+                Choose("HoltDeflects");
+                Choose("HoltEdge");
+            }
+            else AskHolt();
+            MeetMaren();
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "MarenTallyOffer"));
+            Assert.NotNull(ConversationActions.ExecuteRequired("OfferHouseSaltTally", maren, player, ""));
+            ConversationManager.EndConversation();
+            Assert.False(HouseWitnessNotes.TryReadSaltTally(player, maren, village));
+        }
+
+        [Test]
+        public void AShownStripBelongsToThisLivingMerchantAndThisReader()
+        {
+            AskHolt();
+            MeetMaren();
+            AcceptTallyOffer();
+            var other = factory.CreateEntity("Player");
+            Assert.True(village.AddEntity(other, 6, 7));
+            string key = "HouseWitnessNote:" + village.ZoneID + "|Thresker|maren";
+            other.Properties[key] = player.Properties[key];
+            Assert.False(HouseWitnessNotes.CanReadSaltTally(other, maren, village), "Maren's permission belongs to the listener");
+            Assert.False(HouseWitnessNotes.CanReadSaltTally(player, corvin, village));
+            maren.Properties["HouseDramaHomeZone"] = "Overworld.7.8.0";
+            Assert.False(HouseWitnessNotes.TryReadSaltTally(player, maren, village));
+            maren.Properties["HouseDramaHomeZone"] = village.ZoneID;
+            Assert.True(HouseWitnessNotes.CanReadSaltTally(player, maren, village));
+            maren.GetStat("Hitpoints").BaseValue = 0;
+            Assert.False(HouseWitnessNotes.TryReadSaltTally(player, maren, village));
+            Assert.That(HouseWitnessNotes.Read(player), Has.Count.EqualTo(1));
+        }
+
         [Test]
         public void LeavingAtTheFirstMentionLetsTheTravelerAskForMarenWithoutHearingAnAccusation()
         {
@@ -167,6 +294,8 @@ namespace CavesOfOoo.Tests
             ConversationManager.EndConversation();
             Assert.AreEqual(saved, player.Properties[key]);
             Assert.That(HouseWitnessNotes.Read(player).Single(), Does.Contain("lower cellar").And.Contain("southwest"));
+            MeetMaren();
+            Assert.True(ConversationManager.VisibleChoices.Any(c => c.Target == "MarenTallyOffer"));
         }
 
         [Test]
@@ -269,7 +398,7 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(HouseWitnessNotes.Read(player));
             ConversationManager.EndConversation();
             AskHolt();
-            Assert.That(ConversationManager.CurrentText, Does.Contain("Maren, the cloth merchant"));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Maren").And.Contain("cloth merchant").And.Contain("Three seasons ago"));
             ConversationManager.EndConversation();
             string heard = HouseWitnessNotes.Read(player).Single();
             Assert.That(heard, Does.Contain("Holt").And.Contain("Slip").And.Contain("lower cellar").And.Contain("Maren"));
