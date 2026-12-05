@@ -92,7 +92,7 @@ namespace CavesOfOoo.Storylets
         {
             if (e == null) return "";
             string title = ClosureTitle(e);
-            if (IsLost(e)) return title + " — " + (string.IsNullOrEmpty(e.GiverName) ? "its giver" : e.GiverName) + " is gone; [R] renounces it.";
+            if (IsLost(e)) return title + " — " + (string.IsNullOrEmpty(e.GiverName) ? "its giver" : e.GiverName) + " is gone. In the Quest Log's Quests view, [R] releases all lost promises.";
             if (string.IsNullOrEmpty(e.GiverName)) return title + " — end it where you took it on.";
             return title + " — end it with " + e.GiverName + " at " + PlaceName(e.Where, CurrentManager()) + ".";
         }
