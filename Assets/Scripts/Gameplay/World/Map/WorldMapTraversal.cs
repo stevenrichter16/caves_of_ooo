@@ -89,6 +89,11 @@ namespace CavesOfOoo.Core
             // was cached before the visit. Failed ascents reveal nothing.
             if (zoneManager is OverworldZoneManager oz && oz.WorldMap != null)
             {
+                if (oz.WorldMap.SpreadGeography != null && player.GetIntProperty("SpreadMap.ReadMapHint") == 0)
+                {
+                    MessageLog.Add("Map symbols show terrain. [L] inspect a cell. [V] switch between detail and overview.");
+                    player.SetIntProperty("SpreadMap.ReadMapHint", 1);
+                }
                 oz.WorldMap.MarkVisited(wx, wy);
                 new WorldMapZoneBuilder(oz.WorldMap).RefreshAppearance(worldMap);
                 HeldFixtureReader.OnMapOpened(oz, wx, wy);

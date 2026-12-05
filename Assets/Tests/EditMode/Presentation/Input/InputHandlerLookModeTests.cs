@@ -90,6 +90,55 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RegionalMapOverviewFitsAllCornersAndDetailedLookCanPanAcrossTheMap()
+        {
+            var manager = OverworldZoneManager.CreateDetached(null, 311, true);
+            var zone = new Zone(WorldMap.WorldMapZoneID);
+            manager.SetActiveZone(zone);
+            var player = CreatePlayer();
+            var (x, y) = WorldMap.WorldCellToZoneCell(10, 10);
+            zone.AddEntity(player, x, y);
+            CreateZoneTilemap(out var renderer);
+            renderer.SetZone(zone);
+            renderer.PlayerEntity = player;
+            var cameraObject = new GameObject("Map Camera");
+            cameraObject.tag = "MainCamera";
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0, 0, -10);
+            var follow = cameraObject.AddComponent<CameraFollow>();
+            follow.Player = player;
+            follow.CurrentZone = zone;
+            follow.SnapToPlayer();
+            float detailSize = camera.orthographicSize;
+            renderer.RenderZone();
+            var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
+            Assert.NotNull(indicators.GetTile(new Vector3Int(x, Zone.Height - 1 - y, 0)), "Sill has a terrain cluster");
+
+            follow.ToggleMapOverview();
+            Assert.Greater(camera.orthographicSize, detailSize);
+            foreach (var corner in new[] { (0, 0), (19, 19) })
+            {
+                var (cx, cy) = WorldMap.WorldCellToZoneCell(corner.Item1, corner.Item2);
+                var v = camera.WorldToViewportPoint(new Vector3(cx + .5f, Zone.Height - cy - .5f, 0));
+                Assert.That(v.x, Is.InRange(0f, 1f));
+                Assert.That(v.y, Is.InRange(0f, 1f));
+            }
+            follow.ToggleMapOverview();
+            var input = new GameObject("Map input").AddComponent<InputHandler>();
+            input.PlayerEntity = player;
+            input.CurrentZone = zone;
+            input.ZoneRenderer = renderer;
+            input.CameraFollow = follow;
+            Assert.True((bool)InvokeNonPublic(input, "EnterLookMode"));
+            for (int i = 0; i < 13; i++) InvokeNonPublic(input, "MoveLookCursor", -1, -1);
+            Assert.AreEqual(new Vector2Int(WorldMap.WorldMapXOffset, WorldMap.WorldMapYOffset), follow.OverrideZoneCell);
+            Assert.AreEqual((x, y), zone.GetEntityPosition(player));
+            InvokeNonPublic(input, "ExitLookMode");
+            Assert.False(follow.HasOverrideTarget);
+        }
+
+        [Test]
         public void EnterLookMode_FromNonNormalState_IsRejected()
         {
             var zone = new Zone("LookZone");

@@ -496,8 +496,8 @@ namespace CavesOfOoo.Rendering
             float width = (se.x - nw.x) / (WorldMap.Width - 1);
             float height = (nw.y - se.y) / (WorldMap.Height - 1);
             float aspect = Mathf.Max(.1f, _camera.aspect);
-            float rows = MapOverview ? WorldMap.Height + .5f : 9;
-            float columns = MapOverview ? WorldMap.Width + .5f : 9;
+            float rows = MapOverview ? WorldMap.Height + .5f : 6;
+            float columns = MapOverview ? WorldMap.Width + .5f : 6;
             float halfH = Mathf.Max(rows * height * .5f, columns * width * .5f / aspect);
             _camera.orthographicSize = halfH;
             float halfW = halfH * aspect;

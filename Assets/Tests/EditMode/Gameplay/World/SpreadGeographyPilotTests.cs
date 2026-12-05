@@ -1,6 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
+using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
@@ -96,6 +95,52 @@ namespace CavesOfOoo.Tests
             var sill = manager.GetZone(WorldMap.ToZoneID(10,10,0));
             Assert.True(sill.GetAllEntities().Any(e => e.HasPart<OvenSitePart>()), "Sill retains its village oven.");
             Assert.True(sill.GetAllEntities().Any(e => e.HasPart<StairsDownPart>()), "Sill retains its stairs.");
+        }
+
+        [TestCase(101)]
+        [TestCase(119)]
+        public void ActualTerrainSurvivesContinueAndChangingVisitOrder(int seed)
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var factory = GrovelandsCompositionTests.Factory();
+            var forward = OverworldZoneManager.CreateDetached(factory, seed, true);
+            var reverse = OverworldZoneManager.CreateDetached(factory, seed, true);
+            const string first = "Overworld.9.10.0", second = "Overworld.10.11.0";
+            var visited = forward.GetZone(first);
+            forward.SetActiveZone(visited);
+            var actor = new Entity { ID = "walker", BlueprintName = "Player" };
+            actor.SetTag("Player");
+            Assert.True(visited.AddEntity(actor, 0, 0));
+            var destination = MaterialSignature(reverse.GetZone(second));
+            var origin = MaterialSignature(reverse.GetZone(first));
+
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("walk", "pilot", forward, null, actor).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var resumed = GameSessionState.Load(new SaveReader(stream, factory)).ZoneManager;
+            Assert.AreEqual(1, resumed.CachedZoneCount);
+            Assert.AreEqual(origin, MaterialSignature(resumed.GetZone(first)));
+            Assert.AreEqual(destination, MaterialSignature(resumed.GetZone(second)));
+        }
+
+        static byte[] MaterialSignature(Zone zone)
+        {
+            var result = new byte[Zone.Width * Zone.Height];
+            for (int y = 0; y < Zone.Height; y++)
+            for (int x = 0; x < Zone.Width; x++)
+            {
+                int material = zone.TileState.HasCoating(x, y, "water") ? 1 : 0;
+                foreach (var entity in zone.GetCell(x, y).Objects)
+                    switch (entity.BlueprintName)
+                    {
+                        case "WaterPuddle": material |= 2; break;
+                        case "Tree": material |= 4; break;
+                        case "RoadStone": material |= 8; break;
+                        case "CropRow": case "RipeCropRow": material |= 16; break;
+                    }
+                result[y * Zone.Width + x] = (byte)material;
+            }
+            return result;
         }
 
         [TestCase(false)]

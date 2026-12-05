@@ -80,6 +80,7 @@ namespace CavesOfOoo.Rendering
             log("── Controls ──");
             for (int i = 0; i < Bindings.Length; i++)
                 log($"{Bindings[i].Key} — {Bindings[i].What}");
+            log("Map symbols: waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing.");
         }
 
         /// <summary>The glanceable first-boot text: core keys, the

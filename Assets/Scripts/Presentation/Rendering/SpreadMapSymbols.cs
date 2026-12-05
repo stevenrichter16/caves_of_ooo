@@ -25,22 +25,22 @@ namespace CavesOfOoo.Rendering
         // Fixed slots. Reading priority changes which three are drawn when crowded.
         private static readonly Sign[] legend =
         {
-            new Sign(SpreadTerrainFeature.Crossing, 21, 37, new Color32(255,207,132,255),
-                "#.....#", "#######", "#.....#", "#######", "#.....#"),
-            new Sign(SpreadTerrainFeature.River, 4, 37, new Color32(112,214,248,255),
-                "..##...", ".#..#.#", "#....#.", ".......", "..##...", ".#..#.#", "#....#."),
-            new Sign(SpreadTerrainFeature.Wetland, 37, 37, new Color32(144,217,178,255),
-                ".#...#.", ".#.#.#.", "...#...", "#..#..#", ".#.#.#.", "..###..", ".#####."),
-            new Sign(SpreadTerrainFeature.Woodland, 4, 4, new Color32(179,226,113,255),
-                "...#...", "..###..", ".#####.", "..###..", "#######", "...#...", "...#..."),
-            new Sign(SpreadTerrainFeature.Fields, 37, 4, new Color32(245,211,104,255),
-                "..#####", ".#.....", "..#####", ".#.....", "..#####", ".#....."),
-            new Sign(SpreadTerrainFeature.Road, 21, 4, new Color32(224,198,165,255),
-                "..#.#..", "..#.#..", "..#.#..", "..#.#..", "..#.#..", "..#.#..", "..#.#..")
+            new Sign(SpreadTerrainFeature.Crossing, 1, 1, new Color32(255,207,132,255),
+                "##...##", "#######", "#######", "##...##", "##...##"),
+            new Sign(SpreadTerrainFeature.River, 0, 1, new Color32(120,222,254,255),
+                ".###...", "##.####", ".....##", ".......", ".###...", "##.####", ".....##"),
+            new Sign(SpreadTerrainFeature.Wetland, 2, 1, new Color32(145,236,200,255),
+                "##..##.", "##..##.", ".#.#.#.", ".#.#.##", "..#####", "...###.", ".#####."),
+            new Sign(SpreadTerrainFeature.Woodland, 0, 0, new Color32(182,230,120,255),
+                "...#...", "..###..", ".#####.", "..###..", "#######", "#######", "..##..."),
+            new Sign(SpreadTerrainFeature.Fields, 2, 0, new Color32(248,217,98,255),
+                "..#####", ".#####.", ".......", "..#####", ".#####.", ".......", ".######"),
+            new Sign(SpreadTerrainFeature.Road, 1, 0, new Color32(218,191,164,255),
+                "...##.#", "..##.##", "..##.##", ".##.##.", ".##.##.", "##.##..", "#.##...")
         };
 
         private readonly Tilemap layer;
-        private readonly Dictionary<SpreadTerrainFeature, Tile> tiles = new Dictionary<SpreadTerrainFeature, Tile>();
+        private readonly Dictionary<(SpreadTerrainFeature, int), Tile> tiles = new Dictionary<(SpreadTerrainFeature, int), Tile>();
 
         public SpreadMapSymbols(Tilemap main)
         {
@@ -66,44 +66,53 @@ namespace CavesOfOoo.Rendering
         public void Paint(Zone zone, WorldMap map)
         {
             layer.ClearAllTiles();
+            var cellSize = layer.layoutGrid.cellSize;
+            int height = Mathf.Clamp(Mathf.RoundToInt(64 * cellSize.y / Mathf.Max(.01f, cellSize.x)), 48, 128);
             for (int wy = 0; wy < WorldMap.Height; wy++)
                 for (int wx = 0; wx < WorldMap.Width; wx++)
                 {
                     var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
                     var cell = zone.GetCell(x, y);
                     if (cell?.IsVisible != true || !cell.Explored) continue;
-                    var factors = map.SpreadGeography.At(wx, wy)?.Features ?? SpreadTerrainFeature.None;
-                    if (factors == SpreadTerrainFeature.None) continue;
-                    if (!tiles.TryGetValue(factors, out var tile)) tiles.Add(factors, tile = MakeTile(factors));
+                    var region = map.SpreadGeography.At(wx, wy);
+                    if (region == null) continue;
+                    var key = (region.Features, height);
+                    if (!tiles.TryGetValue(key, out var tile)) tiles.Add(key, tile = MakeTile(region.Features, height));
                     layer.SetTile(new Vector3Int(x, Zone.Height - 1 - y, 0), tile);
                 }
         }
 
-        private static Tile MakeTile(SpreadTerrainFeature factors)
+        private static Tile MakeTile(SpreadTerrainFeature factors, int height)
         {
-            const int size = 48;
-            var pixels = new Color32[size * size];
+            const int width = 64, scale = 2;
+            var pixels = new Color32[width * height];
+            var boundary = new Color32(183, 188, 157, 72);
+            for (int x = 0; x < width; x++) pixels[x] = boundary;
+            for (int y = 0; y < height; y++) pixels[y * width] = boundary;
+
             int drawn = 0;
             foreach (var sign in legend)
             {
                 if ((factors & sign.Factor) == 0) continue;
-                for (int y = -1; y <= sign.Rows.Length; y++)
-                    for (int x = -1; x <= sign.Rows[0].Length; x++)
+                int left = 4 + sign.X * 21;
+                int bottom = sign.Y == 0 ? 4 : height - 4 - 7 * scale;
+                for (int y = -2; y < 7 * scale + 2; y++)
+                    for (int x = -2; x < 7 * scale + 2; x++)
                     {
-                        bool ink = y >= 0 && y < sign.Rows.Length && x >= 0 && x < sign.Rows[y].Length
-                            && sign.Rows[y][x] == '#';
-                        pixels[(sign.Y + sign.Rows.Length - 1 - y) * size + sign.X + x] =
-                            ink ? sign.Ink : new Color32(15, 24, 24, 230);
+                        int row = 6 - y / scale;
+                        bool ink = y >= 0 && y < 7 * scale && row < sign.Rows.Length
+                            && x >= 0 && x < sign.Rows[row].Length * scale && sign.Rows[row][x / scale] == '#';
+                        pixels[(bottom + y) * width + left + x] = ink ? sign.Ink : new Color32(17, 27, 28, 240);
                     }
                 if (++drawn == 3) break;
             }
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
                 { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             var tile = ScriptableObject.CreateInstance<Tile>();
             tile.hideFlags = HideFlags.HideAndDontSave;
-            tile.sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size,
+            tile.sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(.5f, .5f), width,
                 0, SpriteMeshType.FullRect);
             tile.sprite.hideFlags = HideFlags.HideAndDontSave;
             tile.colliderType = Tile.ColliderType.None;
@@ -118,11 +127,12 @@ namespace CavesOfOoo.Rendering
                 Release(tile.sprite);
                 Release(tile);
             }
-            Release(layer.gameObject);
+            if (layer != null) Release(layer.gameObject);
         }
 
         private static void Release(Object asset)
         {
+            if (asset == null) return;
             if (Application.isPlaying) Object.Destroy(asset); else Object.DestroyImmediate(asset);
         }
     }
