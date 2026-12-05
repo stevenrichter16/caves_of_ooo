@@ -24,10 +24,13 @@ namespace CavesOfOoo.Core
             if (actions == null || cell == null || skin == null || !WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || !WorldResourceActions.Carried(actor, vessel) || skin.Capacity <= 0 || skin.Charges < 0 || skin.Charges >= skin.Capacity) return;
             foreach (var source in cell.Objects.ToArray())
-                if (IsFreshSource(actor, zone, source))
-                    actions.AddActionWithHint("FillWater", "fill the waterskin from the " + source.GetDisplayName() + " (" + skin.Charges + "/" + skin.Capacity + ")", FillSourcePrefix + Uri.EscapeDataString(source.ID),
-                        "Fills the waterskin from this water, up to what it holds and what the water has.", '\0', 19, false, ActionTime.OneAction)
-                        .InGroup(ToolGroups.Fill);
+            {
+                if (!IsFreshSource(actor, zone, source)) continue;
+                string name = SpreadWaterReadout.IsRiverWater(source, zone, cell) ? SpreadWaterReadout.RiverName : source.GetDisplayName();
+                actions.AddActionWithHint("FillWater", $"fill the waterskin from the {name} ({skin.Charges}/{skin.Capacity})", FillSourcePrefix + Uri.EscapeDataString(source.ID),
+                    "Fills the waterskin from this water, up to what it holds and what the water has.", '\0', 19, false, ActionTime.OneAction)
+                    .InGroup(ToolGroups.Fill);
+            }
         }
 
         internal static bool RecipientCurrent(Entity actor, Entity vessel, Zone zone, out WaterskinPart skin)

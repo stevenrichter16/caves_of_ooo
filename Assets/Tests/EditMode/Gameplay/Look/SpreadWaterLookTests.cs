@@ -200,6 +200,81 @@ namespace CavesOfOoo.Tests
 
     public sealed class SpreadRiverInteractionTests : FiftyWorldFixture
     {
+        private Cell EnterGantryRiver(out OverworldZoneManager manager)
+        {
+            manager = OverworldZoneManager.CreateDetached(Factory, 137, true);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = manager.GetZone(WorldMap.ToZoneID(7, 7));
+            manager.SetActiveZone(Zone);
+            Assert.True(Zone.AddEntity(Actor, 40, 12));
+            Zone.ForEachCell((c, x, y) => c.IsVisible = c.Explored = true);
+            return Zone.GetCell(40, 11);
+        }
+
+        [Test]
+        public void FillRowsAndReceiptsMatchTheSelectedRiverAndCarriedContainers()
+        {
+            var cell = EnterGantryRiver(out _);
+            var source = WorldInteractionSystem.ResolveTarget(cell, Actor);
+            Assert.AreEqual("You see the river water.", WorldInteractionSystem.DescribeCell(cell));
+            var pool = source.GetPart<LiquidPoolPart>();
+            int initialVolume = pool.Volume;
+            var skin = Skin(0);
+            var single = WorldInteractionSystem.GatherCellActions(source, cell, Actor).Single(row => row.Name == "FillWater");
+            Assert.AreEqual("fill the waterskin from the river water (0/3)", single.Display);
+            Assert.AreEqual(WaterVesselService.FillSourcePrefix + System.Uri.EscapeDataString(source.ID), single.Command);
+
+            var flask = Carry("LiquidFlask");
+            var choices = WorldInteractionSystem.BuildToolGroupActions(cell, Actor, single.Group);
+            var fillSkin = choices.Single(row => row.Via == skin);
+            var fillFlask = choices.Single(row => row.Via == flask);
+            Assert.AreEqual(single.Display, fillSkin.Display);
+            Assert.AreEqual(single.Command, fillSkin.Command);
+            Assert.AreEqual(ActionTime.OneAction, fillSkin.Time);
+            Assert.That(fillFlask.Display, Does.StartWith("fill with water (40,11)"));
+            Assert.AreEqual(ActionTime.OneAction, fillFlask.Time);
+            Assert.AreEqual(initialVolume, pool.Volume);
+            int firstMessage = MessageLog.NextSerialValue;
+            Assert.True(Act(fillSkin.Via, fillSkin.Command));
+            Assert.AreEqual(3, Units(skin));
+            Assert.AreEqual(initialVolume - 3, pool.Volume);
+            Assert.True(Act(fillFlask.Via, fillFlask.Command));
+            Assert.AreEqual("water", flask.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.AreEqual(12, Units(flask));
+            Assert.AreEqual(initialVolume - 15, pool.Volume);
+            var messages = MessageLog.GetAllEntries().Where(e => e.Serial >= firstMessage).Select(e => e.Text).ToList();
+            Assert.That(messages, Does.Contain("You fill the waterskin. (3/3 drinks)"));
+            Assert.That(messages, Does.Contain("You fill the flask with water. (12/12)"));
+            Assert.That(messages, Has.None.Contains("puddle"));
+        }
+
+        [TestCase("unplanned world", "puddle of water")] [TestCase("no visible neighbor", "puddle of water")]
+        [TestCase("isolated spill", "puddle of water")] [TestCase("named pool", "willow pool")]
+        public void WaterskinFillKeepsThePhysicalSourceNameOutsideARecognizableChannel(string condition, string expected)
+        {
+            var cell = EnterGantryRiver(out var manager);
+            var source = WorldInteractionSystem.ResolveTarget(cell, Actor);
+            switch (condition)
+            {
+                case "unplanned world":
+                    typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.NonPublic | BindingFlags.Instance)
+                        .Invoke(manager.WorldMap, new object[] { 0 });
+                    break;
+                case "no visible neighbor": Zone.ForEachCell((c, x, y) => c.IsVisible = c == cell); break;
+                case "isolated spill":
+                    cell = Zone.GetEntityCell(Actor);
+                    source = Factory.CreateEntity("WaterPuddle");
+                    Assert.True(Zone.AddEntity(source, cell.X, cell.Y));
+                    break;
+                case "named pool": source.GetPart<RenderPart>().DisplayName = expected; break;
+            }
+            var skin = Skin(1);
+            var fill = WorldInteractionSystem.GatherCellActions(source, cell, Actor).Single(row => row.Name == "FillWater");
+            Assert.AreEqual("fill the waterskin from the " + expected + " (1/3)", fill.Display);
+            Assert.AreSame(skin, fill.Via);
+            Assert.AreEqual(WaterVesselService.FillSourcePrefix + System.Uri.EscapeDataString(source.ID), fill.Command);
+        }
+
         [TestCase(84, 10, 10, 32, 19)] [TestCase(137, 7, 7, 34, 11)]
         public void LocalWaterActionsAndBothExamineReadersIdentifyTheSelectedChannel(int seed, int wx, int wy, int x, int y)
         {
