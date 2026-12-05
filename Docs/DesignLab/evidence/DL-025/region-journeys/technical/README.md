@@ -1,0 +1,26 @@
+# Regional and full-world terrain charts
+
+Gameplay build `45071c532cf466a3415f54c70552da6be38560e9` added a full-world terrain chart to the regional sheet and compact overworld. The sheets share the same chart addresses. The native and managed figures below belong to this build.
+
+| Verification | Result |
+| --- | --- |
+| Unity EditMode, 594 cases | 586 passed. Both parameter cases of `ActualWeaponsmithStockCanBeBoughtOnlyWithPaymentAndRefills` expected positive stock and got zero, the same failures recorded at the independent `7bbde1b69` baseline. Six per-biome allocation tests were inconclusive because their counter could not detect its positive control. [Candidate XML](unity-45071c532-clean.xml.gz) · [Baseline XML](../../technical/unity-7bbde1b69-clean.xml.gz) |
+| Managed geography, 30 cases | All 30 passed. The selection covers matching shared road and river edges, walking actual paving from Sill to Gantry, terrain after Continue and reversed visit order, generated terrain against signs, the single-puddle control, and Grovelands composition. [Managed XML](managed-geography.xml.gz) |
+
+## Matching the crossings to the chart
+
+Subtract 30 from the old world-map zone column and 3 from its row to get the chart address. These offsets only place the 20 × 20 map inside its backing zone. Local on-foot coordinates belong to a different 80 × 25 grid. The three control cases below passed on this build. [Coordinate conversion](https://github.com/stevenrichter16/caves_of_ooo/blob/45071c532cf466a3415f54c70552da6be38560e9/Assets/Scripts/Gameplay/World/Map/WorldMap.cs#L396) · [Crossing test and seed cases](https://github.com/stevenrichter16/caves_of_ooo/blob/45071c532cf466a3415f54c70552da6be38560e9/Assets/Tests/EditMode/Presentation/Rendering/StoneFordPresentationTests.cs#L11)
+
+| Seed | Old zone cell → current chart cell | Ground and prior play |
+| --- | --- | --- |
+| 84 | [36,10] → [6,7], northwest of Gantry | A genuine stone ford. One simulated traveler freely chose it on `588d0fe3c`. On `ee83af8c0`, a visitor asked to find a ford followed the pale paving, read “stone ford” underfoot and stepped onto packed road on the far bank. [Free recognition](../../player-84/view-007.png) · [Directed crossing](../../route-recheck/v-009.png) · [Far bank](../../route-recheck/v-011.png) · [Visitor’s words](../../ROUTE-RECHECK.txt) |
+| 84 | [36,11] → [6,8], west of Gantry | The neighboring road touches water. The earlier corrected chart removed the crossing claim. Current Look lists river, wetland, fields and road. [Earlier west-cell check](../../../spread-map-expansion/final-checks/seed-84/08-release-grazing-west-look.png) · [Current western cell](seed-84/west-in-look.png) |
+| 137 | [37,10] → [7,7], north of Gantry | A riverside road. In the earlier native check, local inspection beside the water read packed road. Current chart Look continues to show the road and river. [Cached surface inspection](../../candidate/137-cached-road-look.png) · [Current northern cell](seed-137/north-in-look.png) |
+
+## What the earlier outings establish
+
+On seed 84 the directed food-seeking visitor compared west and north. West had 308 crop-row tiles. Three other signs occupied the artwork, but Look listed fields and the visitor harvested there. North had two crop-row tiles, below the threshold of 40. The visitor found the two ripe stalks and left them standing. The choice was theirs within the assigned comparison. [Western Look](../../fields-exercise/view-004.png) · [Harvest](../../fields-exercise/view-012.png) · [Northern stalks](../../fields-exercise/view-014.png) · [First-person field journal](../../fields-exercise/journal.txt)
+
+Between the earlier `ee83af8c0` journeys and `45071c532`, the gameplay-source changes are confined to input, help, camera and rendering. The geography generators, collision, ford eligibility and saved edition reader retain the earlier implementations. The earlier compatibility check matched 80 edition-1 plan/material signatures across eight seeds including unseen neighbors, and read copies of edition-0 and edition-1 saves without changing their hashes. [Gameplay source comparison](https://github.com/stevenrichter16/caves_of_ooo/compare/ee83af8c00fb7630e65119134ed23b51e3e20810...45071c532cf466a3415f54c70552da6be38560e9) · [Saved-edition checks](../../technical/compatibility.txt)
+
+Those observations establish what is on the ground, what an earlier traveler recognized, and how the saved editions reproduce it. This candidate changes how a traveler can discover and compare destinations across a regional border. Evidence for choosing that view, deciding where to go, recognizing terrain on foot and using it on a return belongs to the new journeys. [Registered comparison](../README.md) · [Seed-84 terrain chart](seed-84/world-terrain.png) · [Seed-137 terrain chart](seed-137/world-terrain.png)
