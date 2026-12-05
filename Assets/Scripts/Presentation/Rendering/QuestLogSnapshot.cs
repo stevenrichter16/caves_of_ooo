@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
     public readonly struct QuestLogSnapshot
     {
         public readonly IReadOnlyList<QuestLogActiveEntry> Active;
+        public readonly IReadOnlyList<string> AcceptedRequests;
         public readonly IReadOnlyList<string> Completed;
         public readonly int ActiveCount;
         public readonly int CompletedCount;
@@ -43,10 +44,11 @@ namespace CavesOfOoo.Rendering
             IReadOnlyList<QuestLogActiveEntry> active,
             IReadOnlyList<string> completed,
             IReadOnlyList<string> refused, int closureClosed, int closureRefused, int closureOpen,
-            IReadOnlyList<string> unspoken, int lostCount)
+            IReadOnlyList<string> unspoken, int lostCount, IReadOnlyList<string> acceptedRequests = null)
         {
             Unspoken = unspoken ?? System.Array.Empty<string>(); UnspokenCount = Unspoken.Count; LostCount = lostCount;
             Active = active ?? System.Array.Empty<QuestLogActiveEntry>();
+            AcceptedRequests = acceptedRequests ?? System.Array.Empty<string>();
             Completed = completed ?? System.Array.Empty<string>();
             Refused = refused ?? System.Array.Empty<string>();
             ActiveCount = Active.Count;

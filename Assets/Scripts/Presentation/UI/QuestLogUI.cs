@@ -107,7 +107,7 @@ namespace CavesOfOoo.Rendering
         /// <summary>Rebuild the snapshot from the world StoryletPart.</summary>
         public void Rebuild()
         {
-            _snapshot = QuestLogStateBuilder.Build(StoryletPart.Current);
+            _snapshot = QuestLogStateBuilder.Build(StoryletPart.Current, reader: StoryletPart.LocalPlayer);
             _noteLines.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
             AppendNotes(RegionalSituationNotes.Read(StoryletPart.LocalPlayer));
@@ -262,7 +262,8 @@ namespace CavesOfOoo.Rendering
         private void BuildQuestRows()
         {
             _questRows.Clear();
-            if (_snapshot.ActiveCount == 0 && _snapshot.CompletedCount == 0
+            bool hasActiveWork = _snapshot.ActiveCount > 0 || _snapshot.AcceptedRequests.Count > 0;
+            if (!hasActiveWork && _snapshot.CompletedCount == 0
                 && _snapshot.RefusedCount == 0 && _snapshot.UnspokenCount == 0)
             {
                 AddQuestText(2, "You have no quests yet. Talk to villagers to find work.", ColDim);
@@ -271,7 +272,7 @@ namespace CavesOfOoo.Rendering
             else
             {
                 AddQuestText(2, "ACTIVE", ColHeader);
-                if (_snapshot.ActiveCount == 0) AddQuestText(4, "(none)", ColDim);
+                if (!hasActiveWork) AddQuestText(4, "(none)", ColDim);
                 foreach (var entry in _snapshot.Active)
                 {
                     AddQuestText(3, StoryletPart.QuestDisplayName(entry.QuestId), ColQuest);
@@ -296,6 +297,8 @@ namespace CavesOfOoo.Rendering
                     }
                     AddQuestText(2, "", ColDim);
                 }
+                foreach (string request in _snapshot.AcceptedRequests)
+                    AddQuestText(4, request, ColQuest);
                 AddQuestSection("COMPLETED", _snapshot.Completed, ColDim, GLYPH_DONE);
                 AddQuestSection("UNSPOKEN", _snapshot.Unspoken, ColPending, GLYPH_PENDING);
                 AddQuestSection("REFUSED", _snapshot.Refused, ColDim, GLYPH_REFUSED);

@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
         /// blueprint isn't in the registry (defensive — a save
         /// could reference content that's been removed).
         /// </summary>
-        public static QuestLogSnapshot Build(StoryletPart part, NarrativeStatePart narrativeState = null)
+        public static QuestLogSnapshot Build(StoryletPart part, NarrativeStatePart narrativeState = null, Entity reader = null)
         {
             if (part == null)
                 return new QuestLogSnapshot(null, null);
@@ -119,6 +119,7 @@ namespace CavesOfOoo.Rendering
                 if (e.State == ClosureState.Closed && !completedIds.Contains(e.QuestId))
                     completed.Add(StoryletPart.ClosureTitle(e));
             completed.Sort(System.StringComparer.Ordinal);
+            var acceptedRequests = new List<string>();
             var refused = new List<string>(); var unspoken = new List<string>(); int closed = 0, refusedCount = 0, open = 0, lost = 0;
             foreach (var e in part.Ledger.Values)
             {
@@ -127,13 +128,27 @@ namespace CavesOfOoo.Rendering
                 else
                 {
                     open++; bool isLost = part.IsLost(e); if (isLost) lost++;
-                    // ES.3: active, healthy acts are read under ACTIVE; everything else open is named here.
-                    if (isLost || !part.IsQuestActive(e.QuestId)) unspoken.Add(part.Describe(e));
+                    if (isLost) unspoken.Add(part.Describe(e));
+                    else if (!part.IsQuestActive(e.QuestId))
+                    {
+                        // The recipient records the terms on acceptance. Join by the saved
+                        // instance key so other open acts keep their usual closure reading.
+                        const string regionalAct = "regional:";
+                        if (reader != null && e.QuestId.StartsWith(regionalAct, System.StringComparison.Ordinal)
+                            && reader.Properties.TryGetValue(RegionalSituationNotes.NoteKey(e.QuestId.Substring(regionalAct.Length)), out string terms)
+                            && !string.IsNullOrWhiteSpace(terms))
+                        {
+                            string recipient = string.IsNullOrEmpty(e.GiverName) ? "" : " Return to " + e.GiverName + ".";
+                            acceptedRequests.Add(StoryletPart.ClosureTitle(e) + " [accepted]." + recipient + " See Field Notes for terms.");
+                        }
+                        else unspoken.Add(part.Describe(e));
+                    }
                 }
             }
             refused.Sort(System.StringComparer.Ordinal); unspoken.Sort(System.StringComparer.Ordinal);
 
-            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost);
+            acceptedRequests.Sort(System.StringComparer.Ordinal);
+            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, acceptedRequests);
         }
 
         /// <summary>

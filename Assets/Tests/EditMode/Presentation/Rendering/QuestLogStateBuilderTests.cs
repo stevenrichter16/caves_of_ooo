@@ -37,6 +37,75 @@ namespace CavesOfOoo.Tests
             NarrativeStatePart.Current = null;
         }
 
+        [Test]
+        public void RegionalRequest_AcceptReleaseReacceptAndDeliveryAppearOnceInTheirOwnState()
+        {
+            var request = RegionalSituations.Find("cinderhold-iron");
+            string instance = RegionalSituations.InstanceId(request, 84);
+            string id = "regional:" + instance;
+            var story = new StoryletPart();
+            var reader = new Entity();
+            var smith = new Entity { ID = "smith" };
+            smith.AddPart(new RenderPart { DisplayName = "Nerrel Driftbent" });
+            var town = new Zone(request.RecipientZoneId);
+            // The journal reads the player's saved key, never the wording of the receipt.
+            reader.Properties[RegionalSituationNotes.NoteKey(instance)] = "terms from an earlier edition";
+            story.UndertakeAct(id, request.Title, smith, town);
+            var snapshot = QuestLogStateBuilder.Build(story, reader: reader);
+            StringAssert.Contains(request.Title + " [accepted]", snapshot.AcceptedRequests.Single());
+            StringAssert.Contains("Nerrel Driftbent", snapshot.AcceptedRequests.Single());
+            StringAssert.Contains("Field Notes", snapshot.AcceptedRequests.Single());
+            Assert.IsEmpty(snapshot.Unspoken);
+            Assert.AreEqual(1, snapshot.ClosureOpen);
+
+            Assert.True(story.RefuseAct(id));
+            snapshot = QuestLogStateBuilder.Build(story, reader: reader);
+            CollectionAssert.AreEqual(new[] { request.Title }, snapshot.Refused);
+            Assert.IsEmpty(snapshot.AcceptedRequests);
+            story.UndertakeAct(id, request.Title, smith, town);
+            snapshot = QuestLogStateBuilder.Build(story, reader: reader);
+            Assert.AreEqual(1, snapshot.AcceptedRequests.Count);
+            Assert.IsEmpty(snapshot.Refused);
+            Assert.True(story.CloseAct(id));
+            snapshot = QuestLogStateBuilder.Build(story, reader: reader);
+            CollectionAssert.AreEqual(new[] { request.Title }, snapshot.Completed);
+            Assert.IsEmpty(snapshot.AcceptedRequests);
+            Assert.IsEmpty(snapshot.Unspoken);
+        }
+
+        [Test]
+        public void RegionalRequest_LostRecipientKeepsRenunciationAndMissingReceiptsKeepTheirClosureReading()
+        {
+            var request = RegionalSituations.Find("cinderhold-iron");
+            var town = new Zone(request.RecipientZoneId);
+            var manager = OverworldZoneManager.CreateDetached(null, 84);
+            manager.SetActiveZone(town);
+            var previousZone = SettlementRuntime.ActiveZone;
+            try
+            {
+                SettlementRuntime.ActiveZone = town;
+                var story = new StoryletPart();
+                var reader = new Entity();
+                var smith = new Entity { ID = "missing-smith" };
+                smith.AddPart(new RenderPart { DisplayName = "Nerrel Driftbent" });
+                string instance = RegionalSituations.InstanceId(request, 84);
+                story.UndertakeAct("regional:" + instance, request.Title, smith, town);
+                reader.Properties[RegionalSituationNotes.NoteKey(instance)] = "terms";
+                story.UndertakeAct("regional:old", "An older request");
+                story.UndertakeAct("ordinary-promise", "An unspoken promise");
+
+                var snapshot = QuestLogStateBuilder.Build(story, reader: reader);
+                Assert.IsEmpty(snapshot.AcceptedRequests);
+                Assert.AreEqual(1, snapshot.LostCount);
+                Assert.AreEqual(3, snapshot.UnspokenCount);
+                StringAssert.Contains("[R] renounces it", snapshot.Unspoken.Single(s => s.Contains(request.Title)));
+                Assert.True(snapshot.Unspoken.Any(s => s.Contains("An older request")));
+                Assert.True(snapshot.Unspoken.Any(s => s.Contains("An unspoken promise")));
+                Assert.AreEqual(1, manager.CachedZoneCount);
+            }
+            finally { SettlementRuntime.ActiveZone = previousZone; }
+        }
+
         // ====================================================================
         // 1. Builds active-quest entries from StoryletPart state
         // ====================================================================
