@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
@@ -67,9 +68,20 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal static string CribLead(Zone gallery)
+        {
+            // Reading the pump before the first descent must not generate the mine.
+            if (gallery == null) return "The crew kept one timber hatchet in the east tool crib.";
+            var bay = gallery.GetCell(Left + Plan[LandingY - Top].IndexOf('C'), LandingY);
+            bool stocked = bay.Objects.Any(obj => obj.BlueprintName == "Crate"
+                && obj.GetPart<ContainerPart>()?.Contents.Any(item => item?.BlueprintName == "Hatchet") == true);
+            return stocked ? "The crew kept one timber hatchet in the east tool crib."
+                : "The east passage ends at the old tool bay.";
+        }
+
         public static string ArrivalHint(Zone gallery)
         {
-            const string route = "The crew kept a timber hatchet in the east tool crib. The dry passage north leads around the crosscut.";
+            string route = CribLead(gallery) + " The dry passage north leads around the crosscut.";
             return gallery.GetReadOnlyEntitiesWithPart<SpikeTrapTriggerPart>().Count > 0
                 ? route + " A spike plate guards the short way east."
                 : route;

@@ -127,7 +127,12 @@ namespace CavesOfOoo.Core
             if (ContractStatus != null) return;
             bool bonded = BondedParcel(context.Zone ?? ParentEntity?.SpatialZone) != null;
             string ladder = CinderholdPumpGallery.LadderHint(ParentEntity);
-            if (ladder != null) guide.How.Add(ladder + " The crew kept a timber hatchet in the east tool crib. Take the dry northern drift to go around the machinery.");
+            if (ladder != null)
+            {
+                var world = WorldLocationContext.For(ParentEntity.SpatialZone);
+                world.CachedZones.TryGetValue(CinderholdPumpGallery.Gallery, out var gallery);
+                guide.How.Add(ladder + " " + CinderholdPumpGallery.CribLead(gallery) + " Take the dry northern drift to go around the machinery.");
+            }
             if (bonded) guide.How.Add("Stand beside the pans to withdraw the sealed shipment. It goes to your pack, or to your feet if the pack is full.");
             if (site.Stage >= RepairStage.StableRepair)
             {
