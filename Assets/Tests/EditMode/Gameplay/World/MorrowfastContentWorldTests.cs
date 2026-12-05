@@ -448,6 +448,10 @@ namespace CavesOfOoo.Tests
             var to = zone.GetEntityPosition(stool);
             Assert.IsFalse(InventorySystem.PerformAction(player, stool, PlayerSeatService.SitCommand, zone));
             Assert.IsTrue(MovementSystem.TryMoveDetailed(player, zone, to.x - from.x, to.y - from.y).Moved);
+            var seatCell = zone.GetEntityCell(player);
+            Assert.AreSame(stool, WorldInteractionSystem.ResolveTarget(seatCell, player));
+            Assert.IsTrue(WorldInteractionSystem.GatherCellActions(stool, seatCell, player)
+                .Any(row => row.Command == PlayerSeatService.SitCommand && !row.IsDisabled));
             Assert.IsTrue(InventorySystem.PerformAction(player, stool, PlayerSeatService.SitCommand, zone));
             Assert.AreSame(player, seat.Occupant);
             Assert.AreSame(stool, player.GetEffect<SittingEffect>().Furniture);
