@@ -44,6 +44,23 @@ namespace CavesOfOoo.Tests
         private static int Count(string kind) => DiagQuery.Apply(new DiagQuery.Filter { Category = "closure", Kind = kind, Limit = 50 }).Records.Count;
 
         [Test]
+        public void HearingTheBakersWordsCanEndWithoutMakingOrRefusingAPromise()
+        {
+            Assert.IsTrue(ConversationManager.StartConversation(baker, player));
+            Assert.IsTrue(Select("What would you like him to hear?"));
+            StringAssert.Contains("dreamed of the old flood again", ConversationManager.CurrentNode.Text);
+            Assert.IsTrue(Select("I'll leave it with you"));
+            Assert.IsFalse(StoryletPart.Current.IsQuestActive(Quest));
+            Assert.IsNull(StoryletPart.Current.GetClosure(Quest));
+
+            Assert.IsTrue(ConversationManager.StartConversation(baker, player));
+            Assert.IsTrue(Select("What would you like him to hear?"));
+            Assert.IsTrue(Select("[Accept]"));
+            Assert.IsTrue(StoryletPart.Current.IsQuestActive(Quest));
+            Assert.AreEqual(baker.ID, StoryletPart.Current.GetClosure(Quest).GiverId);
+        }
+
+        [Test]
         public void AcceptingFromTheBaker_RecordsWhoAndWhere_AndTheReadingSaysWhereToEndIt()
         {
             AcceptFromTheBaker(); var e = StoryletPart.Current.GetClosure(Quest);

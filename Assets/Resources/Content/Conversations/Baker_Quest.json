@@ -5,10 +5,10 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Oh, thank goodness — a traveler with sturdy legs. There's a hermit who keeps to the hill at the edge of town, and I've had a dream-warning I must get to him before nightfall. My ovens can't be left. Would you carry word to him?",
+          "Text": "Still flour under my nails, even in my sleep. Last night it was mud. There's a hermit here in the village who remembers the old flood with me.",
           "Choices": [
             {
-              "Text": "[Accept] I'll carry your message.",
+              "Text": "[Accept] I'll carry word to the hermit.",
               "Target": "Accepted",
               "Predicates": [
                 {
@@ -19,6 +19,16 @@
               "Actions": [
                 {
                   "Key": "StartQuest",
+                  "Value": "MessageForHermit"
+                }
+              ]
+            },
+            {
+              "Text": "What would you like him to hear? Can it wait?",
+              "Target": "Words",
+              "Predicates": [
+                {
+                  "Key": "IfQuestNotStarted",
                   "Value": "MessageForHermit"
                 }
               ]
@@ -90,8 +100,34 @@
           ]
         },
         {
+          "ID": "Words",
+          "Text": "Just these words. 'The baker dreamed of the old flood again.' I woke wanting to know if he remembered too. It can wait until daylight, if you'd rather. Come back when you like.",
+          "Choices": [
+            {
+              "Text": "[Accept] I'll carry word to the hermit.",
+              "Target": "Accepted",
+              "Predicates": [
+                {
+                  "Key": "IfQuestNotStarted",
+                  "Value": "MessageForHermit"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "StartQuest",
+                  "Value": "MessageForHermit"
+                }
+              ]
+            },
+            {
+              "Text": "I'll leave it with you for now.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "Accepted",
-          "Text": "Bless you. Tell him: 'the baker dreamed of the old flood again.' He'll know what it means. Up the hill, past the last fence.",
+          "Text": "Thank you. Tell him, 'The baker dreamed of the old flood again.' He lives here in the village. I'd be glad to hear what he says.",
           "Choices": [
             {
               "Text": "I'll find him.",
@@ -101,17 +137,17 @@
         },
         {
           "ID": "Waiting",
-          "Text": "Please hurry — the light's already slanting. He's up the hill at the edge of town.",
+          "Text": "The words were 'the baker dreamed of the old flood again.' Take your time. If you see him, bring me his answer.",
           "Choices": [
             {
-              "Text": "Going now.",
+              "Text": "I remember now.",
               "Target": "End"
             }
           ]
         },
         {
           "ID": "Thanks",
-          "Text": "He knows, then. Oh, that's a weight off me. Here — fresh from the oven, and a little coin besides. Thank you, truly.",
+          "Text": "He remembers it too. That's what I needed to hear. Take these drams for going there and coming back to tell me.",
           "Choices": [
             {
               "Text": "Glad to help.",
@@ -131,7 +167,7 @@
         },
         {
           "ID": "Released",
-          "Text": "Then I'll find another pair of legs before dark. It's kinder to hear it than to wait. Thank you.",
+          "Text": "Thank you for coming back to tell me. I'll leave it for now.",
           "Choices": [
             {
               "Text": "Goodbye.",

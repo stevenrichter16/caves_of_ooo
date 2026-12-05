@@ -5,12 +5,12 @@
       "OneShot": false, "Tracked": true, "Triggers": [], "Effects": [],
       "Quest": {
         "Name": "A Message for the Hermit",
-        "Accomplishment": "You carried the baker's warning to the hermit at the village edge.",
+        "Accomplishment": "You carried the baker's dream to the hermit and brought back his answer.",
         "Stages": [
           {
             "ID": "deliver", "Triggers": [], "OnEnter": [],
             "Objectives": [
-              { "ID": "deliver_message", "Text": "Carry the baker's message to the hermit", "Optional": false, "Hidden": false,
+              { "ID": "deliver_message", "Text": "Find the hermit in the village. Tell him the baker dreamed of the old flood again.", "Optional": false, "Hidden": false,
                 "Triggers": [ { "Key": "IfFact", "Value": "hermit_message_delivered:>=:1" } ], "OnEnter": [] }
             ]
           },

@@ -115,6 +115,24 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HermitRepeatsOnlyTheAnswerToAnAlreadyDeliveredMessage()
+        {
+            var player = MakePlayer();
+            var hermit = MakeHermit();
+            StoryletPart.Current.StartQuest(new QuestState { QuestId = QuestId, CurrentStageIndex = 0 });
+            VisibleChoiceTexts(hermit, player);
+            Assert.IsFalse(SelectChoiceStartingWith("What would you like me to tell"));
+            Assert.IsTrue(SelectChoiceStartingWith("[Deliver]"));
+            ConversationManager.EndConversation();
+
+            VisibleChoiceTexts(hermit, player);
+            Assert.IsTrue(SelectChoiceStartingWith("What would you like me to tell"));
+            StringAssert.Contains("I heard, and I remember", ConversationManager.CurrentNode.Text);
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact("hermit_message_delivered"));
+            Assert.IsFalse(StoryletPart.Current.IsQuestCompleted(QuestId));
+        }
+
+        [Test]
         public void Deliver_BeforeQuestAccepted_ChoiceHidden()
         {
             // Counter-check: talking to the hermit before accepting shows no
