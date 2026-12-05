@@ -172,7 +172,8 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.StartConversation(corvin, player));
             Assert.True(ConversationPredicates.Evaluate("IfHouseSaltAccount", corvin, player, "reported"));
             Assert.NotNull(ConversationActions.ExecuteRequired("ReportHouseSaltTally", corvin, player, ""), "duplicate disclosure");
-            Choose("CorvinOneDispatch");
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "CorvinOneDispatch"));
+            Choose("CorvinRemembersDispatch");
             CollectionAssert.AreEqual(told, HouseWitnessNotes.Read(player));
         }
 

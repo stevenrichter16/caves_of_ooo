@@ -27,8 +27,8 @@
               "Actions": [{ "Key": "ReportHouseSaltTally", "Value": "" }]
             },
             {
-              "Text": "What do you make of that one dispatch?",
-              "Target": "CorvinOneDispatch",
+              "Text": "Do you remember the salt dispatch we spoke about?",
+              "Target": "CorvinRemembersDispatch",
               "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "reported" }]
             },
             {
@@ -168,6 +168,11 @@
           "ID": "CorvinOneDispatch",
           "Text": "Corvin draws a single knot in the loose thread. 'One load, paid for. That gives me a question I can put to her: what did the money buy?' He leaves the knot where he can feel it with his thumb. 'You did right to tell me how much you saw.'",
           "Choices": [{ "Text": "Leave him with the question.", "Target": "End" }]
+        },
+        {
+          "ID": "CorvinRemembersDispatch",
+          "Text": "Corvin finds the knot with his thumb. 'One cart, and she showed you it was paid for. I remember.' He loosens his grip on the thread. 'The rest is between Maren and me.'",
+          "Choices": [{ "Text": "Leave it with him.", "Target": "End" }]
         },
         {
           "ID": "LedgerReveal",
