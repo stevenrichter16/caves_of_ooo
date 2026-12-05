@@ -156,6 +156,44 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(EndingSpine.VesselPath, EndingSpine.Enacted(loaded));
         }
 
+        [TestCase(EndingSpine.StrikeCommand, "held seventh position", "has a bearer")]
+        [TestCase(EndingSpine.NameCommand, "answered seventh position", "without a bearer")]
+        public void CircleEndingChangesTheVisibleNameAndExamineAfterRestore(string command, string name, string description)
+        {
+            var cell = site.GetEntityCell(seventh);
+            Assert.AreEqual("empty seventh position", seventh.GetDisplayName());
+            Assert.IsTrue(Enact(command, out _));
+            Assert.AreEqual(name, seventh.GetDisplayName());
+
+            var restoredPlayer = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            var restoredPosition = PartRoundTripHelper.RoundTripEntityViaTokenGraph(seventh);
+            Assert.IsTrue(site.RemoveEntity(player));
+            Assert.IsTrue(site.RemoveEntity(seventh));
+            Assert.IsTrue(site.AddEntity(restoredPosition, cell.X, cell.Y));
+            Assert.IsTrue(site.AddEntity(restoredPlayer, cell.X, cell.Y));
+            StoryletPart.LocalPlayer = restoredPlayer;
+            Assert.AreEqual("empty seventh position", restoredPosition.GetPart<RenderPart>().DisplayName,
+                "A save made before the new readout retains its original render label.");
+            Assert.AreEqual(name, restoredPosition.GetDisplayName());
+            string readout = restoredPosition.GetPart<ExaminablePart>().BuildWorldExamineLine(site, cell, restoredPlayer);
+            StringAssert.Contains(name, readout);
+            StringAssert.Contains(description, readout);
+            StringAssert.DoesNotContain("empty seventh position", readout);
+        }
+
+        [TestCase(0)]
+        [TestCase(EndingSpine.GatheredPath)]
+        [TestCase(EndingSpine.KeptPath)]
+        public void AnUnchosenPositionKeepsItsOwnNameAndProse(int path)
+        {
+            player.SetIntProperty(EndingSpine.EndingProperty, path);
+            NarrativeStatePart.Current.SetFact(EndingSpine.EndingFact, path);
+            Assert.AreEqual("empty seventh position", seventh.GetDisplayName());
+            var examine = seventh.GetPart<ExaminablePart>();
+            Assert.AreEqual(examine.Text, examine.GetDescriptionText());
+            StringAssert.Contains("Nothing occupies it", examine.GetDescriptionText());
+        }
+
         [Test]
         public void TheEpiloguesKeepCanon_StateTheirCosts_AndPreferNothing()
         {

@@ -42,6 +42,13 @@ namespace CavesOfOoo.Core
         public static bool IsWorldCommand(string command) => command == StrikeCommand || command == NameCommand;
         public static int Enacted(Entity player) => player?.GetIntProperty(EndingProperty) ?? 0;
 
+        internal static string SettledPositionDescription(int path) => path switch
+        {
+            VesselPath => "The seventh interval has a bearer. The near and far edges of the circle agree. Nothing here is empty any more; it is only held, and holding is a choice made every morning.",
+            PracticePath => "The seventh interval is answered, not filled. The near and far edges of the circle agree without a bearer between them. The practice is everywhere else now.",
+            _ => null
+        };
+
         /// <summary>Advertise both enactments on the seventh position while none has been enacted.</summary>
         public static void AddActions(InventoryActionList actions, Entity player)
         {
@@ -98,9 +105,7 @@ namespace CavesOfOoo.Core
             actor.SetIntProperty(EndingProperty, path);
             NarrativeStatePart.Current?.SetFact(EndingFact, path);
             var examine = target.GetPart<ExaminablePart>();
-            if (examine != null) examine.Text = path == VesselPath
-                ? "The seventh interval has a bearer. The near and far edges of the circle agree. Nothing here is empty any more; it is only held, and holding is a choice made every morning."
-                : "The seventh interval is answered, not filled. The near and far edges of the circle agree without a bearer between them. The practice is everywhere else now.";
+            if (examine != null) examine.Text = SettledPositionDescription(path);
             var cell = zone.GetEntityCell(target); if (cell != null) ZoneRenderHooks.MarkCellDirty(cell.X, cell.Y, "EndingEnacted");
             string epilogue = path == VesselPath ? VesselEpilogue : PracticeEpilogue;
             NarrativeStatePart.Current?.LogEvent(path == VesselPath ? "Struck as the seventh: the world re-bound around a chooser." : "Refused aloud in the circle: the world named by practice.");

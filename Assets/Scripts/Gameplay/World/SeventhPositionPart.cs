@@ -12,6 +12,27 @@ namespace CavesOfOoo.Core
         public const int ExposureDuration = 2;
         private static readonly ProfilerMarker Marker = new ProfilerMarker("COO.Turns.FellingExposure");
 
+        // Older saves retain the blueprint's "empty" label. Read the same saved
+        // choice that governs the circle, only for this character's actual site.
+        internal static int ReadLocalEnding(Entity position)
+        {
+            if (position?.BlueprintName != "SeventhPosition" || position.GetPart<SeventhPositionPart>()?.ParentEntity != position)
+                return 0;
+            var zone = position.SpatialZone;
+            var player = CavesOfOoo.Storylets.StoryletPart.LocalPlayer;
+            if (zone?.ZoneID != FellingSiteBuilder.ZoneID || player?.SpatialZone != zone) return 0;
+            var cell = zone.GetEntityCell(position);
+            return cell?.X == FellingSiteBuilder.SeventhX && cell.Y == FellingSiteBuilder.SeventhY
+                ? EndingSpine.Enacted(player) : 0;
+        }
+
+        internal static string ResolveDisplayName(Entity position, string name) => ReadLocalEnding(position) switch
+        {
+            EndingSpine.VesselPath => "held seventh position",
+            EndingSpine.PracticePath => "answered seventh position",
+            _ => name
+        };
+
         /// <summary>Checks only the ending player's occupied cell. NPC ends,
         /// absent actors and ordinary cells have no exposure or world effects.</summary>
         public static void OnPlayerTurnEnded(Entity actor, Zone zone)

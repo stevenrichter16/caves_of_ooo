@@ -505,6 +505,8 @@ namespace CavesOfOoo.Core
             if (render is RenderPart rp && !string.IsNullOrEmpty(rp.DisplayName))
             {
                 name = SpreadRegionalGeography.IsObservedFordStone(this) ? "stone ford" : rp.DisplayName;
+                if (rp.ParentEntity == this && name == "empty seventh position")
+                    name = SeventhPositionPart.ResolveDisplayName(this, name);
                 if (rp.ParentEntity == this && GetPart<KitchenBatchPart>() is KitchenBatchPart batch && batch.ParentEntity == this)
                     name = batch.ResolveDisplayName(name);
             }

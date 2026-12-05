@@ -61,6 +61,8 @@ namespace CavesOfOoo.Core
         {
             var owner = ParentEntity;
             if (owner?.BlueprintName == "CinderholdNoticeBoard") return CinderholdWorkshopNotice.Read(this);
+            if (owner?.BlueprintName == "SeventhPosition" && owner.GetPart<ExaminablePart>() == this)
+                return EndingSpine.SettledPositionDescription(SeventhPositionPart.ReadLocalEnding(owner)) ?? Text;
             if (SpreadRegionalGeography.IsObservedFordStone(owner))
                 return "Broad, pale slabs show through the shallows. Their tops are worn smooth where the road crosses the river.";
             // Exact old stock wording only: keep custom prose and saved fields
