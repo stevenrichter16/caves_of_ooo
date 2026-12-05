@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
   static bool CollectorCapacity(Entity bird,Entity home,Entity item)
   {
    var inventory=bird.GetPart<InventoryPart>();if(!HandlingService.CanLift(bird,item,out _))return false;
-   if(inventory.MaxWeight>=0&&(long)inventory.GetCarriedWeight()+InventoryPart.GetItemWeight(item)>inventory.MaxWeight)return false;
+   if(!inventory.CanAcceptWeight(InventoryPart.GetItemWeight(item)))return false;
    var c=home.GetPart<ContainerPart>();if(c.MaxItems<0||c.Contents.Count<c.MaxItems)return true;
    var source=item.GetPart<StackerPart>();if(source==null)return false;long remaining=source.StackCount;
    foreach(var e in c.Contents){var s=e.GetPart<StackerPart>();if(s!=null&&s.ParentEntity==e&&s.CanStackWith(item))remaining-=Math.Max(0,(long)s.MaxStack-s.StackCount);}

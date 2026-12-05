@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
                 var menuCell = e.GetParameter<Cell>("WorldMenuCell");
                 if (menuCell != null && menuCell != zone.GetEntityCell(ParentEntity)) return true;
                 var pack = actor.GetPart<InventoryPart>();
-                if (pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + GantrySandTerms.Job.ItemCount > pack.MaxWeight)
+                if (!pack.CanAcceptWeight(GantrySandTerms.Job.ItemCount))
                     actions?.AddDisabled(SplitCommand, Label, "sand-pack-full", "Make room for two pounds of silver sand.");
                 else actions?.AddActionWithHint(SplitCommand, Label, SplitCommand,
                     "Keep the two pounds of silver sand. Give up the twelve drams and fire clay. The merchant gets no sand.",
@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
             foreach (var transfer in transfers) transfer.WatchChangedOwners(tx);
             tx.BeforeCommit(() => SplitRequest(actor,zone,manager) == request && request.InstanceId == instance
                 && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(sack) == bank
-                && actor.GetPart<InventoryPart>() == pack && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight));
+                && actor.GetPart<InventoryPart>() == pack && pack.CanAcceptWeight());
 
             // Leave the whole parcel where it is until the exchange can settle.
             // A failed preview, packing callback, or stale choice cannot spend it.

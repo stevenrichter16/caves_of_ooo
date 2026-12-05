@@ -100,7 +100,7 @@ namespace CavesOfOoo.Core
                 {
                     foreach(var item in products)
                         if(!Current() || !pack.AddCraftedUnit(item,out var resident) || !Current() || resident==null || template.Snapshot(resident)==null)return false;
-                    return Current() && template.Current() && (pack.MaxWeight<0 || pack.GetCarriedWeight()<=pack.MaxWeight);
+                    return Current() && template.Current() && pack.CanAcceptWeight();
                 }))receipt.Restore();
             }
             catch(System.Exception){receipt?.Restore();}

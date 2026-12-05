@@ -21,8 +21,8 @@ namespace CavesOfOoo.Core
         {
             _actor = actor; _inventory = actor.GetPart<InventoryPart>();
             _transaction = transaction; _action = action;
-            _weightCeiling = _inventory.MaxWeight < 0 ? int.MaxValue
-                : Math.Max(_inventory.MaxWeight, _inventory.GetCarriedWeight());
+            _weightCeiling = _inventory.EffectiveMaxWeight < 0 ? int.MaxValue
+                : Math.Max(_inventory.EffectiveMaxWeight, _inventory.GetCarriedWeight());
         }
         internal bool Claim(params Entity[] items)
         {

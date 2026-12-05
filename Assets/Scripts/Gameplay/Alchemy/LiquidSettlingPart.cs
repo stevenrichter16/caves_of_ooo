@@ -150,7 +150,7 @@ namespace CavesOfOoo.Core
         static string BakingRoom(InventoryPart pack)
         {
             int weight = SiftableStockPart.Weight(AlchemyStillPart.Factory, ClayBlueprint);
-            return weight >= 0 && pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight
+            return weight >= 0 && !pack.CanAcceptWeight(weight)
                 ? "Leave room for " + weight + " lb of fire clay." : null;
         }
 

@@ -116,7 +116,7 @@ namespace CavesOfOoo.Core
                 return new Quote { Text = "Refund unavailable", Refusal = "The ledger cannot settle that refund.", Terms = terms };
 
             var rack = speaker.GetPart<InventoryPart>();
-            long room = rack == null ? -1 : rack.MaxWeight < 0 ? long.MaxValue : (long)rack.MaxWeight - rack.GetCarriedWeight();
+            long room = rack == null ? -1 : rack.EffectiveMaxWeight < 0 ? long.MaxValue : (long)rack.EffectiveMaxWeight - rack.GetCarriedWeight();
             int fits = 0;
             long credit = 0;
             foreach (var term in terms)
@@ -139,8 +139,7 @@ namespace CavesOfOoo.Core
         }
 
         private static bool CanFit(InventoryPart inventory, Entity item)
-            => inventory != null && (inventory.MaxWeight < 0 ||
-                (long)inventory.GetCarriedWeight() + InventoryPart.GetItemWeight(item) <= inventory.MaxWeight);
+            => inventory != null && inventory.CanAcceptWeight(InventoryPart.GetItemWeight(item));
 
         private static string Label(ChoiceData source)
         {

@@ -330,7 +330,7 @@ namespace CavesOfOoo.Core
                 if(!tx.TryClaim(output,actor,"RegionalDelivery"))throw new InvalidOperationException("The outgoing stock is already in use.");
                 var receipt=InventoryTransferSnapshot.Capture(stock,output);tx.Do(null,receipt.Restore);
                 if(!receipt.Apply(()=>stock.AddObject(output))
-                    ||stock.MaxWeight>=0&&stock.GetCarriedWeight()>stock.MaxWeight)
+                    ||!stock.CanAcceptWeight())
                 {
                     Reject(actor, worker == null ? "deliver" : CarrierDelivery, "stock-full");
                     throw new InvalidOperationException("The recipient cannot carry this delivery.");

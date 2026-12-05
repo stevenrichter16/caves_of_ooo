@@ -116,7 +116,7 @@ namespace CavesOfOoo.Core
                     foreach (var output in products)
                         if (!(exact ? inventory.AddRetrievedObject(output) : inventory.AddCraftedUnit(output, out _)))
                             return false;
-                    return inventory.MaxWeight < 0 || inventory.GetCarriedWeight() <= inventory.MaxWeight;
+                    return inventory.CanAcceptWeight();
                 });
                 if (!applied || !receipt.ClaimChanges(transaction, actor, "Cook"))
                 { restore(); return Fail("capacity_or_transfer", "You cannot carry the cooked result; the raw food is unchanged."); }

@@ -403,8 +403,8 @@ namespace CavesOfOoo.Core
                 pack.Objects.RemoveAll(e => e == moved);
                 bool retainsPack = Alive(actor) ? actor.SpatialZone == zone : actor.HasTag("NoDropOnDeath") || actor.HasTag("Temporary");
                 retainsPack &= actor.GetPart<InventoryPart>() == pack && pack.ParentEntity == actor;
-                if (retainsPack && pack.MaxWeight >= 0)
-                    retainsPack = (long)pack.GetCarriedWeight() + InventoryPart.GetItemWeight(moved) <= pack.MaxWeight;
+                if (retainsPack && pack.EffectiveMaxWeight >= 0)
+                    retainsPack = (long)pack.GetCarriedWeight() + InventoryPart.GetItemWeight(moved) <= pack.EffectiveMaxWeight;
 
                 bool sameSource = item.ID == itemID && item.GetPart<PhysicsPart>() == physical && item.GetPart<StackerPart>() == stack;
                 bool samePortion = moved.GetPart<PhysicsPart>() == movedPhysical && moved.GetPart<StackerPart>() == movedStack;

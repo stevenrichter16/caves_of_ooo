@@ -108,8 +108,7 @@ namespace CavesOfOoo.Core
             tx.Do(null, sourceReceipt.Restore);
             if (!sourceReceipt.Apply(() => from.RemoveObject(parcel))) return false;
 
-            bool ground = !depositing && pack.MaxWeight >= 0
-                && (long)pack.GetCarriedWeight() + InventoryPart.GetItemWeight(parcel) > pack.MaxWeight;
+            bool ground = !depositing && !pack.CanAcceptWeight(InventoryPart.GetItemWeight(parcel));
             // A reaction can physically move this exact parcel before the outer
             // command commits. Remove its new membership before the two scoped
             // receipts restore it; otherwise the other pack keeps a stale alias.

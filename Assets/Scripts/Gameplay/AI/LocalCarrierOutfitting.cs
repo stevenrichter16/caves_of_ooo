@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
             var armor = pack.EquippedItems.Values.Distinct().Where(item => item?.HasPart<ArmorPart>() == true)
                 .Select(item => item.GetDisplayName()).ToArray();
             string worn = armor.Length > 0 ? string.Join(", ", armor) : "no armor";
-            return $"Wearing {worn}. Cargo space left {Math.Max(0, Space(pack))} lb.";
+            return $"Wearing {worn}. Remaining cargo space {SpaceLabel(pack, 0)}.";
         }
 
         private static void Offer(Entity actor, Entity worker, InventoryActionList rows)
@@ -59,10 +59,10 @@ namespace CavesOfOoo.Core
             {
                 if (!WorldResourceActions.Carried(actor, item) || OpenSlot(worker, item) is not { } slot) continue;
                 int weight = InventoryPart.GetItemWeight(item);
-                if (weight > Space(destination))
+                if (!Fits(destination, weight))
                 {
                     rows.AddDisabled(Action, $"give {item.GetDisplayName()} to wear", "carrier-gear-weight",
-                        $"This armor weighs {weight} lb. Only {Math.Max(0, Space(destination))} lb of cargo space is free.", priority: 24)
+                        $"This armor weighs {weight} lb. Remaining cargo space {SpaceLabel(destination, 0)}.", priority: 24)
                         .InGroup("outfit worker");
                     continue;
                 }
@@ -70,7 +70,7 @@ namespace CavesOfOoo.Core
                 string pace = armor.SpeedPenalty != 0 && worker.GetStat("Speed") != null
                     ? $" Speed modifier {-(long)armor.SpeedPenalty:+#;-#;0}." : "";
                 rows.AddActionWithHint(Action, $"give {item.GetDisplayName()} to wear", Key(actor, worker, item, slot),
-                    $"Give this armor to {worker.GetDisplayName()} permanently. {armor.AV:+#;-#;0} armor, {armor.DV:+#;-#;0} dodge.{pace} {Space(destination) - weight} lb of cargo space left.",
+                    $"Give this armor to {worker.GetDisplayName()} permanently. {armor.AV:+#;-#;0} armor, {armor.DV:+#;-#;0} dodge.{pace} Remaining cargo space {SpaceLabel(destination, weight)}.",
                     priority: 24, time: ActionTime.OneAction).InGroup("outfit worker");
             }
         }
@@ -86,7 +86,7 @@ namespace CavesOfOoo.Core
             var destination = worker.GetPart<InventoryPart>();
             var body = worker.GetPart<Body>();
             var physics = item.GetPart<PhysicsPart>();
-            if (destination?.ParentEntity != worker || InventoryPart.GetItemWeight(item) > Space(destination)
+            if (destination?.ParentEntity != worker || !Fits(destination, InventoryPart.GetItemWeight(item))
                 || destination.Objects.Concat(destination.EquippedItems.Values).Any(other => other?.ID == item.ID)
                 || !tx.TryClaim(worker, actor, Action) || !tx.TryClaim(item, actor, Action)) return false;
 
@@ -105,13 +105,13 @@ namespace CavesOfOoo.Core
                 && worker.GetPart<InventoryPart>() == destination && worker.GetPart<Body>() == body
                 && item.GetPart<PhysicsPart>() == physics && item.SpatialZone == null && !source.Objects.Any(other => other?.ID == item.ID);
             bool Ready(Entity prepared) => prepared == item && SameParticipants() && WorldResourceActions.Carried(worker, item)
-                && OpenSlot(worker, item) == slot && Space(destination) >= 0;
+                && OpenSlot(worker, item) == slot && Fits(destination, 0);
             var context = new InventoryContext(worker, zone);
             if (!Ready(item) || !EquipCommand.ExecuteInternal(context, tx, item, slot, allowDisplacements: false,
                     emitPlanFailureMessage: false, emitSuccessMessage: false, validatePreparedChoice: Ready).Success) return false;
             tx.BeforeCommit(() => SameParticipants() && body.GetParts().Contains(slot) && slot._Equipped == item
                 && physics.Equipped == worker && physics.InInventory == null && !destination.Objects.Contains(item)
-                && destination.EquippedItems.Values.Contains(item) && Space(destination) >= 0);
+                && destination.EquippedItems.Values.Contains(item) && Fits(destination, 0));
             tx.AfterCommit(() => MessageLog.Add($"{worker.GetDisplayName()} puts on {item.GetDisplayName()}."));
             return true;
         }
@@ -126,11 +126,16 @@ namespace CavesOfOoo.Core
                 && plan.Body.ParentEntity == worker ? plan.ClaimedParts[0] : null;
         }
 
-        private static int Space(InventoryPart pack)
+        private static bool Fits(InventoryPart pack, int additional)
         {
-            int capacity = pack.GetMaxCarryWeight();
-            if (pack.MaxWeight >= 0) capacity = Math.Min(capacity, pack.MaxWeight);
-            return capacity - pack.GetCarriedWeight();
+            int limit = CarriedStorage.CombinedWeightLimit(pack);
+            return limit < 0 || (long)pack.GetCarriedWeight() + additional <= limit;
+        }
+
+        private static string SpaceLabel(InventoryPart pack, int additional)
+        {
+            int limit = CarriedStorage.CombinedWeightLimit(pack);
+            return limit < 0 ? "unlimited" : $"{Math.Max(0L, (long)limit - pack.GetCarriedWeight() - additional)} lb";
         }
 
         private static string Key(Entity actor, Entity worker, Entity item, BodyPart slot)

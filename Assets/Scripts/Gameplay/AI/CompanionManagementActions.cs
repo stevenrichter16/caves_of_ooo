@@ -91,17 +91,22 @@ namespace CavesOfOoo.Core
             foreach (var item in pack.Objects.Concat(pack.EquippedItems.Values).Distinct())
             { int amount = InventoryPart.GetItemWeight(item); if (amount < 0) return false; weight += amount; }
             if (incoming != null) { int amount = InventoryPart.GetItemWeight(incoming); if (amount < 0) return false; weight += amount; }
-            return weight <= int.MaxValue && (pack.MaxWeight < 0 || weight <= pack.MaxWeight);
+            return weight <= int.MaxValue && (pack.EffectiveMaxWeight < 0 || weight <= pack.EffectiveMaxWeight);
         }
         static bool ReadPack(OwnerScope scope, InventoryTransaction tx)
         {
             var pack = scope.Follower.GetPart<InventoryPart>();
             var carried = pack.Objects.ToArray(); var worn = pack.EquippedItems.ToArray();
             var quantities = carried.Select(Units).ToArray();
+            int hardLimit = pack.EffectiveMaxWeight;
+            int softLimit = pack.GetMaxCarryWeight();
             var lines = new List<string> { scope.Follower.GetDisplayName() + " — companion pack", "",
-                "Carried weight (including equipment): " + pack.GetCarriedWeight() + ". Strength allowance (soft limit): " + pack.GetMaxCarryWeight() + ".",
-                "Hard pack limit: " + (pack.MaxWeight < 0 ? "none" : pack.MaxWeight.ToString()) + ".",
-                "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved.", "", "Carried:" };
+                "Carried weight (including equipment): " + pack.GetCarriedWeight() + ". Strength allowance (soft limit): " + (softLimit < 0 ? "none" : softLimit.ToString()) + ".",
+                "Hard pack limit: " + (hardLimit < 0 ? "none" : hardLimit.ToString()) + ".",
+                "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved." };
+            if ((hardLimit >= 0 && pack.GetCarriedWeight() > hardLimit) || pack.IsOverburdened())
+                lines.Add("Over capacity. Retrieve carried goods to lighten this companion's pack.");
+            lines.Add(""); lines.Add("Carried:");
             if (carried.Length == 0) lines.Add("(empty)");
             foreach (var item in carried) lines.Add("- " + item.GetDisplayName() + " [" + Units(item) + "]" + (Supply(scope.Follower, item) ? "" : " (not transferable)"));
             lines.Add(""); lines.Add("Equipment:");

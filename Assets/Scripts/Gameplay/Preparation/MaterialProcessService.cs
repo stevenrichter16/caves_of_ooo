@@ -224,7 +224,7 @@ namespace CavesOfOoo.Core
                 if(state==null || !PreparationActions.Carried(actor,resident) || !tx.TryClaim(resident,actor,command))return Refuse();
                 states.Add(resident,state);
             }
-            int ceiling=pack.MaxWeight<0?int.MaxValue:Math.Max(pack.MaxWeight,pack.GetCarriedWeight());
+            int ceiling=pack.EffectiveMaxWeight<0?int.MaxValue:Math.Max(pack.EffectiveMaxWeight,pack.GetCarriedWeight());
             var beforeCounts=residents.ToDictionary(e=>e,Count);
             var expected=new Dictionary<Entity,int>(beforeCounts);var received=new HashSet<Entity>();
             var individuallyPaid=new HashSet<Entity>(inputs.Where(plan.IndividuallyPaidClay));
@@ -314,7 +314,7 @@ namespace CavesOfOoo.Core
                     : Loose(input) && !pack.Objects.Contains(input) && (!storedScreening || plan.Stock.ExcludesPaidItem(input));
                 if(!plan.ContextCurrent() || !sourceState.Matches() || !quote.OutputsCurrent() || Count(input)!=Math.Max(1,sourceCount-units)
                     || !paymentCurrent
-                    || pack.GetCarriedWeight()>ceiling || storedScreening && pack.MaxWeight>=0 && pack.GetCarriedWeight()>pack.MaxWeight
+                    || pack.GetCarriedWeight()>ceiling || storedScreening && !pack.CanAcceptWeight()
                     || states.Values.Any(s=>!s.Matches()) || plan.ExtraInputs.Any(i=>!i.After(actor)))return false;
                 foreach(var pair in expected)if(!PreparationActions.Carried(actor,pair.Key) || Count(pair.Key)!=pair.Value)return false;
                 if (groundedGrit != null && (!ExactGroundedGrit()

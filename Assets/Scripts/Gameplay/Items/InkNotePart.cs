@@ -140,7 +140,7 @@ namespace CavesOfOoo.Core
             }
 
             tx.BeforeCommit(() => InkActionRules.CurrentActor(actor, zone, at) && NoteReady()
-                && (!issuing || ShelfReady() && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight))
+                && (!issuing || ShelfReady() && pack.CanAcceptWeight())
                 && vessel.GetPart<LiquidVesselPart>() == liquid && vessel.GetPart<PhysicsPart>() == physics
                 && EligibleVessel(actor, pack, vessel, liquid, extracting) && liquid.Volume == before && liquid.Capacity == capacity
                 && liquid.LiquidId == inkBefore && LiquidRegistry.Get(Ink) == definition

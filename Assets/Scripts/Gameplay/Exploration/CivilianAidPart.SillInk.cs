@@ -104,7 +104,7 @@ namespace CavesOfOoo.Core
         static bool Fits(Entity actor, Entity vial)
         {
             var pack = actor.GetPart<InventoryPart>();
-            return pack != null && (pack.MaxWeight < 0 || (long)pack.GetCarriedWeight() + Math.Max(0, HandlingService.GetWeight(vial)) <= pack.MaxWeight);
+            return pack != null && pack.CanAcceptWeight(Math.Max(0, HandlingService.GetWeight(vial)));
         }
 
         string BookKey(Entity actor, Entity book)
@@ -182,7 +182,7 @@ namespace CavesOfOoo.Core
                 && book.GetPart<GrimoireChargePart>() == inkLimit && BookKey(actor, book) == bookKey
                 && Stock(scribe).SequenceEqual(remaining) && StockKey(remaining) == expectedStock
                 && Stock(actor).Contains(received) && Units(Stock(actor)) == recipientStock + 1
-                && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight));
+                && pack.CanAcceptWeight());
             tx.ApplyAtCommit(() => scribe.IntProperties[FavorKey] = Given, () => scribe.IntProperties[FavorKey] = Departed);
             tx.AfterCommit(() => MessageLog.Add($"{scribe.GetDisplayName()} gives you one ink vial for the medicine you brought. Use it to re-ink your book."));
             return true;

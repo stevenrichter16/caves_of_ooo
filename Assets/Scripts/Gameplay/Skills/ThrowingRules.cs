@@ -291,7 +291,7 @@ namespace CavesOfOoo.Core
                 || (item.GetPart<StackerPart>()?.StackCount ?? 1) != 1 || Math.Max(Math.Abs(dest.X - at.X), Math.Abs(dest.Y - at.Y)) != 1
                 || !HandlingService.CanLift(actor, item, out reason)) return false;
             var pack = actor.GetPart<InventoryPart>();
-            if (pack == null || (pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + HandlingService.GetWeight(item) > pack.MaxWeight)) return false;
+            if (pack == null || !pack.CanAcceptWeight(HandlingService.GetWeight(item))) return false;
             foreach (var cell in zone.GetOccupiedCells(actor, dest.X, dest.Y))
             {
                 if (cell == null || cell.BlocksMovement()) return false;

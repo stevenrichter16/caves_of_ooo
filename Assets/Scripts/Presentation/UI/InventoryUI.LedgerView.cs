@@ -168,10 +168,11 @@ namespace CavesOfOoo.Rendering
             LLabel(new Rect(24, 20, DensePack ? 200 : 560, 34), DensePack ? "PACK" : "PACK & EQUIPMENT", LInk, 28);
             if (_state != null)
             {
-                int hard = PlayerEntity?.GetPart<InventoryPart>()?.MaxWeight ?? -1;
+                int hard = PlayerEntity?.GetPart<InventoryPart>()?.EffectiveMaxWeight ?? -1;
+                string soft = _state.MaxCarryWeight < 0 ? "unlimited" : _state.MaxCarryWeight.ToString();
                 string summary = DensePack ? "Weight " + _state.CarriedWeight + " lb   Hard " + (hard < 0 ? "unlimited" : hard.ToString())
-                    + "   Soft " + _state.MaxCarryWeight + "   Drams " + _state.Drams + "   Ink " + _state.Ink
-                    : "Weight " + _state.CarriedWeight + "/" + _state.MaxCarryWeight + " lb   Drams " + _state.Drams + "   Ink " + _state.Ink;
+                    + "   Soft " + soft + "   Drams " + _state.Drams + "   Ink " + _state.Ink
+                    : "Weight " + _state.CarriedWeight + "/" + soft + " lb   Drams " + _state.Drams + "   Ink " + _state.Ink;
                 LLabel(DensePack ? new Rect(230, 16, width - 254, 44) : new Rect(630, 28, 626, 24),
                     DensePack ? SkillScreenText.Fit(summary, (int)((width - 254) / 8), 2) : summary, LMuted, DensePack ? 16 : 18);
             }

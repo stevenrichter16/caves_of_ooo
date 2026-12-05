@@ -554,8 +554,7 @@ namespace CavesOfOoo.Core
         private static bool FitsOne(Entity actor)
         {
             if (actor.GetPart<InventoryPart>() is not { } pack) return false;
-            long loaded = (long)pack.GetCarriedWeight() + 1;
-            return loaded > 0 && loaded <= pack.GetMaxCarryWeight() && (pack.MaxWeight < 0 || loaded <= pack.MaxWeight);
+            return CarriedStorage.FitsCombinedLoad(pack, 1);
         }
 
         private static bool CanCarryOrder(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);

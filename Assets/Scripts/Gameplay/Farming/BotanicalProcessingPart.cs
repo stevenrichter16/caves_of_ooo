@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
             {
                 if (!inventory.TryConsumeOne(raw)) return false;
                 foreach (var output in products) if (!inventory.AddCraftedUnit(output, out _)) return false;
-                return inventory.MaxWeight < 0 || inventory.GetCarriedWeight() <= inventory.MaxWeight;
+                return inventory.CanAcceptWeight();
             });
             if (!applied || !receipt.ClaimChanges(transaction, actor, Command))
             {

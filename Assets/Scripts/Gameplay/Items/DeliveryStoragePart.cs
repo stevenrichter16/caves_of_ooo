@@ -126,7 +126,7 @@ namespace CavesOfOoo.Core
                 || stock.GetPart<StackerPart>()?.CanSplit() != true || !HandlingService.CanLift(actor, stock, out _)) return null;
             int weight = HandlingService.GetWeight(stock);
             var pack = actor.GetPart<InventoryPart>();
-            if (weight <= 0 || pack.MaxWeight >= 0 && (long)pack.GetCarriedWeight() + weight > pack.MaxWeight) return null;
+            if (weight <= 0 || !pack.CanAcceptWeight(weight)) return null;
             var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
             template = MaterialProcessTemplate.Capture(factory, stock.BlueprintName);
             return template?.Matches(stock, allowClayStamp: true) == true ? stock : null;
@@ -173,7 +173,7 @@ namespace CavesOfOoo.Core
                 && ConnectedClayProvenance.Mask(stock, world) == remainingMark && Unique(received, pack.Objects)
                 && PreparationActions.Carried(actor, received) && received.GetPart<StackerPart>()?.StackCount == receivedCount
                 && (ConnectedClayProvenance.Mask(received, world) & deliveredMark) == deliveredMark
-                && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight));
+                && pack.CanAcceptWeight());
             tx.AfterCommit(() =>
             {
                 var taken = GameEvent.New("Taken");

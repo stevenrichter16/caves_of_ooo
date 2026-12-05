@@ -80,7 +80,7 @@ namespace CavesOfOoo.Core
                 foreach (var resident in pack.Objects)
                     if (resident?.BlueprintName == outputs[i] && !Carried(actor, resident)) return Reject(actor, input, command, "invalid_destination");
             }
-            int ceiling = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(pack.MaxWeight, pack.GetCarriedWeight());
+            int ceiling = pack.EffectiveMaxWeight < 0 ? int.MaxValue : Math.Max(pack.EffectiveMaxWeight, pack.GetCarriedWeight());
             var receipt = InventoryTransferSnapshot.Capture(pack, products); bool restored = false;
             Action restore = () => { if (!restored) { restored = true; receipt.Restore(); } }; tx.Do(null, restore);
             if (!receipt.Apply(() =>

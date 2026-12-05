@@ -132,11 +132,10 @@ namespace CavesOfOoo.Core
             freeBefore = 0;
             if (worker?.GetPart<InventoryPart>() is not { } pack || worker.SpatialZone == null) return false;
             if (weight <= 0 || !HandlingService.CanLift(worker, parcel, out _)) return false;
-            int capacity = pack.GetMaxCarryWeight();
-            if (pack.MaxWeight >= 0) capacity = Math.Min(capacity, pack.MaxWeight);
+            int capacity = CarriedStorage.CombinedWeightLimit(pack);
             int carried = pack.GetCarriedWeight();
-            if (carried < 0 || capacity < (long)carried + (alreadyCarried ? 0 : weight)) return false;
-            freeBefore = capacity - carried;
+            if (capacity >= 0 && capacity < (long)carried + (alreadyCarried ? 0 : weight)) return false;
+            freeBefore = capacity < 0 ? -1 : capacity - carried;
             return true;
         }
 
@@ -362,7 +361,7 @@ namespace CavesOfOoo.Core
         public readonly int LoadedWeight;
         public readonly int LooseWeight;
         public readonly int FreeBefore;
-        public int FreeAfter => FreeBefore - LoadedWeight;
+        public int FreeAfter => FreeBefore < 0 ? -1 : FreeBefore - LoadedWeight;
         public readonly IReadOnlyList<Cell> Steps;
         public readonly int? ClearWalkingTurns;
         internal readonly int Pace, WalkingEnergy;

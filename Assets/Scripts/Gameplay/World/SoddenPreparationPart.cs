@@ -171,7 +171,7 @@ namespace CavesOfOoo.Core
             {
                 foreach (var item in payment)
                     if (!SoddenPreparationRules.Carried(actor, pack, item) || !pack.TryConsumeOne(item)) return false;
-                return pack.AddCraftedUnit(output, out received) && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight);
+                return pack.AddCraftedUnit(output, out received) && pack.CanAcceptWeight();
             }) || !receipt.ClaimChanges(tx, actor, PrepareCommand) || !Current()
                 || !SoddenPreparationRules.Carried(actor, pack, received) || !SoddenPreparationRules.Dressing(received))
                 return Reject(actor, "transfer-refused", "Preparation failed; the supplies and fee are unchanged.");

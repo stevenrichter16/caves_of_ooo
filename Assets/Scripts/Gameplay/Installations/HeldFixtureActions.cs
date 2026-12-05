@@ -194,7 +194,7 @@ namespace CavesOfOoo.Core
         {
             var pack = actor?.GetPart<InventoryPart>(); if (pack == null || fixture == null) return false;
             if (CarriedStorage.UsesCarriedContents(fixture)) return CarriedStorage.CanAcceptNewLoad(pack, fixture);
-            return pack.MaxWeight < 0 || (long)pack.GetCarriedWeight() + InventoryPart.GetItemWeight(fixture) <= pack.MaxWeight;
+            return pack.CanAcceptWeight(InventoryPart.GetItemWeight(fixture));
         }
 
         static bool CanLiftCamp(InventoryPart pack, List<Entity> camp)
@@ -202,7 +202,7 @@ namespace CavesOfOoo.Core
             if (pack == null) return false;
             long weight = camp.Sum(fixture => (long)InventoryPart.GetItemWeight(fixture));
             if (camp.Any(CarriedStorage.UsesCarriedContents)) return CarriedStorage.FitsCombinedLoad(pack, weight);
-            return pack.MaxWeight < 0 || pack.GetCarriedWeight() + weight <= pack.MaxWeight;
+            return pack.CanAcceptWeight(weight);
         }
 
         /// <summary>The single "move" row: opens the cell picker (green where it fits, red where it does not). A kit too heavy to lift says so instead.</summary>

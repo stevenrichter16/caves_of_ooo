@@ -70,7 +70,7 @@ namespace CavesOfOoo.Core.Inventory
             && owner.GetPart<PhysicsPart>()==physics && physics?.ParentEntity==owner
             && (storage == null
                 ? actor.GetPart<InventoryPart>() == inventory && WorldResourceActions.Carried(actor, owner, false)
-                    && (inventory.MaxWeight < 0 || inventory.GetCarriedWeight() <= inventory.MaxWeight)
+                    && inventory.CanAcceptWeight()
                 : storage.Contains(owner) && (storage.Container.MaxItems < 0 || storage.Container.Contents.Count <= storage.Container.MaxItems));
         void Undo()
         {

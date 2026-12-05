@@ -188,7 +188,7 @@ namespace CavesOfOoo.Core
             if(!receipt.Apply(()=>
             {
                 foreach(var item in payment)if(!pack.TryConsumeOne(item))return false;
-                return pack.AddCraftedUnit(output,out var recipient)&&(!measured||recipient==output)&&(pack.MaxWeight<0||pack.GetCarriedWeight()<=pack.MaxWeight);
+                return pack.AddCraftedUnit(output,out var recipient)&&(!measured||recipient==output)&&pack.CanAcceptWeight();
             })||!receipt.ClaimChanges(transaction,actor,command)||!Context(actor,zone)||Worker!=worker
                 ||actor.GetPart<InventoryPart>()!=pack||!InkActionRules.CurrentActor(actor,zone,at))
                 return Reject(actor,"transfer-refused","The supplies could not be exchanged; no ink was prepared.");

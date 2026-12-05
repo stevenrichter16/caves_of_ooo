@@ -54,8 +54,8 @@ namespace CavesOfOoo.Core
 
         internal static int CombinedWeightLimit(InventoryPart pack)
         {
-            int limit = pack.MaxWeight;
-            int strengthLimit = pack.ParentEntity?.HasTag("Player") == true ? pack.GetMaxCarryWeight() : -1;
+            int limit = pack.EffectiveMaxWeight;
+            int strengthLimit = pack.InPlayerParty ? pack.GetMaxCarryWeight() : -1;
             return strengthLimit < 0 ? limit : limit < 0 ? strengthLimit : Math.Min(limit, strengthLimit);
         }
 

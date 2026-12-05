@@ -304,7 +304,7 @@ namespace CavesOfOoo.Core
             var brace=spike.GetPart<LodgedSpikePart>();
             if(brace!=null)
             {
-                if(!WorldResourceActions.Nearby(actor,spike,zone) || physics?.Takeable!=false || pack.MaxWeight>=0 && (long)pack.GetCarriedWeight()+HandlingService.GetWeight(spike)>pack.MaxWeight)yield break;
+                if(!WorldResourceActions.Nearby(actor,spike,zone) || physics?.Takeable!=false || !pack.CanAcceptWeight(HandlingService.GetWeight(spike)))yield break;
                 var at=zone.GetEntityCell(spike);var door=brace.Door;string id=spike.ID;var oldParts=spike.Parts.ToArray();
                 bool Before()=>RouteWorkMenu.ActorReady(actor,zone) && zone.GetEntityCell(actor)==origin && actor.GetPart<InventoryPart>()==pack
                     && WorldResourceActions.Ground(spike,zone) && zone.GetEntityCell(spike)==at && spike.ID==id && spike.BlueprintName==blueprint && spike.GetPart<LodgedSpikePart>()==brace

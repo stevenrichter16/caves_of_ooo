@@ -352,8 +352,8 @@ namespace CavesOfOoo.Core
             if (!packReceipt.Apply(() => stockReceipt.Apply(PlaceLoan))) return false;
             tx.BeforeCommit(() => Context() && paper.IsFilledAndCarried(desk, stock) && LoanVolume(actor, book)
                 && !pack.Objects.Any(item => item?.ID == note.ID) && !stock.Objects.Any(item => item?.ID == book.ID)
-                && (stock.MaxWeight < 0 || stock.GetCarriedWeight() <= stock.MaxWeight)
-                && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight));
+                && stock.CanAcceptWeight()
+                && pack.CanAcceptWeight());
             var loan = new RentalPart { InkPaid = cost, LessorBlueprintName = desk.BlueprintName };
             tx.ApplyAtCommit(() => book.AddPart(loan), () => book.RemovePart(loan));
             tx.DeferInkDebit(actor, remainder);

@@ -250,7 +250,7 @@ namespace CavesOfOoo.Core
                 if (before.Anchor != anchor || before.Held <= 0) return Block(actor, "changed-source", "The catch changed before you could take it.");
                 if (storage != null && (!storage.Current() || command != StoreQuote(actor, storage.Box, zone, before)))
                     return Block(actor, "changed-storage", "The box or catch changed. Check the trap again.");
-                int unit = Math.Max(1, HandlingService.GetWeight(fish)), room = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.MaxWeight - pack.GetCarriedWeight()) / unit);
+                int unit = Math.Max(1, HandlingService.GetWeight(fish)), room = pack.EffectiveMaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.EffectiveMaxWeight - pack.GetCarriedWeight()) / unit);
                 int maxStack = fish.GetPart<StackerPart>()?.MaxStack ?? 1;
                 int want = storage == null ? Math.Min(before.Held, Math.Min(room, maxStack)) : before.Held;
                 if (want <= 0) return Block(actor, "no-room", "You cannot carry any more fish.");

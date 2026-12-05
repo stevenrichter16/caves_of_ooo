@@ -252,7 +252,7 @@ namespace CavesOfOoo.Core
                     && weapon.SpatialZone == null && physics.InInventory == null && physics.Equipped == null
                     && !pack.Objects.Any(e => e.ID == id) && !pack.EquippedItems.Values.Any(e => e.ID == id)
                     && !zone.GetReadOnlyEntities().Any(e => e.ID == id)
-                    && (pack.MaxWeight < 0 || pack.GetCarriedWeight() <= pack.MaxWeight);
+                    && pack.CanAcceptWeight();
                 if (!Final()) return false;
                 transfer.WatchChangedOwners(tx);
                 tx.BeforeCommit(Final);

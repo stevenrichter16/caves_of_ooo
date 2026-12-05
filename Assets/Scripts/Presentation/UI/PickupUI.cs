@@ -450,7 +450,7 @@ namespace CavesOfOoo.Rendering
             int weight = InventoryPart.GetItemWeight(item);
             int carried = pack.GetCarriedWeight();
             if (weight == int.MaxValue || carried == int.MaxValue) return "Weight unavailable";
-            int limit = CarriedStorage.UsesCarriedContents(item) ? CarriedStorage.CombinedWeightLimit(pack) : pack.MaxWeight;
+            int limit = CarriedStorage.UsesCarriedContents(item) ? CarriedStorage.CombinedWeightLimit(pack) : pack.EffectiveMaxWeight;
             if (limit < 0) return $"{weight} lb | Pack {carried} lb";
             long excess = (long)carried + weight - limit;
             warning = excess > 0;

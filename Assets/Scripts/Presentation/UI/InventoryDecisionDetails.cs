@@ -109,7 +109,7 @@ namespace CavesOfOoo.Rendering
                 int burden = pack.GetMaxCarryWeight();
                 lines.Add("Pack weight: " + pack.GetCarriedWeight() + "; with this item: " + after + ". Burden threshold: " + (burden < 0 ? "unlimited" : burden.ToString()) + ".");
                 if (burden >= 0 && after > burden) lines.Add("This weight would leave you overburdened.");
-                if (pack.MaxWeight >= 0 && after > pack.MaxWeight) lines.Add("Above this inventory's hard capacity (" + pack.MaxWeight + ").");
+                if (pack.EffectiveMaxWeight >= 0 && after > pack.EffectiveMaxWeight) lines.Add("Above this inventory's hard capacity (" + pack.EffectiveMaxWeight + ").");
             }
             return string.Join("\n", lines.Where(s => !string.IsNullOrEmpty(s)));
         }
@@ -161,7 +161,7 @@ namespace CavesOfOoo.Rendering
                 + "Pack weight after: " + weight + "."
                 + (after < 0 ? "\nYou cannot afford this purchase." : "")
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")
-                + (pack != null && pack.MaxWeight >= 0 && weight > pack.MaxWeight ? "\nAbove your inventory's hard capacity." : "")
+                + (pack != null && pack.EffectiveMaxWeight >= 0 && weight > pack.EffectiveMaxWeight ? "\nAbove your inventory's hard capacity." : "")
                 + "\nCurrent quote only; the trade rechecks price, stock and permission.";
         }
         public static string Haul(Entity actor, Zone zone)

@@ -26,10 +26,33 @@ namespace CavesOfOoo.Core
         public const int WEIGHT_PER_STRENGTH = 15;
 
         /// <summary>
-        /// Hard weight limit for AddObject. -1 means no hard limit.
+        /// Configured hard limit retained in blueprints and saves. -1 means no hard limit.
         /// Note: overburden is a separate soft limit based on Strength.
         /// </summary>
         public int MaxWeight = -1;
+
+        // Location and travel orders do not change recruitment. The same saved
+        // relationship determines who can travel with the player on the world map.
+        internal bool InPlayerParty
+        {
+            get
+            {
+                if (ParentEntity?.HasTag("Player") == true) return true;
+                var leader = ParentEntity?.GetPart<BrainPart>()?.PartyLeader;
+                return leader?.HasTag("Player") == true && WorldMapCompanions.IsOwnRecruit(leader, ParentEntity);
+            }
+        }
+
+        private bool UnrestrictedNpc => ParentEntity?.HasTag("Creature") == true && !InPlayerParty;
+
+        public int EffectiveMaxWeight => UnrestrictedNpc ? -1 : MaxWeight;
+
+        /// <summary>Check the hard pack limit against the current load and any incoming pounds.</summary>
+        public bool CanAcceptWeight(long additionalWeight = 0)
+        {
+            int limit = EffectiveMaxWeight;
+            return limit < 0 || (long)GetCarriedWeight() + additionalWeight <= limit;
+        }
 
         /// <summary>
         /// Items currently carried (not equipped).
@@ -67,10 +90,10 @@ namespace CavesOfOoo.Core
         internal bool AddCraftedUnitWithinCapacity(Entity item, out Entity recipient)
         {
             recipient = null;
-            if (item == null || (MaxWeight >= 0 && (long)GetCarriedWeight() + GetItemWeight(item) > MaxWeight))
+            if (item == null || !CanAcceptWeight(GetItemWeight(item)))
                 return false;
             if (!AddCraftedUnit(item, out recipient)) return false;
-            if (MaxWeight < 0 || GetCarriedWeight() <= MaxWeight) return true;
+            if (CanAcceptWeight()) return true;
             recipient = null;
             return false;
         }
@@ -80,7 +103,6 @@ namespace CavesOfOoo.Core
         internal bool AddRetrievedObject(Entity item)
         {
             if (item == null || Objects.Contains(item)) return false;
-            if (MaxWeight >= 0 && (long)GetCarriedWeight() + GetItemWeight(item) > MaxWeight) return false;
             return AddObjectCore(item, false, out _, merge: false);
         }
 
@@ -99,12 +121,7 @@ namespace CavesOfOoo.Core
             if (item == null) return false;
             if (!deferCapacity && CarriedStorage.UsesCarriedContents(item)
                 && !CarriedStorage.CanAcceptNewLoad(this, item)) return false;
-            if (!deferCapacity && MaxWeight >= 0)
-            {
-                int itemWeight = GetItemWeight(item);
-                if ((long)GetCarriedWeight() + itemWeight > MaxWeight)
-                    return false;
-            }
+            if (!deferCapacity && !CanAcceptWeight(GetItemWeight(item))) return false;
 
             // Try to merge into existing stack
             var itemStacker = item.GetPart<StackerPart>();
@@ -591,11 +608,11 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Maximum carry weight based on Strength stat.
-        /// Returns -1 if no Strength stat (unlimited).
+        /// Returns -1 for independent NPCs and owners without Strength.
         /// </summary>
         public int GetMaxCarryWeight()
         {
-            if (ParentEntity == null) return -1;
+            if (ParentEntity == null || UnrestrictedNpc) return -1;
             var str = ParentEntity.GetStat("Strength");
             if (str == null) return -1;
             return (int)Math.Min(int.MaxValue, Math.Max(int.MinValue, (long)str.Value * WEIGHT_PER_STRENGTH));
@@ -603,12 +620,11 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Check if the entity is carrying more than Strength allows.
-        /// Only applies to player-tagged entities (NPCs are exempt per Qud).
+        /// Applies to the player and their current recruits.
         /// </summary>
         public bool IsOverburdened()
         {
-            if (ParentEntity == null) return false;
-            if (!ParentEntity.HasTag("Player")) return false;
+            if (!InPlayerParty) return false;
 
             int maxCarry = GetMaxCarryWeight();
             if (maxCarry < 0) return false;
@@ -675,7 +691,8 @@ namespace CavesOfOoo.Core
                 if (IsOverburdened())
                 {
                     e.SetParameter("Blocked", true);
-                    MessageLog.Add("You are overburdened and cannot move!");
+                    MessageLog.Add(ParentEntity.HasTag("Player") ? "You are overburdened and cannot move!"
+                        : ParentEntity.GetDisplayName() + " is overburdened and cannot move.");
                     return false;
                 }
             }

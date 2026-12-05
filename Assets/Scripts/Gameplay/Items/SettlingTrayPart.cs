@@ -253,7 +253,7 @@ namespace CavesOfOoo.Core
                 before = Project(zone, now);
                 if (before.Holder != holder || (ProofingRegistry.ById(Element) ?? before.Kind) != kind)
                     return Block(actor, "changed-source", "The catch changed before you could take it.");
-                int unit = Math.Max(1, HandlingService.GetWeight(reagent)), room = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.MaxWeight - pack.GetCarriedWeight()) / unit);
+                int unit = Math.Max(1, HandlingService.GetWeight(reagent)), room = pack.EffectiveMaxWeight < 0 ? int.MaxValue : Math.Max(0, (pack.EffectiveMaxWeight - pack.GetCarriedWeight()) / unit);
                 int give = Math.Min(before.Held, Math.Min(room, reagent.GetPart<StackerPart>()?.MaxStack ?? 1));
                 if (give <= 0) return Block(actor, "no-room", "There is nothing in the tray you can carry.");
                 if (reagent.GetPart<StackerPart>() != null) reagent.GetPart<StackerPart>().StackCount = give;

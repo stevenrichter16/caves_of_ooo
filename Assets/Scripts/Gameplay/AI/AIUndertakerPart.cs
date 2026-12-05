@@ -127,7 +127,7 @@ namespace CavesOfOoo.Core
             var actorPos = zone.GetEntityPosition(actor);
             if (actorPos.x < 0) return null;
 
-            int maxCarry = inventory.GetMaxCarryWeight();
+            int maxCarry = CarriedStorage.CombinedWeightLimit(inventory);
             int currentWeight = inventory.GetCarriedWeight();
 
             Entity best = null;
@@ -141,11 +141,11 @@ namespace CavesOfOoo.Core
                 if (entity.GetIntProperty("DepositCorpsesReserve", 0) > 0) continue;
 
                 // Would carrying this corpse exceed the NPC's max carry weight?
-                // maxCarry < 0 means unlimited (no Strength stat).
+                // Independent workers have no aggregate load limit.
                 if (maxCarry >= 0)
                 {
                     int corpseWeight = InventoryPart.GetItemWeight(entity);
-                    if (currentWeight + corpseWeight > maxCarry)
+                    if ((long)currentWeight + corpseWeight > maxCarry)
                         continue;
                 }
 

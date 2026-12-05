@@ -163,7 +163,7 @@ namespace CavesOfOoo.Core
             if(residents.Any(o=>!OilCarried(actor,o)))return Refuse();
             foreach(var resident in residents)if(!tx.TryClaim(resident,actor,command))return Refuse();
             int before=pack.GetCarriedWeight(),priorOil=residents.Sum(o=>o.GetPart<StackerPart>().StackCount);
-            int ceiling=pack.MaxWeight<0?int.MaxValue:Math.Max(pack.MaxWeight,before);
+            int ceiling=pack.EffectiveMaxWeight<0?int.MaxValue:Math.Max(pack.EffectiveMaxWeight,before);
             var receipt=InventoryTransferSnapshot.Capture(pack,product);bool restored=false;Entity received=null;
             tx.Do(null,()=>
             {
