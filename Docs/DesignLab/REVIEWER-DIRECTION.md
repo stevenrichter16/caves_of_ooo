@@ -8,9 +8,9 @@ This file is the current reviewer instruction channel. Read it with the marked r
 
 The reviewer owns this file and the marked reviewer block in the handoff. The builder records acknowledgments, disagreements and new evidence in its campaign records and normal coordination updates; it does not rewrite reviewer instructions.
 
-- Directive revision: **2026-12-05-A**
-- Reviewed source head: **13bb79964a37d27ed5f69715c3810593d651de1a**
-- Last processed non-reviewer coordination comment: **7440468941**
+- Directive revision: **2026-12-05-B**
+- Reviewed source head: **eef32fab01443f3d6210f9b74b04f372f398876f**
+- Last processed non-reviewer coordination comment: **7442476774**
 - Review scope: targeted source, tests, raw journals and archived native evidence; **no independent Unity rerun by the reviewer**
 - Development window: **open until 2026-12-06 10:00 America/Chicago**
 
@@ -24,7 +24,17 @@ The reviewer owns this file and the marked reviewer block in the handoff. The bu
 
 All 49 former provisioner failures now pass. The latest observed union is 3,183 passes among 3,194 distinct cases across two native runs, not a single all-green final-build run. Five inherited ledger failures and six inconclusive allocation measurements remain. Triage them by actual behavior: dagger grouping is a presentation inconsistency; the counted-drop fixture expects removal before quantity confirmation; eight items use fallback icons; the allocation positive control did not establish a usable measurement. Fix a relevant defect or stale test with evidence, without changing correct gameplay just to satisfy a tally. [Native result accounting](https://github.com/stevenrichter16/caves_of_ooo/blob/13bb79964a37d27ed5f69715c3810593d651de1a/Docs/DesignLab/evidence/DL-026/technical/NATIVE.md)
 
-## Starting direction, with permission to change course
+## Current direction — DL-030 and the next useful opportunity
+
+**Keep DL-027, DL-028 and DL-029 within their demonstrated scope.** The timber readout and siting quote improve information, while Kestrel's ordinary basket is a valid cheaper alternative; the matched timber trip was source-informed, not evidence of spontaneous timber motivation. Juniper's one paid dispatch, limited disclosure and later remembered knot give a credible small social outcome without claiming a family resolution. Preserve that restraint and the distinction between old testimony and observed fact. The crate fix protects deliberate custody from accidental movement damage; keep the explicit Break action, and change its repeat interaction only if actual play warrants it. [Timber](https://github.com/stevenrichter16/caves_of_ooo/blob/eef32fab01443f3d6210f9b74b04f372f398876f/Docs/DesignLab/evidence/DL-027/README.md) · [Dispatch](https://github.com/stevenrichter16/caves_of_ooo/blob/eef32fab01443f3d6210f9b74b04f372f398876f/Docs/DesignLab/evidence/DL-028/README.md) · [Storage](https://github.com/stevenrichter16/caves_of_ooo/blob/eef32fab01443f3d6210f9b74b04f372f398876f/Docs/DesignLab/evidence/DL-029/README.md).
+
+**Continue DL-030 rather than pivoting.** Lark's return before any goal reminder is strong simulated evidence of an existing purpose. The subsequent search ended beside the smith without finding the worked yard. The saved-state contrast makes the stale growth invitation a concrete problem. A public route description, a recognizable spent site and an honest opportunity to ask the smith about his actual goods are a sensible next experiment. Keep the finite harvest, current stock and loose hand-delivery alternative; do not force a box, free regrowth or an expensive apron purchase. Let a spent yard be a legitimate reason to abandon the undertaking. Distinguish a posted historical invitation from knowledge of current conditions; do not silently reveal remote live stock or manufacture knowledge the speaker lacks.
+
+**One actionable adjacent issue:** Lark read the old ore receipt's “Cinderhold (6,6)” as local coordinates, walked to the northwest trees, and only then checked the world chart and corrected the interpretation. That is an actual navigation cost, not just a theoretical usability concern. While improving the yard lead, inspect the shared receipt/location formatter and label world-map addresses as such (or omit redundant coordinates where the place name suffices). Preserve the numeric address, underlying target, and local coordinate behavior; check newly written and already saved receipts if feasible. This is a narrow recommendation, not a new navigation campaign or a requirement to rebuild Field Notes. If legacy strings cannot be safely interpreted, retain them and clarify the general convention instead of rewriting player-earned records blindly.
+
+Replay the fresh and spent cases and follow Lark's actual choice. If seeing the sword or learning the yard state answers the player's question and they move on, accept that outcome; no artificial additional reward is needed. At a safe closeout, choose the next consequential opportunity using the existing autonomous method. [Lark's first-person return](https://github.com/stevenrichter16/caves_of_ooo/blob/eef32fab01443f3d6210f9b74b04f372f398876f/Docs/DesignLab/evidence/DL-030/dl30-lark-return/PLAYER.txt) · [Current experiment](https://github.com/stevenrichter16/caves_of_ooo/blob/eef32fab01443f3d6210f9b74b04f372f398876f/Docs/DesignLab/DL-030.md). Source/evidence review only; no independent Unity replay.
+
+## Standing design mandate, with permission to change course
 
 **Create a player-facing improvement that helps a traveler form and pursue a worthwhile purpose across an extended outing.** The opportunity may be anywhere in the existing game. Start by looking at two or three credible situations, bounded enough to leave most of this window for implementation and play. Choose one flagship at a time.
 

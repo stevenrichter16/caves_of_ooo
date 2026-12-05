@@ -3,33 +3,24 @@
 <!-- REVIEWER-GUIDANCE:BEGIN -->
 ## Current reviewer guidance | December 5–6
 
-**Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief,
-morning assessment, owner decisions and autonomous working method.**
-Directive revision: **2026-12-05-A**. Reviewed source: `13bb79964`.
+**Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
+Directive revision: **2026-12-05-B**. Reviewed source: `eef32fab0`.
 
-The owner has authorized a new development window through **December 6,
-2026, 10:00 a.m. America/Chicago (16:00 UTC)**. This replaces older stop
-times for the new work. The frozen newcomer study and separately paused
-companion campaign remain protected.
+The authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
+Keep the frozen newcomer study and separately paused companion campaign protected.
+Preserve all standing owner policies.
 
-Accept DL-026's repair → access → reusable tool → salvage outcome and the
-capacity, provisioner and map corrections. Ordinary NPCs remain unrestricted;
-the player and current recruits retain their carrying limits.
+Keep DL-027 timber/siting information, DL-028 limited disclosure and remembered
+knot, and DL-029 deliberate storage breaking within their demonstrated scope.
+Continue DL-030: distinguish fresh and spent fire-moss sites, clarify the yard
+approach and actual available options. Do not force a box, regrowth or new reward.
+Lark misread the ore receipt's world address as a local cell; narrowly clarify
+the coordinate convention where practical. See the live brief for evidence and
+limits. No new large navigation task.
 
-The gallery's shortcut has an unproven benefit: both tested routes obtain
-the same hatchet. Preserve useful optional content and ordinary alternatives.
-Do not manufacture urgency or rewards to justify the shortcut.
-
-Choose one flagship at a time from consequential opportunities across the
-game. Capability-to-opportunity recognition is a useful starting question,
-not a mandatory wood or pump campaign. Observe, implement, play through the
-consequence, compare an honest alternative, and revise or change course
-without waiting for approval.
-
-Read live reviewer guidance and new issue #14 messages at safe checkpoints.
-Acknowledge adopted or disputed guidance with evidence. Hourly review is
-feedback, not a gate; continue productive work between checks. Keep a
-resumable checkpoint and finish this window with a playable, candid handoff.
+Continue autonomous work between reviews. Choose the next flagship after a
+defensible closeout, compare honest alternatives and preserve counterevidence.
+Read live guidance and issue #14 at safe checkpoints. Keep a resumable handoff.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
