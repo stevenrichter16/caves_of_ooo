@@ -59,24 +59,24 @@ namespace CavesOfOoo.Core
         // an animal, restoring a save, and a hearing before the promise have no receipt.
         internal static void LogHearing(Entity player, Zone zone, string line)
         {
-            bool noted = TryNote(player, zone);
+            string band = NoteFirstHearing(player, zone);
             MessageLog.Add(line);
-            if (noted) MessageLog.Add("You note the place and time of day for " + player.GetProperty(IssuerName) + ". [Q], [Tab] Field Notes.");
+            if (band != null) MessageLog.Add("Heard at " + band + ". You note the place for " + player.GetProperty(IssuerName) + ". [Q], [Tab] Field Notes.");
         }
 
-        static bool TryNote(Entity player, Zone zone)
+        static string NoteFirstHearing(Entity player, Zone zone)
         {
             if (!WorldAmbience.IsPresentPlayer(player, zone) || string.IsNullOrEmpty(player.GetProperty(Issuer))
-                || string.IsNullOrEmpty(player.GetProperty(IssuerName)) || player.GetIntProperty(Filed) != 0 || Observation(player).Length > 0) return false;
+                || string.IsNullOrEmpty(player.GetProperty(IssuerName)) || player.GetIntProperty(Filed) != 0 || Observation(player).Length > 0) return null;
             var (x, y, depth) = WorldMap.FromZoneID(zone.ZoneID);
-            if (!WorldMapAuthoring.InBounds(x, y) || depth < 0) return false;
+            if (!WorldMapAuthoring.InBounds(x, y) || depth < 0) return null;
             var band = WorldClock.BandName(WorldClock.GetBand(WorldClock.CurrentTick), depth);
             var map = WorldLocationContext.For(zone)?.WorldMap;
             string place = map != null ? new WorldMapZoneBuilder(map).GetCellAppearance(x, y).displayName
                 : WorldMapZoneBuilder.GetBiomeRender(WorldMapAuthoring.BiomeAt(x, y)).displayName;
             string ground = depth == 0 ? $"on the surface at {place}" : $"at depth {depth} beneath {place}";
             player.Properties[Heard] = $"At {band} I heard sari, sari {ground}, world-map cell ({x},{y}).";
-            return true;
+            return band;
         }
 
         public static string[] Read(Entity player)

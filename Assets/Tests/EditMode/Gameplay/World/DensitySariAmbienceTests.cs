@@ -48,6 +48,7 @@ namespace CavesOfOoo.Tests
       Assert.True(SariAmbience.OnZoneEntered(player, zone));
       string band = WorldClock.BandName(WorldClock.GetBand(WorldClock.CurrentTick), 2);
       Assert.That(SillSoundAccount.Observation(player), Does.Contain(band).And.Contain("at depth 2"));
+      Assert.That(MessageLog.GetLast(), Does.StartWith("Heard at " + band + "."));
       var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
       CollectionAssert.AreEqual(SillSoundAccount.Read(player), SillSoundAccount.Read(restored));
   }
