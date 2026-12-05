@@ -48,7 +48,6 @@ namespace CavesOfOoo.Rendering
         private readonly int previousBackgroundOrder;
         private readonly Dictionary<(BiomeType, int, bool), Tile> grounds = new Dictionary<(BiomeType, int, bool), Tile>();
         private readonly Tilemap outsideRegion;
-        private readonly string[,] surfaceIds = new string[WorldMap.Width, WorldMap.Height];
         private readonly Dictionary<(Zone, bool), Tile> exploredGrounds = new Dictionary<(Zone, bool), Tile>();
         private WorldMap sheetWorld;
         private BiomeType? sheetBiome;
@@ -124,12 +123,13 @@ namespace CavesOfOoo.Rendering
                     var key = (biome, variant, village);
                     if (!grounds.TryGetValue(key, out var ground))
                         grounds.Add(key, ground = MakePaper(biome, variant, village));
-                    string surfaceId = surfaceIds[wx, wy] ??= WorldMap.ToZoneID(wx, wy, 0);
-                    if (manager.CachedZones.TryGetValue(surfaceId, out var surface))
+                    var surface = SpreadMapReadout.CachedSurface(manager, wx, wy);
+                    if (surface != null)
                     {
                         var surveyed = (surface, village);
                         if (!exploredGrounds.TryGetValue(surveyed, out var drawing))
-                            exploredGrounds.Add(surveyed, drawing = MakeSurvey(biome, variant, village, surface));
+                            exploredGrounds.Add(surveyed, drawing = SpreadMapReadout.HasExploredGround(surface)
+                                ? MakePaper(biome, variant, village, surface) : null);
                         if (drawing != null) ground = drawing;
                     }
                     paper.SetTile(pos, ground);
@@ -235,15 +235,6 @@ namespace CavesOfOoo.Rendering
                     pixels[y * TileWidth + x] = y >= 2 && y < 7 && x >= 5 && x < TileWidth - 5
                         ? underline : wash;
             return MakeSprite(pixels, TileWidth, TileHeight, TileWidth);
-        }
-
-        // A surface can be cached before the traveler has seen any of it.
-        // Both detailed sheets share the regional hatch for those cells.
-        private static Tile MakeSurvey(BiomeType biome, int variant, bool village, Zone surface)
-        {
-            foreach (var cell in surface.Cells)
-                if (cell.Explored) return MakePaper(biome, variant, village, surface);
-            return null;
         }
 
         // Unexplored ground retains the region hatch. The only spatial detail

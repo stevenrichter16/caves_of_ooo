@@ -26,8 +26,9 @@ namespace CavesOfOoo.Rendering
         private const string MarkSlots = "Marks have fixed slots by type.\nTerrain can lie anywhere here.";
         private const string ReadMap = "Up to 3 marks. [L] All terrain\n" + MarkSlots;
         private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";
-        private const string RoofMap = "Roof = village    [V] Compact\n[Shift+V] Towns on world map";
-        private const string WorldTerrainMap = "World terrain / roof = village\n[V] Compact   [Shift+V] Region";
+        private const string GroundKey = "Bright=on foot  Hatch=uncharted";
+        private const string RoofMap = GroundKey + "\nRoof = village    [V] Compact\n[Shift+V] Towns on world map";
+        private const string WorldTerrainMap = GroundKey + "\nWorld terrain / roof = village\n[V] Compact   [Shift+V] Region";
         private const string CompactMap = "! = village     [V] Region\n[Shift+V] World terrain";
 
         internal static string ChartHint(bool looking, WorldChartView chart, bool controller, bool surveyed)
@@ -37,12 +38,16 @@ namespace CavesOfOoo.Rendering
             if (controller)
             {
                 const string padLook = "Stick moves cyan cursor.\n[B] Back to travel";
-                if (looking) return !compact && surveyed ? padLook + "\n" + MarkSlots : padLook;
+                if (looking)
+                {
+                    if (compact) return padLook;
+                    return surveyed ? padLook + "\n" + GroundKey + "\n" + MarkSlots : padLook + "\n" + GroundKey;
+                }
                 const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n";
                 if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: world terrain.";
                 const string padRead = "Up to 3 marks. Right stick: Look for all terrain.\n" + MarkSlots;
-                const string padWorld = padWalk + "World terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
-                const string padRegion = padWalk + "Roof = village. LT + D-pad right: towns on the world map.";
+                const string padWorld = padWalk + GroundKey + "\nWorld terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
+                const string padRegion = padWalk + GroundKey + "\nRoof = village. LT + D-pad right: towns on the world map.";
                 if (worldwide) return surveyed ? padWorld + "\n" + padRead : padWorld;
                 return surveyed ? padRegion + "\n" + padRead : padRegion + "\nRight stick: Look.";
             }

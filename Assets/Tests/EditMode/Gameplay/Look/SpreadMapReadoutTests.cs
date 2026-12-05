@@ -41,13 +41,46 @@ namespace CavesOfOoo.Tests
             var tile = strategic.GetCell(x, y);
             tile.IsVisible = tile.Explored = true;
             var here = LookQueryService.BuildSnapshot(restored.Player, strategic, x, y);
-            Assert.That(here.DetailLines.Single(line => line.StartsWith("Seen here:")), Is.EqualTo("Seen here: well"));
-            Assert.That(here.DetailLines.Any(line => line.StartsWith("Terrain:") && line.Contains("river")));
+            Assert.That(here.DetailLines[0], Does.StartWith("Terrain:").And.Contain("river"));
+            Assert.AreEqual("Seen here: well", here.DetailLines[1], "Keep the earned landmark above the survey status.");
+            Assert.AreEqual("Ground: charted on foot", here.DetailLines[2]);
             var adjacent = strategic.GetCell(x - 1, y);
             adjacent.IsVisible = adjacent.Explored = true;
-            Assert.That(LookQueryService.BuildSnapshot(restored.Player, strategic, x - 1, y).DetailLines
-                .Any(line => line.StartsWith("Seen here:")), Is.False);
+            var other = LookQueryService.BuildSnapshot(restored.Player, strategic, x - 1, y);
+            Assert.That(other.DetailLines.Any(line => line.StartsWith("Seen here:")), Is.False);
+            CollectionAssert.Contains(other.DetailLines, "Ground: uncharted");
             Assert.AreEqual(cached, restored.ZoneManager.CachedZoneCount);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MapLookUsesExploredSurfaceCellsOutsideThePlannedRegionWithoutGeneratingGround(bool generated)
+        {
+            var manager = OverworldZoneManager.CreateDetached(null, 84, generated);
+            var chart = new Zone(WorldMap.WorldMapZoneID);
+            manager.SetActiveZone(chart);
+            var player = new Entity { BlueprintName = "Player" };
+            player.SetTag("Player");
+            var (x, y) = WorldMap.WorldCellToZoneCell(1, 1);
+            chart.AddEntity(player, x, y);
+            var tile = chart.GetCell(x, y);
+            tile.IsVisible = tile.Explored = true;
+            var ground = new Zone(WorldMap.ToZoneID(1, 1));
+            Assert.Null(manager.WorldMap.SpreadGeography?.At(1, 1));
+            Assert.False(manager.CachedZones.ContainsKey(ground.ZoneID));
+            var absent = LookQueryService.BuildSnapshot(player, chart, x, y);
+            CollectionAssert.Contains(absent.DetailLines, "Ground: uncharted");
+            Assert.AreEqual(1, manager.CachedZoneCount);
+
+            manager.CachedZones.Add(ground.ZoneID, ground);
+            var unseen = LookQueryService.BuildSnapshot(player, chart, x, y);
+            CollectionAssert.Contains(unseen.DetailLines, "Ground: uncharted");
+            ground.GetCell(Zone.Width - 1, Zone.Height - 1).Explored = true;
+            Assert.False(manager.WorldMap.IsVisited(1, 1), "Walking across an edge can leave the travel flag unset.");
+            var explored = LookQueryService.BuildSnapshot(player, chart, x, y);
+            CollectionAssert.Contains(explored.DetailLines, "Ground: charted on foot");
+            Assert.False(explored.DetailLines.Any(line => line.StartsWith("Seen here:")));
+            Assert.AreEqual(2, manager.CachedZoneCount);
         }
     }
 }

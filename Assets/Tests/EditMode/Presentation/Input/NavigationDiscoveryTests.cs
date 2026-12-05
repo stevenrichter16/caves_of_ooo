@@ -111,6 +111,31 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("crop rows", guide);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DetailedTravelAndLookExplainSurveyedGroundWithinOneSidebarLine(bool looking)
+        {
+            using var f = new WorldAffordanceUiTests.Fixture();
+            var manager = OverworldZoneManager.CreateDetached(null, 84, true);
+            var chart = f.Core.Zone;
+            chart.ZoneID = WorldMap.WorldMapZoneID;
+            manager.SetActiveZone(chart);
+            f.Input.ZoneManager = manager;
+            f.Input.CameraFollow = f.Root.AddComponent<CameraFollow>();
+            f.Input.CameraFollow.CurrentZone = chart;
+            if (looking) f.State("LookMode");
+            string Hint() => f.Input.QueryTravelHint(chart, f.Core.Player);
+            string regionalLine = Hint().Split('\n').Single(line => line.Contains("on foot"));
+            StringAssert.Contains("Bright", regionalLine);
+            StringAssert.Contains("Hatch", regionalLine);
+            StringAssert.Contains("uncharted", regionalLine);
+            Assert.LessOrEqual(regionalLine.Length, 31);
+            f.Input.CameraFollow.ToggleDetailedOverworld();
+            CollectionAssert.Contains(Hint().Split('\n'), regionalLine);
+            f.Input.CameraFollow.ToggleMapOverview();
+            StringAssert.DoesNotContain(regionalLine, Hint());
+        }
+
         [Test]
         public void FullHelpAllowsAnAbsentOutputSink()
         {

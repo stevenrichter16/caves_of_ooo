@@ -6,15 +6,40 @@ namespace CavesOfOoo.Core
     /// observer and can only be earned while physically on that surface.</summary>
     public static class SpreadMapReadout
     {
+        private static readonly string[,] surfaceIds = new string[WorldMap.Width, WorldMap.Height];
+
+        internal static Zone CachedSurface(OverworldZoneManager manager, int x, int y)
+        {
+            string id = surfaceIds[x, y] ??= WorldMap.ToZoneID(x, y, 0);
+            return manager.CachedZones.TryGetValue(id, out var surface) ? surface : null;
+        }
+
+        // Both chart views draw a surface if even one local cell has been seen.
+        // Arriving across a local edge need not mark the world-map cell visited.
+        internal static bool HasExploredGround(Zone surface)
+        {
+            if (surface == null) return false;
+            foreach (var cell in surface.Cells)
+                if (cell.Explored) return true;
+            return false;
+        }
+
         public static void Append(Entity player, Zone mapZone, Cell cell, List<string> lines)
         {
-            if (mapZone?.ZoneID != WorldMap.WorldMapZoneID || cell?.IsVisible != true || !cell.Explored) return;
-            var map = WorldLocationContext.For(mapZone)?.WorldMap;
-            if (map?.SpreadGeography == null) return;
+            if (mapZone?.ZoneID != WorldMap.WorldMapZoneID || cell?.IsVisible != true
+                || !cell.Explored || cell.ParentZone != mapZone) return;
+            var manager = WorldLocationContext.For(mapZone);
             var (x, y) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
-            var plan = map.SpreadGeography.At(x, y);
-            if (plan == null) return;
+            if (manager?.WorldMap == null || x < 0) return;
+            var plan = manager.WorldMap.SpreadGeography?.At(x, y);
+            if (plan != null)
+                AppendTerrainAndLandmarks(player, mapZone, x, y, plan, lines);
+            if (player?.SpatialZone != mapZone) return;
+            lines.Add(HasExploredGround(CachedSurface(manager, x, y)) ? "Ground: charted on foot" : "Ground: uncharted");
+        }
 
+        private static void AppendTerrainAndLandmarks(Entity player, Zone mapZone, int x, int y, SpreadRegionCell plan, List<string> lines)
+        {
             var names = new List<string>(6);
             var factors = plan.MapFeatures;
             if ((factors & SpreadTerrainFeature.River) != 0) names.Add("river");
