@@ -1,0 +1,70 @@
+2026-12-05T21:37:52+00:00 | Directed matched return of the same simulated player to Juniper’s real turn-8010 F5 before paying the setters. Examine what is offered and decide what to do. Private signed universal player, seed 137, edition 2, source 25a11e685bdae95a13c28f90e36c5772eebd664b. Native executable SHA-256 6f14dc47c1dd9b1ba394638a972fd7bf1915b07417dc02f3d233de71d2156c32.
+2026-12-05T21:37:52+00:00 | Continue independent fresh profile from DL-037/morning-at-the-well/before-setting/6eae7f1e4f6d4c22b0b4b9a20bc221c2, turn 8010, Overworld.5.9.0. Quick.sav.gz SHA-256 0bd5d4af70032404551f6573bb8b59d5e25569116663a2d29bb366fff5a040b4; Quick.json SHA-256 a311a540b1643b2ce94116c8e634b090919b2ab8e7463b72d1986d139c363443.
+2026-12-05T21:38:01+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T21:38:17+00:00
+I remember bringing Orrit's 86-dram leather armor back to the setters. The resin came from a ripe pitchpod whose roots I left. I'd like the coat I can wear, especially after taking a scrabbler's hatchet in my hand. I'll look again at what it costs.
+Frame: view-001.png
+
+2026-12-05T21:38:21+00:00
+Before paying, I want to see how the untreated leather compares with my empty body slot.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-05T21:38:26+00:00
+Normally the leather gives three armor, costs one dodge. What would the setters add, and what else could they use this piece for?
+Requested keys: esc c down
+Keys: esc c down
+Frame: view-003.png
+
+2026-12-05T21:38:32+00:00
+I missed this consequence last time: body hits only. This would not have helped my hand at all, but the other scrabbler did stab me in the body. The sign is tempting; I'll check the cost on the other offer before I decide.
+Requested keys: a
+Keys: a
+Frame: view-004.png
+
+2026-12-05T21:38:39+00:00
+A Bower sign requires glow-quartz. I can keep the second slot open and decide about that another time. I'll pay one resin now for the extra point where the leather actually covers me.
+Requested keys: c s
+Keys: c s
+Frame: view-005.png
+
+2026-12-05T21:38:44+00:00
+It stayed in the pack and I still have AV 0. I expect the available leather to show four against body hits, with the usual one point of dodge lost. I'll read the item's details before putting it on.
+Requested keys: i space f1
+Keys: i space f1
+Frame: view-006.png
+
+2026-12-05T21:38:51+00:00
+The card says four including the lacquer, limited to the struck location, with Body as the equip slot. I should get four when hit in the torso and none of that four for a hit on my right hand. I'll see the pack preview once more.
+Requested keys: esc
+Keys: esc
+Frame: view-007.png
+
+2026-12-05T21:38:56+00:00
+Both the gear row and details say +4 now. If I choose it from this pane I expect the body slot to fill and dodge to fall from seven to six.
+Requested keys: enter
+Keys: enter
+Frame: view-008.png
+
+2026-12-05T21:39:01+00:00
+Auto-equip says it will go on my body and displace nothing. That is where I want it.
+Requested keys: a
+Keys: a
+Frame: view-009.png
+
+2026-12-05T21:39:06+00:00
+The body slot now holds the leather, my dagger is still in my left hand, and the totals are AV 4 / DV 6. I can go find Hesta another day. I'll stop here at dusk wearing it.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-010.png
+2026-12-05T21:39:35+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 8020, Overworld.5.9.0, 40/40, SHA-256 2bab9d3f2fa63ae1cbd786ac274c2b30b3441466481e745aae5cd0779ff437bb.
+2026-12-05T21:39:41+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+
+2026-12-05T21:39:54+00:00
+Coordinator-directed cold check. I will open the equipment screen and compare the worn piece with the character’s own saved ending.
+Requested keys: i
+Keys: i
+Frame: view-011.png
+2026-12-05T21:40:05+00:00 | Coordinator cold check. I see the paid leather in the body slot, the dagger still in the left hand, zero drams, 40/40 HP, AV 4 and DV 6. Its Protection line still reads +4 including lacquer while worn.

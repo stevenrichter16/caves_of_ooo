@@ -1,0 +1,2 @@
+Directed designer check, native Editor build 2b4dd6a68. Separate cold load from the actual second visitor’s standalone save after selecting and equipping the cap. Read physical armor values for the demonstrated loadout. No combat, rewards or player decisions simulated.
+Setup interruption. An Editor assembly reload during Play dropped the runtime input context at the title. Two Continue inputs left the clock at zero. The original private save was restored. No player observation or persistence result from this setup. See cap-release-cold for the completed run on the release.

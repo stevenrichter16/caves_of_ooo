@@ -18,6 +18,8 @@ A small brand on an existing drying frame connects a timber errand with the brok
 
 At a ripe pitchpod the default menu can now answer how much resin a traveler gets and what it takes to harvest again. Picking one and uprooting the whole plant both led from one earned save to the sealed town cast and lacquered original cloak. A screenshot-only model reading recovered the newly visible tradeoff. Unaided human recognition remains open. [Campaign decision](DL-021.md#decision-for-review) · [Native evidence](evidence/2026-12-04-posy-harvest-choice/first-screens.md)
 
+A later controlled comparison established what the lacquered cloak changes for this humanoid. Its listed AV rose, but no ordinary hit could select the back slot. A paid leather cap did protect the head. The original cloak trips demonstrate the purchase and return. [DL-037 comparison and native readouts](evidence/DL-037/README.md#one-resin-two-pieces)
+
 ## DL-020 · Making camp worth returning to (accepted within its demonstrated scope)
 
 One traveler raised resin while sealing the town cast, then used the return harvest to lacquer the cloak they had worn out. A single-visit traveler could seal and lacquer on the same save, finish 380 ticks sooner, and recover their stowed tool. That outing spent both healing tonics. The prepared traveler spent one and left a ripe planted crop. Posing was the simplest route to armor alone. Perris’s optional directions and journal entry give the player a lead before departure. An uncoached player’s recognition and preference remain open. [Campaign decision](DL-020.md#decision-for-review) · [Three native trips](evidence/2026-12-04-posy-camp/native/expedition.md)
