@@ -27,6 +27,8 @@ namespace CavesOfOoo.Rendering
         {
             new Sign(SpreadTerrainFeature.Crossing, 1, 1, new Color32(255,207,132,255),
                 "##...##", "#######", "#######", "##...##", "##...##"),
+            new Sign(SpreadTerrainFeature.Road, 1, 0, new Color32(218,191,164,255),
+                "...##.#", "..##.##", "..##.##", ".##.##.", ".##.##.", "##.##..", "#.##..."),
             new Sign(SpreadTerrainFeature.River, 0, 1, new Color32(120,222,254,255),
                 ".###...", "##.####", ".....##", ".......", ".###...", "##.####", ".....##"),
             new Sign(SpreadTerrainFeature.Wetland, 2, 1, new Color32(145,236,200,255),
@@ -34,9 +36,7 @@ namespace CavesOfOoo.Rendering
             new Sign(SpreadTerrainFeature.Woodland, 0, 0, new Color32(182,230,120,255),
                 "...#...", "..###..", ".#####.", "..###..", "#######", "#######", "..##..."),
             new Sign(SpreadTerrainFeature.Fields, 2, 0, new Color32(248,217,98,255),
-                "..#####", ".#####.", ".......", "..#####", ".#####.", ".......", ".######"),
-            new Sign(SpreadTerrainFeature.Road, 1, 0, new Color32(218,191,164,255),
-                "...##.#", "..##.##", "..##.##", ".##.##.", ".##.##.", "##.##..", "#.##...")
+                "..#####", ".#####.", ".......", "..#####", ".#####.", ".......", ".######")
         };
 
         private readonly Tilemap layer;

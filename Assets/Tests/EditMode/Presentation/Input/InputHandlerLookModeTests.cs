@@ -27,7 +27,7 @@ namespace CavesOfOoo.Tests
             foreach (var camera in UnityEngine.Object.FindObjectsOfType<Camera>())
                 UnityEngine.Object.DestroyImmediate(camera.gameObject);
             foreach (var tilemap in UnityEngine.Object.FindObjectsOfType<Tilemap>())
-                UnityEngine.Object.DestroyImmediate(tilemap.gameObject);
+                if (tilemap != null) UnityEngine.Object.DestroyImmediate(tilemap.gameObject);
             foreach (var grid in UnityEngine.Object.FindObjectsOfType<Grid>())
                 UnityEngine.Object.DestroyImmediate(grid.gameObject);
         }

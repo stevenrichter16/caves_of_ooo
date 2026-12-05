@@ -21,6 +21,8 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
+        private const string MapLegend = "Waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing. Marks show what is present anywhere in the chunk. Use Look for the full list.";
+
         public static readonly Row[] Bindings =
         {
             new Row("WASD / arrows / numpad", "move (bump a hostile to attack)"),
@@ -67,6 +69,7 @@ namespace CavesOfOoo.Rendering
             lines.Add("At save/death prompts: A continue/load; X new game/restart. At character selection: D-pad browse, A begin.");
             lines.Add("");
             foreach (var row in Bindings) lines.Add(row.Key + " - " + row.What);
+            lines.Add("\n" + MapLegend);
             lines.Add("\nInside inventory: / search names; F1 selected item/craft details; F2 current effects. Escape first exits search.");
             lines.Add("Inside loot and trade: F1 selected item details. Reading is free; Escape returns to the same selection.");
             lines.Add("Skills and abilities: D full details. Ability manager: P optional rite preview, then direction when requested.");
@@ -80,7 +83,7 @@ namespace CavesOfOoo.Rendering
             log("── Controls ──");
             for (int i = 0; i < Bindings.Length; i++)
                 log($"{Bindings[i].Key} — {Bindings[i].What}");
-            log("Map symbols: waves mark a river, reeds a wetland, pine a woodland, furrows a field, twin tracks a road, and a span a crossing.");
+            log(MapLegend);
         }
 
         /// <summary>The glanceable first-boot text: core keys, the
