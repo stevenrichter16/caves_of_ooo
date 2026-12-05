@@ -111,7 +111,7 @@ namespace CavesOfOoo.Tests
             Assert.That(info, Does.Contain(count + (count == 1 ? " length of timber" : " lengths of timber")));
             Assert.That(info.Contains("spills any contents"), Is.EqualTo(blueprint == "HollowLog"));
             Assert.False(source.GetPart<HarvestablePart>().Harvested);
-            Assert.AreSame(zone, source.SpatialZone);
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(source));
         }
 
         [TestCase("RepairTimberPile")]
