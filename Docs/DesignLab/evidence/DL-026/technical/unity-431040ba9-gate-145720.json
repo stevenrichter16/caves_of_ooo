@@ -1,0 +1,344 @@
+{
+  "commit": "431040ba9b2b123ef38ab6217b516e1b7b4ced04",
+  "unity": "6000.3.4f1",
+  "baseline_xml": "delivery-final-52b4a6c35.xml.gz",
+  "xml": "unity-431040ba9-gate-145720.xml.gz",
+  "counts": {
+    "total": 2874,
+    "passed": 2866,
+    "failed": 2,
+    "skipped": 0,
+    "inconclusive": 6
+  },
+  "start_time": "2026-12-05 15:09:49Z",
+  "end_time": "2026-12-05 15:15:14Z",
+  "selected_suites": [
+    "CavesOfOoo.Tests.AIUndertakerPartTests",
+    "CavesOfOoo.Tests.AlphaOnboardingTests",
+    "CavesOfOoo.Tests.BarterCreditAdversarialTests",
+    "CavesOfOoo.Tests.BarterDealTests",
+    "CavesOfOoo.Tests.BarterScreenTests",
+    "CavesOfOoo.Tests.BiomeAffordanceAdversarialTests",
+    "CavesOfOoo.Tests.BiomeAffordanceTests",
+    "CavesOfOoo.Tests.BiomeRestTests",
+    "CavesOfOoo.Tests.BreadthJournalTruthTests",
+    "CavesOfOoo.Tests.CameraFollowOverrideTests",
+    "CavesOfOoo.Tests.CampHearthRestTests",
+    "CavesOfOoo.Tests.CarriedStorageTests",
+    "CavesOfOoo.Tests.ChartTownLookupTests",
+    "CavesOfOoo.Tests.CinderholdApproachTests",
+    "CavesOfOoo.Tests.CinderholdCompositionTests",
+    "CavesOfOoo.Tests.CinderholdProjectConsignmentTests",
+    "CavesOfOoo.Tests.CinderholdPumpGalleryTests",
+    "CavesOfOoo.Tests.CinderholdSmithConsignmentTests",
+    "CavesOfOoo.Tests.ClosureLostTests",
+    "CavesOfOoo.Tests.ClosureVisibilityTests",
+    "CavesOfOoo.Tests.CompanionGearTests",
+    "CavesOfOoo.Tests.CompanionPackTests",
+    "CavesOfOoo.Tests.ContainerPlacementServiceTests",
+    "CavesOfOoo.Tests.DensityPetRetrievalAdversarialTests",
+    "CavesOfOoo.Tests.DensityReadableDocumentAdversarialTests",
+    "CavesOfOoo.Tests.DensityReadableDocumentTests",
+    "CavesOfOoo.Tests.DensitySignpostTests",
+    "CavesOfOoo.Tests.DensityWorldMapArrivalTests",
+    "CavesOfOoo.Tests.DesignLabClatterGuidanceTests",
+    "CavesOfOoo.Tests.DesignLabSoundDecoyTests",
+    "CavesOfOoo.Tests.DroversTallyTests",
+    "CavesOfOoo.Tests.ExaminablePartTests",
+    "CavesOfOoo.Tests.ExamineDocumentAdversarialTests",
+    "CavesOfOoo.Tests.ExamineDocumentTests",
+    "CavesOfOoo.Tests.FairWeatherDryingTests",
+    "CavesOfOoo.Tests.FiniteWaterWorksiteTests",
+    "CavesOfOoo.Tests.FlatPixelCameraFramingTests",
+    "CavesOfOoo.Tests.FlatPixelGreyboxCatalogTests",
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests",
+    "CavesOfOoo.Tests.FlatPixelWorldProjectionTests",
+    "CavesOfOoo.Tests.FlatPixelZoomInputTests",
+    "CavesOfOoo.Tests.GameAuditNewGameSaveTests",
+    "CavesOfOoo.Tests.GameAuditTransferAdversarialTests",
+    "CavesOfOoo.Tests.GameAuditTransferBenchTests",
+    "CavesOfOoo.Tests.GameAuditTransferTests",
+    "CavesOfOoo.Tests.Gameplay.Effects.EffectDescriberTests",
+    "CavesOfOoo.Tests.GantryCaravanConsignmentTests",
+    "CavesOfOoo.Tests.GantryCompositionTests",
+    "CavesOfOoo.Tests.GantryFieldSplitTests",
+    "CavesOfOoo.Tests.GrimoireTradeReadoutTests",
+    "CavesOfOoo.Tests.InputHandlerLookModeTests",
+    "CavesOfOoo.Tests.InventoryDensePackTests",
+    "CavesOfOoo.Tests.InventoryDetailsPresentationTests",
+    "CavesOfOoo.Tests.InventorySystemTests",
+    "CavesOfOoo.Tests.ItemTakenEventTests",
+    "CavesOfOoo.Tests.LocalPorterOrderTests",
+    "CavesOfOoo.Tests.LocalPorterQuoteTests",
+    "CavesOfOoo.Tests.LocalShipmentReceiptTests",
+    "CavesOfOoo.Tests.LookQueryServiceTests",
+    "CavesOfOoo.Tests.MaterialSystemTests",
+    "CavesOfOoo.Tests.MerchantConsignmentTests",
+    "CavesOfOoo.Tests.MerchantPickupTests",
+    "CavesOfOoo.Tests.MerchantSpareKeyAdversarialTests",
+    "CavesOfOoo.Tests.MultiCellTransitionTests",
+    "CavesOfOoo.Tests.NativeGamepadInputAdversarialTests",
+    "CavesOfOoo.Tests.NativeGamepadInputTests",
+    "CavesOfOoo.Tests.NavigationDiscoveryTests",
+    "CavesOfOoo.Tests.PeatWorksStillRecoveryTests",
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests",
+    "CavesOfOoo.Tests.QudControllerChoiceMenuTests",
+    "CavesOfOoo.Tests.QudControllerHelpTests",
+    "CavesOfOoo.Tests.QuestJournalPagingTests",
+    "CavesOfOoo.Tests.QuestLogStateBuilderTests",
+    "CavesOfOoo.Tests.QuillholdConsignmentTests",
+    "CavesOfOoo.Tests.RegionalSituationAdversarialTests",
+    "CavesOfOoo.Tests.RegionalSituationTests",
+    "CavesOfOoo.Tests.RegionalSituationUsabilityTests",
+    "CavesOfOoo.Tests.RegionalSituationWorldActionTests",
+    "CavesOfOoo.Tests.RentalActionsTests",
+    "CavesOfOoo.Tests.RentalSystemAdversarialTests",
+    "CavesOfOoo.Tests.RentalSystemTests",
+    "CavesOfOoo.Tests.RouteRecordingTests",
+    "CavesOfOoo.Tests.SidebarAnnouncementTests",
+    "CavesOfOoo.Tests.SidebarInspectorFormatterTests",
+    "CavesOfOoo.Tests.SidebarRendererTests",
+    "CavesOfOoo.Tests.SoddenDistrictArrivalTests",
+    "CavesOfOoo.Tests.SpreadCollectorPlacementTests",
+    "CavesOfOoo.Tests.SpreadGeographyPilotTests",
+    "CavesOfOoo.Tests.SpreadHuntArrivalTests",
+    "CavesOfOoo.Tests.SpreadMapReadoutTests",
+    "CavesOfOoo.Tests.SpreadRiverInteractionTests",
+    "CavesOfOoo.Tests.SpreadTradeRoadTests",
+    "CavesOfOoo.Tests.SpreadWaterLookTests",
+    "CavesOfOoo.Tests.SpreadWorldExamineReaderTests",
+    "CavesOfOoo.Tests.StairTravelTests",
+    "CavesOfOoo.Tests.StoneFordPresentationTests",
+    "CavesOfOoo.Tests.TradeLedgerPresentationTests",
+    "CavesOfOoo.Tests.TradeTests",
+    "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests",
+    "CavesOfOoo.Tests.UsefulTraderRestockTests",
+    "CavesOfOoo.Tests.WaysiteAdversarialTests",
+    "CavesOfOoo.Tests.WaysitePresentationTests",
+    "CavesOfOoo.Tests.WaysiteTests",
+    "CavesOfOoo.Tests.WeaponMerchantConsignmentTests",
+    "CavesOfOoo.Tests.WorldActionCostReadabilityTests",
+    "CavesOfOoo.Tests.WorldActionMenuPointerTests",
+    "CavesOfOoo.Tests.WorldAffordanceHaulingTests",
+    "CavesOfOoo.Tests.WorldAffordanceQueryTests",
+    "CavesOfOoo.Tests.WorldAffordanceUiTests",
+    "CavesOfOoo.Tests.WorldCursorRendererTests",
+    "CavesOfOoo.Tests.WorldInteractionSystemTests",
+    "CavesOfOoo.Tests.WorldMapTraversalTests",
+    "CavesOfOoo.Tests.WorldMapVerticalResolverTests"
+  ],
+  "missing_suites": [
+    "CavesOfOoo.Tests.InventoryDensePackTests"
+  ],
+  "renamed_baseline_cases": {
+    "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests.FullCapacityDoesNotDeleteSoldGoods": "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests.IndependentMerchantRestocksAboveConfiguredCapacityAndKeepsSoldGoods"
+  },
+  "baseline_result_changes": {
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.AlteredResidentGoodsSurviveAndDoNotHideAUsableSupplyDeficit(\"oil\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.AlteredResidentGoodsSurviveAndDoNotHideAUsableSupplyDeficit(\"torch\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.AlteredResidentGoodsSurviveAndDoNotHideAUsableSupplyDeficit(\"skin\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.BuyingAndResellingAHearthPermanentlyReleasesWithdrawalMembership": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedHearthConsignmentsArePreservedDuringRotation(\"name\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedHearthConsignmentsArePreservedDuringRotation(\"set-tick\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedHearthConsignmentsArePreservedDuringRotation(\"fuel\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedHearthConsignmentsArePreservedDuringRotation(\"heat\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedResidentSatchelSurvivesAndDoesNotHideTheCleanShellDeficit(\"filled\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedResidentSatchelSurvivesAndDoesNotHideTheCleanShellDeficit(\"capacity\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedResidentSatchelSurvivesAndDoesNotHideTheCleanShellDeficit(\"locked\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ChangedResidentSatchelSurvivesAndDoesNotHideTheCleanShellDeficit(\"label\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.CleanSatchelIsOneRealEmptyShellAndRetainsItsIdentityAcrossRestockAndSave": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryOriginalOptionalGoodAppearsInTheSixDayCycle": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"LiquidFlask\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"Waterskin\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"DriedMeat\",2)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"Starapple\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"Torch\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"CandyCarrotSeed\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"LampOil\",3)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(\"FieldSatchel\",1)": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.ExistingOilIsCountedAndMergedWithoutAnAdditiveGrant": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.GrenadeSightPayloadChangesPreventRetirement(\"cloud\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.GrenadeSightPayloadChangesPreventRetirement(\"turns\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"oil\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"flicker\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"hearth-fuel\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"hearth-install\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"hearth-no-glow\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshGoodsCannotEstablishTheSupplyBaseline(\"hearth-no-debit\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"capacity\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"preposition\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"locked\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"filled\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"null-contents\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"null-entry\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"nested\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"foreign-container\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"duplicate-container\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"container-subclass\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"missing-load\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"foreign-load\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"weight\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"value\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.MalformedFreshSatchelRefusesTheWholeLotWithoutSpendingExistingShelfGoods(\"label\")": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.OilPurchasePaysForThreeRealUnitsAndOnlyDeficitsReturnAfterTheBoundary": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.OrdinaryGroupingIsNotExpandedByNewMerchantPayloads": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests.SatchelFilledAfterItsFactoryCheckCannotPublishTheStagedLot": {
+      "before": "Failed",
+      "after": "Passed"
+    },
+    "CavesOfOoo.Tests.RegionalSituationAdversarialTests.ReceiverCapacityRefusalRestoresSupplyAndAllowsRetry(True)": {
+      "before": "Passed",
+      "after": "Failed"
+    },
+    "CavesOfOoo.Tests.RegionalSituationWorldActionTests.SmithExplainsFullStockAndAcceptsOreAfterAStockPurchase": {
+      "before": "Passed",
+      "after": "Failed"
+    }
+  },
+  "additional_cases": 873,
+  "nonpassing_additional": {}
+}

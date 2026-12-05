@@ -1,0 +1,89 @@
+{
+  "source": "687ca418abc060364b17d537d6b1602e85194675",
+  "beforePayment": {
+    "tick": 1760,
+    "zone": "Overworld.10.10.0",
+    "seed": 84,
+    "edition": 3,
+    "last": 1760,
+    "player": {
+      "id": "2706",
+      "drams": 32,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "liquid": "water",
+          "volume": 4
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "liquid": "",
+          "volume": 0
+        }
+      ]
+    },
+    "keeper": {
+      "id": "19981",
+      "drams": 218,
+      "flasks": [
+        {
+          "id": "20357",
+          "owner": "19981",
+          "liquid": "",
+          "volume": 0
+        },
+        {
+          "id": "20358",
+          "owner": "19981",
+          "liquid": "",
+          "volume": 0
+        }
+      ]
+    }
+  },
+  "afterContinue": {
+    "tick": 1760,
+    "zone": "Overworld.10.10.0",
+    "seed": 84,
+    "edition": 3,
+    "last": 1760,
+    "player": {
+      "id": "2706",
+      "drams": 23,
+      "flasks": [
+        {
+          "id": "20345",
+          "owner": "2706",
+          "liquid": "water",
+          "volume": 4
+        },
+        {
+          "id": "20346",
+          "owner": "2706",
+          "liquid": "",
+          "volume": 0
+        },
+        {
+          "id": "20357",
+          "owner": "2706",
+          "liquid": "",
+          "volume": 0
+        }
+      ]
+    },
+    "keeper": {
+      "id": "19981",
+      "drams": 227,
+      "flasks": [
+        {
+          "id": "20358",
+          "owner": "19981",
+          "liquid": "",
+          "volume": 0
+        }
+      ]
+    }
+  }
+}

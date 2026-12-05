@@ -1,0 +1,60 @@
+{
+  "build": "e6ebb801f5c631b13b63d22032fb25f62539a2fd",
+  "tick": 3440,
+  "zone": "Overworld.6.6.0",
+  "seed": 84,
+  "edition": 5,
+  "drams": 1,
+  "items": [
+    {
+      "item": "GodRecipeBook",
+      "id": "2710",
+      "units": 1
+    },
+    {
+      "item": "EmberwheatSeed",
+      "id": "2713",
+      "units": 2
+    },
+    {
+      "item": "HealingTonic",
+      "id": "2715",
+      "units": 2
+    },
+    {
+      "item": "DriedMeat",
+      "id": "2716",
+      "units": 2
+    },
+    {
+      "item": "Waterskin",
+      "id": "2126",
+      "units": 1
+    },
+    {
+      "item": "FireClay",
+      "id": "12071",
+      "units": 1
+    },
+    {
+      "item": "SalvagedTimber",
+      "id": "9563",
+      "units": 2
+    },
+    {
+      "item": "Hatchet",
+      "id": "13256",
+      "units": 1
+    },
+    {
+      "item": "LeatherBindingComponent",
+      "id": "21571",
+      "units": 1
+    },
+    {
+      "item": "GlimmerBrine",
+      "id": "21570",
+      "units": 1
+    }
+  ]
+}
