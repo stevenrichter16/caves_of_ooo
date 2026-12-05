@@ -215,7 +215,8 @@ namespace CavesOfOoo.Tests
         {
             ConversationManager.EndConversation();
             var cell = town.GetEntityCell(resident);
-            if (player.SpatialZone != null) Assert.True(player.SpatialZone.RemoveEntity(player));
+            var previous = manager.CachedZones.Values.FirstOrDefault(zone => zone.GetEntityCell(player) != null);
+            if (previous != null) Assert.True(previous.RemoveEntity(player));
             Assert.True(town.AddEntity(player, cell.X + (cell.X == Zone.Width - 1 ? -1 : 1), cell.Y));
             Assert.True(ConversationManager.StartConversation(resident, player));
         }
