@@ -111,9 +111,8 @@ namespace CavesOfOoo.Tests
             Select(b.zone, b.recipient, "RegionalRequest:accept");
             Carry(job.ItemBlueprint, 1);
             var inventory = b.recipient.GetPart<InventoryPart>();
-            var dagger = factory.CreateEntity("Dagger");
             inventory.MaxWeight = -1;
-            Assert.IsTrue(inventory.AddObject(dagger));
+            Assert.IsTrue(inventory.AddObject(factory.CreateEntity("OakHaftComponent")));
             inventory.MaxWeight = inventory.GetCarriedWeight();
             TradeSystem.SetDrams(player, 100);
             int stock = Units(b.recipient, job.ItemBlueprint), clay = Units(player, job.RewardBlueprint);
@@ -128,7 +127,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(clay, Units(player, job.RewardBlueprint));
             Assert.AreEqual(100, TradeSystem.GetDrams(player));
 
-            Assert.IsTrue(TradeSystem.BuyFromTrader(player, b.recipient, dagger, out string refusal), refusal);
+            var haft = TradeSystem.GetTraderStock(b.recipient).First(item => item.BlueprintName == "OakHaftComponent");
+            Assert.IsTrue(TradeSystem.BuyFromTrader(player, b.recipient, haft, out string refusal), refusal);
             int afterPurchase = TradeSystem.GetDrams(player);
             Select(b.zone, b.recipient, "RegionalRequest:deliver");
             Assert.IsTrue(b.request.Completed);
