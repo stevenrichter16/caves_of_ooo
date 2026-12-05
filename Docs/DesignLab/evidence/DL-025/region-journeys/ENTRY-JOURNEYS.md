@@ -25,3 +25,9 @@ The input wrappers limit control claims. Heather used the `less` and `greater` a
 **Problem.** Heather said the road “nearly blends into the grass.” They kept following it to evade the viper and only picked out the animal after it reached them.
 
 **Next check.** Resume these characters after a break and record the first place each actually pursues. Both named a place they might revisit. Neither returned during these outings.
+
+### Larch returns to the stones
+
+On `6e48e3d37` the original edition-3 seed-84 traveler resumed at turn 910 with no recap or memory question. Their first decision was to look for the object they had read about on their older tally. “I expect the chart to let me head back one cell south of town.” They reached the ford, looked over the middle stones and inspected the west bank. The surfaces were stone, road and peat. They opened Field Notes looking for directions and found no lead. The drover’s mention of the commons then took them to Sill. [First action](larch-back/view-002.png) · [Looking on the bank](larch-back/view-012.png) · [Finding Sill](larch-back/view-019.png)
+
+“I could pick out the old ford easily, but what I examined was plain stone and peat.” They stopped after an alchemy still they had approached as a person turned out to be a machine. They wanted to ask the innkeeper or scribe next time. Turn 1120, 40/40 HP. This was a voluntary revisit and a switch of purpose. Their edition-3 paper kept its earlier text after Continue. [Full journal](larch-back/PLAYER.txt) · [Actual Sill stop](entry-replay/larch-sill/c478f9c5d3e4452fbd042f9de4c4fcfb/Quick.json) · [New reader’s response to the revised paper](THE-DROVERS-TOKEN.md)
