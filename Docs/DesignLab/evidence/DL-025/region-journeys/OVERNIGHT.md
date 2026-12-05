@@ -1,6 +1,6 @@
 # Overnight builder checkpoint
 
-Updated December 5 at **3:34 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
+Updated December 5 at **3:38 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
 
 ## Where the work stands
 
@@ -12,10 +12,10 @@ Updated December 5 at **3:34 a.m. America/Chicago**. Checkpoint at **8:00 a.m. C
 
 ## Play stations and immediate actions
 
-1. Two unfamiliar travelers are playing equivalent new Gantry starts on `f22df4298`. **cedar-84** owns the private standalone. **rye-137** owns the marked Editor. They received the same destination and one assigned country boundary on foot. At each natural handback, save its exact state, retain the journal and screenshots, and reserve the same participant for a real break. The first seed-84 return gets open recall before any frame or notes. Seed 137 gets a free continuation without a recap. Their stations briefly lost local screenshot storage. After the coordinator retired superseded generated app staging copies, each participant was asked to refresh their view before moving.
+1. The final-build travelers left for the same destination on two new worlds. On 84 the traveler carried the paper through the real ford and first read it in town, turn 700, full health. On 137 a viper caused the traveler to abandon a bank draw point. They crossed into a field, saw its seed keeper die and reached town at 22/40 HP on turn 840. Both chose their own approaches and received one assigned on-foot boundary. The storage interruption is in their journals. Both original saved characters and curated screens are retained. [Two outward journeys](FINAL-JOURNEYS.md)
 2. Juniper’s unprompted return on `cfd876a90` is complete. The ordinary town log reminded them of the smith. They accepted the job, spent eight HP at Isk’s camp, then looked for merchant ore to protect their newfound standing. They stopped on turn 1260 at 32/40 HP. [Choices and actual stock](OVERLAND.md)
-3. Check the original edition-2 seed-84 paper on a first visit and the carried edition-3 west-bearing paper after the seed-24 harvest on the current build. Follow the reserved returns below, including Rowan’s free first action and directed revisit if needed.
-4. Compare full native test identities to the prior gate. The corrected fixture filter includes the parameterized map cases. The earlier partial run omitted 192 cases and exposed 42 new book failures. The repaired managed suite passed 195/195. Verify and install the signed Mac player after the native comparison.
+3. The edition-2 seed-84 character’s first visit to the old western camp retained the text about the stile. The edition-3 seed-24 paper retained its western bearing in the inventory of the reader who had depleted the hive. Both were checked on `f22df4298` with fresh Continue. [Legacy ground](legacy-paper-final/view-004.png) · [Carried paper](spent-hive/view-004.png)
+4. A local storage interruption prevented the first broad `f22df4298` run from writing its XML. The separate native verification clone restarted the full gate at 03:37 after retiring old generated QA binaries. Compare every case to the prior suites, verify and install the signed Mac player. Desktop still uses `cfd876a90` pending that check.
 
 ## Reserved returns in Chicago time
 
@@ -23,7 +23,10 @@ Updated December 5 at **3:34 a.m. America/Chicago**. Checkpoint at **8:00 a.m. C
 |---|---|---|---|
 | 3:45 a.m. | Birch | 137, turn 410, original campfire-137 in provision-replay | Free continuation. No recap or memory question. |
 | 4:05 a.m. | Rowan | 84, turn 820, Tavvit in overland-replay | Record open recall before frames or notes. Then free first action. If needed, separately ask for a return to any previously learned ground place. |
+| 4:12 a.m. | Fern | 137, turn 810, original fern-137 in harvest-replay | Free continuation without a recap. Observe what happened to the reason they planted. |
+| 4:40 a.m. | Cedar | 84, turn 700, cedar-square in paper-replay | Open recall before the first frame or personal notes. Free first action. A separately labeled return to a place of their choosing if needed. |
 | 4:45 a.m. | Willow | 137, turn 570, elder-137 in home-replay | Record open recall before frames or notes. Use the original buyer, never the copied comparison shop. |
+| 5:05 a.m. | Rye | 137, turn 840, rye-town in paper-replay | Free continuation. No recap, goal or memory question. |
 | 5:45 a.m. | Hazel | 84, turn 900, campfire-84 in provision-replay | Record open recall before frames or notes. Then free play. |
 | 6:00 a.m. | Maple | 84, turn 1160, smith-84 in home-replay | No recap or memory prompt. Observe whether their delivered ore affects their next decision. |
 
