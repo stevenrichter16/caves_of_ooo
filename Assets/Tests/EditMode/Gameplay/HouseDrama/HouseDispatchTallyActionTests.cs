@@ -197,6 +197,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AskingMarenHowToRecognizeCorvinEarnsTheLocalDirectionsQuestion()
+        {
+            OpenTally();
+            Assert.True(InventorySystem.PerformAction(reader, maren, TallyRow(maren).Command, village));
+            Assert.True(ConversationManager.StartConversation(maren, reader));
+            Choose("MarenTallyBread");
+            Assert.False(HouseWitnessNotes.ForZone(reader, village).Any(lead => lead.NpcId == "corvin"));
+            Choose("MarenNamesCorvin");
+            var description = HouseWitnessNotes.ForZone(reader, village).Single(lead => lead.NpcId == "corvin");
+            Assert.AreEqual("elder", description.Description);
+            Assert.IsTrue(string.IsNullOrEmpty(description.WorkArea));
+            Choose("Start");
+            Assert.That(ConversationManager.VisibleChoices.Any(choice => choice.Text == "Have you seen Corvin?"));
+        }
+
+        [Test]
         public void LosingSightOrMovingTheMerchantDuringSelectionLeavesNoPageOrObservation()
         {
             OpenTally();

@@ -551,7 +551,21 @@
         {
           "ID": "MarenTallyBread",
           "Text": "'Meal first. Lamp oil with what was left.' Maren runs her thumb along the fold. 'Corvin will want to know why I sold it. If you tell him about that load, tell him to ask me.'",
-          "Choices": [{ "Text": "I'll decide what to tell him.", "Target": "End" }]
+          "Choices": [
+            { "Text": "I'll decide what to tell him.", "Target": "End" },
+            { "Text": "How will I know Corvin?", "Target": "MarenNamesCorvin" }
+          ]
+        },
+        {
+          "ID": "MarenNamesCorvin",
+          "Text": "'Look for an elder with a length of thread. He ties knots in it while he thinks.' She smiles. 'Ask for Corvin by name.'",
+          "WitnessLead": {
+            "NpcId": "corvin",
+            "Name": "Corvin",
+            "Description": "elder",
+            "Note": "Maren described Corvin as the elder who ties knots in a length of thread. I can ask people here where to find him."
+          },
+          "Choices": [{ "Text": "I have another question.", "Target": "Start" }, { "Text": "Thank you.", "Target": "End" }]
         },
         {
           "ID": "MarenConfronted",
