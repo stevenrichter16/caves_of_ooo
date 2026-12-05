@@ -1,6 +1,14 @@
 # Overnight builder checkpoint
 
-## Resume here · 07:19 Chicago
+## Resume here · 07:42 Chicago
+
+Signed gameplay `c72f4a2a6` is installed on Desktop. Test-only revision `52b4a6c35` completed 2,001 native cases with 1,946 passes, the 49 inherited failures and six inconclusive measurements. All 67 added regional cases passed. [Package and comparison](technical/README.md#the-smiths-capacity-receipt)
+
+Wren brought bog sap back to Gantry and sold it after following the unfulfilled honey lead. Marsh found the ford south of Cinderhold from remembered bearings, crossed, built a woodland fire and returned to the drover’s camp. Ashbell tried to use the working pump as a way down, found no descent beside it, then gathered fire-moss without cutting another Choir vein. Their actual saved stops are turns 1710, 1200 and 2220. [Wren](WREN.md) · [Marsh](WINDOW-JOURNEYS.md#returning-to-the-country-they-remembered) · [Ashbell](THE-SMITHS-DELIVERY.md#what-the-repaired-pump-led-to)
+
+Oak’s original seed-137 save is open in the private standalone. Hazelhen’s final-new-world 137 save is open in the marked Editor. Both chose to revisit the fields. Let them finish, save each newly reached stop, and bring back Birder on the next free station at or after 07:44. The morning closeout is due at 08:00 Chicago. Frozen Outing 50 matched both checksums at 07:39. The separate companion remains paused.
+
+## Earlier checkpoint · 07:19 Chicago
 
 Birder (84) followed a road north, initially misread the blue wetland as a river, followed the reeds on foot across the boundary, identified a friendly tatterjay and investigated the town pump. Hazelhen (137) chose fields south of town, abandoned a sign after a viper encounter, and reached the well at 22/40 HP. Both new starts and stops are saved. On a separate continued character Plover chose to cross the learned ford in both directions. Reed returned for a crop, harvested two gladroots and went to the campfire. [New journeys](DELIVERY-JOURNEYS.md) · [Plover’s return](FORD.md#a-voluntary-crossing-in-both-directions) · [Reed’s harvest](CARRYING-WATER.md#reed-harvests-the-patch-in-town)
 
