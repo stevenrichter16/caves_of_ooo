@@ -184,7 +184,13 @@
         },
         {
           "ID": "PressTheron",
-          "Text": "'The one holding my family. Whichever that turns out to be.' He rubs his eyes. 'If you want to know what my hesitation costs, ask Sael. She loads the crates. She watches the road they leave on.' It is as close to asking for help as he will come.",
+          "Text": "'The one holding my family. Whichever that turns out to be.' He rubs his eyes. 'If you want to know what my hesitation costs, ask Sael. She loads the crates. She watches the road they leave on. If you miss her, ask around for Sael.' It is as close to asking for help as he will come.",
+          "WitnessLead": {
+            "NpcId": "sael",
+            "Name": "Sael",
+            "Description": "loads the Vex crates",
+            "Note": "Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her."
+          },
           "Choices": [
             {
               "Text": "I'll speak with her.",
