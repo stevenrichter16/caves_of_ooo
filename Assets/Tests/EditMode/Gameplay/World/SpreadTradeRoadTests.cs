@@ -104,6 +104,13 @@ namespace CavesOfOoo.Tests
         {
             using var fixture=new HotbarSaveFixture(false,false);
             var manager=OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(),seed,true);
+            WalkPaving(manager, (10,10), (36,12), (7,8), "GantryWayboard");
+        }
+
+        internal static void WalkPaving(OverworldZoneManager manager, (int x,int y) origin,
+            (int x,int y) departure, (int x,int y) destination, string boardBlueprint,
+            Func<int,int,bool> allowed=null)
+        {
             var map=manager.WorldMap;
             var plan=map.SpreadGeography;
             var zones=new Dictionary<(int,int),Zone>();
@@ -116,22 +123,24 @@ namespace CavesOfOoo.Tests
             bool Accept(int x,int y)
             {
                 int wx=x/80,wy=y/25,lx=x%80,ly=y%25;
+                if(allowed!=null&&!allowed(wx,wy))return false;
                 var region=plan.At(wx,wy);
                 if(region==null || (region.TileAt(lx,ly)&SpreadTerrainFeature.Road)==0)return false;
                 var c=Ground(wx,wy).GetCell(lx,ly);
                 return c.IsPassable() && c.Objects.Any(e=>e.BlueprintName=="RoadStone"||e.BlueprintName=="Cobblestone"||e.BlueprintName=="StoneFloor");
             }
-            var start=(x:10*80+36,y:10*25+12);
-            Assert.True(Accept(start.x,start.y),"Sill public-square approach");
-            var board=Ground(7,8).GetAllEntities().Single(e=>e.BlueprintName=="GantryWayboard");
-            var stand=Ground(7,8).GetEntityCell(board);
+            var start=(x:origin.x*80+departure.x,y:origin.y*25+departure.y);
+            Assert.True(Accept(start.x,start.y),$"Public departure from {origin} at {departure}");
+            var town=Ground(destination.x,destination.y);
+            var board=town.GetAllEntities().Single(e=>e.BlueprintName==boardBlueprint);
+            var stand=town.GetEntityCell(board);
             var previous=new Dictionary<(int,int),(int,int)>{[start]=start};
             var pending=new Queue<(int x,int y)>();pending.Enqueue(start);
             var target=start;
             while(pending.Count>0)
             {
                 var p=pending.Dequeue();
-                if(p.x/80==7 && p.y/25==8 && Math.Max(Math.Abs(p.x%80-stand.X),Math.Abs(p.y%25-stand.Y))<=1)
+                if(p.x/80==destination.x && p.y/25==destination.y && Math.Max(Math.Abs(p.x%80-stand.X),Math.Abs(p.y%25-stand.Y))<=1)
                 {target=p;break;}
                 foreach(var d in Steps)
                 {
@@ -140,12 +149,12 @@ namespace CavesOfOoo.Tests
                     previous[q]=p;pending.Enqueue(q);
                 }
             }
-            Assert.AreNotEqual(start,target,"The physical paved road never reached a standing cell at Gantry's wayboard.");
+            Assert.AreNotEqual(start,target,"The physical paved road never reached a standing cell at "+boardBlueprint);
             var path=new Stack<(int x,int y)>();
             for(var at=target;at!=start;at=previous[at])path.Push(at);
             var traveler=new Entity{ID="road-traveler",BlueprintName="Traveler"};
             traveler.SetTag("Creature");traveler.SetTag("Player");traveler.AddPart(new PhysicsPart{Solid=true});
-            var zone=Ground(10,10);manager.SetActiveZone(zone);
+            var zone=Ground(origin.x,origin.y);manager.SetActiveZone(zone);
             Assert.True(zone.AddEntity(traveler,start.x%80,start.y%25));
             var last=start;
             foreach(var next in path)
@@ -164,7 +173,8 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual((next.x%80,next.y%25),zone.GetEntityPosition(traveler),"Unexpected detour or slip");
                 last=next;
             }
-            Assert.AreEqual(GantryCompositionPlan.ZoneID,zone.ZoneID);
+            Assert.AreSame(town,zone);
+            zone.RemoveEntity(traveler);
         }
     }
 }

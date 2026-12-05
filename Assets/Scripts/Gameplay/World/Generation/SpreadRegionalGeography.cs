@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
         public SpreadRegionCell At(int worldX, int worldY) =>
             cells.TryGetValue((worldX, worldY), out var cell) ? cell : null;
 
-        public SpreadRegionalGeography(WorldMap map)
+        public SpreadRegionalGeography(WorldMap map, int generationVersion = 1)
         {
             seed = map.Seed;
             for (int y = North; y <= South; y++)
@@ -61,9 +61,67 @@ namespace CavesOfOoo.Core
                 var neighbor=(x:Gantry.x+step.x,y:Gantry.y+step.y);
                 if (!cells.TryGetValue(neighbor,out var approach)) continue;
                 DrawArm(approach,neighbor,Gantry,approach.Hub(false),false);
-                approach.MeetGantryEdge(exchange,step.x,step.y);
+                approach.MeetTownEdge(exchange.GroundAt,step.x,step.y);
             }
-            foreach (var cell in cells.Values) cell.Finish(exchange);
+            foreach (var cell in cells.Values) cell.Finish(cell.Gantry ? exchange.GroundAt : (Func<int,int,string>)null);
+            if (generationVersion >= 2) AddCinderholdApproaches(map, exchange);
+        }
+
+        private void AddCinderholdApproaches(WorldMap map, GantryCompositionPlan exchange)
+        {
+            var pruningPost = (x:6, y:6);
+            if (!AreaCompositionScope.IsGantrySite(map.GetPOI(Gantry.x, Gantry.y))
+                || !AreaCompositionScope.IsCinderholdSite(map.GetPOI(pruningPost.x, pruningPost.y))
+                || map.GetBiome(pruningPost.x, pruningPost.y) != BiomeType.Grovelands) return;
+
+            var westGate = (x:6, y:8);
+            var westernFields = (x:6, y:7);
+            var northGate = (x:7, y:7);
+            var northernFields = (x:7, y:6);
+            var approaches = new[] { westGate, westernFields, northGate, northernFields };
+            foreach (var at in approaches)
+                if (map.GetBiome(at.x, at.y) == BiomeType.Spread && map.GetPOI(at.x, at.y) == null)
+                    cells.Add(at, new SpreadRegionCell(at.x, at.y, seed));
+
+            // Each end of both trade roads uses its existing town frontage. Finish the
+            // older chart first: none of the new roads or water can rewrite a v1 tile.
+            var cinderhold = CinderholdCompositionPlan.Create(CinderholdCompositionPlan.ZoneID, seed);
+            var town = new SpreadRegionCell(pruningPost.x, pruningPost.y, seed);
+            cells.Add(pruningPost, town);
+            DrawTownEntrance(westGate, Gantry, exchange.GroundAt, 12);
+            DrawTownEntrance(northGate, Gantry, exchange.GroundAt, 40);
+            DrawTownEntrance(westernFields, pruningPost, cinderhold.GroundAt, 40);
+            DrawTownEntrance(northernFields, pruningPost, cinderhold.GroundAt, 14);
+            Connect(westGate, westernFields, false);
+            Connect(northGate, northernFields, false);
+            if (Hash(seed,6,7,827)%2 == 0) Connect(westernFields, northGate, false);
+
+            // A local watercourse runs from its headwater to a pool, both within this
+            // watershed. One approach stays on dry trade ground in either arrangement.
+            bool westernWater = Hash(seed,6,7,839)%2 == 0;
+            if (westernWater && cells.ContainsKey(westGate) && cells.ContainsKey(westernFields)
+                || !cells.ContainsKey(northGate) || !cells.ContainsKey(northernFields))
+                Connect(westGate, westernFields, true);
+            else
+                Connect(northGate, northernFields, true);
+            foreach (var at in approaches)
+                if (cells.TryGetValue(at, out var land)) land.Finish(null);
+            town.Finish(cinderhold.GroundAt);
+        }
+
+        private void Connect((int x,int y) a, (int x,int y) b, bool river)
+        {
+            if (!cells.TryGetValue(a, out var first) || !cells.TryGetValue(b, out var second)) return;
+            DrawArm(first,a,b,first.Hub(river),river);
+            DrawArm(second,b,a,second.Hub(river),river);
+        }
+
+        private void DrawTownEntrance((int x,int y) outside, (int x,int y) town,
+            Func<int,int,string> ground, int port)
+        {
+            if (!cells.TryGetValue(outside, out var land)) return;
+            DrawArm(land,outside,town,land.Hub(false),false,port);
+            land.MeetTownEdge(ground,outside.x-town.x,outside.y-town.y);
         }
 
         // A small connected region only. Stable tie-breaking uses cardinal insertion
@@ -110,7 +168,7 @@ namespace CavesOfOoo.Core
         }
 
         private void DrawArm(SpreadRegionCell cell, (int x,int y) here, (int x,int y) other,
-            (int x,int y) center, bool river)
+            (int x,int y) center, bool river, int? townPort = null)
         {
             if (!cells.ContainsKey(other)) return;
             bool horizontal = here.y == other.y;
@@ -120,6 +178,7 @@ namespace CavesOfOoo.Core
             if (here==Gantry || other==Gantry) port=horizontal?12:40;
             if (here==Sill || other==Sill)
                 port=river?(horizontal?20+value%2:60+value%12):(horizontal?12:22+value%5);
+            if (townPort.HasValue) port=townPort.Value;
             var edge=horizontal?(x:other.x<here.x?0:79,y:port):(x:port,y:other.y<here.y?0:24);
             cell.DrawArm(edge,center,river,horizontal);
         }
@@ -218,23 +277,21 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        internal void MeetGantryEdge(GantryCompositionPlan exchange,int dx,int dy)
+        internal void MeetTownEdge(Func<int,int,string> ground,int dx,int dy)
         {
-            // The exchange's public plaza has two east pavement cells and a
-            // narrow south exit. Retain that physical frontage exactly.
+            // Authored town gates have different widths. Match the actual pavement tile by tile.
             for(int i=0;i<(dx!=0?Zone.Height:Zone.Width);i++)
             {
                 int oursX=dx!=0?(dx>0?0:79):i, oursY=dy!=0?(dy>0?0:24):i;
                 int townX=dx!=0?79-oursX:i, townY=dy!=0?24-oursY:i;
                 int index=oursY*Zone.Width+oursX;
-                if(exchange.GroundAt(townX,townY)=="RoadStone")tiles[index]|=SpreadTerrainFeature.Road;
+                if(ground(townX,townY)=="RoadStone")tiles[index]|=SpreadTerrainFeature.Road;
                 else tiles[index]&=~SpreadTerrainFeature.Road;
             }
         }
 
-        internal void Finish(GantryCompositionPlan exchange)
+        internal void Finish(Func<int,int,string> townGround)
         {
-            var town=Gantry?exchange:null;
             int wet=0,trees=0,crops=0,roads=0,fords=0;
             bool river=false;
             for(int y=0;y<Zone.Height;y++)
@@ -243,14 +300,14 @@ namespace CavesOfOoo.Core
                 int index=y*Zone.Width+x;
                 var flags=tiles[index];
                 if (Sill && x>=30 && x<=37 && y>=12 && y<=13) flags|=SpreadTerrainFeature.Road;
-                if(town!=null && town.GroundAt(x,y)=="RoadStone")flags|=SpreadTerrainFeature.Road;
+                if(townGround!=null && townGround(x,y)=="RoadStone")flags|=SpreadTerrainFeature.Road;
                 if((flags&SpreadTerrainFeature.River)!=0)
                 {
                     river=true;
                     if((flags&SpreadTerrainFeature.Road)!=0) { flags|=SpreadTerrainFeature.Crossing; fords++; }
                 }
                 if((flags&SpreadTerrainFeature.Road)!=0)roads++;
-                if(!Sill && !Gantry && flags==SpreadTerrainFeature.None && x>1&&x<78&&y>1&&y<23)
+                if(!Sill && townGround==null && flags==SpreadTerrainFeature.None && x>1&&x<78&&y>1&&y<23)
                 {
                     // Interpolating shared regional lattice values makes broad woods,
                     // drainage hollows and arable belts cross chunk boundaries.

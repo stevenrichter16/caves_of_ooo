@@ -70,26 +70,7 @@ namespace CavesOfOoo.Tests
                 var id = WorldMap.ToZoneID(x, y, 0);
                 var zone = manager.GetZone(id);
                 Assert.NotNull(zone, id);
-                int wet = 0, channel = 0, trees = 0, fields = 0, paving = 0, ford = 0;
-                for (int j = 0; j < Zone.Height; j++)
-                for (int i = 0; i < Zone.Width; i++)
-                {
-                    var flags = cell.TileAt(i, j);
-                    var objects = zone.GetCell(i, j).Objects;
-                    bool river = (flags & SpreadTerrainFeature.River) != 0;
-                    bool crossing = (flags & SpreadTerrainFeature.Crossing) != 0;
-                    bool water = zone.TileState.HasCoating(i, j, "water");
-                    if (river && !crossing && water) channel++;
-                    if (!river && water) wet++;
-                    if (objects.Any(e => e.BlueprintName == "Tree")) trees++;
-                    if (objects.Any(e => e.BlueprintName == "CropRow" || e.BlueprintName == "RipeCropRow")) fields++;
-                    bool paved = objects.Any(e => e.BlueprintName == "RoadStone" || e.BlueprintName == "Cobblestone");
-                    if (paved) paving++;
-                    if (crossing && paved && !water) ford++;
-                }
-                var actual = SpreadRegionCell.Classify(channel > 0, wet, trees, fields, paving, ford);
-                Assert.That(cell.Features, Is.EqualTo(actual),
-                    $"{id} promised {cell.Features}, found {actual} (wet ground {wet}, trees {trees}, crops {fields}, ford {ford}).");
+                AssertGroundFactors(zone, cell);
                 int mask = (int)cell.Features;
                 if ((mask & (mask - 1)) != 0) mixed++;
             }
@@ -109,6 +90,30 @@ namespace CavesOfOoo.Tests
                 Assert.True(links.Any(c => c.SourceX == stair.X && c.SourceY == stair.Y
                     && c.TargetZoneID == WorldMap.GetZoneBelow(sill.ZoneID) && c.TargetX == stair.X && c.TargetY == stair.Y));
             }
+        }
+
+        internal static void AssertGroundFactors(Zone zone, SpreadRegionCell cell)
+        {
+            int wet = 0, channel = 0, trees = 0, fields = 0, paving = 0, ford = 0;
+            for (int j = 0; j < Zone.Height; j++)
+            for (int i = 0; i < Zone.Width; i++)
+            {
+                var flags = cell.TileAt(i, j);
+                var objects = zone.GetCell(i, j).Objects;
+                bool river = (flags & SpreadTerrainFeature.River) != 0;
+                bool crossing = (flags & SpreadTerrainFeature.Crossing) != 0;
+                bool water = zone.TileState.HasCoating(i, j, "water");
+                if (river && !crossing && water) channel++;
+                if (!river && water) wet++;
+                if (objects.Any(e => e.BlueprintName == "Tree")) trees++;
+                if (objects.Any(e => e.BlueprintName == "CropRow" || e.BlueprintName == "RipeCropRow")) fields++;
+                bool paved = objects.Any(e => e.BlueprintName == "RoadStone" || e.BlueprintName == "Cobblestone");
+                if (paved) paving++;
+                if (crossing && paved && !water) ford++;
+            }
+            var actual = SpreadRegionCell.Classify(channel > 0, wet, trees, fields, paving, ford);
+            Assert.That(cell.Features, Is.EqualTo(actual),
+                $"{zone.ZoneID} promised {cell.Features}, found {actual} (wet ground {wet}, trees {trees}, crops {fields}, ford {ford}).");
         }
 
         [TestCase(101)]
@@ -137,7 +142,7 @@ namespace CavesOfOoo.Tests
             AssertSameTerrain(destination, resumed.GetZone(second), "first visit after Continue");
         }
 
-        static void AssertSameTerrain(Zone expected, Zone actual, string context)
+        internal static void AssertSameTerrain(Zone expected, Zone actual, string context)
         {
             var before = MaterialSignature(expected);
             var after = MaterialSignature(actual);
@@ -189,7 +194,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(newRules, map.SpreadGeography != null);
             if (newRules)
             {
-                Assert.AreEqual(1, loaded.World.GetIntProperty("SpreadRegionalGeographyVersion"));
+                Assert.AreEqual(WorldMap.CurrentSpreadGeographyVersion, loaded.World.GetIntProperty("SpreadRegionalGeographyVersion"));
                 Assert.AreEqual(Signature(manager.WorldMap.SpreadGeography), Signature(map.SpreadGeography));
             }
             Assert.AreEqual(1, loaded.ZoneManager.CachedZoneCount);
