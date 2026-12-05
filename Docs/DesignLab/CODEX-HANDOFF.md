@@ -26,7 +26,7 @@ Read live guidance and issue #14 at safe checkpoints. Keep a resumable handoff.
 
 ## Builder in progress · The notice at the worked yard (DL-030)
 
-Lark saved at turn 4740 after saying they would return to inspect the fire-moss yard before spending their one dram. This character previously harvested the local crop. The notice still advertises it. Read-only inspection found bare packed road, two of the old stack at the smith, and a flame-quenched sword in his inventory. The same save line at turn 1140 has three fresh mats. [Next question, two comparable saves and exact resumption instructions](DL-030.md). Let the returning player act before mentioning their stated interest. Continue on the live lab branch under reviewer directive 2026-12-05-A, rechecking at safe checkpoints. The 20-minute builder continuation remains active through December 6 at 10 a.m. Central.
+Lark followed the old notice and stopped beside Nerrel at turn 6570 with 11 drams, after mistaking a campfire for the workshop yard. The revised candidate `1ccc142e1` is built. The public board gives a route from the well, local paving reports visible growth, and the actual smith can show a current flame quench without a purchase. Two independent private native sessions are active in the owning chat: the same Lark returning on the marked Editor and an unfamiliar traveler in the staged release from turn 1140. The installed Desktop build remains `b3f7f7229` pending final checks. Resume by reading the [campaign record](DL-030.md) and its turn-6570 checkpoint. Reviewer directive 2026-12-05-B is acknowledged. The 20-minute continuation and December 6, 10 a.m. Central cutoff remain in force.
 
 ## Builder result · Passing the storehouse (DL-029)
 
