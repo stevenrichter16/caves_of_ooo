@@ -1,0 +1,237 @@
+2026-12-05T20:09:50+00:00 | Same simulated observer Nell, unreminded continuation of private legacy seed 704860946 edition 0 at turn 3890. Before the first player frame give only the ordinary controls and record the observer’s own recollection and first choice. No route or purpose supplied. Their own earlier journal available on request., source 7066de1b9fe2e50a971bf816e55e3928a367fdfc. Native executable SHA-256 87d85ca836b1c836d067f160071a91dedfc60657008c9aa3e5ff97eabb29fbd3.
+2026-12-05T20:09:50+00:00 | Continue independent fresh profile from DL-034/nell-after-dawn/after-inn/9ba2c3d179134acc9f898addede41f94, turn 3890, Overworld.5.9.0. Quick.sav.gz SHA-256 d5a4c7a5cc463feb1a363556a438c99719d14b08cc64b5d15a07a0aed2b17b43; Quick.json SHA-256 55186ded282ffc4a454a14021566e305282aaa7b69a8fbc285bc0899110b4c88.
+2026-12-05T20:09:58+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T20:10:22+00:00
+I remember staying at Dovelle’s inn. A merchant saw lights walking in ranks. Dovelle also knew of a wayhouse by an old road, seven east and one north I think. I want to read my own travel note to be sure, then go to see whether the wayhouse is still there. I have no idea whether the lights were on that road.
+Frame: view-001.png
+
+2026-12-05T20:10:33+00:00
+I am in the inn again and well rested. I will check the journal entry I brought back.
+Requested keys: q tab
+Keys: q tab
+Frame: view-002.png
+
+2026-12-05T20:10:39+00:00
+The note says (12,8) from (5,9). I'll go out the door, then use the world map hint with Shift and period.
+Requested keys: esc kp8 kp8 shift+period
+
+2026-12-05T20:10:42+00:00
+The station refused Shift+period. I will check F1 for the precise travel binding.
+Requested keys: f1
+Keys: f1
+Frame: view-003.png
+
+2026-12-05T20:10:46+00:00
+It says < or Shift+comma, not period. I'll try the less-than sign.
+Requested keys: esc <
+Keys: esc <
+Frame: view-004.png
+
+2026-12-05T20:10:51+00:00
+I am a cyan square at Posy (5,9). I will try one northeast step, then east along the row of the wayhouse.
+Requested keys: kp9
+Keys: kp9
+Frame: view-005.png
+
+2026-12-05T20:10:55+00:00
+One northeast got me to (6,8). There is a village ahead if this goes badly. I'll go six east, looking for (12,8).
+Requested keys: kp6 kp6 kp6 kp6 kp6 kp6
+Keys: kp6 kp6 kp6 kp6 kp6 kp6
+Frame: view-006.png
+
+2026-12-05T20:11:01+00:00
+This cell matches Dovelle's coordinates but only says uncharted and the Spread. I will go down into it and see what is on foot.
+Requested keys: >
+Keys: >
+Frame: view-007.png
+
+2026-12-05T20:11:05+00:00
+I am on a packed road. There is a sign southeast of me by something that looks like a fence and a gate. I want to read it.
+Requested keys: kp3 kp3 kp3 kp3 kp3 kp6 kp6 kp6 kp6 kp6 kp6
+Keys: kp3 kp3 kp3 kp3 kp3 kp6 kp6 kp6 kp6 kp6 kp6
+Frame: view-008.png
+
+2026-12-05T20:11:13+00:00
+Three east is the sign. I will stop adjacent and interact.
+Requested keys: kp6 kp6 c kp6
+Keys: kp6 kp6 c kp6
+Frame: view-009.png
+
+2026-12-05T20:11:18+00:00
+Weathered signpost. I will examine it for a name.
+Requested keys: x
+Keys: x
+Frame: view-010.png
+
+2026-12-05T20:11:24+00:00
+The sign names Turnbank and an outside sack with a front-door key. I want to see inside. I see a tan sack-shaped object east and a little north, near the larger building.
+Requested keys: enter kp9 kp9 kp6 kp6 kp6 kp6 kp6 kp6 kp6 kp6
+Keys: enter kp9 kp9 kp6 kp6 kp6
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-011.png
+
+2026-12-05T20:11:31+00:00
+A marlback scrabbler with a dagger got between me and the sack and I lost four health. I will try Calm; if I can avoid fighting, I will go around.
+Requested keys: 6 enter
+Keys: 6 enter
+Frame: view-012.png
+
+2026-12-05T20:11:35+00:00
+The scrabbler is directly east; that is where I will aim Calm.
+Requested keys: kp6
+Keys: kp6
+Frame: view-013.png
+
+2026-12-05T20:11:39+00:00
+It became peaceful. I'll walk around and look inside the sack from the road side.
+Requested keys: kp9 kp6 kp6 kp6 kp6 kp6 kp6 kp6 c kp3
+Keys: kp9 kp6 kp6 kp6 kp6 kp6 kp6 kp6 c kp3
+Frame: view-014.png
+
+2026-12-05T20:11:46+00:00
+It is a burlap sack. I will open it to see if the key is still there.
+Requested keys: o
+Keys: o
+Frame: view-015.png
+
+2026-12-05T20:11:51+00:00
+It really has the Turnbank wayhouse key. I will take it then approach the west wall where there is a break about three tiles below the road.
+Requested keys: enter esc kp3 kp3 kp3
+Keys: enter esc kp3 kp3 kp3
+Frame: view-016.png
+
+2026-12-05T20:11:58+00:00
+Taking the last thing closed the sack itself. Escape paused me and none of the walk happened. I will close Pause and approach now.
+Requested keys: esc kp3 kp3 kp3
+Keys: esc kp3 kp3 kp3
+Frame: view-017.png
+
+2026-12-05T20:12:03+00:00
+Now the door cross is directly east. I'll interact with it and see whether the key fits.
+Requested keys: c kp6
+Keys: c kp6
+Frame: view-018.png
+
+2026-12-05T20:12:08+00:00
+Unlock is offered separately. I will use my key, open the door, and look inside.
+Requested keys: u c kp6 o kp6 kp6
+Keys: u c kp6 o kp6 kp6
+Frame: view-019.png
+
+2026-12-05T20:12:15+00:00
+The front door opened onto a grass floor and a chest. I'll check the chest for a register, a letter, or anything that says who used this place.
+Requested keys: kp6 kp6 c kp9 o
+Keys: kp6 kp6 c kp9 o
+Frame: view-020.png
+
+2026-12-05T20:12:26+00:00
+The crate holds a buckler. After that dagger, I would like a shield for the return trip. There is nobody visible here to ask about the lights. I'll take the shield and put the key back for the next traveler.
+Requested keys: enter kp4 kp4 kp4 kp4 kp7 kp7
+Keys: enter kp4 kp4 kp4 kp4 kp7 kp7
+Frame: view-021.png
+
+2026-12-05T20:12:32+00:00
+I am on the sack itself. The hint says C then period to open the container underfoot; I'll try that and switch to my pack.
+Requested keys: c . o right
+Keys: c . o right
+Frame: view-022.png
+
+2026-12-05T20:12:38+00:00
+The wayhouse key is the last item in the store-from-pack list, labelled L. I am leaving it where the sign promises.
+Requested keys: l
+Keys: l
+Frame: view-023.png
+
+2026-12-05T20:12:44+00:00
+Key returned. Since Dovelle told me of Turnbank I'd like to let her know it is still standing. I'll take the world map back to Posy instead of sleeping in an empty wayhouse.
+Requested keys: esc < kp4 kp4 kp4 kp4 kp4 kp4 kp1
+Keys: esc < kp4
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-024.png
+
+2026-12-05T20:12:49+00:00
+Only reached (11,8); the rest of the inputs did not move me while the map was coming up. I'll continue five west and then southwest.
+Requested keys: kp4 kp4 kp4 kp4 kp4 kp1
+Keys: kp4 kp4 kp4 kp4 kp4 kp1
+Frame: view-025.png
+
+2026-12-05T20:12:55+00:00
+I am back at Posy. I'll enter the village. I hope the inn is still easy to find from here.
+Requested keys: >
+Keys: >
+Frame: view-026.png
+
+2026-12-05T20:13:04+00:00
+I came in at the well. Dovelle's door is northeast past the fire, on the northern side of the left house of the pair. I'll go around that side.
+Requested keys: kp9 kp9 kp9 kp9 kp6 kp6 kp6 kp6 kp6 kp6 kp6 kp6
+Keys: kp9 kp9 kp9 kp9 kp6 kp6 kp6 kp6 kp6 kp6 kp6 kp6
+Frame: view-027.png
+
+2026-12-05T20:13:13+00:00
+Five east to the open door. I'll step through and see if Dovelle is here tonight.
+Requested keys: kp6 kp6 kp6 kp6 kp6 kp2 kp2
+Keys: kp6 kp6 kp6 kp6 kp6 kp2 kp2
+Frame: view-028.png
+
+2026-12-05T20:13:20+00:00
+Dovelle is on the chair southwest. I'd like to tell them about the key and the crate and see if their unconfirmed report can be updated.
+Requested keys: c kp1 a a c
+Keys: c kp1 a a c
+Frame: view-029.png
+
+2026-12-05T20:13:26+00:00
+There isn't an 'I found Turnbank' response here. The wilderness reports are where I first heard of it, so I'll check there.
+Requested keys: g
+Keys: g
+Frame: view-030.png
+
+2026-12-05T20:13:31+00:00
+Turnbank is still listed as unconfirmed, with only Remember as a response. I know what I saw. I'll put on the buckler before I turn in for the night.
+Requested keys: esc i
+Keys: esc i
+Frame: view-031.png
+
+2026-12-05T20:13:36+00:00
+Equipment lists the buckler on the right. I'll switch panes, select it, and choose a place to wear it.
+Requested keys: space down enter
+Keys: space down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-032.png
+
+2026-12-05T20:13:41+00:00
+Both hand boxes lit up green, but the body is still selected. I will choose my left hand before choosing the buckler.
+Requested keys: space left down enter
+Keys: space left down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-033.png
+
+2026-12-05T20:13:46+00:00
+Left hand is selected. I'll switch to the gear again and equip the buckler against that slot.
+Requested keys: space down enter
+Keys: space down enter
+Frame: view-034.png
+
+2026-12-05T20:13:53+00:00
+Auto-equip shows the left hand and nothing removed. That is exactly what I want.
+Requested keys: enter
+Keys: enter
+Frame: view-035.png
+
+2026-12-05T20:13:58+00:00
+The buckler is on. I am four health down and it's dark; I'll pay Dovelle to take a room, and stop at the inn.
+Requested keys: esc c kp1 a a c
+Keys: esc c kp1 a a c
+Frame: view-036.png
+
+2026-12-05T20:14:08+00:00
+The ten-dram room sufficed last time. I will use it to recover from the trip.
+Requested keys: d
+Keys: d
+Frame: view-037.png
+
+2026-12-05T20:14:14+00:00
+Home at dawn with forty health, thirty drams, and the buckler on my left hand. I know the wayhouse stands; I still don't know who saw those lights. I'd come back to try Tine, one northeast from Turnbank on its sign, and ask an innkeeper there if the rumors reach that far. This is a good stopping place. I will save.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-038.png
