@@ -242,6 +242,7 @@ namespace CavesOfOoo.Core
             }
 
             HouseWitnessDirections.AppendChoices(_visibleChoices);
+            PosyMessageDirections.AppendChoice(_visibleChoices);
             PosyPitchpodDirections.AppendChoice(_visibleChoices);
             TallyCarriageForm.AppendChoice(_visibleChoices);
             RegionalGuidance.AppendChoices(_visibleChoices);

@@ -128,6 +128,19 @@ namespace CavesOfOoo.Core
             if(!player.Properties.ContainsKey(key)&&player.Properties.Keys.Count(k=>k.StartsWith(Prefix,StringComparison.Ordinal))>=MaximumNotes)return false;
             player.Properties[key]=JsonUtility.ToJson(lead);return true;
         }
+        internal static bool HasWorkLead(Entity player, string destination, string placeName, string quest)
+        {
+            if (player == null || !player.Properties.TryGetValue(Prefix + destination, out string json) || string.IsNullOrEmpty(json)) return false;
+            try
+            {
+                var lead = JsonUtility.FromJson<RegionalTravelLead>(json);
+                return lead != null && lead.DestinationZoneID == destination && lead.DestinationName == placeName
+                    && lead.QuestID == quest && lead.OriginZoneID != destination
+                    && BiomeCropPlan.TryParseCanonicalAddress(lead.OriginZoneID, out _, out _, out int depth) && depth == 0;
+            }
+            catch (ArgumentException) { return false; }
+        }
+
         public static IReadOnlyList<string> Read(Entity player)
         {
             var notes=new List<string>();if(player==null)return notes;

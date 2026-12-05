@@ -137,6 +137,7 @@ namespace CavesOfOoo.Core
         private static void RegisterDefaults()
         {
             RegisterRequired(HouseWitnessDirections.AskAction, HouseWitnessDirections.Ask);
+            RegisterRequired(PosyMessageDirections.Action, PosyMessageDirections.Ask);
             RegisterRequired("ClarifyHouseSaltStore", HouseWitnessNotes.ClarifySaltStore);
             RegisterRequired("OfferHouseSaltTally", HouseWitnessNotes.OfferSaltTally);
             RegisterRequired("FoldHouseSaltTally", HouseWitnessNotes.FoldSaltTally);
