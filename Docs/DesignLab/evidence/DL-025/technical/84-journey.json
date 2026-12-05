@@ -1,0 +1,39 @@
+{
+  "source": "588d0fe3c14dda1ed526b06ac3b10eedb2855a64",
+  "seed": 84,
+  "gameID": "59d8b14078fc4a77afae2c1b5ab0e692",
+  "outward": {
+    "first_utc": "2026-12-05T03:32:39+00:00",
+    "last_utc": "2026-12-05T03:34:56+00:00",
+    "keys": 64,
+    "clock_advancing_keys": 42,
+    "world_ticks": 490
+  },
+  "return": {
+    "first_utc": "2026-12-05T03:35:01+00:00",
+    "last_utc": "2026-12-05T03:37:43+00:00",
+    "keys": 58,
+    "clock_advancing_keys": 49,
+    "world_ticks": 490
+  },
+  "start_tick": 110,
+  "camp_tick": 600,
+  "farm_tick": 1090,
+  "farm_zone": "Overworld.6.7.0",
+  "farm_health": "40/40",
+  "farm_save_sha256": "27d487a7fd89486b1bf4fa6a83cf558b37fc94c0e00bfe7f1f403007a390d2c2",
+  "selected_originals": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    13,
+    16,
+    18,
+    20,
+    21,
+    24
+  ],
+  "contact_sheet_frame_count": 24
+}

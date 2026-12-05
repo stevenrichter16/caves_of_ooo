@@ -1,0 +1,143 @@
+DL-025 | Gantry traveler | seed 84 | Free simulated play, followed by prompted recall and an open invitation to continue
+Gameplay 588d0fe3c14dda1ed526b06ac3b10eedb2855a64, edition 2, isolated marked verification Editor.
+Fresh candidate Classic world and Gantry F5: 59d8b14078fc4a77afae2c1b5ab0e692. Start tick 110, 40 HP. Coordinator used ordinary travel from Sill to Gantry for the shared pre-choice situation and handed control over after Continue.
+Scenario supplied: You are in Gantry. Visit Cinderhold, get to know a spot along the way well enough to find it again, and do something that interests you once you are in town. You decide where to go, how to travel, and when this leg feels finished.
+Each intention below was recorded before its keys. FRAMES.md indexes the original rendered views and sheets. At the chosen stopping point the coordinator operated F5 and relaunch/Continue; there was no chart recap before the memory question.
+
+2026-12-05T03:32:39+00:00
+View: view-001.png
+
+2026-12-05T03:32:48+00:00
+I am in a village and the log explains how to travel. I want to see where the other village sits before committing to a direction.
+Keys requested: LeftShift+Comma
+Keys sent: LeftShift+Comma
+View: view-002.png
+
+2026-12-05T03:32:52+00:00
+I see several roof shapes. I want to use inspection to learn which roof is Cinderhold. The one southeast touching the road looks promising.
+Keys requested: L RightArrow*3 DownArrow*2
+Keys sent: L RightArrow RightArrow RightArrow DownArrow DownArrow
+View: view-003.png
+
+2026-12-05T03:33:00+00:00
+That was Sill. I'll check the northwest roof on the short road, beside the dark reddish terrain where a place called Cinderhold might lie.
+Keys requested: UpArrow*4 LeftArrow*4
+Keys sent: UpArrow UpArrow UpArrow UpArrow LeftArrow LeftArrow LeftArrow LeftArrow
+View: view-004.png
+
+2026-12-05T03:33:10+00:00
+The northwest roof is Cinderhold. I see orange dots at the road and river directly south of the roof. I want to find out what that marker means.
+Keys requested: DownArrow
+Keys sent: DownArrow
+View: view-005.png
+
+2026-12-05T03:33:20+00:00
+I want to stop on the way at the stone ford. I'll leave Look, walk one west and one north from Gantry, then enter the Spread to see the crossing.
+Keys requested: Escape LeftArrow UpArrow LeftShift+Period
+Keys sent: Escape LeftArrow UpArrow LeftShift+Period
+View: view-006.png
+
+2026-12-05T03:33:27+00:00
+The pale strip bends southeast across very dark water. I want to stand on one of those stones and see what the game calls it.
+Keys requested: RightArrow*3
+Keys sent: RightArrow RightArrow RightArrow
+View: view-007.png
+
+2026-12-05T03:33:33+00:00
+I felt the water approaching sideways, but the ground now says stone ford. I'll pick my way up its pale line to the northern tip and continue onto the green strip there.
+Keys requested: UpArrow LeftArrow UpArrow LeftArrow UpArrow UpArrow
+Keys sent: UpArrow LeftArrow UpArrow LeftArrow UpArrow UpArrow
+View: view-008.png
+
+2026-12-05T03:33:42+00:00
+The northwest tip of the ford joins packed road, at [41,8]. I should reach town by following it north. I will try walking its length to the map edge.
+Keys requested: UpArrow*5 LeftArrow UpArrow*4
+Keys sent: UpArrow UpArrow UpArrow UpArrow UpArrow LeftArrow UpArrow UpArrow UpArrow UpArrow
+View: view-009.png
+
+2026-12-05T03:33:53+00:00
+I came out of the water soaked. There is a fire six paces west of the square's middle. I want to dry off at the fire before asking anyone for work.
+Keys requested: UpArrow*10 LeftArrow*6 UpArrow*2
+Keys sent: UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow UpArrow UpArrow
+View: view-010.png
+
+2026-12-05T03:34:10+00:00
+The campfire crackles. Is there a way to cook or rest here? I want to check what I can do with it.
+Keys requested: F1
+Keys sent: F1
+View: view-011.png
+
+2026-12-05T03:34:14+00:00
+I want the keyboard equivalents of camp or wait. I will page to the keyboard instructions.
+Keys requested: RightArrow*2
+Keys sent: RightArrow RightArrow
+View: view-012.png
+
+2026-12-05T03:34:20+00:00
+Help says C and direction for interaction. I will try the campfire north of me to see what it offers.
+Keys requested: Escape C UpArrow
+Keys sent: Escape C UpArrow
+View: view-013.png
+
+2026-12-05T03:34:25+00:00
+I want to spend the afternoon by the Cinderhold fire, drying out after the ford. I'll select rest until the next time of day and call this a good place to stop.
+Keys requested: S
+Keys sent: S
+View: view-014.png
+
+2026-12-05T03:34:49+00:00
+I would go back to see what is behind the green brick wall on the west bank, northwest of the ford. I saw the corner and two long hedges on my way through. From the town fire I would find the south road, leave by it, then look for where the green packed road becomes pale stones above the black-and-blue water. I'd turn west toward that wall before stepping into the channel again. I don't know if there is a door, but I want to see what that building is.
+View: view-015.png
+
+2026-12-05T03:35:25+00:00
+Recall before the next rendered view
+Gantry is southeast of Cinderhold. From Gantry I went west one map space and north one to a cell with three orange dots, the Spread, directly below Cinderhold. On foot there was a pale, slanting line of chunky stones, going from the lower right up to the left across bands of black water edged in bright blue. There were reeds on either side. The narrow packed road at the upper end took me north straight into town. Cinderhold's fire is west of the well. To get back I'd walk from the fire toward the well, turn south on the town road, then keep south until I saw the top of that pale ford. I remember a squared-off green wall to the west and long straight bushes below it. That's what I'd like to check out.
+
+2026-12-05T03:35:58+00:00
+View: view-016.png
+
+2026-12-05T03:36:03+00:00
+I recognize the fire and the well. I'll head east to the middle of the road and south toward the crossing I remember, without looking at the map.
+Keys requested: RightArrow*6 DownArrow*8
+Keys sent: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+View: view-017.png
+
+2026-12-05T03:36:15+00:00
+The south road bends around but I can see it runs out the bottom. I will follow it south past the village edge. I expect reeds ahead.
+Keys requested: DownArrow*8
+Keys sent: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+View: view-018.png
+
+2026-12-05T03:36:26+00:00
+There are the stones and the dark blue-banded water. The wall is already visible west of me. I'll go west along this bank to the brick corner and around the north side, looking for a gap.
+Keys requested: LeftArrow*6 UpArrow*2 LeftArrow*3
+Keys sent: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow UpArrow UpArrow LeftArrow LeftArrow LeftArrow
+View: view-019.png
+
+2026-12-05T03:36:37+00:00
+A gap in the north wall lines up with me. I see a person and a box inside! I want to find out who lives here before I walk in.
+Keys requested: L DownArrow*4
+Keys sent: L DownArrow DownArrow DownArrow DownArrow
+View: view-020.png
+
+2026-12-05T03:36:44+00:00
+Dovrin Sedgefold is a friendly farmer. I'll head in through that gap and see whether Dovrin has anything to say about the farm.
+Keys requested: Escape DownArrow*3 C
+Keys sent: Escape DownArrow DownArrow DownArrow C
+View: view-021.png
+
+2026-12-05T03:36:51+00:00
+The apparent doorway has a hedge in it; I struck it trying to walk. I prefer to look for a real entrance. I'll walk around the west face and inspect what I can see.
+Keys requested: Escape LeftArrow*4 DownArrow*3
+Keys sent: Escape LeftArrow LeftArrow LeftArrow LeftArrow DownArrow DownArrow DownArrow
+View: view-022.png
+
+2026-12-05T03:37:02+00:00
+The west wall is solid. I'll circle around its southwest end. If the farmer's south doorway is also hedged over, I'll leave the farm in peace.
+Keys requested: DownArrow*3 RightArrow*4
+Keys sent: DownArrow DownArrow DownArrow RightArrow RightArrow RightArrow RightArrow
+View: view-023.png
+
+2026-12-05T03:37:13+00:00
+I found the same ford by following the well and south road out of Cinderhold on foot. The reeds and sloping pale stones confirmed the place as soon as I left town. On the northwest bank I could see a patch of crops, a chest and a friendly farmer, Dovrin Sedgefold, through a gap in the bricks. What looked like a doorway on the north was actually a hedgerow and I bumped it. On the south side I can see another hedge in the wall with trees outside. I got what I came here for: I know whose place it is and how to come back. I'll leave the hedges alone and stop here.
+View: view-024.png

@@ -1,0 +1,114 @@
+DL-025 | Gantry traveler | seed 137 | Free simulated play
+Build 588d0fe3c14dda1ed526b06ac3b10eedb2855a64, saved geography edition 2.
+Fresh Classic world created on that candidate. Isolated survey standalone, copied Gantry F5 d3c06ac69b6049f49c4d4ac1735bb681. Start turn 110, 40/40 HP. Coordinator used ordinary world travel from Sill to Gantry for the common starting situation, continued the F5, then handed over before any route decision. The traveler saw only ordinary rendered views and their own notes.
+Scenario: You are in Gantry. Visit Cinderhold, get to know a spot along the way well enough to find it again, and do something that interests you once you are in town. You decide where to go, how to travel, and when this leg feels finished.
+Times below are UTC. Setup and waiting do not count as gameplay.
+
+03:31:56Z | Facilitator: physical C at title. Handover with traveler in Gantry.
+Keys: c
+Screen: seed-137/v-002.png
+
+03:32:19Z | I want to find the direction to Cinderhold first. The log says the less-than key opens the world map, so I will look there.
+Keys: <
+Screen: seed-137/views-001-006.jpg (v-003)
+
+03:32:24Z | The map shows many symbols but I do not recognize the town yet. I want to inspect east and south without walking blind. L says all terrain.
+Keys: l
+Screen: seed-137/views-001-006.jpg (v-004)
+
+03:32:29Z | The map offers a compact display. I expect it to make village marks easier to spot.
+Keys: v
+Screen: seed-137/views-001-006.jpg (v-005)
+
+03:32:33Z | I will look at the village one west and two north. Compact view makes the settlement marks clear.
+Keys: left up up
+
+03:32:43Z | Cinderhold is at 36,9. I will head west from Gantry, then north to the square directly south of town. It looked like a road with extra markings, worth a visit.
+Keys: v esc left up
+Screen: seed-137/v-007.png
+
+03:32:48Z | This is the Spread, a woodland, fields and road cell directly below Cinderhold. I want to see what those three marks look like on foot.
+Keys: >
+Screen: seed-137/v-008.png
+
+03:32:55Z | There is a sign-like gold object across the dark winding band to my southwest, in rows of crops. I will walk west to look closer.
+Keys: left left left left left left left left left
+
+03:33:01Z | A viper bit me as I crossed the packed road. I want to get away from it toward that field sign. I have enough health to cover a few steps.
+Keys: down down down left left left left left
+Screen: seed-137/views-007-012.jpg (v-010)
+
+03:33:09Z | I struck a hedgerow and the snake is still following. The road where it bends between that hedge and the trees is memorable enough. With 19 HP I want to escape up to the map and take refuge in town.
+Keys: <
+Screen: seed-137/v-011.png
+
+03:33:14Z | Cinderhold is directly above this road cell. I will head north and enter the village to find someone who sells healing supplies.
+Keys: up >
+Screen: seed-137/views-007-012.jpg (v-012)
+
+03:33:19Z | I see a campfire a few steps west in the street. After taking poison damage I want to see if I can rest by the fire.
+Keys: left left left left left c
+Screen: seed-137/views-013-018.jpg (v-013)
+
+03:33:25Z | C asks for a direction and the campfire is one tile left. I want to see its options.
+Keys: left
+Screen: seed-137/views-013-018.jpg (v-014)
+
+03:33:29Z | I will rest at the campfire. That sounds like exactly what my traveler needs after escaping the viper.
+Keys: r
+Screen: seed-137/v-015.png
+
+03:33:46Z | I would go back to that bend and find out what the little gold sign in the crops says. I left it because the viper kept biting me. From the fire I would go to the world map, go one square south, then find the packed-road bend west of the trees. The sign was west of the end of the hedge.
+
+03:33:53Z | I am saving my place at the fire. I want to start here well rested when I come back.
+Keys: f5
+Screen: seed-137/views-013-018.jpg (v-016)
+
+03:34:19Z | Coordinator: fresh application launch and C after the player chose to stop and save. No movement, route hint, or map input.
+Keys: c
+Screen: seed-137/v-017.png
+
+03:34:43Z | From memory: from the Cinderhold street fire open the world, then travel south one square. The map would say woodland, fields and road. On foot I expect rows of little trees on the right and dark brown crops on the left, separated by a darker winding road. I remember bumping into a hedge where the road turns, a viper nearby, and a gold sign on the crop side that I still want to read. The bend with the hedge tip to the west is my check that I have returned.
+
+03:34:50Z | I recognize the fire at my left and I have all 40 HP. I will open the world map so I can leave town to find the field sign.
+Keys: <
+Screen: seed-137/views-013-018.jpg (v-018)
+
+03:34:55Z | I am on the Cinderhold roof mark and I can see the three terrain marks below me. I will go down one square, then enter it.
+Keys: down >
+Screen: seed-137/v-019.png
+
+03:35:02Z | Yes, the trees, field rows and bending darker road are here, and the viper is near the hedge where I left it. I can see that gold marker through the gap. I will try Look from here to read it without another bite.
+
+03:35:05Z | I will use Look toward the gold marker in the western field while staying clear of the viper.
+Keys: l left left left left left left left left left left left left left left left left left left left left down down down
+Screen: seed-137/v-020.png
+
+03:35:15Z | It is a weathered signpost in cut emberwheat. Look only gives me the name. I will cross straight west, a little north of the snake, watching as my Ember Spit comes into range.
+Keys: esc left left left left left left
+Screen: seed-137/views-019-024.jpg (v-021)
+
+03:35:21Z | The viper is immediately to the left and just missed. I will aim Ember Spit left to clear the road.
+Keys: enter left
+Screen: seed-137/views-019-024.jpg (v-022)
+
+03:35:26Z | The viper is burning. I will use the close-range Flaming Hands ability on it while it is beside me.
+Keys: 2 left
+Screen: seed-137/views-019-024.jpg (v-023)
+
+03:35:31Z | It worked; that viper is dead. I will cross into the wheat on the north side of the hedge, then turn south at the sign.
+Keys: left left left left left left left left left
+Screen: seed-137/v-024.png
+
+03:35:38Z | I am in the field north and east of the sign. I can go around the hedge at this row. I will approach from the north and interact.
+Keys: left left left left left down down c down
+Screen: seed-137/views-025-027.jpg (v-025)
+
+03:35:45Z | The signpost offers examine. I want to see if the board has a place name or a direction.
+Keys: x
+Screen: seed-137/v-026.png
+
+03:35:52Z | I found the road bend and sign again. Look confirmed the thing was a signpost in cut emberwheat; I took the northern gap past the hedge after beating the viper. Examine answered my question: I can plant two rows here and water them with Conjure Rain. The sign gives the same directions to Cinderhold and Gantry that I remembered, although its coordinate numbers differ from the map. This makes a good stop: I have read the sign I had to leave behind, and I know what I could do with this field later.
+
+03:36:54Z | Coordinator after the player ended this leg: close the sign examination and quick-save the stopped character.
+Keys: esc esc f5
