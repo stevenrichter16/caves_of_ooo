@@ -106,7 +106,10 @@ namespace CavesOfOoo.Core
                 if (!SpreadDiscoveryNotes.Remember(player, offered.Record, current.WorldKey, out string refusal)) return Refuse(refusal);
             }
             else if (!SpreadDiscoveryNotes.Remember(player, offered.Record)) return Refuse("discovery_note_invalid");
-            MessageLog.Add("Report recorded in [Q], [Tab] travel notes; unconfirmed when heard.");
+            if (offered.Record.Family == SpreadDiscoveryNotes.Wayhouse && ReadTurnbankWord(current, out var visited, out _)
+                && visited == offered.Record.DestinationZoneID)
+                MessageLog.Add("Turnbank directions recorded in [Q], [Tab] Field notes alongside your visit.");
+            else MessageLog.Add("Report recorded in [Q], [Tab] travel notes; unconfirmed when heard.");
             return null;
         }
 

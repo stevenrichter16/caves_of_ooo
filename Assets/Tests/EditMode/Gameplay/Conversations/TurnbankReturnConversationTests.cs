@@ -151,6 +151,28 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ASecondTripCanAddTheKeysWhereaboutsOnceEvenWhenTheSiteIsUnloaded()
+        {
+            RememberReport(keeper);
+            Visit(false);
+            Talk(keeper);
+            Select(News);
+            Visit(true);
+            var destination = manager.Wayhouse.ZoneID;
+            Assert.True(manager.CachedZones.Remove(destination));
+            Talk(keeper);
+            Assert.That(News.Text, Does.StartWith("I put Turnbank's key back"));
+            var update = News;
+            Select(update);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("I'll add that"));
+            Assert.False(ConversationActions.TryExecuteAll(update.Actions, keeper, player));
+            Talk(keeper);
+            Select(News);
+            Assert.That(ConversationManager.CurrentText, Does.Contain("you put the key back"));
+            Assert.False(manager.CachedZones.ContainsKey(destination), "Conversation must never load the distant sack.");
+        }
+
+        [Test]
         public void VisitingWithoutAnInformantGivesNoTopicAndStaleOffersCannotSpeakForSomeoneElse()
         {
             Visit(false);
