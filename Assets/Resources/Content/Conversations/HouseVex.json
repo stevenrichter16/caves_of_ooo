@@ -22,19 +22,23 @@
               "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }]
             },
             {
-              "Text": "I have proof of where Kess's bottles end up.",
+              "Text": "Sael told me where Kess's crates go. I want you to hear what she saw.",
               "Target": "WarlordTruth",
-              "Predicates": [
-                { "Key": "IfDramaActive",  "Value": "Vex" },
-                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }
-              ]
+              "Predicates": [{ "Key": "IfVexTestimony", "Value": "offer-cargo" }],
+              "Actions": [{ "Key": "TellTheronVexTestimony", "Value": "cargo" }]
+            },
+            {
+              "Text": "Sael told me a merchant named Valdris asked about buying healing draughts.",
+              "Target": "ValdrisNews",
+              "Predicates": [{ "Key": "IfVexTestimony", "Value": "offer-valdris" }],
+              "Actions": [{ "Key": "TellTheronVexTestimony", "Value": "valdris" }]
             },
             {
               "Text": "It's time to choose, Theron. Kess, or Vorus's mission.",
               "Target": "FinalChoice",
               "Predicates": [
                 { "Key": "IfDramaActive",         "Value": "Vex" },
-                { "Key": "IfWitnessKnows",        "Value": "Vex:theron:poisons_reach_warlords" },
+                { "Key": "IfVexTestimony", "Value": "told-cargo" },
                 { "Key": "IfPathTaken",           "Value": "Vex:FounderLetter:LetterUncovered" },
                 { "Key": "IfPressurePointState",  "Value": "Vex:PoisonMerchant:active" }
               ]
@@ -72,7 +76,7 @@
               "Target": "AskLetter",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:poisons_reach_warlords" },
+                { "Key": "IfVexTestimony", "Value": "told-cargo" },
                 { "Key": "IfPressurePointState", "Value": "Vex:FounderLetter:active" }
               ]
             },
@@ -231,16 +235,20 @@
           ]
         },
         {
+          "ID": "ValdrisNews",
+          "Text": "You tell Theron how Valdris twice stopped Sael's cart. 'He asked for the medicines by name?' Theron takes a blank page from his order book. 'I'll ask Sael to bring me his rates next time he comes through.'",
+          "Choices": [
+            { "Text": "There was something else.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
+          ]
+        },
+        {
           "ID": "WarlordTruth",
-          "Text": "You lay it out: the river route, the camps, the warcolors flying over crates Sael sealed with her own hands. Theron listens the way a man listens to a diagnosis he already suspected. 'Murder, then. Not commerce. I have suspected it since the second contract and called my suspicion caution.'",
+          "Text": "You repeat what Sael saw: the upriver camps, the warcolors, Vex seals broken open on spear racks. Theron listens the way a man listens to a diagnosis he already suspected. 'Murder, then. Not commerce. I have suspected it since the second contract and called my suspicion caution.'",
           "Choices": [
             {
               "Text": "It's certainty now. Use it.",
-              "Target": "TheronResolve",
-              "Actions": [
-                { "Key": "RevealWitnessFact", "Value": "Vex:theron:kess_uses_poisons_for_murder" },
-                { "Key": "AddMessage",        "Value": "Theron's suspicion has hardened into knowledge." }
-              ]
+              "Target": "TheronResolve"
             }
           ]
         },
@@ -365,8 +373,12 @@
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" },
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:poisons_reach_warlords" },
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" }
+                { "Key": "IfVexTestimony", "Value": "heard-cargo" },
+                { "Key": "IfVexTestimony", "Value": "heard-valdris" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Vex:nyla:kess_assassination_use" },
+                { "Key": "RevealWitnessFact", "Value": "Vex:nyla:competing_merchant_valdris" }
               ]
             },
             {
@@ -489,15 +501,13 @@
         },
         {
           "ID": "Confrontation",
-          "Text": "You spread it in front of her: the river route, the warcolor camps, Vex seals broken open on spear racks. And beside it, Valdris's standing offer — healing compounds, open ledgers, the same margins. She reads all of it twice. 'These numbers are real,' she says finally. Quietly. 'Both sets.'",
+          "Text": "You tell Nyla what Sael saw in the upriver camps and what Valdris asked for when he stopped her cart. Nyla sets her chalk down. 'Twice he asked for healing draughts? And nobody thought to send him to me?' She looks at the wax on the crates. 'I know those seals. I priced that load.'",
           "Choices": [
             {
               "Text": "Kess's coin is murder with good bookkeeping. Valdris's isn't. Choose.",
               "Target": "Awakened",
               "Actions": [
                 { "Key": "AdvancePressurePoint", "Value": "Vex:TaintedHeir:resolved:NylaAwakens" },
-                { "Key": "RevealWitnessFact",    "Value": "Vex:nyla:kess_assassination_use" },
-                { "Key": "RevealWitnessFact",    "Value": "Vex:nyla:competing_merchant_valdris" },
                 { "Key": "AddMessage",           "Value": "Nyla has seen the proof, and the alternative. Something fundamental has shifted." }
               ]
             }
@@ -541,7 +551,7 @@
               "Target": "Confronted",
               "Predicates": [
                 { "Key": "IfDramaActive",  "Value": "Vex" },
-                { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }
+                { "Key": "IfVexTestimony", "Value": "heard-cargo" }
               ],
               "Actions": [
                 { "Key": "RevealWitnessFact", "Value": "Vex:kess:player_knows_his_crimes" }
@@ -552,9 +562,10 @@
               "Target": "ValdrisOffer",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Vex" },
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" },
+                { "Key": "IfVexTestimony", "Value": "heard-valdris" },
                 { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }
-              ]
+              ],
+              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Vex:kess:competing_merchant_valdris" }]
             },
             {
               "Text": "Farewell.",
@@ -639,9 +650,10 @@
               "Text": "I intend to make you a richer offer.",
               "Target": "ValdrisOffer",
               "Predicates": [
-                { "Key": "IfWitnessKnows",       "Value": "Vex:theron:competing_merchant_valdris" },
+                { "Key": "IfVexTestimony", "Value": "heard-valdris" },
                 { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }
-              ]
+              ],
+              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Vex:kess:competing_merchant_valdris" }]
             },
             {
               "Text": "Nothing, yet. Consider it leverage.",
@@ -671,14 +683,13 @@
         },
         {
           "ID": "ValdrisOffer",
-          "Text": "You name the merchant: Valdris, of the southern routes. Healing compounds, legitimate channels, standing contracts — a monopoly on his lines at Kess's current margins, and House Vex's essences go back to medicine. 'And in exchange?' In exchange, he never touches the jungle trade again — and the jungle never touches him. His thumb stops on the ring. You watched him fear the trees; you watch him do arithmetic now.",
+          "Text": "You name Valdris, the southern merchant who asked Sael about healing draughts. You propose Kess take his margin on that trade and leave the venom contracts behind. 'And if this Valdris likes my price?' His thumb stops on the ring. 'I could do business from the road. Never touch the jungle again.'",
           "Choices": [
             {
-              "Text": "Same margins. No warlords. No jungle. Decide.",
+              "Text": "Set your terms with Valdris. Leave these shipments alone.",
               "Target": "DealStruck",
               "Actions": [
                 { "Key": "AdvancePressurePoint", "Value": "Vex:PoisonMerchant:resolved:SeverKess" },
-                { "Key": "RevealWitnessFact",    "Value": "Vex:kess:competing_merchant_valdris" },
                 { "Key": "AddMessage",           "Value": "Kess will release House Vex from his contracts in exchange for the Valdris arrangement. The kill-trade loses its finest supplier." }
               ]
             },
@@ -803,11 +814,15 @@
             {
               "Text": "Theron is one honest answer away from acting. Your silence isn't protecting the house — it's protecting Kess.",
               "Target": "Breaks",
-              "Actions": [{ "Key": "AddMessage", "Value": "Sael looks toward the distillery for a long moment." }]
+              "Actions": [
+                { "Key": "HearVexTestimony", "Value": "cargo" },
+                { "Key": "AddMessage", "Value": "Sael looks toward the distillery for a long moment." }
+              ]
             },
             {
               "Text": "Maybe this load is worth hauling.",
-              "Target": "Breaks"
+              "Target": "Breaks",
+              "Actions": [{ "Key": "HearVexTestimony", "Value": "cargo" }]
             }
           ]
         },
@@ -818,10 +833,7 @@
             {
               "Text": "Thank you, Sael. That took courage.",
               "Target": "After",
-              "Actions": [
-                { "Key": "RevealWitnessFact", "Value": "Vex:theron:poisons_reach_warlords" },
-                { "Key": "AddMessage",        "Value": "You now have proof: Kess's shipments arm warlords who target villages." }
-              ]
+              "Actions": [{ "Key": "HearVexTestimony", "Value": "valdris" }]
             }
           ]
         },
@@ -831,8 +843,7 @@
           "Choices": [
             {
               "Text": "That's worth knowing. Thank you.",
-              "Target": "End",
-              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Vex:theron:competing_merchant_valdris" }]
+              "Target": "End"
             }
           ]
         },

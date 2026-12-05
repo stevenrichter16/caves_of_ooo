@@ -53,6 +53,7 @@ namespace CavesOfOoo.Tests
         public void TearDown()
         {
             ConversationManager.EndConversation();
+            HouseDramaRuntime.Reset();
             SettlementRuntime.ActiveZone = previousActive;
         }
 
@@ -133,6 +134,125 @@ namespace CavesOfOoo.Tests
             Talk(Local(otherVillage));
             Assert.AreEqual(-1, SaelQuestion(), "A different settlement's resident has no local lead on this Sael.");
             Assert.AreEqual(note, HouseWitnessNotes.Read(player).Single());
+        }
+
+        private static bool Offers(string target)
+            => ConversationManager.VisibleChoices.Any(choice => choice.Target == target);
+
+        private void HearCargo()
+        {
+            if (village.GetEntityCell(sael) != village.GetCell(5, 4))
+                Assert.True(village.MoveEntity(sael, 5, 4));
+            Talk(sael);
+            Choose("Deflects");
+            Choose("Edge");
+            Choose("Opening");
+            Choose("Breaks");
+        }
+
+        private static void RegisterVex()
+        {
+            HouseDramaLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/HouseDramas/HouseVex.json")));
+            HouseDramaRuntime.RegisterDrama(HouseDramaLoader.Get("Vex"));
+        }
+
+        [Test]
+        public void HearingSaelWithoutThankingHerSurvivesColdContinueAndOnlyTellingTheronUnlocksHisLetter()
+        {
+            using var globals = new HotbarSaveFixture(false, false);
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            Talk(theron);
+            Assert.False(Offers("WarlordTruth"));
+            HearCargo();
+            ConversationManager.EndConversation();
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "poisons_reach_warlords"),
+                "Sael spoke to the traveler while Theron was absent.");
+
+            var manager = OverworldZoneManager.CreateDetached(factory, 17);
+            manager.SetActiveZone(village);
+            var state = GameSessionState.Capture("vex-cargo", "test", manager, new TurnManager(), player);
+            using var stream = new MemoryStream();
+            state.Save(new SaveWriter(stream));
+            HouseDramaRuntime.Reset();
+            RegisterVex();
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            village = SettlementRuntime.ActiveZone = loaded.ZoneManager.ActiveZone;
+            player = loaded.Player;
+            theron = village.GetReadOnlyEntities().Single(e => e.ID == theron.ID);
+            Assert.True(HouseDramaRuntime.IsDramaActive("Vex"));
+            var visitor = HouseMember("Elder", "theron", "DiminishedHead", 4, 6);
+            visitor.Properties["HouseDramaHomeZone"] = "Overworld.5.9.0";
+            Talk(visitor);
+            Assert.False(Offers("WarlordTruth"), "Another Vex household cannot receive these crates' account.");
+
+            string note = string.Join(" ", HouseWitnessNotes.Read(player));
+            Assert.That(note, Does.Contain("Sael").And.Contain("spear racks").And.Not.Contain("Valdris"));
+            Talk(theron);
+            Assert.True(Offers("WarlordTruth"));
+            Assert.False(Offers("ValdrisNews"), "The traveler left before Sael mentioned the other buyer.");
+            Choose("CraftExplain");
+            Choose("VorusLegacy");
+            Assert.False(Offers("AskLetter"), "Listening privately does not yet persuade Theron.");
+            Talk(theron);
+            Choose("WarlordTruth");
+            Assert.True(HouseDramaRuntime.WitnessKnows("Vex", "theron", "poisons_reach_warlords"));
+            Assert.That(string.Join(" ", HouseWitnessNotes.Read(player)), Does.Contain("I told Theron"));
+            Talk(theron);
+            Assert.False(Offers("WarlordTruth"));
+            Assert.False(Offers("ValdrisNews"));
+            Choose("CraftExplain");
+            Choose("VorusLegacy");
+            Assert.True(Offers("AskLetter"), "Theron can act on a report he actually heard.");
+        }
+
+        [Test]
+        public void TheSecondBuyerCanBeDiscussedWithoutHandingEitherAccountToTheron()
+        {
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            var kess = HouseMember("Merchant", "kess", "NamedAntagonist", 4, 5);
+            HearCargo();
+            Talk(kess);
+            Assert.True(Offers("Confronted"));
+            Assert.False(Offers("ValdrisOffer"));
+            HearCargo();
+            Choose("After");
+            ConversationManager.EndConversation();
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "competing_merchant_valdris"));
+            Talk(kess);
+            Assert.True(Offers("ValdrisOffer"));
+            Talk(theron);
+            Assert.True(Offers("WarlordTruth"));
+            Assert.True(Offers("ValdrisNews"));
+            Choose("ValdrisNews");
+            Assert.True(HouseDramaRuntime.WitnessKnows("Vex", "theron", "competing_merchant_valdris"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "poisons_reach_warlords"));
+            Talk(theron);
+            Assert.False(Offers("ValdrisNews"));
+            Assert.True(Offers("WarlordTruth"));
+        }
+
+        [Test]
+        public void DecliningToPressSaelLeavesTheronFreeToRefuseTheHarvestOrder()
+        {
+            RegisterVex();
+            HouseDramaRuntime.ActivateDrama("Vex");
+            Assert.True(village.MoveEntity(sael, 5, 4));
+            Talk(sael);
+            Choose("Deflects");
+            Choose("Edge");
+            ConversationManager.EndConversation();
+            Talk(theron);
+            Assert.False(Offers("WarlordTruth"));
+            Choose("CraftExplain");
+            Choose("KessDemand");
+            Choose("HarvestRefused");
+            Assert.AreEqual("RespectfulHarvest", HouseDramaRuntime.GetPathTaken("Vex", "VenomVault"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "poisons_reach_warlords"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Vex", "theron", "competing_merchant_valdris"));
         }
 
         [Test]

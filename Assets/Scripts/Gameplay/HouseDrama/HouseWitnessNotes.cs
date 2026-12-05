@@ -27,6 +27,9 @@ namespace CavesOfOoo.Core
         private static string PlacePrefix(string zoneId) => Prefix + zoneId + "|";
         private static string Key(string zoneId, string drama, string npc) => PlacePrefix(zoneId) + drama + "|" + npc;
 
+        internal static bool HasLead(Entity listener, string home, string drama, string npc)
+            => listener.Properties.ContainsKey(Key(home, drama, npc));
+
         internal static void Hear(Entity listener, Entity speaker, string conversation, WitnessLeadData words)
         {
             var zone = listener?.SpatialZone;
@@ -84,6 +87,7 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(lead.TallyObservation)) notes.Add(lead.TallyObservation);
                 if (!string.IsNullOrEmpty(lead.TallyDisclosure)) notes.Add(lead.TallyDisclosure);
             }
+            VexTestimony.AppendNotes(player, notes);
             return notes;
         }
 

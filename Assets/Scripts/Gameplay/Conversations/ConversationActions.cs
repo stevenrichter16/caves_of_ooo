@@ -138,6 +138,8 @@ namespace CavesOfOoo.Core
         {
             RegisterRequired(HouseWitnessDirections.AskAction, HouseWitnessDirections.Ask);
             RegisterRequired(PosyMessageDirections.Action, PosyMessageDirections.Ask);
+            RegisterRequired("HearVexTestimony", VexTestimony.Hear);
+            RegisterRequired("TellTheronVexTestimony", VexTestimony.TellTheron);
             RegisterRequired("ClarifyHouseSaltStore", HouseWitnessNotes.ClarifySaltStore);
             RegisterRequired("OfferHouseSaltTally", HouseWitnessNotes.OfferSaltTally);
             RegisterRequired("FoldHouseSaltTally", HouseWitnessNotes.FoldSaltTally);
