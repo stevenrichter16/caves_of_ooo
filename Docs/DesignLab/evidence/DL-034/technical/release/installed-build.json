@@ -1,0 +1,29 @@
+{
+  "build_source": "7066de1b9fe2e50a971bf816e55e3928a367fdfc",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "672b4743e2df3ec0f60a886eeb90215140d4f9d6c1e43441e7c048ac898af27d",
+    "resource_data_sha256": "b08d7e6a6674847f0b638253cae73fd532deea33931a9eb22c909fdff57d1cb0",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "9f00355681d9eb34f7663329a2d7769da03f227a7ea3af1df46fc20353cf6c47",
+    "resource_data_sha256": "5f1415c14b81b8c48109dae042b2484315d855f0f0878965c8eb338a307da4c9",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "f538c5f7aa8648525481bd5b03ac832713f25b27",
+  "replay": "posy-next-morning/PLAYER.txt identifies the native visit made on this staged bundle with a private development copy before installation.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}
