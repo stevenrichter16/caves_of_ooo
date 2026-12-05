@@ -19,6 +19,17 @@ namespace CavesOfOoo.Core
 
         internal static string Post(string townNotice, bool mossSite) => Guide(mossSite) + "\n" + townNotice + "\n" + Shelf;
 
+        internal static bool HasPostedMossSite(Entity smith)
+        {
+            var yard = smith.SpatialZone;
+            if (!CinderholdCompositionPlan.IsSupportedZone(yard?.ZoneID) || smith.GetProperty("SettlementId") != yard.ZoneID
+                || !AreaCompositionScope.IsCinderholdSite(WorldLocationContext.For(yard)?.WorldMap?.GetPOI(6, 6))) return false;
+            return yard.GetReadOnlyEntitiesWithPart<ExaminablePart>().Any(board =>
+                board.BlueprintName == "CinderholdNoticeBoard" && board.GetProperty("SettlementId") == yard.ZoneID
+                && WorldResourceActions.Ground(board, yard) && board.GetPart<ExaminablePart>().Text is string text
+                && (text.StartsWith(Guide(true), StringComparison.Ordinal) || text.Split('\n').Contains(OldMoss)));
+        }
+
         internal static string Read(ExaminablePart examine)
         {
             var text = examine.Text;

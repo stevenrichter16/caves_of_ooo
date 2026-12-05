@@ -193,10 +193,13 @@ namespace CavesOfOoo.Tests
             var blade = stock.Specials.Single(item => item.HasPart<WeaponTemperPart>());
             int ask = TradeSystem.GetBuyPrice(blade, TradeSystem.GetTradePerformance(Actor), smith);
             TradeSystem.SetDrams(Actor, 1);
+            int smithPurse = TradeSystem.GetDrams(smith);
             string answer = Ask();
             StringAssert.Contains(blade.GetDisplayName(), answer);
-            StringAssert.Contains(ask + " drams", answer);
+            StringAssert.DoesNotContain("drams", answer);
             Assert.AreEqual(1, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(smithPurse, TradeSystem.GetDrams(smith));
+            Assert.AreSame(smith, blade.GetPart<PhysicsPart>().InInventory);
             Assert.True(MerchantStockService.IsSpecial(smith, blade));
 
             TradeSystem.SetDrams(Actor, ask);

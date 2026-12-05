@@ -223,7 +223,7 @@ namespace CavesOfOoo.Core
                     || ConversationManager.CurrentNode?.ID != "Start"
                     || ConversationManager.Speaker != smith || ConversationManager.Listener != visitor
                     || !MerchantStockService.CanDiscussQuenching(smith, visitor)) return "workshop_unavailable";
-                var page = new NodeData { ID = "WorkshopQuench", Text = MerchantStockService.DescribeQuenchLot(smith, visitor) };
+                var page = new NodeData { ID = "WorkshopQuench", Text = MerchantStockService.DescribeQuenchLot(smith) };
                 page.Choices.Add(new ChoiceData { Text = "[Back]", Target = "Start" });
                 ConversationManager.CurrentNode = page;
                 return null;

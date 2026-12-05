@@ -35,15 +35,16 @@ namespace CavesOfOoo.Core
         internal static string GroundLine(Zone zone, Cell cell, bool includeFishActivity, bool includePoisonGas = true)
         {
             var parts = Collect(zone, cell, withCounts: true, includeFishActivity, includePoisonGas);
+            string yard = CinderholdWorkshopYard.Describe(zone, cell);
             if (parts == null || parts.Count == 0)
-                return null;
+                return yard;
             string line = "On the ground: " + string.Join(", ", parts);
             // The starting pond is authored as permanent wet ground. Its basin owns the finite fillable supply.
             if (ReferenceGladePlan.IsActive(zone) && ReferenceGladePlan.IsPond(cell.X, cell.Y)
                 && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Exists(layer => layer.Id == "water"
                     && layer.Turns == ZoneTileState.Permanent && string.IsNullOrEmpty(layer.ProjectionOwnerId)) == true)
                 line += "\nThe shallow reed pond cannot fill a flask. Draw from the reed-bank water basin.";
-            return line;
+            return yard == null ? line : line + "\n" + yard;
         }
 
         internal static string PoisonGasLine(Zone zone, Cell cell)

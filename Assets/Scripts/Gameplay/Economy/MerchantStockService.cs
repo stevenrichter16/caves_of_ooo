@@ -520,18 +520,18 @@ namespace CavesOfOoo.Core
         }
 
         // Spoken at the counter. Only the current special on this smith's own rack can be shown.
-        internal static string DescribeQuenchLot(Entity smith, Entity visitor)
+        internal static string DescribeQuenchLot(Entity smith)
         {
-            const string method = "A mat of fire-moss and a pinch of chaff go into my quench. You can offer loose mats right over this counter.";
+            string method = "Fire-moss and dry chaff go into my quench. You can offer loose mats right over this counter.";
+            if (CinderholdWorkshopNotice.HasPostedMossSite(smith))
+                method += " Walk east along the paving outside the forge door. At the far end, any moss still on the stone lifts off by hand.";
             var blade = TradeSystem.GetTraderStock(smith).FirstOrDefault(item => IsSpecial(smith, item)
                 && item.GetPart<WeaponTemperPart>() is { TemperCount: > 0 } temper
                 && OnHitEffectSpec.Parse(temper.AppliedSpecsRaw).Any(spec => spec.EffectName == "Burning")
                 && OnHitEffectSpec.Parse(item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw).Any(spec => spec.EffectName == "Burning"));
             if (blade != null)
             {
-                int price = TradeSystem.GetBuyPrice(blade, TradeSystem.GetTradePerformance(visitor), smith);
-                return method + " Here, see the color along this edge? This " + blade.GetDisplayName()
-                    + " can set a foe alight. I'd ask " + price + " drams for it.";
+                return method + " See the color along this edge? This " + blade.GetDisplayName() + " can set a foe alight.";
             }
             return method + (WorkshopMoss(smith) != null
                 ? " I've got moss for my next lot. Come back after I've worked it."
