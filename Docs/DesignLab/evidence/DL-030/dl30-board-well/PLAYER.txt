@@ -1,0 +1,122 @@
+Directed sign-reading comparison. Candidate 362105f7b3a701601bb7e12612c45754e176230e in the marked native Unity Editor. Seed 84, generation 5, copy of turn 4740 in Cinderhold. A coordinator opens the archived Field Notes and stages the visitor beside the public board with ordinary movement. The unfamiliar simulated visitor then gets the ordinary screen, controls and an invitation to read the posting and decide what to do. They have not been told its contents, the route, or the condition of the site. Staging is distinct from player actions.
+
+Coordinator setup only. The initial domain reload displayed the title world at tick 0. Stopped without saving and relaunched the same development copy. Continue verified turn 4740. Opened Q then Tab and captured archived-notes.png. Closed the notebook, walked five tiles west and ten north from Corvin’s house to stand next to the old public notice (21,11). All subsequent entries are the unfamiliar reader’s. This is a directed test of the posting once found.
+
+2026-12-05T18:10:02+00:00
+Here is what I want to do: read the public notice and see whether the town has a job I can help with.
+Frame: view-001.png
+
+2026-12-05T18:10:12+00:00
+I expect to read the notice on the post one step north. I use Interact toward it.
+Keys: C UpArrow
+Frame: view-002.png
+
+2026-12-05T18:10:17+00:00
+The Concord notice-board offers examine. I expect that to show the writing.
+
+2026-12-05T18:10:19+00:00
+I select examine to read the writing.
+Keys: Enter
+Frame: view-003.png
+
+2026-12-05T18:10:23+00:00
+The board mentions picking fire-moss off warm stone and giving it to a smith. I want to read the rest before I pick a route.
+Keys: RightArrow
+Frame: view-004.png
+
+2026-12-05T18:10:29+00:00
+I will try taking one mat to the weaponsmith myself. For one small delivery I would rather keep my money than buy a box. I close the board and head east toward the well.
+Keys: Escape Escape RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-005.png
+
+2026-12-05T18:10:41+00:00
+I see the pause menu. I close that once and walk east on the road.
+Keys: Escape RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-006.png
+
+2026-12-05T18:10:52+00:00
+There is a well-looking tile to the east and a road continuing past it. I cross the square and look east of the well.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-007.png
+
+2026-12-05T18:11:04+00:00
+Ahead I see the yard widen below a northern building. I go closer to see the eastern stones.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-008.png
+
+2026-12-05T18:11:16+00:00
+There is a circle on the pavement east of the doorway. I walk to it to see what the ground contains.
+Keys: RightArrow RightArrow RightArrow RightArrow
+Frame: view-009.png
+
+2026-12-05T18:11:22+00:00
+The circle stops me when I try to walk onto it. I interact east to see what it is.
+Keys: C RightArrow
+Frame: view-010.png
+
+2026-12-05T18:11:28+00:00
+That is the workshop porter. I leave them alone and walk around to the eastern edge of the broad paving, looking for moss.
+Keys: Escape DownArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-011.png
+
+2026-12-05T18:11:40+00:00
+The paving at this end looks bare. I check the controls for looking around, so I can tell moss from paving.
+Keys: F1
+Frame: view-012.png
+
+2026-12-05T18:11:44+00:00
+I look further into the controls for the keyboard commands.
+Keys: RightArrow RightArrow
+Frame: view-013.png
+
+2026-12-05T18:11:49+00:00
+I see neither plants nor loose mats out here. Since the notice names the smith, I head back to the forge entrance to ask what remains.
+Keys: Escape LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow
+Frame: view-014.png
+
+2026-12-05T18:12:01+00:00
+There is someone just inside the forge entrance. I step up and ask them about the notice.
+Keys: UpArrow UpArrow UpArrow UpArrow C UpArrow
+Frame: view-015.png
+
+2026-12-05T18:12:09+00:00
+I found Nerrel, the weaponsmith. The pickup is unavailable until I have a loaded box. I choose chat to ask about the wares.
+Keys: C
+Frame: view-016.png
+
+2026-12-05T18:12:13+00:00
+I ask what Nerrel makes with fire-moss. I am hoping to learn where the mats are or what I would get.
+Keys: B
+Frame: view-017.png
+
+2026-12-05T18:12:16+00:00
+I wait for the rest of Nerrel's answer.
+Frame: view-018.png
+
+2026-12-05T18:12:20+00:00
+Nerrel confirms I can offer loose mats over the counter and take them off the stone by hand. I let the last part of the answer finish.
+Frame: view-019.png
+
+2026-12-05T18:12:26+00:00
+A sword that can set a foe alight interests me. I open Trade to see the price and whether I have anything Nerrel wants.
+Keys: B
+Frame: view-020.png
+
+2026-12-05T18:12:33+00:00
+I have one dram, two timbers, and no fire-moss. Nerrel already has a quenched blade. I keep my gear and take one more look down the road beyond where I stopped.
+Keys: Escape
+Frame: view-021.png
+
+2026-12-05T18:12:37+00:00
+I walk along the forge frontage one tile closer to the wall than on my earlier pass, watching the eastern end.
+Keys: DownArrow DownArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-022.png
+
+2026-12-05T18:12:50+00:00
+The ground at [66,10] identifies the eastern forge yard and says there is no fire-moss visible on the paving at its edge. That settles it for me. With nothing to sell, I save here and keep my dram.
+Keys: F5
+Frame: view-023.png
+
+2026-12-05T18:12:55+00:00
+If I come through here again, I would check the stone against the east end of the forge for moss. If there is a mat, I would take it straight in to Nerrel and see what it fetches. I have no reason to buy a camp box for this trip.
+Frame: view-024.png
