@@ -1,0 +1,49 @@
+2026-12-05T21:26:42+00:00 | Directed comparison by same simulated observer from the same saved, prepared cap/cloak/resin choice. Seed 137 edition 2, turn 4890. Decide whether and how to spend resin before an outing where the traveler might get hit. Coordinator opens the same workshop list. No decision or revised text disclosed ahead of time., source cf24a1c524312369df7ac1bcf62e66c3daa5a257. Native executable SHA-256 3aaf46a8cb261b1d4bbb42788564d75cc9316623ec549f446e68b3f8c0aec4b9.
+2026-12-05T21:26:42+00:00 | Continue independent fresh profile from DL-037/well-workshop/before-resin/6eae7f1e4f6d4c22b0b4b9a20bc221c2, turn 4890, Overworld.5.9.0. Quick.sav.gz SHA-256 3df23fc312521ca06e74fcf2a853bf056292387b7c369c24ac582695d10a5aec; Quick.json SHA-256 25b815df14398ea05a9a544026bfdae11fe23f9cfea484c4b8a90ba00f7ad215.
+2026-12-05T21:26:50+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T21:26:52+00:00
+Coordinator reproduces the baseline open gear list beside the same bench for the matched comparison.
+Requested keys: c down enter
+Keys: c down enter
+Frame: view-001.png
+
+2026-12-05T21:27:10+00:00
+I am checking what the bench can do for this trip before spending my resin.
+Frame: view-002.png
+
+2026-12-05T21:27:17+00:00
+The cloak is on my back but says it covers no normal hit location. I want to see if the cap can protect my head.
+Requested keys: down
+Keys: down
+Frame: view-003.png
+
+2026-12-05T21:27:22+00:00
+I choose the cap. One resin buys one point of armor for hits to my head if I equip it, and uses one of its two permanent slots. I will check whether I am wearing it before I leave.
+Requested keys: enter
+Keys: enter
+Frame: view-004.png
+
+2026-12-05T21:27:25+00:00
+I see the cap treated and AV still at 1. I want to find it in my pack and put it on.
+Requested keys: i
+Keys: i
+Frame: view-005.png
+
+2026-12-05T21:27:28+00:00
+My head slot is empty. I want to select the cap in available gear to equip it.
+Requested keys: space enter
+Keys: space enter
+Frame: view-006.png
+
+2026-12-05T21:27:32+00:00
+The auto-equip preview says head and no equipment removed. I want the cap there for head hits.
+Requested keys: enter
+Keys: enter
+Frame: view-007.png
+
+2026-12-05T21:27:36+00:00
+The cap is on my head, my cloak is on my back, and AV now shows 3. I am ready to save for the trip.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-008.png

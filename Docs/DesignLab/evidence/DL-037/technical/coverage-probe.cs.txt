@@ -1,0 +1,5 @@
+if (!UnityEditor.EditorApplication.isPlaying || UnityEngine.Application.dataPath != "/private/tmp/coo-spread-verify/Assets" || UnityEngine.Application.productName != "SpreadPilot-Survey") throw new System.Exception("Private Editor only");
+var i=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>(); var p=i.PlayerEntity; if(p.ID!="2728"||i.CurrentZone.ZoneID!="Overworld.5.9.0")throw new System.Exception("Unexpected character");
+var body=p.GetPart<CavesOfOoo.Core.Body>();var inv=p.GetPart<CavesOfOoo.Core.InventoryPart>();
+var parts=body.GetParts().Where(b=>!b.Abstract&&b.TargetWeight>0).Select(b=>b.GetDisplayName()+"="+CavesOfOoo.Core.CombatSystem.GetPartAV(p,b));
+return "AV total="+CavesOfOoo.Core.CombatSystem.GetAV(p)+"; normal hit AV: "+string.Join(", ",parts.ToArray())+"; worn="+string.Join(", ",body.GetParts().Where(b=>b._Equipped!=null).Select(b=>b.GetDisplayName()+"="+b._Equipped.BlueprintName).ToArray())+"; resin stacks in pack="+inv.Objects.Count(o=>o.BlueprintName=="PitchpodResin");

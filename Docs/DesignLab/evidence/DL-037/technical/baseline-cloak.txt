@@ -1,0 +1,3 @@
+Directed, private Unity Editor, signed gameplay source deeb2fc08ea210e9c90dc3cdfb40a3672e536d62. After the observer spent the single resin on the worn cloak and saved, read actual gear and resolved armor on each eligible hit location via the production GetPartAV API.
+AV total=2; normal hit AV: body=0, head=0, left arm=0, left hand=0, right arm=0, right hand=0, feet=0, handwear=0; worn=back=Cloak, left hand=Dagger; resin stacks in pack=0
+The HUD rose from AV 1 to AV 2. Every normal hit location on this character still had zero armor. The existing dodge of the cloak was separate.

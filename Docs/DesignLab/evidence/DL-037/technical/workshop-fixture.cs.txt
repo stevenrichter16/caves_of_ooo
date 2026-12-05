@@ -1,0 +1,11 @@
+if (!UnityEditor.EditorApplication.isPlaying || UnityEngine.Application.dataPath != "/private/tmp/coo-spread-verify/Assets" || UnityEngine.Application.productName != "SpreadPilot-Survey") throw new System.Exception("Private verification Editor only");
+var input = UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var player = input.PlayerEntity;
+if (input.CurrentZone.ZoneID != "Overworld.5.9.0" || player.ID != "2728") throw new System.Exception("Unexpected fixture character");
+var pack = player.GetPart<CavesOfOoo.Core.InventoryPart>();
+if (pack.Objects.Any(o => o.BlueprintName == "Cloak" || o.BlueprintName == "LeatherCap" || o.BlueprintName == "PitchpodResin") || pack.EquippedItems.Values.Any(o => o != null && o.BlueprintName == "Cloak")) throw new System.Exception("Already equipped for diagnostic");
+var cloak = input.EntityFactory.CreateEntity("Cloak");
+var cap = input.EntityFactory.CreateEntity("LeatherCap");
+var resin = input.EntityFactory.CreateEntity("PitchpodResin");
+if (!pack.AddObject(cloak) || !pack.AddObject(cap) || !pack.AddObject(resin) || !CavesOfOoo.Core.InventorySystem.Equip(player, cloak)) throw new System.Exception("Setup incomplete; discard private diagnostic copy");
+return "Added and wore cloak "+cloak.ID+", added cap "+cap.ID+" and one resin "+resin.ID;
