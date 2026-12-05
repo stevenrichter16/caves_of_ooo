@@ -141,6 +141,31 @@ namespace CavesOfOoo.Tests
             Assert.IsNotNull(loaded.GetPart<RootFacePart>());
         }
 
+        [TestCase(EndingSpine.VesselPath, "new Tree")]
+        [TestCase(EndingSpine.PracticePath, "dissolved")]
+        [TestCase(EndingSpine.KeptPath, "three stones")]
+        [TestCase(EndingSpine.GatheredPath, "threaded")]
+        public void ReloadedEndingDescribesTheActualRootEvenWhenItsSavedTextStillSaysAsleep(int path, string aftermath)
+        {
+            var cell = chamber.GetEntityCell(face);
+            cell.Explored = cell.IsVisible = true;
+            var p = chamber.GetEntityPosition(player);
+            var examine = face.GetPart<ExaminablePart>();
+            StringAssert.Contains("it is asleep", examine.Text);
+            player.SetIntProperty(EndingSpine.EndingProperty, path);
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            Assert.IsTrue(chamber.RemoveEntity(player));
+            Assert.IsTrue(chamber.AddEntity(loaded, p.x, p.y));
+            StoryletPart.LocalPlayer = loaded;
+            var description = examine.BuildWorldExamineLine(chamber, cell, loaded);
+            StringAssert.Contains(aftermath, description);
+            StringAssert.DoesNotContain("it is asleep", description);
+            var reader = ExamineDocumentBuilder.BuildWorld(face, chamber, cell, loaded);
+            Assert.IsNotNull(reader);
+            StringAssert.Contains(aftermath, reader.Sections.Single(s => s.Heading == "Description").Text);
+            Assert.IsFalse(Offered(face).Actions.Any(a => EndingRoutes.IsWorldCommand(a.Command)));
+        }
+
         [Test]
         public void Adversarial_TheLedgerEntryOfARootEnding_SurvivesARoundTrip()
         {

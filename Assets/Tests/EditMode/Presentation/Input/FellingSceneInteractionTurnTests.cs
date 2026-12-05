@@ -54,23 +54,21 @@ namespace CavesOfOoo.Tests
         }
     }
 
-    public sealed class EndingSpineMenuTests : ShortcutFixture
+    public abstract class EndingChoiceMenuFixture : ShortcutFixture
     {
         private HotbarSaveFixture scope;
-        private InputHandler input;
-        private Entity seventh;
-        private Cell position;
-        private int initialTick, initialEnergy;
+        protected InputHandler input;
+        protected Entity target;
+        protected Cell position;
+        protected int initialTick, initialEnergy;
 
         [SetUp]
-        public void SetUpCircle()
+        public void SetUpEndingMenu()
         {
             scope = new HotbarSaveFixture(true, false);
             Assert.IsTrue(Zone.RemoveEntity(Player));
-            Zone = new Zone(FellingSiteBuilder.ZoneID);
-            Assert.IsTrue(FellingSceneRuntime.Install(Zone, Factory));
-            seventh = Zone.GetAllEntities().Single(entity => entity.HasPart<SeventhPositionPart>());
-            position = Zone.GetEntityCell(seventh);
+            target = CreateSite();
+            position = Zone.GetEntityCell(target);
             position.IsVisible = position.Explored = true;
             Assert.IsTrue(Zone.AddEntity(Player, position.X - 1, position.Y));
             StoryletPart.Current = new StoryletPart();
@@ -89,15 +87,17 @@ namespace CavesOfOoo.Tests
             initialEnergy = input.TurnManager.GetEnergy(Player);
         }
 
-        [TearDown] public void RestoreCircle() => scope?.Dispose();
+        protected abstract Entity CreateSite();
 
-        private List<InventoryAction> Rows => (List<InventoryAction>)Get(input.WorldActionMenuUI, "_actions");
+        [TearDown] public void RestoreEndingMenu() => scope?.Dispose();
 
-        private void Consider(string command)
+        protected List<InventoryAction> Rows => (List<InventoryAction>)Get(input.WorldActionMenuUI, "_actions");
+
+        protected string Consider(string command)
         {
             State(input, "_worldActionMenuReturnState", "Normal");
             Call(input, "OpenWorldActionMenu", position.X, position.Y);
-            Assert.AreSame(seventh, input.WorldActionMenuUI.SelectedTarget);
+            Assert.AreSame(target, input.WorldActionMenuUI.SelectedTarget);
             int row = Rows.FindIndex(action => action.Command == command);
             Assert.That(row, Is.GreaterThanOrEqualTo(0), command);
             Set(input.WorldActionMenuUI, "_cursorIndex", row);
@@ -107,11 +107,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Leave the choice open", input.WorldActionMenuUI.HighlightedAction.Display);
             string text = string.Join(" ", (List<string>)Get(input.WorldActionMenuUI, "_statusLines"));
             StringAssert.Contains("leave it open and return", text);
-            StringAssert.Contains(command == EndingSpine.StrikeCommand ? "far generation" : "Six begin to age", text);
             AssertUncommitted();
+            return text;
         }
 
-        private void AssertUncommitted()
+        protected void AssertUncommitted()
         {
             Assert.AreEqual(0, EndingSpine.Enacted(Player));
             Assert.AreEqual(0, NarrativeStatePart.Current.GetFact(EndingSpine.EndingFact));
@@ -119,12 +119,23 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(initialTick, input.TurnManager.TickCount);
             Assert.AreEqual(initialEnergy, input.TurnManager.GetEnergy(Player));
         }
+    }
+
+    public sealed class EndingSpineMenuTests : EndingChoiceMenuFixture
+    {
+        protected override Entity CreateSite()
+        {
+            Zone = new Zone(FellingSiteBuilder.ZoneID);
+            Assert.IsTrue(FellingSceneRuntime.Install(Zone, Factory));
+            return Zone.GetAllEntities().Single(entity => entity.HasPart<SeventhPositionPart>());
+        }
 
         [TestCase(EndingSpine.StrikeCommand, Key.Enter)]
         [TestCase(EndingSpine.NameCommand, Key.Escape)]
         public void AdjacentTravelerCanReadAndLeaveWithoutSpendingOrEnacting(string command, Key leave)
         {
-            Consider(command);
+            string text = Consider(command);
+            StringAssert.Contains(command == EndingSpine.StrikeCommand ? "far generation" : "Six begin to age", text);
             Assert.AreEqual(1, Rows.Count, "An adjacent traveler with an empty ledger may only leave.");
             Press(leave, () => Call(input, "HandleControllerMenu"));
             Assert.AreEqual("Normal", Get(input, "_inputState").ToString());
@@ -177,6 +188,79 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(input.AnnouncementUI.IsOpen);
             StringAssert.Contains("Return the borrowed cord", (string)Get(input.AnnouncementUI, "_message"));
             Assert.AreEqual(ClosureState.Open, StoryletPart.Current.GetClosure("unfinished").State);
+            AssertUncommitted();
+        }
+    }
+
+    public sealed class RootChoiceMenuTests : EndingChoiceMenuFixture
+    {
+        protected override Entity CreateSite()
+        {
+            Zone = new Zone(RootSiteBuilder.ChamberZoneID);
+            var face = Item(RootSiteBuilder.FaceBlueprint);
+            face.ID = RootSiteBuilder.FaceId;
+            Assert.IsTrue(Zone.AddEntity(face, RootSiteBuilder.FaceX, RootSiteBuilder.FaceY));
+            return face;
+        }
+
+        [TestCase(EndingRoutes.SealCommand, "mute-stone", Key.Enter)]
+        [TestCase(EndingRoutes.GatherCommand, "a cutting of the Choir", Key.Escape)]
+        public void MissingMaterialsCanBeReadAndLeftQuiet(string command, string missing, Key leave)
+        {
+            var tepuibone = Give(Player, "Tepuibone");
+            var marble = Give(Player, "MemoryMarble");
+            var guide = ExamineDocumentBuilder.BuildWorld(target, Zone, position, Player).Sections
+                .Single(section => section.Heading == UseGuides.Heading).Text;
+            StringAssert.Contains("leave the Root quiet", guide);
+            StringAssert.Contains("cutting of the Choir", guide);
+            StringAssert.Contains("tepuibone, memory-marble and mute-stone", guide);
+            string text = Consider(command);
+            StringAssert.Contains("Missing from your pack: " + missing, text);
+            StringAssert.Contains(command == EndingRoutes.SealCommand ? "nothing heals" : "separate self", text);
+            Assert.AreEqual(1, Rows.Count);
+            Press(leave, () => Call(input, "HandleControllerMenu"));
+            Assert.AreEqual("Normal", Get(input, "_inputState").ToString());
+            Assert.IsTrue(Inventory.Contains(tepuibone));
+            Assert.IsTrue(Inventory.Contains(marble));
+            AssertUncommitted();
+            Assert.IsNull(StoryletPart.Current.GetClosure(EndingRoutes.KeepQuestId));
+            Assert.IsNull(StoryletPart.Current.GetClosure(EndingRoutes.GatherQuestId));
+        }
+
+        [TestCase(EndingRoutes.SealCommand, EndingSpine.KeptPath, "Yes, seal the Root", "under three stones")]
+        [TestCase(EndingRoutes.GatherCommand, EndingSpine.GatheredPath, "Yes, let the Choir in", "veined green")]
+        public void CompleteMaterialsPermitLeavingOrConfirmingExactlyOnce(string command, int path, string confirmation, string aftermath)
+        {
+            string[] materials = command == EndingRoutes.SealCommand ? EndingRoutes.Stones : new[] { EndingRoutes.CuttingBlueprint };
+            foreach (string item in materials) Give(Player, item);
+            string text = Consider(command);
+            StringAssert.Contains("You carry what this choice requires", text);
+            Assert.AreEqual(confirmation, Rows[1].Display);
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            AssertUncommitted();
+            Assert.AreEqual(materials.Length, Inventory.Objects.Count);
+
+            Consider(command);
+            Press(Key.DownArrow, () => Call(input, "HandleControllerMenu"));
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
+            Assert.AreEqual(path, EndingSpine.Enacted(Player));
+            Assert.AreEqual(path, NarrativeStatePart.Current.GetFact(EndingSpine.EndingFact));
+            Assert.IsTrue(MessageLog.HasPendingAnnouncement);
+            Assert.IsEmpty(Inventory.Objects);
+            Assert.AreEqual(initialEnergy - EndingSpine.EnactCost + (input.TurnManager.TickCount - initialTick)
+                * Player.GetStatValue("Speed"), input.TurnManager.GetEnergy(Player));
+            Assert.IsFalse(WorldInteractionSystem.GatherActions(target, Player).Any(a => EndingRoutes.IsWorldCommand(a.Command)));
+            StringAssert.Contains(aftermath, target.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, position, Player));
+        }
+
+        [Test]
+        public void MaterialRemovedAfterOpeningCannotBeSpentAtConfirmation()
+        {
+            var cutting = Give(Player, EndingRoutes.CuttingBlueprint);
+            Consider(EndingRoutes.GatherCommand);
+            Assert.IsTrue(Inventory.RemoveObject(cutting));
+            Press(Key.DownArrow, () => Call(input, "HandleControllerMenu"));
+            Press(Key.Enter, () => Call(input, "HandleControllerMenu"));
             AssertUncommitted();
         }
     }

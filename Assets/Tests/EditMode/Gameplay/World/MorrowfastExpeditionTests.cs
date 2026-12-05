@@ -68,6 +68,71 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(node.Choices.Any(c=>c.Actions.Any(a=>a.Key=="MorrowfastExpedition"&&a.Value=="accept")));
             Assert.IsTrue(ConversationActions.IsRegistered("MorrowfastExpedition"));
         }
+
+        private int GroveChoice(string topic) => ConversationManager.VisibleChoices.ToList().FindIndex(
+            c => c.Actions?.Any(a => a.Key == "FarraGroveDirections" && a.Value == topic) == true);
+
+        private void AskFarra(string topic)
+        {
+            int index = GroveChoice(topic);
+            Assert.GreaterOrEqual(index, 0, topic);
+            Assert.True(ConversationManager.SelectChoice(index));
+        }
+
+        [Test]
+        public void FarraCanBeHeardWithoutTakingWorkOrRecordingTheDeeperRoute()
+        {
+            manager.SetActiveZone(town);
+            int zones = manager.CachedZoneCount, hp = player.GetStatValue("Hitpoints"), standing = PlayerReputation.Get("RotChoir");
+            Assert.True(ConversationManager.StartConversation(farra, player));
+            AskFarra("ask");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("if she's on duty").And.Contain("If you find a shrine fire"));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("I didn't see the iron cut").And.Contain("no blood price"));
+            Assert.IsEmpty(FarraGroveDirections.Read(player));
+            AskFarra("surface-note");
+            Assert.That(FarraGroveDirections.Read(player).Single(), Does.Contain("Hesta").And.Not.Contain("Cathedral"));
+            Assert.AreEqual(hp, player.GetStatValue("Hitpoints"));
+            Assert.AreEqual(standing, PlayerReputation.Get("RotChoir"));
+            Assert.False(StoryletPart.Current.IsQuestActive(MorrowfastExpedition.QuestId));
+            Assert.False(StoryletPart.Current.IsQuestActive(MorrowfastQuests.ReturnQuestId));
+            Assert.AreEqual(zones, manager.CachedZoneCount);
+        }
+
+        [Test]
+        public void FarrasVaultAccountSurvivesRestoreAndASecondSurfaceReading()
+        {
+            manager.SetActiveZone(town);
+            Assert.True(ConversationManager.StartConversation(farra, player));
+            AskFarra("ask");
+            AskFarra("vault");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("I've heard").And.Contain("two descents").And.Contain("dangerous climb"));
+            Assert.IsEmpty(FarraGroveDirections.Read(player));
+            AskFarra("vault-note");
+            AskFarra("ask");
+            AskFarra("surface-note");
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(player);
+            CollectionAssert.AreEqual(FarraGroveDirections.Read(player), FarraGroveDirections.Read(restored));
+            Assert.That(FarraGroveDirections.Read(restored).Last(), Does.Contain("Deepest Cathedral").And.Contain("dangerous"));
+            Assert.IsEmpty(FarraGroveDirections.Read(factory.CreateEntity("Player")));
+        }
+
+        [Test]
+        public void AChangedCathedralMouthDropsTheDeeperReferralWhileTheSurfaceAudienceRemainsPossible()
+        {
+            manager.SetActiveZone(town);
+            Assert.True(ConversationManager.StartConversation(farra, player));
+            AskFarra("ask");
+            int vault = GroveChoice("vault");
+            Assert.GreaterOrEqual(vault, 0);
+            int zones = manager.CachedZoneCount;
+            manager.WorldMap.SetPOI(5, 4, new PointOfInterest(POIType.Sinkhole, "Lampwell"));
+            Assert.True(ConversationManager.SelectChoice(vault));
+            Assert.AreEqual("GroveVoices", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, GroveChoice("vault"));
+            AskFarra("surface-note");
+            Assert.That(FarraGroveDirections.Read(player).Single(), Does.Not.Contain("Cathedral"));
+            Assert.AreEqual(zones, manager.CachedZoneCount);
+        }
         [Test] public void AcceptRetrieveAndReturnCompletesOnceAndLeavesVisibleSupplies()
         {
             Assert.IsTrue(MorrowfastExpedition.TryConversation(farra,player,"accept"));

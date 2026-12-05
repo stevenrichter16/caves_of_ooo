@@ -5,7 +5,7 @@ namespace CavesOfOoo.Core
     public static class FarraGroveDirections
     {
         private const string Note = "FarraGroveDirections";
-        private const string SurfaceNote = "Farra at Morrowfast wanted people to have a place to return to, and a choice about using it. Hesta's post is east of the north arch. For the Choir's own account of cutting iron, Farra suggested asking a keeper at a shrine fire in the fungal fields. Some fields have no shrine.";
+        private const string SurfaceNote = "Farra at Morrowfast wanted people to have a place to return to, and a choice about using it. Hesta's post is east of the north arch. Farra would leave the next iron in the ground. If I find a shrine fire in the fungal fields, I can ask a keeper for the Choir's own account.";
         private const string VaultNote = "Farra also heard of voices in the vault of the Deepest Cathedral, northeast of Morrowfast. Two descents and a dangerous climb back.";
 
         public static bool CanAsk(Entity speaker, Entity player, string topic)
