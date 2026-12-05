@@ -282,6 +282,10 @@ namespace CavesOfOoo.Core
                 var ink = item.GetPart<InkVialPart>();
                 return ink?.GetType() == typeof(InkVialPart) && ink.InkAmount == 25;
             }
+            if (item.BlueprintName == "TonicFlask")
+                return !item.HasPart<StackerPart>()
+                    && item.GetPart<LiquidVesselPart>() is { Capacity: 4, Volume: 0, LiquidId: "" }
+                    && item.GetPart<CommercePart>()?.Value == 3 && item.GetPart<PhysicsPart>()?.Weight == 1;
             if (item.BlueprintName == "Codex04")
             {
                 var document = item.GetPart<ReadableDocumentPart>();
@@ -378,10 +382,18 @@ namespace CavesOfOoo.Core
                         int missing = (int)Math.Max(0, profile.Floors[n] - held);
                         if (missing == 0) continue;
                         var stack = sample.GetPart<StackerPart>();
-                        if (missing > 1 && (stack == null || stack.MaxStack < missing)) throw new InvalidOperationException("Invalid staple stack.");
-                        if (stack != null) stack.StackCount = missing;
-                        products.Add(sample); productKeys.Add(sample, Key(staging, sample)); productCounts.Add(sample, missing);
-                        productIds.Add(sample, sample.ID); suppliedUnits[n] = missing;
+                        // A flask owns its contents. Stage a distinct factory item for each missing vessel.
+                        int unitsPerItem = sample.BlueprintName == "TonicFlask" ? 1 : missing;
+                        if (unitsPerItem > 1 && (stack == null || stack.MaxStack < unitsPerItem))
+                            throw new InvalidOperationException("Invalid staple stack.");
+                        if (stack != null) stack.StackCount = unitsPerItem;
+                        for (int supplied = 0; supplied < missing; supplied += unitsPerItem)
+                        {
+                            var item = supplied == 0 ? sample : create(profile.Staples[n]);
+                            products.Add(item); productKeys.Add(item, sampleKey);
+                            productCounts.Add(item, unitsPerItem); productIds.Add(item, item.ID);
+                        }
+                        suppliedUnits[n] = missing;
                     }
                 int generation = state == null ? 0 : state.Generation + (specialDue ? 1 : 0);
                 bool bonus = specialDue && ProjectBonus(profile, zone);

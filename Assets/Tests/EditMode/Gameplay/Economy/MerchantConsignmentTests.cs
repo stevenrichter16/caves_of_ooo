@@ -129,7 +129,9 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void CapacityFailurePreservesOldLotAndStamp()
         {
-            var e = Merchant("Armorer"); var s = Start(e); var ids = s.Specials.ToArray(); e.GetPart<InventoryPart>().MaxWeight = 0;
+            var e = Merchant("Armorer"); var s = Start(e); var ids = s.Specials.ToArray();
+            Assert.True(e.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
+            e.GetPart<InventoryPart>().MaxWeight = 0;
             Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials); Assert.AreEqual(10, s.LastSpecialTick);
         }
         [Test] public void MissingFactoryPreservesOldLot()

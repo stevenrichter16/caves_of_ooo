@@ -42,6 +42,113 @@ namespace CavesOfOoo.Tests
         [TestCase("Starapple", 1)] [TestCase("Torch", 1)] [TestCase("CandyCarrotSeed", 1)] [TestCase("LampOil", 3)] [TestCase("FieldSatchel", 1)]
         public void EveryPreviouslyGuaranteedLineAndUsefulOilSupplyRemainsAvailable(string bp, int floor)
         { var e = Keeper(); Start(e); Assert.AreEqual(floor, Units(e, bp)); }
+
+        static Entity[] Flasks(Entity keeper) => TradeSystem.GetTraderStock(keeper)
+            .Where(item => item.BlueprintName == "TonicFlask").ToArray();
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void OnlyMissingEmptyFlasksAreStockedAndEachSellsAtItsOwnPrice(int alreadyHeld)
+        {
+            var keeper = Keeper();
+            var shelf = keeper.GetPart<InventoryPart>();
+            for (int i = 0; i < alreadyHeld; i++) Assert.True(shelf.AddObject(Factory.CreateEntity("TonicFlask")));
+            var original = Flasks(keeper);
+            var state = Start(keeper);
+            var flasks = Flasks(keeper);
+            Assert.AreEqual(2, flasks.Length);
+            Assert.AreNotEqual(flasks[0].ID, flasks[1].ID);
+            CollectionAssert.IsSubsetOf(original, flasks);
+            foreach (var flask in flasks)
+            {
+                var vessel = flask.GetPart<LiquidVesselPart>();
+                Assert.IsNull(flask.GetPart<StackerPart>());
+                Assert.AreEqual(4, vessel.Capacity);
+                Assert.AreEqual(0, vessel.Volume);
+                Assert.AreEqual("", vessel.LiquidId);
+                Assert.AreSame(keeper, flask.GetPart<PhysicsPart>().InInventory);
+                int purse = TradeSystem.GetDrams(Actor), till = TradeSystem.GetDrams(keeper);
+                int price = TradeSystem.GetBuyPrice(flask, TradeSystem.GetTradePerformance(Actor), keeper);
+                Assert.Greater(price, 0);
+                Assert.True(TradeSystem.BuyFromTrader(Actor, keeper, flask));
+                Assert.AreEqual(purse - price, TradeSystem.GetDrams(Actor));
+                Assert.AreEqual(till + price, TradeSystem.GetDrams(keeper));
+                Assert.AreSame(Actor, flask.GetPart<PhysicsPart>().InInventory);
+            }
+            Assert.IsEmpty(Flasks(keeper));
+            Assert.False(MerchantStockService.Reconcile(keeper, Zone, 310));
+            Assert.IsEmpty(Flasks(keeper));
+            Assert.True(MerchantStockService.Reconcile(keeper, Zone, 311));
+            var restocked = Flasks(keeper);
+            Assert.AreEqual(2, restocked.Length);
+            Assert.AreEqual(4, flasks.Concat(restocked).Select(item => item.ID).Distinct().Count());
+            Assert.False(MerchantStockService.Reconcile(keeper, Zone, 311));
+            CollectionAssert.AreEqual(restocked, Flasks(keeper));
+            Assert.AreEqual(0, state.Generation);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void FilledOrReservedVesselSurvivesBesideTwoSaleableEmptyFlasks(bool reserved)
+        {
+            var keeper = Keeper();
+            Start(keeper);
+            var existing = Flasks(keeper);
+            var vessel = existing[0].GetPart<LiquidVesselPart>();
+            if (reserved) existing[0].AddPart(new LocalPorterReservationPart { OrderID = "paid-order" });
+            else { vessel.LiquidId = "water"; vessel.Volume = 2; }
+
+            Assert.True(MerchantStockService.Reconcile(keeper, Zone, 311));
+            var shelf = keeper.GetPart<InventoryPart>().Objects.Where(item => item.BlueprintName == "TonicFlask").ToArray();
+            Assert.AreEqual(3, shelf.Length);
+            CollectionAssert.IsSubsetOf(existing, shelf);
+            var empties = shelf.Where(item => !LocalPorterReservationPart.Blocks(item)
+                && item.GetPart<LiquidVesselPart>().Volume == 0).ToArray();
+            Assert.AreEqual(2, empties.Length);
+            Assert.Contains(existing[1], empties);
+            Assert.AreEqual(reserved ? 0 : 2, vessel.Volume);
+            Assert.AreEqual(reserved ? "" : "water", vessel.LiquidId);
+            if (reserved) Assert.False(TradeSystem.BuyFromTrader(Actor, keeper, existing[0]));
+        }
+
+        [TestCase("filled")] [TestCase("stacked")] [TestCase("duplicate-id")]
+        public void InvalidSecondFlaskLeavesTheWholeRestockDueForRetry(string fault)
+        {
+            var keeper = Keeper();
+            var state = Start(keeper);
+            foreach (var flask in Flasks(keeper)) Assert.True(TradeSystem.BuyFromTrader(Actor, keeper, flask));
+            var shelf = keeper.GetPart<InventoryPart>();
+            var before = shelf.Objects.ToArray();
+            Entity first = null;
+            int created = 0;
+            Probe("TonicFlask", item =>
+            {
+                if (++created == 1) { first = item; return; }
+                if (fault == "filled")
+                {
+                    var vessel = item.GetPart<LiquidVesselPart>();
+                    vessel.LiquidId = "water"; vessel.Volume = 1;
+                }
+                if (fault == "stacked") item.AddPart(new StackerPart());
+                if (fault == "duplicate-id") item.ID = first.ID;
+            });
+            Assert.False(MerchantStockService.Reconcile(keeper, Zone, 311));
+            Assert.AreEqual(2, created);
+            CollectionAssert.AreEqual(before, shelf.Objects);
+            Assert.AreEqual(10, state.LastStapleTick);
+            QuillholdFactoryProbe.CreatedCallback = null;
+            Assert.True(MerchantStockService.Reconcile(keeper, Zone, 311));
+            Assert.AreEqual(2, Flasks(keeper).Length);
+        }
+
+        [Test]
+        public void MissingOilStackCapabilityStillDefersTheWholeLot()
+        {
+            var keeper = Keeper();
+            Probe("LampOil", oil => oil.RemovePart(oil.GetPart<StackerPart>()));
+            Assert.False(MerchantStockService.Reconcile(keeper, Zone, 10));
+            Assert.IsNull(keeper.GetPart<MerchantStockPart>());
+            Assert.IsEmpty(keeper.GetPart<InventoryPart>().Objects);
+        }
+
         [Test]
         public void CleanSatchelIsOneRealEmptyShellAndRetainsItsIdentityAcrossRestockAndSave()
         {
