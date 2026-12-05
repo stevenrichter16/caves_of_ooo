@@ -2166,6 +2166,9 @@ namespace CavesOfOoo.Rendering
             int zoneY = Zone.Height - 1 - tileCell.y;
             if (!CurrentZone.InBounds(zoneX, zoneY))
                 return false;
+            // A world-map gutter may still project into the enclosing 80×25 zone.
+            if (WorldMap.IsWorldMapZoneID(CurrentZone.ZoneID) && WorldMap.ZoneCellToWorldCell(zoneX, zoneY).worldX < 0)
+                return false;
 
             x = zoneX;
             y = zoneY;

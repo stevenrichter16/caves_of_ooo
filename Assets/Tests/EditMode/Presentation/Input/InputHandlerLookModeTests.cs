@@ -90,6 +90,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(1920, 1080, true)]
+        [TestCase(3840, 2160, true)]
         [TestCase(1024, 768, true)]
         [TestCase(720, 960, true)]
         [TestCase(1920, 1080, false)]
@@ -133,6 +134,7 @@ namespace CavesOfOoo.Tests
                 var (right, bottom) = WorldMap.WorldCellToZoneCell(19, 19);
                 var low = main.CellToWorld(new Vector3Int(left, Zone.Height - 1 - bottom, 0));
                 var high = main.CellToWorld(new Vector3Int(right + 1, Zone.Height - top, 0));
+                AssertMapPointerPicking(renderer, camera, main, low, high);
                 var min = camera.WorldToViewportPoint(low);
                 var max = camera.WorldToViewportPoint(high);
                 Assert.That(min.x, Is.InRange(-.001f, .5f)); Assert.That(max.x, Is.InRange(.5f, 1.001f));
@@ -196,6 +198,41 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Vector3.one.x, grid.cellSize.x);
             camera.targetTexture = null;
             UnityEngine.Object.DestroyImmediate(target);
+        }
+
+        private static void AssertMapPointerPicking(ZoneRenderer renderer, Camera camera, Tilemap main,
+            Vector3 chartLow, Vector3 chartHigh)
+        {
+            foreach (var (wx, wy) in new[] { (0,0), (19,19), (10,10), (11,10) })
+            {
+                var (x,y) = WorldMap.WorldCellToZoneCell(wx, wy);
+                var tile = new Vector3Int(x, Zone.Height - 1 - y, 0);
+                var min = main.CellToWorld(tile);
+                var max = main.CellToWorld(tile + new Vector3Int(1,1,0));
+                // Both sides of the seam between the two middle test cells must
+                // resolve to the exact logical cell under the pointer.
+                foreach (float offset in new[] { .04f, .5f, .96f })
+                {
+                    Vector2 screen = camera.WorldToScreenPoint(Vector3.Lerp(min, max, offset));
+                    Assert.True(renderer.ScreenToLookCell(screen, camera, out int hitX, out int hitY));
+                    Assert.AreEqual((x,y), (hitX,hitY));
+                }
+            }
+
+            Rect pane = camera.pixelRect;
+            Vector2 lo = camera.WorldToScreenPoint(chartLow), hi = camera.WorldToScreenPoint(chartHigh);
+            Vector2 middle = (lo + hi) * .5f;
+            var gutter = new[] {
+                new Vector2((pane.xMin + lo.x) * .5f, middle.y), new Vector2((pane.xMax + hi.x) * .5f, middle.y),
+                new Vector2(middle.x, (pane.yMin + lo.y) * .5f), new Vector2(middle.x, (pane.yMax + hi.y) * .5f)
+            };
+            foreach (var point in gutter)
+            {
+                Assert.True(pane.Contains(point), "The gutter is inside the gameplay camera.");
+                Assert.False(renderer.ScreenToLookCell(point, camera, out _, out _), "A gutter has no world destination.");
+            }
+            Assert.False(renderer.ScreenToZoneCell(new Vector2(pane.xMax + 2, middle.y), camera, out _, out _), "Sidebar");
+            Assert.False(renderer.ScreenToZoneCell(new Vector2(middle.x, pane.yMin - 2), camera, out _, out _), "Hotbar");
         }
 
         [Test]
