@@ -194,7 +194,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(newRules, map.SpreadGeography != null);
             if (newRules)
             {
-                Assert.AreEqual(2, loaded.World.GetIntProperty("SpreadRegionalGeographyVersion"));
+                Assert.AreEqual(3, loaded.World.GetIntProperty("SpreadRegionalGeographyVersion"));
                 Assert.AreEqual(Signature(manager.WorldMap.SpreadGeography), Signature(map.SpreadGeography));
             }
             Assert.AreEqual(1, loaded.ZoneManager.CachedZoneCount);

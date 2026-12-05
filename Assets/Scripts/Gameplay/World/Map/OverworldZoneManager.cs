@@ -294,7 +294,16 @@ namespace CavesOfOoo.Core
         /// (<see cref="WaysitePlan.IsEligible"/>); the Overwrit's budget is zero by canon.</summary>
         private ZoneGenerationPipeline WithWaysites(ZoneGenerationPipeline pipeline, BiomeType biome, int tier, string zoneID)
         {
-            if (pipeline != null && WaysitePlan.IsEligible(this, zoneID)) pipeline.AddBuilder(new WaysiteBuilder(biome, tier, WorldSeed));
+            if (pipeline == null || !WaysitePlan.IsEligible(this, zoneID)) return pipeline;
+            var waysites = new WaysiteBuilder(biome, tier, WorldSeed);
+            var (x, y, _) = WorldMap.FromZoneID(zoneID);
+            if (biome == BiomeType.Spread && WorldMap.SpreadGeographyVersion >= 3 && WorldMap.SpreadGeography.At(x, y) != null)
+            {
+                waysites.RecordPlacement = DroversTally.RecordWaysite;
+                foreach (var builder in pipeline.Builders)
+                    if (builder is PopulationBuilder population) population.RecordNativePlacement += DroversTally.RecordHive;
+            }
+            pipeline.AddBuilder(waysites);
             return pipeline;
         }
 
@@ -1295,6 +1304,7 @@ namespace CavesOfOoo.Core
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);
                 MireFieldSites.SealRoster(zone);
+                DroversTally.Finish(zone, Factory);
             }
             return accepted;
         }

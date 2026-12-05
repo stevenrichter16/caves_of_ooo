@@ -15,12 +15,33 @@ namespace CavesOfOoo.Core
             public string Title { get; }
             public string Text { get; }
             public string Source { get; }
+            private readonly Row row;
             internal Document(Row row)
-            { Id = row.Id; Blueprint = row.Blueprint; Title = row.Title; Text = row.Text; Source = row.Source; }
+            {
+                this.row = row;
+                Id = row.Id; Blueprint = row.Blueprint; Title = row.Title; Source = row.Source;
+                Text = row.TallyEndings == null ? row.Text : row.Text + " " + row.TallyEndings.Original;
+            }
+
+            internal string TextFor(Entity copy)
+            {
+                if (row.TallyEndings == null || copy?.BlueprintName != Blueprint) return Text;
+                string bearing = copy.GetProperty(DroversTally.Invitation);
+                switch (bearing)
+                {
+                    case DroversTally.OnTheRoad: return row.Text + " " + row.TallyEndings.OnTheRoad;
+                    case "north": case "northeast": case "east": case "southeast":
+                    case "south": case "southwest": case "west": case "northwest":
+                        return row.Text + " " + row.TallyEndings.Nearby.Replace("{bearing}", bearing);
+                    default: return Text;
+                }
+            }
         }
 
         [Serializable] internal sealed class Row
-        { public string Id, Blueprint, Title, Text, Source; }
+        { public string Id, Blueprint, Title, Text, Source; public TallyEndings TallyEndings; }
+        [Serializable] internal sealed class TallyEndings
+        { public string Original, Nearby, OnTheRoad; }
         [Serializable] private sealed class FileData { public Row[] Documents; }
         private static Dictionary<string, Document> byId;
         private static IReadOnlyList<Document> documents;
@@ -65,6 +86,14 @@ namespace CavesOfOoo.Core
                     || string.IsNullOrWhiteSpace(row.Blueprint) || string.IsNullOrWhiteSpace(row.Title)
                     || string.IsNullOrWhiteSpace(row.Text) || string.IsNullOrWhiteSpace(row.Source))
                 { issues.Add("Document row is missing an ID, blueprint, title, text or source."); continue; }
+                if (row.TallyEndings != null || row.Id == DroversTally.DocumentId)
+                {
+                    var endings = row.TallyEndings;
+                    if (row.Id != DroversTally.DocumentId || row.Blueprint != DroversTally.Blueprint
+                        || string.IsNullOrWhiteSpace(endings?.Original) || string.IsNullOrWhiteSpace(endings.OnTheRoad)
+                        || string.IsNullOrWhiteSpace(endings.Nearby) || !endings.Nearby.Contains("{bearing}"))
+                    { issues.Add("Invalid drover's tally endings: " + row.Id); continue; }
+                }
                 if (byId.ContainsKey(row.Id) || blueprints.Contains(row.Blueprint))
                 { issues.Add("Duplicate document ID or blueprint: " + row.Id); continue; }
                 var document = new Document(row);

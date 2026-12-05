@@ -186,7 +186,12 @@
       "Id": "waysite-drover-3",
       "Blueprint": "WaysiteNoteDrover3",
       "Title": "A wet-stained tally, folded small",
-      "Text": "Twelve head off the Sill commons. Eleven at the hedge. Ten at the ford.\n\nThe tenth went into the river and the river kept her. I left a carved token on the stone for it, the way my mother did, though I don't believe it and neither did she.\n\nFire's good for one more night. Whoever finds this: the hives past the stile belong to nobody. Take the honey before the wasps decide it's theirs.",
+      "Text": "Twelve head off the Sill commons. Eleven at the hedge. Ten at the ford.\n\nThe tenth went into the river and the river kept her. I left a carved token on the stone for it, the way my mother did, though I don't believe it and neither did she.\n\nFire's good for one more night.",
+      "TallyEndings": {
+        "Original": "Whoever finds this: the hives past the stile belong to nobody. Take the honey before the wasps decide it's theirs.",
+        "Nearby": "I saw bees working a wild hive {bearing} of this camp. Take some honey before the wasps decide it's theirs.",
+        "OnTheRoad": "No honey in my sack to leave you. If you come across a wild hive farther along your road, take a comb before the wasps decide it's theirs."
+      },
       "Source": "Lore/History/08_MaterialCulture.md VII (surface villages: ordinary things for ordinary reasons; river-offerings); original wayside note"
     },
     {

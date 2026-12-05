@@ -7,6 +7,8 @@ namespace CavesOfOoo.Core
         // New instance capabilities participate even in direct quantity merges.
         internal static bool SameCapabilities(Entity a,Entity b)
             => a != null && b != null && BodyAbsorbentPart.SameStackCapability(a,b)
+                && (a.BlueprintName != DroversTally.Blueprint && b.BlueprintName != DroversTally.Blueprint
+                    || a.GetProperty(DroversTally.Invitation) == b.GetProperty(DroversTally.Invitation))
                 && SingleOwnedClatter(a) && SingleOwnedClatter(b)
                 && ClatteringPart.Applies(a)==ClatteringPart.Applies(b);
 

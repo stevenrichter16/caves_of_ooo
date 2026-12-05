@@ -5,7 +5,7 @@ using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
     /// <summary>A repeatable, non-consuming reading copy. Only the stable catalog
-    /// ID is saved; the full canonical text is loaded from shipped Resources.</summary>
+    /// ID and any physical copy edition are saved. Authored words come from shipped Resources.</summary>
     public sealed class ReadableDocumentPart : Part
     {
         public override string Name => "ReadableDocument";
@@ -42,7 +42,7 @@ namespace CavesOfOoo.Core
                 return Reject(actor, "missing-document", "The writing cannot be read.");
             var reading=new DocumentReadAudio(actor,zone,this);
             if(transaction==null)reading.Arm();else transaction.AfterCommit(reading.Arm);
-            MessageLog.AddAnnouncement(document.Title + "\n\n" + document.Text,reading);
+            MessageLog.AddAnnouncement(document.Title + "\n\n" + document.TextFor(ParentEntity),reading);
             if (actor != null && actor.HasTag("Player")) NarrativeStatePart.Current?.SetFact(ReadFact(DocumentId), 1);
             Diag.Record("event", "DocumentRead", actor: actor, target: ParentEntity,
                 payload: new { documentId = DocumentId, source = document.Source });

@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
         public const int AnchorAttempts = 60;
         const int EdgeMargin = 2;
 
+        internal Action<Zone, string, List<Entity>> RecordPlacement;
         readonly BiomeType biome;
         readonly int tier, worldSeed;
         readonly IReadOnlyList<WaysiteKind> kinds;
@@ -103,6 +104,7 @@ namespace CavesOfOoo.Core
                 foreach (var (x, y) in record.Reserved) if (!zone.GetCell(x, y).IsPassable()) closed++;
                 var (after, partsAfter) = Reach(zone);
                 if (after < before - closed || partsAfter > partsBefore) { Undo(zone, record); reason = "cuts-route"; continue; }
+                RecordPlacement?.Invoke(zone, kindId, record.Created);
                 if (kindId == "FallenCart") CartHarnessPart.Install(zone, factory, record.Created);
                 if (Diag.IsChannelEnabled("worldgen"))
                     Diag.Record("worldgen", "WaysitePlaced", payload: new { zone = zone.ZoneID, kind = kindId, ax, ay, owners = record.Created.Count });

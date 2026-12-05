@@ -110,7 +110,7 @@ namespace CavesOfOoo.Core
 
         // The seed and this saved generation version describe geography for
         // unexplored cells. A world without the version keeps its original rules.
-        internal const int CurrentSpreadGeographyVersion = 2;
+        internal const int CurrentSpreadGeographyVersion = 3;
         internal const string SpreadGeographyVersionKey = "SpreadRegionalGeographyVersion";
         internal int SpreadGeographyVersion { get; private set; }
         private SpreadRegionalGeography spreadGeography;
