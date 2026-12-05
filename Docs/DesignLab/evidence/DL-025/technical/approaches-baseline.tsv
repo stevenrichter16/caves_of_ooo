@@ -1,0 +1,17 @@
+seed	world_xy	displayed_xy	three_drawn	extra_in_look	crop_row_tiles	tree_tiles	water_coated_tiles	paving_tiles	example_crop_xy
+84	6,8	36,11	Road+River+Wetland	Fields	308	0	389	165	13,2
+84	6,7	36,10	Crossing+Road+River	Wetland+Woodland	20	62	833	100	13,2
+84	7,7	37,10	Road+Wetland+Woodland		2	98	545	130	33,3
+84	7,6	37,9	Road+Wetland		1	0	1332	191	13,2
+84	8,8	38,11	Road+Wetland+Woodland		22	96	331	202	5,18
+84	8,9	38,12	Road+Wetland+Fields		206	0	390	180	13,2
+84	9,9	39,12	Wetland+Woodland		0	81	806	0	-
+84	9,10	39,13	Road+River+Wetland	Woodland+Fields	103	55	423	263	72,2
+137	6,8	36,11	Road+Woodland		0	139	67	188	-
+137	6,7	36,10	Road+Woodland+Fields		177	72	0	155	13,2
+137	7,7	37,10	Road+River+Woodland		2	131	231	129	3,3
+137	7,6	37,9	Road+River+Woodland	Fields	110	72	196	240	13,2
+137	8,8	38,11	Road+Fields		285	24	113	150	13,2
+137	8,9	38,12	Road+Woodland		0	135	81	267	-
+137	9,9	39,12	Road+Woodland		0	173	3	202	-
+137	9,10	39,13	Road+River+Woodland	Fields	104	77	260	161	72,5
