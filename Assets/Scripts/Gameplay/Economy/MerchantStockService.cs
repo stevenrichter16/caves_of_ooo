@@ -456,6 +456,8 @@ namespace CavesOfOoo.Core
                 transaction.BeforeCommit(() => Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
                     && merchant.GetPart<InventoryPart>() == pack && merchant.GetPart<MerchantStockPart>() == installed
                     && activity.Views == 0 && activity.Trades == 0 && !HasOffer(activity)
+                    // A later callback can strip a fresh dagger's clatter without changing its legacy-compatible key.
+                    && products.All(i => i.BlueprintName != "Dagger" || ValidFreshPayload(i))
                     && (moss == null || (mossUnits == 1
                         ? !pack.Objects.Contains(moss) && moss.GetPart<PhysicsPart>()?.InInventory == null
                         : Key(merchant, moss) == mossKey && BarterDeal.Units(moss) == mossUnits - 1))

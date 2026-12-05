@@ -90,6 +90,28 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(smith, dagger.GetPart<PhysicsPart>().InInventory);
         }
 
+        [Test] public void LaterFactoryCallbackCannotTurnAStagedDaggerIntoALegacyDagger()
+        {
+            var smith = Smith();
+            Factory.RegisterPartType<QuillholdFactoryProbe>();
+            foreach (string blueprint in new[] { "Dagger", "ShortSword" })
+                Factory.Blueprints[blueprint].Parts[nameof(QuillholdFactoryProbe)] = new Dictionary<string, string>();
+            Entity staged = null;
+            bool stripped = false;
+            QuillholdFactoryProbe.CreatedCallback = item =>
+            {
+                if (item.BlueprintName == "Dagger") staged = item;
+                else stripped = staged.RemovePart(staged.GetPart<ClatteringPart>());
+            };
+
+            bool committed = MerchantStockService.Reconcile(smith, Zone, 10);
+            Assert.True(stripped);
+            Assert.True(ClatteringPart.Applies(staged), "The saved-item fallback can still supply the capability.");
+            Assert.False(committed);
+            Assert.IsNull(smith.GetPart<MerchantStockPart>());
+            Assert.IsEmpty(smith.GetPart<InventoryPart>().Objects);
+        }
+
         [Test] public void FreshDaggerMustCarryItsOwnClatterEvenIfSavedDaggersHaveAFallback()
         {
             var smith = Smith();
