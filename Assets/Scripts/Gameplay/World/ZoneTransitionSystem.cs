@@ -263,7 +263,7 @@ namespace CavesOfOoo.Core
         // Automatic arrivals must not place actors in a sealed interior.
         // Tags survive save/load and are checked beneath any dropped objects.
         // Ordinary walking and restoration deliberately do not use this rule.
-        internal static bool CanArrive(Zone zone, Entity actor, int x, int y)
+        private static bool CanArrive(Zone zone, Entity actor, int x, int y)
         {
             if (zone == null) return false;
             // Keep the ordinary one-cell arrival contract. Opted-in shapes
@@ -282,6 +282,15 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal static bool CanArriveUnoccupied(Zone zone, Entity actor, int x, int y)
+        {
+            if (!CanArrive(zone, actor, x, y) || !zone.CanPlaceFootprint(actor, x, y)) return false;
+            foreach (var cell in zone.GetOccupiedCells(actor, x, y))
+                foreach (var occupant in cell.Occupants)
+                    if (occupant != actor && occupant.HasTag("Creature")) return false;
+            return true;
+        }
+
         /// <summary>
         /// F.2.7 — search for a passable cell adjacent to
         /// (<paramref name="cx"/>, <paramref name="cy"/>) in 8-direction
@@ -293,16 +302,8 @@ namespace CavesOfOoo.Core
         internal static (int x, int y) FindAdjacentPassableCell(Zone zone, Entity actor, int cx, int cy,
             bool requireUnoccupiedBody = false)
         {
-            bool Eligible(int x, int y)
-            {
-                if (!CanArrive(zone, actor, x, y)) return false;
-                if (!requireUnoccupiedBody) return true;
-                if (!zone.CanPlaceFootprint(actor, x, y)) return false;
-                foreach (var cell in zone.GetOccupiedCells(actor, x, y))
-                    foreach (var occupant in cell.Occupants)
-                        if (occupant != actor && occupant.HasTag("Creature")) return false;
-                return true;
-            }
+            bool Eligible(int x, int y) => requireUnoccupiedBody
+                ? CanArriveUnoccupied(zone, actor, x, y) : CanArrive(zone, actor, x, y);
             // 8-direction order matches SkillCombatHelpers.FindAdjacentCleaveTarget.
             int[] dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
             int[] dy = { -1, -1, 0, 1, 1, 1, 0, -1 };

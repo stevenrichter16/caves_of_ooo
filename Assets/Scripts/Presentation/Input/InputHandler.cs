@@ -1539,7 +1539,7 @@ namespace CavesOfOoo.Rendering
                 {
                     HandleZoneTransition(gallery);
                     MessageLog.Add(goingDown
-                        ? "You climb into the pump gallery. The tool crib is east. Steam hisses in the short crosscut; the upper drift goes around it. The ladder behind you leads home."
+                        ? "You climb into the pump gallery. " + CinderholdPumpGallery.ArrivalHint(gallery.NewZone)
                         : "You climb out beside Cinderhold's mine pump.");
                     EndTurnAndProcess();
                 }

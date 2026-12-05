@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
         const string Ladder = "CinderholdPumpLadder";
         const int Left = 27, Top = 7, LandingX = Left + 2, LandingY = Top + 7;
 
-        // The cool upper drift and the steam crosscut meet at the tool crib.
+        // The dry upper drift and the trapped crosscut meet at the tool crib.
         static readonly string[] Plan =
         {
             "##########################",
@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
             "##..##################..##",
             "##..##################..##",
             "#.....##############.....#",
-            "#.<........^^^........C..#",
+            "#.<.........^.........C..#",
             "#.....##############.....#",
             "##########################"
         };
@@ -39,13 +39,19 @@ namespace CavesOfOoo.Core
                 char mark = py >= 0 && py < Plan.Length && px >= 0 && px < Plan[py].Length ? Plan[py][px] : '#';
                 var terrain = factory.CreateEntity(mark == '#' ? "SandstoneWall" : "StoneFloor");
                 if (terrain == null || !zone.AddEntity(terrain, x, y)) return false;
-                if (mark == '^' && !Place(zone, factory, "SteamVent", x, y)) return false;
+                if (mark == '^')
+                {
+                    var plate = factory.CreateEntity("SpikeTrap");
+                    if (plate == null) return false;
+                    plate.GetPart<ExaminablePart>().Text = "Iron points gleam through a pressure plate. An arrow scratched into its rim points miners toward the dry northern drift.";
+                    if (!zone.AddEntity(plate, x, y)) return false;
+                }
                 if (mark == '<')
                 {
                     var ladder = factory.CreateEntity("StairsUp");
                     if (ladder == null) return false;
                     ladder.GetPart<RenderPart>().DisplayName = "pump service ladder";
-                    ladder.GetPart<ExaminablePart>().Text = "Iron rungs lead up to the pump. The ladder stays clear even when water rises. Press < here to climb out.";
+                    ladder.GetPart<ExaminablePart>().Text = "Iron rungs lead up to the pump even when the water rises. Press < at the foot of the ladder or beside it. A brass plate points north for the dry way to the tool crib and warns of spikes in the east crosscut.";
                     if (!zone.AddEntity(ladder, x, y)) return false;
                 }
                 if (mark == 'C')
@@ -54,17 +60,19 @@ namespace CavesOfOoo.Core
                     var tool = factory.CreateEntity("Hatchet");
                     if (crib == null || tool == null || !crib.GetPart<ContainerPart>().AddExactItem(tool)) return false;
                     crib.GetPart<RenderPart>().DisplayName = "crew tool crib";
-                    crib.GetPart<ExaminablePart>().Text = "The dry rack holds tools released for village work. A scratched label reads: timber hatchet. Take it if you have wood to cut.";
+                    crib.GetPart<ExaminablePart>().Text = "The crew marked this rack for a timber hatchet, released for village woodcutting. Open the crib from beside it to take what is inside.";
                     if (!zone.AddEntity(crib, x, y)) return false;
                 }
             }
             return true;
         }
 
-        static bool Place(Zone zone, EntityFactory factory, string blueprint, int x, int y)
+        public static string ArrivalHint(Zone gallery)
         {
-            var item = factory.CreateEntity(blueprint);
-            return item != null && zone.AddEntity(item, x, y);
+            const string route = "The crew kept a timber hatchet in the east tool crib. The dry passage north leads around the crosscut.";
+            return gallery.GetReadOnlyEntitiesWithPart<SpikeTrapTriggerPart>().Count > 0
+                ? route + " A spike plate guards the short way east."
+                : route;
         }
 
         public static bool IsPump(Entity entity)
@@ -83,7 +91,7 @@ namespace CavesOfOoo.Core
             if (!IsPump(pump)) return null;
             var world = WorldLocationContext.For(pump.SpatialZone);
             if (world == null) return null;
-            return IsDrained(world) ? "Dry ladder beside pump: > to descend."
+            return IsDrained(world) ? "Dry service ladder. Press > beside the pump to descend."
                 : "Ladder flooded. Mend, patch or seal the seep.";
         }
 
@@ -117,7 +125,7 @@ namespace CavesOfOoo.Core
                 }
                 return true;
             }
-            if (down || zone.ZoneID != Gallery || cell.X != LandingX || cell.Y != LandingY) return false;
+            if (down || zone.ZoneID != Gallery || Math.Abs(cell.X - LandingX) > 1 || Math.Abs(cell.Y - LandingY) > 1) return false;
             foreach (var link in manager.GetConnections(Gallery))
             {
                 if (link.Type != Ladder || link.SourceZoneID != Town || link.TargetZoneID != Gallery) continue;
@@ -132,7 +140,7 @@ namespace CavesOfOoo.Core
 
         static ZoneTransitionResult Move(Entity actor, Zone from, Zone to, int x, int y, bool beside = false)
         {
-            if (beside || !ZoneTransitionSystem.CanArrive(to, actor, x, y))
+            if (beside || !ZoneTransitionSystem.CanArriveUnoccupied(to, actor, x, y))
                 (x, y) = ZoneTransitionSystem.FindAdjacentPassableCell(to, actor, x, y, requireUnoccupiedBody: true);
             if (x < 0 || !from.TryTransferEntityTo(actor, to, x, y))
                 return new ZoneTransitionResult { ErrorReason = "Someone or something blocks the service landing." };

@@ -1357,6 +1357,8 @@ namespace CavesOfOoo.Core
 
         protected override void OnZoneAttached(Zone zone)
         {
+            if (zone.ZoneID == CinderholdPumpGallery.Gallery && !zone.GetCell(0, 0).IsInterior)
+                MarkDungeonInterior(zone);
             AreaCompositionScope.Attach(zone, WorldMap);
             ReferenceGladePlan.Attach(zone, WorldMap,
                 zone.ZoneID==ReferenceGladePlan.ZoneID&&ReferenceGladeBuilder.SupportsContent(Factory));
