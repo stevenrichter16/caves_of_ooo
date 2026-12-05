@@ -1,0 +1,165 @@
+2026-12-05T23:26:46+00:00 | Matched directed native standalone, same original seed 65. Travel out and back to learn whether an actual hearing can be kept private, reported, and reread after Continue. No claim about independently choosing the destination., source b9b84546df1d770bd1855f432291ecd834711af8. Native executable SHA-256 8fbcda06fc4cc8df66a65a883faadc853fe70fdb75151db68e1903e98822777f.
+2026-12-05T23:26:46+00:00 | Continue independent fresh profile from 2026-12-03-sill-scribe/earned-start/c6079358f8fc4e4d83fd8416612932e3, turn 2260, Overworld.10.10.0. Quick.sav.gz SHA-256 ec8dea65e7b5a8eb6652ad87e38bc3aa3ce7574a0000b18668f8f8eb14173361; Quick.json SHA-256 efb88834170be4a7b82d1cfc6197632d76386f86b26e2232898f1d16af1b34d0.
+2026-12-05T23:26:54+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-05T23:27:14+00:00 | Initial launch input was rejected by the station revision guard before any key was sent. The guard now checks the exact signed candidate. Coordinator chooses Continue. | Keys c
+
+2026-12-05T23:27:42+00:00
+Directed matched signed comparison from the published seed-65 opening. I want to hear Kesset's request, listen again at the Felling-Site, return, decide when to share and try reading back a filed entry after a restart.
+Frame: view-001.png
+
+2026-12-05T23:27:45+00:00
+The game has resumed in Sill at 37,9 in Dark, 40/40. A purple figure stands directly north beside the same corpse as in the opening.
+Interact north and ask this resident to chat.
+Requested keys: c up c
+Keys: c up c
+Frame: view-002.png
+
+2026-12-05T23:27:50+00:00
+This is Kesset Lowbank, scribe. The water topic is available, alongside ordinary services.
+Choose the water topic and hear the terms.
+Requested keys: e
+Keys: e
+Frame: view-003.png
+
+2026-12-05T23:27:54+00:00
+I can agree to keep an ear out or say I was only asking about the story. I want to read Kesset's full request before answering.
+Frame: view-004.png
+
+2026-12-05T23:27:57+00:00
+Kesset asks for my own account if I hear sari again: where I was and what part of the day it was. Kesset says I needn't go looking for it.
+Agree to keep an ear out.
+Requested keys: a
+Keys: a
+Frame: view-005.png
+
+2026-12-05T23:28:01+00:00
+I agreed. Kesset is telling me to make a note. I want to repeat the earlier route.
+Leave the conversation, open the world map.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-006.png
+
+2026-12-05T23:28:06+00:00
+The map shows Sill at 10,10 in Dark.
+Walk northwest five, west two on the directed course to the Felling-Site.
+Requested keys: kp7 kp7 kp7 kp7 kp7 left left
+Keys: kp7 kp7 kp7 kp7 kp7 left left
+Frame: view-007.png
+
+2026-12-05T23:28:13+00:00
+At 3,5 the map shows the Felling-Site, and the time is Dawn. There is no new sound in my log yet.
+Enter the Felling-Site and listen.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-008.png
+
+2026-12-05T23:28:18+00:00
+The log says 'Sari... sari... The syllables carry through the place.' It also says I note the place and time of day for Kesset Lowbank; Q, Tab Field Notes.
+Open the field notes to see exactly what I could report.
+Requested keys: q tab
+Keys: q tab
+Frame: view-009.png
+
+2026-12-05T23:28:28+00:00
+My Field Notes say I heard sari, sari at Dawn on the surface at the Felling-Site, world-map cell (3,5). They name Kesset Lowbank, the scribe in Sill.
+Close the notes and follow the previous return route southeast five cells, east two on the atlas.
+Requested keys: esc shift+, kp3 kp3 kp3 kp3 kp3 right right
+Keys: esc shift+, kp3
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-010.png
+
+2026-12-05T23:28:33+00:00
+The world map shows 4,6 with health still 40/40; only one southeast step registered.
+Continue southeast four cells, then east twice.
+Requested keys: kp3 kp3 kp3 kp3 right right
+Keys: kp3 kp3 kp3 kp3 right right
+Frame: view-011.png
+
+2026-12-05T23:28:39+00:00
+I am back at Sill village at 10,10. The hearing and my note still appear in the log.
+Enter Sill to look for Kesset.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-012.png
+
+2026-12-05T23:28:44+00:00
+From 39,11 I see the purple figure near the northern houses, as before.
+Walk northwest two steps, then north and northeast toward the houses.
+Requested keys: kp7 kp7 up kp9
+Keys: kp7 kp7 up kp9
+Frame: view-013.png
+
+2026-12-05T23:28:49+00:00
+I am at 38,7. The purple figure is now southwest of me.
+Interact southwest to confirm its name, then chat.
+Requested keys: c kp1 c
+Keys: c kp1 c
+Frame: view-014.png
+
+2026-12-05T23:28:54+00:00
+Kesset Lowbank now offers 'I've heard that sound again.'
+Open that subject to see whether I can decide what to share.
+Requested keys: e
+Keys: e
+Frame: view-015.png
+
+2026-12-05T23:28:58+00:00
+I see two answers, 'Yes. Put that down as my account.' and 'I'll keep it to myself for now.' I want to read the full note before withholding.
+Frame: view-016.png
+
+2026-12-05T23:29:02+00:00
+The filing preview quotes the same Dawn, Felling-Site, (3,5) account as my Field Notes.
+Choose 'I'll keep it to myself for now.' I expect to be able to come back to this question.
+Requested keys: b
+Keys: b
+Frame: view-017.png
+
+2026-12-05T23:29:07+00:00
+Withholding returned me to Kesset's greeting. 'I've heard that sound again' remains available; there is no read-back topic yet.
+Open the report again and explicitly choose 'Yes. Put that down as my account.'
+Requested keys: e a
+Keys: e a
+Frame: view-018.png
+
+2026-12-05T23:29:13+00:00
+The first confirmation key finished revealing the preview. 'Yes. Put that down as my account' is still selected.
+Confirm filing now that all text is visible.
+Requested keys: a
+Keys: a
+Frame: view-019.png
+
+2026-12-05T23:29:18+00:00
+Kesset has turned from the preview to 'The scribe reads your entry aloud.' I want the finished entry on-screen before I save.
+Frame: view-020.png
+
+2026-12-05T23:29:21+00:00
+Kesset read back my exact Dawn account and added: 'The traveler heard this. The voice is unknown.'
+Close conversation and quicksave with F5 while beside Kesset for the cold Continue.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-021.png
+2026-12-05T23:29:28+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 2620, Overworld.10.10.0, 40/40, SHA-256 3e9bef0a570a3c3c1085df65e75bb44c06193b9d994d13b542fc8bfc37b274bd.
+2026-12-05T23:29:34+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+
+2026-12-05T23:29:39+00:00
+Directed cold Continue from the post-filing save, after quitting and relaunching the signed application. I want to see whether the same scribe can find the same entry.
+Frame: view-022.png
+
+2026-12-05T23:29:43+00:00
+Continue restored my position at 38,7, 40/40 HP, Dawn, with the purple figure southwest.
+Speak to the same scribe and check for a read-back choice.
+Requested keys: c kp1 c
+Keys: c kp1 c
+Frame: view-023.png
+
+2026-12-05T23:29:48+00:00
+After Continue, Kesset offers 'Could you read my entry back to me?' in the same slot which previously offered the report.
+Ask to hear the filed entry.
+Requested keys: e
+Keys: e
+Frame: view-024.png
+
+2026-12-05T23:29:52+00:00
+Kesset has opened the entry after the cold Continue. I am reading it in full before ending the trial.
+Frame: view-025.png
+2026-12-05T23:29:58+00:00 | Directed signed trial complete. After cold Continue Kesset Lowbank offered to read the entry back. The entry still says Dawn, the surface at the Felling-Site, world-map cell (3,5), and attributes the hearing to the traveler. The voice is unknown. The note matched the earlier hearing and my filed wording.
