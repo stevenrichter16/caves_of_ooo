@@ -1,0 +1,23 @@
+2026-12-05T22:51:19+00:00 | Directed matched designer replay: material-ready private save, former first-selection defect. On the revision try one Enter on the highlighted Gather row, then Enter on the default card choice without selecting an ending; check the turn and pack., source fd67bbcb637e6cbea5c1b6a991baa71530da55f6. Native executable SHA-256 056568f347ed8c18ee85202b3d28dde54a987e0c2b64f3cd587a4afd92fce099.
+2026-12-05T22:51:19+00:00 | Continue independent fresh profile from DL-040/root-materials/before-either/0706f1e3decd49f59c4267304500d5d6, turn 2530, Overworld.3.3.1. Quick.sav.gz SHA-256 cd09d12877bead962e3f659130d9f2c5233a212580affac19af2eb8006667c74; Quick.json SHA-256 ddb99d2372747637d415c54b831682fb322830d5b41d8849d71ffeba9da04a60.
+2026-12-05T22:51:26+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T22:51:31+00:00
+I will open the Root from the same place as the old one-Enter control, with all four materials.
+Requested keys: c right
+Keys: c right
+Frame: view-001.png
+
+2026-12-05T22:51:38+00:00
+Gather is highlighted at 64 carried weight. I will press Enter once, as in the old control.
+Requested keys: enter
+Keys: enter
+Frame: view-002.png
+
+2026-12-05T22:51:47+00:00
+The card says one cutting would be spent, I carry it, and each separate self would be lost. Leave the choice open is already selected. Yes is separately listed underneath.
+I will press Enter without moving the cursor and save; I expect I can still choose later.
+Requested keys: enter f5
+Keys: enter f5
+Frame: view-003.png
+2026-12-05T22:51:59+00:00 | No ending played out. After saving, the character still carried weight 64, HP 30/40. Coordinator checked the private Quick.json: turn stayed 2530 in Overworld.3.3.1.

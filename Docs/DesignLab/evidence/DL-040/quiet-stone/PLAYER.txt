@@ -1,0 +1,274 @@
+2026-12-05T22:52:27+00:00 | Fresh simulated observer on an explicitly placed and supplied diagnostic copy. Neither actions nor ending were requested. The coordinator continued an adjacent chamber save containing one of each component, seed 84 edition 2 turn 2530. Components were supplied separately, and no discovery or acquisition claim follows from this starting situation, source 4a9e657629577459486ef551cf7323ec5d977ee8. Native executable SHA-256 b5f2a6c37269d06506d0f18336c6266df9360437a68e01186ea3579933d451e3.
+2026-12-05T22:52:27+00:00 | Continue independent fresh profile from DL-040/root-materials/before-either/0706f1e3decd49f59c4267304500d5d6, turn 2530, Overworld.3.3.1. Quick.sav.gz SHA-256 cd09d12877bead962e3f659130d9f2c5233a212580affac19af2eb8006667c74; Quick.json SHA-256 ddb99d2372747637d415c54b831682fb322830d5b41d8849d71ffeba9da04a60.
+2026-12-05T22:52:35+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T22:52:46+00:00
+I am picking up this traveler and want to see where I am.
+Frame: view-001.png
+
+2026-12-05T22:52:53+00:00
+A red shape stands immediately east. Somebody is calling sari repeatedly. The log mentions a hound, a warden and a cloak.
+I want to see what I carry before approaching the red figure.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-05T22:52:58+00:00
+The traveler has a warded cloak, warhammer, 50 ink and no drams. The next tab is inventory.
+I want to see if there are letters, supplies or other clues.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-05T22:53:02+00:00
+The pack includes a cutting of the Choir, a memory-marble and a mute-stone. The cutting sounds related to the chant.
+I want to read about the cutting.
+Requested keys: down down down down down down down down f1
+Keys: down down down down down down down down f1
+Frame: view-004.png
+
+2026-12-05T22:53:10+00:00
+The cutting will join the Choir to a sleeping Root. Nothing lost, no one left sounds unsettling. I wonder if the memory-marble belongs to one of these people.
+Read who or what the marble remembers.
+Requested keys: esc down f1
+Keys: esc down f1
+Frame: view-005.png
+
+2026-12-05T22:53:15+00:00
+One of three stones could hold the Root still. I may already have three heavy stones in the pack.
+Check whether mute-stone is the second, then investigate the red mark.
+Requested keys: esc down f1
+Keys: esc down f1
+Frame: view-006.png
+
+2026-12-05T22:53:20+00:00
+The stone is kept in death-watch chambers because it does not answer. The next thing I want to know is who or what the red figure is.
+Look at the space immediately east of me.
+Requested keys: esc esc l right
+Keys: esc esc l right
+Frame: view-007.png
+
+2026-12-05T22:53:25+00:00
+The red mark is the Root itself. I would like to read about what brought me here before I wake or still it.
+Open the travel journal and find an entry about the Root or the person singing.
+Requested keys: esc q
+Keys: esc q
+Frame: view-008.png
+
+2026-12-05T22:53:29+00:00
+No open quests, only Iron for the pruning-post smith. Tab offers notes.
+Check the notes for context on the chant and the stones.
+Requested keys: tab
+Keys: tab
+Frame: view-009.png
+
+2026-12-05T22:53:34+00:00
+I found an old transaction with Nerrel Driftbent in Cinderhold; it tells me nothing about the chant. I am inclined to keep the Root still until I understand it.
+Speak or listen to the Root, hoping it gives me a choice before I alter it.
+Requested keys: esc c right
+Keys: esc c right
+Frame: view-010.png
+
+2026-12-05T22:53:39+00:00
+The Root offers a gathered world where no one is left, or a kept world where nothing heals. Kept sounded safe until I saw that price.
+Consider the kept world first and hear its cost before deciding.
+Requested keys: down enter
+Keys: down enter
+Frame: view-011.png
+
+2026-12-05T22:53:44+00:00
+I have the three stones. Sealing would put someone on watch forever and keep the Six as they are. I have never met the Six.
+Keep that choice open and read what happens to the Six if I let the Choir in.
+Requested keys: enter
+Keys: enter
+Frame: view-012.png
+
+2026-12-05T22:53:49+00:00
+Leaving it open put me back beside the Root.
+Return to the Root and consider the gathered world.
+Requested keys: c right enter
+Keys: c right enter
+Frame: view-013.png
+
+2026-12-05T22:53:55+00:00
+The Choir keeps every memory but people cease to be separate. I want to find someone here who has a stake in that, and to find out who keeps singing. There is a blue shape northwest.
+Leave the Root open; identify the blue shape.
+Requested keys: enter l kp7 left left left
+Keys: enter l kp7 left left left
+Frame: view-014.png
+
+2026-12-05T22:54:02+00:00
+The pale matriarch has 85 HP, is hostile, and may be the voice. Calm is ready and selected. I want to try meeting her peacefully.
+Use Calm on the matriarch and see if she can talk.
+Requested keys: esc enter
+Keys: esc enter
+Frame: view-015.png
+
+2026-12-05T22:54:06+00:00
+Calm is a directional line. She is four west and one north. I should move north before casting west.
+Line up the spell; check where she moves.
+Requested keys: esc up
+Keys: esc up
+Frame: view-016.png
+
+2026-12-05T22:54:11+00:00
+She moved to three squares directly west and I am still at 30 HP.
+Calm the matriarch before she attacks.
+Requested keys: enter left
+Keys: enter left
+Frame: view-017.png
+
+2026-12-05T22:54:15+00:00
+The pale matriarch becomes peaceful. That worked! I want to know whether she is singing sari.
+Come near enough to use Interact without bumping her.
+Requested keys: left left c left
+Keys: left left c left
+Frame: view-018.png
+
+2026-12-05T22:54:21+00:00
+She only offers Examine. I need to learn what sort of creature she is.
+Read her description and learn if she is affected by the Choir.
+Requested keys: enter
+Keys: enter
+Frame: view-019.png
+
+2026-12-05T22:54:26+00:00
+The matriarch is a sound-hunting animal, and Wardens sing about her. I want to find a person or trace up top before I decide for everyone. I want to see where I can go up.
+Try ascending to the surface; if I need a stair, look around for it.
+Requested keys: enter <
+Keys: enter <
+Frame: view-020.png
+
+2026-12-05T22:54:31+00:00
+Not with company this close. The peaceful matriarch still counts. I will move down the southeastern passage away from both creatures and try again.
+Gain enough distance from the matriarch to return to the surface.
+Requested keys: kp3 kp3 kp3 down kp3 <
+Keys: kp3 kp3 kp3 down kp3 <
+Frame: view-021.png
+
+2026-12-05T22:54:38+00:00
+There is still company too close. I can see an oval object nearby and dark purple writing northeast. Possibly someone left an inscription.
+Look at the violet mark seven east and three north, before leaving the area.
+Requested keys: l kp9 kp9 kp9 right right right right
+Keys: l kp9 kp9 kp9 right right right right
+Frame: view-022.png
+
+2026-12-05T22:54:45+00:00
+The purple was an oil slick. Continue away from the Root down this corridor.
+See whether the route opens to the surface now.
+Requested keys: esc down kp3 down down down down <
+Keys: esc down kp3 down down down down <
+Frame: view-023.png
+
+2026-12-05T22:54:52+00:00
+The threat warning persists ten squares from the Root. I see a westbound passage along the south wall.
+Follow the passage toward an exit.
+Requested keys: kp1 left left left left left left left left left <
+Keys: kp1 left left left left left left left left left <
+Frame: view-024.png
+
+2026-12-05T22:55:01+00:00
+I hit a wall; the apparent passage was remembered terrain beyond it. The distant chant is still audible. Try following the southern edge instead.
+I want to leave this part of the cave and find a local person.
+Requested keys: kp3 down down down down <
+Keys: kp3 down down down down <
+Frame: view-025.png
+
+2026-12-05T22:55:08+00:00
+I crossed into a new chamber. Something green northeast looks like stairs; another pale creature is five steps west.
+Identify the green stair-shaped marker before running to it.
+Requested keys: l kp9 kp9 right right right right right right
+Keys: l kp9 kp9 right right right right right right
+Frame: view-026.png
+
+2026-12-05T22:55:16+00:00
+Yes, stairs leading up at [51,4]. I can get there without going closer to any of the pale animals.
+Climb out and see who lives above.
+Requested keys: esc kp9 kp9 right right right right right right <
+Keys: esc kp9 kp9 right right right right right right <
+Frame: view-027.png
+
+2026-12-05T22:55:24+00:00
+The air outside says sari and never finishes the word. Someone appears to be standing four west, two north of the stairs.
+Find out whether this is a person who knows the word.
+Requested keys: l kp7 kp7 left left
+Keys: l kp7 kp7 left left
+Frame: view-028.png
+
+2026-12-05T22:55:30+00:00
+It is a sari-snake! The word in the air is also its name. I really want to learn if it can finish the word.
+Move west to line up Calm and observe the snake.
+Requested keys: esc left
+Keys: esc left
+Frame: view-029.png
+
+2026-12-05T22:55:34+00:00
+The snake closed to two west and one north. Stepping north should put it next to me.
+Get in reach for a peaceful examination.
+Requested keys: up
+Keys: up
+Frame: view-030.png
+
+2026-12-05T22:55:38+00:00
+The snake is immediately west.
+Calm it and see what I can learn from it.
+Requested keys: enter left c left enter
+Keys: enter left c left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-031.png
+
+2026-12-05T22:55:43+00:00
+I accidentally killed the snake: a sky-sari dropped from the sky and critically hit me for 24. I am down to 6 HP. I need to drink that tonic.
+Find the healing tonic in the pack immediately.
+Requested keys: i
+Keys: i
+Frame: view-032.png
+
+2026-12-05T22:55:47+00:00
+The pack starts on equipment. I remember healing tonic was fourth in inventory.
+Select the tonic and check the drink action.
+Requested keys: tab home down down down enter
+Keys: tab home down down down enter
+Frame: view-033.png
+
+2026-12-05T22:55:53+00:00
+It heals 4d6+4 HP on the spot. I would like to survive to reach Cinderhold.
+Drink the tonic.
+Requested keys: b
+Keys: b
+Frame: view-034.png
+
+2026-12-05T22:55:58+00:00
+Tonic consumed. I want to get the sky-sari away from me so I can make camp or travel.
+See my HP and where the bird stands before firing Jet Blast.
+Requested keys: esc
+Keys: esc
+Frame: view-035.png
+
+2026-12-05T22:56:03+00:00
+It hit harder than the tonic healed me. I have 3 HP. The bird is immediately east. Rime Grip might freeze it long enough to get away.
+Select Rime Grip and freeze the bird to the east.
+Requested keys: 5
+Keys: 5
+Frame: view-036.png
+
+2026-12-05T22:56:06+00:00
+Rime Grip is aiming. The bird is right next to me.
+Freeze it.
+Requested keys: right
+Keys: right
+Frame: view-037.png
+
+2026-12-05T22:56:11+00:00
+Frozen and cannot act. I am a diagonal step from the stairs. I am retreating now; the surface is too dangerous at 3 HP.
+Get underground and save this traveler alive.
+Requested keys: kp3 >
+Keys: kp3 >
+Frame: view-038.png
+
+2026-12-05T22:56:17+00:00
+Alive underground at 3 HP, on the stairs. I am stopping here. The Root is open. I wanted to find out who was saying sari and hear someone affected before choosing; I would come back to reach the smith in Cinderhold and try to learn what the Six stand to lose.
+Save this position with the choice still open.
+Requested keys: f5
+Keys: f5
+Frame: view-039.png
