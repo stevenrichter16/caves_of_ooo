@@ -1,0 +1,284 @@
+Directed purchase alternative. Same edition-2 seed-84 workshop save at tick 2280 with a three-moss load and 50 drams. Fresh simulated player prefers to buy a ready-made camp box; no supplier, location, price, artwork, route or notice suggested. They may switch, decline or abandon the errand. This tests whether a simpler procurement option is actually discoverable in this existing world, not spontaneous motivation or the original traveler’s own return.
+Gameplay 7012acae02e1c359be0e92c2f2026459be005da6, private standalone, saved character 10a94be3c1e84952b3945d06e9cbab13 at tick 2280 in Overworld.6.6.0, 40/40 HP.
+
+2026-12-05T06:29:59.035+00:00
+Frame view-001.png
+
+2026-12-05T06:30:08.515+00:00
+I have 50 drams and three fire-moss. I want to identify a seller and see what a box costs before using the salvage crate. The Focus prompt says C then D for a menu, so I expect C to show commands.
+Keys requested: c
+Keys sent: c
+Frame view-002.png (published)
+
+2026-12-05T06:30:13.744+00:00
+C actually requests a direction. I will press D as prompted to find out which nearby thing has a menu.
+Keys requested: d
+Keys sent: d
+Frame view-003.png
+
+2026-12-05T06:30:18.171+00:00
+The crate is next to me. I want to see the candidate cargo before deciding how much I would spend on a box.
+Keys requested: o
+Keys sent: o
+Frame view-004.png (published)
+
+2026-12-05T06:30:22.264+00:00
+The iron spike is 3 lb. I want the clay weight as well, to gauge whether I need the box for this pickup.
+Keys requested: down
+Keys sent: down
+Frame view-005.png
+
+2026-12-05T06:30:30.567+00:00
+Both items say 3 lb and the pack has room. I will leave them for now and walk west toward the person with the exclamation point to ask about supplies.
+Keys requested: esc left left left left
+Keys sent: esc
+Frame view-006.png
+
+2026-12-05T06:30:34.387+00:00
+I expect the yellow figure to be me and the marked figure to stand several tiles west.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-007.png
+
+2026-12-05T06:30:37.870+00:00
+My figure moved west. I will continue across the clear floor to within talking distance of the marked person.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-008.png
+
+2026-12-05T06:30:44.502+00:00
+One more step should put me within reach. I will use C and west for the marked person.
+Keys requested: left c left
+Keys sent: left c
+Frame view-009.png
+
+2026-12-05T06:30:49.808+00:00
+I expect talk or trade with this marked person.
+Keys requested: left
+Keys sent: left
+Frame view-010.png
+
+2026-12-05T06:30:54.066+00:00
+Nerrel can book up to three moss from an installed camp box. The outfitter option sounds like the place to buy the required box.
+Keys requested: b
+Keys sent: b
+Frame view-011.png (published)
+
+2026-12-05T06:30:58.415+00:00
+This is a saved equipment screen. I will close it and try the other workshop residents to my west for a trade menu.
+Keys requested: esc
+Keys sent: esc
+Frame view-012.png
+
+2026-12-05T06:31:03.212+00:00
+I will go around Nerrel and approach the green figure by the left wall, one tile to its east.
+Keys requested: kp1 left left c left
+Keys sent: kp1
+Frame view-013.png
+
+2026-12-05T06:31:07.874+00:00
+Two left steps put me in reach of the green resident; I want to see if they sell supplies.
+Keys requested: left left c left
+Keys sent: left left c
+Frame view-014.png
+
+2026-12-05T06:31:16.843+00:00
+I expect a name and hopefully a trade option from the green figure.
+Keys requested: left
+Keys sent: left
+Frame view-015.png
+
+2026-12-05T06:31:22.417+00:00
+Povra is the warden. I will try chatting in case residents have goods or directions in conversation.
+Keys requested: c
+Keys sent: c
+Frame view-016.png
+
+2026-12-05T06:31:27.086+00:00
+Trade is inside chat. I will inspect the warden’s stock, and if needed I can try the weaponsmith the same way.
+Keys requested: e
+Keys sent: e
+Frame view-017.png
+
+2026-12-05T06:31:34.376+00:00
+Povra offers only a wishbone, buckler and torch. I also see a 6-dram listing for my moss, a possible direct sale. I will leave the stock and try the other person one square northwest.
+Keys requested: esc
+Keys sent: esc
+Frame view-018.png
+
+2026-12-05T06:31:38.318+00:00
+I will choose the person northwest of me, hoping their conversation offers a shop.
+Keys requested: c kp7
+Keys sent: c
+Frame view-019.png
+
+2026-12-05T06:31:43.220+00:00
+The northwest tile holds the other workshop resident.
+Keys requested: kp7
+Keys sent: kp7
+Frame view-020.png
+
+2026-12-05T06:31:48.240+00:00
+The tile also contains a chair. Everything here should let me choose Ossik instead.
+Keys requested: a
+Keys sent: a
+Frame view-021.png
+
+2026-12-05T06:31:53.128+00:00
+Choosing Ossik should open the innkeeper’s own action menu.
+Keys requested: a
+Keys sent: a
+Frame view-022.png
+
+2026-12-05T06:31:56.817+00:00
+Chat should lead to another trade counter.
+Keys requested: c
+Keys sent: c
+Frame view-023.png
+
+2026-12-05T06:32:01.513+00:00
+I will check Ossik’s prices and whether traveling gear includes a camp box.
+Keys requested: g
+Keys sent: g
+Frame view-024.png
+
+2026-12-05T06:32:06.097+00:00
+Ossik stocks food and tonic. This display confirms prices are for the whole stack, so three moss sell directly for 6. I will check Nerrel’s actual trade inventory as my next choice.
+Keys requested: esc
+Keys sent: esc
+Frame view-025.png
+
+2026-12-05T06:32:10.700+00:00
+I will step east and talk diagonally northeast to Nerrel.
+Keys requested: right c kp9
+Keys sent: right
+Frame view-026.png
+
+2026-12-05T06:32:15.875+00:00
+I expect the direction prompt, then Nerrel’s menu on the northeast tile.
+Keys requested: c kp9
+Keys sent: c
+Frame view-027.png
+
+2026-12-05T06:32:20.689+00:00
+I expect to see Nerrel’s pickup terms again and use chat this time.
+Keys requested: kp9
+Keys sent: kp9
+Frame view-028.png (published)
+
+2026-12-05T06:32:24.620+00:00
+Chat should give me trade with the person who actually needs the box.
+Keys requested: c
+Keys sent: c
+Frame view-029.png
+
+2026-12-05T06:32:29.651+00:00
+Nerrel is an allied smith. I will compare his actual box price with my 50 drams and the 6-dram cash value of three moss.
+Keys requested: c
+Keys sent: c
+Frame view-030.png (published)
+
+2026-12-05T06:32:36.793+00:00
+There is no finished box in the smith’s visible inventory. He sells timber for 9 and lists three moss at 6. I will look at the occupied building south of the workshop before I abandon the search.
+Keys requested: esc
+Keys sent: esc
+Frame view-031.png
+
+2026-12-05T06:32:40.898+00:00
+The south door is open. I will walk toward the next building and see who is inside.
+Keys requested: kp3 kp3 down down down
+Keys sent: kp3
+Frame view-032.png
+
+2026-12-05T06:32:45.510+00:00
+I am on the road at dawn. I will follow it southeast and south toward the shop-sized building.
+Keys requested: kp3 kp3 down down down
+Keys sent: kp3 kp3 down down down
+Frame view-033.png
+
+2026-12-05T06:32:52.650+00:00
+There is a sign just west of the doorway. Before asking strangers, I will read it for the business name or directions.
+Keys requested: kp1 kp1 down c left
+Keys sent: kp1 kp1 down c
+Frame view-034.png
+
+2026-12-05T06:32:59.524+00:00
+I expect a readable sign to my west.
+Keys requested: left
+Keys sent: left
+Frame view-035.png
+
+2026-12-05T06:33:04.451+00:00
+It is another wooden crate. Nerrel required my installed camp box; I will leave this crate and speak to someone inside.
+Keys requested: esc
+Keys sent: esc
+Frame view-036.png
+
+2026-12-05T06:33:08.444+00:00
+The doorway lies just to the southeast. I will approach the central person or counter.
+Keys requested: kp3 kp3
+Keys sent: kp3
+Frame view-037.png
+
+2026-12-05T06:33:12.873+00:00
+The southwest figure appears to carry gold. I will address them from the threshold.
+Keys requested: c kp1
+Keys sent: c
+Frame view-038.png
+
+2026-12-05T06:33:17.962+00:00
+I want to identify the southwest resident.
+Keys requested: kp1
+Keys sent: kp1
+Frame view-039.png
+
+2026-12-05T06:33:22.770+00:00
+A villager might know the general merchant or have something to sell. I will ask.
+Keys requested: c
+Keys sent: c
+Frame view-040.png
+
+2026-12-05T06:33:28.003+00:00
+Povra says to ask the rate. I will see the stock and moss price in Trade.
+Keys requested: e
+Keys sent: e
+Frame view-041.png
+
+2026-12-05T06:33:36.999+00:00
+After four people in two buildings, I have a willing buyer here and no quote for the pickup or lead on a ready-made box. I will sell the three moss for 6 drams directly and leave the box search for a future batch.
+Keys requested: tab down down down down
+Keys sent: tab
+Frame view-042.png (published)
+
+2026-12-05T06:33:41.997+00:00
+The highlighted side is my pack. I will move toward the moss at the bottom.
+Keys requested: down down down down down
+Keys sent: down down down down down
+Frame view-043.png
+
+2026-12-05T06:33:48.625+00:00
+Two more rows should select my three fire-moss and show its weight and whole-stack price.
+Keys requested: down down
+Keys sent: down down
+Frame view-044.png (published)
+
+2026-12-05T06:33:54.199+00:00
+The selected stack explicitly says 3 items, 3 lb total, 6 drams. I accept this sale to Povra Pennel and expect my purse to read 56.
+Keys requested: enter
+Keys sent: enter
+Frame view-045.png (published)
+
+2026-12-05T06:33:58.877+00:00
+The confirmation starts with one moss. I want all three for 6 drams, so I will choose All and confirm the total.
+Keys requested: a y
+Keys sent: a y
+Frame view-046.png (published)
+
+2026-12-05T06:34:04.421+00:00
+The villager now has my three moss and 94 drams, and I have 56. I will leave trade and end the errand here.
+Keys requested: esc
+Keys sent: esc
+Frame view-047.png (published)
+
+2026-12-05T06:34:11.947+00:00
+Natural stop. I treated the three moss as a single small sale. The pickup line explained the installed box and clear walk but gave me neither a seller nor a payout. After checking the warden, innkeeper, weaponsmith and a villager, the local 6-dram offer was concrete enough to end the search. I saw no ready-made box in those four stocks. Final ordinary movement at [57,18], dawn, 56 drams and 13 lb, and sale in the log.
