@@ -296,6 +296,18 @@ namespace CavesOfOoo.Core
             }
             attempt.FinalValidator=validator;attempt.PlacementCommitted=true;return true;
         }
+        // A late solid prop can block the sight line, escape, or safe bypass that
+        // made an earlier hunt playable. Test its real occupied tile while the
+        // foothill chunk is still staged. The final authority check still runs.
+        internal static bool FitsEarlierFoothillHunt(Zone zone)
+        {
+            if (!Attempts.TryGetValue(zone,out var attempt) || !attempt.PlacementCommitted
+                || attempt.FinalValidator==null || attempt.Plan.Find(zone.ZoneID)?.Family!=SpreadExplorationFamily.HuntThroughCover)
+                return true;
+            var (x,y,depth)=WorldMap.FromZoneID(zone.ZoneID);
+            return depth!=0 || attempt.Map.SpreadGeography?.At(x,y)?.Foothills!=true || attempt.FinalValidator();
+        }
+
         /// <summary>0=not accepted, 1=accepted/no-site, 2=accepted placement; never regenerates.</summary>
         public int DispositionFor(string id)=>Enabled&&id!=null&&dispositions.TryGetValue(id,out int value)?value:0;
 

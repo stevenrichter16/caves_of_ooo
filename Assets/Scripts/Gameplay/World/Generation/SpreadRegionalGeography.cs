@@ -81,7 +81,7 @@ namespace CavesOfOoo.Core
             var approaches = new[] { westGate, westernFields, northGate, northernFields };
             foreach (var at in approaches)
                 if (map.GetBiome(at.x, at.y) == BiomeType.Spread && map.GetPOI(at.x, at.y) == null)
-                    cells.Add(at, new SpreadRegionCell(at.x, at.y, seed));
+                    cells.Add(at, new SpreadRegionCell(at.x, at.y, seed, foothills:true));
 
             // Each end of both trade roads uses its existing town frontage. Finish the
             // older chart first: none of the new roads or water can rewrite a v1 tile.
@@ -204,7 +204,11 @@ namespace CavesOfOoo.Core
         private bool Sill => wx==10 && wy==10;
         internal bool Gantry => wx==7 && wy==8;
         public SpreadTerrainFeature Features { get; private set; }
-        internal SpreadRegionCell(int x,int y,int worldSeed) { wx=x; wy=y; seed=worldSeed; }
+        internal bool Foothills { get; }
+        internal SpreadRegionCell(int x,int y,int worldSeed,bool foothills=false)
+        {
+            wx=x; wy=y; seed=worldSeed; Foothills=foothills;
+        }
         public SpreadTerrainFeature TileAt(int x,int y) => x<0||y<0||x>=Zone.Width||y>=Zone.Height
             ? SpreadTerrainFeature.None : tiles[y*Zone.Width+x];
         private int Roll(int x,int y,int salt) => SpreadRegionalGeography.Hash(seed,x,y,salt);
@@ -322,7 +326,31 @@ namespace CavesOfOoo.Core
                 }
                 tiles[index]=flags;
             }
+            if (Foothills)
+            {
+                // Ambient bogs and the two authored grain rows can add a few real
+                // tiles later. When a belt is already close, finish the patch on
+                // the ground so the chart can advertise it from regional data alone.
+                wet = CompleteBorderlinePatch(SpreadTerrainFeature.Wetland, wet, 160, 12);
+                crops = CompleteBorderlinePatch(SpreadTerrainFeature.Fields, crops, 40, 4);
+            }
             Features=Classify(river,wet,trees,crops,roads,fords);
+        }
+
+        private int CompleteBorderlinePatch(SpreadTerrainFeature feature,int count,int threshold,int margin)
+        {
+            if (count < threshold-margin || count >= threshold) return count;
+            for (int y=2; y<Zone.Height-2 && count<threshold; y++)
+            for (int x=2; x<Zone.Width-2 && count<threshold; x++)
+            {
+                int index=y*Zone.Width+x;
+                if (tiles[index]!=SpreadTerrainFeature.None) continue;
+                if ((tiles[index-1]&feature)==0 && (tiles[index+1]&feature)==0
+                    && (tiles[index-Zone.Width]&feature)==0 && (tiles[index+Zone.Width]&feature)==0) continue;
+                tiles[index]=feature;
+                count++;
+            }
+            return count;
         }
 
         private double Noise(int gx,int gy,int salt)

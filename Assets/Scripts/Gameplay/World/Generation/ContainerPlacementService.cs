@@ -185,7 +185,12 @@ namespace CavesOfOoo.Core
                 catch (System.Exception) { continue; }
                 if (container == null) continue;
 
-                zone.AddEntity(container, cell.X, cell.Y);
+                if (!zone.AddEntity(container, cell.X, cell.Y)) continue;
+                if (!SpreadExplorationPlan.FitsEarlierFoothillHunt(zone))
+                {
+                    if (zone.GetEntityCell(container)==cell) zone.RemoveEntity(container);
+                    continue;
+                }
                 used.Add(cell);
                 placed++;
 

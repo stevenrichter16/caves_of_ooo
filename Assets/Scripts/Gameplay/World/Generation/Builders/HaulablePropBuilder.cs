@@ -99,6 +99,11 @@ namespace CavesOfOoo.Core
                 var made=BuilderSpawn.TryPlace(zone, factory, blueprint, x, y);
                 if (made != null)
                 {
+                    if (!SpreadExplorationPlan.FitsEarlierFoothillHunt(zone))
+                    {
+                        if (zone.GetEntityCell(made)==cell) zone.RemoveEntity(made);
+                        continue;
+                    }
                     if(CaptureSourceReceipts)SourceReceipt=new SpreadGenerationReceipt(this,zone,factory,revision,new[]{made},1);
                     return true;
                 }

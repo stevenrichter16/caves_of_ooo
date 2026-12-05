@@ -57,6 +57,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase(11)] [TestCase(64)] [TestCase(83)] [TestCase(101)]
         [TestCase(107)] [TestCase(119)] [TestCase(317)] [TestCase(2057)]
+        [TestCase(1276)] [TestCase(1432)] [TestCase(2212)] [TestCase(2875)]
         public void BothGatesMatchActualGroundAndTheGrainSupplyRemainsReachable(int seed)
         {
             using var scope=new HotbarSaveFixture(false,false);
@@ -77,6 +78,7 @@ namespace CavesOfOoo.Tests
                     if (x+dx>7||y+dy>8) continue;
                     var next=plan.At(x+dx,y+dy);
                     var neighbor=Ground(x+dx,y+dy);
+                    Assert.NotNull(neighbor,$"Generating adjoining ground {x+dx},{y+dy} for seed {seed}");
                     for(int i=0;i<(dx==1?Zone.Height:Zone.Width);i++)
                     {
                         int ax=dx==1?79:i, ay=dx==1?i:24, bx=dx==1?0:i, by=dx==1?i:0;
