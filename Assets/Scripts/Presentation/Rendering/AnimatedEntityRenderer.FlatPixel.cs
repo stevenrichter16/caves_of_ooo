@@ -99,7 +99,8 @@ namespace CavesOfOoo.Rendering
 
         private bool ValidFlatOwner(Entity owner, int x, int y, bool allowDead)
         {
-            if (owner == null || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone) || owner.SpatialZone != _zone) return false;
+            if (owner == null || SpreadMapSymbols.IsMapPlayer(_zone, owner)
+                || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone) || owner.SpatialZone != _zone) return false;
             var cell = _zone.GetEntityCell(owner);
             var physical = owner.GetPart<PhysicsPart>();
             if (cell == null || cell.ParentZone != _zone || !ReferenceEquals(_zone.GetCell(x, y), cell)

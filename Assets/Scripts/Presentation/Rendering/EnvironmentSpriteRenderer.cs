@@ -1202,7 +1202,7 @@ namespace CavesOfOoo.Rendering
             // fog the "top entity" is the cell's TERRAIN, so actors
             // never resolve there.
             Entity topEntity = visible
-                ? cell.GetTopVisibleObject()
+                ? SpreadMapSymbols.DrawnObject(cell)
                 : TerrainEntityOf(cell);
 
             if (_authoredSceneClaim != null && _authoredSceneClaim(x, zoneY))

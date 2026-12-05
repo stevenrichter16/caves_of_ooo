@@ -110,7 +110,7 @@ namespace CavesOfOoo.Rendering
             Color background = Color.black;
             foreach (Entity candidate in cell.Occupants)
             {
-                if (!CurrentOwner(zone, cell, candidate, out RenderPart render)
+                if (SpreadMapSymbols.IsMapPlayer(zone, candidate) || !CurrentOwner(zone, cell, candidate, out RenderPart render)
                     || remembered && !CanRemember(candidate, render)
                     || !remembered && candidate.BlueprintName == "MorrowfastSceneProp" && MorrowfastSceneRuntime.ShowsLiftedWestBay(zone, candidate)) continue;
                 if (render.RenderLayer >= topLayer)

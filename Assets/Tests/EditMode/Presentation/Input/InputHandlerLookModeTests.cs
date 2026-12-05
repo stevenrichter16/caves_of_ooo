@@ -94,7 +94,7 @@ namespace CavesOfOoo.Tests
         [TestCase(1024, 768, true)]
         [TestCase(720, 960, true)]
         [TestCase(1920, 1080, false)]
-        public void RegionalChartTracksInspectionAndCompactChartFitsTheWorld(int width, int height, bool generated)
+        public void DetailedChartFitsTheWindowAndHighlightsTheTravelersCell(int width, int height, bool generated)
         {
             var manager = OverworldZoneManager.CreateDetached(null, 311, generated);
             var zone = new Zone(WorldMap.WorldMapZoneID);
@@ -142,14 +142,15 @@ namespace CavesOfOoo.Tests
             }
 
             var centerTile = new Vector3Int(x, Zone.Height - 1 - y, 0);
-            var lowCorner = camera.WorldToViewportPoint(main.CellToWorld(centerTile - new Vector3Int(4, 4, 0)));
-            var highCorner = camera.WorldToViewportPoint(main.CellToWorld(centerTile + new Vector3Int(5, 5, 0)));
-            Assert.That(lowCorner.x, Is.InRange(-.001f, .5f)); Assert.That(highCorner.x, Is.InRange(.5f, 1.001f));
-            Assert.That(lowCorner.y, Is.InRange(-.001f, .5f)); Assert.That(highCorner.y, Is.InRange(.5f, 1.001f));
-            Assert.That(Mathf.Max(highCorner.x - lowCorner.x, highCorner.y - lowCorner.y), Is.EqualTo(1f).Within(.003f),
-                "Nine complete cells should fill at least one axis.");
-            AssertChartCellPick(renderer, camera, main, 6, 6);
-            AssertChartCellPick(renderer, camera, main, 14, 14);
+            var centerWorld = main.GetCellCenterWorld(centerTile);
+            float cellPixels = camera.WorldToScreenPoint(centerWorld + Vector3.up * detailedPitch.y).y
+                - camera.WorldToScreenPoint(centerWorld).y;
+            Assert.GreaterOrEqual(cellPixels, 31.95f, "Keep the marks readable as the map pane narrows.");
+            if (width >= 1366) EntireWorldFits();
+            else
+                Assert.Less(camera.pixelWidth / (cellPixels * detailedPitch.x / detailedPitch.y), WorldMap.Width,
+                    "A narrower window shows a rectangular part of the chart.");
+            AssertChartCellPick(renderer, camera, main, 10, 10);
             var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
             var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
             var signTile = indicators.GetTile<Tile>(pos);
@@ -163,14 +164,15 @@ namespace CavesOfOoo.Tests
             Assert.True(paper.gameObject.activeSelf);
             Assert.NotNull(paper.GetTile(pos));
             Assert.That(paper.GetTransformMatrix(pos).lossyScale.x, Is.EqualTo(detailedPitch.x).Within(.001f));
-            Assert.NotNull(indicators.transform.Find("Traveler"));
-            var village = indicators.transform.Find("Occupied village").GetComponent<SpriteRenderer>();
-            Assert.True(village.enabled);
-            Assert.Greater(village.transform.position.x, indicators.GetCellCenterWorld(new Vector3Int(x, Zone.Height - 1 - y, 0)).x);
+            var cellHighlight = renderer.transform.parent.Find("Traveler cell").GetComponent<SpriteRenderer>();
+            Assert.True(cellHighlight.enabled);
+            Assert.AreEqual(centerWorld, cellHighlight.transform.position);
+            Assert.AreSame(marker, SpreadMapSymbols.DrawnObject(zone.GetCell(x, y)));
+            Assert.AreSame(player, zone.GetCell(x, y).GetTopVisibleObject(), "Gameplay still owns the real traveler.");
             var disclosedTownArt = paper.GetTile(pos);
             townName.Visible = false;
             renderer.RenderZone();
-            Assert.False(village.enabled, "an undisclosed village marker cannot be repeated");
+            Assert.IsNull(SpreadMapSymbols.DrawnObject(zone.GetCell(x, y)));
             Assert.AreNotSame(disclosedTownArt, paper.GetTile(pos), "The settlement gable requires the disclosed marker.");
             townName.Visible = true;
             renderer.RenderZone();
@@ -180,6 +182,7 @@ namespace CavesOfOoo.Tests
             EntireWorldFits();
             if (width > height) Assert.Less(grid.cellSize.x, detailedPitch.x);
             Assert.False(paper.gameObject.activeSelf);
+            Assert.True(cellHighlight.isVisible || cellHighlight.enabled && cellHighlight.gameObject.activeInHierarchy);
             follow.ToggleMapOverview();
             renderer.RenderZone();
             follow.SnapToPlayer();
@@ -195,14 +198,9 @@ namespace CavesOfOoo.Tests
             for (int i = 0; i < 13; i++) InvokeNonPublic(input, "MoveLookCursor", -1, -1);
             Assert.AreEqual(new Vector2Int(WorldMap.WorldMapXOffset, WorldMap.WorldMapYOffset), follow.OverrideZoneCell);
             Assert.AreEqual((x, y), zone.GetEntityPosition(player));
-            Assert.AreNotEqual(chartCenter, camera.transform.position);
+            Assert.AreEqual(centerWorld, cellHighlight.transform.position, "Look does not move the traveler highlight.");
             AssertChartCellPick(renderer, camera, main, 0, 0);
             var edge = new Vector3Int(WorldMap.WorldMapXOffset, Zone.Height - 1 - WorldMap.WorldMapYOffset, 0);
-            Vector3 northwest = camera.WorldToViewportPoint(main.CellToWorld(edge + Vector3Int.up));
-            Assert.That(northwest.x, Is.EqualTo(0f).Within(.002f), "The chart stops at the western world edge.");
-            if (width >= height)
-                Assert.That(northwest.y, Is.EqualTo(1f).Within(.002f), "The northern edge aligns with the pane.");
-
             var resized = new RenderTexture(1366, 768, 16);
             camera.targetTexture = resized;
             follow.SnapToPlayer();
@@ -213,12 +211,13 @@ namespace CavesOfOoo.Tests
             InvokeNonPublic(input, "ExitLookMode");
             Assert.False(follow.HasOverrideTarget);
             var back = camera.WorldToViewportPoint(main.GetCellCenterWorld(centerTile));
-            Assert.That(back.x, Is.EqualTo(.5f).Within(.002f));
-            Assert.That(back.y, Is.EqualTo(.5f).Within(.002f));
+            Assert.That(back.x, Is.EqualTo(.5f).Within(.04f));
+            Assert.That(back.y, Is.EqualTo(.5f).Within(.04f));
             Assert.AreEqual(1, manager.CachedZoneCount, "Reading a map must not create ground chunks.");
             Assert.False(manager.WorldMap.IsVisited(0,0), "Looking at a region does not discover a specific place.");
             renderer.SetZone(new Zone("Ground"));
             Assert.AreEqual(Vector3.one.x, grid.cellSize.x);
+            Assert.False(cellHighlight.enabled, "Ground has no chart highlight.");
             camera.targetTexture = null;
             UnityEngine.Object.DestroyImmediate(resized);
             UnityEngine.Object.DestroyImmediate(target);

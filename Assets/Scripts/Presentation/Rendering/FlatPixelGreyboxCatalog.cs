@@ -829,6 +829,7 @@ namespace CavesOfOoo.Rendering
             int layer = int.MinValue;
             foreach (var owner in cell.Occupants)
             {
+                if (SpreadMapSymbols.IsMapPlayer(zone, owner)) continue;
                 // An old cell list can retain a reference after its indexed owner
                 // moved or the cell was replaced. Never repaint that stale body.
                 if (owner.BlueprintName == "MarlbackPatchbearer" && !CurrentOwnerCell(zone, cell, owner)) continue;

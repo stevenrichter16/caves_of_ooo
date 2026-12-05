@@ -973,14 +973,6 @@ namespace CavesOfOoo.Rendering
                 if (_mainCamera == null)
                     _mainCamera = Camera.main;
 
-                if (_spreadSymbols != null)
-                {
-                    if (_mapFollow == null && _mainCamera != null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
-                    bool detailed = !Paused && CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
-                        && _mapFollow != null && _mapFollow.IsRegionalMap && !_mapFollow.MapOverview;
-                    _spreadSymbols.SetVisible(detailed);
-                    if (detailed) _spreadSymbols.UpdateOccupiedVillage(CurrentZone, PlayerEntity, WorldLocationContext.For(CurrentZone)?.WorldMap);
-                }
                 SyncFlatPixelMode();
                 UpdatePopupOverlayGridLayout();
                 UpdateHotbarGridLayout();
@@ -1230,7 +1222,7 @@ namespace CavesOfOoo.Rendering
                     {
                         _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap);
                         _spreadSymbols.Paint(CurrentZone, map);
-                        _spreadSymbols.UpdateOccupiedVillage(CurrentZone, PlayerEntity, map);
+                        _spreadSymbols.UpdateLocation(CurrentZone, PlayerEntity);
                         if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
                         _spreadSymbols.SetVisible(!Paused && _mapFollow != null && !_mapFollow.MapOverview);
                     }
@@ -1692,7 +1684,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            Entity topEntity = cell.GetTopVisibleObject();
+            Entity topEntity = SpreadMapSymbols.DrawnObject(cell);
             if (topEntity == null)
             {
                 Tile emptyTile = CP437TilesetGenerator.GetTile(AsciiWorldRenderPolicy.EmptyGlyph);
@@ -2302,7 +2294,7 @@ namespace CavesOfOoo.Rendering
                 || (_fellingDressingPresenter != null && _fellingDressingPresenter.IsRenderedEntity(entity));
 
         private bool IsSourceSceneBody(Entity entity)
-            => (_spawnRing3DPresenter != null && ReferenceEquals(_spawnRing3DPresenter.CurrentZone, CurrentZone) && _spawnRing3DPresenter.IsRenderedEntity(entity))
+            => SpreadMapSymbols.IsMapPlayer(CurrentZone, entity) || (_spawnRing3DPresenter != null && ReferenceEquals(_spawnRing3DPresenter.CurrentZone, CurrentZone) && _spawnRing3DPresenter.IsRenderedEntity(entity))
                 || (_village3DPresenter != null && ReferenceEquals(_village3DPresenter.CurrentZone, CurrentZone) && _village3DPresenter.IsRenderedEntity(entity))
                 || (_morrowfastScenePresenter != null && ReferenceEquals(_morrowfastScenePresenter.CurrentZone, CurrentZone)
                     && _morrowfastScenePresenter.IsRenderedEntity(entity))

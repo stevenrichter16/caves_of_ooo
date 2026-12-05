@@ -34,7 +34,8 @@ namespace CavesOfOoo.Rendering
         public bool HasOverrideTarget { get; private set; }
         public Vector2Int OverrideZoneCell { get; private set; }
         private Vector2Int? _regionalPointerAnchor;
-        private const int RegionalMapSpan = 9;
+        // Preserve the reference chart’s sign size on small screens.
+        private const float MinimumChartCellPixels = 32f;
         public float OverrideViewportMarginFraction = 0.25f;
 
         /// <summary>
@@ -87,7 +88,7 @@ namespace CavesOfOoo.Rendering
                 if (!IsRegionalMap || MapOverview || _camera == null) return 0f;
                 var layout = GameplayViewportLayout.Measure(_camera, SidebarReferenceZoom,
                     ReservedSidebarWidthChars, ReservedHotbarHeightRows);
-                return 1.5f * Mathf.Clamp(Mathf.Round(layout.MapAspect * 32f) / 32f, .9f, 2.5f);
+                return 1.5f * Mathf.Clamp(Mathf.Round(layout.MapAspect * 32f) / 32f, 1.6f, 1.82f);
             }
         }
 
@@ -536,7 +537,9 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            float halfHeight = .5f * RegionalMapSpan * Mathf.Max(height, width / aspect);
+            float fullHeight = Mathf.Max((WorldMap.Height + .15f) * height, (WorldMap.Width + .15f) * width / aspect);
+            float pixelLimitedHeight = Mathf.Max(1f, _camera.pixelHeight) * height / MinimumChartCellPixels;
+            float halfHeight = .5f * Mathf.Min(fullHeight, pixelLimitedHeight);
             float halfWidth = halfHeight * aspect;
             _camera.orthographicSize = halfHeight;
             Vector3 focus = Center(zoneX, zoneY);

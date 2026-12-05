@@ -6,7 +6,7 @@ using UnityEngine.Tilemaps;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>A transparent presentation layer. The travel tile and all
-    /// actors keep their normal coordinates, sprite, picking and visibility.</summary>
+    /// actors keep their normal coordinates, picking and visibility.</summary>
     internal sealed class SpreadMapSymbols
     {
         private struct Sign
@@ -40,7 +40,6 @@ namespace CavesOfOoo.Rendering
         };
 
         private readonly Tilemap layer;
-        private SpriteRenderer occupiedVillage;
         private readonly Dictionary<SpreadTerrainFeature, Tile> tiles = new Dictionary<SpreadTerrainFeature, Tile>();
 
         private const int TileWidth = 96, TileHeight = 48;
@@ -113,32 +112,41 @@ namespace CavesOfOoo.Rendering
                 }
         }
 
-        // The normal player replaces the terrain glyph on its own square.
-        // Repeat the disclosed village's familiar ! in the free middle-right slot.
-        public void UpdateOccupiedVillage(Zone zone, Entity player, WorldMap map)
+        // Only the position is drawn for the traveler. Keep the actual surface
+        // object available to every renderer so an occupied town keeps its mark.
+        internal static bool IsMapPlayer(Zone zone, Entity entity) =>
+            WorldMap.IsWorldMapZoneID(zone?.ZoneID) && entity?.HasTag("Player") == true;
+
+        internal static Entity DrawnObject(Cell cell)
+        {
+            var top = cell.GetTopVisibleObject();
+            return IsMapPlayer(cell.ParentZone, top) ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : top;
+        }
+
+        public void UpdateLocation(Zone zone, Entity player)
         {
             var cell = player == null ? null : zone?.GetEntityCell(player);
-            bool located = cell?.IsVisible == true && cell.Explored && player?.SpatialZone == zone;
-            if (located)
+            if (cell?.IsVisible != true || !cell.Explored || player.SpatialZone != zone)
             {
-                if (traveler == null) traveler = AddMarker("Traveler", MakeTravelerSign());
-                traveler.transform.position = layer.GetCellCenterWorld(new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0));
-                traveler.enabled = true;
-            }
-            else if (traveler != null) traveler.enabled = false;
-            var (wx, wy) = located ? WorldMap.ZoneCellToWorldCell(cell.X, cell.Y) : (-1,-1);
-            bool shown = located && DisclosedVillage(cell, map, wx, wy);
-            if (!shown)
-            {
-                if (occupiedVillage != null) occupiedVillage.enabled = false;
+                if (traveler != null) traveler.enabled = false;
                 return;
             }
-            if (occupiedVillage == null) occupiedVillage = AddMarker("Occupied village", MakeVillageSign());
+            if (traveler == null)
+            {
+                var go = new GameObject("Traveler cell");
+                go.layer = layer.gameObject.layer;
+                go.transform.SetParent(layer.transform.parent, false);
+                traveler = go.AddComponent<SpriteRenderer>();
+                var bands = layer.GetComponent<TilemapRenderer>();
+                traveler.sortingLayerID = bands.sortingLayerID;
+                traveler.sortingOrder = bands.sortingOrder + 1;
+                traveler.sprite = MakeLocationHighlight();
+            }
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
-            Vector3 center = layer.GetCellCenterWorld(pos);
-            Vector3 step = layer.GetCellCenterWorld(pos + Vector3Int.right) - center;
-            occupiedVillage.transform.position = center + .21f * step;
-            occupiedVillage.enabled = true;
+            traveler.transform.position = layer.GetCellCenterWorld(pos);
+            var size = layer.layoutGrid.cellSize;
+            traveler.transform.localScale = new Vector3(size.x, size.y * TileWidth / TileHeight, 1f);
+            traveler.enabled = true;
         }
 
         private static bool DisclosedVillage(Cell cell, WorldMap map, int wx, int wy)
@@ -154,44 +162,16 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
-        private SpriteRenderer AddMarker(string name, Sprite sprite)
+        private static Sprite MakeLocationHighlight()
         {
-            var go = new GameObject(name);
-            go.layer = layer.gameObject.layer;
-            go.transform.SetParent(layer.transform, false);
-            var marker = go.AddComponent<SpriteRenderer>();
-            var bands = layer.GetComponent<TilemapRenderer>();
-            marker.sortingLayerID = bands.sortingLayerID;
-            marker.sortingOrder = bands.sortingOrder + 1;
-            marker.sprite = sprite;
-            return marker;
-        }
-
-        private static Sprite MakeTravelerSign()
-        {
-            const int w = 28, h = 32;
-            var pixels = new Color32[w*h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    int dx = Mathf.Min(x, w - 1 - x), dy = Mathf.Min(y, h - 1 - y);
-                    if (dx < 3 && dy < 9 || dy < 3 && dx < 9)
-                        pixels[y*w+x] = dx == 0 || dy == 0 ? new Color32(24,24,25,255) : new Color32(255,224,140,255);
-                }
-            return MakeSprite(pixels, w, h, 24f);
-        }
-
-        private static Sprite MakeVillageSign()
-        {
-            const int width = 14, height = 25;
-            var pixels = new Color32[width * height];
-            for (int y = 0; y < height; y++)
-                for (int x = 0; x < width; x++)
-                {
-                    bool ink = x >= 4 && x <= 9 && (y >= 3 && y <= 7 || y >= 11 && y <= 21);
-                    pixels[y * width + x] = ink ? new Color32(254,217,114,255) : new Color32(20,26,24,245);
-                }
-            return MakeSprite(pixels, width, height, 38f);
+            var pixels = new Color32[TileWidth * TileHeight];
+            var wash = new Color32(253, 183, 67, 75);
+            var underline = new Color32(255, 192, 79, 255);
+            for (int y = 0; y < TileHeight; y++)
+                for (int x = 0; x < TileWidth; x++)
+                    pixels[y * TileWidth + x] = y >= 2 && y < 7 && x >= 5 && x < TileWidth - 5
+                        ? underline : wash;
+            return MakeSprite(pixels, TileWidth, TileHeight, TileWidth);
         }
 
         // The backdrop is a cartographic hatch for a whole biome. Its strokes
@@ -232,7 +212,7 @@ namespace CavesOfOoo.Rendering
             if (village)
             {
                 // A lit gable behind the public village glyph remains readable on
-                // every biome. The occupied player's sprite and brackets draw above it.
+                // every biome, including the traveler's current cell.
                 string[] roof = {
                     ".....##.....", "....####....", "...######...", "..##....##..",
                     ".##......##.", "###......###", "..#......#..", "..#......#..",
@@ -317,11 +297,7 @@ namespace CavesOfOoo.Rendering
             {
                 Release(traveler.sprite.texture);
                 Release(traveler.sprite);
-            }
-            if (occupiedVillage != null)
-            {
-                Release(occupiedVillage.sprite.texture);
-                Release(occupiedVillage.sprite);
+                Release(traveler.gameObject);
             }
             if (layer != null) Release(layer.gameObject);
             if (paper != null) Release(paper.gameObject);
