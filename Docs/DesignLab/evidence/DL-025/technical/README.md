@@ -17,3 +17,5 @@ The source changed local presentation, inspection, help and displayed world coor
 These are focused native suites. The broader historical managed run also had an arrival-receipt assertion specific to that harness; its original before/after results are in the earlier report.
 
 The same managed geography selection ran again on the final source. All 30 cases passed. [Final managed results](managed-ee83af8c0.xml.gz)
+
+The independent field exercise ended with a local Look inspection at tick 280. F5 while Look owned input left its last stored position at tick 270. The journal and frames retain the observation. The separate extended traveler saved in normal play at ticks 900 and 1850, with matching character identity and position verified after Continue. [Field exercise ledger](fields-exercise.json) · [Continuous journey ledger](release-84-journey.json)

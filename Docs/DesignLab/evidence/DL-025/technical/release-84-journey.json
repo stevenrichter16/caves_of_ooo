@@ -1,0 +1,45 @@
+{
+  "candidate": "ee83af8c00fb7630e65119134ed23b51e3e20810",
+  "seed": 84,
+  "source": "Isolated verification Editor. Each Keys sent entry is matched one-for-one to active game tick telemetry. Administrative F5, Continue and frame requests are excluded.",
+  "game_id": "21b5595f73ba4b6c9f17d3a8b8e290a1",
+  "outward": {
+    "start_tick": 110,
+    "end_tick": 900,
+    "game_ticks": 790,
+    "ordinary_keys": 120,
+    "clock_advancing_keys": 50,
+    "first_key_utc": "2026-12-05T03:44:48+00:00",
+    "last_key_utc": "2026-12-05T03:47:22+00:00",
+    "first_key": "LeftShift+Comma"
+  },
+  "after_recall": {
+    "start_tick": 900,
+    "end_tick": 1850,
+    "game_ticks": 950,
+    "ordinary_keys": 119,
+    "clock_advancing_keys": 92,
+    "first_key_utc": "2026-12-05T03:48:52+00:00",
+    "last_key_utc": "2026-12-05T03:50:45+00:00",
+    "first_key": "RightArrow"
+  },
+  "rest_checkpoint": {
+    "utc": "2026-12-05T03:47:49+00:00",
+    "tick": 900,
+    "saveTurn": 900,
+    "zone": "Overworld.6.6.0",
+    "hp": "40/40",
+    "gameID": "21b5595f73ba4b6c9f17d3a8b8e290a1",
+    "saveSHA256": "e7a8ea3a7b88fd4e2f20a6329007a6fa0bffef0372526cb19737673e3a3e6e75",
+    "continue_tick": 900
+  },
+  "closing_checkpoint": {
+    "utc": "2026-12-05T03:51:26+00:00",
+    "tick": 1850,
+    "saveTurn": 1850,
+    "zone": "Overworld.7.9.0",
+    "hp": "40/40",
+    "gameID": "21b5595f73ba4b6c9f17d3a8b8e290a1",
+    "saveSHA256": "68925bc459375577e945b44e6a74f16700bb6f3abf47a5c2308264bb641c295c"
+  }
+}

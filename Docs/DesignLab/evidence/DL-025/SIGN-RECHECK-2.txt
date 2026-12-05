@@ -1,0 +1,13 @@
+
+03:49:28Z | Controlled same-character restoration at the sign, ready to compare addresses.
+Keys: c
+Screen: sign-recheck-2/v-002.png
+
+03:49:30Z | From the ground at the sign, directly open the chart. Expect the occupied field address [6,7].
+Keys: <
+Screen: sign-recheck-2/v-003.png
+
+03:49:31Z | Inspect the roof one cell north from the field, as the carved sign directs. Expect Cinderhold at [6,6].
+Keys: l up
+Screen: sign-recheck-2/v-004.png
+Designer verification on gameplay ee83af8c0, the same edition-2 archived seed-137 field-return save at tick 760 used in SIGN-RECHECK.txt. The new comparison shows Cinderhold [6,6] and the carved direction “Cinderhold (6,6): from (6,7), 1 north world-map cells” together in the same ordinary frame. The occupied field one south is [6,7]. No existing save was converted.

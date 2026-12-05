@@ -147,9 +147,9 @@ work stays outside Unity.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Active builder campaign · DL-025
+## Builder result · Learning the way to Cinderhold (DL-025)
 
-The owner commissioned the full Gantry–Cinderhold journey, through saved return and recognition of the crossing on foot. The two registered final new-world seeds are 84 and 137. The current chat owns the separate verification Editor. DL-024 and its scheduled builder remain paused. [Campaign and resume point](DL-025.md)
+The final game is `ee83af8c0` on the lab branch. Both fresh travelers found food growing by using the chart and looking at the ground. On 84 the traveler retreated to Cinderhold’s fire, saved, recalled the field before seeing the game, then returned to the same stalk and harvested at full health. On 137 a scribe and the nearer field mark guided the traveler to ripe grain; a viper killed them before harvest. A third visitor chose west on 84 and north on 137 for the same river search, then identified both banks of a genuine ford in directed play. The release also fixes chart coordinates that contradicted carved signposts. Keep the bounded pilot. The next check is a human choosing and revisiting a place after a real break. The paused companion campaign and its scheduler stay separately resumable. [Report and evidence](evidence/DL-025/README.md) · [Register](DL-025.md) · [Replay starts](evidence/DL-025/replay/README.md)
 
 ## Builder result · Full-world chart and Cinderhold approaches
 

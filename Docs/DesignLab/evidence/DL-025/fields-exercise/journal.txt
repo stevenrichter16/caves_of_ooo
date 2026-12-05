@@ -1,0 +1,88 @@
+Directed food search · independent simulated visitor · seed 84
+Gameplay ee83af8c00fb7630e65119134ed23b51e3e20810, edition 2. An external, separate verification profile loaded a copy of the original Gantry F5 (21b5595f73ba4b6c9f17d3a8b8e290a1, tick 110, 40/40 HP). This visitor began on foot and did not see Wayfarer A’s notes or earlier travels.
+The coordinator asked the visitor to compare the cells immediately west and north of Gantry as possible food sources. The compass choices were given. The visitor chose the order, how to read the map and investigate the ground, and whether to harvest or leave the crops. The dated entries record their own words before input. No human participated.
+
+2026-12-05T03:51:51+00:00
+View: view-001.png
+
+2026-12-05T03:52:00+00:00
+I will open the world map. I want to see whether the ground west or north looks more fertile before choosing.
+Keys requested: LeftShift+Comma
+Keys sent: LeftShift+Comma
+View: view-002.png
+
+2026-12-05T03:52:04+00:00
+I think the north mark looks like a tree and the west one like ripples. I will inspect the map first to learn what the symbols actually mean without travelling.
+Keys requested: L
+Keys sent: L
+View: view-003.png
+
+2026-12-05T03:52:07+00:00
+I will look at the western tile first to see if that blue mark is a water source or a patch of crops.
+Keys requested: LeftArrow
+Keys sent: LeftArrow
+View: view-004.png
+
+2026-12-05T03:52:11+00:00
+West has fields and a river, so that sounds good for food. I will read the northern tile to see whether fields also occur there.
+Keys requested: RightArrow UpArrow
+Keys sent: RightArrow UpArrow
+View: view-005.png
+
+2026-12-05T03:52:16+00:00
+I choose west first. Both places have wetland and a road, but only west lists fields. I expect a patch of planted crops somewhere near the river that I can identify as food. North I would expect trees and marsh; I would only go looking for wild food there if the crops fail.
+Keys requested: Escape LeftArrow LeftShift+Period
+Keys sent: Escape LeftArrow LeftShift+Period
+View: view-006.png
+
+2026-12-05T03:52:22+00:00
+I see rows of dark soil by the water with one conspicuously tall yellow stalk straight south of me. I will look at it to check whether it is a crop or merely tall grass.
+Keys requested: L DownArrow*6
+Keys sent: L DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+View: view-007.png
+
+2026-12-05T03:52:29+00:00
+I found ripe emberwheat. I will walk onto it and see whether I can gather grain for the trip.
+Keys requested: Escape DownArrow*6
+Keys sent: Escape DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+View: view-008.png
+
+2026-12-05T03:52:37+00:00
+I will use the harvest prompt on the ripe row. I expect to take some emberwheat away.
+Keys requested: Comma
+Keys sent: Comma
+View: view-009.png
+
+2026-12-05T03:52:40+00:00
+Comma tried to pick something up. I will use the menu to find the harvest action.
+Keys requested: C
+Keys sent: C
+View: view-010.png
+
+2026-12-05T03:52:44+00:00
+I am standing on the row; I will choose underfoot and harvest it.
+Keys requested: Period
+Keys sent: Period
+View: view-011.png
+
+2026-12-05T03:52:47+00:00
+I will select harvest. I expect grain from this row and probably stubble left behind.
+Keys requested: H
+Keys sent: H
+View: view-012.png
+
+2026-12-05T03:52:52+00:00
+I packed one grain. I will take the map east back over Gantry and one north, then enter. I expect a road through wetland and trees, with less obvious food than those yellow rows.
+Keys requested: LeftShift+Comma RightArrow UpArrow LeftShift+Period
+Keys sent: LeftShift+Comma RightArrow UpArrow LeftShift+Period
+View: view-013.png
+
+2026-12-05T03:53:00+00:00
+North does look wooded, but there are two yellow stalks up by the water at the top left of the road. They look like the ripe wheat I just harvested. I will inspect one to test whether northern woods can also feed me.
+Keys requested: L UpArrow*9 LeftArrow*7
+Keys sent: L UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow
+View: view-014.png
+
+2026-12-05T03:53:18+00:00
+The two northern plants are ripe emberwheat too. Since I already have grain, I will leave these for a return trip. I would choose the long western rows first for stocking up, but if my route takes me north I would now check the wetland edge for this little patch rather than detour back through Gantry.
+View: view-015.png

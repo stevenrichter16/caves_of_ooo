@@ -1,0 +1,42 @@
+
+03:50:19Z | Designer set-up: fresh disposable copy of the final seed-84 Gantry starting character, game ee83af8c0, edition 2. Directed simulated player has seen the charts in CHART-VISITOR.txt, has never seen ground at the crossing. Prompt is to find and cross a stone ford and decide where it ends. No exact route or location disclosed.
+Keys: c
+Screen: route-recheck/views-001-006.jpg (v-002)
+
+03:50:40Z | I remember the river west of Gantry. I will open the world map to see whether it names a ford along that river.
+Keys: <
+Screen: route-recheck/views-001-006.jpg (v-003)
+
+03:50:45Z | I can see water in two squares. The one northwest also has a broken tan mark beside the water. I will Look at that square to see if the mark might be stones.
+Keys: l left up
+Screen: route-recheck/v-004.png
+
+03:50:50Z | Look names a stone ford at [6,7]. I will go west then north and enter there. I expect to find a spot where the road reaches the water and stones continue across.
+Keys: esc left up >
+Screen: route-recheck/v-005.png
+
+03:50:58Z | I see a pale strip of stones running diagonally along a dark, blue-rippled channel. I am on the left halfway along the strip. Before stepping in I want to Look at the pale stones and the ground at each tip to tell which way the crossing runs.
+Keys: l right right right
+Screen: route-recheck/v-006.png
+
+03:51:05Z | The pale tile is called stone ford. I will check just past its upper end. The dotted green strip looks like an approach I could use to start a full crossing.
+Keys: left left up up up up
+Screen: route-recheck/views-007-011.jpg (v-007)
+
+03:51:11Z | It is packed road at [41,8], immediately above the first stones. I will walk up around the end of the blue ripples, then right onto that approach to start from a definite bank.
+Keys: esc up up up up right
+Screen: route-recheck/v-008.png
+
+03:51:20Z | I am on the packed road at the upper tip. I will step onto the first stones and zigzag down and right with their bend. I expect my footing to keep reading stone ford.
+Keys: down right down right down right down
+Screen: route-recheck/v-009.png
+
+03:51:28Z | The label underfoot confirms the crossing. I will keep to the pale stones as they narrow to a single stone at the lower end. I expect water alongside me and the road just past that last stone.
+Keys: right down right down right down right down down down
+Screen: route-recheck/views-007-011.jpg (v-010)
+
+03:51:34Z | This is the last pale stone, with the ripples heading away to my right. I will take one more step south onto the dotted green strip. If that is packed road again, I am across.
+Keys: down
+Screen: route-recheck/v-011.png
+
+03:51:40Z | I am across. The packed road at [48,19] is beyond the last stone, on the opposite side of the channel from my starting road. The tan mark on the chart caught my eye and Look gave it a name. On foot the pale stones were easy to follow. The dark ripples ran beside them for a stretch, so I used the packed road at both tips to tell which way counted as across.
