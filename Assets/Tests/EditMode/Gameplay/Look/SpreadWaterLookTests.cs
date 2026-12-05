@@ -98,6 +98,9 @@ namespace CavesOfOoo.Tests
             }
             var seen = Look(x, y);
             Assert.That(seen.Header + string.Join("\n", seen.DetailLines), Does.Not.Contain("river water"));
+            Assert.That(WorldInteractionSystem.DescribeCell(cell), Does.Not.Contain("river water"));
+            Assert.That(owner.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, cell), Does.Not.Contain("continuous channel"));
+            Assert.That(ExamineDocumentBuilder.BuildWorld(owner, zone, cell)?.Title, Is.Not.EqualTo("river water"));
             if (change == "named") Assert.That(seen.Header, Does.EndWith("blackwater river"));
         }
 
@@ -105,13 +108,66 @@ namespace CavesOfOoo.Tests
         public void SillRetainsItsOwnRiverDescription()
         {
             Enter(84, 10, 10);
-            var townWater = zone.GetReadOnlyEntities().First(e => e.BlueprintName == "WaterPuddle" && (e.HasTag("FlowsEast") || e.HasTag("FlowsSouth")));
-            var cell = zone.GetEntityCell(townWater);
-            RevealAround(cell.X, cell.Y);
-            Assert.That(Look(cell.X, cell.Y).Header, Does.Not.EndWith("river water"));
+            const int x = 32, y = 19; // The west reach that read as a puddle during native play.
+            RevealAround(x, y);
+            var water = zone.GetCell(x, y).Objects.Single(e => e.BlueprintName == "WaterPuddle");
+            Assert.True(water.HasTag("FlowsEast"));
+            var seen = Look(x, y);
+            Assert.AreSame(water, seen.PrimaryEntity);
+            Assert.That(seen.Header, Does.EndWith("river water"));
+            Assert.That(seen.Summary, Does.Contain("channel"));
+            Assert.That(seen.DetailLines.Single(l => l.StartsWith("Contents:")), Does.Contain("river water").And.Not.Contain("puddle"));
+            Assert.AreEqual("puddle of water", water.GetDisplayName());
+        }
+
+        [Test]
+        public void SillKeepsItsWellAndOffChannelWaterDistinct()
+        {
+            Enter(84, 10, 10);
+            var well = zone.GetReadOnlyEntities().First(e => e.BlueprintName == "Well");
+            var at = zone.GetEntityCell(well);
+            RevealAround(at.X, at.Y);
+            Assert.That(Look(at.X, at.Y).DetailLines.Single(l => l.StartsWith("Contents:")), Does.Contain(well.GetDisplayName()).IgnoreCase);
+            Assert.That(Look(at.X, at.Y).Header, Does.Not.EndWith("river water"));
+
+            var plan = manager.WorldMap.SpreadGeography.At(10, 10);
+            var lawn = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == "Grass")
+                .Select(zone.GetEntityCell).First(c => !c.IsInterior && c.Objects.Count == 1
+                    && plan.TileAt(c.X, c.Y) == SpreadTerrainFeature.None);
+            RevealAround(lawn.X, lawn.Y);
+            zone.TileState.WriteCoating(lawn.X, lawn.Y, "water", ZoneTileState.Permanent);
+            Assert.That(Look(lawn.X, lawn.Y).DetailLines, Does.Contain("On the ground: water"));
+            var spill = factory.CreateEntity("WaterPuddle");
+            Assert.True(zone.AddEntity(spill, lawn.X, lawn.Y));
+            Assert.That(Look(lawn.X, lawn.Y).Header, Does.EndWith("puddle of water"));
+        }
+
+        [TestCase("legacy world")] [TestCase("other village")] [TestCase("hidden neighbors")]
+        [TestCase("named pool")] [TestCase("replacement spill")]
+        public void SillWaterNeedsTheRegionalSiteAndDisclosedOrdinaryChannel(string change)
+        {
+            Enter(84, 10, 10);
+            const int x = 32, y = 19;
+            RevealAround(x, y);
+            var water = zone.GetCell(x, y).Objects.Single(e => e.BlueprintName == "WaterPuddle");
+            switch (change)
+            {
+                case "legacy world": SetEdition(0); break;
+                case "other village": manager.WorldMap.GetPOI(10, 10).Name = "Another village"; break;
+                case "hidden neighbors": zone.ForEachCell((c, xx, yy) => c.IsVisible = xx == x && yy == y); break;
+                case "named pool": water.GetPart<RenderPart>().DisplayName = "the old millpool"; break;
+                case "replacement spill":
+                    Assert.True(zone.RemoveEntity(water));
+                    Assert.True(zone.AddEntity(factory.CreateEntity("WaterPuddle"), x, y));
+                    break;
+            }
+            var seen = Look(x, y);
+            Assert.That(seen.Header + string.Join("\n", seen.DetailLines), Does.Not.Contain("river water"));
+            if (change == "named pool") Assert.That(seen.Header, Does.EndWith("the old millpool"));
         }
 
         [TestCase(1, 9, 10)] [TestCase(2, 6, 7)] [TestCase(3, 6, 7)] [TestCase(4, 6, 7)] [TestCase(5, 6, 7)]
+        [TestCase(1, 10, 10)] [TestCase(5, 10, 10)]
         public void ContinueKeepsThePhysicalRiverOwnerInEachPlannedEdition(int edition, int wx, int wy)
         {
             using var scope = new HotbarSaveFixture(false, false);
@@ -139,6 +195,44 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(original.ID, seen.PrimaryEntity.ID);
             Assert.AreEqual(original.GetDisplayName(), seen.PrimaryEntity.GetDisplayName());
             Assert.AreEqual(zonesBefore, restored.ZoneManager.CachedZoneCount);
+        }
+    }
+
+    public sealed class SpreadRiverInteractionTests : FiftyWorldFixture
+    {
+        [TestCase(84, 10, 10, 32, 19)] [TestCase(137, 7, 7, 34, 11)]
+        public void LocalWaterActionsAndBothExamineReadersIdentifyTheSelectedChannel(int seed, int wx, int wy, int x, int y)
+        {
+            var manager = OverworldZoneManager.CreateDetached(Factory, seed, true);
+            var zone = manager.GetZone(WorldMap.ToZoneID(wx, wy));
+            manager.SetActiveZone(zone);
+            zone.ForEachCell((c, xx, yy) => c.IsVisible = c.Explored = true);
+            var cell = zone.GetCell(x, y);
+            var water = WorldInteractionSystem.ResolveTarget(cell);
+            Assert.AreSame(LookQueryService.BuildSnapshot(null, zone, x, y).PrimaryEntity, water);
+            var actor = Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(actor, x, y + 1));
+            var examine = water.GetPart<ExaminablePart>();
+            Assert.That(WorldInteractionSystem.DescribeCell(cell), Is.EqualTo("You see the river water."));
+            string details = examine.BuildWorldExamineLine(zone, cell, actor);
+            Assert.That(details, Does.StartWith("You see the river water.").And.Contain("continuous channel"));
+            var status = new System.Collections.Generic.List<string>();
+            StateReader.CollectMenuStatus(water, zone, cell, actor, status);
+            Assert.That(status, Does.Contain("Bring a container that can hold water."));
+            var document = ExamineDocumentBuilder.BuildWorld(water, zone, cell, actor);
+            Assert.AreEqual("river water", document.Title);
+            Assert.That(document.Sections.Single(s => s.Heading == "Description").Text, Does.Contain("continuous channel"));
+            var commands = WorldInteractionSystem.GatherCellActions(water, cell, actor).Select(row => row.Command).ToArray();
+            Assert.That(commands, Does.Contain("Examine"));
+            Assert.That(examine.BuildExamineLine(), Does.StartWith("You see a puddle of water.").And.Not.Contain("continuous channel"));
+            Assert.That(examine.BuildWorldExamineLine(zone, zone.GetCell(x, y + 1), actor), Does.StartWith("You see a puddle of water."));
+
+            typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(manager.WorldMap, new object[] { 0 });
+            Assert.AreEqual("You see the puddle of water.", WorldInteractionSystem.DescribeCell(cell));
+            Assert.That(examine.BuildWorldExamineLine(zone, cell, actor), Does.StartWith("You see a puddle of water.").And.Not.Contain("continuous channel"));
+            Assert.AreEqual("puddle of water", ExamineDocumentBuilder.BuildWorld(water, zone, cell, actor).Title);
+            CollectionAssert.AreEqual(commands, WorldInteractionSystem.GatherCellActions(water, cell, actor).Select(row => row.Command));
         }
     }
 }

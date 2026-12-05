@@ -198,15 +198,16 @@ namespace CavesOfOoo.Core
                 return sb.ToString();
             }
 
-            return DescribeEntity(nonTerrain.Count == 1 ? nonTerrain[0] : topTerrain)
+            return DescribeEntity(nonTerrain.Count == 1 ? nonTerrain[0] : topTerrain, cell)
                 ?? "You see nothing here.";
         }
 
-        internal static string DescribeEntity(Entity entity)
+        internal static string DescribeEntity(Entity entity, Cell cell)
         {
             if (!IsQueryable(entity) || entity.HasTag("Player")) return null;
 
-            string name = entity.GetDisplayName();
+            string name = SpreadWaterReadout.IsRiverWater(entity, cell?.ParentZone, cell)
+                ? SpreadWaterReadout.RiverName : entity.GetDisplayName();
             string article = IsTerrain(entity) ? "the " : GetArticle(name);
             return $"You see {article}{name}.";
         }

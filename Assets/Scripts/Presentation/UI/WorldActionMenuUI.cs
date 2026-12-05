@@ -494,7 +494,7 @@ namespace CavesOfOoo.Rendering
                     if (known != null) return "You recognize " + known.Name + " among the people and things here.";
                 }
 
-            string title = summarizeCell ? null : WorldInteractionSystem.DescribeEntity(target);
+            string title = summarizeCell ? null : WorldInteractionSystem.DescribeEntity(target, cell);
             var named = summarizeCell ? null : HouseWitnessNotes.Recognized(viewer, cell?.ParentZone, target);
             if (named != null) title = "You recognize " + named.Name + ", " + named.Description + ".";
             if (title == null) return WorldInteractionSystem.DescribeCell(cell);

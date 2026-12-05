@@ -52,6 +52,10 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Description { get => Text; set => Text = value; }
 
+        internal string GetDescriptionText(bool riverWater) =>
+            riverWater && Text == "A shallow spread of water follows the low places in the ground."
+                ? SpreadWaterReadout.ChannelDescription : GetDescriptionText();
+
         /// <summary>Current flavor copy without changing authored or saved Text/Description fields.</summary>
         public string GetDescriptionText()
         {
@@ -180,8 +184,9 @@ namespace CavesOfOoo.Core
         private string BuildDescription(bool statusFirst, string ground, string cooking = null, string growth = null,
             string intent = null, string threat = null, Zone zone = null, Cell cell = null, Entity viewer = null)
         {
-            string name = ParentEntity?.GetDisplayName() ?? "something";
-            string article = GetArticle(name);
+            bool riverWater = SpreadWaterReadout.IsRiverWater(ParentEntity, zone, cell);
+            string name = riverWater ? SpreadWaterReadout.RiverName : ParentEntity?.GetDisplayName() ?? "something";
+            string article = riverWater ? "the " : GetArticle(name);
             string baseLine = $"You see {article}{name}.";
             bool disclosed = statusFirst && WorldResourceActions.Ground(viewer, zone)
                 && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
@@ -216,7 +221,7 @@ namespace CavesOfOoo.Core
                 || ParentEntity?.HasPart<SteepTroughPart>() == true;
             bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !compactGuide);
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
-            string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
+            string flavor = compactGuide && hasGuide ? null : GetDescriptionText(riverWater);
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (statusFirst || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
 

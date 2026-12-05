@@ -98,6 +98,7 @@ namespace CavesOfOoo.Core
         {
             var sections=new List<AnnouncementSection>();var facts=new List<AnnouncementFact>();
             bool inWorld=zone!=null&&cell!=null;
+            bool riverWater = SpreadWaterReadout.IsRiverWater(owner, zone, cell);
             string warning=inWorld?LocalGatheringClaims.WarningFor(viewer,owner,zone):null;
             Add(sections,"Attention",warning,AnnouncementTone.Warning);
             var repair = RepairExamine.Section(owner, viewer, zone);
@@ -110,7 +111,7 @@ namespace CavesOfOoo.Core
                 if(inWorld)Add(danger,CombatIntentReadout.ThreatLine(zone,cell));
                 Add(sections,"Attention",string.Join("\n",danger),AnnouncementTone.Warning);
                 Add(sections,"Fire",fireFuel+"\n"+fireTurns);
-                return Complete(owner,zone,cell,viewer,sections,facts);
+                return Complete(owner,zone,cell,viewer,sections,facts,riverWater);
             }
 
             // Public commitments, current effects and visible ground must precede long flavor.
@@ -154,7 +155,7 @@ namespace CavesOfOoo.Core
             if (materialOverview != null)
                 Add(sections, "Field uses", materialOverview);
             var examine=owner.GetPart<ExaminablePart>();
-            string flavor=examine?.GetDescriptionText();
+            string flavor=examine?.GetDescriptionText(riverWater);
             if (!string.IsNullOrWhiteSpace(flavor))
             {
                 // Some old descriptions are the only source for a use or clue. Defer only
@@ -190,17 +191,17 @@ namespace CavesOfOoo.Core
             Add(sections,"Directions",owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText());
             Add(sections,"Local observations",SpreadExplorationReadout.Describe(owner));
 
-            return Complete(owner,zone,cell,viewer,sections,facts);
+            return Complete(owner,zone,cell,viewer,sections,facts,riverWater);
         }
 
         static AnnouncementDocument Complete(Entity owner,Zone zone,Cell cell,Entity viewer,
-            List<AnnouncementSection> sections,List<AnnouncementFact> facts)
+            List<AnnouncementSection> sections,List<AnnouncementFact> facts,bool riverWater)
         {
             AddFacts(owner,facts);
             var render=owner.GetPart<RenderPart>();
             if(render?.ParentEntity!=owner||!render.Visible)return null;
             char? glyph=zone!=null&&cell!=null?render.ResolveGlyph(cell.X,cell.Y):string.IsNullOrEmpty(render.RenderString)?(char?)null:render.RenderString[0];
-            return new AnnouncementDocument(owner.GetDisplayName(),"EXAMINE",sections,facts,
+            return new AnnouncementDocument(riverWater ? SpreadWaterReadout.RiverName : owner.GetDisplayName(),"EXAMINE",sections,facts,
                 owner.BlueprintName,glyph,render.ColorString,owner,zone,cell,viewer);
         }
 

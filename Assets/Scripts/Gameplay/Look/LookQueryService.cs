@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
                 : address + " empty ground";
 
             string summary = river != null && primary == river
-                ? "The water follows a continuous channel here."
+                ? SpreadWaterReadout.ChannelDescription
                 : BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();
 

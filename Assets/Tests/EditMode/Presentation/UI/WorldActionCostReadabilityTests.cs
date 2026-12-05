@@ -125,6 +125,27 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("You see the settling pocket.", WorldActionMenuUI.BuildTitleFor(cell, null));
         }
 
+        [Test]
+        public void RiverTitleUsesTheSelectedWaterAndKeepsThePileSummary()
+        {
+            var factory = GrovelandsCompositionTests.Factory();
+            var manager = OverworldZoneManager.CreateDetached(factory, 137, true);
+            var bank = manager.GetZone(WorldMap.ToZoneID(7, 7));
+            manager.SetActiveZone(bank);
+            bank.ForEachCell((cell, x, y) => cell.Explored = cell.IsVisible = true);
+            var at = bank.GetCell(34, 11);
+            var water = WorldInteractionSystem.ResolveTarget(at);
+            Assert.AreEqual("You see the river water.", WorldActionMenuUI.BuildTitleFor(at, water));
+
+            var dagger = factory.CreateEntity("Dagger");
+            var flask = factory.CreateEntity("LiquidFlask");
+            Assert.True(bank.AddEntity(dagger, at.X, at.Y));
+            Assert.True(bank.AddEntity(flask, at.X, at.Y));
+            Assert.That(WorldActionMenuUI.BuildTitleFor(at, water, summarizeCell: true), Does.StartWith("A pile of items").And.Not.Contain("river water"));
+            Assert.That(WorldActionMenuUI.BuildTitleFor(at, dagger), Does.Contain(dagger.GetDisplayName()).And.Not.Contain("river water"));
+            Assert.AreEqual("You see the river water.", WorldActionMenuUI.BuildTitleFor(at, water));
+        }
+
         [TestCase(Meal)]
         [TestCase("prepare dressing (2 claspbean, 1 salt, 1 oil, and 3 clean jars)")]
         [TestCase("prepare ink (2 soot, 1 water, 1 gum, and 2 clean bottles)")]
