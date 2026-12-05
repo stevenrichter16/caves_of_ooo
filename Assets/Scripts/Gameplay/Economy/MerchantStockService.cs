@@ -257,6 +257,7 @@ namespace CavesOfOoo.Core
                 var weapon = item.GetPart<MeleeWeaponPart>();
                 bool dagger = item.BlueprintName == "Dagger", spear = item.BlueprintName == "Spear";
                 return weapon?.GetType() == typeof(MeleeWeaponPart)
+                    && (!dagger || item.GetPart<ClatteringPart>()?.Enabled == true)
                     && weapon.BaseDamage == (dagger ? "1d4" : spear ? "1d6+1" : "1d6")
                     && weapon.PenBonus == (spear ? 2 : 1) && weapon.HitBonus == 0
                     && weapon.MaxStrengthBonus == (dagger ? 3 : -1) && weapon.Stat == "Strength"

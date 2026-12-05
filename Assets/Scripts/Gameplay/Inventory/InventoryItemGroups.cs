@@ -82,6 +82,10 @@ namespace CavesOfOoo.Core
                 ("MaxItems", typeof(int)), ("Preposition", typeof(string))
             }) && typeof(ContainerLoadPart).GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Length == 0;
 
+        static readonly bool MerchantDaggerClatterSchema = typeof(ClatteringPart)
+            .GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Select(f => (f.Name, f.FieldType)).SequenceEqual(new[] { (nameof(ClatteringPart.Enabled), typeof(bool)) });
+
         // Only the ordinary empty shell is merchant stock. This grants no
         // grouping, nested-cargo, arbitrary-container or physical stack permission.
         internal static bool IsEmptyMerchantSatchel(Entity item)
@@ -124,6 +128,10 @@ namespace CavesOfOoo.Core
                 || physics?.ParentEntity != item || physics.InInventory != actor || physics.Equipped != null || !physics.Takeable
                 || item.SpatialZone != null || render?.ParentEntity != item || !render.Visible || display.StackCount <= 0
                 || MaterialProcessService.IsProtected(item)) return null;
+            // An ordinary pre-clatter dagger and its current blueprint have the same
+            // effective clatter. Keep the old merchant key for both, including on reload.
+            bool merchantDagger = merchantExtras && item.BlueprintName == "Dagger";
+            if (merchantDagger && (!MerchantDaggerClatterSchema || !ClatteringPart.Applies(item))) return null;
             bool satchel = merchantExtras && item.BlueprintName == "FieldSatchel";
             if (satchel && (!IsEmptyMerchantSatchel(item) || !CarriedStorage.IsCarried(actor, item))) return null;
             bool packedTray = !merchantExtras && item.BlueprintName == "CampSettlingTray"
@@ -166,6 +174,7 @@ namespace CavesOfOoo.Core
                 if (part?.ParentEntity != item) return null;
                 if (MaterialProcessPayloadPolicies.IsInertTracking(part)) continue;
                 var type = part.GetType();
+                if (merchantDagger && type == typeof(ClatteringPart)) continue;
                 bool mask = merchantExtras && type == typeof(GasMaskPart);
                 bool vial = merchantExtras && type == typeof(InkVialPart);
                 bool document = merchantExtras && type == typeof(ReadableDocumentPart);

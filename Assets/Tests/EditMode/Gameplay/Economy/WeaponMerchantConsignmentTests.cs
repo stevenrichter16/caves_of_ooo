@@ -49,6 +49,63 @@ namespace CavesOfOoo.Tests
         {var e=Smith();Start(e);Assert.AreEqual(1,Units(e,bp));Assert.False(e.GetPart<MerchantStockPart>().Specials.Any(x=>x.BlueprintName==bp));}
         [Test] public void CinderholdKeepsItsExtraSpikeFloorAlongsideNewStandardWeapons()
         {Zone.ZoneID="Overworld.6.6.0";var e=Smith();Start(e);Assert.AreEqual(2,Units(e,"IronSpikeComponent"));Assert.AreEqual(1,Units(e,"ShortSword"));Assert.AreEqual(1,Units(e,"Spear"));}
+
+        [Test] public void SavedPreClatterDaggerCountsTowardTheRepairShelfWithoutRewritingIt()
+        {
+            Zone.ZoneID = "Overworld.6.6.0";
+            var original = Smith();
+            var resident = Factory.CreateEntity("Dagger");
+            Assert.True(original.GetPart<InventoryPart>().AddObject(resident));
+            string currentKey = Key(original, resident);
+            Assert.IsNotEmpty(currentKey);
+            resident.RemovePart(resident.GetPart<ClatteringPart>());
+
+            var smith = Saved(original);
+            Assert.True(Zone.RemoveEntity(original));
+            Assert.True(Zone.AddEntity(smith, 11, 10));
+            var savedDagger = smith.GetPart<InventoryPart>().Objects.Single();
+            Assert.AreEqual(currentKey, Key(smith, savedDagger));
+            Start(smith);
+
+            Assert.AreEqual(1, Units(smith, "Dagger"));
+            Assert.AreEqual(2, Units(smith, "IronSpikeComponent"));
+            Assert.False(savedDagger.HasPart<ClatteringPart>());
+            Assert.AreEqual(resident.ID, savedDagger.ID);
+        }
+
+        [TestCase("disabled")] [TestCase("duplicate")] [TestCase("foreign owner")]
+        public void AlteredDaggerCannotSatisfyTheMerchantFloor(string defect)
+        {
+            var smith = Smith();
+            var dagger = Factory.CreateEntity("Dagger");
+            Assert.True(smith.GetPart<InventoryPart>().AddObject(dagger));
+            var clatter = dagger.GetPart<ClatteringPart>();
+            if (defect == "disabled") clatter.Enabled = false;
+            else if (defect == "duplicate") dagger.AddPart(new ClatteringPart());
+            else clatter.ParentEntity = Actor;
+            Assert.IsNull(Key(smith, dagger));
+
+            Start(smith);
+            Assert.AreEqual(2, Units(smith, "Dagger"));
+            Assert.AreSame(smith, dagger.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test] public void FreshDaggerMustCarryItsOwnClatterEvenIfSavedDaggersHaveAFallback()
+        {
+            var smith = Smith();
+            Factory.RegisterPartType<QuillholdFactoryProbe>();
+            Factory.Blueprints["Dagger"].Parts[nameof(QuillholdFactoryProbe)] = new Dictionary<string, string>();
+            bool fired = false;
+            QuillholdFactoryProbe.CreatedCallback = dagger =>
+            {
+                fired = true;
+                dagger.RemovePart(dagger.GetPart<ClatteringPart>());
+            };
+            Assert.False(MerchantStockService.Reconcile(smith, Zone, 10));
+            Assert.True(fired);
+            Assert.IsNull(smith.GetPart<MerchantStockPart>());
+            Assert.IsEmpty(smith.GetPart<InventoryPart>().Objects);
+        }
         [Test] public void GeneralSmithDoesNotInventCinderholdRegionalSpikeGrant()
         {var e=Smith();Start(e);Assert.Zero(Units(e,"IronSpikeComponent"));}
         [Test] public void NineRemainingOriginalOptionalKindsCycleWithoutCoreDuplicates()
