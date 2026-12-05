@@ -124,15 +124,23 @@ namespace CavesOfOoo.Tests
             SpreadTradeRoadTests.WalkPaving(manager,(7,8),(stand.X,stand.Y),(6,6),"CinderholdNoticeBoard",Allowed);
         }
 
+        private static void SetDetachedEdition(OverworldZoneManager manager,int version)
+        {
+            var setEdition=typeof(WorldMap).GetMethod("SetSpreadGeographyVersion",
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+            Assert.NotNull(setEdition);
+            setEdition.Invoke(manager.WorldMap,new object[]{version});
+        }
+
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void ContinueKeepsTheEditionForVisitedAndUnvisitedApproaches(int version)
         {
             using var scope=new HotbarSaveFixture(false,false);
             var factory=GrovelandsCompositionTests.Factory();
             var manager=OverworldZoneManager.CreateDetached(factory,73,true);
-            manager.WorldMap.SetSpreadGeographyVersion(version);
+            SetDetachedEdition(manager,version);
             var reverse=OverworldZoneManager.CreateDetached(factory,73,true);
-            reverse.WorldMap.SetSpreadGeographyVersion(version);
+            SetDetachedEdition(reverse,version);
             string south=WorldMap.ToZoneID(6,8),north=WorldMap.ToZoneID(7,6);
             var remembered=manager.GetZone(south);
             var actor=new Entity{ID="approach-traveler",BlueprintName="Player"};
@@ -143,8 +151,9 @@ namespace CavesOfOoo.Tests
             using var stream=new MemoryStream();
             GameSessionState.Capture("approach","test",manager,null,actor).Save(new SaveWriter(stream));
             stream.Position=0;
-            var resumed=GameSessionState.Load(new SaveReader(stream,factory)).ZoneManager;
-            Assert.AreEqual(version,resumed.WorldMap.SpreadGeographyVersion);
+            var loaded=GameSessionState.Load(new SaveReader(stream,factory));
+            var resumed=loaded.ZoneManager;
+            Assert.AreEqual(version,loaded.World?.GetIntProperty("SpreadRegionalGeographyVersion")??0);
             Assert.AreEqual(version==2,resumed.WorldMap.SpreadGeography?.At(7,6)!=null);
             Assert.AreEqual(1,resumed.CachedZoneCount);
             SpreadGeographyPilotTests.AssertSameTerrain(expectedSouth,resumed.GetZone(south),"cached approach");
