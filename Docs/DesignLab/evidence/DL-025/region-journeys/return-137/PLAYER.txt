@@ -1,0 +1,219 @@
+Continuation of the final-137 outward journal. The same seed-137 edition-2 character resumes at the Cinderhold fire after the chart update. The coordinator asks for free recall before a new frame and then returns the keyboard without naming the previous interest. This is an invited new session with a player-chosen next activity. No route or implementation details provided.
+Gameplay 0aff9d993d3aaebc1f404a99bf7111cb16b65595, private standalone, saved character 8ec20dca59f74977888ef83533321168 at tick 610 in Overworld.6.6.0, 40/40 HP.
+
+Prompted recall, delivered to the coordinator before any resumed frame:
+“I’d revisit the emberwheat field on the Gantry road. Starting at Cinderhold’s campfire, I’d open the world map, move one square south across the regional boundary, and enter the cell with the yellow field mark. I remember arriving among small trees. The wheat was west, across the packed road, in long brown rows. Most looked like short stubble. The one tall yellow stalk I harvested was farther west, so I’d look there again and take my two seeds. I haven’t looked at a new frame or used the keyboard.”
+
+2026-12-05T05:33:26.590+00:00
+Frame view-001.png (published)
+
+2026-12-05T05:33:34.498+00:00
+My first move is to open the world map. With the campfire still here and the cooked sheaf in my pack, I want to try sowing my own grain close to the road, where the next traveler could find it more easily than I did.
+Keys requested: <
+Keys sent: <
+Frame view-002.png (published)
+
+2026-12-05T05:33:40.117+00:00
+The southern neighbor is dark because Cinderhold is on the edge of the Grovelands. I remember the field one step south, so I will cross the boundary and look for the field mark.
+Keys requested: down
+Keys sent: down
+Frame view-003.png (published)
+
+2026-12-05T05:33:44.755+00:00
+This is the same woodland, fields, road cell. I want to enter and try planting on the first cut row west of the road.
+Keys requested: >
+Keys sent: >
+Frame view-004.png
+
+2026-12-05T05:33:50.503+00:00
+The viper's red remains are beside the packed road. That makes a good landmark for my first seed. I'll head west between the trees toward those remains.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-005.png
+
+2026-12-05T05:33:54.975+00:00
+Nothing is following me so far. I will stay on this horizontal line and cross toward the packed road.
+Keys requested: left left left left left
+Keys sent: left left left left left
+Frame view-006.png
+
+2026-12-05T05:34:01.951+00:00
+I can see the nearest row just beyond the viper remains. I will go to that edge; I may be able to sow from beside it.
+Keys requested: left left left left left
+Keys sent: left left left
+Frame view-007.png
+
+2026-12-05T05:34:08.152+00:00
+I have reached the viper's remains and the prompt calls that harvestable too. I'll leave it for now and aim for the first cut row, three squares west.
+Keys requested: left left left
+Keys sent: left left left
+Frame view-008.png
+
+2026-12-05T05:34:14.350+00:00
+I'm standing in cut emberwheat next to the road at [28,12]. I'll interact underfoot and look for the plant-a-seed option I saw before.
+Keys requested: c .
+Keys sent: c
+Frame view-009.png (published)
+
+2026-12-05T05:34:19.310+00:00
+I'll choose underfoot to work this cut row.
+Keys requested: .
+Keys sent: .
+Frame view-010.png
+
+2026-12-05T05:34:24.472+00:00
+This is exactly where I wanted my seeds. The planting menu should let me pick emberwheat.
+Keys requested: a
+Keys sent: a
+Frame view-011.png
+
+2026-12-05T05:34:29.501+00:00
+I'll plant emberwheat. I'm expecting my first new plant or a buried seed to appear at the road end of the row.
+Keys requested: enter
+Keys sent: enter
+Frame view-012.png (published)
+
+2026-12-05T05:34:34.819+00:00
+There is now an emberwheat crop here. I want to put the second next to it, one tile north in the same brown row, so they're easy to find together.
+Keys requested: up c .
+Keys sent: up
+Frame view-013.png
+
+2026-12-05T05:34:39.518+00:00
+There is cut stubble underfoot and the first seed left a dark patch immediately south. I'll plant the other seed using the same menu.
+Keys requested: c . a a
+Keys sent: c
+Frame view-014.png
+
+2026-12-05T05:34:45.707+00:00
+I choose the patch of stubble underfoot for the second emberwheat seed.
+Keys requested: . a a
+Keys sent: . a a
+Frame view-015.png
+
+2026-12-05T05:34:53.861+00:00
+Both seeds are in. Before I leave, I will inspect the first seed to see whether it needs watering; I remember having a watering grimoire.
+Keys requested: c down
+Keys sent: c
+Frame view-016.png
+
+2026-12-05T05:35:01.182+00:00
+The first planted square is immediately south. I want to read the crop's condition.
+Keys requested: down
+Keys sent: down
+Frame view-017.png
+
+2026-12-05T05:35:06.438+00:00
+I'll examine my crop to see what growth or watering information the farmer gets.
+Keys requested: x
+Keys sent: x
+Frame view-018.png (published)
+
+2026-12-05T05:35:14.635+00:00
+The soil is dry and growth is paused. The advice says Conjure Rain; I've got a watering grimoire in my pack, so I want to read it and water both seeds before I leave.
+Keys requested: enter i tab
+Keys sent: enter i
+Frame view-019.png
+
+2026-12-05T05:35:20.209+00:00
+The grimoire was last in my inventory. I'll look at its item actions.
+Keys requested: tab end enter
+Keys sent: tab
+Frame view-020.png
+
+2026-12-05T05:35:26.055+00:00
+The bottom item is the watering grimoire. I'll jump there and open it.
+Keys requested: end enter
+
+2026-12-05T05:35:29.430+00:00
+I'll move down the seven-item list to the books.
+Keys requested: down down down down down
+Keys sent: down
+Frame view-021.png
+
+2026-12-05T05:35:34.731+00:00
+My toasted grain grants heat resistance, which makes this patch worth tending. I will continue down to the grimoire.
+Keys requested: down down down down down
+Keys sent: down
+Frame view-022.png
+
+2026-12-05T05:35:40.184+00:00
+I am on dried meat; four entries below is the book. I'll keep going down.
+Keys requested: down down down down
+Keys sent: down
+Frame view-023.png
+
+2026-12-05T05:35:45.101+00:00
+From the gladroot seeds I want to go past the tonic and recipe book to the bottom item.
+Keys requested: down down down
+Keys sent: down
+Frame view-024.png
+
+2026-12-05T05:35:50.206+00:00
+Two more down to the watering book.
+Keys requested: down down
+Keys sent: down
+Frame view-025.png
+
+2026-12-05T05:35:54.483+00:00
+The grimoire is immediately below this recipe book. I'll select it and open its actions.
+Keys requested: down enter
+Keys sent: down
+Frame view-026.png
+
+2026-12-05T05:35:59.606+00:00
+The description says it calls little rainclouds onto growing things. I want to learn that.
+Keys requested: enter
+Keys sent: enter
+Frame view-027.png
+
+2026-12-05T05:36:04.209+00:00
+Read is selected; I expect it will teach me Conjure Rain.
+Keys requested: enter
+Keys sent: enter
+Frame view-028.png (published)
+
+2026-12-05T05:36:09.048+00:00
+I learned Conjure Rain. I'll close the inventory and check whether the seventh ability slot now has the spell.
+Keys requested: enter esc
+Keys sent: enter
+Frame view-029.png
+
+2026-12-05T05:36:13.585+00:00
+Back to the crops to find the new rain spell on the bar.
+Keys requested: esc
+Keys sent: esc
+Frame view-030.png
+
+2026-12-05T05:36:18.954+00:00
+Conjure Rain is ready in slot seven. I'm standing on one crop beside the other, so this seems like the best place to cast it.
+Keys requested: 7
+Keys sent: 7
+Frame view-031.png (published)
+
+2026-12-05T05:36:25.081+00:00
+Rain pattered over the crops. I'll step onto the road to see my two watered plots and where the trail comes up to them.
+Keys requested: right
+Keys sent: right
+Frame view-032.png (published)
+
+2026-12-05T05:36:33.384+00:00
+I want one last look at the plot west of me so I know the rain reached this end too before I leave the young crop for the night.
+Keys requested: c left x
+Keys sent: c
+Frame view-033.png
+
+2026-12-05T05:36:38.888+00:00
+I'll inspect my northern seed just to the left and see if the soil is still moist.
+Keys requested: left x
+Keys sent: left x
+Frame view-034.png (published)
+
+2026-12-05T05:36:45.064+00:00
+The plot is moist and growth continues. I will leave the patch to grow and head back onto the regional road; dusk is my stopping point.
+Keys requested: enter <
+Keys sent: enter <
+Frame view-035.png (published)
+
+2026-12-05T05:36:53.980+00:00
+What would I come back to do? I would check my two new plants where the packed road touches the east edge of the field, beside the viper remains. I want to see whether the soil stays moist while I travel and how many sheaves actually fall. I would take the harvest to the Cinderhold fire and keep the toasted grain for a hot place. I stopped at dusk on the regional map above the field.
