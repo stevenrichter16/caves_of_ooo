@@ -165,7 +165,7 @@ namespace CavesOfOoo.Tests
             setEdition.Invoke(manager.WorldMap,new object[]{version});
         }
 
-        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)]
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)]
         public void ContinueKeepsTheEditionForVisitedAndUnvisitedApproaches(int version)
         {
             using var scope=new HotbarSaveFixture(false,false);

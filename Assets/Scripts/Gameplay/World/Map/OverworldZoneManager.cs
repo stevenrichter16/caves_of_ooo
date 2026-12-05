@@ -1304,7 +1304,7 @@ namespace CavesOfOoo.Core
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);
                 MireFieldSites.SealRoster(zone);
-                DroversTally.Finish(zone, Factory);
+                DroversTally.Finish(zone, Factory, WorldMap.SpreadGeographyVersion);
             }
             return accepted;
         }

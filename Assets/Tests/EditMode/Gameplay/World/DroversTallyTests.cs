@@ -15,6 +15,12 @@ namespace CavesOfOoo.Tests
         private const string Camp = "Overworld.6.8.0";
         private const string Blueprint = "WaysiteNoteDrover3";
         private const string Invitation = "DroversTally.Invitation.v3";
+        private const string WitnessedInvitation = "DroversTally.Invitation.v5";
+        private const string AfterOffering = "I stayed till the river took the token too.";
+        private const string OldAccount = "A wet-stained tally, folded small\n\nTwelve head off the Sill commons. Eleven at the hedge. Ten at the ford.\n\n"
+            + "The tenth went into the river and the river kept her. I left a carved token on the stone for it, the way my mother did, though I don't believe it and neither did she.";
+        private const string Campfire = "\n\nFire's good for one more night. ";
+        private const string OriginalHoney = "Whoever finds this: the hives past the stile belong to nobody. Take the honey before the wasps decide it's theirs.";
         private EntityFactory factory;
         [TearDown] public void ResetReading() { ReadableDocumentCatalog.ResetForTests(); MessageLog.Clear(); }
         [OneTimeSetUp] public void Load() => factory = GrovelandsCompositionTests.Factory();
@@ -40,7 +46,7 @@ namespace CavesOfOoo.Tests
             => typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.NonPublic | BindingFlags.Instance)
                 .Invoke(manager.WorldMap, new object[] { edition });
 
-        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)]
         public void ContinueKeepsTheCarriedCopyAndTheEditionOfUnseenGround(int edition)
         {
             using var scope = new HotbarSaveFixture(false, false);
@@ -49,30 +55,42 @@ namespace CavesOfOoo.Tests
             var actor = factory.CreateEntity("Player");
             var savedCopy = factory.CreateEntity(Blueprint);
             Assert.True(actor.GetPart<InventoryPart>().AddObject(savedCopy));
+            var earlierInvitation = factory.CreateEntity(Blueprint);
+            earlierInvitation.Properties[Invitation] = "east";
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(earlierInvitation));
             var origin = new Zone("Tally.Test.Start");
             Assert.True(origin.AddEntity(actor, 1, 1));
             manager.SetActiveZone(origin);
             var loaded = Continue(manager, actor);
             Assert.AreEqual(1, loaded.ZoneManager.CachedZoneCount);
-            var carried = loaded.Player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == Blueprint);
-            StringAssert.Contains("hives past the stile", Read(carried, loaded.Player, loaded.ZoneManager.ActiveZone));
+            var pack = loaded.Player.GetPart<InventoryPart>().Objects;
+            var carried = pack.Single(e => e.ID == savedCopy.ID);
+            Assert.AreEqual(OldAccount + Campfire + OriginalHoney, Read(carried, loaded.Player, loaded.ZoneManager.ActiveZone));
+            var earlier = pack.Single(e => e.ID == earlierInvitation.ID);
+            Assert.AreEqual(OldAccount + Campfire + "I saw bees working a wild hive east of this camp. Take some honey before the wasps decide it's theirs.",
+                Read(earlier, loaded.Player, loaded.ZoneManager.ActiveZone));
             var fresh = loaded.ZoneManager.GetZone(Camp);
             var found = Tally(fresh);
             var at = fresh.GetEntityCell(found);
             var reader = factory.CreateEntity("Player");
             Assert.True(fresh.AddEntity(reader, at.X, at.Y));
             string page = Read(found, reader, fresh);
-            if (edition < 3) StringAssert.Contains("hives past the stile", page);
-            else StringAssert.DoesNotContain("stile", page);
+            if (edition < 3) Assert.AreEqual(OldAccount + Campfire + OriginalHoney, page);
+            else
+            {
+                StringAssert.StartsWith(OldAccount + (edition == 5 ? " " + AfterOffering : "") + Campfire, page);
+                StringAssert.DoesNotContain("stile", page);
+            }
             Assert.AreEqual(2, loaded.ZoneManager.CachedZoneCount, "Writing the page loaded a neighboring chunk.");
         }
 
-        [TestCase(84, Camp)] [TestCase(137, "Overworld.7.6.0")]
-        public void NewEditionKeepsEveryGroundOwnerAndPlacement(int seed, string id)
+        [TestCase(84, Camp, 2)] [TestCase(137, "Overworld.7.6.0", 2)]
+        [TestCase(84, Camp, 3)] [TestCase(137, "Overworld.7.6.0", 3)]
+        public void NewEditionKeepsEveryGroundOwnerAndPlacement(int seed, string id, int earlierEdition)
         {
             using var scope = new HotbarSaveFixture(false, false);
             var old = OverworldZoneManager.CreateDetached(factory, seed, true);
-            Edition(old, 2);
+            Edition(old, earlierEdition);
             var current = OverworldZoneManager.CreateDetached(factory, seed, true);
             var before = old.GetZone(id);
             var after = current.GetZone(id);
@@ -80,15 +98,19 @@ namespace CavesOfOoo.Tests
                 zone.GetEntityPosition(e) + " " + e.BlueprintName).OrderBy(label => label, StringComparer.Ordinal).ToArray();
             CollectionAssert.AreEqual(Contents(before), Contents(after));
             Assert.AreEqual(before.TileState.ToSaveString(), after.TileState.ToSaveString());
-            Assert.IsNull(Tally(before).GetProperty(Invitation));
-            Assert.IsNotNull(Tally(after).GetProperty(Invitation));
+            string invitation = Tally(after).GetProperty(WitnessedInvitation);
+            Assert.IsNotNull(invitation);
+            Assert.AreEqual(earlierEdition == 3 ? invitation : null, Tally(before).GetProperty(Invitation));
+            Assert.IsNull(Tally(before).GetProperty(WitnessedInvitation));
+            Assert.IsNull(Tally(after).GetProperty(Invitation));
             Assert.AreEqual(1, current.CachedZoneCount);
         }
 
+        [TestCase("after offering", "")] [TestCase("at camp", "")]
         [TestCase("original ending", "")] [TestCase("hive {bearing} of camp", "Go east")] [TestCase("on the road", "")]
         public void IncompleteEditionsAreRejectedByTheCatalog(string original, string replacement)
         {
-            string endings = "{\"Original\":\"original ending\",\"Nearby\":\"hive {bearing} of camp\",\"OnTheRoad\":\"on the road\"}";
+            string endings = "{\"AfterOffering\":\"after offering\",\"AtCamp\":\"at camp\",\"Original\":\"original ending\",\"Nearby\":\"hive {bearing} of camp\",\"OnTheRoad\":\"on the road\"}";
             string invalid = endings.Replace(original, replacement);
             string json = "{\"Documents\":[{\"Id\":\"waysite-drover-3\",\"Blueprint\":\"WaysiteNoteDrover3\"," +
                 "\"Title\":\"Tally\",\"Text\":\"Fire's good.\",\"Source\":\"test\",\"TallyEndings\":" + invalid + "}]}";
@@ -204,10 +226,11 @@ namespace CavesOfOoo.Tests
             var actor = factory.CreateEntity("Player");
             Assert.True(zone.AddEntity(actor, at.X, at.Y));
             string text = Read(note, actor, zone);
-            StringAssert.Contains("Fire's good for one more night.", text);
+            StringAssert.StartsWith(OldAccount + " " + AfterOffering + Campfire, text);
             StringAssert.Contains("If you come across a wild hive farther along your road", text);
             StringAssert.DoesNotContain("stile", text);
-            Assert.IsNull(manager.OtherCopy.GetProperty(Invitation), "An unrelated physical copy was rewritten.");
+            Assert.IsNull(manager.OtherCopy.GetProperty(Invitation));
+            Assert.IsNull(manager.OtherCopy.GetProperty(WitnessedInvitation), "An unrelated physical copy was rewritten.");
             Assert.AreEqual(1, manager.CachedZoneCount);
         }
 
@@ -225,17 +248,31 @@ namespace CavesOfOoo.Tests
             string page = Read(note, actor, zone);
             string bearing = SoundingRodPart.Bearing(hive.X - at.X, hive.Y - at.Y);
             StringAssert.Contains("wild hive " + bearing + " of this camp", page);
-            StringAssert.Contains("I left a carved token on the stone for it, the way my mother did", page);
+            StringAssert.StartsWith(OldAccount + " " + AfterOffering + Campfire, page);
             Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(note), actor, zone).Success);
             var trader = factory.CreateEntity("Player");
             Assert.True(zone.AddEntity(trader, at.X + 1, at.Y));
             zone.RemoveEntity(manager.OtherCopy);
+            manager.OtherCopy.Properties[Invitation] = bearing; // Same honey directions, older account.
+            var stackSample = note.CloneForStack();
+            var oldSample = manager.OtherCopy.CloneForStack();
+            stackSample.AddPart(new StackerPart());
+            oldSample.AddPart(new StackerPart());
+            var stack = stackSample.GetPart<StackerPart>();
+            Assert.True(stack.CanStackWith(stackSample.CloneForStack()));
+            var otherBearing = stackSample.CloneForStack();
+            otherBearing.Properties[WitnessedInvitation] = "on-the-road";
+            Assert.False(stack.CanStackWith(otherBearing));
+            Assert.AreEqual(0, stack.MergeFrom(otherBearing));
+            Assert.False(stack.CanStackWith(oldSample));
+            Assert.AreEqual(0, stack.MergeFrom(oldSample));
             Assert.True(trader.GetPart<InventoryPart>().AddObject(manager.OtherCopy));
             TradeSystem.SetDrams(trader, 100);
             TradeSystem.SetDrams(actor, 100);
             Assert.True(TradeSystem.SellToTrader(actor, trader, note, out string sale), sale);
             Assert.AreEqual(2, trader.GetPart<InventoryPart>().Objects.Count(e => e.BlueprintName == Blueprint));
             Assert.AreEqual(page, Read(note, trader, zone));
+            Assert.AreEqual(page.Replace(" " + AfterOffering, ""), Read(manager.OtherCopy, trader, zone));
             Assert.True(TradeSystem.BuyFromTrader(actor, trader, note, out string repurchase), repurchase);
             var walk = FindPath.Search(zone, at.X, at.Y, hive.X, hive.Y, actor: actor, contactTarget: manager.Hive);
             Assert.True(walk.Usable);

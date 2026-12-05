@@ -111,7 +111,7 @@ namespace CavesOfOoo.Tests
             Assert.That(Look(cell.X, cell.Y).Header, Does.Not.EndWith("river water"));
         }
 
-        [TestCase(1, 9, 10)] [TestCase(2, 6, 7)] [TestCase(3, 6, 7)] [TestCase(4, 6, 7)]
+        [TestCase(1, 9, 10)] [TestCase(2, 6, 7)] [TestCase(3, 6, 7)] [TestCase(4, 6, 7)] [TestCase(5, 6, 7)]
         public void ContinueKeepsThePhysicalRiverOwnerInEachPlannedEdition(int edition, int wx, int wy)
         {
             using var scope = new HotbarSaveFixture(false, false);

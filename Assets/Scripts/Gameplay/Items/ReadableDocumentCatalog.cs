@@ -20,21 +20,28 @@ namespace CavesOfOoo.Core
             {
                 this.row = row;
                 Id = row.Id; Blueprint = row.Blueprint; Title = row.Title; Source = row.Source;
-                Text = row.Id == DroversTally.DocumentId ? row.Text + " " + row.TallyEndings.Original : row.Text;
+                Text = row.Id == DroversTally.DocumentId ? TallyText(false, row.TallyEndings.Original) : row.Text;
             }
 
             internal string TextFor(Entity copy)
             {
                 if (Id != DroversTally.DocumentId || copy?.BlueprintName != Blueprint) return Text;
-                string bearing = copy.GetProperty(DroversTally.Invitation);
+                string witnessed = copy.GetProperty(DroversTally.WitnessedInvitation);
+                string bearing = witnessed ?? copy.GetProperty(DroversTally.Invitation);
                 switch (bearing)
                 {
-                    case DroversTally.OnTheRoad: return row.Text + " " + row.TallyEndings.OnTheRoad;
+                    case DroversTally.OnTheRoad: return TallyText(witnessed != null, row.TallyEndings.OnTheRoad);
                     case "north": case "northeast": case "east": case "southeast":
                     case "south": case "southwest": case "west": case "northwest":
-                        return row.Text + " " + row.TallyEndings.Nearby.Replace("{bearing}", bearing);
+                        return TallyText(witnessed != null, row.TallyEndings.Nearby.Replace("{bearing}", bearing));
                     default: return Text;
                 }
+            }
+
+            private string TallyText(bool witnessed, string invitation)
+            {
+                string account = witnessed ? row.Text + " " + row.TallyEndings.AfterOffering : row.Text;
+                return account + "\n\n" + row.TallyEndings.AtCamp + " " + invitation;
             }
         }
 
@@ -42,8 +49,9 @@ namespace CavesOfOoo.Core
         { public string Id, Blueprint, Title, Text, Source; public TallyEndings TallyEndings; }
         [Serializable] internal sealed class TallyEndings
         {
-            public string Original, Nearby, OnTheRoad;
-            public bool HasText => !string.IsNullOrWhiteSpace(Original)
+            public string AfterOffering, AtCamp, Original, Nearby, OnTheRoad;
+            public bool HasText => !string.IsNullOrWhiteSpace(AfterOffering) || !string.IsNullOrWhiteSpace(AtCamp)
+                || !string.IsNullOrWhiteSpace(Original)
                 || !string.IsNullOrWhiteSpace(Nearby) || !string.IsNullOrWhiteSpace(OnTheRoad);
         }
         [Serializable] private sealed class FileData { public Row[] Documents; }
@@ -95,7 +103,8 @@ namespace CavesOfOoo.Core
                 {
                     var endings = row.TallyEndings;
                     if (row.Id != DroversTally.DocumentId || row.Blueprint != DroversTally.Blueprint
-                        || string.IsNullOrWhiteSpace(endings?.Original) || string.IsNullOrWhiteSpace(endings.OnTheRoad)
+                        || string.IsNullOrWhiteSpace(endings?.AfterOffering) || string.IsNullOrWhiteSpace(endings.AtCamp)
+                        || string.IsNullOrWhiteSpace(endings.Original) || string.IsNullOrWhiteSpace(endings.OnTheRoad)
                         || string.IsNullOrWhiteSpace(endings.Nearby) || !endings.Nearby.Contains("{bearing}"))
                     { issues.Add("Invalid drover's tally endings: " + row.Id); continue; }
                 }

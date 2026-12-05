@@ -8,7 +8,8 @@ namespace CavesOfOoo.Core
         internal static bool SameCapabilities(Entity a,Entity b)
             => a != null && b != null && BodyAbsorbentPart.SameStackCapability(a,b)
                 && (a.BlueprintName != DroversTally.Blueprint && b.BlueprintName != DroversTally.Blueprint
-                    || a.GetProperty(DroversTally.Invitation) == b.GetProperty(DroversTally.Invitation))
+                    || a.GetProperty(DroversTally.Invitation) == b.GetProperty(DroversTally.Invitation)
+                    && a.GetProperty(DroversTally.WitnessedInvitation) == b.GetProperty(DroversTally.WitnessedInvitation))
                 && SingleOwnedClatter(a) && SingleOwnedClatter(b)
                 && ClatteringPart.Applies(a)==ClatteringPart.Applies(b);
 

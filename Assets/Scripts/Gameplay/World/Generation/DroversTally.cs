@@ -10,6 +10,7 @@ namespace CavesOfOoo.Core
         internal const string Blueprint = "WaysiteNoteDrover3";
         internal const string DocumentId = "waysite-drover-3";
         internal const string Invitation = "DroversTally.Invitation.v3";
+        internal const string WitnessedInvitation = "DroversTally.Invitation.v5";
         internal const string OnTheRoad = "on-the-road";
         private const int MaximumSteps = 24;
         private static readonly ConditionalWeakTable<Zone, DroversTally> pending = new ConditionalWeakTable<Zone, DroversTally>();
@@ -39,14 +40,14 @@ namespace CavesOfOoo.Core
                 pending.GetOrCreateValue(zone).hives.Add((owner, zone.GetCell(x, y)));
         }
 
-        internal static void Finish(Zone zone, EntityFactory factory)
+        internal static void Finish(Zone zone, EntityFactory factory, int edition)
         {
             if (!pending.TryGetValue(zone, out var receipt)) return;
             pending.Remove(zone);
             var note = receipt.tally;
             if (!SpreadActorContext.Ground(note, zone) || zone.GetEntityCell(note) != receipt.camp
                 || note.GetPart<ReadableDocumentPart>()?.DocumentId != DocumentId) return;
-            note.Properties[Invitation] = receipt.FindBearing(zone, factory) ?? OnTheRoad;
+            note.Properties[edition == WorldMap.WitnessedTallyEdition ? WitnessedInvitation : Invitation] = receipt.FindBearing(zone, factory) ?? OnTheRoad;
         }
 
         private string FindBearing(Zone zone, EntityFactory factory)
