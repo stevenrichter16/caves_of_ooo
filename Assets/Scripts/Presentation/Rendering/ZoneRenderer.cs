@@ -1226,7 +1226,7 @@ namespace CavesOfOoo.Rendering
                 if (CurrentZone.ZoneID == WorldMap.WorldMapZoneID)
                 {
                     var map = WorldLocationContext.For(CurrentZone)?.WorldMap;
-                    if (map?.SpreadGeography != null)
+                    if (map != null)
                     {
                         _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap);
                         _spreadSymbols.Paint(CurrentZone, map);

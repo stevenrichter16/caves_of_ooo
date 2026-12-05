@@ -89,12 +89,13 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(turnManager.WaitingForInput);
         }
 
-        [TestCase(1920, 1080)]
-        [TestCase(1024, 768)]
-        [TestCase(720, 960)]
-        public void RegionalMapFitsAllCornersInBothModesAndRestoresGroundGeometry(int width, int height)
+        [TestCase(1920, 1080, true)]
+        [TestCase(1024, 768, true)]
+        [TestCase(720, 960, true)]
+        [TestCase(1920, 1080, false)]
+        public void RegionalMapFitsAllCornersInBothModesAndRestoresGroundGeometry(int width, int height, bool generated)
         {
-            var manager = OverworldZoneManager.CreateDetached(null, 311, true);
+            var manager = OverworldZoneManager.CreateDetached(null, 311, generated);
             var zone = new Zone(WorldMap.WorldMapZoneID);
             manager.SetActiveZone(zone);
             var player = CreatePlayer();
@@ -146,8 +147,12 @@ namespace CavesOfOoo.Tests
             var indicators = renderer.transform.parent.Find("Regional map symbols").GetComponent<Tilemap>();
             var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
             var signTile = indicators.GetTile<Tile>(pos);
-            Assert.NotNull(signTile, "Sill has a terrain cluster");
-            Assert.AreEqual(new Vector2(96,48), signTile.sprite.rect.size);
+            if (generated)
+            {
+                Assert.NotNull(signTile, "Sill has a terrain cluster");
+                Assert.AreEqual(new Vector2(96,48), signTile.sprite.rect.size);
+            }
+            else Assert.IsNull(signTile, "A legacy world has no survey for these factors.");
             var paper = renderer.transform.parent.Find("World map paper").GetComponent<Tilemap>();
             Assert.True(paper.gameObject.activeSelf);
             Assert.NotNull(paper.GetTile(pos));
@@ -156,9 +161,11 @@ namespace CavesOfOoo.Tests
             var village = indicators.transform.Find("Occupied village").GetComponent<SpriteRenderer>();
             Assert.True(village.enabled);
             Assert.Greater(village.transform.position.x, indicators.GetCellCenterWorld(new Vector3Int(x, Zone.Height - 1 - y, 0)).x);
+            var disclosedTownArt = paper.GetTile(pos);
             townName.Visible = false;
             renderer.RenderZone();
             Assert.False(village.enabled, "an undisclosed village marker cannot be repeated");
+            Assert.AreNotSame(disclosedTownArt, paper.GetTile(pos), "The settlement gable requires the disclosed marker.");
             townName.Visible = true;
             renderer.RenderZone();
 
@@ -183,6 +190,8 @@ namespace CavesOfOoo.Tests
             InvokeNonPublic(input, "ExitLookMode");
             Assert.False(follow.HasOverrideTarget);
             Assert.AreEqual(chartCenter, camera.transform.position, "Looking at the far corner keeps the world in view.");
+            Assert.AreEqual(1, manager.CachedZoneCount, "Reading a map must not create ground chunks.");
+            Assert.False(manager.WorldMap.IsVisited(0,0), "Looking at a region does not discover a specific place.");
             renderer.SetZone(new Zone("Ground"));
             Assert.AreEqual(Vector3.one.x, grid.cellSize.x);
             camera.targetTexture = null;

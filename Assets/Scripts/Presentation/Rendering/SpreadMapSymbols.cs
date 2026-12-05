@@ -47,7 +47,7 @@ namespace CavesOfOoo.Rendering
         private readonly Tilemap paper;
         private readonly TilemapRenderer worldBackground;
         private readonly int previousBackgroundOrder;
-        private readonly Dictionary<(BiomeType, int), Tile> grounds = new Dictionary<(BiomeType, int), Tile>();
+        private readonly Dictionary<(BiomeType, int, bool), Tile> grounds = new Dictionary<(BiomeType, int, bool), Tile>();
         private SpriteRenderer traveler;
 
         public SpreadMapSymbols(Tilemap main, Tilemap background)
@@ -98,11 +98,13 @@ namespace CavesOfOoo.Rendering
                     var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
                     var biome = map.GetBiome(wx, wy);
                     int variant = (wx + 3 * wy) & 1;
-                    if (!grounds.TryGetValue((biome, variant), out var ground))
-                        grounds.Add((biome, variant), ground = MakePaper(biome, variant));
+                    bool village = DisclosedVillage(cell, map, wx, wy);
+                    var key = (biome, variant, village);
+                    if (!grounds.TryGetValue(key, out var ground))
+                        grounds.Add(key, ground = MakePaper(biome, variant, village));
                     paper.SetTile(pos, ground);
                     paper.SetTransformMatrix(pos, matrix);
-                    var factors = map.SpreadGeography.At(wx, wy)?.Features ?? SpreadTerrainFeature.None;
+                    var factors = map.SpreadGeography?.At(wx, wy)?.Features ?? SpreadTerrainFeature.None;
                     if (factors == SpreadTerrainFeature.None) continue;
                     if (!tiles.TryGetValue(factors, out var tile))
                         tiles.Add(factors, tile = MakeSigns(factors));
@@ -124,23 +126,8 @@ namespace CavesOfOoo.Rendering
                 traveler.enabled = true;
             }
             else if (traveler != null) traveler.enabled = false;
-            bool shown = false;
-            if (located)
-            {
-                var (x, y) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
-                if (map?.GetPOI(x, y)?.Type == POIType.Village)
-                {
-                    foreach (var floor in cell.Objects)
-                    {
-                        var marker = floor.GetPart<WorldMapCellPart>();
-                        var render = floor.GetPart<RenderPart>();
-                        if (marker == null || marker.WorldX != x || marker.WorldY != y || floor.SpatialZone != zone
-                            || render?.Visible != true || render.RenderString != "!") continue;
-                        shown = true;
-                        break;
-                    }
-                }
-            }
+            var (wx, wy) = located ? WorldMap.ZoneCellToWorldCell(cell.X, cell.Y) : (-1,-1);
+            bool shown = located && DisclosedVillage(cell, map, wx, wy);
             if (!shown)
             {
                 if (occupiedVillage != null) occupiedVillage.enabled = false;
@@ -152,6 +139,19 @@ namespace CavesOfOoo.Rendering
             Vector3 step = layer.GetCellCenterWorld(pos + Vector3Int.right) - center;
             occupiedVillage.transform.position = center + .21f * step;
             occupiedVillage.enabled = true;
+        }
+
+        private static bool DisclosedVillage(Cell cell, WorldMap map, int wx, int wy)
+        {
+            if (map?.GetPOI(wx, wy)?.Type != POIType.Village) return false;
+            foreach (var floor in cell.Objects)
+            {
+                var marker = floor.GetPart<WorldMapCellPart>();
+                var render = floor.GetPart<RenderPart>();
+                if (marker != null && marker.WorldX == wx && marker.WorldY == wy && floor.SpatialZone == cell.ParentZone
+                    && render?.Visible == true && render.RenderString == "!") return true;
+            }
+            return false;
         }
 
         private SpriteRenderer AddMarker(string name, Sprite sprite)
@@ -196,7 +196,7 @@ namespace CavesOfOoo.Rendering
 
         // The backdrop is a cartographic hatch for a whole biome. Its strokes
         // deliberately do not trace any river, road or stand of local trees.
-        private static Tile MakePaper(BiomeType biome, int variant)
+        private static Tile MakePaper(BiomeType biome, int variant, bool village)
         {
             Color32 fill;
             int hatch;
@@ -229,6 +229,25 @@ namespace CavesOfOoo.Rendering
                     }
                     pixels[y * TileWidth + x] = x < 2 || y < 2 ? ruling : hatchInk ? grain : fill;
                 }
+            if (village)
+            {
+                // A lit gable behind the public village glyph remains readable on
+                // every biome. The occupied player's sprite and brackets draw above it.
+                string[] roof = {
+                    ".....##.....", "....####....", "...######...", "..##....##..",
+                    ".##......##.", "###......###", "..#......#..", "..#......#..",
+                    "..#......#..", "..########.."
+                };
+                for (int row = 0; row < roof.Length; row++)
+                    for (int col = 0; col < roof[row].Length; col++)
+                        for (int dy = 0; dy < 2; dy++)
+                            for (int dx = 0; dx < 2; dx++)
+                            {
+                                int i = (33 - 2 * row - dy) * TileWidth + 36 + 2 * col + dx;
+                                if (roof[row][col] == '#') pixels[i] = new Color32(248,211,135,255);
+                                else if (row >= 4 && col >= 3 && col <= 8) pixels[i] = new Color32(44,39,31,255);
+                            }
+            }
             return MakeTile(pixels);
         }
 

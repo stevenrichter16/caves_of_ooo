@@ -91,6 +91,7 @@ namespace CavesOfOoo.Rendering
             }
             float chartWidth = CurrentZone?.ZoneID == WorldMap.WorldMapZoneID && _flatCamera?.CurrentZone == CurrentZone
                 ? _flatCamera.DetailedMapCellWidth : 0f;
+            _spreadSymbols?.SetVisible(chartWidth > 0f && !Paused);
             if ((active || chartWidth > 0f) && _flatProjection == null && _tilemap.GetComponentInParent<Grid>() != null)
                 _flatProjection = new FlatPixelWorldProjection(_tilemap, _flatCamera, ResetProjectedViews);
             if (active || chartWidth > 0f) _flatProjection?.Apply(active, Paused, chartWidth);

@@ -71,7 +71,7 @@ namespace CavesOfOoo.Rendering
         private int _selectedNativePixelScale;
 
         public bool IsRegionalMap => CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
-            && WorldLocationContext.For(CurrentZone)?.WorldMap?.SpreadGeography != null;
+            && WorldLocationContext.For(CurrentZone)?.WorldMap != null;
         public bool MapOverview { get; private set; }
 
         internal event System.Action MapPresentationChanged;
