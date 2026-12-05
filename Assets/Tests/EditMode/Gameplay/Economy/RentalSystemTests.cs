@@ -343,6 +343,7 @@ namespace CavesOfOoo.Tests
 
             Assert.That(renter.GetPart<InventoryPart>().Objects, Has.Member(item),
                 "Item must NOT have left the renter's inventory.");
+            Assert.That(item.GetPart<PhysicsPart>().InInventory, Is.SameAs(renter));
             Assert.That(item.GetPart<RentalPart>(), Is.Not.Null,
                 "RentalPart must NOT have been stripped.");
             Assert.That(RentalSystem.GetInk(renter), Is.EqualTo(inkBefore),
@@ -403,12 +404,18 @@ namespace CavesOfOoo.Tests
             Assert.That(RentalSystem.TryRent(renter, lessor, item), Is.True);
             int inkBefore = RentalSystem.GetInk(renter);
 
-            // Force the lessor inventory to refuse new items.
+            // Recruit the lender after the loan. Both parties now have a hard cap
+            // below the weight they would hold if an ordinary add restored the item.
+            renter.AddPart(new BrainPart());
+            lessor.AddPart(new BrainPart());
+            Assert.True(lessor.ApplyEffect(new RecruitedEffect(renter), renter));
             lessor.GetPart<InventoryPart>().MaxWeight = 0;
+            renter.GetPart<InventoryPart>().MaxWeight = 0;
 
             Assert.That(RentalSystem.TryReturn(renter, lessor, item), Is.False);
             Assert.That(renter.GetPart<InventoryPart>().Objects, Does.Contain(item),
                 "Item must be restored to the renter on rollback.");
+            Assert.That(item.GetPart<PhysicsPart>().InInventory, Is.SameAs(renter));
             Assert.That(item.GetPart<RentalPart>(), Is.Not.Null,
                 "RentalPart must NOT have been stripped before the lessor accepted the item.");
             Assert.That(RentalSystem.GetInk(renter), Is.EqualTo(inkBefore),
@@ -449,6 +456,30 @@ namespace CavesOfOoo.Tests
             var item = CreateRentalWeapon(name, value);
             item.AddPart(new EquippablePart { Slot = "Hand" });
             return item;
+        }
+
+        [Test]
+        public void FullRecruitedLenderLeavesReturnedWeaponEquipped()
+        {
+            var renter = CreateBodiedPlayer(ink: 1000);
+            var lessor = CreateLessor();
+            var item = CreateEquippableRentalWeapon();
+            Assert.True(lessor.GetPart<InventoryPart>().AddObject(item));
+            Assert.True(RentalSystem.TryRent(renter, lessor, item));
+            var hand = renter.GetPart<Body>().GetParts().Find(b => b.Type == "Hand");
+            Assert.True(renter.GetPart<InventoryPart>().EquipToBodyPart(item, hand));
+            renter.AddPart(new BrainPart());
+            lessor.AddPart(new BrainPart());
+            Assert.True(lessor.ApplyEffect(new RecruitedEffect(renter), renter));
+            lessor.GetPart<InventoryPart>().MaxWeight = 0;
+            int ink = RentalSystem.GetInk(renter);
+
+            Assert.False(RentalSystem.TryReturn(renter, lessor, item));
+            Assert.AreSame(item, hand._Equipped);
+            Assert.AreSame(renter, item.GetPart<PhysicsPart>().Equipped);
+            Assert.False(renter.GetPart<InventoryPart>().Objects.Contains(item));
+            Assert.IsNotNull(item.GetPart<RentalPart>());
+            Assert.AreEqual(ink, RentalSystem.GetInk(renter));
         }
 
         [Test]

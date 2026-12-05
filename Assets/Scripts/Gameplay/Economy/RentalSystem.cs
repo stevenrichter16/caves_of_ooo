@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -171,16 +173,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            // Mirrors TradeSystem.BuyFromTrader: roll back if the
-            // renter-side AddObject refuses (overweight). Without the
-            // rollback the item would vanish.
-            if (!lessorInv.RemoveObject(item)) return false;
-            if (!renterInv.AddObject(item))
-            {
-                lessorInv.AddObject(item);
-                MessageLog.Add($"You can't carry {item.GetDisplayName()}: too heavy!");
-                return false;
-            }
+            if (!TryMoveLoan(lessorInv, renterInv, item, returning: false)) return false;
 
             SetInk(renter, renterInk - cost);
 
@@ -242,40 +235,7 @@ namespace CavesOfOoo.Core
 
             int refund = GetRefund(rental.InkPaid);
 
-            // Cold-eye-2 Finding 1: the typical user case is "I rented
-            // a weapon, equipped it, fought, came back to return it."
-            // An equipped item lives in InventoryPart.EquippedItems,
-            // NOT in Objects, so the RemoveObject on the next line
-            // would silently fail. Mirror TradeSystem.SellToTrader:
-            // 239-243 — unequip first, then transfer.
-            if (InventorySystem.IsEquipped(renter, rentalItem))
-            {
-                if (!InventorySystem.UnequipItem(renter, rentalItem))
-                {
-                    MessageLog.Add($"You can't release {rentalItem.GetDisplayName()} right now.");
-                    return false;
-                }
-            }
-
-            // WRS cold-eye Q1 (symmetry): mirror TryRent's rollback
-            // shape exactly. The previous order — RemoveObject → strip
-            // RentalPart → unconditional AddObject — had two latent
-            // bugs: (a) if the lessor's inventory rejected the add
-            // (over weight), the item was orphaned; (b) RentalPart was
-            // stripped before the transfer was confirmed, so a failed
-            // add left the player holding an untagged-but-unowned
-            // weapon.
-            if (!renterInv.RemoveObject(rentalItem))
-            {
-                MessageLog.Add($"You can't release {rentalItem.GetDisplayName()} right now.");
-                return false;
-            }
-            if (!lessorInv.AddObject(rentalItem))
-            {
-                renterInv.AddObject(rentalItem);
-                MessageLog.Add($"{lessor.GetDisplayName()} can't accept that right now.");
-                return false;
-            }
+            if (!TryMoveLoan(renterInv, lessorInv, rentalItem, returning: true)) return false;
             rentalItem.RemovePart(rental);
 
             AddInk(renter, refund);
@@ -296,6 +256,48 @@ namespace CavesOfOoo.Core
                     });
             }
             return true;
+        }
+
+        private static bool TryMoveLoan(InventoryPart source, InventoryPart destination, Entity item, bool returning)
+        {
+            if (source == destination || destination.Objects.Contains(item)) return false;
+            var actor = source.ParentEntity;
+            using var action = ActionResolutionGuard.Enter();
+            var transaction = new InventoryTransaction();
+            try
+            {
+                if (!transaction.TryClaim(item, actor, returning ? "ReturnRental" : "RentItem")) return false;
+                if (returning && InventorySystem.IsEquipped(actor, item))
+                {
+                    var context = new InventoryContext(actor, actor.SpatialZone);
+                    if (!new UnequipCommand(item, emitSuccessMessage: false).Execute(context, transaction).Success)
+                    {
+                        MessageLog.Add($"You can't release {item.GetDisplayName()} right now.");
+                        return false;
+                    }
+                }
+
+                // Restore the original list position and owner even when recruitment
+                // has made the old load too heavy for a new purchase or return.
+                var beforeRemoval = InventoryTransferSnapshot.Capture(source, item);
+                transaction.Do(null, beforeRemoval.Restore);
+                if (!beforeRemoval.Apply(() => source.RemoveObject(item))) return false;
+
+                var beforeReceipt = InventoryTransferSnapshot.Capture(destination, item);
+                transaction.Do(null, beforeReceipt.Restore);
+                if (!beforeReceipt.Apply(() => destination.AddRetrievedObject(item)))
+                {
+                    MessageLog.Add(returning ? $"{destination.ParentEntity.GetDisplayName()} can't accept that right now."
+                        : $"You can't carry {item.GetDisplayName()}: too heavy!");
+                    return false;
+                }
+                transaction.Commit();
+                return true;
+            }
+            finally
+            {
+                if (!transaction.IsCommitted) transaction.Rollback();
+            }
         }
     }
 }

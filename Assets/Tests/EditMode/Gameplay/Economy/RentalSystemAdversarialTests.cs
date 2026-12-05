@@ -113,12 +113,21 @@ namespace CavesOfOoo.Tests
             var lessor = CreateLessor();
             var item = CreateRentalWeapon(value: 100);
             item.GetPart<PhysicsPart>().Weight = 50;
-            lessor.GetPart<InventoryPart>().AddObject(item);
+            var rack = lessor.GetPart<InventoryPart>();
+            var nextLoan = CreateRentalWeapon("OtherLoan");
+            Assert.True(rack.AddObject(item));
+            Assert.True(rack.AddObject(nextLoan));
+            rack.MaxWeight = 0;
+            renter.AddPart(new BrainPart());
+            lessor.AddPart(new BrainPart());
+            Assert.True(lessor.ApplyEffect(new RecruitedEffect(renter), renter));
 
             Assert.IsFalse(RentalSystem.TryRent(renter, lessor, item),
                 "Overweight renter must reject the rent.");
             Assert.That(lessor.GetPart<InventoryPart>().Objects, Has.Member(item),
                 "Item must roll back to lessor's inventory after AddObject failure.");
+            CollectionAssert.AreEqual(new[] { item, nextLoan }, rack.Objects);
+            Assert.AreSame(lessor, item.GetPart<PhysicsPart>().InInventory);
             Assert.That(renter.GetPart<InventoryPart>().Objects, Has.No.Member(item),
                 "Item must NOT be in renter's inventory.");
             Assert.AreEqual(1000, RentalSystem.GetInk(renter),

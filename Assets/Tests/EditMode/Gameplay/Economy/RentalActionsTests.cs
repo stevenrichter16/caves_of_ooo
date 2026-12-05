@@ -490,8 +490,9 @@ namespace CavesOfOoo.Tests
             Assert.That(RentalSystem.GetInk(player), Is.EqualTo(52));
         }
 
-        [Test]
-        public void TallyReturn_WhenRackFitsOneLoan_QuotesAndRefundsTheFirstLoanOnly()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TallyReturn_CapacityQuoteAndRefundFollowRecruitment(bool recruited)
         {
             var player = CreatePlayer(ink: 100);
             var lessor = CreateDialogueLessor(player);
@@ -503,24 +504,33 @@ namespace CavesOfOoo.Tests
             Assert.That(dagger.GetPart<RentalPart>().InkPaid, Is.EqualTo(21));
             Assert.That(spear.GetPart<RentalPart>().InkPaid, Is.EqualTo(11));
             rack.MaxWeight = InventoryPart.GetItemWeight(dagger);
+            if (recruited)
+            {
+                player.AddPart(new BrainPart());
+                Assert.True(lessor.ApplyEffect(new RecruitedEffect(player), player));
+            }
             int inkBeforeReturn = RentalSystem.GetInk(player);
 
             OpenQuartermaster(lessor, player, "Return");
 
             int returnChoice = FindChoice(choice => choice.GetAction("ReturnRentals") != null);
             string row = ConversationManager.VisibleChoices[returnChoice].Text;
-            Assert.That(row, Does.Match(@"(?i)\b1\s+(?:of|out of)\s+2\b"));
-            Assert.That(row, Does.Match(@"(?i)\b10\s+Ink\b"));
+            if (recruited)
+                Assert.That(row, Does.Match(@"(?i)\b1\s+(?:of|out of)\s+2\b"));
+            else
+                Assert.That(row, Does.Contain("Return 2 loans"));
+            int expectedRefund = recruited ? 10 : 15;
+            Assert.That(row, Does.Contain(expectedRefund + " Ink"));
             Assert.That(RentalSystem.GetInk(player), Is.EqualTo(inkBeforeReturn));
             Assert.That(rack.Objects, Is.Empty);
 
             Assert.That(ConversationManager.SelectChoice(returnChoice), Is.True);
 
-            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(inkBeforeReturn + 10));
-            Assert.That(rack.Objects, Is.EqualTo(new[] { dagger }));
+            Assert.That(RentalSystem.GetInk(player), Is.EqualTo(inkBeforeReturn + expectedRefund));
+            Assert.That(rack.Objects, Is.EqualTo(recruited ? new[] { dagger } : new[] { dagger, spear }));
             Assert.That(dagger.GetPart<RentalPart>(), Is.Null);
-            Assert.That(player.GetPart<InventoryPart>().Objects, Is.EqualTo(new[] { spear }));
-            Assert.That(spear.GetPart<RentalPart>()?.InkPaid, Is.EqualTo(11));
+            Assert.That(player.GetPart<InventoryPart>().Objects.Contains(spear), Is.EqualTo(recruited));
+            Assert.That(spear.HasPart<RentalPart>(), Is.EqualTo(recruited));
         }
 
         [Test]
