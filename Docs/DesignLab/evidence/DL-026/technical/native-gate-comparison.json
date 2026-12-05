@@ -1,0 +1,149 @@
+{
+  "prior_release": {
+    "xml": "delivery-final-52b4a6c35.xml.gz",
+    "case_count": 2001,
+    "outcomes": {
+      "Failed": 49,
+      "Inconclusive": 6,
+      "Passed": 1946
+    },
+    "duration_seconds": 246.85,
+    "start_utc": "2026-12-05 13:27:32Z",
+    "end_utc": "2026-12-05 13:31:39Z"
+  },
+  "first_candidate": {
+    "xml": "unity-431040ba9-gate-145720.xml.gz",
+    "case_count": 2874,
+    "outcomes": {
+      "Failed": 2,
+      "Inconclusive": 6,
+      "Passed": 2866
+    },
+    "duration_seconds": 325.19,
+    "start_utc": "2026-12-05 15:09:49Z",
+    "end_utc": "2026-12-05 15:15:14Z"
+  },
+  "final_focused_source": "687ca418abc060364b17d537d6b1602e85194675",
+  "final_focused": {
+    "xml": "unity-687ca418a-focus-151813.xml.gz",
+    "case_count": 817,
+    "outcomes": {
+      "Failed": 5,
+      "Passed": 812
+    },
+    "duration_seconds": 45.48,
+    "start_utc": "2026-12-05 15:20:35Z",
+    "end_utc": "2026-12-05 15:21:20Z"
+  },
+  "final_focused_fixtures": [
+    "CavesOfOoo.Tests.BarterDealTests",
+    "CavesOfOoo.Tests.BarterScreenTests",
+    "CavesOfOoo.Tests.CinderholdProjectConsignmentTests",
+    "CavesOfOoo.Tests.CinderholdPumpGalleryTests",
+    "CavesOfOoo.Tests.CinderholdSmithConsignmentTests",
+    "CavesOfOoo.Tests.CompanionGearTests",
+    "CavesOfOoo.Tests.CompanionManagementInputTests",
+    "CavesOfOoo.Tests.CompanionPackTests",
+    "CavesOfOoo.Tests.GameAuditNewGameSaveTests",
+    "CavesOfOoo.Tests.GantryCaravanConsignmentTests",
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests",
+    "CavesOfOoo.Tests.MerchantConsignmentTests",
+    "CavesOfOoo.Tests.ProvisionerConsignmentTests",
+    "CavesOfOoo.Tests.QuillholdConsignmentTests",
+    "CavesOfOoo.Tests.RegionalSituationAdversarialTests",
+    "CavesOfOoo.Tests.RegionalSituationWorldActionTests",
+    "CavesOfOoo.Tests.TradeLedgerPresentationTests",
+    "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests",
+    "CavesOfOoo.Tests.UsefulTraderRestockTests",
+    "CavesOfOoo.Tests.WeaponMerchantConsignmentTests"
+  ],
+  "missing_final_fixtures": [],
+  "first_gate_note": "The dense pack source is a partial InventoryLedgerInteractionTests class. The final gate selects its declared fixture.",
+  "baseline_comparison_method": "For each fully qualified baseline test, use the final focused result where that fixture was rerun, otherwise the retained broad result. One renamed independent-merchant restock test is listed below.",
+  "renamed_baseline_case": {
+    "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests.FullCapacityDoesNotDeleteSoldGoods": "CavesOfOoo.Tests.UsefulTraderRestockAdversarialTests.IndependentMerchantRestocksAboveConfiguredCapacityAndKeepsSoldGoods"
+  },
+  "baseline_cases_missing": [],
+  "baseline_counts_by_outcome": [
+    {
+      "prior": "Failed",
+      "latest": "Passed",
+      "count": 49
+    },
+    {
+      "prior": "Inconclusive",
+      "latest": "Inconclusive",
+      "count": 6
+    },
+    {
+      "prior": "Passed",
+      "latest": "Passed",
+      "count": 1946
+    }
+  ],
+  "union_of_cases_with_latest_results": 3194,
+  "latest_observed_outcomes": {
+    "Failed": 5,
+    "Inconclusive": 6,
+    "Passed": 3183
+  },
+  "nonpassing_latest": {
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Beating).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Grovelands).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Overwrit).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Sodden).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Spread).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Stump).WarmGroundResolutionDoesNotAllocate": {
+      "result": "Inconclusive",
+      "detail": "Allocation counter cannot detect positive control."
+    },
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsDistinctAdjacentFiniteThermalValuesNeverCollapseToOneKey": {
+      "result": "Failed",
+      "detail": "  Fixture must first qualify for grouping.\n  Expected: 1\n  But was:  2\n"
+    },
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsDoNotOverwritePhysicalStackCountAndDropOnlySelectedStack": {
+      "result": "Failed",
+      "detail": "  Expected: 1\n  But was:  2\n"
+    },
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsKeepEquippedOwnerSeparateAndSinglesCanSelectAnyMember": {
+      "result": "Failed",
+      "detail": "  Expected: 2\n  But was:  3\n"
+    },
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsOtherAuditedMatchingKindsAlsoShareRows(\"Dagger\")": {
+      "result": "Failed",
+      "detail": "  Dagger\n  Expected: 1\n  But was:  2\n"
+    },
+    "CavesOfOoo.Tests.InventoryLedgerInteractionTests.EveryPortableBlueprintAndStorageOwnerHasAnIcon": {
+      "result": "Failed",
+      "detail": "  Expected: <empty>\n  But was:  < \"CampGuard\", \"CampPumpIntake\", \"ClayFlask\", \"GleanersSaleBox\", \"GodRecipeBook\", \"TonicFlask\", \"WoodenHoe\", \"WritingInkVial\" >\n"
+    }
+  },
+  "additional_failure_comparison": {
+    "prior_source": "743dedd8d70370ff8d9ff4b5ac46dc12fc06f2d4",
+    "prior_exact_five_xml": "unity-743dedd8d-focus-152512.xml.gz",
+    "final_source": "687ca418abc060364b17d537d6b1602e85194675",
+    "same_failed_names_and_assertion_messages": [
+      "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsDistinctAdjacentFiniteThermalValuesNeverCollapseToOneKey",
+      "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsDoNotOverwritePhysicalStackCountAndDropOnlySelectedStack",
+      "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsKeepEquippedOwnerSeparateAndSinglesCanSelectAnyMember",
+      "CavesOfOoo.Tests.InventoryLedgerInteractionTests.CountedGroupsOtherAuditedMatchingKindsAlsoShareRows(\"Dagger\")",
+      "CavesOfOoo.Tests.InventoryLedgerInteractionTests.EveryPortableBlueprintAndStorageOwnerHasAnIcon"
+    ],
+    "interpretation": "NATIVE.md"
+  }
+}
