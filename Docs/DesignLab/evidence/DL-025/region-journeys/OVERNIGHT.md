@@ -1,6 +1,6 @@
 # Overnight builder checkpoint
 
-Updated December 5 at **3:50 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
+Updated December 5 at **3:58 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
 
 ## Where the work stands
 
@@ -17,6 +17,12 @@ Updated December 5 at **3:50 a.m. America/Chicago**. Checkpoint at **8:00 a.m. C
 3. The edition-2 seed-84 character’s first visit to the old western camp retained the text about the stile. The edition-3 seed-24 paper retained its western bearing in the inventory of the reader who had depleted the hive. Both were checked on `f22df4298` with fresh Continue. [Legacy ground](legacy-paper-final/view-004.png) · [Carried paper](spent-hive/view-004.png)
 4. The clean full native rerun completed with 1,566 passes, 49 inherited failures and six inconclusive results. All 1,603 prior case identities kept their prior result. All 18 added tests passed. Verified both app signatures, arm64/x86_64 slices and matching gameplay DLLs, then installed the final player. [Native XML](technical/paper-final-f22df4298.xml.gz)
 5. Birch freely returned to the southwest shop without a recap. Kess’s remarks about Theron led them to ask Nyla Vex about her buyers before stopping between the two at turn 560. [Return](PROVISIONS.md). Next handback is Rowan at 04:05 CST. The private Editor is configured from their real town save. Ask for recall before a frame.
+
+## Entry hint candidate
+
+On the corrected catalog build an unfamiliar traveler at 1024 × 768 saw the right amber/cyan relationship and moved onto the correct cell. They read the opening bracket and greater-than glyph as D, pressed D and walked back to Gantry. They then recovered and entered the fields. `3fb946e403c39ff6d05b46438246849e29c9cf98` spells out Shift+period in the shared keyboard chart hint and help. Both Mac candidates built. In the repeated native 1024 × 768 exercise on the new private binary, a different unfamiliar player moved west and entered the field on their first descent attempt. The full native suite runs in the independent clone. [Misread, wrong move and recovery](ENTERING.md)
+
+The reserved older travelers still use their exact characters. Rowan’s prepared marked Editor remains on `f22df4298` until handback. Then sync the verification Editor to `3fb946e40`, prepare fresh comparable Gantry starts on 84 and 137 and play both on the revised chart. Reserve a delayed continuation from those actual worlds. Early physical outings on `f22df4298` continue as recorded. The only new code changes how the period key is displayed. Use the existing setup generator with name “entry” and the two registered seeds. After the native suite, install the signed revised Desktop player.
 
 ## Design question during the break
 

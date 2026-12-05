@@ -1,0 +1,54 @@
+Directed narrow-window comparison on 3fb946e40, Classic edition-3 seed 84. Same starting save, game size 1024 × 768, inspected western cell and prompt as narrow-look. Different unfamiliar player. Coordinator sets up Look, then hands over. No coordinates or input sequence are supplied.
+Gameplay 3fb946e403c39ff6d05b46438246849e29c9cf98, private standalone, saved character cf8a243e2e74464a8588b678d9971449 at tick 110 in Overworld.7.8.0, 40/40 HP.
+
+2026-12-05T09:56:12.141+00:00
+Coordinator opens the chart at Gantry to set the starting situation.
+Keys requested: shift+comma
+Keys sent: shift+comma
+Frame view-001.png
+
+2026-12-05T09:56:13.368+00:00
+Coordinator opens Look without moving the traveler.
+Keys requested: l
+Keys sent: l
+Frame view-002.png
+
+2026-12-05T09:56:14.304+00:00
+Coordinator inspects the country to the west, leaving the traveler in town.
+Keys requested: left
+Keys sent: left
+Frame view-003.png
+
+2026-12-05T09:56:30.455+00:00
+Frame view-004.png
+
+2026-12-05T09:56:36.261+00:00
+I see the cyan cursor on [8,8] the Spread, with river, wetland, fields and road listed. Amber is one cell east of it. The log says to move onto a cell to enter it.
+
+2026-12-05T09:56:38.859+00:00
+I expect Escape to return me to travel at the amber cell so I can move west onto the Spread.
+Keys requested: escape
+
+2026-12-05T09:56:41.423+00:00
+I expect Esc to return me to travel at the amber cell so I can move west onto the Spread.
+Keys requested: esc
+Keys sent: esc
+Frame view-005.png
+
+2026-12-05T09:56:59.286+00:00
+I see Gantry village and You in travel. I expect Left to move the amber marker onto the cell that had the cyan outline.
+Keys requested: left
+Keys sent: left
+Frame view-006.png
+
+2026-12-05T09:57:08.205+00:00
+I reached [8,8] and see the Spread and You together, but Ground still says uncharted. The regional map offers Shift+Period to enter your cell, so I think I still need to go down to its ground.
+
+2026-12-05T09:57:10.632+00:00
+I expect Shift+Period to enter the cell under my feet and show its individual ground tiles.
+Keys requested: shift+period
+Keys sent: shift+period
+Frame view-007.png
+
+2026-12-05T09:57:17.259+00:00
+I am stopping here. The region map became a field with rows of crops to my left and water and reeds to my right. Focus says [40,12] You and Contents: grass, you. I believe I am standing on the ground of the [8,8] cell I selected.

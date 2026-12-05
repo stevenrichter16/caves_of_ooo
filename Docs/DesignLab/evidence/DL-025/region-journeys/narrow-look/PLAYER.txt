@@ -1,0 +1,63 @@
+Directed narrow-window exercise, different unfamiliar simulated traveler. Actual f22df4298 seed-84 edition-3 Gantry start. The coordinator set the private game to 1024 × 768 and opened Look on the neighboring western cell, without moving the traveler. The guest is given a purpose and the ordinary starting frame, no directions, coordinates, or movement solution.
+Gameplay f22df42987a018606979f886774843d3371aee3e, private standalone, saved character cf8a243e2e74464a8588b678d9971449 at tick 110 in Overworld.7.8.0, 40/40 HP.
+
+2026-12-05T09:51:40.134+00:00
+Coordinator opens the chart at Gantry to set the starting situation.
+Keys requested: shift+comma
+Keys sent: shift+comma
+Frame view-001.png
+
+2026-12-05T09:51:41.033+00:00
+Coordinator opens Look without moving the traveler.
+Keys requested: l
+Keys sent: l
+Frame view-002.png
+
+2026-12-05T09:51:41.870+00:00
+Coordinator inspects the country to the west, leaving the traveler in town.
+Keys requested: left
+Keys sent: left
+Frame view-003.png
+
+2026-12-05T09:52:02.486+00:00
+Frame view-004.png
+
+2026-12-05T09:52:08.790+00:00
+I see a cyan outline on [8,8] the Spread. I think the amber square just to its right is me. The log says Esc returns to travel and to move onto a cell to enter it.
+
+2026-12-05T09:52:11.151+00:00
+I expect Esc to leave the cyan cursor and let me travel from the amber square.
+Keys requested: escape
+
+2026-12-05T09:52:13.419+00:00
+I expect Esc to put me in travel mode on the amber square.
+Keys requested: esc
+Keys sent: esc
+Frame view-005.png
+
+2026-12-05T09:52:20.737+00:00
+I am back at Gantry village on the amber square. I expect one left arrow to take me to the Spread cell I had outlined.
+Keys requested: left
+Keys sent: left
+Frame view-006.png
+
+2026-12-05T09:52:28.110+00:00
+I see the same terrain list as before and Contents says the Spread, You. Ground still says uncharted. The sidebar says D enters my cell, so I expect D to put me on the ground.
+Keys requested: d
+Keys sent: d
+Frame view-007.png
+
+2026-12-05T09:52:34.528+00:00
+D moved me back to Gantry village. I expect left to get me back to the place I want. Then I will try the other Enter your cell key.
+Keys requested: left
+Keys sent: left
+Frame view-008.png
+
+2026-12-05T09:52:40.830+00:00
+I expect Shift+period to enter the cell with river and wetland under my amber marker.
+Keys requested: shift+.
+Keys sent: shift+.
+Frame view-009.png
+
+2026-12-05T09:52:47.654+00:00
+I am stopping here. Shift+period opened a close-up with a yellow person in grass between rows of fields and water. Focus says [40,12] You and Contents: grass, you. I had matched the target terrain list and square before entering, and now I see the same kinds of terrain up close.
