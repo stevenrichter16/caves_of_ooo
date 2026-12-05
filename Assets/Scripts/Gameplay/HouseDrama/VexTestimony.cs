@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
                 && person.HasTag("Creature") && WorldResourceActions.ActorCurrent(person, zone);
         }
 
-        private static string Household(HouseDramaPart speaker)
+        internal static string Household(HouseDramaPart speaker)
         {
             if (speaker == null) return null;
             if (!string.IsNullOrEmpty(speaker.HomeZone)) return speaker.HomeZone;

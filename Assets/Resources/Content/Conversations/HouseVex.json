@@ -13,6 +13,11 @@
               "Target": "CraftExplain"
             },
             {
+              "Text": "Who here keeps an account of the sound by the water?",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "house-referral" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "house-referral" }]
+            },
+            {
               "Text": "You carry yourself like a man waiting for bad news.",
               "Target": "TheronWeight",
               "Predicates": [
@@ -771,6 +776,11 @@
             {
               "Text": "You handle all of House Vex's shipments?",
               "Target": "Deflects"
+            },
+            {
+              "Text": "Who here keeps an account of the sound by the water?",
+              "Predicates": [{ "Key": "IfSillSoundDialogue", "Value": "house-referral" }],
+              "Actions": [{ "Key": "SillSoundDialogue", "Value": "house-referral" }]
             },
             {
               "Text": "You seal those crates like you're angry at them.",

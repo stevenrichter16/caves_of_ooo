@@ -30,6 +30,20 @@ namespace CavesOfOoo.Core
                     && (part.ConversationID == "Elder_1" || part.ConversationID == "Elder_Well_1")
                     && (topic == "elder" ? node == "Start" : node == "SillRiverStory" && ScribeToVisit(player, zone, manager) != null);
 
+            if (topic == "house-referral")
+            {
+                var house = speaker.GetPart<HouseDramaPart>();
+                if (node != "Start" || house?.DramaID != "Vex" || house.ParentEntity != speaker || house.IsTravelling
+                    || !((speaker.BlueprintName, house.NpcId, house.NpcRole, part.ConversationID) is
+                        ("Elder", "theron", "DiminishedHead", "Drama_Vex_DiminishedHead") or
+                        ("Scribe", "sael", "SilencedHelper", "Drama_Vex_SilencedHelper"))
+                    || !HouseWitnessDirections.IsResident(speaker, zone) || VexTestimony.Household(house) != zone.ZoneID)
+                    return false;
+                var scribe = ScribeToVisit(player, zone, manager);
+                return scribe != null && (heardAtSill && SillSoundAccount.CanBegin(player)
+                    || SillSoundAccount.IsOpenFor(player, scribe) || SillSoundAccount.IsFiledWith(player, scribe));
+            }
+
             if (part.ConversationID != "Scribe_1" || CivilianAidPart.FindSillScribe(zone, manager) != speaker) return false;
             return topic switch
             {
@@ -55,6 +69,7 @@ namespace CavesOfOoo.Core
                         Actions = new List<ConversationParam> { new ConversationParam { Key = "SillSoundDialogue", Value = "scribe-directions" } } });
                     Show(story);
                     break;
+                case "house-referral":
                 case "scribe-directions":
                     var town = speaker.SpatialZone;
                     var scribe = ScribeToVisit(player, town, WorldLocationContext.For(town));
@@ -98,13 +113,13 @@ namespace CavesOfOoo.Core
             return SecondExplorationActions.Live(scribe) && !FactionManager.IsHostile(scribe, player) ? scribe : null;
         }
 
-        private static string Directions(Entity elder, Entity scribe, Zone zone)
+        private static string Directions(Entity speaker, Entity scribe, Zone zone)
         {
             string lead = "Ask " + scribe.GetProperty("LocalPersonalName") + ", our scribe. ";
             var cell = zone.GetEntityCell(scribe);
-            if (HouseDramaPart.CanWitness(elder, scribe, cell))
+            if (HouseDramaPart.CanWitness(speaker, scribe, cell))
             {
-                var here = zone.GetEntityCell(elder);
+                var here = zone.GetEntityCell(speaker);
                 return lead + (cell == here ? "Right here with us." : "I can see the scribe " + SoundingRodPart.Bearing(cell.X - here.X, cell.Y - here.Y) + " of here.");
             }
             var home = scribe.GetPart<BrainPart>();

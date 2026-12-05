@@ -297,6 +297,49 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(-1, Row("read"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AnAwayTravelersPromiseRetainsTheOriginalScribeWhenSillWouldOtherwiseUnload(bool promise)
+        {
+            // The archived seed-65 opening also has a settling deposit that keeps its
+            // zone alive. Isolate an older town graph with just the real resident.
+            Assert.True(town.RemoveEntity(scribe));
+            manager = OverworldZoneManager.CreateDetached(factory, 65, false);
+            town = new Zone(WorldMap.StartingZoneID);
+            Assert.True(town.AddEntity(scribe, 20, 12));
+            manager.SetActiveZone(town);
+            SettlementRuntime.ActiveZone = town;
+            NarrativeStatePart.Current.SetFact("sill_sari_heard", 1);
+            Visit(scribe);
+            Choose("offer");
+            if (promise) Choose("begin");
+            else Back();
+            ConversationManager.EndConversation();
+
+            var away = new Zone("Overworld.11.10.0");
+            Assert.True(town.RemoveEntity(player));
+            Assert.True(away.AddEntity(player, 40, 12));
+            manager.SetActiveZone(away);
+            SettlementRuntime.ActiveZone = away;
+            // Fetching a village after its temporary purification lapses normally
+            // evicts it and generates a new graph on the player's return.
+            var well = manager.SettlementManager.GetSite(town.ZoneID, SettlementSiteDefinitions.MainWellSiteId);
+            well.Stage = RepairStage.TemporarilyPurified;
+            well.RelapseAtTurn = 10;
+            manager.SetTurnProvider(() => 11);
+            var returned = manager.GetZone(town.ZoneID);
+            Assert.NotNull(returned);
+            Assert.AreEqual(RepairStage.Fouled, well.Stage);
+            Assert.AreEqual(promise, ReferenceEquals(town, returned));
+            if (!promise) return;
+
+            manager.SetActiveZone(returned);
+            SettlementRuntime.ActiveZone = returned;
+            Visit(scribe);
+            Choose("waiting");
+            Assert.AreEqual("SoundWaiting", ConversationManager.CurrentNode.ID);
+        }
+
         [TestCase("Elder_Well_1")]
         [TestCase("Elder_1")]
         public void ElderGivesTheRiverVersionAndNamesOnlyAPresentLocalScribe(string conversation)
