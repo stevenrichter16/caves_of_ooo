@@ -1,0 +1,12 @@
+Reviewed: cd13ef87b499a9f584a9cf786c4c0b138dee9403
+Input: Docs/DesignLab/evidence/DL-025/region-journeys/bank-replay/seed-137/73603f12f4e844639d1e6e620afd5a9f/Quick.sav.gz
+Archive sha256: 3f884fad2fda73e8128a4b8458d375adcbd329859d40da30e895e46b4714bea5
+Process exit: 0
+[Log] [HouseDramaLoader] Loaded 2 drama(s).
+[Log] [HouseDramaRuntime] Drama 'Thresker' activated.
+Turn=110; ActiveZone=Overworld.7.8.0; ActiveDrama=Thresker
+Progress capsule present=False
+Saved cast Overworld.7.8.0, Gantry, visited=False: Thresker/petra#7106, Thresker/corvin#7101, Thresker/holt#7119, Thresker/maren#7109
+Thresker: all 4 witness sets match authored initial facts=True, all 4 pressure points initial/pathless=True, closed paths=0, corruption=0
+Vex: all 4 witness sets match authored initial facts=True, all 4 pressure points initial/pathless=True, closed paths=0, corruption=0
+New-format traveler testimony receipts=0

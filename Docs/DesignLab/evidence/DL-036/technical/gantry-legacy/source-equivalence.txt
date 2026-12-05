@@ -1,0 +1,9 @@
+Reviewed revision cd13ef87b499a9f584a9cf786c4c0b138dee9403
+Managed runtime uses the compiled 848282b37 production sources for the house loader and save reader; Unity APIs use headless stubs. No save was written by the probe.
+Assets/Scripts/Gameplay/HouseDrama/HouseDramaLoader.cs PDB SHA256 713d387cf8f03bcf403ee792be610d8ece62d0a305918360e06e1b93d20abeae; final source identical.
+Assets/Scripts/Gameplay/HouseDrama/HouseDramaPart.cs PDB SHA256 415a8c113dc6bf14f1ffc0b36d5e87a2d16eddf9c58138dc7e599f58b1f99e0f; final source identical.
+Assets/Scripts/Gameplay/HouseDrama/HouseDramaRuntime.cs PDB SHA256 474230dae8b3cc742976731251e37400057d613fa228d2ca3368a5db737334e9; final source identical.
+Assets/Scripts/Gameplay/HouseDrama/HouseDramaRuntime.Persistence.cs PDB SHA256 0eef634dd34ef7021871b7e047f63162b739c0705a817f1f31a29b67b7a7655b; Restore and all later recovery helpers identical through EOF. SHA256 9de78c46fd5e29202debf8c43ed0ecf65dfccfdc0d804b62e21e5f7145e6f4b5. Only BindForSave changed.
+Assets/Scripts/Gameplay/Save/SaveSystem.cs PDB SHA256 cca7a72b3276f0ae4541ef1a9813ffb646da31094fab3d9cdf33953724be243d; final source identical.
+Gantry published blob, working original and read-only copy SHA256 3f884fad2fda73e8128a4b8458d375adcbd329859d40da30e895e46b4714bea5
+Runtime DLL SHA256 a371e3c424850d24beb5fd5aa2d34509db35b3090afa9f639dcdaa201b40722e
