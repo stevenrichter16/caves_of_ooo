@@ -11,7 +11,7 @@ The owner’s click-open build is **Caves of Ooo Wilderness Pilot.app** on the D
 3. Launch **Caves of Ooo Wilderness Pilot.app** from the test account and choose **Continue (C)**. You should be in Gantry, turn 150 at 40/40 HP, carrying an empty waterskin. For the other seed use another empty test profile.
 4. From the surface, Shift+comma opens the regional chart. L inspects, Shift+T finds towns, V opens the compact world and Shift+V the full terrain chart. Esc returns to travel. Move the amber traveler onto the desired cell, then Shift+period enters it. F5 saves; after quitting, Continue restores the same character.
 
-The private play stations use separate product identities. [The successful resize and controls check on the preceding package](../WINDOW.md)
+The private play stations use separate product identities. [Release identity and native results](../technical/README.md#the-smiths-capacity-receipt) · [Resize and controls check on the preceding package](../WINDOW.md)
 
 | Seed | The Spread | Full terrain world | Western neighbor | Northern neighbor | Ground |
 |---|---|---|---|---|---|
