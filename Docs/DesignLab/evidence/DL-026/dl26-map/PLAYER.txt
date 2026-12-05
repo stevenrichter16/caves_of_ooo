@@ -1,0 +1,47 @@
+Directed native presentation check, cfb9806a2. Cinderhold, seed 84. Compare occupied and inspected cells together and apart in the regional and world views, using the chart controls.
+
+2026-12-05T14:54:42+00:00
+I will open the chart where I stand.
+Keys: LeftShift+Comma
+Frame: view-001.png
+
+2026-12-05T14:54:58+00:00
+L should put the inspected cell on me. I will look for both colors.
+Keys: L
+Frame: view-002.png
+
+2026-12-05T14:55:00+00:00
+I will move the inspection east. My occupied square should stay where it was.
+Keys: RightArrow
+Frame: view-003.png
+
+2026-12-05T14:55:01+00:00
+I will go back to travel, then open the compact world chart and check the same colors.
+Keys: Escape V L
+Frame: view-004.png
+
+2026-12-05T14:55:39+00:00
+I will inspect the cell west in compact view and compare it with my own.
+Keys: LeftArrow
+Frame: view-005.png
+
+2026-12-05T14:55:41+00:00
+Return to the regional chart and move the cursor west, inside the region.
+Keys: Escape V L LeftArrow
+Frame: view-006.png
+
+2026-12-05T14:55:44+00:00
+I will use the full-world view in Look and check whether the yellow mark stays away from my position.
+Keys: Escape LeftShift+V L LeftArrow
+Frame: view-007.png
+
+2026-12-05T14:56:02+00:00
+I can see the cyan border on Cinderhold and the yellow border to its west. Moving east on the regional edge initially left both marks together. Moving west gave me two distinct cells.
+I will check Help from Look.
+Keys: F1
+Frame: view-008.png
+
+2026-12-05T14:56:17+00:00
+I will leave Look and enter my own cell. I expect to land in Cinderhold.
+Keys: Escape Escape LeftShift+Period
+Frame: view-009.png
