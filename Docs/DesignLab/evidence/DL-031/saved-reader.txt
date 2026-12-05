@@ -1,0 +1,10 @@
+Fallow, read-only verification of the cached archive
+Game c3932df3dcaa4e8f99497d1fcd526bc3, seed 137, generation edition 3.
+
+At Cinderhold turn 670 (24,17), and the Turnbank fields turn 1790 (12,11), the same physical copy #14508 belongs to player #2730. Its blueprint is Codex06; its ReadableDocumentPart identifies codex-06. The inventory backlink matches the carried owner. The recorded document_read.codex-06 flag is 1. Actual name: copy of Standard contract of carriage (short form). Both saves contain 50 drams, 40/40 HP, an equipped dagger, a God Recipe Book, a watering grimoire, four gladroot seeds, two tonics and two dried meat. Planting reduced the two emberwheat seeds to one by turn 1790.
+
+In the already-cached Tally at 1790, Concord quartermaster Rennel Rosset #16808 at (12,3) uses Quartermaster_1, and Istren Drav #16838 at (19,5) is a Concord scribe using Scribe_1. A second scribe #16905 at (53,19) is a Villager with a family conversation. The physical book is not a grimoire the copy service will reproduce. The registered carriage posts are at Cinderhold and the Last Counter, not at Tally. Ordinary sale value in the archived state was two drams. The carrier could take the unsigned form as merchandise under its real shipping terms (three drams to ship this stack); possession is not a consignment. No shipment is recorded.
+
+This was a managed/source inspection of archived data by an independent engineering agent, not player observation. No towns generated, no changes to either file. Gzip digests:
+turn 670  593ed474105ec4e2ed64d6c4d0a384599407772cffe82ebab4d68e72f58e77a6
+turn 1790 a4ccad21d24562394ad5c7b9ec27ed351e5031271039ae38a3c10716e68c1ffa
