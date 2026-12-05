@@ -1,7 +1,6 @@
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using CavesOfOoo.Core;
-using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Tests
 {
@@ -31,26 +30,10 @@ namespace CavesOfOoo.Tests
             LogAssert.ignoreFailingMessages = true;
         }
 
-        private const string MinimalBlueprintsJson = @"{
-          ""Objects"": [
-            { ""Name"": ""Wall"", ""Parts"": [{ ""Name"": ""Physics"", ""Params"": [{ ""Key"": ""Solid"", ""Value"": ""true"" }]},{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""#"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Solid"", ""Value"": """" },{ ""Key"": ""Wall"", ""Value"": """" }] },
-            { ""Name"": ""Floor"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""."" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Terrain"", ""Value"": """" }] },
-            { ""Name"": ""StoneFloor"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""."" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Terrain"", ""Value"": """" }] },
-            { ""Name"": ""StoneWall"", ""Parts"": [{ ""Name"": ""Physics"", ""Params"": [{ ""Key"": ""Solid"", ""Value"": ""true"" }]},{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""#"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Solid"", ""Value"": """" },{ ""Key"": ""Wall"", ""Value"": """" }] },
-            { ""Name"": ""Rubble"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": "","" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Terrain"", ""Value"": """" }] },
-            { ""Name"": ""StairsDown"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": "">"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""StairsDown"", ""Value"": """" }] },
-            { ""Name"": ""StairsUp"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""<"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""StairsUp"", ""Value"": """" }] },
-            { ""Name"": ""SolidEarth"", ""Parts"": [{ ""Name"": ""Physics"", ""Params"": [{ ""Key"": ""Solid"", ""Value"": ""true"" }]},{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""#"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Solid"", ""Value"": """" },{ ""Key"": ""Wall"", ""Value"": """" }] },
-            { ""Name"": ""SandstoneWall"", ""Parts"": [{ ""Name"": ""Physics"", ""Params"": [{ ""Key"": ""Solid"", ""Value"": ""true"" }]},{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""#"" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Solid"", ""Value"": """" },{ ""Key"": ""Wall"", ""Value"": """" }] },
-            { ""Name"": ""SandstoneFloor"", ""Parts"": [{ ""Name"": ""Render"", ""Params"": [{ ""Key"": ""RenderString"", ""Value"": ""."" }]}], ""Stats"": [], ""Tags"": [{ ""Key"": ""Terrain"", ""Value"": """" }] }
-          ]
-        }";
-
         private static OverworldZoneManager NewZoneManager(int seed = 42)
         {
-            var factory = new EntityFactory();
-            factory.LoadBlueprints(MinimalBlueprintsJson);
-            return new OverworldZoneManager(factory, worldSeed: seed);
+            // Descending must generate the same uncached Sill ground as a new game.
+            return OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(), seed, true);
         }
 
         private static Entity MakePlayer()
