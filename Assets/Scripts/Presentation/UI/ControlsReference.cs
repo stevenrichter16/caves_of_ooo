@@ -21,12 +21,12 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "The detailed map shows up to three terrain marks per cell. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. The marks describe the whole cell. Find the banks, paths and rows on foot.";
+        private const string MapLegend = "The regional chart joins the surface chunks of your region. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Up to three terrain marks summarize each chunk. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. The marks describe the whole cell. Find the banks, paths and rows on foot.";
         private const string WalkMap = "Amber = you. Arrows move.\n[> / Shift+.] Enter your cell\n";
         private const string ReadMap = "Up to 3 marks. [L] All terrain";
         private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";
-        private const string RoofMap = "Roof = village    [V] Compact";
-        private const string CompactMap = "! = village     [V] Detailed";
+        private const string RoofMap = "Roof = village    [V] Overworld";
+        private const string CompactMap = "! = village     [V] Region";
 
         internal static string ChartHint(bool looking, bool compact, bool controller, bool surveyed)
         {
@@ -34,15 +34,15 @@ namespace CavesOfOoo.Rendering
             {
                 if (looking) return "Move cyan cursor with stick.\n[B] Back to travel";
                 const string padWalk = "Amber = you. LS + RT move. D-pad down enters your cell.\n";
-                if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: detail.";
+                if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: region.";
                 return surveyed
-                    ? padWalk + "Roof = village. Up to 3 marks. Right stick: full terrain.\nLT + D-pad right: overview."
-                    : padWalk + "Roof = village. Right stick: Look.\nLT + D-pad right: overview.";
+                    ? padWalk + "Roof = village. Up to 3 marks. Right stick: full terrain.\nLT + D-pad right: overworld."
+                    : padWalk + "Roof = village. Right stick: Look.\nLT + D-pad right: overworld.";
             }
             if (looking)
             {
                 if (compact) return CursorMap + CompactMap;
-                return surveyed ? CursorMap + RoofMap + "\nSmall patches may also occur." : CursorMap + RoofMap;
+                return surveyed ? CursorMap + RoofMap + "\nBright ground = explored." : CursorMap + RoofMap;
             }
             if (compact) return WalkMap + CompactMap + "\n[L] Inspect a cell";
             return surveyed ? WalkMap + RoofMap + "\n" + ReadMap : WalkMap + RoofMap + "\n[L] Inspect a cell";
@@ -56,7 +56,7 @@ namespace CavesOfOoo.Rendering
             new Row("C", "interact / talk (pick a direction)"),
             new Row("G / ,", "pick up what's underfoot"),
             new Row("L", "look mode: move the cursor, Enter for actions, Esc to return"),
-            new Row("V (world map)", "switch between the detailed chart and compact overview. L inspects terrain and remembered places"),
+            new Row("V (world map)", "switch between the regional chart and full overworld. L inspects terrain and remembered places"),
             new Row("Page Up / Page Down", "world zoom in/out (Mac: Fn+Up/Down; flat pixels: 1x-4x)"),
             new Row("X", "skills (spend skill points)"),
             new Row("M", "ability manager (bind abilities to slots)"),

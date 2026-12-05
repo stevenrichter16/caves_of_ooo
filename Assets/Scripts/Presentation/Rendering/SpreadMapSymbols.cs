@@ -47,6 +47,12 @@ namespace CavesOfOoo.Rendering
         private readonly TilemapRenderer worldBackground;
         private readonly int previousBackgroundOrder;
         private readonly Dictionary<(BiomeType, int, bool), Tile> grounds = new Dictionary<(BiomeType, int, bool), Tile>();
+        private readonly Tilemap outsideRegion;
+        private readonly Dictionary<(Zone, bool), Tile> exploredGrounds = new Dictionary<(Zone, bool), Tile>();
+        private WorldMap sheetWorld;
+        private BiomeType sheetBiome;
+        private Vector3 sheetPitch;
+        private Tile margin;
         private SpriteRenderer traveler;
 
         public SpreadMapSymbols(Tilemap main, Tilemap background)
@@ -55,6 +61,7 @@ namespace CavesOfOoo.Rendering
             previousBackgroundOrder = worldBackground != null ? worldBackground.sortingOrder : -1;
             layer = AddLayer(main, "Regional map symbols", 4);
             paper = AddLayer(main, "World map paper", -1);
+            outsideRegion = AddLayer(main, "Outside regional sheet", 6);
         }
 
         private static Tilemap AddLayer(Tilemap main, string name, int order)
@@ -80,20 +87,34 @@ namespace CavesOfOoo.Rendering
                 worldBackground.sortingOrder = visible ? paper.GetComponent<TilemapRenderer>().sortingOrder - 1 : previousBackgroundOrder;
             if (layer.gameObject.activeSelf != visible) layer.gameObject.SetActive(visible);
             if (paper.gameObject.activeSelf != visible) paper.gameObject.SetActive(visible);
+            if (outsideRegion.gameObject.activeSelf != visible) outsideRegion.gameObject.SetActive(visible);
         }
 
-        public void Paint(Zone zone, WorldMap map)
+        public void Paint(Zone zone, WorldMap map, Entity player)
         {
+            var occupied = player == null ? null : zone.GetEntityCell(player);
+            if (occupied == null) return;
+            var (px, py) = WorldMap.ZoneCellToWorldCell(occupied.X, occupied.Y);
+            if (px < 0) return;
+            var region = map.GetBiome(px, py);
+            var manager = WorldLocationContext.For(zone);
             layer.ClearAllTiles();
             paper.ClearAllTiles();
             var size = layer.layoutGrid.cellSize;
             var matrix = Matrix4x4.Scale(new Vector3(size.x, size.y * TileWidth / TileHeight, 1f));
+            if (sheetWorld != map || sheetBiome != region || sheetPitch != size)
+            {
+                PaintMargin(map, region, matrix);
+                sheetWorld = map;
+                sheetBiome = region;
+                sheetPitch = size;
+            }
             for (int wy = 0; wy < WorldMap.Height; wy++)
                 for (int wx = 0; wx < WorldMap.Width; wx++)
                 {
                     var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
                     var cell = zone.GetCell(x, y);
-                    if (cell?.IsVisible != true || !cell.Explored) continue;
+                    if (map.GetBiome(wx, wy) != region || cell?.IsVisible != true || !cell.Explored) continue;
                     var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
                     var biome = map.GetBiome(wx, wy);
                     int variant = (wx + 3 * wy) & 1;
@@ -101,6 +122,13 @@ namespace CavesOfOoo.Rendering
                     var key = (biome, variant, village);
                     if (!grounds.TryGetValue(key, out var ground))
                         grounds.Add(key, ground = MakePaper(biome, variant, village));
+                    if (manager.CachedZones.TryGetValue(WorldMap.ToZoneID(wx, wy, 0), out var surface))
+                    {
+                        var surveyed = (surface, village);
+                        if (!exploredGrounds.TryGetValue(surveyed, out var drawing))
+                            exploredGrounds.Add(surveyed, drawing = MakePaper(biome, variant, village, surface));
+                        ground = drawing;
+                    }
                     paper.SetTile(pos, ground);
                     paper.SetTransformMatrix(pos, matrix);
                     var factors = map.SpreadGeography?.At(wx, wy)?.MapFeatures ?? SpreadTerrainFeature.None;
@@ -110,6 +138,33 @@ namespace CavesOfOoo.Rendering
                     layer.SetTile(pos, tile);
                     layer.SetTransformMatrix(pos, matrix);
                 }
+        }
+
+        private void PaintMargin(WorldMap map, BiomeType biome, Matrix4x4 scale)
+        {
+            if (margin == null)
+            {
+                var pixels = new Color32[TileWidth * TileHeight];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(13, 19, 22, 255);
+                margin = MakeTile(pixels);
+            }
+            outsideRegion.ClearAllTiles();
+            for (int y = 0; y < Zone.Height; y++)
+                for (int x = 0; x < Zone.Width; x++)
+                {
+                    var (wx, wy) = WorldMap.ZoneCellToWorldCell(x, y);
+                    if (wx >= 0 && map.GetBiome(wx, wy) == biome) continue;
+                    var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
+                    outsideRegion.SetTile(pos, margin);
+                    outsideRegion.SetTransformMatrix(pos, scale);
+                }
+        }
+
+        public void ClearGroundDrawings()
+        {
+            foreach (var tile in exploredGrounds.Values) ReleaseTile(tile);
+            exploredGrounds.Clear();
+            sheetWorld = null;
         }
 
         // Only the position is drawn for the traveler. Keep the actual surface
@@ -131,6 +186,9 @@ namespace CavesOfOoo.Rendering
                 if (traveler != null) traveler.enabled = false;
                 return;
             }
+            var (wx, wy) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
+            if (wx >= 0 && sheetWorld != null && sheetWorld.GetBiome(wx, wy) != sheetBiome)
+                Paint(zone, sheetWorld, player);
             if (traveler == null)
             {
                 var go = new GameObject("Traveler cell");
@@ -175,9 +233,9 @@ namespace CavesOfOoo.Rendering
             return MakeSprite(pixels, TileWidth, TileHeight, TileWidth);
         }
 
-        // The backdrop is a cartographic hatch for a whole biome. Its strokes
-        // deliberately do not trace any river, road or stand of local trees.
-        private static Tile MakePaper(BiomeType biome, int variant, bool village)
+        // Unexplored ground retains the region hatch. The only spatial detail
+        // comes from explored cells of the saved surface chunk, north at the top.
+        private static Tile MakePaper(BiomeType biome, int variant, bool village, Zone surface = null)
         {
             Color32 fill;
             int hatch;
@@ -210,6 +268,23 @@ namespace CavesOfOoo.Rendering
                     }
                     pixels[y * TileWidth + x] = x < 2 || y < 2 ? ruling : hatchInk ? grain : fill;
                 }
+            if (surface != null)
+            {
+                for (int y = 0; y < Zone.Height; y++)
+                    for (int x = 0; x < Zone.Width; x++)
+                    {
+                        var cell = surface.GetCell(x, y);
+                        if (!cell.Explored) continue;
+                        Color32 ink = SurfaceInk(cell, fill);
+                        // Each of the 80 × 25 samples owns a rectangle; no local
+                        // tile is skipped, including both sides of a shared edge.
+                        int top = TileHeight - y * TileHeight / Zone.Height;
+                        int bottom = TileHeight - (y + 1) * TileHeight / Zone.Height;
+                        for (int row = bottom; row < top; row++)
+                            for (int col = x * TileWidth / Zone.Width; col < (x + 1) * TileWidth / Zone.Width; col++)
+                                pixels[row * TileWidth + col] = ink;
+                    }
+            }
             if (village)
             {
                 // A lit gable behind the public village glyph remains readable on
@@ -230,6 +305,35 @@ namespace CavesOfOoo.Rendering
                             }
             }
             return MakeTile(pixels);
+        }
+
+        private static Color32 SurfaceInk(Cell cell, Color32 land)
+        {
+            // Only durable terrain belongs on this sheet. Actors, cargo, loot,
+            // points of interest and harvesting state never select an ink.
+            Color32 ink = Color32.Lerp(land, new Color32(179, 186, 137, 255), .47f);
+            if (cell.IsInterior) ink = new Color32(160, 146, 121, 255);
+            foreach (var obj in cell.Objects)
+            {
+                if (obj.GetPart<RenderPart>()?.Visible != true || obj.HasTag("Creature") || obj.HasTag("Item")) continue;
+                switch (obj.BlueprintName)
+                {
+                    case "RoadStone": return new Color32(214, 186, 130, 255);
+                    case "WaterPuddle": case "DeepWater": case "ShallowWater": return new Color32(80, 157, 184, 255);
+                    case "Reeds": return new Color32(86, 142, 124, 255);
+                    case "Tree": case "Hedge": return new Color32(52, 112, 65, 255);
+                    case "CropRow": case "FlowerField": return new Color32(178, 161, 81, 255);
+                    case "StoneFloor": ink = new Color32(155, 150, 132, 255); break;
+                    case "Sand": ink = new Color32(187, 164, 111, 255); break;
+                }
+                if (obj.HasTag("Wall")) return new Color32(110, 110, 109, 255);
+            }
+            var state = cell.ParentZone.TileState.Get(cell.X, cell.Y);
+            if (state != null)
+                foreach (var coating in state.Coatings)
+                    if (coating.Id == "water" && coating.Turns == ZoneTileState.Permanent)
+                        return new Color32(86, 142, 124, 255);
+            return ink;
         }
 
         private static Tile MakeSigns(SpreadTerrainFeature factors)
@@ -293,6 +397,9 @@ namespace CavesOfOoo.Rendering
                 Release(ground.sprite);
                 Release(ground);
             }
+            ClearGroundDrawings();
+            if (margin != null) ReleaseTile(margin);
+            if (outsideRegion != null) Release(outsideRegion.gameObject);
             if (worldBackground != null) worldBackground.sortingOrder = previousBackgroundOrder;
             if (traveler != null)
             {
@@ -302,6 +409,13 @@ namespace CavesOfOoo.Rendering
             }
             if (layer != null) Release(layer.gameObject);
             if (paper != null) Release(paper.gameObject);
+        }
+
+        private static void ReleaseTile(Tile tile)
+        {
+            Release(tile.sprite.texture);
+            Release(tile.sprite);
+            Release(tile);
         }
 
         private static void Release(Object asset)

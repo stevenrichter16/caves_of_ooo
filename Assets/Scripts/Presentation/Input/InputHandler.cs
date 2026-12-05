@@ -443,6 +443,8 @@ namespace CavesOfOoo.Rendering
 
         private string _travelHintZoneID;
         private bool _travelHintSurface;
+        private BiomeType _regionHintBiome;
+        private string _regionHintBody, _regionHint;
 
         public string QueryTravelHint(Zone zone, Entity actor)
         {
@@ -451,8 +453,22 @@ namespace CavesOfOoo.Rendering
             bool looking = _inputState == InputState.LookMode;
             bool controller = NativeGamepadInput.IsConnected;
             if (Core.WorldMap.IsWorldMapZoneID(zone.ZoneID))
-                return ControlsReference.ChartHint(looking, CameraFollow?.MapOverview == true, controller,
-                    (WorldLocationContext.For(zone)?.WorldMap?.SpreadGeographyVersion ?? 0) > 0);
+            {
+                var map = WorldLocationContext.For(zone)?.WorldMap;
+                bool overview = CameraFollow?.MapOverview == true;
+                string hint = ControlsReference.ChartHint(looking, overview, controller, (map?.SpreadGeographyVersion ?? 0) > 0);
+                var traveler = zone.GetEntityCell(actor);
+                if (overview || map == null || traveler == null) return hint;
+                var (wx, wy) = Core.WorldMap.ZoneCellToWorldCell(traveler.X, traveler.Y);
+                var biome = map.GetBiome(wx, wy);
+                if (hint != _regionHintBody || biome != _regionHintBiome)
+                {
+                    _regionHintBody = hint;
+                    _regionHintBiome = biome;
+                    _regionHint = WorldMapZoneBuilder.GetBiomeRender(biome).displayName + " · region\n" + hint;
+                }
+                return _regionHint;
+            }
 
             if (looking) return controller ? "[B] Leave Look" : "[Esc] Leave Look";
             if (_travelHintZoneID != zone.ZoneID)
@@ -605,6 +621,7 @@ namespace CavesOfOoo.Rendering
                 && CameraFollow.IsRegionalMap && InputHelper.GetKeyboardKeyDown(KeyCode.V))
             {
                 CameraFollow.ToggleMapOverview();
+                KeepLookOnChart();
                 return;
             }
 
@@ -894,6 +911,7 @@ namespace CavesOfOoo.Rendering
             if (InputHelper.GetKeyDown(KeyCode.PageUp) || InputHelper.GetKeyDown(KeyCode.PageDown))
             {
                 CameraFollow?.StepGameplayZoom(InputHelper.GetKeyDown(KeyCode.PageUp));
+                KeepLookOnChart();
                 return;
             }
 
@@ -2617,6 +2635,12 @@ namespace CavesOfOoo.Rendering
                 : ZoneRenderer.ScrollSidebarLogNewer();
         }
 
+        private void KeepLookOnChart()
+        {
+            if (_worldCursorState.Active && CameraFollow != null && !CameraFollow.IncludesChartCell(_worldCursorState.X, _worldCursorState.Y))
+                RecenterLookCursor();
+        }
+
         private void RecenterLookCursor()
         {
             Cell playerCell = CurrentZone?.GetEntityCell(PlayerEntity);
@@ -2633,6 +2657,8 @@ namespace CavesOfOoo.Rendering
             if (!_worldCursorState.Active)
                 return;
 
+            if (CameraFollow != null && !CameraFollow.IncludesChartCell(_worldCursorState.X + dx, _worldCursorState.Y + dy))
+                return;
             _worldCursorState.MoveBy(dx, dy);
             ClampLookCursorToVisibleFrame();
             RefreshLookSnapshot();

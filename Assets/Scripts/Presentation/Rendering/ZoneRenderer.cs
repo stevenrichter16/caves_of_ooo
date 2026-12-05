@@ -635,6 +635,7 @@ namespace CavesOfOoo.Rendering
             // dirties cells in the one actually on screen.
             ZoneTileStateSystem.BindRenderHook(zone);
             ClearWorldAffordance();
+            if (CurrentZone != zone) _spreadSymbols?.ClearGroundDrawings();
             CurrentZone = zone;
             _fieldOpportunityPaintTick = int.MinValue;
             _settlingTrayPaintTick = int.MinValue;
@@ -1221,7 +1222,7 @@ namespace CavesOfOoo.Rendering
                     if (map != null)
                     {
                         _spreadSymbols ??= new SpreadMapSymbols(_tilemap, _bgTilemap);
-                        _spreadSymbols.Paint(CurrentZone, map);
+                        _spreadSymbols.Paint(CurrentZone, map, PlayerEntity);
                         _spreadSymbols.UpdateLocation(CurrentZone, PlayerEntity);
                         if (_mainCamera != null && _mapFollow == null) _mapFollow = _mainCamera.GetComponent<CameraFollow>();
                         _spreadSymbols.SetVisible(!Paused && _mapFollow != null && !_mapFollow.MapOverview);
@@ -2174,7 +2175,8 @@ namespace CavesOfOoo.Rendering
         public bool ScreenToLookCell(Vector2 screenPosition, Camera camera, out int x, out int y)
         {
             if (TryScreenToSceneOwner(screenPosition, camera, out _, out x, out y)) return true;
-            return ScreenToZoneCell(screenPosition, camera, out x, out y);
+            return ScreenToZoneCell(screenPosition, camera, out x, out y)
+                && (_mapFollow == null || _mapFollow.IncludesChartCell(x, y));
         }
 
         public bool TryScreenToSceneOwner(Vector2 screenPosition, Camera camera, out Entity owner, out int x, out int y)

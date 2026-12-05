@@ -77,6 +77,37 @@ namespace CavesOfOoo.Rendering
             && WorldLocationContext.For(CurrentZone)?.WorldMap != null;
         public bool MapOverview { get; private set; }
 
+        private WorldMap _sheetWorld;
+        private BiomeType _sheetBiome;
+        private RectInt _sheetBounds;
+
+        internal bool IncludesChartCell(int zoneX, int zoneY)
+        {
+            if (MapOverview || !IsRegionalMap) return true;
+            var map = WorldLocationContext.For(CurrentZone).WorldMap;
+            var focus = CurrentZone.GetEntityCell(Player);
+            if (focus == null) return true;
+            var (fx, fy) = WorldMap.ZoneCellToWorldCell(focus.X, focus.Y);
+            var (wx, wy) = WorldMap.ZoneCellToWorldCell(zoneX, zoneY);
+            return wx >= 0 && fx >= 0 && map.GetBiome(wx, wy) == map.GetBiome(fx, fy);
+        }
+
+        private RectInt SheetBounds(WorldMap map, BiomeType biome)
+        {
+            if (_sheetWorld == map && _sheetBiome == biome) return _sheetBounds;
+            int west = WorldMap.Width, north = WorldMap.Height, east = -1, south = -1;
+            for (int y = 0; y < WorldMap.Height; y++)
+                for (int x = 0; x < WorldMap.Width; x++)
+                    if (map.GetBiome(x, y) == biome)
+                    {
+                        west = Mathf.Min(west, x); east = Mathf.Max(east, x);
+                        north = Mathf.Min(north, y); south = Mathf.Max(south, y);
+                    }
+            _sheetWorld = map;
+            _sheetBiome = biome;
+            return _sheetBounds = new RectInt(west, north, east - west + 1, south - north + 1);
+        }
+
         internal event System.Action MapPresentationChanged;
 
         // Reserve the real map pane, including its sidebar and hotbar. The sheet
@@ -537,7 +568,14 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            float fullHeight = Mathf.Max((WorldMap.Height + .15f) * height, (WorldMap.Width + .15f) * width / aspect);
+            var map = WorldLocationContext.For(CurrentZone).WorldMap;
+            var playerCell = CurrentZone.GetEntityCell(Player);
+            if (playerCell == null) return;
+            var (wx, wy) = WorldMap.ZoneCellToWorldCell(playerCell.X, playerCell.Y);
+            var sheet = SheetBounds(map, map.GetBiome(wx, wy));
+            nw = Center(left + sheet.xMin, top + sheet.yMin);
+            se = Center(left + sheet.xMax - 1, top + sheet.yMax - 1);
+            float fullHeight = Mathf.Max((sheet.height + .35f) * height, (sheet.width + .35f) * width / aspect);
             float pixelLimitedHeight = Mathf.Max(1f, _camera.pixelHeight) * height / MinimumChartCellPixels;
             float halfHeight = .5f * Mathf.Min(fullHeight, pixelLimitedHeight);
             float halfWidth = halfHeight * aspect;

@@ -154,6 +154,7 @@ namespace CavesOfOoo.Rendering
         private void ControllerZoom(float factor)
         {
             CameraFollow?.StepGameplayZoom(factor < 1f);
+            KeepLookOnChart();
         }
         private void HandleControllerDirection()
         {
