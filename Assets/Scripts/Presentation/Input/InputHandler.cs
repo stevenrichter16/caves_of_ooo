@@ -430,13 +430,38 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Pure presentation gate independent of nearby interaction
         /// affordances. Menus and inactive player turns cannot retain ray cues.</summary>
-        public bool CanShowCombatIntent(Zone zone, Entity actor)
+        public bool CanShowCombatIntent(Zone zone, Entity actor) => CanShowWorldInput(zone, actor);
+
+        private bool CanShowWorldInput(Zone zone, Entity actor)
         {
             if (!isActiveAndEnabled || actor == null || actor != PlayerEntity || zone == null || zone != CurrentZone
                 || TurnManager == null || !TurnManager.WaitingForInput || TurnManager.CurrentActor != actor
                 || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive
                 || SpellFxSettingsPanel.IsOpen || (ZoneRenderer != null && ZoneRenderer.Paused)) return false;
             return _inputState == InputState.Normal || _inputState == InputState.LookMode;
+        }
+
+        private string _travelHintZoneID;
+        private bool _travelHintSurface;
+
+        public string QueryTravelHint(Zone zone, Entity actor)
+        {
+            if (!CanShowWorldInput(zone, actor) || _pauseMenuUI?.IsOpen == true || ZoneManager == null)
+                return null;
+            bool looking = _inputState == InputState.LookMode;
+            bool controller = NativeGamepadInput.IsConnected;
+            if (Core.WorldMap.IsWorldMapZoneID(zone.ZoneID))
+                return ControlsReference.ChartHint(looking, CameraFollow?.MapOverview == true, controller,
+                    (WorldLocationContext.For(zone)?.WorldMap?.SpreadGeographyVersion ?? 0) > 0);
+
+            if (looking) return controller ? "[B] Leave Look" : "[Esc] Leave Look";
+            if (_travelHintZoneID != zone.ZoneID)
+            {
+                _travelHintZoneID = zone.ZoneID;
+                _travelHintSurface = WorldMapTraversal.IsSurfaceZone(zone.ZoneID);
+            }
+            if (!_travelHintSurface) return null;
+            return controller ? "D-pad up: world map / stairs up" : "World map or stairs: < / Shift+,";
         }
 
         private void OnDisable()
@@ -2450,6 +2475,11 @@ namespace CavesOfOoo.Rendering
 
         private void HandleLookModeInput()
         {
+            if (InputHelper.GetKeyboardKeyDown(KeyCode.F1) || InputHelper.GetKeyboardKeyDown(KeyCode.Slash))
+            {
+                OpenControlsReader();
+                return;
+            }
             if (InputHelper.GetKeyDown(KeyCode.Escape))
             {
                 ExitLookMode();

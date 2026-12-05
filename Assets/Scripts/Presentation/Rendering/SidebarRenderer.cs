@@ -128,7 +128,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        public void Render(SidebarSnapshot snapshot, Camera camera, int sidebarWidthChars, bool flashActive, float flashT, string actionHint = null)
+        public void Render(SidebarSnapshot snapshot, Camera camera, int sidebarWidthChars, bool flashActive, float flashT, string actionHint = null, string travelHint = null)
         {
             using (PerformanceMarkers.Ui.SidebarRender.Auto())
             {
@@ -141,6 +141,7 @@ namespace CavesOfOoo.Rendering
                 // the full re-tile-the-whole-sidebar pass below is the
                 // single most expensive thing in LateUpdate.
                 int fingerprint = unchecked(ComputeSnapshotFingerprint(snapshot) * 31 + (actionHint?.GetHashCode() ?? 0));
+                fingerprint = unchecked(fingerprint * 31 + (travelHint?.GetHashCode() ?? 0));
                 bool inputsUnchanged = !_needsRedraw
                     && fingerprint == _lastSnapshotFingerprint
                     && (snapshot?.ThoughtEntries != null || LogEntriesEqual(snapshot?.LogEntriesNewestFirst))
@@ -226,6 +227,16 @@ namespace CavesOfOoo.Rendering
 
                 if (y >= bottomY)
                     y--;
+            }
+
+            if (travelHint != null)
+            {
+                foreach (string line in SidebarTextFormatter.WrapWithPrefixes(travelHint, contentWidth, "", ""))
+                {
+                    if (y < bottomY + 3) break;
+                    DrawText(contentX, y--, line, QudColorParser.White, contentWidth);
+                }
+                y--;
             }
 
             int bottomHeaderY = y;

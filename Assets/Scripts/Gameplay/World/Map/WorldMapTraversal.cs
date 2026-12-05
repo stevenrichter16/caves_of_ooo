@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
             {
                 if (oz.WorldMap.SpreadGeography != null && player.GetIntProperty("SpreadMap.ReadMapHint") == 0)
                 {
-                    MessageLog.Add("Map symbols show terrain. [L] inspect a cell. [V] switch between the detailed and compact world map.");
+                    MessageLog.Add("Up to three marks show major terrain. [L] inspect all terrain, [Esc] back to travel. Move onto a cell to enter it.");
                     player.SetIntProperty("SpreadMap.ReadMapHint", 1);
                 }
                 oz.WorldMap.MarkVisited(wx, wy);
@@ -274,15 +274,19 @@ namespace CavesOfOoo.Core
             if (onWorldMap)
                 return Fail("Already on the world map.");
 
-            var (wx, wy, wz) = WorldMap.FromZoneID(currentZone.ZoneID);
             // Must be a valid Overworld coordinate at the surface (z==0).
             // Underground zones (z>0) require StairsUp first — Qud's
             // CmdMoveU only flies to the worldmap when at/above surface.
-            if (wx < 0 || wx >= WorldMap.Width || wy < 0 || wy >= WorldMap.Height
-                || wz != 0)
+            if (!IsSurfaceZone(currentZone.ZoneID))
                 return Fail("No vertical world-map traversal available here.");
 
             return Ascend(player, currentZone, zoneManager);
+        }
+
+        public static bool IsSurfaceZone(string zoneID)
+        {
+            var (x, y, depth) = WorldMap.FromZoneID(zoneID);
+            return depth == 0 && x >= 0 && x < WorldMap.Width && y >= 0 && y < WorldMap.Height;
         }
 
         // ── helpers ──────────────────────────────────────────────────

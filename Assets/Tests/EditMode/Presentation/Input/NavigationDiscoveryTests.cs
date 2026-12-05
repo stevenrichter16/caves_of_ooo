@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Core;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -33,21 +34,21 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public void HelpTeachesEnteringTheSelectedMapDestination(bool bootSummary)
+        public void HelpDescribesEnteringTheTravelersOccupiedCell(bool bootSummary)
         {
             Assert.IsTrue(Read(bootSummary).Any(line => line.Contains(">")
                 && (line.Contains("enter") || line.Contains("descend"))
-                && (line.Contains("selected") || line.Contains("destination") || line.Contains("underfoot"))),
-                "The return binding must explain entering the destination chosen on the map, not only going downstairs.");
+                && (line.Contains("your cell") || line.Contains("under your traveler"))),
+                "Looking at a remote village must not imply that > will enter it.");
         }
 
         [TestCase(false)]
         [TestCase(true)]
         public void HelpExplainsTheSettlementMarkerPlayersShouldLookFor(bool bootSummary)
         {
-            Assert.IsTrue(Read(bootSummary).Any(line => line.Contains("!")
+            Assert.IsTrue(Read(bootSummary).Any(line => line.Contains("!") && line.Contains("roof")
                 && (line.Contains("settlement") || line.Contains("town") || line.Contains("village"))),
-                "The native map marks villages with !; players should not have to infer that symbol from biome scenery.");
+                "Teach the roof and the compact ! marker together.");
         }
 
         [TestCase(false)]
@@ -61,6 +62,46 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(text.Contains("shift+.") || text.Contains("shift + .")
                 || text.Contains("shift+period") || text.Contains("shift + period"),
                 "> requires Shift+period on the actual input path.");
+        }
+
+        [Test]
+        public void SidebarControlsFollowTheActiveZoneAndInputOwner()
+        {
+            using var f = new WorldAffordanceUiTests.Fixture();
+            var manager = OverworldZoneManager.CreateDetached(null, 84, true);
+            var zone = f.Core.Zone;
+            var input = f.Input;
+            input.ZoneManager = manager;
+            string Hint() => input.QueryTravelHint(zone, f.Core.Player);
+
+            zone.ZoneID = "Overworld.7.8.0";
+            manager.SetActiveZone(zone);
+            StringAssert.Contains("world map", Hint().ToLowerInvariant());
+            zone.ZoneID = "Overworld.7.8.1";
+            Assert.IsNull(Hint());
+            zone.ZoneID = "Overworld.-1.8.0";
+            Assert.IsNull(Hint());
+            zone.ZoneID = WorldMap.WorldMapZoneID;
+            StringAssert.Contains("your cell", Hint());
+            StringAssert.Contains("3 marks", Hint());
+            f.State("LookMode");
+            StringAssert.Contains("cursor", Hint().ToLowerInvariant());
+            StringAssert.Contains("travel", Hint());
+            StringAssert.DoesNotContain("enter", Hint().ToLowerInvariant());
+            f.State("InventoryOpen");
+            Assert.IsNull(Hint());
+            f.State("Normal");
+            Assert.True(input.TryActivateBootMenu(true));
+            Assert.IsNull(Hint(), "The Continue prompt owns the controls.");
+        }
+
+        [Test]
+        public void FullHelpExplainsCrowdedAndSparseTerrain()
+        {
+            string guide = ControlsReference.BuildReaderText();
+            StringAssert.Contains("up to three terrain marks", guide);
+            StringAssert.Contains("Look lists all major terrain", guide);
+            StringAssert.Contains("crop rows", guide);
         }
 
         [Test]

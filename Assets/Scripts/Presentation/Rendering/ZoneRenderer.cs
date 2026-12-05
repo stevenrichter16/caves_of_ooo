@@ -1862,7 +1862,9 @@ namespace CavesOfOoo.Rendering
                 SidebarSnapshot snapshot = SidebarStateBuilder.Build(
                     PlayerEntity, CurrentZone, _currentLookSnapshot,
                     showThoughts: ShowThoughtLog);
-                _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT, SidebarTextFormatter.FormatActionHint(_worldAffordance, NativeGamepadInput.IsConnected));
+                _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT,
+                    SidebarTextFormatter.FormatActionHint(_worldAffordance, NativeGamepadInput.IsConnected),
+                    _affordanceInput?.QueryTravelHint(CurrentZone, PlayerEntity));
             }
         }
 

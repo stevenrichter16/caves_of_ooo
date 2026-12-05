@@ -9,7 +9,18 @@ namespace CavesOfOoo.Rendering
         private bool _pauseControlsPending;
         private void OpenControlsReader()
         {
-            if (_inputState == InputState.Normal) OpenDecisionReader(ControlsReference.BuildReaderText());
+            if (_inputState == InputState.LookMode)
+            {
+                bool chart = Core.WorldMap.IsWorldMapZoneID(CurrentZone?.ZoneID);
+                bool surveyed = (WorldLocationContext.For(CurrentZone)?.WorldMap?.SpreadGeographyVersion ?? 0) > 0;
+                OpenDecisionReader(ControlsReference.LookHelp(chart, surveyed));
+            }
+            else if (_inputState == InputState.Normal)
+            {
+                string hint = QueryTravelHint(CurrentZone, PlayerEntity);
+                string controls = ControlsReference.BuildReaderText();
+                OpenDecisionReader(hint == null ? controls : hint + "\n\n" + controls);
+            }
         }
         private void OpenPlayerStatusReader()
         {
@@ -76,6 +87,7 @@ namespace CavesOfOoo.Rendering
             bool pause = _decisionReaderReturnToPause; _decisionReaderReturnToPause = false;
             if (!same)
             {
+                if (prior == InputState.LookMode) ExitLookMode();
                 InventoryUI?.Close(); PickupUI?.Close(); TradeUI?.Close();
                 _inputState = InputState.Normal; ExitCenteredPopupOverlayViewToGameplay();
                 if (ZoneRenderer != null) { ZoneRenderer.Paused = false; ZoneRenderer.MarkDirty("UI.Reader.ContextChanged"); }
