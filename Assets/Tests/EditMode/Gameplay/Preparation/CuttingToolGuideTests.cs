@@ -79,6 +79,8 @@ namespace CavesOfOoo.Tests
         {
             string text = UseGuides.SectionText(Carry("Hatchet"), Zone, null, Actor);
             StringAssert.Contains("dry, exposed fallen branch", text);
+            StringAssert.Contains("standing trees", text);
+            StringAssert.Contains("Search a hollow log", text);
             StringAssert.DoesNotContain("prepared material", text);
         }
         [Test] public void AuthoredShortSwordCutsOneBindingWithNoOtherFlexibleStockTool()

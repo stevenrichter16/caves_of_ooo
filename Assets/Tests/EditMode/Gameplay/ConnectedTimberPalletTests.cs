@@ -101,6 +101,19 @@ namespace CavesOfOoo.Tests
             Assert.Null(zone.GetEntityCell(source));
         }
 
+        [TestCase("Tree", 3)]
+        [TestCase("DeadTree", 2)]
+        [TestCase("HollowLog", 1)]
+        public void ExaminingWoodShowsItsOwnYieldBeforeThePlayerCommits(string blueprint, int count)
+        {
+            var source = Place(blueprint);
+            var info = source.GetPart<ExaminablePart>().BuildExamineLine();
+            Assert.That(info, Does.Contain(count + (count == 1 ? " length of timber" : " lengths of timber")));
+            Assert.That(info.Contains("spills any contents"), Is.EqualTo(blueprint == "HollowLog"));
+            Assert.False(source.GetPart<HarvestablePart>().Harvested);
+            Assert.AreSame(zone, source.SpatialZone);
+        }
+
         [TestCase("RepairTimberPile")]
         [TestCase("SoddenWorksSalvage")]
         public void UnnamedTimberSalvageShowsTheSameYieldWithAndWithoutTheTool(string blueprint)

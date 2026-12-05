@@ -43,16 +43,16 @@ namespace CavesOfOoo.Core
             const string keepTool = "Keep one sound tool carried or equipped. ";
             if (WoodStock)
             {
-                guide.How.Add(keepTool + "Stand beside a dry, exposed fallen branch and choose its cutting action.");
-                guide.Choices.Add("Choose Chop beside a dead tree or hollow log. Pallets, collapsed frames and field work rigs also have timber salvage actions.");
-                guide.Limits.Add("One action cuts one length of salvaged timber. The branch supplies one length and you keep the tool.");
+                guide.How.Add(keepTool + "Examine standing trees, dead trees and hollow logs to see how much timber each would give. Stand beside your choice and use Chop.");
+                guide.Choices.Add("Search a hollow log before cutting it, or leave the log intact. A dry, exposed fallen branch supplies one length without felling a tree.");
+                guide.Limits.Add("Chopping removes the source. You keep the hatchet. Pallets, collapsed frames and field work rigs also offer timber salvage.");
             }
             if (!FlexibleStock)
             {
                 guide.WhyNot = !UseGuides.CarriedBy(context.Viewer, owner) ? UseGuides.PickUpFirst
                     : !MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true)
                         ? "this exact tool must be sound and usable as one item"
-                        : "choose the cutting action on a dry, exposed fallen branch";
+                        : "choose the cutting action on the wood beside you";
                 return;
             }
             guide.How.Add((WoodStock ? "" : keepTool) + "In your pack, choose the prepared material, then its cutting action.");
@@ -78,7 +78,7 @@ namespace CavesOfOoo.Core
             }
             guide.WhyNot = !UseGuides.CarriedBy(context.Viewer, owner) ? UseGuides.PickUpFirst
                 : !MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone) ? "this exact tool is unavailable for cutting; it must be sound, owned and usable as one item"
-                : WoodStock && !catalogue ? "choose the cutting action on a dry, exposed fallen branch"
+                : WoodStock && !catalogue ? "choose the cutting action on the wood beside you"
                 : !catalogue ? "the preparation catalogue is unavailable right now"
                 : "choose a prepared material in your pack to see its cutting actions and exact requirements";
         }

@@ -75,9 +75,17 @@ namespace CavesOfOoo.Core
         string IDescribeState.DescribeState(DescribeContext context)
         {
             if (!NeedsHatchet || Harvested) return null;
-            string tools = ParentEntity?.HasPart<ContainerPart>() == true
-                ? HatchetRequired + " Chopping spills the contents onto the ground."
-                : HatchetRequired;
+            string tools = TimberBlocker();
+            if (tools == null)
+            {
+                bool fixedAmount = YieldMin == YieldMax && YieldChance == 100
+                    && YieldMin is > 0 and <= MaximumYieldCount && !RetainsFixedSource;
+                tools = fixedAmount
+                    ? $"A sound hatchet yields {YieldMin} {(YieldMin == 1 ? "length" : "lengths")} of timber. Cutting removes it."
+                    : HatchetRequired;
+                if (ParentEntity?.HasPart<ContainerPart>() == true && !RetainsFixedSource)
+                    tools += " Chopping spills any contents onto the ground.";
+            }
             string mark = SoddenDistrict.DryingFrameMark(ParentEntity, context.Zone, context.Cell, context.Viewer);
             return mark == null ? tools : tools + "\n" + mark;
         }
