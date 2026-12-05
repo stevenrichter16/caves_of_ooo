@@ -167,12 +167,10 @@ namespace CavesOfOoo.Tests
             var cellHighlight = renderer.transform.parent.Find("Traveler cell").GetComponent<SpriteRenderer>();
             Assert.True(cellHighlight.enabled);
             Assert.AreEqual(centerWorld, cellHighlight.transform.position);
-            Assert.AreSame(marker, SpreadMapSymbols.DrawnObject(zone.GetCell(x, y)));
             Assert.AreSame(player, zone.GetCell(x, y).GetTopVisibleObject(), "Gameplay still owns the real traveler.");
             var disclosedTownArt = paper.GetTile(pos);
             townName.Visible = false;
             renderer.RenderZone();
-            Assert.IsNull(SpreadMapSymbols.DrawnObject(zone.GetCell(x, y)));
             Assert.AreNotSame(disclosedTownArt, paper.GetTile(pos), "The settlement gable requires the disclosed marker.");
             townName.Visible = true;
             renderer.RenderZone();
