@@ -1,0 +1,27 @@
+{
+  "build_source": "f538c5f7aa8648525481bd5b03ac832713f25b27",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "9f00355681d9eb34f7663329a2d7769da03f227a7ea3af1df46fc20353cf6c47",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "79359192dee3e008a5aa16b7c5e35bce8dab7d67e0d1d967ab517645e0edfc37",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "9de35ee50d1ecc9da42eca0aabb7fdf2a0c95e8f",
+  "replay": "rue-final/PLAYER.txt documents the matched standalone visit on this staged release. seated-final/PLAYER.txt documents the matching verification Editor. dusk-return/PLAYER.txt was recorded on the earlier candidate 69418a811.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}

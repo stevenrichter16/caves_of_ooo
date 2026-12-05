@@ -27,11 +27,17 @@ safe checkpoints and choose the next flagship after a defensible closeout.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
-## Builder continuation · A place at Farra’s table (DL-033)
+## Builder continuation · The message Juniper came to Posy for (DL-034)
 
-**Checkpoint December 5, early afternoon Central.** [DL-032’s report, journals, save pairs, and install](evidence/DL-032/README.md) document the signed and installed gameplay 9de35ee50. All 107 native cases passed. Juniper got Isk’s answer, sought loose ore, and stopped for Farra’s table. Fen lost a life on the deep approach and returned to Cinderhold. Separately, Ansel returned unreminded, checked the parcel, used the waiting time to investigate the previous Counter, reported to Tavvit and recovered both shipped seeds. [DL-031 return](evidence/DL-031/README.md#what-ansel-actually-returned-for).
+**Checkpoint December 5, early afternoon Central.** Source and installed signed universal app are f538c5f7a. [DL-033 report, journals, saved comparisons, final build receipt and 138/138 native gate](evidence/DL-033/README.md). From the original seed-84 failure save, Rue could sit on the spare, stand, accept Farra’s errand, move the stool, report and return to sit in the place they made. Juniper’s genuine seated state also survived Continue. The independent, unreminded visitor on the earlier candidate chose Pell’s bed and a new journey instead. Marked Editor out of Play and restored to size index 0, both profiles restored. Standalones closed. The frozen newcomer study, paused companion and existing Desktop save slots remain protected.
 
-**Current work.** [DL-033, A place at Farra’s table](DL-033.md). The baseline visitor twice failed to reach the stool after a completed errand and a personal invitation. Continue with the saved turn-1980 Juniper in the Dry Hem, seed 137 edition 2. [Exact private replay](evidence/DL-032/juniper-field/supper-at-dusk/) · [Player’s own journal](evidence/DL-032/juniper-field/PLAYER.txt). First check the stool fix and the regional receipt clarification from reviewer directive C. Then resume Vera/Juniper on the release candidate with their own notes. Preserve their first choice before any reminder. No new residents or rewards are needed. The original post-cloak replay remains available separately for Hollis. Preserve the frozen study, companion and all user release saves.
+**Exact next action.** Continue [DL-034](DL-034.md) from the private copy of [Juniper at Kess’s door in Posy, turn 3380](evidence/DL-033/dusk-return/night-in-posy/), seed 137 edition 2, 40/40 HP, 50 drams. Use the ordinary Desktop candidate staged in the release directory and a separate private player profile. The prepared station is /tmp/coo-dl034-ops/posy-morning, ready to launch from that replay. Return only ordinary frames, controls and [the traveler’s own record](evidence/DL-033/dusk-return/PLAYER.txt) to Vera. Record what Vera actually does before any goal reminder. If they go elsewhere, pursue their choice. The original [post-cloak Hollis fork](evidence/DL-032/maple-orchard/beside-corvin/) remains intact. Latest live reviewer directive C. The original frozen study and companion are separate.
+
+**Build coordination.** The lab clone’s automatic Git repack exhausted scratch space during the first DL-033 test compile. The abandoned partial pack outputs were removed after checking open handles and invalid trailers, and Git connectivity passed. While space is tight, use git -c gc.auto=0 for campaign commits, fetches and pushes. The release native gate then finished successfully.
+
+## Builder results · DL-031 and DL-032
+
+The optional [Choir inquiry](evidence/DL-032/README.md) reached an actual surface audience on seed 137. Fen died on the deep approach and kept the request released; a directed traveler reached a tendril and declined a blood offer. Ansel’s [unreminded return](evidence/DL-031/README.md#what-ansel-actually-returned-for) used the two days of parcel transit to investigate the previous Counter. Both campaigns retain native journals, receipts and replays.
 
 ## Builder result · The notice at the worked yard (DL-030)
 
