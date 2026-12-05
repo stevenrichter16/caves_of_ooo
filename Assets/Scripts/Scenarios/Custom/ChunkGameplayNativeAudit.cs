@@ -98,18 +98,23 @@ namespace CavesOfOoo.Scenarios.Custom
             var boot=(BootMenuController)typeof(InputHandler).GetField("_bootMenuController",Private).GetValue(input);
             Require(boot!=null&&boot.IsActive,"The private marker presents the native new-game menu.");
             yield return Tap(Key.N);
-            Check("native_N_real_new_game",!boot.IsActive&&State()=="Normal"&&input.WorldMap.Seed==Seed&&input.CurrentZone.ZoneID==MorrowfastExpedition.FieldZoneId);
-            Require(checks.Last().pass,"Native N must start the western spawn at seed64.");
+            string startZone=input.CurrentZone?.ZoneID;
+            string startState=State();
+            int? startSeed=input.WorldMap?.Seed;
+            string opening=$"zone={startZone}, seed={startSeed}, state={startState}, bootActive={boot.IsActive}";
+            Check("native_N_real_new_game",!boot.IsActive&&startState=="Normal"&&startSeed==Seed&&startZone==ReferenceGladePlan.ZoneID,opening);
+            Require(checks.Last().pass,"Native N must start the seed-64 Reference Glade. "+opening);
             Check("native_opening_starts_vulnerable",!DebugInvincibility.IsEnabled(input.PlayerEntity));
             Require(checks.Last().pass,"Ordinary opening starts without debug invincibility.");
             originalReveal=input.ZoneRenderer.RevealEntire3DZone;
-            yield return WaitForVoxel();
+            var field=WorldMap.FromZoneID(MorrowfastExpedition.FieldZoneId);
+            yield return WorldMapLeg(field.x,field.y,"expedition_field");
             cameraSize=Camera.main.orthographicSize;cameraRotation=Camera.main.transform.rotation;
             zoomMultiplier=input.CameraFollow.GameplayZoomMultiplier;visibleTileRows=input.CameraFollow.TargetVisibleTileRows;fallbackZoom=input.CameraFollow.ZoomSize;
             StartProfile();
             var basket=EntityById(MorrowfastExpedition.CacheId);Require(basket!=null,"A naturally generated expedition basket exists.");
             Check("native_cache_and_parcel_generated",basket.GetPart<ContainerPart>()?.Contents.Count(e=>e.ID==MorrowfastExpedition.ParcelId)==1);
-            yield return Capture("western-spawn");
+            yield return Capture("western-spawn"); // The original capture name marks arrival in the western field.
             yield return Cross(MorrowfastSceneRuntime.ZoneID,Key.D,"east_initial");
             townCameraSize=Camera.main.orthographicSize;
             yield return Approach(Farra().ID);yield return WaitForVoxel();
