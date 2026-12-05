@@ -8,3 +8,5 @@ These are two independent new Classic worlds on `fdc567fff4876272b66b1b746e32cae
 | 84 | [Gantry](seed-84/55410704f56847cab8b46bbc5c3cdc7f/) | [Regional chart](../technical/provision-84/gantry-region.png) |
 
 The seed-137 traveler chose to leave at the campfire on turn 410, at 40/40 HP with the purchased carriage contract and 28 drams. The separate paid-purchase fixture on seed 84 saved beside Nerrel on turn 3320 with both spikes and six drams. Only the first character took part in the unrestricted town visit. [Campfire stop](campfire-137/7e00d521df324659932b960ee21aaed4/) · [Paid technical fork](paid-spikes-84/10a94be3c1e84952b3945d06e9cbab13/)
+
+The other unrestricted visitor returned to the seed-84 fire with a warhammer, 50 drams and full health on turn 900. They left the pump broken and the smith’s job open. [Campfire stop on 84](campfire-84/55410704f56847cab8b46bbc5c3cdc7f/) · [Their own journal](../free-town-84/PLAYER.txt)
