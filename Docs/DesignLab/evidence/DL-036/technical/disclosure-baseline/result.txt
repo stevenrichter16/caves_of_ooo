@@ -1,0 +1,42 @@
+DL-036 managed diagnostic, source c4343e2732d57281c21b4ce86f935798babf0426
+Unpatched managed code and repo Unity stubs; .NET 10.0.5 running net8.0 target. No native input or release binary. Controls: actual native saved actors; move only the in-memory test listener to a passable adjacent tile; do not advance time. In the warm process invoke the actual Vex zone builder on a disposable zone for the known original household to establish its entry-time state; do not replace the archived actors. Cold runs use separate OS processes, ordinary bootstrap house registration, and managed default initial zone, then public game-state load. The initial independent zone-regeneration attempt yielded a different household, so it was discarded and is not evidence about Tine’s native generation. Proceedings use public authored choice selection. Source file hashes verified against revision:
+a5273c3e19f9d272e199da9fba651e4ffc34b55ca2325aec139028fe319b8ded  Assets/Resources/Content/Conversations/HouseVex.json
+b131ffd141cdc6b9190ee5c8888d4b40dea4c256935e0d96383018bb272c7ba6  Assets/Scripts/Gameplay/HouseDrama/HouseDramaRuntime.cs
+513bf47429b36d4d35837863bfe7712de26189d5367ad2944bcb4ffd5b97e62f  Assets/Scripts/Gameplay/Save/SaveSystem.cs
+044e092021e75c85db6087b60c971a6b3da0248e9fff38fb2aefb08c014b6343  Assets/Scripts/Gameplay/Conversations/ConversationManager.cs
+5730b6825d8bc0b6a6cc1a75ee5e926fc795bcfd78c377730a39910c6a3d2477  Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs
+
+warm.log
+VEX mode=warm pid=17891 framework=.NET 10.0.5 registerActive=False initialWarlords=False dllSHA256=bd203d9bb6b7e56f1b44bedbab33e9b1467bc7ece1112cb54401506b09841986
+VEX managed generated default before load: zone=Overworld.11.10.0 VexActive=False
+VEX controlled Vex zone-builder entry: VexActive=True disposable zone=Overworld.13.7.0
+VEX load=arrival.sav.gz sha256=5cb5f7024a610d71a8f1b434b555f048b85894b670efc7587a5c5f4588127c5b world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX stage=loaded active=True theronWarlords=False theronMurder=False theronValdris=False notes= theronContactsAfterThanks=0
+VEX stage=before thanks active=True theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after thanks before talking to Theron active=True theronWarlords=True theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after Sael goodbye before talking to Theron active=True theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX saved after Sael and before any return: post-sael.sav.gz sha256=f1aa77377ebbfa7e2b5b08697f39cd4b2ee213cc8d09d88e1b11f33edfe81c57
+VEX load=post-sael.sav.gz sha256=f1aa77377ebbfa7e2b5b08697f39cd4b2ee213cc8d09d88e1b11f33edfe81c57 world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX stage=same-process reload before returning active=True theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=returned after account WarlordTruthVisible=True StartChoices=What does House Vex make here? | You carry yourself like a man waiting for bad news. | Tell me about Lyra. | I have proof of where Kess's bottles end up. | Farewell. | Have you seen Sael? | [Let's trade.] | [Attack]
+VEX stage=after explicit report active=True theronWarlords=True theronMurder=True theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=1
+
+cold-post.log
+VEX mode=cold-post pid=18050 framework=.NET 10.0.5 registerActive=False initialWarlords=False dllSHA256=bd203d9bb6b7e56f1b44bedbab33e9b1467bc7ece1112cb54401506b09841986
+VEX managed generated default before load: zone=Overworld.11.10.0 VexActive=False
+VEX load=post-sael.sav.gz sha256=f1aa77377ebbfa7e2b5b08697f39cd4b2ee213cc8d09d88e1b11f33edfe81c57 world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX stage=loaded active=False theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=before thanks active=False theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after thanks before talking to Theron active=False theronWarlords=True theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after Sael goodbye before talking to Theron active=False theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=returned after account WarlordTruthVisible=False StartChoices=What does House Vex make here? | You carry yourself like a man waiting for bad news. | Farewell. | Have you seen Sael? | [Let's trade.] | [Attack]
+
+cold-arrival.log
+VEX mode=cold-arrival pid=18049 framework=.NET 10.0.5 registerActive=False initialWarlords=False dllSHA256=bd203d9bb6b7e56f1b44bedbab33e9b1467bc7ece1112cb54401506b09841986
+VEX managed generated default before load: zone=Overworld.11.10.0 VexActive=False
+VEX load=arrival.sav.gz sha256=5cb5f7024a610d71a8f1b434b555f048b85894b670efc7587a5c5f4588127c5b world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX stage=loaded active=False theronWarlords=False theronMurder=False theronValdris=False notes= theronContactsAfterThanks=0
+VEX stage=before thanks active=False theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after thanks before talking to Theron active=False theronWarlords=True theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=after Sael goodbye before talking to Theron active=False theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX stage=returned after account WarlordTruthVisible=False StartChoices=What does House Vex make here? | You carry yourself like a man waiting for bad news. | Farewell. | Have you seen Sael? | [Let's trade.] | [Attack]

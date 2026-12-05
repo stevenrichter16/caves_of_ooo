@@ -1,0 +1,34 @@
+VEX mode=warm pid=17891 framework=.NET 10.0.5 registerActive=False initialWarlords=False dllSHA256=bd203d9bb6b7e56f1b44bedbab33e9b1467bc7ece1112cb54401506b09841986
+VEX managed generated default before load: zone=Overworld.11.10.0 VexActive=False
+VEX controlled Vex zone-builder entry: VexActive=True disposable zone=Overworld.13.7.0
+VEX load=arrival.sav.gz sha256=5cb5f7024a610d71a8f1b434b555f048b85894b670efc7587a5c5f4588127c5b world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX actor=21051 blueprint=Scribe identity=Vex/SilencedHelper/sael home=Overworld.13.7.0 xy=15,19 hp=20 conv=Drama_Vex_SilencedHelper
+VEX actor=21036 blueprint=Elder identity=Vex/DiminishedHead/theron home=Overworld.13.7.0 xy=61,16 hp=30 conv=Drama_Vex_DiminishedHead
+VEX stage=loaded active=True theronWarlords=False theronMurder=False theronValdris=False notes= theronContactsAfterThanks=0
+VEX conversation=theron at=60,16 node=Start
+VEX stage=loaded before hearing or rehearing Sael WarlordTruthVisible=False StartChoices=What does House Vex make here? | You carry yourself like a man waiting for bad news. | Tell me about Lyra. | Farewell. | [Let's trade.] | [Attack]
+VEX select=You carry yourself like a man waiting for bad news. from=Start to=TheronWeight
+VEX select=Which hand wins? from=TheronWeight to=PressTheron
+VEX select=I'll speak with her. from=PressTheron to=Start
+VEX stage=Theron referral active=True theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX conversation=sael at=14,18 node=Start
+VEX select=You handle all of House Vex's shipments? from=Start to=Deflects
+VEX select=That's not belief. That's a toll you pay. from=Deflects to=Edge
+VEX select=What if the truth cost you nothing? from=Edge to=Opening
+VEX select=Theron is one honest answer away from acting. Your silence isn't protecting the house — it's protecting Kess. from=Opening to=Breaks
+VEX heard='The crates go upriver.' She says it fast, like lancing a wound. 'Past the trade posts, to camps flying warcolors. I've watched them break Vex seals open on spear racks and laugh about which village is next. Three seasons I've watched.' She breathes out. 'There. Said. That is what my manifests feed.'
+VEX stage=before thanks active=True theronWarlords=False theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX select=Thank you, Sael. That took courage. from=Breaks to=After
+VEX stage=after thanks before talking to Theron active=True theronWarlords=True theronMurder=False theronValdris=False notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX select=That's worth knowing. Thank you. from=After to=End
+VEX stage=after Sael goodbye before talking to Theron active=True theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX saved after Sael and before any return: post-sael.sav.gz sha256=f1aa77377ebbfa7e2b5b08697f39cd4b2ee213cc8d09d88e1b11f33edfe81c57
+VEX load=post-sael.sav.gz sha256=f1aa77377ebbfa7e2b5b08697f39cd4b2ee213cc8d09d88e1b11f33edfe81c57 world=704860946 turn=5016 zone=Overworld.13.7.0 game=9ba2c3d179134acc9f898addede41f94
+VEX actor=21051 blueprint=Scribe identity=Vex/SilencedHelper/sael home=Overworld.13.7.0 xy=15,19 hp=20 conv=Drama_Vex_SilencedHelper
+VEX actor=21036 blueprint=Elder identity=Vex/DiminishedHead/theron home=Overworld.13.7.0 xy=61,16 hp=30 conv=Drama_Vex_DiminishedHead
+VEX stage=same-process reload before returning active=True theronWarlords=True theronMurder=False theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=0
+VEX conversation=theron at=60,16 node=Start
+VEX stage=returned after account WarlordTruthVisible=True StartChoices=What does House Vex make here? | You carry yourself like a man waiting for bad news. | Tell me about Lyra. | I have proof of where Kess's bottles end up. | Farewell. | Have you seen Sael? | [Let's trade.] | [Attack]
+VEX select=I have proof of where Kess's bottles end up. from=Start to=WarlordTruth
+VEX select=It's certainty now. Use it. from=WarlordTruth to=TheronResolve
+VEX stage=after explicit report active=True theronWarlords=True theronMurder=True theronValdris=True notes=Tine — Theron said to ask Sael what his hesitation costs. She loads the crates and watches the road they leave on. I can ask people here where they last saw her. theronContactsAfterThanks=1
