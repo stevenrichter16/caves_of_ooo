@@ -1,6 +1,6 @@
 # Overnight builder checkpoint
 
-**December 5, 2:53 a.m. America/Chicago.** The flagship is a journey from Gantry to Cinderhold, with a reason to choose an approach and enough learned geography to use it again. The owner's overnight window ends at **8:00 a.m. CST (14:00 UTC)**. [Short report](README.md) · [Actual matched watercourse walks](CROSSING.md) · [First-person outward and return journals](JOURNEYS.md)
+**December 5, 3:01 a.m. America/Chicago.** The flagship is a journey from Gantry to Cinderhold, with a reason to choose an approach and enough learned geography to use it again. The owner's overnight window ends at **8:00 a.m. CST (14:00 UTC)**. [Short report](README.md) · [Actual matched watercourse walks](CROSSING.md) · [First-person outward and return journals](JOURNEYS.md)
 
 ### What has happened
 
@@ -12,7 +12,7 @@
 
 At 2:45 a.m. the original seed-84 camper resumed on the shipping build. Their first action was to consult their own notes and travel south to the ford. Two steam vents and a crate led them to drop the honey search. They built a hearth but lacked wood. Remembering the drover’s fire one cell south, they studied field rows on the chart, walked back to the tally and slept. Their own stop is turn 1200, Dawn, 40/40 HP and 33% wet. This was a voluntary local return. [Outing report](DROVER.md) · [Actual choices](aspen-back/PLAYER.txt) · [Saved stop](towns-replay/drover-84/53f1d864d8294b72a798441f8c02758c/)
 
-The explicit invitation to take honey past a stile directed an earlier reader to a real hive. The seed-84 camper above returned an hour later to pursue it and found no hive. The source selects camp and hive independently and has no stile. The current design question is whether a newly placed leading note can distinguish a walk to a real, reachable local hive from the drover’s general offer of wild honey. Preserve the memorial, the paper’s identity after it is picked up, geography, ground inventory, legacy copies, and the opportunity to plant something in thanks. The implementation trial is in progress. It has no player evidence yet. The original timed returns continue on the recorded builds.
+The explicit invitation to take honey past a stile directed an earlier reader to a real hive. The seed-84 camper above returned an hour later to pursue it and found no hive. The source selects camp and hive independently and has no stile. The current design question is whether a newly placed leading note can distinguish a walk to a real, reachable local hive from the drover’s general offer of wild honey. Preserve the memorial, the paper’s identity after it is picked up, geography, ground inventory, legacy copies, and the opportunity to plant something in thanks. The implementation trial is in progress. It has no player evidence yet. The original timed returns continue on the recorded builds. The controlled positive site is seed 1, one cell south of Sill. The seed-84 and seed-137 travel controls contain ungrounded camps. At the morning close, restore the verification Editor’s original private bridge from `/tmp/coo-overnight-editor/bridge-before-seed1.txt` after all private Play modes stop, then restore its Game view.
 
 ### Next decisions
 
