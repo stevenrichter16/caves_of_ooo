@@ -106,6 +106,7 @@ namespace CavesOfOoo.Tests
         {
             var job = RegionalSituations.Find("cinderhold-iron");
             var b = Bind(job.Id);
+            Assert.True(b.recipient.ApplyEffect(new RecruitedEffect(player), player, b.zone));
             StandBy(b.zone, b.recipient);
             BuildInput(b.zone);
             Select(b.zone, b.recipient, "RegionalRequest:accept");
@@ -136,6 +137,31 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Units(player, job.ItemBlueprint));
             Assert.AreEqual(clay + 1, Units(player, job.RewardBlueprint));
             Assert.AreEqual(afterPurchase + job.RewardDrams, TradeSystem.GetDrams(player));
+        }
+
+        [Test]
+        public void IndependentSmithAcceptsThePaidOreDeliveryWithAFullConfiguredPack()
+        {
+            var job = RegionalSituations.Find("cinderhold-iron");
+            var b = Bind(job.Id);
+            StandBy(b.zone, b.recipient);
+            BuildInput(b.zone);
+            Select(b.zone, b.recipient, "RegionalRequest:accept");
+            Carry(job.ItemBlueprint, 1);
+            var pack = b.recipient.GetPart<InventoryPart>();
+            pack.MaxWeight = pack.GetCarriedWeight();
+            var oldStock = pack.Objects.ToArray();
+            int stock = Units(b.recipient, job.ItemBlueprint);
+            int clay = Units(player, job.RewardBlueprint), money = TradeSystem.GetDrams(player);
+
+            Select(b.zone, b.recipient, "RegionalRequest:deliver");
+            Assert.True(b.request.Completed);
+            Assert.AreEqual(0, Units(player, job.ItemBlueprint));
+            Assert.AreEqual(stock + 1, Units(b.recipient, job.ItemBlueprint));
+            CollectionAssert.IsSubsetOf(oldStock, pack.Objects);
+            Assert.Greater(pack.GetCarriedWeight(), pack.MaxWeight);
+            Assert.AreEqual(clay + 1, Units(player, job.RewardBlueprint));
+            Assert.AreEqual(money + job.RewardDrams, TradeSystem.GetDrams(player));
         }
 
         [Test] public void OrdinaryExamineStillUsesItsDirectWorldEventAndRemainsFree()

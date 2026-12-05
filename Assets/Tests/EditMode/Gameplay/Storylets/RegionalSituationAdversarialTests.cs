@@ -113,14 +113,28 @@ namespace CavesOfOoo.Tests
             if(overflow){TradeSystem.SetDrams(player,0);Assert.IsTrue(b.request.TryAct(player,b.zone,"deliver"));}
         }
         [TestCase(false)][TestCase(true)]
-        public void ReceiverCapacityRefusalRestoresSupplyAndAllowsRetry(bool full)
+        public void ReceiverCapacityRefusalRestoresSupplyAndAllowsRetry(bool recruited)
         {
-            var b=Bind("gantry-grain");StandBy(b.zone,b.recipient);Assert.IsTrue(b.request.TryAct(player,b.zone,"accept"));Carry("Emberwheat",2);
-            var inv=b.recipient.GetPart<InventoryPart>();inv.MaxWeight=full?1:-1;
-            int money=TradeSystem.GetDrams(player),stock=Units(b.recipient,"Emberwheat");
-            Assert.AreEqual(!full,b.request.TryAct(player,b.zone,"deliver"));
-            Assert.AreEqual(full?2:0,Units(player,"Emberwheat"));Assert.AreEqual(stock+(full?0:2),Units(b.recipient,"Emberwheat"));
-            if(full){Assert.AreEqual(money,TradeSystem.GetDrams(player));inv.MaxWeight=-1;Assert.IsTrue(b.request.TryAct(player,b.zone,"deliver"));}
+            var b = Bind("gantry-grain");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Carry("Emberwheat", 2);
+            var pack = b.recipient.GetPart<InventoryPart>();
+            pack.MaxWeight = 1;
+            int money = TradeSystem.GetDrams(player), stock = Units(b.recipient, "Emberwheat");
+            if (recruited)
+            {
+                Assert.True(b.recipient.ApplyEffect(new RecruitedEffect(player), player, b.zone));
+                Assert.False(b.request.TryAct(player, b.zone, "deliver"));
+                Assert.AreEqual(money, TradeSystem.GetDrams(player));
+                Assert.AreEqual(2, Units(player, "Emberwheat"));
+                Assert.AreEqual(stock, Units(b.recipient, "Emberwheat"));
+                b.recipient.GetEffect<RecruitedEffect>().Dismiss(player);
+            }
+            Assert.True(b.request.TryAct(player, b.zone, "deliver"));
+            Assert.AreEqual(1, pack.MaxWeight);
+            Assert.AreEqual(0, Units(player, "Emberwheat"));
+            Assert.AreEqual(stock + 2, Units(b.recipient, "Emberwheat"));
         }
         [TestCase(false)][TestCase(true)]
         public void SplitCloneFailureRestoresSourceAndReleasesRequestClaim(bool throws)
