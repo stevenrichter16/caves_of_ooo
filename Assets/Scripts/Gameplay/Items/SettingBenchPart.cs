@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
         public const int MinRegard = 8, RegardPerTier = 10, MaxTier = 4;
         const string BringArmor = "Bring armor, such as a cap or buckler, and one pitchpod resin per tier.";
         const string MissingArmor = "You have no piece to lacquer. " + BringArmor;
-        const string TreatmentSlot = "Uses one of two permanent treatment slots.";
+        const string TreatmentSlot = "Lacquer permanently uses one of two treatment slots.";
         const string RegardRefusal = "The Setters will work your things only for someone whose eye they have seen. The frame by the well is where they look: set found things in it.";
 
         public static bool IsCommand(string command) => command != null && (command.StartsWith(LacquerPrefix, StringComparison.Ordinal) || command.StartsWith(SignPrefix, StringComparison.Ordinal));
@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
             var available = armor.FirstOrDefault(item => !item.HasPart<EnhancementLacquered>()
                 && ItemEnhancing.CountEnhancements(item) < ItemEnhancing.MAX_ENHANCEMENTS_PER_ITEM);
             return available == null
-                ? offer + " Your armor already has lacquer or two treatments. Bring another piece to lacquer."
+                ? offer + " Your armor already has lacquer or both treatment slots are in use."
                 : offer + " Your " + available.GetDisplayName() + " can take lacquer for one pitchpod resin per tier.";
         }
 

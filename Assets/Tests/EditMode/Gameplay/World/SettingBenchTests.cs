@@ -148,7 +148,7 @@ namespace CavesOfOoo.Tests
             var cap = Carry("LeatherCap");
             Assert.That(Read(bench), Does.Contain(cap.GetDisplayName()).And.Not.Contain("no piece"));
             Assert.True(ItemEnhancing.Apply(cap, "EnhancementLacquered"));
-            Assert.That(Read(bench), Does.Contain("Bring another piece").And.Not.Contain("no piece"));
+            Assert.That(Read(bench), Does.Contain("already has lacquer or both treatment slots are in use").And.Not.Contain("no piece"));
         }
 
         [Test]
