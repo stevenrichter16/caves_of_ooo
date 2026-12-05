@@ -139,7 +139,8 @@ namespace CavesOfOoo.Rendering
                 traveler = go.AddComponent<SpriteRenderer>();
                 var bands = layer.GetComponent<TilemapRenderer>();
                 traveler.sortingLayerID = bands.sortingLayerID;
-                traveler.sortingOrder = bands.sortingOrder + 1;
+                // Leave the terrain ink above the amber wash.
+                traveler.sortingOrder = bands.sortingOrder - 1;
                 traveler.sprite = MakeLocationHighlight();
             }
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);

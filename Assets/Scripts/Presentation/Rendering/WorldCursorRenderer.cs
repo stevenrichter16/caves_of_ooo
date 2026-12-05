@@ -114,10 +114,10 @@ namespace CavesOfOoo.Rendering
                 if(_landingRenderer.enabled)DrawOutline(_landingRenderer,landing.X,landing.Y,QudColorParser.BrightYellow);
                 return;
             }
-            _lineRenderer.widthMultiplier = 0.08f;
             _vaultActor=null;_landingRenderer.enabled=false;LandingCell=new Vector2Int(-1,-1);
             CurrentCell = new Vector2Int(state.X, state.Y);
             bool mapLook = state.Mode == WorldCursorMode.Look && WorldMap.IsWorldMapZoneID(_currentZone.ZoneID);
+            _lineRenderer.widthMultiplier = mapLook ? 0.14f : 0.08f;
             CurrentColor = mapLook ? new Color32(95, 236, 255, 255) : GetCursorColor(cell, player);
 
             _lineRenderer.startColor = CurrentColor;
