@@ -1,4 +1,6 @@
 using System.IO;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
 using UnityEngine;
 using CavesOfOoo.Core;
@@ -99,6 +101,139 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("campfire", records[0].PayloadJson);
         }
 
+        [TestCase(100, 0f, .85f)]
+        [TestCase(150, .5f, .8425f)]
+        public void Rest_OnDryGroundMatchesOrdinaryPassiveTurns(int speed, float porosity, float expected)
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            var standing = MakePlayer(new Zone("control"), 10, 10);
+            foreach (var actor in new[] { player, standing })
+            {
+                actor.GetStat("Speed").BaseValue = speed;
+                actor.AddPart(new MaterialPart { Porosity = porosity });
+                var effect = new WetEffect();
+                Assert.True(actor.ApplyEffect(effect));
+                effect.Moisture = .91f;
+            }
+            int turns = RestSystem.RestClockTurns * speed / TurnManager.ActionThreshold;
+            for (int i = 0; i < turns; i++) standing.FireEvent("EndTurn");
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.AreEqual(expected, player.GetEffect<WetEffect>().Moisture, .00001f);
+            Assert.AreEqual(standing.GetEffect<WetEffect>().Moisture, player.GetEffect<WetEffect>().Moisture, .00001f);
+            Assert.AreEqual(60, _tm.TickCount);
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("You dry from 91%"));
+        }
+
+        [TestCase(0, .61f)]
+        [TestCase(287, .897f)]
+        [TestCase(299, .909f)]
+        public void RestToBand_DriesOnlyForTheRemainingTicks(int startingTick, float expected)
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            player.ApplyEffect(new WetEffect(.91f));
+            _tm.AdvanceClock(startingTick);
+            Assert.True(RestSystem.TryRestUntilNextBand(player, zone, "campfire", out _));
+            Assert.AreEqual(expected, player.GetEffect<WetEffect>().Moisture, .00001f);
+            Assert.AreEqual(300, _tm.TickCount);
+        }
+
+        [Test]
+        public void Rest_FullDryingExpiresJustTheActorWetnessAndReportsOnce()
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            var wet = new WetEffect(.025f);
+            var unrelated = new WellRestedEffect { Duration = 17 };
+            player.ApplyEffect(unrelated);
+            player.ApplyEffect(wet);
+            var gear = _factory.CreateEntity("Waterskin");
+            gear.ApplyEffect(new WetEffect(.8f));
+            Assert.True(player.GetPart<InventoryPart>().AddObject(gear));
+            MessageLog.Clear();
+            Assert.True(RestSystem.TryRest(player, zone, "inn", out _));
+            Assert.IsNull(player.GetEffect<WetEffect>());
+            Assert.AreEqual(Effect.CAUSE_DURATION_EXPIRED, wet.LastRemovalCause);
+            Assert.AreEqual(17, unrelated.Duration);
+            Assert.AreEqual(.8f, gear.GetEffect<WetEffect>().Moisture, .00001f);
+            var messages = MessageLog.GetRecent(10);
+            Assert.AreEqual(1, messages.Count(line => line.Contains("dried off")));
+            Assert.False(messages.Any(line => line.Contains("You dry ")));
+        }
+
+        [TestCase("immersed")]
+        [TestCase("steam")]
+        public void Rest_DoesNotProjectDryingThroughExposure(string exposure)
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            if (exposure == "immersed")
+                zone.AddEntity(_factory.CreateEntity("WaterPuddle"), 10, 10);
+            else
+            {
+                var source = new Entity { ID = "steam-source" };
+                zone.AddEntity(source, 11, 10);
+                source.ApplyEffect(new SteamEffect(.5f));
+            }
+            player.ApplyEffect(new WetEffect(.91f));
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.AreEqual(.91f, player.GetEffect<WetEffect>().Moisture, .00001f);
+            Assert.AreEqual(60, _tm.TickCount);
+        }
+
+        [Test]
+        public void Rest_TransientHeatDoesNotSupplyAnEntireNightsHeat()
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            player.AddPart(new ThermalPart { Temperature = 180f });
+            player.ApplyEffect(new WetEffect(.91f));
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.AreEqual(.85f, player.GetEffect<WetEffect>().Moisture, .00001f);
+            Assert.AreEqual(180f, player.GetPart<ThermalPart>().Temperature);
+        }
+
+        [TestCase("commit")]
+        [TestCase("rollback")]
+        [TestCase("relocated")]
+        [TestCase("rewet")]
+        [TestCase("frozen")]
+        public void RestAtCampfire_DryingBelongsToTheCommittedUndisturbedStay(string outcome)
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            var campfire = _factory.CreateEntity("Campfire");
+            zone.AddEntity(campfire, 11, 10);
+            var wet = new WetEffect(.91f);
+            player.ApplyEffect(wet);
+            var tx = new InventoryTransaction();
+            var action = GameEvent.New("InventoryAction");
+            try
+            {
+                action.SetParameter("Command", "RestAtCampfire");
+                action.SetParameter("Actor", (object)player);
+                action.SetParameter("Zone", (object)zone);
+                action.SetParameter("InventoryTransaction", (object)tx);
+                campfire.FireEvent(action);
+                Assert.True(action.Handled);
+                Assert.AreEqual(.91f, wet.Moisture, .00001f);
+                Assert.Zero(_tm.TickCount);
+                if (outcome == "rollback") tx.Rollback();
+                else
+                {
+                    if (outcome == "relocated") Assert.True(zone.MoveEntity(player, 12, 10));
+                    if (outcome == "rewet") player.ApplyEffect(new WetEffect(.05f));
+                    if (outcome == "frozen") Assert.True(player.GetPart<StatusEffectsPart>().ForceApplyEffect(new FrozenEffect(.5f)));
+                    tx.Commit();
+                }
+                Assert.AreEqual(outcome == "rollback" ? 0 : 60, _tm.TickCount);
+                float expected = outcome == "commit" ? .85f : outcome == "rewet" ? .96f : .91f;
+                Assert.AreEqual(expected, wet.Moisture, .00001f);
+            }
+            finally { action.Release(); tx.Rollback(); }
+        }
+
         [Test]
         public void Rest_CuresBleeding()
         {
@@ -118,6 +253,7 @@ namespace CavesOfOoo.Tests
         {
             var zone = new Zone("T");
             var player = MakePlayer(zone, 10, 10, hp: 10, maxHp: 40);
+            player.ApplyEffect(new WetEffect(.91f));
             AddHostile(zone, 12, 10); // within HostileScanRadius
             int clockBefore = _tm.TickCount;
 
@@ -125,6 +261,7 @@ namespace CavesOfOoo.Tests
             bool ok = RestSystem.TryRest(player, zone, "campfire", out string reason);
 
             Assert.IsFalse(ok);
+            Assert.AreEqual(.91f, player.GetEffect<WetEffect>().Moisture, .00001f);
             Assert.AreEqual(10, player.GetStat("Hitpoints").Value, "no heal while in danger");
             Assert.AreEqual(clockBefore, _tm.TickCount, "no time passes");
 
@@ -175,11 +312,13 @@ namespace CavesOfOoo.Tests
             try
             {
                 var player = MakePlayer(zone, 10, 10, hp: 10, maxHp: 40);
+                player.ApplyEffect(new WetEffect(.91f));
                 player.SetIntProperty(TradeSystem.CURRENCY_PROP, 50);
 
                 ConversationActions.Execute("RestAtInn", null, player, "10");
 
                 Assert.AreEqual(40, player.GetStat("Hitpoints").Value, "slept well");
+                Assert.AreEqual(.85f, player.GetEffect<WetEffect>().Moisture, .00001f, "the paid room also gives six ordinary turns of drying");
                 Assert.AreEqual(40, player.GetIntProperty(TradeSystem.CURRENCY_PROP, -1),
                     "10 drams for the room — the game's first real dram sink");
                 Assert.IsNotNull(player.GetPart<StatusEffectsPart>().GetEffect<WellRestedEffect>(),
@@ -199,11 +338,13 @@ namespace CavesOfOoo.Tests
             try
             {
                 var player = MakePlayer(zone, 10, 10, hp: 10, maxHp: 40);
+                player.ApplyEffect(new WetEffect(.91f));
                 player.SetIntProperty(TradeSystem.CURRENCY_PROP, 3);
 
                 ConversationActions.Execute("RestAtInn", null, player, "10");
 
                 Assert.AreEqual(10, player.GetStat("Hitpoints").Value, "no heal");
+                Assert.AreEqual(.91f, player.GetEffect<WetEffect>().Moisture, .00001f, "a refused room never dries the traveler");
                 Assert.AreEqual(3, player.GetIntProperty(TradeSystem.CURRENCY_PROP, -1),
                     "no charge on refusal");
             }

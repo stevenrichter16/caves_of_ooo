@@ -46,30 +46,24 @@ namespace CavesOfOoo.Core
             ZoneRenderHooks.MarkCellDirty(cell, "Loose item dried");
         }
 
-        public override void OnTurnEnd(Entity target)
+        public override void OnTurnEnd(Entity target) => Evaporate(target, 1f, passiveOnly: false);
+
+        // Rest advances the clock without simulating heat exchange. Credit passive
+        // drying, but do not project a transient high body temperature through sleep.
+        internal void Evaporate(Entity target, float turns, bool passiveOnly)
         {
-            // Porous materials hold moisture longer. Scale evaporation by
-            // (1 - Porosity * 0.5). Porosity 1.0 → half the evap rate.
             var material = target.GetPart<MaterialPart>();
-            float porosityScale = 1f;
-            if (material != null && material.Porosity > 0f)
-                porosityScale = 1f - (material.Porosity * 0.5f);
-
-            // Evaporate based on temperature
+            float porosityScale = material != null && material.Porosity > 0f
+                ? 1f - material.Porosity * 0.5f : 1f;
             var thermal = target.GetPart<ThermalPart>();
-            if (thermal != null && thermal.Temperature > 50f)
-            {
-                float evapRate = (thermal.Temperature - 50f) * 0.002f * porosityScale;
-                Moisture = System.Math.Max(Moisture - evapRate, 0f);
-            }
-            else
-            {
-                // Slow natural evaporation
-                Moisture = System.Math.Max(Moisture - 0.01f * porosityScale, 0f);
-            }
-
+            const float naturalRate = 0.01f;
+            float rate = thermal != null && thermal.Temperature > 50f
+                ? (thermal.Temperature - 50f) * 0.002f : naturalRate;
+            if (passiveOnly)
+                rate = System.Math.Min(rate, naturalRate);
+            Moisture = System.Math.Max(Moisture - rate * porosityScale * turns, 0f);
             if (Moisture <= 0f)
-                Duration = 0; // will be cleaned up by StatusEffectsPart
+                Duration = 0;
         }
 
         public override bool OnStack(Effect incoming)

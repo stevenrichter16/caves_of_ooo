@@ -306,6 +306,15 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // A clock-skipping action can expire one owned effect without ticking
+        // the actor's other effects or recasting natural expiry as a dispel.
+        internal void RemoveExpiredEffect(Effect effect)
+        {
+            int index = _effects.IndexOf(effect);
+            if (index >= 0 && effect.Duration == 0)
+                RemoveEffectAt(index);
+        }
+
         internal bool RemoveEffectWithReceipt(Effect effect, Action beforeChange, Action afterChange)
         {
             int index = _effects.IndexOf(effect);

@@ -94,6 +94,33 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
+            var restingCell = zone.GetEntityCell(actor);
+            var wet = actor.GetEffect<WetEffect>();
+            float moisture = wet?.Moisture ?? 0f;
+            bool canDry = moisture > 0f && wet.Duration != 0 && HasDryRestingPlace(actor, zone);
+            // Speed grants energy per world tick. Fractional turns preserve short
+            // intervals to a band edge without granting a whole extra turn.
+            float dryingTurns = clockAdvance * (float)Math.Max(0, clock.GetSpeed(actor)) / TurnManager.ActionThreshold;
+            string dryingReport = "";
+            void Dry()
+            {
+                if (!canDry || dryingTurns <= 0f || actor.GetEffect<WetEffect>() != wet
+                    || wet.Owner != actor || wet.Duration == 0 || wet.Moisture != moisture
+                    || zone.GetEntityCell(actor) != restingCell || !WorldResourceActions.ActorCurrent(actor, zone)
+                    || !HasDryRestingPlace(actor, zone)) return;
+                wet.Evaporate(actor, dryingTurns, passiveOnly: true);
+                if (wet.Duration == 0)
+                {
+                    // The ordinary expiration lifecycle already reports full drying.
+                    actor.GetPart<StatusEffectsPart>().RemoveExpiredEffect(wet);
+                    return;
+                }
+                if (wet.Moisture >= moisture) return;
+                string before = (moisture * 100f).ToString("0");
+                string after = (wet.Moisture * 100f).ToString("0");
+                dryingReport = before == after ? " You dry a little." : $" You dry from {before}% to {after}% drenched.";
+            }
+
             int healed = 0;
             void Heal()
             {
@@ -103,9 +130,9 @@ namespace CavesOfOoo.Core
             void CureBleeding() => actor.GetPart<StatusEffectsPart>()?.RemoveEffect<BleedingEffect>();
             void Report()
             {
-                MessageLog.Add(healed > 0
+                MessageLog.Add((healed > 0
                     ? $"You rest by the {site}. ({healed} HP restored; time passes.)"
-                    : $"You rest by the {site}. Time passes.");
+                    : $"You rest by the {site}. Time passes.") + dryingReport);
                 Diag.Record("furniture", "Rested", actor: actor,
                     payload: new { site, healed, clockAdvanced = clockAdvance });
             }
@@ -113,7 +140,7 @@ namespace CavesOfOoo.Core
             {
                 // Direct world/conversation callers retain their synchronous contract.
                 // PlayerBedService owns its reservation across these callbacks.
-                Heal(); CureBleeding(); clock.AdvanceClock(clockAdvance); Report();
+                Heal(); CureBleeding(); clock.AdvanceClock(clockAdvance); Dry(); Report();
                 return true;
             }
             if (!transaction.TryClaim(actor, actor, "Rest"))
@@ -138,6 +165,7 @@ namespace CavesOfOoo.Core
             });
             transaction.AfterCommit(() => { if (benefitsAllowed) Heal(); });
             transaction.AfterCommit(() => { if (benefitsAllowed) CureBleeding(); });
+            transaction.AfterCommit(() => { if (benefitsAllowed) Dry(); });
             transaction.AfterCommit(() =>
             {
                 if (benefitsAllowed) { Report(); return; }
@@ -145,6 +173,23 @@ namespace CavesOfOoo.Core
                 Diag.Record("furniture", "RestInterrupted", actor: actor,
                     payload: new { site, reason = "actor_dead", clockAdvanced = clockAdvance });
             });
+            return true;
+        }
+
+        private static bool HasDryRestingPlace(Entity actor, Zone zone)
+        {
+            foreach (var cell in zone.GetOccupiedCells(actor))
+                if (!FairWeatherDryingPart.DryFooting(cell, zone)) return false;
+            // An active steam source wets the objects on its eight neighboring
+            // anchor cells. Sleeping here cannot promise uninterrupted drying.
+            var origin = zone.GetEntityCell(actor);
+            for (int dir = 0; dir < 8; dir++)
+            {
+                var adjacent = zone.GetCellInDirection(origin.X, origin.Y, dir);
+                if (adjacent == null) continue;
+                foreach (var source in adjacent.Objects)
+                    if (source.GetEffect<SteamEffect>()?.Density > 0f) return false;
+            }
             return true;
         }
 
