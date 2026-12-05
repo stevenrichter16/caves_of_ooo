@@ -49,7 +49,8 @@ namespace CavesOfOoo.Tests
             using var harness = new ScenarioTestHarness(); var ctx = harness.CreateContext(playerBlueprint: "Player"); Bench().Apply(ctx);
             var trader = ctx.Zone.GetAllEntities().Single(e => e.BlueprintName == "Merchant"); var shelf = trader.GetPart<InventoryPart>();
             Assert.AreEqual((21, 12), ctx.Zone.GetEntityPosition(trader)); Assert.AreEqual("Merchant_1", trader.GetPart<ConversationPart>().ConversationID);
-            Assert.AreEqual(150, shelf.MaxWeight); Assert.AreEqual(150, shelf.GetCarriedWeight());
+            Assert.IsTrue(trader.GetEffect<RecruitedEffect>().StayHere);
+            Assert.AreEqual(150, shelf.EffectiveMaxWeight); Assert.AreEqual(150, shelf.GetCarriedWeight());
             CollectionAssert.AreEquivalent(new[] { 99, 51 }, shelf.Objects.Select(e => e.GetPart<StackerPart>().StackCount));
             Assert.IsTrue(shelf.Objects.All(e => e.BlueprintName == "Starapple" && e.GetPart<StackerPart>().MaxStack == 99));
         }

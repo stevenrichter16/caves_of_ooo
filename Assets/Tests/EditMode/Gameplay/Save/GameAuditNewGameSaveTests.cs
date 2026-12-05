@@ -127,6 +127,45 @@ namespace CavesOfOoo.Tests
             using (var f = new NewGameSaveFixture())
             { var menu = f.Choose(collide ? new[] {KeyCode.C,KeyCode.N} : new[] {KeyCode.C}); Assert.IsFalse(menu.IsActive); Assert.AreEqual(f.OldID,f.Loaded.GameID); Assert.AreEqual(111,f.Loaded.WorldSeed); Assert.AreEqual(f.OldID,f.ActiveID); Assert.IsFalse(Directory.Exists(Path.Combine(f.Root,f.NewID))); f.OldUnchanged(); }
         }
+        [TestCase(1, false)]
+        [TestCase(1, true)]
+        [TestCase(3, false)]
+        public void BootContinueRestoresOverloadedRecruitWhilePlayerIsOnTheMap(int distance, bool stay)
+        {
+            using var slot = new NewGameSaveFixture();
+            var road = new WorldMapTraversalTests.Road(distance, stay);
+            var pack = road.Hallun.GetPart<InventoryPart>();
+            road.Hallun.GetEffect<RecruitedEffect>().Dismiss(road.Player);
+            Assert.True(pack.RemoveObject(road.Spear));
+            pack.MaxWeight = 1;
+            road.Spear.GetPart<PhysicsPart>().Weight = 6;
+            Assert.True(pack.AddObject(road.Spear));
+            Assert.True(road.Hallun.ApplyEffect(new RecruitedEffect(road.Player) { StayHere = stay }, road.Player, road.Home));
+
+            road.SetOut();
+            slot.Register(() => GameSessionState.Capture(slot.NewID, "capacity", road.Manager, null, road.Player), slot.NewID);
+            Assert.True(slot.Begin());
+            Assert.False(slot.Choose(KeyCode.C).IsActive);
+            Assert.AreEqual(slot.NewID, slot.Loaded.GameID);
+            Assert.AreNotSame(road.Player, slot.Loaded.Player);
+            var manager = slot.Loaded.ZoneManager;
+            Assert.AreEqual(road.Map.ZoneID, manager.ActiveZone.ZoneID);
+            var follower = manager.CachedZones[road.Home.ZoneID].GetAllEntities().Single(e => e.ID == road.Hallun.ID);
+            var restored = follower.GetPart<InventoryPart>();
+            Assert.AreEqual(stay, follower.GetEffect<RecruitedEffect>().StayHere);
+            Assert.AreEqual(1, restored.EffectiveMaxWeight);
+            Assert.AreEqual(6, restored.GetCarriedWeight());
+            Assert.AreEqual(road.Spear.ID, restored.Objects.Single().ID);
+            Assert.AreSame(follower, restored.Objects.Single().GetPart<PhysicsPart>().InInventory);
+            var extra = new Entity { ID = "extra" };
+            extra.AddPart(new PhysicsPart { Weight = 1, Takeable = true });
+            Assert.False(restored.AddObject(extra));
+            follower.GetEffect<RecruitedEffect>().Dismiss(slot.Loaded.Player);
+            Assert.True(restored.AddObject(extra));
+            Assert.AreEqual(1, restored.MaxWeight);
+            slot.OldUnchanged();
+        }
+
         [TestCase("missing")] [TestCase("null")] [TestCase("throw")] [TestCase("write")]
         public void InitialCheckpointFailure_RetainsFreshBindingAndAllowsLaterSave(string failure)
         {

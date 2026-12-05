@@ -59,6 +59,7 @@ namespace CavesOfOoo.Tests
             var inventory = receipt.Merchant.GetPart<InventoryPart>();
             var opening = TradeSystem.GetTraderStock(receipt.Merchant).Single();
             var measures = new[] { receipt.FirstMeasure, receipt.SecondMeasure };
+            Assert.True(receipt.Merchant.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
             inventory.MaxWeight = inventory.GetCarriedWeight() + 1;
 
             Assert.That(receipt.TryStock(Zone), Is.False);
@@ -93,6 +94,7 @@ namespace CavesOfOoo.Tests
                 var measures = new[] { receipt.FirstMeasure, receipt.SecondMeasure };
                 var inventory = merchant.GetPart<InventoryPart>();
                 var opening = TradeSystem.GetTraderStock(merchant).Single();
+                Assert.True(receipt.Merchant.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
                 inventory.MaxWeight = inventory.GetCarriedWeight() + 1;
 
                 FinishDelivery(order);
@@ -291,6 +293,7 @@ namespace CavesOfOoo.Tests
             Assert.That(receipt.ConcernClosedAtTick, Is.EqualTo(-1));
 
             var inventory = receipt.Merchant.GetPart<InventoryPart>();
+            Assert.True(receipt.Merchant.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
             inventory.MaxWeight = inventory.GetCarriedWeight();
             FinishDelivery(order);
             Assert.That(receipt.ArrivedAtTick, Is.EqualTo(graceEnd + 10));
@@ -308,6 +311,7 @@ namespace CavesOfOoo.Tests
         {
             var (receipt, order) = BookForDeadline();
             var inventory = receipt.Merchant.GetPart<InventoryPart>();
+            Assert.True(receipt.Merchant.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
             inventory.MaxWeight = inventory.GetCarriedWeight();
             Clock.AdvanceClock(10);
             FinishDelivery(order);
@@ -1183,6 +1187,7 @@ namespace CavesOfOoo.Tests
             Assert.That(Zone.MoveEntity(Actor, 16, 11), Is.True);
             Assert.That(InventorySystem.ExecuteCommand(new PutInContainerCommand(order.Shelf, crate), Actor, Zone).Success, Is.True);
             Assert.That(order.Shelf.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(crate));
+            Assert.True(receipt.Merchant.ApplyEffect(new RecruitedEffect(Actor), Actor, Zone));
             holder.MaxWeight = holder.GetCarriedWeight() + 1;
             LocalPorterLedgerPart.Reconcile(Actor, Zone);
             Assert.That(receipt.ConcernClosedAtTick, Is.EqualTo(-1));

@@ -251,7 +251,7 @@ namespace CavesOfOoo.Tests
             return e;
         }
 
-        private sealed class Road
+        internal sealed class Road
         {
             internal OverworldZoneManager Manager = NewZoneManager();
             internal Zone Home, Field, Map;
@@ -343,6 +343,33 @@ namespace CavesOfOoo.Tests
                 Assert.That(MessageLog.GetMessages().Last(), Does.Contain("Hallun arrives with you."));
                 Assert.That(SpatialQuery.Distance(road.Field, road.Player, road.Hallun), Is.EqualTo(1));
             }
+        }
+
+        [TestCase(1, false)]
+        [TestCase(3, false)]
+        [TestCase(1, true)]
+        public void RecruitmentKeepsItsConfiguredCapacityOnTheRoadAndAfterContinue(int distance, bool stay)
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var road = new Road(distance, stay);
+            var pack = road.Hallun.GetPart<InventoryPart>();
+            road.Spear.GetPart<PhysicsPart>().Weight = 6;
+            pack.MaxWeight = 1;
+
+            road.SetOut();
+            Assert.AreEqual(1, pack.EffectiveMaxWeight);
+            road.ContinueOnMap();
+            var restored = road.Hallun.GetPart<InventoryPart>();
+            Assert.AreEqual(1, restored.MaxWeight);
+            Assert.AreEqual(1, restored.EffectiveMaxWeight);
+            Assert.AreEqual(6, restored.GetCarriedWeight());
+            Assert.False(restored.AddObject(new Entity()));
+            Assert.True(road.Land().Success);
+            road.AssertPlacedAt(!stay && distance == 1 ? road.Field : road.Home);
+            Assert.AreEqual(1, restored.EffectiveMaxWeight);
+            road.Hallun.GetEffect<RecruitedEffect>().Dismiss(road.Player);
+            Assert.AreEqual(-1, restored.EffectiveMaxWeight);
+            Assert.AreSame(road.Hallun, road.Spear.GetPart<PhysicsPart>().InInventory);
         }
 
         [Test]

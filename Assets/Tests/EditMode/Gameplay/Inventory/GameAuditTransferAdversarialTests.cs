@@ -177,6 +177,7 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void Adversarial_RefusedTwoHandedSaleRestoresBonusesOnce(bool full)
         {
+            Assert.True(_trader.ApplyEffect(new RecruitedEffect(_actor), _actor, _zone));
             var item = Carry("Warhammer"); item.GetPart<EquippablePart>().EquipBonuses = "Strength:2";
             int strength = _actor.GetStatValue("Strength"); Assert.IsTrue(InventorySystem.Equip(_actor, item));
             Assert.AreEqual(strength + 2, _actor.GetStatValue("Strength"));
@@ -276,8 +277,24 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(rollback ? 3 : 0, outer.GetPart<StackerPart>().StackCount);
         }
         [Test]
+        public void IndependentMerchantAcceptsAnEquippedSaleAboveItsConfiguredLimit()
+        {
+            var pack = _trader.GetPart<InventoryPart>();
+            pack.MaxWeight = 0;
+            var item = Equip();
+            int before = pack.GetCarriedWeight();
+            int funds = TradeSystem.GetDrams(_actor);
+            Assert.True(TradeSystem.SellToTrader(_actor, _trader, item));
+            Assert.False(Inv.Contains(item));
+            Assert.AreSame(_trader, item.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(before + InventoryPart.GetItemWeight(item), pack.GetCarriedWeight());
+            Assert.Greater(TradeSystem.GetDrams(_actor), funds);
+        }
+
+        [Test]
         public void Adversarial_RefusedSaleCanRetryAfterCapacityClears()
         {
+            Assert.True(_trader.ApplyEffect(new RecruitedEffect(_actor), _actor, _zone));
             var stock = Item("Torch", 50); var traderInventory = _trader.GetPart<InventoryPart>();
             traderInventory.MaxWeight = traderInventory.GetCarriedWeight() + InventoryPart.GetItemWeight(stock);
             Assert.IsTrue(traderInventory.AddObject(stock), "the refusal requires a genuinely full inventory");

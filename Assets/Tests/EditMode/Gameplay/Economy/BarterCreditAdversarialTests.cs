@@ -70,7 +70,8 @@ namespace CavesOfOoo.Tests
         /// <summary>A trader too laden to take the player's goods undoes the split and the merge.</summary>
         [Test] public void Adversarial_TraderCapacityUndoesASplitThatWouldHaveMerged()
         {
-            var (_, player, trader) = Market(Deep);
+            var (zone, player, trader) = Market(Deep);
+            Assert.True(trader.ApplyEffect(new RecruitedEffect(player), player, zone));
             var mine = Give(player, "PaleSalt", 8); var theirs = Give(trader, "PaleSalt", 5); var sword = Give(player, "LongSword");
             var deal = new BarterDeal(player, trader); deal.SetGive(mine, 3); deal.SetGive(sword, 1);
             trader.GetPart<InventoryPart>().MaxWeight = 0;

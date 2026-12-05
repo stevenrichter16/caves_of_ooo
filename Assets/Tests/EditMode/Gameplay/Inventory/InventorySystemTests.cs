@@ -40,6 +40,7 @@ namespace CavesOfOoo.Tests
         public void InventoryPart_AddObject_WeightLimit()
         {
             var owner = CreateCreatureWithInventory(maxWeight: 10);
+            owner.SetTag("Player");
             var heavy = CreateTakeableItem(15);
 
             var inv = owner.GetPart<InventoryPart>();
@@ -303,6 +304,7 @@ namespace CavesOfOoo.Tests
         {
             var zone = new Zone();
             var actor = CreateCreatureWithInventory(maxWeight: 10);
+            actor.SetTag("Player");
             zone.AddEntity(actor, 5, 5);
 
             var heavy = CreateTakeableItem(20);
@@ -320,6 +322,7 @@ namespace CavesOfOoo.Tests
         {
             var zone = new Zone();
             var actor = CreateCreatureWithInventory(maxWeight: 10);
+            actor.SetTag("Player");
             zone.AddEntity(actor, 5, 5);
 
             var heavy = CreateTakeableItem(20);
@@ -2412,6 +2415,7 @@ namespace CavesOfOoo.Tests
         public void GetMaxCarryWeight_BasedOnStrength()
         {
             var actor = CreateCreatureWithInventory();
+            actor.SetTag("Player");
             actor.Statistics["Strength"] = new Stat { Name = "Strength", BaseValue = 16, Min = 1, Max = 50 };
             var inv = actor.GetPart<InventoryPart>();
             // 16 * 15 = 240
@@ -3349,6 +3353,7 @@ namespace CavesOfOoo.Tests
         public void TakeFromContainer_TooHeavy_PutsBack()
         {
             var actor = CreateCreatureWithInventory(maxWeight: 5);
+            actor.SetTag("Player");
             var chest = CreateContainer();
             var heavy = CreateTakeableItem(20);
             chest.GetPart<ContainerPart>().AddItem(heavy);
@@ -3419,6 +3424,7 @@ namespace CavesOfOoo.Tests
         public void TakeAllFromContainer_StopsOnWeightLimit()
         {
             var actor = CreateCreatureWithInventory(maxWeight: 10);
+            actor.SetTag("Player");
             var chest = CreateContainer();
             chest.GetPart<ContainerPart>().AddItem(CreateTakeableItem(5));
             chest.GetPart<ContainerPart>().AddItem(CreateTakeableItem(5));
@@ -3550,6 +3556,7 @@ namespace CavesOfOoo.Tests
         public void TakeFromContainerCommand_TooHeavy_RollsBackToContainer()
         {
             var actor = CreateCreatureWithInventory(maxWeight: 5);
+            actor.SetTag("Player");
             var chest = CreateContainer();
             var heavy = CreateTakeableItem(20);
             chest.GetPart<ContainerPart>().AddItem(heavy);
@@ -4546,6 +4553,7 @@ namespace CavesOfOoo.Tests
         public void ScreenData_Build_TracksWeight()
         {
             var actor = CreateCreatureWithInventory(maxWeight: 100);
+            actor.SetTag("Player");
             var inv = actor.GetPart<InventoryPart>();
             inv.AddObject(CreateTakeableItem(5));
             inv.AddObject(CreateTakeableItem(8));

@@ -170,10 +170,10 @@ namespace CavesOfOoo.Tests
             Turn(dog); Assert.AreEqual(2, item.GetPart<StackerPart>().StackCount);
             Assert.NotNull(zone.GetEntityCell(item)); Assert.False(dog.GetPart<InventoryPart>().Contains(item)); Assert.IsNull(Fetch(dog));
         }
-        [TestCase("capacity")][TestCase("item-veto")][TestCase("actor-veto")]
+        [TestCase("lift")][TestCase("item-veto")][TestCase("actor-veto")]
         public void RefusedPickupPreservesExactGroundProperty(string refusal)
         {
-            if (refusal == "capacity") dog.GetPart<InventoryPart>().MaxWeight = 0;
+            if (refusal == "lift") dog.GetStat("Strength").BaseValue = 1;
             if (refusal == "item-veto") item.AddPart(new Hook { Event = "BeforeBeingPickedUp", Veto = true });
             if (refusal == "actor-veto") dog.AddPart(new Hook { Event = "BeforePickup", Veto = true });
             Turn(dog); Assert.AreSame(zone.GetCell(5, 5), zone.GetEntityCell(item)); Assert.AreEqual(1, item.GetPart<StackerPart>().StackCount);

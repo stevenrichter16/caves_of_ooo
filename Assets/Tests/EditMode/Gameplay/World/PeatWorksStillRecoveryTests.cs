@@ -688,11 +688,8 @@ namespace CavesOfOoo.Tests
             var armor = Carry("LeatherArmor");
             var quote = Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier" && !row.IsDisabled);
             var workerPack = cutter.GetPart<InventoryPart>();
-            int priorLimit = workerPack.MaxWeight;
             workerPack.MaxWeight = workerPack.GetCarriedWeight();
-            Assert.False(InventorySystem.PerformAction(player, cutter, quote.Command, works));
-            Assert.That(Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier").DisabledReason, Does.Contain("cargo space"));
-            workerPack.MaxWeight = priorLimit;
+            Assert.That(Menu(cutter).Single(row => row.Name == "OutfitLocalCarrier").IsDisabled, Is.False);
 
             int previousArmor = CombatSystem.GetAV(cutter);
             player.AddPart(new MoveDuringFitting { PositionChanged = () => works.MoveEntity(player, 55, 2) });

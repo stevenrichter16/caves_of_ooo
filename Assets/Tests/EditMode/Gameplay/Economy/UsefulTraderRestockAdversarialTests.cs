@@ -24,10 +24,10 @@ namespace CavesOfOoo.Tests
             var zone = new Zone("trade"); var merchant = Merchant(zone); var item = Add(merchant, "DriedMeat"); item.GetPart<StackerPart>().StackCount = count;
             TraderRestockSystem.RestockZone(zone, 401); Assert.GreaterOrEqual(Units(merchant), 4);
         }
-        [Test] public void FullCapacityDoesNotDeleteSoldGoods()
+        [Test] public void IndependentMerchantRestocksAboveConfiguredCapacityAndKeepsSoldGoods()
         {
             var zone = new Zone("trade"); var merchant = Merchant(zone); var junk = Add(merchant, "SpareIronKey"); var inv = merchant.GetPart<InventoryPart>(); inv.MaxWeight = inv.GetCarriedWeight();
-            TraderRestockSystem.RestockZone(zone, 401); Assert.AreEqual(0, Units(merchant)); Assert.Contains(junk, inv.Objects); Assert.AreSame(merchant, junk.GetPart<PhysicsPart>().InInventory);
+            TraderRestockSystem.RestockZone(zone, 401); Assert.AreEqual(5, Units(merchant)); Assert.Contains(junk, inv.Objects); Assert.AreSame(merchant, junk.GetPart<PhysicsPart>().InInventory);
         }
         [Test] public void NoRollRetryForZeroChance()
         { Table("{\"Blueprint\":\"DriedMeat\",\"Chance\":0}"); var zone = new Zone("trade"); var merchant = Merchant(zone); TraderRestockSystem.RestockZone(zone, 401); Assert.AreEqual(0, Units(merchant)); Assert.AreEqual(401, merchant.GetIntProperty(TraderRestockSystem.LastRestockProp)); }

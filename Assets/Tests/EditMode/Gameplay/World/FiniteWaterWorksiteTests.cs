@@ -186,15 +186,20 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test] public void ANewCasterUnableToCarryTheRealShellCannotReceiveFreePolicyStock()
+        [Test] public void AnIndependentCasterKeepsTheRealShellEvenWithAZeroConfiguredPackLimit()
         {
             using (var f = new Fixture())
             {
-                f.Observe(Caster); bool called = false;
-                var before = f.Zone.GetReadOnlyEntities().ToArray(); var proof = f.Proof(before);
+                f.Observe(Caster);
                 SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = e =>
-                { if (e.BlueprintName == Caster) { e.GetPart<InventoryPart>().MaxWeight = 0; called = true; } };
-                Assert.False(f.Place()); Assert.True(called); AssertUnclaimed(f, before, proof);
+                {
+                    if (e.BlueprintName == Caster) e.GetPart<InventoryPart>().MaxWeight = 0;
+                };
+                Assert.True(f.Place());
+                var caster = f.Owners.Single(e => e.BlueprintName == Caster);
+                Assert.AreEqual(0, caster.GetPart<InventoryPart>().MaxWeight);
+                Assert.True(Enabled(caster));
+                Assert.AreSame(caster, Water(caster).GetPart<PhysicsPart>().InInventory);
             }
         }
 

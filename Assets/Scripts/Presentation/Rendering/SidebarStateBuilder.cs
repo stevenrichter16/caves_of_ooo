@@ -44,6 +44,7 @@ namespace CavesOfOoo.Rendering
             // weight/defense directly so changes do not depend on revision hooks.
             var inventory = player?.GetPart<InventoryPart>();
             bool hasInventory = inventory != null;
+            int allowance = inventory?.GetMaxCarryWeight() ?? 0;
 
             var vitalLines = new List<string>(5)
             {
@@ -52,7 +53,7 @@ namespace CavesOfOoo.Rendering
                 ComposeDualLine("AV", hasInventory ? CombatSystem.GetAV(player).ToString() : "0", "DV", hasInventory ? CombatSystem.GetDV(player).ToString() : "0"),
                 ComposeDualLine(
                     "WT",
-                    hasInventory ? inventory.GetCarriedWeight() + "/" + inventory.GetMaxCarryWeight() : "0/0",
+                    hasInventory ? inventory.GetCarriedWeight() + "/" + (allowance < 0 ? "unlimited" : allowance.ToString()) : "0/0",
                     "DR",
                     hasInventory ? TradeSystem.GetDrams(player).ToString() : "0"),
                 "TIME " + WorldClock.BandName(WorldClock.GetBand(WorldClock.CurrentTick), WorldMap.GetDepth(zone?.ZoneID))

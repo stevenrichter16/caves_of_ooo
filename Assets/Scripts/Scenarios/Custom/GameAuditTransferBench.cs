@@ -10,7 +10,7 @@ namespace CavesOfOoo.Scenarios.Custom
 {
     /// <summary>Disposable native container/trade audit, using real items and hard capacities.</summary>
     [Scenario(name: "Transfer Conservation Audit", category: "Items",
-        description: "Native full Sack refusal/retry and overloaded trader sale refusal/retry.")]
+        description: "Native full Sack refusal/retry and overloaded recruited trader sale refusal/retry.")]
     public sealed class GameAuditTransferBench : IScenario
     {
         public string RunId { get; private set; }
@@ -58,6 +58,9 @@ namespace CavesOfOoo.Scenarios.Custom
             TraderPart.Factory = null; LoadoutPart.Factory = null;
             try { Merchant = ctx.Factory.CreateEntity("Merchant"); } finally { TraderPart.Factory = traderFactory; LoadoutPart.Factory = loadoutFactory; }
             Place(Merchant, 21, 12);
+            if (!Merchant.ApplyEffect(new RecruitedEffect(ctx.PlayerEntity) { StayHere = true }, ctx.PlayerEntity, ctx.Zone)
+                || !WorldMapCompanions.IsOwnRecruit(ctx.PlayerEntity, Merchant))
+                throw new InvalidOperationException("The capacity audit requires a recruited merchant.");
             var shelf = Merchant.GetPart<InventoryPart>();
             if (shelf.EquippedItems.Count > 0) throw new InvalidOperationException("Merchant fixture is already holding equipment.");
             foreach (var item in shelf.Objects.ToArray()) shelf.RemoveObject(item);

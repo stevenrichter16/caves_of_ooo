@@ -144,7 +144,9 @@ namespace CavesOfOoo.Tests
         [TestCase(48, false)] [TestCase(50, false)] [TestCase(48, true)] [TestCase(50, true)]
         public void ActualTraderCapacity_PaysOnlyAfterDeliveryAndRestoresEquipmentOnRefusal(int stockCount, bool equipped)
         {
-            var trader = Item("Merchant"); var shelf = trader.GetPart<InventoryPart>();
+            var trader = Item("Merchant");
+            Assert.True(trader.ApplyEffect(new RecruitedEffect(_actor), _actor, _zone));
+            var shelf = trader.GetPart<InventoryPart>();
             Assert.AreEqual(150, shelf.MaxWeight); Assert.IsEmpty(shelf.Objects);
             Assert.IsTrue(shelf.AddObject(Item("Torch", stockCount)));
             var original = Carry("Dagger", equipped ? 3 : 1); Entity sold = original;
@@ -182,7 +184,9 @@ namespace CavesOfOoo.Tests
         [TestCase(false)] [TestCase(true)]
         public void TradeScreen_ExplainsCapacityRefusalAndClearsStatusOnSuccess(bool full)
         {
-            var trader = Item("Merchant"); trader.GetPart<InventoryPart>().AddObject(Item("Torch", full ? 50 : 48));
+            var trader = Item("Merchant");
+            Assert.True(trader.ApplyEffect(new RecruitedEffect(_actor), _actor, _zone));
+            trader.GetPart<InventoryPart>().AddObject(Item("Torch", full ? 50 : 48));
             TradeSystem.SetDrams(trader, 1000); Carry("Dagger");
             var go = new UnityEngine.GameObject("Transfer trade UI test");
             try

@@ -165,7 +165,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(worker, outfit.Command));
             Assert.That(cap.GetPart<PhysicsPart>().Equipped, Is.SameAs(worker));
             Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var after, out refusal), refusal);
-            Assert.That(after.FreeBefore, Is.EqualTo(before.FreeBefore - InventoryPart.GetItemWeight(cap)));
+            Assert.That(before.FreeBefore, Is.EqualTo(-1));
+            Assert.That(after.FreeBefore, Is.EqualTo(-1));
             Assert.That(after.Steps, Is.EqualTo(before.Steps));
             Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
             WorkUntil(ledger, LocalPorterPhase.Delivered);
@@ -194,7 +195,8 @@ namespace CavesOfOoo.Tests
             Assert.True(role.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var after, out refusal), refusal);
             Assert.That(after.Steps, Is.EqualTo(before.Steps));
             Assert.That(after.Fare, Is.EqualTo(before.Fare));
-            Assert.That(after.FreeBefore, Is.EqualTo(before.FreeBefore - InventoryPart.GetItemWeight(boots)));
+            Assert.That(before.FreeBefore, Is.EqualTo(-1));
+            Assert.That(after.FreeBefore, Is.EqualTo(-1));
             Assert.That(HireRow(ledger).Display, Does.Contain("hire porter").And.Contain("(5 drams, walk about 8 turns)"));
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(50));
             Assert.That(ledger.Phase, Is.EqualTo(LocalPorterPhase.Open));
@@ -609,14 +611,14 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.MaxWeight - Pack.GetCarriedWeight(), Is.EqualTo(14));
             var porter = ledger.Worker.GetPart<LocalPorterPart>();
             Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var quote, out var refusal), refusal);
-            Assert.That(quote.FreeBefore, Is.EqualTo(16));
+            Assert.That(quote.FreeBefore, Is.EqualTo(-1));
             Assert.That(quote.Steps.Count, Is.EqualTo(7));
             int tick = Clock.TickCount;
 
             var hire = HireRow(ledger);
             Assert.That(hire.Display, Does.Contain("hire porter").And.Contain("(5 drams)"));
             Assert.That(hire.Hint, Does.Contain("5 lb boxed").And.Contain("2 lb loose").And.Contain("7 steps"));
-            Assert.That(hire.Hint, Does.Match(@"(?i)porter room[^0-9]*16 lb"));
+            Assert.That(hire.Hint, Does.Contain("Porter unlimited"));
             Assert.That(hire.Hint, Does.Match(@"(?i)hard pack room[^0-9]*14 lb"));
             Assert.That(string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.WrapHint(hire.Hint, 44, 3)),
                 Does.Contain("1 action").And.Contain("Rest paid or refunded.").And.Not.Contain("~"));

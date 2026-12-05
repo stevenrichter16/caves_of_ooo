@@ -100,6 +100,7 @@ namespace CavesOfOoo.Tests
             // Taken — the event marks SUCCESSFUL acquisition only.
             var zone = new Zone();
             var actor = Actor(maxWeight: 10);
+            actor.SetTag("Player");
             zone.AddEntity(actor, 5, 5);
             var (heavy, cap) = TakeableWithProbe(weight: 20);
             zone.AddEntity(heavy, 5, 5);

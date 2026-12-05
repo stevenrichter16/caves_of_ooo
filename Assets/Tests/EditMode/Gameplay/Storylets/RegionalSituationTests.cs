@@ -202,6 +202,7 @@ namespace CavesOfOoo.Tests
         public void FullRecipientInventoryLeavesPaymentRequestAndRewardUnchanged()
         {
             var d = RegionalSituations.Find("gantry-grain"); var b = Bind(d.Id);
+            Assert.True(b.recipient.ApplyEffect(new RecruitedEffect(player), player, b.zone));
             StandBy(b.zone, b.recipient); Assert.IsTrue(b.request.TryAct(player, b.zone, "accept"));
             Carry(d.ItemBlueprint, d.ItemCount);
             var inv = b.recipient.GetPart<InventoryPart>(); inv.MaxWeight = 0;
@@ -224,6 +225,7 @@ namespace CavesOfOoo.Tests
         public void ExactRecoveredCargoDeliversRealStockWhereOrdinaryGoodsDoNot(string id)
         {
             var d = RegionalSituations.Find(id); var b = Bind(id);
+            Assert.True(b.recipient.ApplyEffect(new RecruitedEffect(player), player, b.zone));
             StandBy(b.zone, b.recipient); Assert.IsTrue(b.request.TryAct(player, b.zone, "accept"));
             Carry("Sack", 1); Carry(d.ItemBlueprint, d.ItemCount);
             int originalLoose = Units(player, d.ItemBlueprint);

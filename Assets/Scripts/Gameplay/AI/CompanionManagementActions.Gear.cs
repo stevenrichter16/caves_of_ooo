@@ -64,6 +64,8 @@ namespace CavesOfOoo.Core
             var item = SelectedGear(follower, fields);
             if (item == null || !Unbound(item) || body?.ParentEntity != follower || !tx.TryClaim(item, scope.Actor, command)) return false;
             var context = new InventoryContext(follower, scope.Zone);
+            int startingWeight = context.Inventory.GetCarriedWeight();
+            bool LoadAllowed() => context.Inventory.GetCarriedWeight() <= startingWeight || WithinCapacity(context.Inventory, null);
             if (fields[0] == Equip)
             {
                 if (fields.Length != 5 || !Supply(follower, item) || !int.TryParse(fields[3], out int slot)) return false;
@@ -91,12 +93,12 @@ namespace CavesOfOoo.Core
                 var placed = expectedPlacement;
                 tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && body.GetParts().Contains(part)
                     && placed != null && part._Equipped == placed && SecondExplorationActions.OwnedExact(follower, placed)
-                    && placed.GetPart<PhysicsPart>()?.Equipped == follower && WithinCapacity(context.Inventory, null));
+                    && placed.GetPart<PhysicsPart>()?.Equipped == follower && LoadAllowed());
                 return placed != null && part._Equipped == placed;
             }
             if (fields[0] != Unequip || fields.Length != 4 || Supply(follower, item) || WornStamp(body, item) != fields[3]) return false;
             if (!new UnequipCommand(item).Execute(context, tx).Success) return false;
-            tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && Supply(follower, item) && WithinCapacity(context.Inventory, null));
+            tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && Supply(follower, item) && LoadAllowed());
             return true;
         }
     }

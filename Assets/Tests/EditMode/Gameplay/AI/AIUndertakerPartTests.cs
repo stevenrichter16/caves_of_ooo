@@ -213,22 +213,17 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void AIUndertaker_CorpseTooHeavy_IsSkipped()
+        public void AIUndertaker_IndependentWorkerCanClaimCargoAboveItsPackLimit()
         {
-            // NPC with Str=4 → max carry = 60. Corpse weight=100 → would
-            // overburden. AIUndertaker should skip this corpse.
             var zone = new Zone("TestZone");
             var npc = CreateUndertaker(zone, 10, 10);
-            // Override default Str=14 → 4.
-            npc.Statistics["Strength"].BaseValue = 4;
-            CreateCorpse(zone, 15, 10, weight: 100);
+            npc.GetPart<InventoryPart>().MaxWeight = 1;
+            CreateCorpse(zone, 15, 10, weight: 10);
             CreateGraveyard(zone, 20, 10);
 
             AIBoredEvent.Check(npc);
 
-            Assert.IsFalse(npc.GetPart<BrainPart>().HasGoal<DisposeOfCorpseGoal>(),
-                "A corpse whose weight exceeds the NPC's max carry should be skipped " +
-                "(Qud parity: DepositCorpses.cs line 102 WouldBeOverburdened check).");
+            Assert.IsTrue(npc.GetPart<BrainPart>().HasGoal<DisposeOfCorpseGoal>());
         }
 
         // ====================================================================

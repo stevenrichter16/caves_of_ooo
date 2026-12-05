@@ -37,6 +37,18 @@ namespace CavesOfOoo.Tests
         {var item=Gear();string command=Choice("CompanionCompare",item);Assert.NotNull(command);Assert.True(Run(command));StringAssert.Contains("Equipment comparison",MessageLog.ConsumeAnnouncement());Assert.Contains(item,Pack.Objects);Assert.False(InventorySystem.IsEquipped(follower,item));}
         [Test] public void UnequipIsExplicitAndDoesNotRetrieveIntoPlayerPack()
         {var item=Gear();Assert.True(InventorySystem.Equip(follower,item));string command=Choice("CompanionUnequip",item);Assert.NotNull(command);Assert.True(Run(command));Assert.Contains(item,Pack.Objects);Assert.False(leader.GetPart<InventoryPart>().Objects.Contains(item));Assert.False(InventorySystem.IsEquipped(follower,item));Assert.False(Run(command));}
+        [Test]
+        public void OverloadedRecruitCanRemoveAndHandBackWornGear()
+        {
+            var item = Gear();
+            Assert.True(InventorySystem.Equip(follower, item));
+            Pack.MaxWeight = 1;
+            Assert.True(Run(Choice("CompanionUnequip", item)));
+            Assert.True(Run(Choice("CompanionTake", item)));
+            Assert.AreSame(leader, item.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(0, Pack.GetCarriedWeight());
+        }
+
         [TestCase("incompatible")] [TestCase("bound")] [TestCase("foreign")] [TestCase("missing-limb")]
         public void InvalidGearOrAnatomyCannotBeEquipped(string change)
         {var item=Gear();string command=Choice("CompanionEquip",item);Assert.NotNull(command);if(change=="incompatible")item.GetPart<EquippablePart>().Slot="Tentacle";if(change=="bound")item.SetTag("NoTrade");if(change=="foreign")item.GetPart<PhysicsPart>().InInventory=leader;if(change=="missing-limb")body.SetBody(new BodyPart{Type="Body"});Assert.False(Run(command));Assert.False(InventorySystem.IsEquipped(follower,item));}

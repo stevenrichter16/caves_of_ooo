@@ -25,7 +25,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase("partial")]
-        [TestCase("capacity")]
+        [TestCase("lift")]
         [TestCase("purse")]
         [TestCase("wrong-zone")]
         [TestCase("blocked-route")]
@@ -36,8 +36,8 @@ namespace CavesOfOoo.Tests
             Zone commandZone = Zone;
             switch (reason)
             {
-                case "capacity":
-                    porter.ParentEntity.GetPart<InventoryPart>().MaxWeight = 4;
+                case "lift":
+                    porter.ParentEntity.GetStat("Strength").BaseValue = 1;
                     break;
                 case "purse":
                     TradeSystem.SetDrams(Actor, 0);

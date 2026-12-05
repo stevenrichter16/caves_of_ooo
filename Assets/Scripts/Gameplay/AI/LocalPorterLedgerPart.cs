@@ -642,7 +642,7 @@ namespace CavesOfOoo.Core
                 : $"{Math.Max(0, pack.EffectiveMaxWeight - carried)} lb";
             string porterRoom = quote.FreeBefore < 0 ? "unlimited" : $"{quote.FreeBefore} lb";
             return $"{quote.LoadedWeight} lb boxed, {quote.LooseWeight} lb loose. {quote.Steps.Count} steps, 1 action. "
-                + $"Porter room {porterRoom}. Hard pack room {packRoom}. "
+                + $"Porter {porterRoom}. Hard pack room {packRoom}. "
                 + "One dram at pickup. Rest paid or refunded.";
         }
         private string OfferKey(Entity actor, LocalPorterQuote quote, string priorOrderID) =>

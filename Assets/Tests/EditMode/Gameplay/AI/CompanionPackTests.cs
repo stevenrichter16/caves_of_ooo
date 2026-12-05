@@ -111,6 +111,59 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(false)] [TestCase(true)] public void HiddenCompanionCannotRevealItsPackOrAcceptTransfer(bool renderHidden)
         {Item(Leader);Item(Follower,"private");string give=Choice("CompanionGive|");Assert.NotNull(give);if(renderHidden)Follower.GetPart<RenderPart>().Visible=false;else Zone.GetEntityCell(Follower).IsVisible=false;Assert.Null(Choice("CompanionPack"));Assert.False(Run("CompanionPack"));Assert.False(Run(give));Assert.False(MessageLog.HasPendingAnnouncement);}
+        [Test]
+        public void RecruitmentKeepsAnOverloadedPackAndRetrievalRestoresRoom()
+        {
+            Follower.GetEffect<RecruitedEffect>().Dismiss(Leader);
+            var pack = Pack(Follower);
+            pack.MaxWeight = 4;
+            Follower.Statistics["Strength"] = new Stat { Name = "Strength", BaseValue = 1, Max = 100 };
+            var carried = Item(Follower, "bundled-supplies", 9);
+            var worn = Item(Follower, "old-cap");
+            Assert.True(pack.Equip(worn, "Head"));
+            Assert.AreEqual(20, pack.GetCarriedWeight());
+            Assert.AreEqual(-1, pack.EffectiveMaxWeight);
+            Assert.False(pack.IsOverburdened());
+
+            Assert.True(Follower.ApplyEffect(new RecruitedEffect(Leader), Leader, Zone));
+            Assert.AreEqual(4, pack.EffectiveMaxWeight);
+            Assert.True(pack.IsOverburdened());
+            Assert.False(MovementSystem.TryMove(Follower, Zone, 1, 0));
+            Assert.False(pack.AddObject(new Entity { ID = "extra" }));
+            Assert.True(Run(Choice("CompanionPack")));
+            StringAssert.Contains("Retrieve carried goods", MessageLog.ConsumeAnnouncement());
+            Assert.AreSame(worn, pack.GetEquipped("Head"));
+            Assert.True(Run(Choice("CompanionTake|")));
+            Assert.AreSame(Leader, carried.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(9, carried.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, pack.GetCarriedWeight());
+            Assert.False(pack.IsOverburdened());
+            Assert.True(MovementSystem.TryMove(Follower, Zone, 1, 0));
+            Item(Follower, "fits-now");
+
+            Follower.GetEffect<RecruitedEffect>().Dismiss(Leader);
+            Assert.AreEqual(4, pack.MaxWeight);
+            Assert.AreEqual(-1, pack.EffectiveMaxWeight);
+            Item(Follower, "over-the-old-limit");
+            Assert.AreSame(worn, pack.GetEquipped("Head"));
+        }
+
+        [Test]
+        public void NonPlayerRecruitmentOrUnconfirmedPlayerLeadershipConfersNoPackLimit()
+        {
+            var pack = Pack(Follower);
+            pack.MaxWeight = 1;
+            Follower.GetEffect<RecruitedEffect>().Dismiss(Leader);
+            var local = Creature("local leader", 10, 11);
+            Assert.True(Follower.ApplyEffect(new RecruitedEffect(local), local, Zone));
+            Item(Follower, "local trade goods", 4);
+            Assert.AreEqual(-1, pack.EffectiveMaxWeight);
+            Follower.GetEffect<RecruitedEffect>().Dismiss(local);
+            Assert.True(Follower.GetPart<BrainPart>().SetPartyLeader(Leader));
+            Assert.AreEqual(-1, pack.EffectiveMaxWeight);
+            Assert.AreEqual(1, pack.MaxWeight);
+        }
+
         [Test] public void SoftStrengthAllowanceDoesNotBecomeAnInventedHardTransferCap()
         {Follower.Statistics["Strength"]=new Stat{Name="Strength",BaseValue=1,Max=100};var item=Item(Leader,"heavy",10);Assert.AreEqual(15,Pack(Follower).GetMaxCarryWeight());Assert.AreEqual(-1,Pack(Follower).MaxWeight);Assert.True(Run(Choice("CompanionGive|")));Assert.Contains(item,Pack(Follower).Objects);Assert.AreEqual(20,Pack(Follower).GetCarriedWeight());}
     }
