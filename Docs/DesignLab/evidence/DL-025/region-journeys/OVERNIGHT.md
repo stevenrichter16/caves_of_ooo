@@ -1,6 +1,14 @@
 # Overnight builder checkpoint
 
-## Resume here · 5:50 a.m. Chicago, December 5
+## Resume here · 6:05 a.m. Chicago
+
+Both new `c570522a3` equipped travelers reached Cinderhold. On 137 Brook followed the road north out of Gantry, filled from the pack, calmed a viper, walked another surface edge and spoke to Theron. They stopped at the distillery on turn 940, 27/40 HP. On 84 Reed dropped into the western fields, filled from the river underfoot, crossed into the ford chunk on foot and took the chart to town. They kept all three drinks after hand watering proved unavailable for their gladroot on ordinary grass. Rain from the grimoire worked. Their stop at the well is turn 520, full health. The directed designer bank test continued across two different native processes. The actual 3/3 skin survived and drinking reduced it to 2/3. Two independent readers saw regional and full chart frames in opposite orders. Both chose west on both charts. Each found the wave slightly easier to see on the regional sheet. [Journeys](CARRYING-WATER.md) · [Exact saves](carrier-replay/README.md) · [Bank replay](READING-THE-RIVER.md#a-waterskin-at-the-same-bank) · [Scale comparison](chart-readers/README.md)
+
+Maple resumed their genuine edition-2 save without a prompt, found their own delivered ore on Nerrel’s shelf, declined to buy it back and remembered the ford one cell south. They took coins from an orchard crate and stopped on turn 1770. The private Editor now owns `west-footing`, a directed check of whether a reader making one walking input per visible frame can plan a dry approach. The standalone owns `ashbell-free`, an independent player with only Cinderhold as a destination and complete freedom about entering the countryside. The final native XML reports 1,879 passes, 49 inherited failures and six inconclusive results across 1,934 cases. Complete the exact-identity comparison and signed-bundle checks before replacing the Desktop player. [Maple’s return](HOMECOMING.md#maple-goes-back-for-the-price-and-the-ford) · [Prior native result](technical/README.md#final-local-river-interactions)
+
+Keep the 06:10 Junco, 06:20 Oriole, 06:30 Fallow (original `/root/fallow_wayfarer`), 06:45 Teal, 07:05 Wren A, 07:15 Plover, and 07:25 Wren B returns below. Also reserve 06:55 Brook for open recall before a frame and 07:12 Reed unprompted. If a session is still active, finish it before passing on its station. Both new travelers’ character saves and journals are behind the linked carrier report. The 08:00 boundary and the protected profiles remain in force.
+
+## Previous checkpoint · 5:50 a.m. Chicago, December 5
 
 The signed Desktop player runs `45a362a5d`. Its native gate ran 1,929 cases with 1,874 passes, 49 inherited provisioner failures and six inconclusive allocation measurements. All 1,744 previous cases kept their outcomes and all 185 additions passed. The private and Desktop players have the same gameplay DLL. [Native results and build identity](technical/README.md#final-local-river-interactions)
 
