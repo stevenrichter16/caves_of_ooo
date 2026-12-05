@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -131,6 +132,43 @@ namespace CavesOfOoo.Tests
 
             Assert.IsFalse(listener.HasEffect<BloomedEffect>(),
                 "the Choir takes it back");
+        }
+
+        [TestCase("ChoirTendril_1")]
+        [TestCase("Mogu_1")]
+        [TestCase("Grib_1")]
+        [TestCase("Nam_1")]
+        [TestCase("Sien_1")]
+        [TestCase("Sopp_1")]
+        [TestCase("EncasedElder_1")]
+        public void WalkerCanAskAboutCuttingIronAndLeaveWithHealthAndStandingIntact(string conversation)
+        {
+            var speaker = new Entity { ID = "grove-speaker" };
+            speaker.Tags["SpeaksToHostiles"] = "";
+            speaker.AddPart(new ConversationPart { ConversationID = conversation });
+            var listener = MakeListener(bloomed: false);
+            int standing = PlayerReputation.Get("RotChoir");
+            int health = listener.GetStatValue("Hitpoints");
+            try
+            {
+                Assert.That(ConversationManager.StartConversation(speaker, listener), Is.True);
+                int question = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "CutIron");
+                Assert.That(question, Is.GreaterThanOrEqualTo(0));
+                Assert.That(ConversationManager.SelectChoice(question), Is.True);
+                Assert.That(ConversationManager.CurrentNode.ID, Is.EqualTo("CutIron"));
+                Assert.That(ConversationManager.CurrentNode.Text, Is.Not.Empty);
+
+                int back = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "Start");
+                Assert.That(back, Is.GreaterThanOrEqualTo(0));
+                Assert.That(ConversationManager.SelectChoice(back), Is.True);
+                Assert.That(ConversationManager.CurrentNode.ID, Is.EqualTo("Start"));
+                Assert.That(listener.GetStatValue("Hitpoints"), Is.EqualTo(health));
+                Assert.That(PlayerReputation.Get("RotChoir"), Is.EqualTo(standing));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+            }
         }
 
         [Test]

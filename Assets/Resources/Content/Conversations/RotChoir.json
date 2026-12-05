@@ -17,6 +17,7 @@
               "Target": "AboutChoir",
               "Actions": [{ "Key": "SetProperty", "Value": "MetChoir:true" }]
             },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             {
               "Text": "What happened to the old world?",
               "Target": "Cataclysm",
@@ -74,6 +75,14 @@
               "Text": "Farewell.",
               "Target": "End"
             }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "We feel the chisel through the iron. The ground draws shut again, slowly. We remember the hand that opened it when that hand comes back to us. Carry a loose piece if you want one. Passing it from hand to hand makes no wound here.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -708,6 +717,7 @@
           "Choices": [
             { "Text": "How did you join the Choir?", "Target": "Joining" },
             { "Text": "What did you do before?", "Target": "Before" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "What does the Choir teach you?", "Target": "Teaching" },
             {
           "Text": "Something grows through me. It pulls me toward the open ground.",
@@ -732,6 +742,14 @@
           ]
         },
         { "Text": "Farewell, Solm.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "Once I watched the earth close over a cut while the walker was still wiping his chisel. I knew him when he came to our fire again. The grove knew him. If a smith needs iron, take a piece someone already carries.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -808,6 +826,7 @@
           "Choices": [
             { "Text": "You sound bleak.", "Target": "Bleak" },
             { "Text": "Why did you let the Choir take you?", "Target": "Surrender" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "Do you hate the living?", "Target": "Hate" },
             {
           "Text": "Something grows through me. It pulls me toward the open ground.",
@@ -832,6 +851,14 @@
           ]
         },
         { "Text": "Goodbye, Vurn.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "The ground knits itself shut. You might walk past the spot tomorrow. We felt the cut, though, and we'll be cooler to the one who made it. Let your smith buy a loose piece if that bothers you.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -908,6 +935,7 @@
           "Choices": [
             { "Text": "Why are you so welcoming?", "Target": "Welcoming" },
             { "Text": "Tell me about your people.", "Target": "People" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "What does the Choir feel like, from inside?", "Target": "Inside" },
             {
           "Text": "Something grows through me. It pulls me toward the open ground.",
@@ -932,6 +960,14 @@
           ]
         },
         { "Text": "Until next time, Amai.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "Put your ear to the stone when the chisel rings. That sound goes a long way through us. The ground closes again, friend, but a walker who cuts it loses some of our welcome. You can carry a piece that's already loose.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -1008,6 +1044,7 @@
           "Choices": [
             { "Text": "You don't say much.", "Target": "Quiet" },
             { "Text": "What did you do before?", "Target": "Before" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "Tell me about the forest.", "Target": "Forest" },
             {
           "Text": "Something grows through me. It pulls me toward the open ground.",
@@ -1032,6 +1069,14 @@
           ]
         },
         { "Text": "Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "...the roots feel the edge. They close over the cut. We remember who held the chisel. ...loose iron in a pack? Carry it. That hand opens nothing.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -1108,6 +1153,7 @@
           "Choices": [
             { "Text": "You sound like the old tellings.", "Target": "Sagas" },
             { "Text": "What is the Choir's fate?", "Target": "Fate" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "Do you miss the sea?", "Target": "Sea" },
             {
           "Text": "Something grows through me. It pulls me toward the open ground.",
@@ -1132,6 +1178,14 @@
           ]
         },
         { "Text": "Fair winds, Ketch.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "Snag one knot in a fishing net and the pull comes all the way back to your wrist. So with iron here. The cut draws shut, but we know the pull of that hand afterward. A piece already in someone's pack does us no further hurt.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
@@ -1208,7 +1262,16 @@
           "Choices": [
             { "Text": "Who am I speaking to?", "Target": "Who" },
             { "Text": "Are you still yourself?", "Target": "Self" },
+            {"Text": "What happens if someone cuts iron from the grove?", "Target": "CutIron"},
             { "Text": "What is the node?", "Target": "Node" },
+            { "Text": "Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CutIron",
+          "Text": "From inside this wall I could feel a chisel long before I heard one. The cut closes. The grove remembers the walker who made it, even when the surface is whole again. A piece of iron already loose may pass through many hands in silence.",
+          "Choices": [
+            { "Text": "I have another question.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
           ]
         },
