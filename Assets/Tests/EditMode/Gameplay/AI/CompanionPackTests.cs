@@ -51,6 +51,33 @@ namespace CavesOfOoo.Tests
         { var item = Item(Leader); string command = Choice("CompanionGive|"); Assert.NotNull(command); item.SetTag(tag); Assert.Null(Choice("CompanionGive|")); Assert.False(Run(command)); Assert.Contains(item, Pack(Leader).Objects); }
         [TestCase(false)] [TestCase(true)] public void HardCapacityRefusalLeavesSourceAndQuantityIntact(bool retrieve)
         { var from = retrieve ? Follower : Leader; var to = retrieve ? Leader : Follower; var item = Item(from,"heavy",3); string command = Choice(retrieve?"CompanionTake|":"CompanionGive|"); Assert.NotNull(command); Pack(to).MaxWeight = 5; Assert.False(Run(command)); Assert.Contains(item,Pack(from).Objects); Assert.AreEqual(3,item.GetPart<StackerPart>().StackCount); }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StayingCompanionShowsFullDestinationAndKeepsRetrievalAvailable(bool retrieve)
+        {
+            var from = retrieve ? Follower : Leader;
+            var to = retrieve ? Leader : Follower;
+            var incoming = Item(from, "incoming");
+            var carried = Item(to, "carried", 2);
+            Assert.True(Run(CompanionOrders.StayCommand));
+            string attempted = Choice(retrieve ? "CompanionTake|" : "CompanionGive|");
+            Pack(to).MaxWeight = 3;
+            var actions = WorldInteractionSystem.GatherActions(Follower, Leader);
+            var refused = actions.Single(row => row.Name == attempted);
+            Assert.True(refused.IsDisabled);
+            StringAssert.Contains(retrieve ? "Your pack" : "follower's pack", refused.DisabledReason);
+            StringAssert.Contains("holds 4 lb", refused.DisabledReason);
+            StringAssert.Contains("stack weighs 2 lb", refused.DisabledReason);
+            StringAssert.Contains("limit is 3 lb", refused.DisabledReason);
+            Assert.False(Run(attempted));
+            Assert.AreSame(from, incoming.GetPart<PhysicsPart>().InInventory);
+
+            Assert.True(Run(Choice(retrieve ? "CompanionGive|" : "CompanionTake|")));
+            Assert.AreSame(from, carried.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(attempted, Choice(retrieve ? "CompanionTake|" : "CompanionGive|"));
+            Assert.True(CompanionOrders.IsStaying(Follower));
+        }
+
         [TestCase("far")] [TestCase("dismissed")] [TestCase("dead")] [TestCase("quantity")] [TestCase("foreign")]
         public void StaleSelectionRefusesChangedAuthorityOrItem(string change)
         {

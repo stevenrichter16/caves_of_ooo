@@ -32,10 +32,8 @@ namespace CavesOfOoo.Core
                 if (!Eligible(actor, follower, zone)) return true;
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 Offer(actions, "inspect companion pack and equipment", PackCommand);
-                foreach (var item in actor.GetPart<InventoryPart>().Objects.ToArray())
-                    if (Supply(actor, item)) Offer(actions, "give whole stack: " + item.GetDisplayName(), Choice(Give, item));
-                foreach (var item in follower.GetPart<InventoryPart>().Objects.ToArray())
-                    if (Supply(follower, item)) Offer(actions, "retrieve whole stack: " + item.GetDisplayName(), Choice(Take, item));
+                OfferTransfers(actions, actor, follower, Give);
+                OfferTransfers(actions, follower, actor, Take);
                 OfferGear(actor, follower, actions);
                 if (AsideCell(actor, follower, zone) != null) Offer(actions, "ask companion to step aside", StepAsideCommand);
                 return true;
@@ -85,14 +83,37 @@ namespace CavesOfOoo.Core
                 + (giving ? " to " : " from ") + scope.Follower.GetDisplayName() + "."));
             return true;
         }
-        static bool WithinCapacity(InventoryPart pack, Entity incoming)
+        static void OfferTransfers(InventoryActionList actions, Entity from, Entity to, string verb)
         {
-            long weight = 0;
-            foreach (var item in pack.Objects.Concat(pack.EquippedItems.Values).Distinct())
-            { int amount = InventoryPart.GetItemWeight(item); if (amount < 0) return false; weight += amount; }
-            if (incoming != null) { int amount = InventoryPart.GetItemWeight(incoming); if (amount < 0) return false; weight += amount; }
-            return weight <= int.MaxValue && (pack.EffectiveMaxWeight < 0 || weight <= pack.EffectiveMaxWeight);
+            var pack = to.GetPart<InventoryPart>();
+            long carried = TransferLoad(pack);
+            int limit = TransferLimit(pack);
+            foreach (var item in from.GetPart<InventoryPart>().Objects.ToArray())
+            {
+                if (!Supply(from, item)) continue;
+                string command = Choice(verb, item);
+                string label = (verb == Give ? "give whole stack: " : "retrieve whole stack: ") + item.GetDisplayName();
+                int weight = InventoryPart.GetItemWeight(item);
+                if (carried + weight <= limit)
+                    Offer(actions, label, command);
+                else
+                {
+                    string owner = verb == Give ? to.GetDisplayName() + "'s pack" : "Your pack";
+                    actions?.AddDisabled(command, label, "pack-capacity",
+                        $"{owner} holds {carried} lb. This stack weighs {weight} lb. The limit is {limit} lb.", priority: 23);
+                }
+            }
         }
+
+        // Weigh equipped objects only once, including gear occupying multiple slots.
+        static long TransferLoad(InventoryPart pack) => pack.Objects.Concat(pack.EquippedItems.Values)
+            .Distinct().Sum(item => (long)InventoryPart.GetItemWeight(item));
+
+        static int TransferLimit(InventoryPart pack) => pack.EffectiveMaxWeight < 0 ? int.MaxValue : pack.EffectiveMaxWeight;
+
+        static bool WithinCapacity(InventoryPart pack, Entity incoming) =>
+            TransferLoad(pack) + InventoryPart.GetItemWeight(incoming) <= TransferLimit(pack);
+
         static bool ReadPack(OwnerScope scope, InventoryTransaction tx)
         {
             var pack = scope.Follower.GetPart<InventoryPart>();
