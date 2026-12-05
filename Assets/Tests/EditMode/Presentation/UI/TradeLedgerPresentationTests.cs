@@ -145,6 +145,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
         }
 
+        [Test]
+        public void SellingOneOfTwoSheavesShowsTheQuantityStepAndRecordsTheActualSale()
+        {
+            var sheaf = Carry("Emberwheat");
+            sheaf.GetPart<StackerPart>().StackCount = 2;
+            int price = TradeSystem.GetSellPrice(sheaf, TradeSystem.GetTradePerformance(Actor), merchant, 1);
+            trade.Open(merchant);
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            StringAssert.Contains("[Enter] Choose sale quantity", TradeLedgerTestReader.VisibleText(trade));
+
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            StringAssert.Contains($"Sell 1 / 2 · {price} drams", TradeLedgerTestReader.VisibleText(trade));
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+
+            string payment = price == 1 ? "1 dram" : $"{price} drams";
+            Assert.AreEqual($"You sell 1 emberwheat sheaf for {payment}.", MessageLog.GetRecent(1).Single());
+            Assert.AreEqual(1, BarterDeal.Units(sheaf));
+            Assert.AreEqual(137 + price, TradeSystem.GetDrams(Actor));
+            StringAssert.Contains("[Enter] Sell", TradeLedgerTestReader.VisibleText(trade));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void DirectSaleQuotesAndTransfersOnlyTheSelectedAmount(bool changedQuantity)

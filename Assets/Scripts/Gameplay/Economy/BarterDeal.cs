@@ -210,6 +210,11 @@ namespace CavesOfOoo.Core
 
         static string Receipt(DealCommand c)
         {
+            if (c.IsCashSale)
+            {
+                string payment = c.DramsReceived == 1 ? "1 dram" : $"{c.DramsReceived} drams";
+                return $"You sell {c.GivenNames} for {payment}.";
+            }
             string text = "You trade " + (c.GivenNames.Length > 0 ? c.GivenNames : "nothing")
                 + " for " + (c.TakenNames.Length > 0 ? c.TakenNames : "nothing") + ".";
             if (c.DramsPaid > 0) text += $" You pay {c.DramsPaid} drams.";
@@ -230,6 +235,7 @@ namespace CavesOfOoo.Core
         {
             readonly BarterDeal _deal;
             internal TenderKind Tender { get; private set; }
+            internal bool IsCashSale => Tender == TenderKind.Drams && _deal.Takes.Count == 0;
             internal int GiveValue, TakeValue, DramsPaid, DramsReceived, Surplus;
             internal string GivenNames = "", TakenNames = "", Reason;
             public string Name => "Barter";
@@ -310,8 +316,11 @@ namespace CavesOfOoo.Core
             InventoryCommandResult Move(InventoryTransaction transaction, Entity player, BarterDeal.Line line, InventoryPart from, InventoryPart to,
                 string tooHeavy, List<string> names)
             {
-                string name = line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
-                    ? line.Count + " " + line.Item.GetDisplayName() : line.Item.GetDisplayName();
+                string name = line.Item.GetDisplayName(includeStackCount: !IsCashSale);
+                if (IsCashSale && line.Count > 1)
+                    name += $" (×{line.Count})";
+                else if (line.Count > 1 || line.Count < BarterDeal.Units(line.Item))
+                    name = line.Count + " " + name;
                 Entity moving = line.Item;
                 MerchantStockService.ReleaseForTransfer(from.ParentEntity, moving, transaction);
                 var source = InventoryTransferSnapshot.Capture(from);

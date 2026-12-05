@@ -81,7 +81,10 @@ namespace CavesOfOoo.Rendering
         private int _confirmStockCount, _saleTyped;
         private int _confirmChoice;  // 0 = Yes, 1 = No
         private bool CanChooseSaleAmount => _confirmActive && !_confirmDeal && _confirmPanel == 1
-            && _confirmStockCount > 1 && _confirmRow.Item?.GetPart<StackerPart>()?.CanSplit() == true;
+            && CanSplitSale(_confirmRow.Item, _confirmStockCount);
+
+        private static bool CanSplitSale(Entity item, int count) =>
+            count > 1 && item?.GetPart<StackerPart>()?.CanSplit() == true;
 
         private struct TradeRow
         {

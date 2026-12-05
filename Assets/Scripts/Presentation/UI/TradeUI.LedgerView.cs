@@ -243,12 +243,15 @@ namespace CavesOfOoo.Rendering
         private void RenderTradeSelection()
         {
             var row = SelectedRow();
+            string shopAction = _panel == 0 ? "[Enter] Buy stack" : "[Enter] Sell";
             TradeFrame(new Rect(24, 648, 1232, 85), LBorder, LPanel);
             if (row.Item != null)
             {
                 TradeText(new Rect(38, 653, 1000, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
                 int units = BarterDeal.Units(row.Item);
+                if (_deal == null && !buying && CanSplitSale(row.Item, units))
+                    shopAction = "[Enter] Choose sale quantity";
                 string quantity = _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
                     : MarkedCount(row.Item, buying) + " / " + units + " in offer";
                 string tender = _tender == TenderKind.Drams ? " drams" : " value";
@@ -266,7 +269,7 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 735, 1232, 26), _statusMessage, LRed, 18, FontStyle.Bold);
             string controls = _deal != null
                 ? "[Enter / →] Add one     [←] Remove one     [A] All     [S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
-                : (_panel == 0 ? "[Enter] Buy stack" : "[Enter] Sell") + "     [Tab] Switch side     [D] Compose deal     [Esc] Close";
+                : shopAction + "     [Tab] Switch side     [D] Compose deal     [Esc] Close";
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
