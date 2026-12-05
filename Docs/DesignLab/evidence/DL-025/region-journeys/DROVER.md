@@ -13,3 +13,13 @@ Seed 84, Classic geography edition 2, standalone `cfd876a90`. The same simulated
 **Problem.** Aspen recovered the ford and the drover’s own camp but could find no local evidence for the offered honey. Two inspections changed their plan.
 
 **Next check.** Give a fresh traveler ordinary access to a tally with a reachable hive. Observe whether the wording and landscape let them find it, pass it by, or give up after investigating another object.
+
+### Comparison registered before inspecting the next worlds
+
+The baseline for an invitation that worked is the earlier honey-and-emberwheat outing. The baseline for an ungrounded one is Aspen’s return to the ford. Copying the old line to Field Notes would let the traveler read it again, but it would still send them past a stile the generator never placed. Removing every invitation would also discard a reason to give something back.
+
+Test two forms of the next paper on ordinary ground. When the actual same-chunk camp offers a reachable wild hive, a reader can choose to follow its bearing, investigate something else, or leave. Otherwise the drover can offer wild honey conditionally and still offer the real fire. Both tell the same story about the lost animal. Do not give the traveler a coordinate, a target object, or a promise of a reward. Any placement search used to stage the reading is a developer-selected setup.
+
+The developer’s positive-site search begins with seeds 84 and 137, followed by seeds 1–128 in ascending order. In each, check the Gantry–Cinderhold approaches and then nearby eligible Spread chunks. Require an actual tally and a route of at most 24 ordinary steps from the camp to an adjacent harvest square. Record negative searches, including results on the registered travel seeds. If no such camp occurs, report the frequency and keep fixture evidence distinct from naturally generated play.
+
+For an accepted change, the two final new-world travel seeds are again **84 and 137**. The matched outing request is the earlier one: travel from Gantry to Cinderhold, walk at least one country boundary, make your own decisions about the route, stops, activities and ending. The directed reading and the journeys answer different questions. A delayed return on the same character will record what they remember before the chart and what they actually do afterward.
