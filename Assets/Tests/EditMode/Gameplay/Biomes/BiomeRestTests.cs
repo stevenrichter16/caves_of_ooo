@@ -140,6 +140,26 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void Rest_ReportsRemainingTraceUntilTheFollowingRestFinishesDrying()
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            var wet = new WetEffect(.061f);
+            Assert.True(player.ApplyEffect(wet));
+            MessageLog.Clear();
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.AreSame(wet, player.GetEffect<WetEffect>());
+            Assert.AreEqual(.001f, wet.Moisture, .00001f);
+            StringAssert.Contains("You dry from 6% to <1% drenched.", MessageLog.GetRecent(1).Single());
+            Assert.AreEqual("Soaked - <1% drenched. Heavier soaking can prevent ignition and amplify shock.", EffectDescriber.Describe(wet));
+            Assert.False(MessageLog.GetRecent(10).Any(line => line.Contains("dried off")));
+
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.IsNull(player.GetEffect<WetEffect>());
+            Assert.AreEqual(1, MessageLog.GetRecent(10).Count(line => line.Contains("dried off")));
+        }
+
+        [Test]
         public void Rest_FullDryingExpiresJustTheActorWetnessAndReportsOnce()
         {
             var zone = new Zone("T");
@@ -180,6 +200,33 @@ namespace CavesOfOoo.Tests
             Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
             Assert.AreEqual(.91f, player.GetEffect<WetEffect>().Moisture, .00001f);
             Assert.AreEqual(60, _tm.TickCount);
+        }
+
+        [TestCase(1, "clear", .91f)]
+        [TestCase(0, "clear", .85f)]
+        [TestCase(-1, "clear", .85f)]
+        [TestCase(0, "coating", .91f)]
+        [TestCase(0, "gas", .91f)]
+        public void Rest_UsesRemainingPoolVolumeAndChecksOtherExposure(int volume, string otherExposure, float expected)
+        {
+            var zone = new Zone("T");
+            var player = MakePlayer(zone, 10, 10);
+            // A finite reservoir without the ambient water coating stamped by river terrain.
+            var puddle = new Entity { ID = "finite-pool" };
+            var pool = new LiquidPoolPart { LiquidId = "water" };
+            puddle.AddPart(pool);
+            Assert.True(zone.AddEntity(puddle, 10, 10));
+            pool.Volume = volume; // contact rejects all nonpositive amounts
+            if (otherExposure == "coating") zone.TileState.WriteCoating(10, 10, "water", ZoneTileState.Permanent);
+            if (otherExposure == "gas")
+            {
+                var gas = new Entity { ID = "gas" };
+                gas.AddPart(new GasPoolPart());
+                zone.AddEntity(gas, 10, 10);
+            }
+            Assert.True(player.ApplyEffect(new WetEffect(.91f)));
+            Assert.True(RestSystem.TryRest(player, zone, "campfire", out _));
+            Assert.AreEqual(expected, player.GetEffect<WetEffect>().Moisture, .00001f);
         }
 
         [Test]

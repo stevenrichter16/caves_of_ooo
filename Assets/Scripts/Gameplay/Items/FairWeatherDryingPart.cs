@@ -22,10 +22,11 @@ namespace CavesOfOoo.Core
             => ParentEntity?.GetPart<FairWeatherDryingPart>() == this
                 && command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
 
-        internal static bool DryFooting(Cell cell, Zone zone)
+        internal static bool DryFooting(Cell cell, Zone zone, bool allowDrainedPools = false)
             => cell != null
                 && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Any(coat => coat.Turns > 0) != true
-                && !cell.Occupants.Any(e => e.HasPart<LiquidPoolPart>() || e.HasPart<GasPoolPart>());
+                && !cell.Occupants.Any(e => e.HasPart<GasPoolPart>()
+                    || e.GetPart<LiquidPoolPart>() is LiquidPoolPart pool && (!allowDrainedPools || pool.Volume > 0));
 
         bool SurfaceReady(Zone zone)
         {

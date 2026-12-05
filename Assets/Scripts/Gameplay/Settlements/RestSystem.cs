@@ -116,9 +116,9 @@ namespace CavesOfOoo.Core
                     return;
                 }
                 if (wet.Moisture >= moisture) return;
-                string before = (moisture * 100f).ToString("0");
-                string after = (wet.Moisture * 100f).ToString("0");
-                dryingReport = before == after ? " You dry a little." : $" You dry from {before}% to {after}% drenched.";
+                string before = EffectDescriber.FormatMoisture(moisture);
+                string after = EffectDescriber.FormatMoisture(wet.Moisture);
+                dryingReport = before == after ? " You dry a little." : $" You dry from {before} to {after} drenched.";
             }
 
             int healed = 0;
@@ -179,7 +179,7 @@ namespace CavesOfOoo.Core
         private static bool HasDryRestingPlace(Entity actor, Zone zone)
         {
             foreach (var cell in zone.GetOccupiedCells(actor))
-                if (!FairWeatherDryingPart.DryFooting(cell, zone)) return false;
+                if (!FairWeatherDryingPart.DryFooting(cell, zone, allowDrainedPools: true)) return false;
             // An active steam source wets the objects on its eight neighboring
             // anchor cells. Sleeping here cannot promise uninterrupted drying.
             var origin = zone.GetEntityCell(actor);

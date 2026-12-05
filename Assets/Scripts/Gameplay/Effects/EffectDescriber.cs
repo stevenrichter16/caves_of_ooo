@@ -10,6 +10,12 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class EffectDescriber
     {
+        internal static string FormatMoisture(float moisture)
+        {
+            string percent = (moisture * 100f).ToString("0");
+            return moisture > 0f && percent == "0" ? "<1%" : percent + "%";
+        }
+
         public static string Describe(Effect effect)
         {
             switch (effect)
@@ -59,8 +65,8 @@ namespace CavesOfOoo.Core
                         ? "Hot steam - scalds creatures on or beside its source for 2 Heat damage per pulse (Heat resistance applies)."
                         : "Steam - cools and lightly wets neighboring objects as it fades.";
                 case WetEffect w:
-                    return "Soaked - " + (w.Moisture * 100f).ToString("0")
-                        + "% drenched (douses flame, conducts shock).";
+                    return "Soaked - " + FormatMoisture(w.Moisture)
+                        + " drenched. Heavier soaking can prevent ignition and amplify shock.";
                 case FrozenEffect fz:
                     return "Frozen over - " + (fz.Cold * 100f).ToString("0")
                         + "% iced; thaws in about " + fz.TurnsToThaw

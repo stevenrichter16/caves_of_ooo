@@ -98,6 +98,7 @@ namespace CavesOfOoo.Tests
         [TestCase("rain")]
         [TestCase("roof")]
         [TestCase("wet floor")]
+        [TestCase("empty pool")]
         public void AChangedConditionInvalidatesTheExactOfferWithoutDrying(string changed)
         {
             var row = Choices().SingleOrDefault();
@@ -112,6 +113,12 @@ namespace CavesOfOoo.Tests
                 Assert.True(Weather().Raining);
             }
             else if (changed == "roof") position.IsInterior = true;
+            else if (changed == "empty pool")
+            {
+                var pool = new Entity { ID = "drained-pool" };
+                pool.AddPart(new LiquidPoolPart { LiquidId = "water", Volume = 0 });
+                Assert.True(zone.AddEntity(pool, position.X, position.Y));
+            }
             else zone.TileState.WriteCoating(position.X, position.Y, "water", ZoneTileState.Permanent);
             Assert.False(Act(row.Via ?? shelf, row.Command));
             Assert.IsEmpty(Choices());
