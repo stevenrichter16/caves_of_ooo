@@ -1,6 +1,12 @@
 # Overnight builder checkpoint
 
-## Resume here · 07:42 Chicago
+## Verified for handoff · 07:52 Chicago
+
+The signed Desktop gameplay is `c72f4a2a6`. The test-only commit is `52b4a6c35`. All registered original participants completed their returns. Final seed 137 reached the missed field sign and left a watered gladroot at turn 1230. Final seed 84 traded for the lasting repair and left a running town pump at turn 1260. A fresh directed marsh seeker on an independent copy of 84 found a reed bed after leaving a wet field. Both the marked Unity Editor and the private standalone are out of Play. The Editor is idle with its original identity, bridge and Game View restored. The separate companion campaign has its own checkpoint.
+
+The seven latest replay pairs matched their separate backups. All 157 repo saves passed complete gzip reads and header checks. The protected Outing 50 files matched their frozen checksums. The branch retains all final sessions’ first-person text and selected frames. The only remaining morning operation is to restore the original paused companion heartbeat and release the builder lock. [Morning report](MORNING.md) · [New worlds and return saves](delivery-replay/README.md) · [Human follow-up](HUMAN-ROUTE.md)
+
+## Earlier checkpoint · 07:42 Chicago
 
 Signed gameplay `c72f4a2a6` is installed on Desktop. Test-only revision `52b4a6c35` completed 2,001 native cases with 1,946 passes, the 49 inherited failures and six inconclusive measurements. All 67 added regional cases passed. [Package and comparison](technical/README.md#the-smiths-capacity-receipt)
 

@@ -25,3 +25,7 @@ For the smith comparison, use [Ashbell’s actual full-stock stop](../carrier-re
 Hazelhen’s seed-137 road through the southern fields reached Cinderhold, where they used the well and stopped at turn 650. Their original save retains 22/40 HP after the encounter, three drinks and the visited route. [Exact saved stop](hazelhen-at-well/10762edaed744ee2be8a532daffccad7/) · [First-person journal](../hazelhen-road/PLAYER.txt)
 
 Birder's seed-84 traveler reached the town pump on turn 460 at full health. [Exact saved stop](birder-at-pump/d7e8b7339fb14b59aafd69dc518aa57e/) · [Both journeys](../DELIVERY-JOURNEYS.md)
+
+Hazelhen resumed the same turn-650 character, crossed south on foot and watered a dry gladroot at the field sign. The [turn-1230 return save](hazelhen-return/10762edaed744ee2be8a532daffccad7/) retains the watered crop. In a separate [turn-2220 save](ashbell-fire-moss/1ed8c1d7000a4a14bad759948c5dd678/) Ashbell’s permanently repaired pump still works after Continue.
+
+Birder’s [turn-1260 return](birder-return/d7e8b7339fb14b59aafd69dc518aa57e/) contains a different permanent pump repair, bought from Nerrel’s stock. The [reed-marsh stop](reed-marsh/d7e8b7339fb14b59aafd69dc518aa57e/) is an independent copy of the same starting game played by a fresh participant. Load one copy at a time.

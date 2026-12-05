@@ -1,0 +1,33 @@
+{
+  "method": "Designer read-only inspection in the marked native Unity Editor after Continue on independent copies. Enumerated entities in the active Cinderhold surface zone with a StairsUpPart or StairsDownPart, and the MinePump. No coordinates supplied to either participant.",
+  "gameplay": "c72f4a2a6c3d8b5c4237022400d8af43fe4e1cd1",
+  "cases": [
+    {
+      "character": "Ashbell",
+      "seed": 84,
+      "turn": 2220,
+      "save": "1ed8c1d7000a4a14bad759948c5dd678",
+      "result": {
+        "zone": "Overworld.6.6.0",
+        "profile": "SpreadPilot-Survey",
+        "found": [
+          "MinePump at 39,8"
+        ]
+      }
+    },
+    {
+      "character": "Hazelhen",
+      "seed": 137,
+      "turn": 650,
+      "save": "10762edaed744ee2be8a532daffccad7",
+      "result": {
+        "zone": "Overworld.6.6.0",
+        "profile": "SpreadPilot-Survey",
+        "found": [
+          "MinePump at 39,8",
+          "StairsDown at 74,15"
+        ]
+      }
+    }
+  ]
+}

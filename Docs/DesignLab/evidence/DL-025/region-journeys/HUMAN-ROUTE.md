@@ -11,4 +11,6 @@ Give each participant a fresh copy of one [Gantry start](delivery-replay/README.
 
 For a separate, directed readability check after the free outing, offer a fresh start and one practical purpose, such as finding wood or crossing a river. Let the participant select their starting view and ordinary window width. Record the first mark they act on, what they think it promises, whether they choose Look, and the first place they enter. Keep this result separate from the destination-only outing. [Simulated chart-reading comparison](chart-readers/README.md)
 
+For the wet-ground question, assign just one purpose per person: find a reed marsh, or find a watercourse. Let the participant use the chart and Look in any order. Ask what the mark led them to expect before they read its label or enter the chunk. On the first ground entry, record whether the traveler feels they have found what they sought, what they check, and whether they choose to try elsewhere. The simulated marsh seeker left a qualifying western wetland and stopped in eastern reeds; a human choosing the first wetland is an equally useful observation. [Two ground entries on the same world](chart-readers/README.md#a-traveler-looking-for-a-reed-marsh)
+
 Whether human travelers choose the countryside and come back to it remains open. This protocol has not yet been run with a human on this candidate.

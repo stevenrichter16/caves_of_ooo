@@ -1,6 +1,8 @@
 # Learning the countryside between Gantry and Cinderhold
 
-[Final signed Mac journeys on seeds 84 and 137](WINDOW-JOURNEYS.md) · [Paired map and ground screenshots, exact starts and controls](window-replay/README.md) · [What travelers did with only a destination](DESTINATION-ONLY.md)
+[Morning handoff and strongest findings](MORNING.md) · [Final seeded journeys and Continue](DELIVERY-JOURNEYS.md) · [Final regional and world screenshots by filename, replay saves and controls](delivery-replay/README.md)
+
+[Earlier resizable Mac journeys on seeds 84 and 137](WINDOW-JOURNEYS.md) · [Paired map and ground screenshots, exact starts and controls](window-replay/README.md) · [What travelers did with only a destination](DESTINATION-ONLY.md)
 
 [What the traveler could identify at the river](READING-THE-RIVER.md) · [Both full journeys on the revised entry hint](ENTRY-JOURNEYS.md) · [One traveler chooses two different river approaches](BANK-LANDING.md) · [A route remembered and followed by a second traveler](OVERLAND.md)
 
