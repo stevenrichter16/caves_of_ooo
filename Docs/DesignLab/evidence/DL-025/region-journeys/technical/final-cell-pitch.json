@@ -1,0 +1,173 @@
+{
+  "method": "For the left 1030 \u00d7 630 pixels of each unscaled 1366 \u00d7 768 capture, count Spread rule pixels RGB [34,36,22] by coordinate. Adjacent columns or rows containing more than 70 rule pixels form one line. Report the median distance between successive centers. Missing visible rules at a regional edge can double an individual gap.",
+  "captures": {
+    "84/gantry-region": {
+      "screen_px": [
+        1366,
+        768
+      ],
+      "x_rule_centers_px": [
+        38.0,
+        98.5,
+        159.0,
+        219.0,
+        279.0,
+        339.5,
+        400.0,
+        460.0,
+        520.0,
+        580.0,
+        640.5,
+        701.0,
+        761.0
+      ],
+      "y_rule_centers_px": [
+        80.5,
+        118.0,
+        156.0,
+        193.5,
+        231.0,
+        268.5,
+        306.5,
+        344.0,
+        381.5,
+        419.5,
+        457.0,
+        494.5,
+        532.5,
+        570.0,
+        607.5
+      ],
+      "median_pitch_px": [
+        60.25,
+        37.5
+      ]
+    },
+    "84/world-terrain": {
+      "screen_px": [
+        1366,
+        768
+      ],
+      "x_rule_centers_px": [
+        216.0,
+        266.0,
+        317.0,
+        368.0,
+        419.0,
+        469.0,
+        520.0,
+        571.0,
+        621.5,
+        672.0,
+        723.0,
+        774.0,
+        824.0
+      ],
+      "y_rule_centers_px": [
+        72.0,
+        103.5,
+        135.0,
+        167.0,
+        198.5,
+        230.0,
+        262.0,
+        293.5,
+        325.5,
+        357.0,
+        389.0,
+        420.5,
+        452.0,
+        484.0,
+        515.5
+      ],
+      "median_pitch_px": [
+        51.0,
+        31.5
+      ]
+    },
+    "137/gantry-region": {
+      "screen_px": [
+        1366,
+        768
+      ],
+      "x_rule_centers_px": [
+        38.0,
+        98.5,
+        159.0,
+        219.0,
+        279.0,
+        339.5,
+        400.0,
+        460.0,
+        520.0,
+        580.0,
+        640.5,
+        701.0,
+        761.0
+      ],
+      "y_rule_centers_px": [
+        80.5,
+        118.0,
+        156.0,
+        193.5,
+        231.0,
+        268.5,
+        306.5,
+        344.0,
+        381.5,
+        419.5,
+        457.0,
+        494.5,
+        532.5,
+        570.0,
+        607.5
+      ],
+      "median_pitch_px": [
+        60.25,
+        37.5
+      ]
+    },
+    "137/world-terrain": {
+      "screen_px": [
+        1366,
+        768
+      ],
+      "x_rule_centers_px": [
+        216.0,
+        266.0,
+        317.0,
+        368.0,
+        419.0,
+        469.0,
+        520.0,
+        571.0,
+        621.5,
+        672.0,
+        723.0,
+        774.0,
+        824.0
+      ],
+      "y_rule_centers_px": [
+        72.0,
+        103.5,
+        135.0,
+        167.0,
+        198.5,
+        230.0,
+        262.0,
+        293.5,
+        325.5,
+        357.0,
+        389.0,
+        420.5,
+        452.0,
+        484.0,
+        515.5
+      ],
+      "median_pitch_px": [
+        51.0,
+        31.5
+      ]
+    }
+  }
+}

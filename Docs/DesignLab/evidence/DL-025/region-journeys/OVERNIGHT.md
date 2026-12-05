@@ -1,6 +1,31 @@
 # Overnight builder checkpoint
 
-## Resume here · 5:32 a.m. Chicago
+## Resume here · 5:50 a.m. Chicago, December 5
+
+The signed Desktop player runs `45a362a5d`. Its native gate ran 1,929 cases with 1,874 passes, 49 inherited provisioner failures and six inconclusive allocation measurements. All 1,744 previous cases kept their outcomes and all 185 additions passed. The private and Desktop players have the same gameplay DLL. [Native results and build identity](technical/README.md#final-local-river-interactions)
+
+**What changed a route.** Wren initially preferred a road on both charts. On 137 they left the chart south of Cinderhold for food, planted emberwheat after finding the crop cut, and crossed into town on foot. On 84 the same traveler descended earlier, west of Gantry, followed the river from the drover’s camp to the ford, and searched for honey until dark. Knowing their pack from the first trip also changed how they prepared for the second. In a separate directed comparison, Thrush used full Look to find fields omitted from the western cell’s three drawn marks, compared the northern cell, and carried an emberwheat sheaf back to Gantry. Plover was asked to cross water and stay dry if possible. They found the ford, took a wrong step from the west bank, got completely drenched, recovered the stones and crossed to the opposite grass. A designer checked the road beside the river one cell south. [Wren’s two journeys](WREN.md) · [Thrush’s comparison](sill-replay/README.md) · [Plover and the neighboring road](FORD.md#final-build-crossing-and-road-beside-water)
+
+**Original characters after the break.** Heather recalled the bend and pool before seeing a frame or consulting notes, chose the chart and reached the bank draw point two cells south of Cinderhold. They had no container and stopped there on turn 700. Hazel recalled the fire, pump, smith and loose warhammer before frames or notes, chose to find a buyer, and traded the hammer plus eight drams to Veldra for an iron spike. The original edition-2 character stopped in Veldra’s workshop on turn 1120 at 40/40 HP. [Heather at the bank](ENTRY-JOURNEYS.md#heather-returns-to-the-dark-shape) · [Hazel’s trade and save](PROVISIONS.md#hazel-brings-the-hammer-to-veldra)
+
+**Next build and play.** With an actual waterskin picked up in the starting glade, the designer saw the C menu identify river water in its heading and offer to fill from a puddle in its action row. The fill itself took the skin from 0/3 to 3/3. Candidate `c570522a3` uses the observed source name in that row. Replay the same bank with the empty skin on the candidate, record the heading, fill row, confirmation and carried quantity. Generate fresh Classic 84 and 137 Gantry worlds on that build and complete the two route comparisons. Run the full native gate, compare its named outcomes with the signed build, and verify candidate app signatures, slices and matching gameplay assemblies before replacing the Desktop player. The native replay, both fresh worlds and full gate were pending at this checkpoint. [Waterskin journal](water-to-carry/PLAYER.txt) · [Previous matched starts](sill-replay/README.md) · [Fill-row change](https://github.com/stevenrichter16/caves_of_ooo/commit/c570522a34f4d82a43f020c968c9ca929df36d66)
+
+**Reserved morning sessions, Chicago time.** Resume the original participant and their own saved character. For free returns, supply no recap or memory prompt. For open recall, record the answer before frames or notes, then allow a free first action. These are earliest openings.
+
+| Time | Participant and original stop | Return |
+| --- | --- | --- |
+| 06:00 | Maple, [smith in Cinderhold](home-replay/smith-84/0706f1e3decd49f59c4267304500d5d6/) | Free |
+| 06:10 | Junco, [after giving Nerrel the hammer](offering-replay/junco-smith/c486b9383a3247a8a90a81593f1d54ac/) | Open recall |
+| 06:20 | Oriole, [at the workshop](offering-replay/oriole-workshop/65678018fb354246ae9ce0407f81a02b/) | Free |
+| 06:30 | Fallow, [carriage contract in hand](river-replay/fallow-counter/c3932df3dcaa4e8f99497d1fcd526bc3/) | Free |
+| 06:45 | Teal, [at the river bend](offering-replay/teal-bank/65678018fb354246ae9ce0407f81a02b/) | Free |
+| 07:05 | Wren, [seed-137 workshop door](sill-replay/wren-town-137/1334df64a0ce4879b0dd97a6ca37e2c6/) | Open recall |
+| 07:15 | Plover, [Cinderhold after the crossing](sill-replay/plover-in-town/438d71503f324653ac794c23aaf70868/) | Free |
+| 07:25 | Wren, [seed-84 well at dark](sill-replay/wren-town-84/438d71503f324653ac794c23aaf70868/) | Free |
+
+From 07:30 prepare the morning report and stay available through **08:00 Chicago (14:00 UTC)**. Restore the private standalone profile, marked Editor bridge and Game view preset. Verify the frozen Outing 50 and companion save hashes and published branch head, restore and verify the paused companion automation, then release the builder’s lock. Record the observed final state. [Ownership and restoration details](#morning-ownership)
+
+## Earlier checkpoint · 5:32 a.m. Chicago
 
 **Objective and boundary.** DL-025 is the Gantry–Cinderhold journey and a later return using learned geography. This builder owns the isolated lab checkout and two private stations until 8:00 a.m. Chicago (14:00 UTC). The frozen Outing 50 and paused companion have separate saves. The same-chat heartbeat runs every 20 minutes. Its paused companion configuration will be restored at the boundary.
 

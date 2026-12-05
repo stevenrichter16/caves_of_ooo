@@ -1,0 +1,12 @@
+# A first trip to Cinderhold
+
+**Give the player this starting situation.** “You’re in Gantry. Make your way to Cinderhold. What you do along the way and when you stop are up to you.”
+
+Give each participant a fresh copy of one [Gantry start](sill-replay/README.md) on gameplay 45a362a5d. Alternate seeds 84 and 137 between people. Let them use their usual window size. Start at the ordinary ground view, with no tour of the chart. The observer keeps this sheet and the other travelers’ evidence out of view. If the participant asks for controls, help them and record the exact help.
+
+1. Record their first goal and how they try to locate the town. At the first actual route decision, ask what they expect to find before they enter. Save the chart frame and the first ground view. Record whether what they find changes their next action.
+2. If they encounter a crossing or a road along water, record what they inspect and where they step. Let them decide whether to wade, follow the bank, use the chart or leave. Record what they do in town.
+3. At their natural stopping point save their character and ask, “What, if anything, would you come back to do?” After a break, resume the same save with no recap. Record the first action, any chart reopening and the ground feature they recognize.
+4. Ask afterward, “What were you trying to do?” and “What made you keep going or switch plans?” Keep their words with the two or three decisions they explain. A missing crossing encounter or a choice to stay on the chart is a result.
+
+Whether human travelers choose the countryside and come back to it remains open. This protocol has not yet been run with a human on this candidate.
