@@ -39,9 +39,11 @@ namespace CavesOfOoo.Scenarios.Custom
         private byte[] markerBytes;
         private int nativeSteps,unexpected,waits,stunnedTurns;
         /// <summary>ER.6 (Docs/ENDING-ROUTES.md): the route variant of the accepted journey, from
-        /// COO_ENDING_ROUTE ("" = the practice-path Renewal at the seventh; "kept" = the Root sealed).</summary>
+        /// COO_ENDING_ROUTE (default considers naming, "open" carries an unfinished Keep
+        /// promise to the seventh, and "kept" seals the Root).</summary>
         private static string Route=>(Environment.GetEnvironmentVariable("COO_ENDING_ROUTE")??"").Trim().ToLowerInvariant();
         private static bool KeptRoute=>Route=="kept";
+        private static bool OpenPromiseRoute=>Route=="open";
         private int Carried(string blueprint)=>input.PlayerEntity.GetPart<InventoryPart>()?.Objects.Where(e=>e.BlueprintName==blueprint).Sum(e=>e.GetPart<StackerPart>()?.StackCount??1)??0;
         private System.Diagnostics.Stopwatch watch;
         private Stack<IEnumerator> activeSteps;
@@ -239,12 +241,12 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return SelectDialogue(c=>c.Actions?.Any(a=>a.Key=="StillleafArchive"&&a.Value=="accept")==true,"accept the search");
             Check("stillleaf_native_accept",StoryletPart.Current.IsQuestActive(StillleafArchiveContent.QuestId)&&player.GetIntProperty(StillleafArchiveContent.WordsKnown)==1&&stage()==0);
             yield return SelectDialogue(c=>c.Target=="End","leave Hollin");
-            if(KeptRoute)
+            if(KeptRoute||OpenPromiseRoute)
             {
-                // ER.6: the Recension's stone for the sealing, its margin said first.
+                // The open variant takes the same promise, but leaves the other stones behind.
                 yield return OpenMenu(hollin);yield return SelectCommand("Chat");
                 yield return SelectDialogue(c=>c.Target=="Stone","ask Hollin for memory-marble");
-                yield return Capture("route-hollin-marble");
+                if(KeptRoute)yield return Capture("route-hollin-marble");
                 yield return SelectDialogue(c=>c.Actions?.Any(a=>a.Key=="GiveItem"&&a.Value=="MemoryMarble")==true,"carry the memory-marble");
                 Check("route_native_marble",Carried("MemoryMarble")==1&&StoryletPart.Current.IsQuestActive(EndingRoutes.KeepQuestId),"the Searcher's stone taken; the Keep act on the ledger");
             }
@@ -401,11 +403,24 @@ namespace CavesOfOoo.Scenarios.Custom
             yield return WorldMapLeg(FellingSiteBuilder.WorldX,FellingSiteBuilder.WorldY,"felling");
             Check("ending_native_felling_arrival",input.CurrentZone.ZoneID==FellingSiteBuilder.ZoneID&&FellingSceneRuntime.IsActive(input.CurrentZone));
             var seventh=input.CurrentZone.GetReadOnlyEntities().FirstOrDefault(e=>e.HasPart<SeventhPositionPart>());Require(seventh!=null,"The empty seventh position stands in the circle.");
-            var at=input.CurrentZone.GetEntityPosition(seventh);yield return Walk(new HashSet<(int,int)>{(at.x,at.y)});
+            var at=input.CurrentZone.GetEntityPosition(seventh);
+            if(!KeptRoute)
+            {
+                yield return Approach(seventh.ID);
+                var beside=Position();
+                int ticks=input.TurnManager.TickCount,energy=input.TurnManager.GetEnergy(player);
+                yield return OpenMenu(seventh);
+                yield return SelectCommand(EndingSpine.StrikeCommand);
+                Require(State()=="ControllerMenu"&&input.WorldActionMenuUI.HighlightedAction?.Display=="Leave the choice open","Consideration opens with the safe choice highlighted.");
+                Check("ending_native_adjacent_consideration",!Actions().Any(a=>a.Display=="Yes, bear the Strike")
+                    &&CircleCardText().Contains("far generation")&&CircleCardText().Contains("Stand on it to choose"));
+                yield return Tap(Key.Enter);
+                Check("ending_native_leave_choice_open",State()=="Normal"&&Position()==beside&&EndingSpine.Enacted(player)==0
+                    &&input.TurnManager.TickCount==ticks&&input.TurnManager.GetEnergy(player)==energy);
+            }
+            yield return Walk(new HashSet<(int,int)>{(at.x,at.y)});
             Check("ending_native_in_position",Position()==(at.x,at.y)&&EndingSpine.Enacted(player)==(KeptRoute?EndingSpine.KeptPath:0));
-            yield return Tap(Key.C);yield return Tap(Key.Period);Require(State()=="WorldActionMenuOpen","Native underfoot menu opens.");
-            string pick=WorldInteractionSystem.PickTargetCommandPrefix+seventh.ID;
-            if(Actions().Any(a=>a.Command==pick))yield return SelectCommand(pick);
+            yield return OpenUnderfootSeventh(seventh);
             if(KeptRoute)
             {
                 // ER.6: after a Root ending the seventh offers no enactment; the journey ends here.
@@ -416,32 +431,71 @@ namespace CavesOfOoo.Scenarios.Custom
             }
             Check("ending_native_menu_offers_both",State()=="WorldActionMenuOpen"&&Actions().Any(a=>a.Command==EndingSpine.NameCommand)&&Actions().Any(a=>a.Command==EndingSpine.StrikeCommand),
                 string.Join(" | ",Actions().Select(a=>a.Display)));
-            yield return Capture("ending-seventh-menu");
-            bool clean=reading.Clean;
+            var currentReading=StoryletPart.Current.ReadLedger(player);
+            bool clean=currentReading.Clean;
+            if(OpenPromiseRoute)Require(currentReading.OpenIds.Contains(EndingRoutes.KeepQuestId),"The promise made to Hollin remains open at the circle.");
+            int beforeTick=input.TurnManager.TickCount,beforeEnergy=input.TurnManager.GetEnergy(player);
+            int beforeTurns=player.GetIntProperty(WorldAmbience.TurnProperty);
             yield return SelectCommand(EndingSpine.NameCommand);
+            Require(State()=="ControllerMenu","The naming choice opens for consideration.");
             if(!clean)
             {
-                // The gate names what is open, enacts nothing, and the menu returns to the world.
-                Check("ending_native_practice_refused_names_open",EndingSpine.Enacted(player)==0&&MessageLog.GetRecent(3).Any(m=>m.Contains("leaving your own unspoken")));
+                string firstOpen=StoryletPart.ClosureTitle(StoryletPart.Current.GetClosure(currentReading.OpenIds[0]));
+                string blocked=CircleCardText();
+                Check("ending_native_practice_refused_names_open",EndingSpine.Enacted(player)==0
+                    &&!Actions().Any(a=>a.Display=="Yes, name the world")&&blocked.Contains("fulfill or release")&&blocked.Contains(firstOpen),blocked);
                 yield return Capture("ending-practice-refused");
-                if(State()=="WorldActionMenuOpen")yield return Tap(Key.Escape);
-                yield return Tap(Key.C);yield return Tap(Key.Period);if(Actions().Any(a=>a.Command==pick))yield return SelectCommand(pick);
+                yield return SelectCircleChoice("Read the open promises");
+                Require(State()=="AnnouncementOpen","The open promises can be inspected before the decision.");
+                string promises=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(input.AnnouncementUI);
+                Check("ending_native_open_promise_reader",currentReading.Descriptions.All(description=>promises.Contains(description)));
+                yield return Tap(Key.Escape);Require(State()=="Normal","The promises reader closes to the clearing.");
+                yield return OpenUnderfootSeventh(seventh);
                 yield return SelectCommand(EndingSpine.StrikeCommand);
             }
-            else Check("ending_native_practice_refused_names_open",true,"ledger clean: the practice path was open; refusal branch not exercised");
+            else Check("ending_native_practice_refused_names_open",Actions().Any(a=>a.Display=="Yes, name the world"),"The ledger was clean; naming was available.");
+            string confirm=clean?"Yes, name the world":"Yes, bear the Strike";
+            Require(State()=="ControllerMenu"&&input.WorldActionMenuUI.HighlightedAction?.Display=="Leave the choice open"&&Actions().Any(a=>a.Display==confirm),
+                "The live eligible card offers a separate confirmation.");
+            Check("ending_native_card_costs_nothing",EndingSpine.Enacted(player)==0&&input.TurnManager.TickCount==beforeTick
+                &&input.TurnManager.GetEnergy(player)==beforeEnergy&&player.GetIntProperty(WorldAmbience.TurnProperty)==beforeTurns,CircleCardText());
+            yield return Capture("ending-seventh-menu");
+            yield return SelectCircleChoice(confirm);
             double began=Time.realtimeSinceStartupAsDouble;
             while(State()!="AnnouncementOpen"){Require(Time.realtimeSinceStartupAsDouble-began<5,"The epilogue is announced natively.");yield return null;}
             string epilogue=(string)typeof(AnnouncementUI).GetField("_message",Private).GetValue(input.AnnouncementUI)??"";
             int path=EndingSpine.Enacted(player);
             Check("ending_native_enacted",path==(clean?EndingSpine.PracticePath:EndingSpine.VesselPath)&&NarrativeStatePart.Current?.GetFact(EndingSpine.EndingFact)==path,"path="+path+" clean="+clean);
+            Check("ending_native_confirmation_pays_once",player.GetIntProperty(WorldAmbience.TurnProperty)==beforeTurns+1
+                &&(input.TurnManager.TickCount>beforeTick||input.TurnManager.GetEnergy(player)<beforeEnergy));
             Check("ending_native_epilogue_shown",input.AnnouncementUI.IsOpen&&(path==EndingSpine.PracticePath?epilogue.Contains("wakes without fear"):epilogue.Contains("That is the crack")),epilogue.Replace("\n"," / "));
             yield return Capture("ending-epilogue");yield return Tap(Key.Enter);
             double closing=Time.realtimeSinceStartupAsDouble;while(State()!="Normal"){Require(Time.realtimeSinceStartupAsDouble-closing<5,"The epilogue closes natively.");yield return null;}
             yield return Tap(Key.Period);nativeSteps++;
             Check("ending_native_exposure_ended",!input.PlayerEntity.GetPart<StatusEffectsPart>().HasEffect<ConfusedEffect>()&&Position()==(at.x,at.y));
-            yield return Tap(Key.C);yield return Tap(Key.Period);if(Actions().Any(a=>a.Command==pick))yield return SelectCommand(pick);
+            yield return OpenUnderfootSeventh(seventh);
             Check("ending_native_nothing_more_offered",!Actions().Any(a=>EndingSpine.IsWorldCommand(a.Command)));yield return Tap(Key.Escape);
             yield return Tap(Key.F12);Check("ending_native_debug_restored",!DebugInvincibility.IsEnabled(player));
+        }
+        private IEnumerator OpenUnderfootSeventh(Entity seventh)
+        {
+            yield return Tap(Key.C);yield return Tap(Key.Period);
+            Require(State()=="WorldActionMenuOpen","Native underfoot menu opens.");
+            if(input.WorldActionMenuUI.SelectedTarget!=seventh||input.WorldActionMenuUI.SelectedCellIsPile)
+            {
+                string pick=WorldInteractionSystem.PickTargetCommandPrefix+seventh.ID;
+                if(!Actions().Any(a=>a.Command==pick))yield return SelectCommand(WorldInteractionSystem.PickCellCommand);
+                yield return SelectCommand(pick);
+            }
+            Require(input.WorldActionMenuUI.SelectedTarget==seventh&&!input.WorldActionMenuUI.SelectedCellIsPile,"The actual seventh is underfoot.");
+        }
+        private string CircleCardText()=>string.Join(" ",(List<string>)typeof(WorldActionMenuUI).GetField("_statusLines",Private).GetValue(input.WorldActionMenuUI));
+        private IEnumerator SelectCircleChoice(string label)
+        {
+            Require(State()=="ControllerMenu","A circle decision card is open.");
+            var row=Actions().SingleOrDefault(a=>a.Display==label);
+            Require(row!=null,"The card visibly offers "+label);
+            yield return SelectCommand(row.Command);
         }
         /// <summary>Walk to a target on a floor with hostile bodies: when the only thing
         /// in the way is a creature, bump it (a real attack under the declared F12)
@@ -985,7 +1039,7 @@ namespace CavesOfOoo.Scenarios.Custom
             report=new Report{route=Route,runId=RunId,saveRoot=saveRoot,gameId=gameId,markerId=markerId,fatal=fatal,worldSeed=input?.WorldMap?.Seed??0,
                 nativeSteps=nativeSteps,stunnedTurns=stunnedTurns,screenWidth=Screen.width,screenHeight=Screen.height,wallSeconds=watch?.Elapsed.TotalSeconds??0,
                 profileSeconds=profileSeconds,profileIdleSeconds=profileIdleSeconds,profileMetrics=profileMetrics,workloadComplete=complete,screenshots=screenshots.ToArray(),fullReveal=originalReveal,cameraSize=cameraSize,townCameraSize=townCameraSize,
-                bounds="Actual native 1080p GameView and ordinary seed64 N bootstrap. No fixture placement, world replacement, direct quest action, direct inventory transfer, camera or reveal changes. Cardinal movement, nine border crossings, action/loot/dialogue menus, regional request/harvest/delivery, Q/Tab field notes and F5/F6 use queued native keys. F12 invincibility is explicitly enabled only for the long regional journey; combat balance is not tested. Profiling restarts at that journey. Reflection only observes live UI state. Earned fire clay is examined in the real inventory modal, then spent through Nemm/cord/arch actions to create, ring and report a quiet bell, with a native repeat-cost control and checkpoint restoration. Other two material descriptions and guide branches are EditMode-covered, not native-captured. The Stillleaf Archive chain (SA.6) is then played through native keys: world-map travel by < / WASD / > between Morrowfast, Quillhold, the Salt-Vault and Stillleaf; labelled dialogue shortcuts; the released salt file opened in the native loot UI; the sinkhole descended by its real stairs under explicit F12 (its guardians are not the subject: a body blocking a corridor is bumped with a real attack) and F12 restored on the surface; the register taken with G; the delivery outcome enacted and the Indexer told. The filing and resealing outcomes, theft, loss and out-of-order paths are EditMode-covered, not native-captured; the door's reseal action is shown in its native menu but not executed. The ending spine (ES.6) is then played through native keys: the closure-ledger read in the real journal; the Felling-Site reached by the world map under explicit F12 (a tier-5 cell; restored after); the empty seventh picked underfoot with C then .; the practice-path Renewal enacted when the ledger is clean, or its refusal captured naming what is open and the Strike enacted instead; the epilogue read in the native announcement; the exposure's end and the empty menu checked. Faction-level consequences are stated in the epilogue and not enacted in the world; the sari has no ambient hook; Consume and Preserve are not built. Crops and summit water are covered by separate EditMode integration tests, not this journey. ProfilerRecorder covers a sixty-second native editor window including harness planning, screenshots, existing systems and loads; aggregate timing/allocation maxima do not isolate cue cost or establish FPS. No complete-world, subjective readability or enjoyment claim."};
+                bounds="Actual native 1080p GameView and ordinary seed64 N bootstrap. No fixture placement, world replacement, direct quest action, direct inventory transfer, camera or reveal changes. Cardinal movement, nine border crossings, action/loot/dialogue menus, regional request/harvest/delivery, Q/Tab field notes and F5/F6 use queued native keys. F12 invincibility is explicitly enabled only for the long regional journey; combat balance is not tested. Profiling restarts at that journey. Reflection only observes live UI state. Earned fire clay is examined in the real inventory modal, then spent through Nemm/cord/arch actions to create, ring and report a quiet bell, with a native repeat-cost control and checkpoint restoration. Other two material descriptions and guide branches are EditMode-covered, not native-captured. The Stillleaf Archive chain (SA.6) is then played through native keys: world-map travel by < / WASD / > between Morrowfast, Quillhold, the Salt-Vault and Stillleaf; labelled dialogue shortcuts; the released salt file opened in the native loot UI; the sinkhole descended by its real stairs under explicit F12 (its guardians are not the subject: a body blocking a corridor is bumped with a real attack) and F12 restored on the surface; the register taken with G; the delivery outcome enacted and the Indexer told. The filing and resealing outcomes, theft, loss and out-of-order paths are EditMode-covered, not native-captured; the door's reseal action is shown in its native menu but not executed. The ending spine (ES.6) is then played through native keys: the closure-ledger read in the real journal; the Felling-Site reached by the world map under explicit F12 (a tier-5 cell; restored after); an adjacent route card read and left open; the empty seventh picked underfoot with C then .; an eligible ending confirmed for one player turn. With a clean ledger the traveler names the world. With an open promise the traveler reads what is outstanding and confirms the Strike. The open route carries Hollin's unfinished Keep promise to the circle. The kept route seals the Root and checks the seventh has no choice left. The epilogue and the end of exposure are checked on the circle enactment routes. Crops and summit water are covered by separate EditMode integration tests, not this journey. ProfilerRecorder covers a sixty-second native editor window including harness planning, screenshots, existing systems and loads; aggregate timing/allocation maxima do not isolate cue cost or establish FPS. No complete-world, subjective readability or enjoyment claim."};
             WriteReport();Finished=true;
         }
         private void WriteReport(){report.failures=Failures;report.unexpectedErrors=unexpected;report.checks=checks.ToArray();File.WriteAllText(ReportPath,JsonUtility.ToJson(report,true));}

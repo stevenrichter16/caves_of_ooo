@@ -75,7 +75,7 @@ namespace CavesOfOoo.Tests
         {
             AcceptFromTheBaker(); Diag.ResetAll(); Assert.IsTrue(sill.RemoveEntity(baker));
             var e = StoryletPart.Current.GetClosure(Quest); Assert.IsTrue(StoryletPart.Current.IsLost(e));
-            var r = StoryletPart.Current.ReadLedger(); Assert.AreEqual(1, r.Lost); StringAssert.Contains("Orrin the baker is gone; [R] renounces it", r.Descriptions.Single());
+            var r = StoryletPart.Current.ReadLedger(); Assert.AreEqual(1, r.Lost); StringAssert.Contains("Orrin the baker is gone. In the Quest Log's Quests view, [R] releases all lost promises", r.Descriptions.Single());
             Assert.AreEqual(1, StoryletPart.Current.RenounceLost(player));
             Assert.AreEqual(ClosureState.Refused, e.State); Assert.IsTrue(e.Spoken); Assert.IsFalse(StoryletPart.Current.IsQuestActive(Quest)); Assert.IsFalse(StoryletPart.Current.IsQuestFailed(Quest));
             Assert.IsTrue(StoryletPart.Current.ReadLedger().Clean); Assert.AreEqual(1, Count("Renounced")); Assert.AreEqual(1, Count("Refused"));
@@ -129,7 +129,7 @@ namespace CavesOfOoo.Tests
             var before = QuestLogStateBuilder.Build(StoryletPart.Current); Assert.AreEqual(2, before.ActiveCount); Assert.AreEqual(0, before.UnspokenCount);
             Assert.IsTrue(sill.RemoveEntity(baker));
             var after = QuestLogStateBuilder.Build(StoryletPart.Current); Assert.AreEqual(2, after.ActiveCount); Assert.AreEqual(1, after.UnspokenCount); Assert.AreEqual(1, after.LostCount);
-            StringAssert.Contains("is gone; [R] renounces it", after.Unspoken.Single());
+            StringAssert.Contains("is gone. In the Quest Log's Quests view, [R] releases all lost promises", after.Unspoken.Single());
         }
 
         [Test]

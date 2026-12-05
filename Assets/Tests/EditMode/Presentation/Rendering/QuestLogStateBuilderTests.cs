@@ -98,7 +98,7 @@ namespace CavesOfOoo.Tests
                 Assert.IsEmpty(snapshot.AcceptedRequests);
                 Assert.AreEqual(1, snapshot.LostCount);
                 Assert.AreEqual(3, snapshot.UnspokenCount);
-                StringAssert.Contains("[R] renounces it", snapshot.Unspoken.Single(s => s.Contains(request.Title)));
+                StringAssert.Contains("In the Quest Log's Quests view, [R] releases all lost promises", snapshot.Unspoken.Single(s => s.Contains(request.Title)));
                 Assert.True(snapshot.Unspoken.Any(s => s.Contains("An older request")));
                 Assert.True(snapshot.Unspoken.Any(s => s.Contains("An unspoken promise")));
                 Assert.AreEqual(1, manager.CachedZoneCount);

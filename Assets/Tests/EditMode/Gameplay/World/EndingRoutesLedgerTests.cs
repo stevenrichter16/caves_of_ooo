@@ -142,13 +142,13 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, after.ClosureClosed); Assert.AreEqual(1, after.ClosureOpen); Assert.AreEqual(0, after.UnspokenCount, "an active act with a living giver is not unspoken");
         }
 
-        /// <summary>Hypothesis: a tendril gone from its loaded place makes the Gather act lost; the journal names it under UNSPOKEN with [R]; [R] renounces it once; the reading records lost; and the practice path then opens.</summary>
+        /// <summary>Hypothesis: a tendril gone from its loaded place makes the Gather act lost; the journal names it under UNSPOKEN with [R]; [R] releases all lost promises once; the reading records lost; and the practice path then opens.</summary>
         [Test]
         public void Hypothesis_AGoneTendril_MakesTheActLost_TheJournalNamesIt_RRenouncesItOnce_AndThePracticePathOpens()
         {
             var t = Tendril(); TakeThreadFrom(t); Assert.IsTrue(chamber.RemoveEntity(t));
             var e = StoryletPart.Current.GetClosure(EndingRoutes.GatherQuestId); Assert.IsTrue(StoryletPart.Current.IsLost(e));
-            var journal = Journal(); Assert.AreEqual(1, journal.LostCount); StringAssert.Contains("is gone; [R] renounces it", journal.Unspoken.Single()); StringAssert.Contains(EndingRoutes.GatherTitle, journal.Unspoken.Single());
+            var journal = Journal(); Assert.AreEqual(1, journal.LostCount); StringAssert.Contains("is gone. In the Quest Log's Quests view, [R] releases all lost promises", journal.Unspoken.Single()); StringAssert.Contains(EndingRoutes.GatherTitle, journal.Unspoken.Single());
             Diag.ResetAll(); StoryletPart.Current.ReadLedger(player); StringAssert.Contains("\"lost\":1", LastPayload("closure", "Read"));
             Assert.AreEqual(1, StoryletPart.Current.RenounceLost(player)); Assert.AreEqual(ClosureState.Refused, e.State); Assert.IsTrue(e.Spoken);
             Assert.AreEqual(0, StoryletPart.Current.RenounceLost(player), "once"); Assert.IsTrue(StoryletPart.Current.ReadLedger().Clean);
