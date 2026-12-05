@@ -1153,6 +1153,14 @@ namespace CavesOfOoo.Rendering
                         Diag.Record("movement", "CampFixtureBumpBlocked", PlayerEntity, blockedBy);
                         return;
                     }
+                    if (blockedBy.GetPart<ContainerPart>()?.OffersStorageView == true)
+                    {
+                        string interact = NativeGamepadInput.IsHeld(GamepadCommand.Step)
+                            ? "Point at it and press A" : "Press C and choose its direction";
+                        string hint = "The " + blockedBy.GetDisplayName() + " blocks the way. " + interact + " to inspect it or choose Break.";
+                        if (MessageLog.GetLast() != hint) MessageLog.Add(hint);
+                        return;
+                    }
                     // Bump-to-BREAK: the Qud behaviour of smashing through a
                     // barrel or a hedge to make a shortcut.
                     //
@@ -1162,11 +1170,6 @@ namespace CavesOfOoo.Rendering
                     // splatters blood and alerts nearby NPCs. None of that
                     // should happen for a fence.
                     //
-                    // IsBreakable is the whole gate — it requires a
-                    // DestructiblePart and refuses Indestructible ones, so
-                    // walls and staircases without that Part fall through to
-                    // the ordinary "you can't go there" outcome exactly as
-                    // before.
                     // Melee-bypass fix: through the TakeDamage seam,
                     // so the hearth's war (and every other prop
                     // listener) sees a sword the same as a spell.
