@@ -1,3 +1,19 @@
 Directed simulated still-frame comparison. Purpose: can a stranger match a prior ground view to a candidate return cell using its whole-world chart from Cinderhold? Each reader receives an ordinary ground screenshot, then a whole-world screenshot. They choose a cell or decline and say why. No bearing, coordinates, route, save data or identification of the two chart versions. This tests recognition with a reference, not unaided memory or spontaneous chart use. Correct seed-84 lakeshore = [7,7], southeast of the amber Cinderhold cell. Correct 137 field = [6,7], directly south. No feedback between images.
 
 Registration: Pearl A = 84 on revised 0aff9d993, Pearl B = 137 on prior 0b07fb57a. Willow A = 84 on prior 0b07fb57a, Willow B = 137 on revised 0aff9d993. Same grounds and matched campfire saves. Both answer A before getting B.
+
+Pearl A (84, revised), first response before other images:
+“I would try [8,11], two cells east and five south of Cinderhold. On the ground I remember reeds in dark teal water on my left, trees on dry ground to the right, and a broad green strip between them. I picked the closest of the three cells in the bottom row that all seem to show a blue wave and a little tree. I’m guessing at those symbols. The water being on my left was my strongest memory, but the marks are in fixed slots, so I can't use that to choose among those three. I’d press L to see what the marks mean, then enter my pick and look for the same shoreline and flowers.”
+
+Pearl B (137, earlier):
+“I’d look one cell south of Cinderhold, at [6,7]. I remember rows of crops on my left, trees on my right, and a winding strip of open ground between them. In that cell I can see a striped gold mark that reminds me of planted rows, a little tree, and the same diagonal mark I see on Cinderhold’s road.
+
+I’m fairly confident about the crops and trees. I’m less sure the green strip was a road. I’d press L to check what the gold mark means, then enter the cell and look for the hedges around the fields.”
+
+Willow A (84, earlier):
+“I’d try two squares straight down from the amber Cinderhold square first, at about [6,8]. I remember the broad patch of water and reeds on my left, and the little trees and pink patches on my right. That chart square has a pale-blue wavy mark alongside a green sprout-looking mark. I’m guessing at what those mean. I can see similar marks farther southeast, and I can’t tell which way the bank bends from the chart. I’d enter [6,8] and look for the bank with the pink patches on its east side before trying another square.”
+
+Willow B (137, revised):
+“I’d go one square straight south from Cinderhold, to [6,7]. On the ground I saw parallel brown planting rows on my left, evenly spaced little trees on my right, and a dark track between them. In the square just below me I can make out narrow stripes on the left and a greener patch on the right. That arrangement is what I recognize. I can’t pick out individual trees at chart scale, so I’d enter the square and check whether the track runs between the rows and the trees.”
+
+Coordinator outcome recorded before the next check: Both readers found 137. The earlier chart supported a guess from the signs. The revised one let the second reader match the actual left/right field arrangement. Both chose a wrong location for 84, guided by the waves. The 84 ground image was a broad wet bank with reeds; its chunk has wetland, woods and road, without a substantial watercourse. Cropped comparison graphics were withheld. The next diagnostic gives a new participant actual controls and the ground reference to see if Look, walking and correction can resolve this case. This tests a route-recovery question rather than repeating the same still-frame judgment.
