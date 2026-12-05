@@ -15,12 +15,34 @@ namespace CavesOfOoo.Core
     {
         public const int West = 7, East = 10, North = 8, South = 11;
         private readonly Dictionary<(int x, int y), SpreadRegionCell> cells = new Dictionary<(int, int), SpreadRegionCell>();
+        private readonly Dictionary<string, SpreadRegionCell> fordCells = new Dictionary<string, SpreadRegionCell>();
         private readonly int seed;
         private static readonly (int x, int y)[] Steps = { (0,-1), (1,0), (0,1), (-1,0) };
         private static readonly (int x, int y) Sill = (10,10), Gantry = (7,8);
 
         public SpreadRegionCell At(int worldX, int worldY) =>
             cells.TryGetValue((worldX, worldY), out var cell) ? cell : null;
+
+        // This is a view of the current floor. Old saves, including cached chunks,
+        // keep their original RoadStone objects and their original generation edition.
+        public static Entity ObservedFordStone(Cell cell)
+        {
+            if (cell?.IsVisible != true || !cell.Explored) return null;
+            var zone = cell.ParentZone;
+            var manager = WorldLocationContext.For(zone);
+            var geography = manager?.WorldMap?.SpreadGeography;
+            if (geography == null || zone.ZoneID == null || !geography.fordCells.TryGetValue(zone.ZoneID, out var region)
+                || !region.IsFordTile(cell.X, cell.Y) || zone.GetCell(cell.X, cell.Y) != cell
+                || !manager.CachedZones.TryGetValue(zone.ZoneID, out var cached) || cached != zone) return null;
+            foreach (var floor in cell.Objects)
+                if (floor.BlueprintName == "RoadStone" && !floor.HasTag("Solid") && floor.GetPart<PhysicsPart>()?.Solid == false
+                    && WorldResourceActions.DisclosedGroundOccupant(floor, zone, cell))
+                    return floor;
+            return null;
+        }
+
+        internal static bool IsObservedFordStone(Entity floor) => floor?.BlueprintName == "RoadStone"
+            && ObservedFordStone(floor.SpatialZone?.GetEntityCell(floor)) == floor;
 
         public SpreadRegionalGeography(WorldMap map, int generationVersion = 1)
         {
@@ -65,6 +87,9 @@ namespace CavesOfOoo.Core
             }
             foreach (var cell in cells.Values) cell.Finish(cell.Gantry ? exchange.GroundAt : (Func<int,int,string>)null);
             if (generationVersion >= 2) AddCinderholdApproaches(map, exchange);
+            foreach (var entry in cells)
+                if ((entry.Value.MapFeatures & SpreadTerrainFeature.Crossing) != 0)
+                    fordCells.Add(WorldMap.ToZoneID(entry.Key.x, entry.Key.y), entry.Value);
         }
 
         private void AddCinderholdApproaches(WorldMap map, GantryCompositionPlan exchange)
@@ -207,6 +232,9 @@ namespace CavesOfOoo.Core
         // that overlaps the channel. The chart only calls a bank-to-bank route a ford.
         public SpreadTerrainFeature Features { get; private set; }
         public SpreadTerrainFeature MapFeatures { get; private set; }
+        private System.Collections.BitArray fordTiles;
+        public bool IsFordTile(int x, int y) => fordTiles != null && x >= 0 && x < Zone.Width
+            && y >= 0 && y < Zone.Height && fordTiles[y * Zone.Width + x];
         private static readonly (int dx,int dy)[] Neighbors = { (0,-1), (1,0), (0,1), (-1,0) };
         internal bool Foothills { get; }
         internal SpreadRegionCell(int x,int y,int worldSeed,bool foothills=false)
@@ -340,11 +368,12 @@ namespace CavesOfOoo.Core
             }
             Features=Classify(river,wet,trees,crops,roads,fords);
             MapFeatures = Features;
-            if (fords > 0 && !HasBankToBankFord())
+            if (fords > 0) MarkBankToBankFords();
+            if (fordTiles == null)
                 MapFeatures &= ~SpreadTerrainFeature.Crossing;
         }
 
-        private bool HasBankToBankFord()
+        private void MarkBankToBankFords()
         {
             const SpreadTerrainFeature water = SpreadTerrainFeature.River;
             const SpreadTerrainFeature road = SpreadTerrainFeature.Road;
@@ -392,7 +421,7 @@ namespace CavesOfOoo.Core
                 int size = Flood(i, overlap);
                 int firstRoad = 0, firstWater = 0;
                 bool twoBanks = false, twoReaches = false;
-                for (int j = 0; j < size; j++)
+                for (int j = 0; j < size && !(twoBanks && twoReaches); j++)
                 {
                     int current = queue[j];
                     foreach (var step in Neighbors)
@@ -413,11 +442,14 @@ namespace CavesOfOoo.Core
                                 else if (firstWater != patch) twoReaches = true;
                                 break;
                         }
-                        if (twoBanks && twoReaches) return true;
                     }
                 }
+                if (twoBanks && twoReaches)
+                {
+                    fordTiles ??= new System.Collections.BitArray(tiles.Length);
+                    for (int j = 0; j < size; j++) fordTiles[queue[j]] = true;
+                }
             }
-            return false;
         }
 
         private int CompleteBorderlinePatch(SpreadTerrainFeature feature,int count,int threshold,int margin)

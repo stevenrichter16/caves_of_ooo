@@ -12,7 +12,8 @@ namespace CavesOfOoo.Rendering
         Ground, Road, Wall, Player, Actor, Vegetation, Rubble,
         CropSeed, CropSprout, CropRipe, CropSpent, Prop, DamagedProp,
         LooseItem, WaterSource, EmptyWaterSource, Unknown,
-        WicketArmRaised, WicketArmDropped, WicketArmWedged, WicketArmLoose
+        WicketArmRaised, WicketArmDropped, WicketArmWedged, WicketArmLoose,
+        FordSlabs, FordSlabsOffset
     }
 
     public enum FlatPixelGreyboxGround { Ground, Road, DrySoil, WetSoil, Water, StoneFloor }
@@ -1026,7 +1027,9 @@ namespace CavesOfOoo.Rendering
             {
                 int left = i % AtlasColumns * FrameWidth, bottom = i / AtlasColumns * FrameHeight;
                 for (int y = 0; y < FrameHeight; y++) for (int x = 0; x < FrameWidth; x++)
-                    if (i >= (int)FlatPixelGreyboxKind.WicketArmRaised)
+                    if (i == (int)FlatPixelGreyboxKind.FordSlabs || i == (int)FlatPixelGreyboxKind.FordSlabsOffset)
+                        pixels[(bottom + y) * width + left + x] = FordSlabPixel(x, y, i == (int)FlatPixelGreyboxKind.FordSlabsOffset);
+                    else if (i >= (int)FlatPixelGreyboxKind.WicketArmRaised)
                         pixels[(bottom + y) * width + left + x] = WicketBoardPixel((FlatPixelGreyboxKind)i, x, y);
                     else if (Filled((FlatPixelGreyboxKind)i, x, y))
                         pixels[(bottom + y) * width + left + x] = new Color32(255, 255, 255, 255);
@@ -1054,6 +1057,24 @@ namespace CavesOfOoo.Rendering
                 _tiles[i] = tile;
             }
         }
+
+        // Worn flat tops, chipped corners and water-dark seams. Stagger the stones
+        // across the width of the lane so the ford reads as a surface underfoot.
+        private static Color32 FordSlabPixel(int x, int y, bool offset)
+        {
+            int row = y / 12;
+            int u = (x + 7 * row + (offset ? 4 : 0)) % FrameWidth, v = y % 12;
+            int left = v < 3 || v > 8 ? 3 : 1;
+            int right = v < 4 || v > 9 ? 11 : 13;
+            if (v < 2 || v > 10 || u < left || u > right)
+                return u == 0 && v >= 5 && v <= 8 ? new Color32(52, 102, 107, 255) : new Color32(36, 58, 60, 255);
+            if (v <= 3 || u == right) return new Color32(78, 82, 75, 255);
+            if (v == 10 || u == left && v > 6) return new Color32(176, 171, 143, 255);
+            return row == 0 ? new Color32(142, 142, 122, 255) : new Color32(125, 133, 120, 255);
+        }
+
+        private Tile FordSlabsAt(int x, int y) => _tiles[(int)(((x + y) & 1) == 0
+            ? FlatPixelGreyboxKind.FordSlabs : FlatPixelGreyboxKind.FordSlabsOffset)];
 
         // The brass arm changes silhouette on the same dark, bevelled yard board.
         // Texture coordinates run up from the foot of the sign.
@@ -1411,6 +1432,14 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = obsidianBackdropTile; groundColor = obsidianBackdropColor;
             }
+            Entity fordFloor = fallback.Remembered ? null : SpreadRegionalGeography.ObservedFordStone(cell);
+            if (fordFloor != null)
+            {
+                groundTile = FordSlabsAt(x, y);
+                groundColor = Color.white;
+                ground = FlatPixelGreyboxGround.Road;
+                if (owner == fordFloor) kind = FlatPixelGreyboxKind.Road;
+            }
             Entity cultivatedFloor = null;
             bool cultivatedGround = false;
             if (!fallback.Remembered && ground != FlatPixelGreyboxGround.Water
@@ -1657,6 +1686,7 @@ namespace CavesOfOoo.Rendering
             else if (native) { foreground = art; foregroundColor = wellNative ? wellTint : boundaryNative ? boundaryTint : clothNative ? FlatPixelSharedCampClothCatalog.StateTint(owner) : Color.white; }
             else if (local && (kind == FlatPixelGreyboxKind.Ground || kind == FlatPixelGreyboxKind.Road)
                 || mapGround && owner == mapFloor && FlatPixelWorldMapCatalog.IsPlainTerrain(mapFloor)
+                || fordFloor != null && owner == fordFloor
                 || spreadGround && owner == spreadFloor
                 || sillGround && owner == sillFloor || soddenGround && owner == soddenFloor || beatingGroundOwner
                 || sillWater && owner == sillWaterSource
@@ -1804,7 +1834,7 @@ namespace CavesOfOoo.Rendering
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || fordFloor != null || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             return true;
@@ -1816,6 +1846,11 @@ namespace CavesOfOoo.Rendering
         {
             sprite = null; tint = Color.white;
             if (_disposed || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)) return false;
+            if (subject?.BlueprintName == "RoadStone" && SpreadRegionalGeography.ObservedFordStone(zone.GetCell(x, y)) == subject)
+            {
+                sprite = FordSlabsAt(x, y).sprite;
+                return true;
+            }
             if (subject?.BlueprintName == "StoneWall" && subject.HasPart<DispatchWicketIndicatorPart>())
             {
                 if (zone.GetCell(x, y) != zone.GetEntityCell(subject) || WicketBoardTile(zone, subject) is not Tile boardTile)

@@ -56,6 +56,8 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (SpreadRegionalGeography.IsObservedFordStone(owner))
+                return "Broad, pale slabs show through the shallows. Their tops are worn smooth where the road crosses the river.";
             // Exact old stock wording only: keep custom prose and saved fields
             // intact. Capacity/disabled use is described from the live capability.
             if (owner?.BlueprintName == "KnotflaxBandage" && owner.GetPart<ExaminablePart>() == this

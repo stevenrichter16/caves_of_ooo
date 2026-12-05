@@ -64,6 +64,9 @@ namespace CavesOfOoo.Core
             // Afflicted block was built but the Contents line ate the
             // budget first): vitals, then afflictions, then cell contents,
             // then flags.
+            if (primary?.BlueprintName != "RoadStone" && SpreadRegionalGeography.ObservedFordStone(cell) != null)
+                details.Add("Underfoot: stone ford.");
+
             string subjectDetail = BuildPrimaryDetail(player, primary);
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);
