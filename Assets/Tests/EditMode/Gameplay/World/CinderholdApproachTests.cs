@@ -165,7 +165,7 @@ namespace CavesOfOoo.Tests
             setEdition.Invoke(manager.WorldMap,new object[]{version});
         }
 
-        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)]
         public void ContinueKeepsTheEditionForVisitedAndUnvisitedApproaches(int version)
         {
             using var scope=new HotbarSaveFixture(false,false);
@@ -187,7 +187,7 @@ namespace CavesOfOoo.Tests
             var loaded=GameSessionState.Load(new SaveReader(stream,factory));
             var resumed=loaded.ZoneManager;
             Assert.AreEqual(version,loaded.World?.GetIntProperty("SpreadRegionalGeographyVersion")??0);
-            Assert.AreEqual(version==2,resumed.WorldMap.SpreadGeography?.At(7,6)!=null);
+            Assert.AreEqual(version>=2,resumed.WorldMap.SpreadGeography?.At(7,6)!=null);
             Assert.AreEqual(1,resumed.CachedZoneCount);
             SpreadGeographyPilotTests.AssertSameTerrain(expectedSouth,resumed.GetZone(south),"cached approach");
             SpreadGeographyPilotTests.AssertSameTerrain(expectedNorth,resumed.GetZone(north),"new approach after Continue");

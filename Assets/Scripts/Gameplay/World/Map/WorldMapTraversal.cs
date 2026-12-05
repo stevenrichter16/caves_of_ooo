@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -130,7 +131,7 @@ namespace CavesOfOoo.Core
         /// Send the player from the world-map zone down to the ground
         /// zone for their current world-map cell. Restores the player
         /// to their saved <c>LastLocationOnSurface</c> if available,
-        /// otherwise places them at the zone center.
+        /// otherwise uses the destination's default arrival.
         /// </summary>
         public static ZoneTransitionResult Descend(
             Entity player,
@@ -168,7 +169,7 @@ namespace CavesOfOoo.Core
                 return Fail("Failed to resolve target ground zone.");
 
             // Where on the target zone? If we have a saved location AND it
-            // refers to the same ground zone, use it. Otherwise zone center.
+            // refers to the same ground zone, use it before any default arrival.
             int arriveX, arriveY;
             var part = player.GetPart<WorldMapPart>();
             if (part != null && part.HasSavedSurface
@@ -185,6 +186,10 @@ namespace CavesOfOoo.Core
             {
                 arriveX = Zone.Width / 2;
                 arriveY = Zone.Height / 2;
+                if (zoneManager is OverworldZoneManager overworld && overworld.WorldMap.SpreadGeographyVersion >= 4
+                    && overworld.WorldMap.GetPOI(destWorldX, destWorldY) == null
+                    && overworld.WorldMap.SpreadGeography?.At(destWorldX, destWorldY) != null)
+                    (arriveX, arriveY) = PreferDryFooting(targetZone, player, arriveX, arriveY);
             }
 
             // Check the complete arriving body with the normal collision rule.
@@ -322,6 +327,64 @@ namespace CavesOfOoo.Core
                 Success = false,
                 ErrorReason = reason,
             };
+        }
+
+        private enum Footing { Blocked, Damp, Dry }
+        private static readonly (int x, int y)[] BankSteps = { (0, -1), (-1, 0), (1, 0), (0, 1) };
+
+        // A chart arrival on a damp margin can put down on a nearby bank. Follow
+        // connected footing from the normal landing; a pool, solid or closed building
+        // cannot be crossed to choose a more convenient bank.
+        private static (int x, int y) PreferDryFooting(Zone zone, Entity player, int cx, int cy)
+        {
+            if (FootingAt(zone, player, cx, cy) != Footing.Damp) return (cx, cy);
+            const int maxSteps = 8;
+            var open = new Queue<(int x, int y, int steps)>();
+            var seen = new HashSet<(int, int)> { (cx, cy) };
+            open.Enqueue((cx, cy, 0));
+            while (open.Count > 0)
+            {
+                var from = open.Dequeue();
+                foreach (var step in BankSteps)
+                {
+                    int x = from.x + step.x, y = from.y + step.y;
+                    if (!seen.Add((x, y))) continue;
+                    var footing = FootingAt(zone, player, x, y);
+                    if (footing == Footing.Dry)
+                    {
+                        // A single dry island still forces the very next step into water.
+                        foreach (var next in BankSteps)
+                            if (FootingAt(zone, player, x + next.x, y + next.y) == Footing.Dry) return (x, y);
+                    }
+                    else if (footing == Footing.Damp && from.steps + 1 < maxSteps)
+                        open.Enqueue((x, y, from.steps + 1));
+                }
+            }
+            return (cx, cy);
+        }
+
+        private static Footing FootingAt(Zone zone, Entity player, int x, int y)
+        {
+            if (!zone.CanPlaceFootprint(player, x, y)) return Footing.Blocked;
+            bool damp = false;
+            foreach (var cell in zone.GetOccupiedCells(player, x, y))
+            {
+                if (cell.IsInterior || !cell.HasObjectWithTag("Terrain") || cell.HasObjectWithTag("ExcludeZoneArrival")
+                    || cell.HasObjectWithTag("Stairs")) return Footing.Blocked;
+                foreach (var owner in cell.Occupants)
+                    if (owner.GetPart<LiquidPoolPart>() is { Volume: > 0 }) return Footing.Blocked;
+                var state = zone.TileState.Get(cell.X, cell.Y);
+                if (state == null) continue;
+                foreach (var coating in state.Coatings)
+                {
+                    if (coating.Turns <= 0) continue;
+                    // Only lasting geographic water defines a margin. A spilled
+                    // waterskin on an otherwise dry landing does not move it.
+                    if (coating.Id != "water" || coating.Turns != ZoneTileState.Permanent) return Footing.Blocked;
+                    damp = true;
+                }
+            }
+            return damp ? Footing.Damp : Footing.Dry;
         }
 
         private static (int x, int y) FindPassableNear(Zone zone, Entity player, int cx, int cy)
