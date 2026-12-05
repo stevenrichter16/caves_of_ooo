@@ -130,6 +130,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Cursor.Active);
             Assert.AreEqual(inspected, (Cursor.X, Cursor.Y));
             Assert.AreEqual(WorldChartView.CompactOverworld, Input.CameraFollow.ChartView);
+            Frame(); // Release the key that cancelled the list before pressing Escape again.
             Frame(null, Key.Escape);
             Assert.False(Cursor.Active);
         }
