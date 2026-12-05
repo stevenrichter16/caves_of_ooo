@@ -1,0 +1,7 @@
+# The same Look selection through a resize
+
+Gameplay `7012acae02e1c359be0e92c2f2026459be005da6`. Builder verification in the marked Unity Editor. Continue the actual seed-84 [saved notice-board character](../../shipping-replay/notice-board-84/). C, A, X inspects the Cinderhold board. Its [first page](existing-board-7012.png) names the weaponsmith and gives the two box leads in a town saved before the wording changed.
+
+Leave Examine. Open the regional sheet with Shift+comma, then Shift+V launches the detailed full-world chart. L and Down inspect [6,7], while the traveler remains on Cinderhold [6,6]. Resize from 1366 × 768 to 1024 × 768 while looking. The window still fits all 400 world cells. The cyan square keeps the ford, the amber square stays on Cinderhold, and the sidebar lists all five qualifying factors, surveyed status and controls. [1366 width](world-look-1366.png) · [1024 width](world-look-1024.png)
+
+At the narrower size V opens the compact sheet. Move the Look cursor one cell west and return to the detailed world with Shift+V. The cursor moves independently of the village. All three Look frames remain at tick 1540. Escape, then Shift+period: ordinary descent places this character back in occupied Cinderhold at tick 1550. The temporary test resolution was removed and the Editor’s prior size restored. [Compact Look](compact-look-1024.png) · [Full chart after moving the cursor](back-to-world-1024.png) · [Cinderhold again](descend-on-traveler-1024.png)

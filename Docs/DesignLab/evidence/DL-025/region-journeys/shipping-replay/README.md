@@ -10,3 +10,5 @@ For an unfamiliar participant, offer only this purpose: “You are in Gantry. Vi
 For reproduction, open the map on the surface with **Shift+,**. **V** opens the compact overworld. **Shift+V** opens the full terrain sheet. **L** moves an inspection cursor. Leave Look with **Esc**, move the traveler and use **Shift+.** to enter the occupied cell. On the seed-84 start, compare Look west and north before going on foot. To see the cross-border drawing immediately, use either [campfire save](../final-replay/) on this build. Earlier characters on the same saved geological edition retain their own exploration.
 
 The older planter continued through three sessions to tick 2490 and handed over two local sheaves in Gantry. [Planter after delivery](planter-at-kesset/0c66facd585d4b17b786113164a8e628/) · [Three outings](../NORTH-FORK.md). This is a different character from either new Gantry start above.
+
+The same characters later saved [with three moss in the Cinderhold workshop](workshop-84/) and [at dawn beside the seed planted by the Cinderhold fire](town-crop-137/). Both continued on the original shipping gameplay build.
