@@ -198,6 +198,89 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(MorrowfastQuests.TryConversation(s.speaker, s.player, "report-return"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheSafeOnlyPromiseSurvivesEitherMeetingOrderAndClosesOnce(bool hestaFirst)
+        {
+            const string quest = MorrowfastQuests.ReturnQuestId;
+            using var f = new MorrowfastStartFixture();
+            f.UseActualVillage();
+            f.Place();
+            Entity Approach(string id)
+            {
+                SettlementRuntime.ActiveZone = f.Zone;
+                var person = MorrowfastSceneRuntime.FindOwner(f.Zone, id);
+                var at = MorrowfastTestWorld.Approach(f.Zone, f.Player, person);
+                Assert.True(f.Zone.MoveEntity(f.Player, at.x, at.y));
+                return person;
+            }
+
+            // Hearing the public topic and putting the game away makes no old
+            // promise on this character's behalf, even on the first Continue.
+            var edden = Approach("edden-brack");
+            Assert.True(ConversationManager.StartConversation(edden, f.Player));
+            int topic = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Target == "Account");
+            Assert.GreaterOrEqual(topic, 0);
+            Assert.True(ConversationManager.SelectChoice(topic));
+            Assert.True(ConversationManager.VisibleChoices.Any(choice => choice.Actions?.Any(a => a.Value == "eddens-account") == true));
+            ConversationManager.EndConversation();
+            f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
+            var hesta = Approach("north-guard-east");
+            Assert.Null(StoryletPart.Current.GetClosure(quest));
+            Assert.AreEqual(0, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            if (hestaFirst)
+            {
+                Assert.True(MorrowfastQuests.TryConversation(hesta, f.Player, "accept-return"));
+                Assert.AreEqual(0, StoryletPart.Current.GetQuestState(quest).CurrentStageIndex);
+                Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            }
+
+            edden = Approach("edden-brack");
+            Assert.True(MorrowfastQuests.TryConversation(edden, f.Player, "eddens-account"));
+            Assert.False(MorrowfastQuests.TryConversation(edden, f.Player, "eddens-account"));
+            string giver = hestaFirst ? hesta.ID : edden.ID;
+            f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
+            Assert.AreEqual(1, f.Player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.AreEqual(1, StoryletPart.Current.GetQuestState(quest).CurrentStageIndex);
+            Assert.AreEqual(giver, StoryletPart.Current.GetClosure(quest).GiverId);
+
+            hesta = Approach("north-guard-east");
+            Assert.True(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            f.Bootstrap.ApplyLoadedGame(f.RoundTrip());
+            hesta = Approach("north-guard-east");
+            Assert.True(StoryletPart.Current.IsQuestCompleted(quest));
+            Assert.AreEqual(ClosureState.Closed, StoryletPart.Current.GetClosure(quest).State);
+            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "report-return"));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, f.Player, "accept-return"));
+            Assert.False(MorrowfastQuests.TryConversation(Approach("edden-brack"), f.Player, "eddens-account"));
+            string deed = StoryletRegistry.FindQuest(quest).Accomplishment;
+            Assert.AreEqual(1, NarrativeStatePart.Current.EventLog.Count(entry => entry == deed));
+        }
+
+        [Test]
+        public void EddenCanReleaseHisOwnPromiseAndAnOldConsentCannotAuthorizeANewOne()
+        {
+            const string quest = MorrowfastQuests.ReturnQuestId;
+            var s = Session("edden-brack");
+            var hesta = MorrowfastSceneRuntime.FindOwner(s.zone, "north-guard-east");
+            Assert.True(s.zone.MoveEntity(hesta, 11, 9));
+            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
+            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "refuse-return"));
+            Assert.AreEqual(ClosureState.Refused, StoryletPart.Current.GetClosure(quest).State);
+            Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+
+            // The general lost-giver ledger can close a quest without running
+            // the local refusal action. Its old player flag grants no new right.
+            s.player.SetIntProperty(MorrowfastQuests.EddenConsent, 1);
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "accept-return"));
+            Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+        }
+
         [Test] public void RemoteDetachedDeadOrWrongResidentCallsCannotGrantQuestProgress()
         {
             var s = Session("north-guard-east");
