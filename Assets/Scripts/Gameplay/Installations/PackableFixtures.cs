@@ -264,7 +264,9 @@ namespace CavesOfOoo.Core
         {
             var biomes = HeldPlaceZones.AllowedBiomes.Select(b => "the " + b).ToArray();
             string country = string.Join(", ", biomes.Take(biomes.Length - 1)) + " or " + biomes.Last();
-            string location = $"Use unprotected surface ground in {country}. Stay off roads, at least {PlacementCheck.EdgeCells} cells from the area edge and more than {PlacementCheck.DoorStairReach} cells from doors, stairs and wells";
+            string place = "unprotected surface ground in " + country;
+            if (def.Kind == CampKinds.Box) place += ", or a marked loading verge";
+            string location = $"Use {place}. Stay off roads, at least {PlacementCheck.EdgeCells} cells from the area edge and more than {PlacementCheck.DoorStairReach} cells from doors, stairs and wells";
             if (def.GroundClass == PlacementCheck.IntakeGround)
                 return "one mire pool with the other sides clear. You need to see the bank and all four sides. " + location;
             if (def.GroundClass == PlacementCheck.ShoreGround)
