@@ -9,4 +9,6 @@ Give each participant a fresh copy of one [Gantry start](window-replay/README.md
 3. At their natural stopping point save their character and ask, “What, if anything, would you come back to do?” After a break, resume the same save with no recap. Record the first action, any chart reopening and the ground feature they recognize.
 4. Ask afterward, “What were you trying to do?” and “What made you keep going or switch plans?” Keep their words with the two or three decisions they explain. A missing crossing encounter or a choice to stay on the chart is a result.
 
+For a separate, directed readability check after the free outing, offer a fresh start and one practical purpose, such as finding wood or crossing a river. Let the participant select their starting view and ordinary window width. Record the first mark they act on, what they think it promises, whether they choose Look, and the first place they enter. Keep this result separate from the destination-only outing. [Simulated chart-reading comparison](chart-readers/README.md)
+
 Whether human travelers choose the countryside and come back to it remains open. This protocol has not yet been run with a human on this candidate.

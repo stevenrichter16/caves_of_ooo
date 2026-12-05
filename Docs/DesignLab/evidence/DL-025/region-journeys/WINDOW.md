@@ -12,4 +12,6 @@ These four crops show the *same* mixed cell west of Gantry at its original scree
 
 ![The marks west of Gantry on the regional and full terrain sheets at narrow and standard widths](technical/native-window/terrain-marks-at-native-scale.png)
 
-**Preserve** the inspected cell through a change in window width and the separate amber traveler. **Problem observed.** On the preceding player a person who found the marks small could not enlarge the window by dragging its edge. **Next check.** Watch a traveler on a normal journey who can freely widen or narrow the window. Their choice will show when resizing is worth the interruption. [Two new Gantry worlds](window-replay/README.md)
+**Preserve** the inspected cell through a change in window width and the separate amber traveler. **Problem observed.** On the preceding player a person who found the marks small could not enlarge the window by dragging its edge. On the two journeys that followed, Marsh stayed at 1024 on the chart and on foot. Oak used the wider window on the ground to inspect a fork, then followed the northern route already chosen on the chart. Neither traveler used the resize control to make a different chart decision. [The two journeys and their input journals](WINDOW-JOURNEYS.md)
+
+**Next check.** Let a human seek wood or a crossing in the region at their ordinary window size. Record which signs they recognize and when they choose to use Look. [Human session](HUMAN-ROUTE.md)
