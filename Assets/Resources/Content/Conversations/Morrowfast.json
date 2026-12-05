@@ -133,9 +133,41 @@
               ]
             },
             {
+              "Text": "He asked me to tell you he is safe. Only that.",
+              "Target": "End",
+              "Predicates": [
+                {
+                  "Key": "IfMorrowfastCan",
+                  "Value": "report-return"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "MorrowfastAction",
+                  "Value": "report-return"
+                }
+              ]
+            },
+            {
               "Text": "I will leave his account to him.",
               "Target": "Start",
-              "Predicates": [],
+              "Predicates": [
+                {
+                  "Key": "IfNotQuestActive",
+                  "Value": "MorrowfastReturnNotch"
+                }
+              ],
+              "Actions": []
+            },
+            {
+              "Text": "Back.",
+              "Target": "Start",
+              "Predicates": [
+                {
+                  "Key": "IfQuestActive",
+                  "Value": "MorrowfastReturnNotch"
+                }
+              ],
               "Actions": []
             },
             {
