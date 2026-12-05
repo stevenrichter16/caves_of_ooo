@@ -49,7 +49,7 @@ namespace CavesOfOoo.Tests
             smith.AddPart(new RenderPart { DisplayName = "Nerrel Driftbent" });
             var town = new Zone(request.RecipientZoneId);
             // The journal reads the player's saved key, never the wording of the receipt.
-            reader.Properties[RegionalSituationNotes.NoteKey(instance)] = "terms from an earlier edition";
+            reader.Properties["RegionalSituationNote:" + instance] = "terms from an earlier edition";
             story.UndertakeAct(id, request.Title, smith, town);
             var snapshot = QuestLogStateBuilder.Build(story, reader: reader);
             StringAssert.Contains(request.Title + " [accepted]", snapshot.AcceptedRequests.Single());
@@ -90,7 +90,7 @@ namespace CavesOfOoo.Tests
                 smith.AddPart(new RenderPart { DisplayName = "Nerrel Driftbent" });
                 string instance = RegionalSituations.InstanceId(request, 84);
                 story.UndertakeAct("regional:" + instance, request.Title, smith, town);
-                reader.Properties[RegionalSituationNotes.NoteKey(instance)] = "terms";
+                reader.Properties["RegionalSituationNote:" + instance] = "terms";
                 story.UndertakeAct("regional:old", "An older request");
                 story.UndertakeAct("ordinary-promise", "An unspoken promise");
 
