@@ -3640,10 +3640,8 @@ namespace CavesOfOoo.Rendering
             // belongs beside Take/Break and cannot be dispatched through that path.
             if (EndingSpine.IsWorldCommand(action.Command))
             {
-                if (EndingSpine.TryWorldAction(target, PlayerEntity, CurrentZone, action.Command, out int enactCost) && enactCost > 0)
-                    EndTurnAndProcess();
                 _inputState = _worldActionMenuReturnState;
-                RequestZoneRedraw("Ending.Enact");
+                OpenCircleChoice(target, action.Command);
                 return;
             }
             if (EndingRoutes.IsWorldCommand(action.Command))

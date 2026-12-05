@@ -172,7 +172,35 @@ namespace CavesOfOoo.Rendering
             else ControllerForceAttack(dx, dy);
         }
 
-        private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true)
+        private void OpenCircleChoice(Entity target, string command)
+        {
+            if (!EndingSpine.TryConsider(target, PlayerEntity, CurrentZone, command, out var lines, out bool canEnact))
+            {
+                MessageLog.Add("You can no longer consider that choice here.");
+                return;
+            }
+            bool strike = command == EndingSpine.StrikeCommand;
+            var choices = new List<(string, Action)> { ("Leave the choice open", null) };
+            if (canEnact)
+            {
+                choices.Add((strike ? "Yes, bear the Strike" : "Yes, name the world", () =>
+                {
+                    if (EndingSpine.TryWorldAction(target, PlayerEntity, CurrentZone, command, out int cost) && cost > 0)
+                        EndTurnAndProcess();
+                    RequestZoneRedraw("Ending.Enact");
+                }));
+            }
+            if (CavesOfOoo.Storylets.StoryletPart.Current.InspectLedger().Open > 0)
+                choices.Add(("Read the open promises", () =>
+                {
+                    if (EndingSpine.TryReadChoices(target, PlayerEntity, CurrentZone, out var reading))
+                        OpenDecisionReader("Open promises\n\n" + string.Join("\n\n", reading.Descriptions));
+                }));
+            OpenControllerMenu(strike ? "Bearing the Strike" : "Naming the world", choices, false, lines);
+        }
+
+        private void OpenControllerMenu(string title, List<(string label, Action action)> options, bool showControllerHint = true,
+            IReadOnlyList<string> status = null)
         {
             if (WorldActionMenuUI == null) { MessageLog.Add(title); return; }
             _controllerMenuActions.Clear();
@@ -186,7 +214,7 @@ namespace CavesOfOoo.Rendering
             _controllerMenuReturnState = _inputState == InputState.LookMode ? InputState.LookMode : InputState.Normal;
             _inputState = InputState.ControllerMenu;
             EnterCenteredPopupOverlayView();
-            WorldActionMenuUI.Open(PlayerEntity, PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), rows, CurrentZone, title: title);
+            WorldActionMenuUI.OpenWithStatus(PlayerEntity, PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), rows, CurrentZone, false, title, status);
             if (showControllerHint) MessageLog.Add(title + " — A select, B back.");
         }
         private void HandleControllerMenu()

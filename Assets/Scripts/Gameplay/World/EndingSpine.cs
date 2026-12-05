@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
 
@@ -23,6 +24,9 @@ namespace CavesOfOoo.Core
         public const string EndingProperty = "EndingEnacted", EndingFact = "Ending";
         public const int VesselPath = 1, PracticePath = 2, GatheredPath = 3, KeptPath = 4;
         public const int EnactCost = 1000;
+        internal const string StrikeMeaning = "Bear the Strike yourself. A new Tree grows and the sound falls silent. The binding holds through your daily choice, then cracks in a far generation.";
+        internal const string NameMeaning = "Refuse the Strike and speak the world's name. The work of naming passes to everyone. The Six begin to age, the Root dissolves, and the sound changes pitch.";
+        internal const string Finality = "Either choice settles the ending for this life. You can leave it open and return.";
 
         public const string VesselEpilogue =
             "You stand in the seventh interval and let the Strike come. It does not install a god; it installs a chooser. " +
@@ -42,9 +46,39 @@ namespace CavesOfOoo.Core
         public static void AddActions(InventoryActionList actions, Entity player)
         {
             if (actions == null || Enacted(player) != 0) return;
-            actions.AddAction("EndingStrike", "be struck as seventh: it cracks one day", StrikeCommand, 's', 30);
-            actions.AddAction("EndingName", "name the world: clean ledger, gods end", NameCommand, 'n', 29);
+            actions.AddActionWithHint("EndingStrike", "consider bearing the Strike", StrikeCommand,
+                "Read what it would mean to become the seventh. You can leave without choosing.", 's', 30);
+            actions.AddActionWithHint("EndingName", "consider naming the world", NameCommand,
+                "Read what naming the world would mean and which of your promises are still open.", 'n', 29);
         }
+
+        public static bool TryConsider(Entity target, Entity actor, Zone zone, string command, out List<string> lines, out bool canEnact)
+        {
+            lines = new List<string>();
+            canEnact = false;
+            if (!IsWorldCommand(command) || !TryReadChoices(target, actor, zone, out var reading))
+                return false;
+            bool strike = command == StrikeCommand;
+            bool standing = zone.GetEntityCell(actor) == zone.GetEntityCell(target);
+            canEnact = standing && (strike || reading.Clean);
+            lines.Add(strike ? StrikeMeaning : NameMeaning);
+            lines.Add(Finality);
+            lines.Add(PromiseCount(reading));
+            lines.Add(strike ? "You may bear the Strike with promises still open." : NamingReadiness(reading));
+            if (reading.Open > 0) lines.Add("Still open: " + StoryletPart.ClosureTitle(StoryletPart.Current.GetClosure(reading.OpenIds[0])));
+            if (!standing) lines.Add("You are beside the seventh position. Stand on it to choose.");
+            return true;
+        }
+
+        internal static string PromiseCount(ClosureReading reading)
+            => $"Your promises: {reading.Closed} fulfilled, {reading.Refused} released, {reading.Open} open.";
+
+        internal static bool TryReadChoices(Entity target, Entity actor, Zone zone, out ClosureReading reading)
+            => Refusal(target, actor, zone, out reading, considering: true) == null;
+
+        internal static string NamingReadiness(ClosureReading reading) => reading.Clean
+            ? "Your ledger is clear for naming the world."
+            : "To name the world, first fulfill or release every open promise.";
 
         public static bool TryWorldAction(Entity target, Entity actor, Zone zone, string command, out int energyCost)
         {
@@ -76,16 +110,18 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private static string Refusal(Entity target, Entity actor, Zone zone, out ClosureReading reading)
+        private static string Refusal(Entity target, Entity actor, Zone zone, out ClosureReading reading, bool considering = false)
         {
             reading = null;
             if (target?.GetPart<SeventhPositionPart>() == null || zone == null || !FellingSceneRuntime.IsActive(zone)) return "not_the_circle";
-            if (actor == null || !actor.HasTag("Player") || actor.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(actor)) return "no_actor";
+            if (actor == null || !actor.HasTag("Player") || actor.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(actor)
+                || (StoryletPart.LocalPlayer != null && StoryletPart.LocalPlayer != actor)) return "no_actor";
             if (Enacted(actor) != 0) return "already_enacted";
             var tc = zone.GetEntityCell(target); var ac = zone.GetEntityCell(actor);
-            if (tc == null || ac == null || tc != ac) return "not_in_the_position";
+            if (tc == null || tc.X != FellingSiteBuilder.SeventhX || tc.Y != FellingSiteBuilder.SeventhY || !tc.Objects.Contains(target)) return "not_the_circle";
+            if (ac == null || !ac.Objects.Contains(actor) || (considering ? Math.Max(Math.Abs(tc.X-ac.X), Math.Abs(tc.Y-ac.Y)) > 1 : tc != ac)) return "not_in_the_position";
             if (StoryletPart.Current == null) return "no_ledger";
-            reading = StoryletPart.Current.ReadLedger(actor);
+            reading = considering ? StoryletPart.Current.InspectLedger() : StoryletPart.Current.ReadLedger(actor);
             return null;
         }
     }

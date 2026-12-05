@@ -225,6 +225,10 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void Open(Entity actor, Entity target, Cell cell, List<InventoryAction> actions,
             Zone zone, bool isPileSummary = false, string title = null)
+            => OpenWithStatus(actor, target, cell, actions, zone, isPileSummary, title, null);
+
+        internal void OpenWithStatus(Entity actor, Entity target, Cell cell, List<InventoryAction> actions,
+            Zone zone, bool isPileSummary, string title, IReadOnlyList<string> status)
         {
             _isOpen = true;
             _target = target;
@@ -251,6 +255,13 @@ namespace CavesOfOoo.Rendering
             {
                 string label = action.Display ?? action.Name ?? "";
                 _popupW = Mathf.Max(_popupW, Mathf.Min(label.Length, MAX_POPUP_W - 7) + 7);
+            }
+            if (status != null)
+            {
+                foreach (var line in status)
+                    _popupW = Mathf.Max(_popupW, Mathf.Min(MAX_POPUP_W, line.Length + 4));
+                foreach (var line in status)
+                    _statusLines.AddRange(WrapHint(line, _popupW - 4, 4));
             }
 
             _hintRows = HintRowsFor(_actions, _popupW);

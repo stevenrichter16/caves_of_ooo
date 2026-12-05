@@ -228,6 +228,16 @@ namespace CavesOfOoo.Storylets
         /// side effects beyond a <c>closure/Read</c> diag record.</summary>
         public ClosureReading ReadLedger(Entity actor = null)
         {
+            var reading = InspectLedger();
+            if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("closure"))
+                CavesOfOoo.Diagnostics.Diag.Record(category: "closure", kind: "Read", actor: actor,
+                    payload: new { closed = reading.Closed, refused = reading.Refused, open = reading.Open, lost = reading.Lost, openIds = string.Join(",", reading.OpenIds) });
+            return reading;
+        }
+
+        // Menu and Examine previews can be painted repeatedly without recording a read.
+        internal ClosureReading InspectLedger()
+        {
             var reading = new ClosureReading();
             foreach (var e in _ledger.Values)
             {
@@ -237,9 +247,6 @@ namespace CavesOfOoo.Storylets
             }
             reading.OpenIds.Sort(System.StringComparer.Ordinal);
             foreach (var id in reading.OpenIds) reading.Descriptions.Add(Describe(_ledger[id]));
-            if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("closure"))
-                CavesOfOoo.Diagnostics.Diag.Record(category: "closure", kind: "Read", actor: actor,
-                    payload: new { closed = reading.Closed, refused = reading.Refused, open = reading.Open, lost = reading.Lost, openIds = string.Join(",", reading.OpenIds) });
             return reading;
         }
 

@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     /// <summary>Local, non-intentional slippage at one empty point. Called
     /// after the ending player's status cleanup, so waiting works and the
     /// brief nonstacking aftereffect expires normally after leaving.</summary>
-    public sealed class SeventhPositionPart : Part
+    public sealed class SeventhPositionPart : Part, IDescribeUse
     {
         public override string Name => "SeventhPosition";
         public const int ExposureDuration = 2;
@@ -37,8 +37,25 @@ namespace CavesOfOoo.Core
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
-                EndingSpine.AddActions(e.GetParameter<InventoryActionList>("Actions"), CavesOfOoo.Storylets.StoryletPart.LocalPlayer);
+                EndingSpine.AddActions(e.GetParameter<InventoryActionList>("Actions"),
+                    e.GetParameter<Entity>("Actor") ?? CavesOfOoo.Storylets.StoryletPart.LocalPlayer);
             return true;
+        }
+
+        public int Order => 10;
+
+        public void DescribeUse(DescribeContext context, UseGuide guide)
+        {
+            if (context.Owner != ParentEntity || !EndingSpine.TryReadChoices(ParentEntity, context.Viewer, context.Zone, out var reading)) return;
+            guide.How.Add("Read either choice from beside the circle. Standing in the gap can briefly confuse you. Choosing an ending takes a separate confirmation.");
+            guide.Choices.Add(EndingSpine.StrikeMeaning);
+            guide.Choices.Add(EndingSpine.NameMeaning);
+            guide.Choices.Add(EndingSpine.PromiseCount(reading) + " " + EndingSpine.NamingReadiness(reading));
+            if (reading.Open > 0) guide.Choices.Add("Still open: " + reading.Descriptions[0]);
+            guide.Limits.Add(EndingSpine.Finality);
+            guide.ReadyText = "You can consider either choice here.";
+            foreach (string description in reading.Descriptions)
+                guide.Notes.Add(description);
         }
 
         public bool TryAffectStandingPlayer(Entity actor, Zone zone)
