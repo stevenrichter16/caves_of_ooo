@@ -1,5 +1,11 @@
 # Overnight builder checkpoint
 
+## Closed · December 5, 08:00 Chicago
+
+The overworld campaign is closed for this overnight window. The signed Desktop gameplay is `c72f4a2a6c3d8b5c4237022400d8af43fe4e1cd1`, its corrected test fixture is `52b4a6c352cdbc09c2824fd55c7db5f1e75fa110`, and the principal play report and replay set are published in `6378a7a3e820ee0710707b06b99837d33d726dbf`. The subsequent directed visit to the smith’s counter is published in `a7508795308733a775104b38177e04eb3ce2f11a`. Birder saw the new consignment message, checked all 25 items and chose to earn money before returning. All eight most recent replay pairs match their independent backups. The final evidence is on `lab/designer-capability-2026-12-01`. [Morning report](MORNING.md) · [Final journeys and returns](DELIVERY-JOURNEYS.md) · [Clickable Mac replay instructions and both charts](delivery-replay/README.md)
+
+All campaign characters are saved and both play stations are idle. The marked Editor has its original product identity, verification bridge and Game View setting. The private standalone profile has been restored. Frozen Outing 50 still passes both protected checksums. The same-chat builder heartbeat has its original companion prompt, target, 20-minute schedule and **paused** status. DL-024 remains separately resumable. The next design step is the prepared human route and terrain-reading session. A separate Cinderhold question remains about the expectation of access to the mine. [Human session](HUMAN-ROUTE.md) · [Saved pump and stairs check](THE-SMITHS-DELIVERY.md#what-the-repaired-pump-led-to)
+
 ## Verified for handoff · 07:52 Chicago
 
 The signed Desktop gameplay is `c72f4a2a6`. The test-only commit is `52b4a6c35`. All registered original participants completed their returns. Final seed 137 reached the missed field sign and left a watered gladroot at turn 1230. Final seed 84 traded for the lasting repair and left a running town pump at turn 1260. A fresh directed marsh seeker on an independent copy of 84 found a reed bed after leaving a wet field. Both the marked Unity Editor and the private standalone are out of Play. The Editor is idle with its original identity, bridge and Game View restored. The separate companion campaign has its own checkpoint.
