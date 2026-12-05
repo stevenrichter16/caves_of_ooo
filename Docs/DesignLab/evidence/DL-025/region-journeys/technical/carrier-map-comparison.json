@@ -1,0 +1,82 @@
+{
+  "before": "45a362a5d",
+  "after": "c570522a3",
+  "viewport": [
+    0,
+    0,
+    1024,
+    630
+  ],
+  "changed_pixel_bounding_boxes": {
+    "84/gantry-region": {
+      "box": [
+        460,
+        383,
+        503,
+        421
+      ]
+    },
+    "84/world-terrain": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "84/west-in-look": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "84/north-in-look": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "84/gantry-ground": {
+      "box": null
+    },
+    "137/gantry-region": {
+      "box": [
+        460,
+        383,
+        503,
+        421
+      ]
+    },
+    "137/world-terrain": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "137/west-in-look": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "137/north-in-look": {
+      "box": [
+        571,
+        327,
+        606,
+        356
+      ]
+    },
+    "137/gantry-ground": {
+      "box": null
+    }
+  }
+}
