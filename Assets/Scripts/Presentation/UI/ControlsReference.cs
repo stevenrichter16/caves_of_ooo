@@ -21,13 +21,13 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "The regional chart shows the surface chunks and towns in your current region. Open the whole overworld to find towns across the border. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. Each kind of mark has a fixed slot in every cell. A wave in the upper right means the chunk contains a river. Its banks may lie anywhere in the chunk. Find the banks, paths and rows on foot.";
+        private const string MapLegend = "The regional chart shows the surface chunks and towns in your current region. Open the whole overworld to see terrain and towns across a regional border. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. Each kind of mark has a fixed slot in every cell. A wave in the upper right means the chunk contains a river. Its banks may lie anywhere in the chunk. Find the banks, paths and rows on foot.";
         private const string WalkMap = "Amber = you. Arrows move.\n[> / Shift+.] Enter your cell\n";
         private const string MarkSlots = "Marks have fixed slots by type.\nTerrain can lie anywhere here.";
         private const string ReadMap = "Up to 3 marks. [L] All terrain\n" + MarkSlots;
         private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";
         private const string GroundKey = "Bright=on foot  Hatch=uncharted";
-        private const string RoofMap = GroundKey + "\nRoof = village    [V] Compact\n[Shift+V] Towns on world map";
+        private const string RoofMap = GroundKey + "\nRoof = village    [V] Compact\n[Shift+V] World terrain & towns";
         private const string WorldTerrainMap = GroundKey + "\nWorld terrain / roof = village\n[V] Compact   [Shift+V] Region";
         private const string CompactMap = "! = village     [V] Region\n[Shift+V] World terrain";
 
@@ -47,7 +47,7 @@ namespace CavesOfOoo.Rendering
                 if (compact) return padWalk + "! = village. Right stick: Look.\nLT + D-pad left: world terrain.";
                 const string padRead = "Up to 3 marks. Right stick: Look for all terrain.\n" + MarkSlots;
                 const string padWorld = padWalk + GroundKey + "\nWorld terrain. Roof = village.\nLT + D-pad: left for region, right for compact.";
-                const string padRegion = padWalk + GroundKey + "\nRoof = village. LT + D-pad right: towns on the world map.";
+                const string padRegion = padWalk + GroundKey + "\nRoof = village. LT + D-pad right: world terrain and towns.";
                 if (worldwide) return surveyed ? padWorld + "\n" + padRead : padWorld;
                 return surveyed ? padRegion + "\n" + padRead : padRegion + "\nRight stick: Look.";
             }

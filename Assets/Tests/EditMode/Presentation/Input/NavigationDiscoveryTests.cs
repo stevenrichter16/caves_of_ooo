@@ -85,7 +85,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("your cell", Hint());
             StringAssert.Contains("3 marks", Hint());
             StringAssert.Contains("fixed slots by type", Hint());
-            StringAssert.Contains("Towns on world map", Hint());
+            StringAssert.Contains("[Shift+V] World terrain & towns", Hint());
             f.State("LookMode");
             StringAssert.Contains("cursor", Hint().ToLowerInvariant());
             StringAssert.Contains("travel", Hint().ToLowerInvariant());
