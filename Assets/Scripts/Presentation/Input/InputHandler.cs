@@ -5140,6 +5140,7 @@ namespace CavesOfOoo.Rendering
             _inputState = InputState.WorldActionMenuOpen;
             MessageLog.AddAnnouncement(text);
             TryOpenAnnouncement();
+            TurnbankVisit.RememberReading(PlayerEntity, described, CurrentZone, context.Cell, text);
         }
 
         private void RestoreWorldActionReader(WorldActionReaderContext context)
@@ -5240,6 +5241,7 @@ namespace CavesOfOoo.Rendering
                 MessageLog.AddPresentedAnnouncement(text,document);
                 TryOpenAnnouncement();
             }
+            if (!pile) TurnbankVisit.RememberReading(PlayerEntity, target, CurrentZone, cell, text);
         }
 
         // ===== Announcement Modal =====
