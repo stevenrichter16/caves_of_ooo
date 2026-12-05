@@ -144,6 +144,8 @@ namespace CavesOfOoo.Core
             RegisterRequired(PosyPitchpodDirections.OpenAction, PosyPitchpodDirections.Open);
             RegisterRequired(PosyPitchpodDirections.RememberAction, PosyPitchpodDirections.Remember);
             RegisterRequired(TallyCarriageForm.Action, TallyCarriageForm.Open);
+            RegisterRequired("AskSmithAboutGrove", (speaker, listener, topic) =>
+                RegionalRequestPart.CanAskSmithAboutGrove(speaker, listener, topic) ? null : "grove_referral_unavailable");
             RegisterRequired(SpreadDiscoveryReports.ActionName, SpreadDiscoveryReports.TryRemember);
             RegisterRequired(RegionalGuidance.ActionName, (speaker, listener, id) => RegionalGuidance.TryRemember(SettlementRuntime.ActiveZone, speaker, listener, id));
 

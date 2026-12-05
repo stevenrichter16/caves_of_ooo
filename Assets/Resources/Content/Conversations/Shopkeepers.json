@@ -9,6 +9,12 @@
           "Choices": [
             { "Text": "What should I carry out there?", "Target": "Advice" },
             {
+              "Text": "Who can tell me the Choir's law on digging iron?",
+              "Target": "GroveFires",
+              "Predicates": [{ "Key": "IfCanAskSmithAboutGrove", "Value": "fires" }],
+              "Actions": [{ "Key": "AskSmithAboutGrove", "Value": "fires" }]
+            },
+            {
               "Text": "What do you make with fire-moss?",
               "Target": "",
               "Predicates": [{ "Key": "IfCanDiscussFlameQuench", "Value": "" }],
@@ -22,6 +28,28 @@
           "Text": "Marlbacks die to anything sharp. The big things in the far ring — bring penetration or bring friends. A forged blade beats a bought one if you've got the parts; I sell those too.",
           "Choices": [
             { "Text": "Noted.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "GroveFires",
+          "Text": "Look for a fire in the fungal fields. The grove folk gather round them, though plenty of fields have none. Ask them what a cut means. Loose choir-iron works just as well in my forge if you'd rather trade for a piece.",
+          "Choices": [
+            {
+              "Text": "Is there another place I could ask?",
+              "Target": "CathedralMouth",
+              "Predicates": [{ "Key": "IfCanAskSmithAboutGrove", "Value": "cathedral" }],
+              "Actions": [{ "Key": "AskSmithAboutGrove", "Value": "cathedral" }]
+            },
+            { "Text": "Back to the forge.", "Target": "Start" },
+            { "Text": "I'll leave the ground alone. Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "CathedralMouth",
+          "Text": "The Deepest Cathedral opens two squares north of the iron field, at (5,4) on the world map. Go down once to the ledges and again to the vault where the Choir dwells. It's a dangerous descent for a question.",
+          "Choices": [
+            { "Text": "Back to the forge.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         }
       ]

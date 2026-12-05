@@ -49,6 +49,22 @@ namespace CavesOfOoo.Core
         }
         private bool Finished(Entity actor)=>Completed||actor.GetIntProperty(completionKey)==1;
 
+        internal static bool CanAskSmithAboutGrove(Entity smith, Entity listener, string topic)
+        {
+            var request = smith?.GetPart<RegionalRequestPart>();
+            var zone = SettlementRuntime.ActiveZone;
+            if (request?.DefinitionId != "cinderhold-iron" || request.ParentEntity != smith || ConversationManager.Speaker != smith
+                || ConversationManager.Listener != listener || ConversationManager.CurrentConversation?.ID != "Shop_Weaponsmith"
+                || smith.GetPart<ConversationPart>()?.ConversationID != "Shop_Weaponsmith"
+                || !request.Context(listener, zone, true, out var manager) || manager.ActiveZone != zone
+                || !RegionalSituations.SourceAllowed(request.definition, manager)) return false;
+
+            string node = ConversationManager.CurrentNode?.ID;
+            if (topic == "fires") return node == "Start";
+            return topic == "cathedral" && node == "GroveFires"
+                && AreaCompositionScope.IsCathedralSite(manager.WorldMap.GetPOI(5, 4));
+        }
+
         private Entity DeliveryCargo(OverworldZoneManager manager, Entity holder)
             => definition == GantrySandTerms.Job ? GantrySandTerms.OriginalCargo(manager,holder,this)
                 : RegionalSituations.CarriedCargo(holder,definition,expectedInstance);
