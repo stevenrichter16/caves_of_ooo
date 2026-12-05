@@ -1,6 +1,6 @@
 # Overnight builder checkpoint
 
-## Resume here · 5:12 a.m. Chicago
+## Resume here · 5:18 a.m. Chicago
 
 **Objective and boundary.** DL-025 is the Gantry–Cinderhold journey and a later return using learned geography. This builder owns the isolated lab checkout and two private stations until 8:00 a.m. Chicago (14:00 UTC). The frozen Outing 50 and paused companion have separate saves. The same-chat heartbeat runs every 20 minutes. Its paused companion configuration will be restored at the boundary.
 
@@ -8,9 +8,9 @@
 
 **Candidate.** Gameplay `6e48e3d37ea6e5811bf2c32aabce566ed976005d` also adds one sentence about the loss of the carved token to newly generated camp papers. Real nearby hive directions remain. The earlier editions preserve their wording. The [two genuine new Gantry starts and ten matched captures](offering-replay/README.md) are on edition 5. Both final Mac products built. The signed Desktop currently holds `e68741c2f`, whose clean Unity gate ran 1,736 cases with 1,681 passes, the same 49 provisioner failures and six inconclusive results. No previous cases dropped. The expanded `6e48e3d37` gate is running on the clean native project. [Water gate](technical/water-final-e68741c2f.xml.gz)
 
-**Stations and next action.** On the final gameplay, Junco crossed on foot from Gantry into a flower meadow, found Cinderhold’s smith, went west for ore, found a warhammer and gave it to the smith. The character stopped in town on turn 1160 at 40/40 HP. The marked Editor now runs the equivalent fresh 137 journey, `oriole-trail`. The private standalone hosts a separately directed reader, `osier-fire`, who starts within sight of the field camp. Continue both to their natural stopping points. On edition 3 Rye freely walked out of Cinderhold to the same keeper’s field, calmed the viper and planted at dawn. [Actual return](FINAL-JOURNEYS.md) · [Junco’s full journal](junco-road/PLAYER.txt)
+**Stations and next action.** On the final gameplay, Junco crossed on foot from Gantry into a flower meadow, found Cinderhold’s smith, went west for ore, found a warhammer and gave it to the smith. The character stopped in town on turn 1160 at 40/40 HP. On 137 Oriole descended in the fields, tried to chop timber, calmed a viper and reached the workshop. Seeing their own supplies in trade prompted them to drink a tonic and save at full health, turn 760. The directed camp reader understood what happened to the token, left the sack alone and set out for Sill anyway. A designer inspection on an actual continued Sill save reproduced a broad visible channel described as “Puddle of water”; the nearby well correctly retained “fouled well (cracked ring)”. A local presentation adjustment is underway. The standalone `teal-reach` visitor is testing a practical water use on 137. [Final travelers](THE-SMITH-AND-THE-HATCHET.md) · [Paper and counterexample](THE-DROVERS-TOKEN.md) · [Current channel](sill-water/view-005.png) · [Well](sill-water/view-004.png)
 
-Reserve 05:25 Larch, 05:35 Heather, 05:45 Hazel and 06:00 Maple in their original saves as below. Return Junco’s turn-1160 save at or after 06:10, with an open recall question before seeing the frame or notes. Reserve 06:30 for Fallow’s turn-670 merchant save with no recap, and a later free return for the new 137 traveler. The unchanged overnight boundary is 08:00 Chicago.
+Reserve 05:25 Larch, 05:35 Heather, 05:45 Hazel and 06:00 Maple in their original saves as below. Return Junco’s turn-1160 save at or after 06:10, with an open recall question before seeing the frame or notes. Reserve 06:30 for Fallow’s turn-670 merchant save with no recap, and 06:20 for Oriole’s free return from the workshop. The unchanged overnight boundary is 08:00 Chicago.
 
 ## Earlier checkpoints
 

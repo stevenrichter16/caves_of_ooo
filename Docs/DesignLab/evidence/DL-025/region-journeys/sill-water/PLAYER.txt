@@ -1,0 +1,34 @@
+Designer verification using a copy of Elm’s edition-3 Sill save at the provisioner, with source knowledge. Inspect the apparent river and a civic water source in an actual ordinary local view. No involvement by that traveler. Gameplay 6e48e3d37ea6e5811bf2c32aabce566ed976005d; seed 84; start d712f418808244cf9d9006e7986fa4b7, turn 1450, Overworld.10.10.0, 40/40 HP.
+
+2026-12-05T11:13:37+00:00
+Frame: view-001.png
+
+2026-12-05T11:13:51+00:00
+I take the ordinary exit to the chart and re-enter at Sill’s plaza so I can inspect its visible water.
+Keys: LeftShift+Comma LeftShift+Period
+Frame: view-002.png
+
+2026-12-05T11:14:40+00:00
+The shop opens toward the plaza. I walk west to the opening and south toward its well.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-003.png
+
+2026-12-05T11:14:54+00:00
+I inspect the civic well immediately west. Its function should be legible independently of the low ground beyond the houses.
+Keys: L LeftArrow
+Frame: view-004.png
+
+2026-12-05T11:14:55+00:00
+I move the cursor south and west to where the continuous colored channel is visible below the square.
+Keys: Numpad1 Numpad1 Numpad1 Numpad1 Numpad1 Numpad1 Numpad1 LeftArrow
+Frame: view-005.png
+
+2026-12-05T11:15:34+00:00
+The cursor is visibly in the continuous band, yet the game calls it Puddle of water. I examine a second adjoining pool to distinguish an isolated occupant from the repeated readout.
+Keys: RightArrow
+Frame: view-006.png
+
+2026-12-05T11:15:35+00:00
+I close Look so this position in the town square is retained for an identical after-change check.
+Keys: Escape
+Frame: view-007.png

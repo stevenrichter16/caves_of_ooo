@@ -10,3 +10,5 @@ Both new Classic characters began in Gantry at turn 110 with 40/40 HP on gamepla
 All ten images matched the corresponding new-world screenshots on the earlier entry-hint release pixel for pixel. This comparison covers these starts and views. The journals record decisions made later on the ground.
 
 On seed 84 the traveler left Gantry to meet a craftsperson. After a failed ore search they carried a found warhammer back to the smith, saw the smith equip it, and saved in town at turn 1160. [Actual outing](../junco-road/PLAYER.txt) · [After the gift](junco-smith/c486b9383a3247a8a90a81593f1d54ac/)
+
+On seed 137 the traveler entered fields south of Cinderhold, wanted a hatchet for the timber and crossed the northern boundary after calming a viper. A merchant’s inventory prompted them to use their own tonic. They saved at the workshop on turn 760. [Both travelers and their decisions](../THE-SMITH-AND-THE-HATCHET.md) · [After recovery](oriole-workshop/65678018fb354246ae9ce0407f81a02b/)
