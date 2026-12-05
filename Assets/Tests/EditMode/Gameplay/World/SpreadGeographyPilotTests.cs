@@ -51,6 +51,11 @@ namespace CavesOfOoo.Tests
         [TestCase(101)]
         [TestCase(107)]
         [TestCase(119)]
+        [TestCase(11)]
+        [TestCase(64)]
+        [TestCase(83)]
+        [TestCase(317)]
+        [TestCase(2057)]
         public void GeneratedGroundSupportsTheIndicatedFactorsAndKeepsTownServices(int seed)
         {
             using var scope = new HotbarSaveFixture(false, false);
@@ -93,7 +98,17 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Gantry", manager.WorldMap.GetPOI(7, 8).Name);
             var sill = manager.GetZone(WorldMap.ToZoneID(10,10,0));
             Assert.True(sill.GetAllEntities().Any(e => e.HasPart<OvenSitePart>()), "Sill retains its village oven.");
-            Assert.True(sill.GetAllEntities().Any(e => e.HasPart<StairsDownPart>()), "Sill retains its stairs.");
+            var stairs = sill.GetAllEntities().Where(e => e.HasPart<StairsDownPart>()).Select(sill.GetEntityCell).ToArray();
+            var links = manager.GetConnections(sill.ZoneID).Where(c => c.SourceZoneID == sill.ZoneID && c.Type == "StairsDown").ToArray();
+            Assert.AreEqual(stairs.Length, links.Length, "Every rolled entrance should have exactly one connection.");
+            var reachable = ConnectivityBuilder.FloodFill(sill, 36, 12);
+            foreach (var stair in stairs)
+            {
+                Assert.False(sill.TileState.HasCoating(stair.X, stair.Y, "water"), "The stairs landed in the river.");
+                Assert.True(reachable[stair.X, stair.Y], "The stairs are cut off from the square.");
+                Assert.True(links.Any(c => c.SourceX == stair.X && c.SourceY == stair.Y
+                    && c.TargetZoneID == WorldMap.GetZoneBelow(sill.ZoneID) && c.TargetX == stair.X && c.TargetY == stair.Y));
+            }
         }
 
         [TestCase(101)]
@@ -110,16 +125,30 @@ namespace CavesOfOoo.Tests
             var actor = new Entity { ID = "walker", BlueprintName = "Player" };
             actor.SetTag("Player");
             Assert.True(visited.AddEntity(actor, 0, 0));
-            var destination = MaterialSignature(reverse.GetZone(second));
-            var origin = MaterialSignature(reverse.GetZone(first));
+            var destination = reverse.GetZone(second);
+            var origin = reverse.GetZone(first);
 
             using var stream = new MemoryStream();
             GameSessionState.Capture("walk", "pilot", forward, null, actor).Save(new SaveWriter(stream));
             stream.Position = 0;
             var resumed = GameSessionState.Load(new SaveReader(stream, factory)).ZoneManager;
             Assert.AreEqual(1, resumed.CachedZoneCount);
-            Assert.AreEqual(origin, MaterialSignature(resumed.GetZone(first)));
-            Assert.AreEqual(destination, MaterialSignature(resumed.GetZone(second)));
+            AssertSameTerrain(origin, resumed.GetZone(first), "visited ground after Continue");
+            AssertSameTerrain(destination, resumed.GetZone(second), "first visit after Continue");
+        }
+
+        static void AssertSameTerrain(Zone expected, Zone actual, string context)
+        {
+            var before = MaterialSignature(expected);
+            var after = MaterialSignature(actual);
+            for (int i = 0; i < before.Length; i++)
+            {
+                if (before[i] == after[i]) continue;
+                int x = i % Zone.Width, y = i / Zone.Width;
+                string Describe(Zone z) => string.Join(", ", z.GetCell(x,y).Objects.Select(e => e.BlueprintName))
+                    + " / " + string.Join(", ", z.TileState.Get(x,y)?.Coatings.Select(c => c.Id + " " + c.Turns) ?? new string[0]);
+                Assert.Fail($"{context} in {expected.ZoneID} at {x},{y}: {Describe(expected)} => {Describe(actual)}");
+            }
         }
 
         static byte[] MaterialSignature(Zone zone)

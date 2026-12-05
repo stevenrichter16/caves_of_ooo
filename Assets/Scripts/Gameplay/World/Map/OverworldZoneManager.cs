@@ -1124,7 +1124,12 @@ namespace CavesOfOoo.Core
             }
             pipeline.AddBuilder(new ConnectivityBuilder{FloorBlueprint=(wellmeet||firstTent)?"Sand":"Floor"});
             var entrance=new CaveEntranceBuilder(this);
-            if(court!=null)entrance.PlacementFilter=(zone,cell)=>!court.Protects(zone,cell.X,cell.Y);
+            var sillTerrain=isStartingTown ? WorldMap.SpreadGeography?.At(10,10) : null;
+            if(sillTerrain!=null)
+                entrance.PlacementFilter=(zone,cell)=>!cell.IsInterior
+                    && court?.Protects(zone,cell.X,cell.Y)!=true
+                    && sillTerrain.TileAt(cell.X,cell.Y)==SpreadTerrainFeature.None;
+            else if(court!=null)entrance.PlacementFilter=(zone,cell)=>!court.Protects(zone,cell.X,cell.Y);
             if(composed)entrance.PlacementFilter=(zone,cell)=>!cell.IsInterior&&!zone.GenReservedCells.Contains((cell.X,cell.Y));
             if(drownedLedger)entrance.PlacementFilter=ledger.CanPlaceCaveEntrance;
             if(marrowstye)entrance.PlacementFilter=intake.CanPlaceCaveEntrance;
@@ -1146,7 +1151,6 @@ namespace CavesOfOoo.Core
             // runs before VillagePopulationBuilder (4000) so NPCs don't
             // spawn in water (though they may still spawn on cells where
             // we just removed structures — acceptable collateral).
-            var sillTerrain=isStartingTown ? WorldMap.SpreadGeography?.At(10,10) : null;
             if (sillTerrain!=null && ordinaryVillage!=null)
             {
                 ordinaryVillage.RegionalTerrain=sillTerrain;
