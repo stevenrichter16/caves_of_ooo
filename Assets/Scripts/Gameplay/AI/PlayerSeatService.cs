@@ -77,14 +77,6 @@ namespace CavesOfOoo.Core
             finally { if (own) transaction.Rollback(); }
         }
 
-        /// <summary>Called after actual movement, so a blocked move keeps the seat.</summary>
-        internal static void AfterMovement(Entity actor)
-        {
-            if (actor?.HasTag("Player") != true) return;
-            var sitting = actor.GetPart<StatusEffectsPart>()?.GetEffect<SittingEffect>();
-            if (sitting != null && SpatialQuery.Distance(actor.SpatialZone, actor, sitting.Furniture) != 0)
-                actor.RemoveEffect<SittingEffect>();
-        }
         private static bool Reject(Entity actor, Entity furniture, string reason, string message)
         { MessageLog.Add(message); Diag.Record("furniture", "PlayerSeatRejected", actor, furniture, new { reason }); return false; }
     }

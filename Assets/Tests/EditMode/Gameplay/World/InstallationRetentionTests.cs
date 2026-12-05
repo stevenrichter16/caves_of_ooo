@@ -99,6 +99,55 @@ namespace CavesOfOoo.Tests
             Assert.True(manager.SettlementManager.GetSite(Sill, SettlementSiteDefinitions.MainWellSiteId).RelapseAtTurn > 20, "the renewal ran and the zone was still kept");
         }
 
+        [TestCase("follow", true)]
+        [TestCase("stay", true)]
+        [TestCase("dismissed", false)]
+        [TestCase("stale roster", false)]
+        [TestCase("npc leader", false)]
+        [TestCase("dead", false)]
+        public void VillageRelapseRetainsALivingRecruitBoundToThePlayer(string condition, bool keep)
+        {
+            var manager = NewManager();
+            // A legacy village can have real residents without a retaining installation.
+            var home = new Zone(Tine);
+            manager.SetActiveZone(home);
+            var player = scope.Factory.CreateEntity("Player");
+            var recruit = scope.Factory.CreateEntity("Villager");
+            Assert.True(home.AddEntity(player, 10, 10));
+            Assert.True(home.AddEntity(recruit, 11, 10));
+            var leader = player;
+            if (condition == "npc leader")
+            {
+                leader = scope.Factory.CreateEntity("Villager");
+                Assert.True(home.AddEntity(leader, 12, 10));
+            }
+            player.GetPart<BrainPart>().CurrentZone = home;
+            recruit.GetPart<BrainPart>().CurrentZone = home;
+            var bond = new RecruitedEffect(leader) { StayHere = condition == "stay" };
+            Assert.True(recruit.ApplyEffect(bond, leader, home));
+            if (condition == "dismissed") bond.Dismiss(leader);
+            if (condition == "stale roster") leader.GetPart<BrainPart>().PartyMembers.Remove(recruit);
+            if (condition == "dead") recruit.GetStat("Hitpoints").BaseValue = 0;
+
+            var up = WorldMapTraversal.Ascend(player, home, manager);
+            Assert.True(up.Success, up.ErrorReason);
+            manager.SetActiveZone(up.NewZone);
+            Assert.AreEqual(condition == "follow", player.GetPart<WorldMapPart>().RoadCompanions?.Contains(recruit) == true);
+            DueToRelapse(manager);
+            var down = WorldMapTraversal.Descend(player, up.NewZone, manager);
+            Assert.True(down.Success, down.ErrorReason);
+            Assert.AreEqual(RepairStage.Fouled, manager.SettlementManager.GetSite(Tine, "Weir").Stage,
+                "the settlement still advances its actual repair");
+            Assert.AreEqual(keep, ReferenceEquals(home, down.NewZone));
+            Assert.AreEqual(keep, down.NewZone.GetEntityCell(recruit) != null);
+            if (keep)
+            {
+                Assert.Contains(recruit, player.GetPart<BrainPart>().PartyMembers.ToList());
+                Assert.AreSame(player, recruit.GetEffect<RecruitedEffect>().Recruiter);
+                Assert.AreEqual(condition == "stay", recruit.GetEffect<RecruitedEffect>().StayHere);
+            }
+        }
+
         // ── retention ──
 
         [Test] public void MarkedVillageKeepsZoneInstanceAcrossRelapse()

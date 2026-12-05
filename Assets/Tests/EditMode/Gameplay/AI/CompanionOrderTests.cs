@@ -68,6 +68,43 @@ namespace CavesOfOoo.Tests
             Assert.That(TravelLine(leader), Does.Not.Contain("world map"));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OnlyCompanionsWhoSetOutGiveUpTheirSeat(bool stay)
+        {
+            var chair = SeatFollower();
+            if (stay) Assert.True(Command(Stay));
+            var manager = new ZoneManager(null, 23);
+            manager.SetActiveZone(zone);
+            manager.CachedZones.Add(WorldMap.WorldMapZoneID, new Zone(WorldMap.WorldMapZoneID));
+            var trip = WorldMapTraversal.TryWorldMapVertical(leader, zone, false, manager);
+            Assert.True(trip.Success, trip.ErrorReason);
+            Assert.AreEqual(stay, follower.HasEffect<SittingEffect>());
+            Assert.AreEqual(stay, chair.Occupied);
+            Assert.AreSame(stay ? follower : null, chair.Occupant);
+        }
+
+        [Test] public void ACompanionStandsOnlyAfterLeavingTheSeat()
+        {
+            var chair = SeatFollower();
+            Assert.False(MovementSystem.TryMove(follower, zone, -1, 0)); // leader occupies the next square
+            Assert.True(chair.Occupied);
+            Assert.True(MovementSystem.TryMove(follower, zone, 1, 0));
+            Assert.False(follower.HasEffect<SittingEffect>());
+            Assert.False(chair.Occupied);
+        }
+
+        ChairPart SeatFollower()
+        {
+            var seat = new Entity { ID = "halluns-chair", BlueprintName = "Chair" };
+            var chair = new ChairPart { Occupant = follower, Occupied = true };
+            seat.AddPart(chair);
+            var tile = zone.GetEntityCell(follower);
+            Assert.True(zone.AddEntity(seat, tile.X, tile.Y));
+            Assert.True(follower.ApplyEffect(new SittingEffect(seat), follower, zone));
+            return chair;
+        }
+
         [TestCase("stranger")] [TestCase("far")] [TestCase("dead-leader")] [TestCase("dead-follower")]
         [TestCase("detached")] [TestCase("changed-leader")] [TestCase("no-effect")]
         public void StaleOrUnauthorizedChoiceCannotSetAnOrder(string mutation)

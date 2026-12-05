@@ -307,12 +307,21 @@ namespace CavesOfOoo.Core
         {
             var source = entity == null ? null : GetEntityCell(entity);
             if (source == null || destination == null || destination.GetCell(x,y) == null) return false;
-            if (destination == this) return MoveEntity(entity,x,y);
+            if (destination == this)
+            {
+                if (!MoveEntity(entity, x, y)) return false;
+                SittingEffect.AfterMovement(entity);
+                return true;
+            }
             if (entity.HasPart<SpatialFootprintPart>() && !destination.CanPlaceFootprint(entity,x,y)) return false;
             if (BarrenGroundRules.IsVegetation(entity)
                 && (BarrenGroundRules.IsBarren(destination.GetCell(x,y)) || entity.HasTag("Barren"))) return false;
             RemoveEntity(entity);
-            if (destination.AddEntity(entity,x,y)) return true;
+            if (destination.AddEntity(entity, x, y))
+            {
+                SittingEffect.AfterMovement(entity);
+                return true;
+            }
             // No asynchronous work occurs above; this guards future placement gates.
             AddEntity(entity,source.X,source.Y);
             return false;

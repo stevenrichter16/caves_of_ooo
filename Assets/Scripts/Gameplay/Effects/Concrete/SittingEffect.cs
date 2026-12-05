@@ -18,6 +18,13 @@ namespace CavesOfOoo.Core
             Furniture = furniture;
         }
 
+        internal static void AfterMovement(Entity actor)
+        {
+            var seat = actor?.GetEffect<SittingEffect>();
+            if (seat != null && SpatialQuery.Distance(actor.SpatialZone, actor, seat.Furniture) != 0)
+                actor.RemoveEffect<SittingEffect>();
+        }
+
         public override int GetEffectType() => TYPE_ACTIVITY | TYPE_VOLUNTARY;
 
         public override void OnRemove(Entity target)

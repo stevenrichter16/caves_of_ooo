@@ -1,0 +1,21 @@
+2026-12-04T23:50:58.858Z	baseline 011 before departure	player 2719 Overworld.10.10.0 (17,11) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:51:02.989Z	baseline two squares on arrival	player 2719 Overworld.16.12.0 (40,12) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:51:27.719Z	baseline two squares after Continue	player 2719 Overworld.16.12.0 (40,12) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:51:43.217Z	baseline two squares after return to Sill	player 2719 Overworld.10.10.0 (39,11) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:51:55.320Z	baseline 011 one west step before departure	player 2719 Overworld.10.10.0 (16,11) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:52:11.870Z	baseline adjacent on field arrival	player 2719 Overworld.16.12.0 (40,12) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:52:38.048Z	baseline adjacent after field Continue	player 2719 Overworld.16.12.0 (40,12) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:52:53.318Z	baseline adjacent after return to Sill	player 2719 Overworld.10.10.0 (39,11) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20
+2026-12-04T23:53:16.292Z	baseline 012b stair departure	player 2719 Overworld.10.10.0 (48,20) | Hallun 7531=Hallun Overworld.10.10.0 (46,19) leader=2719 hp=20
+2026-12-04T23:53:22.838Z	baseline 012b after stair	player 2719 Overworld.10.10.1 (48,20) | Hallun 7531=Hallun Overworld.10.10.1 (49,19) leader=2719 hp=20
+2026-12-04T23:53:53.311Z	baseline 011 at north border	player 2719 Overworld.10.10.0 (17,0) | Hallun 7531=Hallun Overworld.10.10.0 (17,2) leader=2719 hp=20
+2026-12-04T23:54:01.812Z	baseline 011 after north border	player 2719 Overworld.10.9.0 (17,24) | Hallun 7531=Hallun Overworld.10.9.0 (17,23) leader=2719 hp=20
+2026-12-05T00:00:58.340Z	revised on world map	player 2719 WorldMap (40,13) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20 | road=7531 Hallun hp=20 leader=2719
+2026-12-05T00:01:16.668Z	revised after world-map F5 and Continue	player 2719 WorldMap (40,13) | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20 | road=7531 Hallun hp=20 leader=2719
+2026-12-05T00:01:43.133Z	revised after world-map Continue furniture	player 2719 WorldMap (40,13) | sitting=6810 straw bed bedOccupied=False | Hallun 7531=Hallun Overworld.10.10.0 (15,11) leader=2719 hp=20 | road=7531 Hallun hp=20 leader=2719
+2026-12-05T00:01:51.346Z	revised on field landing before first local turn	player 2719 Overworld.16.12.0 (40,12) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=False | sitting=6810 straw bed bedOccupied=False | Hallun 7531=Hallun Overworld.16.12.0 (40,11) leader=2719 hp=20
+2026-12-05T00:02:22.296Z	revised after world-map return to Sill	player 2719 Overworld.10.10.0 (39,11) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=True | sitting=6810 straw bed bedOccupied=True | Hallun 7531=Hallun Overworld.10.10.0 (39,10) leader=2719 hp=20
+2026-12-05T00:02:38.707Z	revised after ordinary Stay in Sill	player 2719 Overworld.10.10.0 (39,11) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=True | sitting=6810 straw bed bedOccupied=True | stay=True | Hallun 7531=Hallun Overworld.10.10.0 (39,10) leader=2719 hp=20
+2026-12-05T00:03:03.102Z	revised Stay on field arrival	player 2719 Overworld.16.12.0 (40,12) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=True | sitting=6810 straw bed bedOccupied=True | stay=True | Hallun 7531=Hallun Overworld.10.10.0 (39,10) leader=2719 hp=20
+2026-12-05T00:03:18.833Z	revised after Stay, return, ordinary Follow	player 2719 Overworld.10.10.0 (39,11) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=True | sitting=6810 straw bed bedOccupied=True | stay=False | Hallun 7531=Hallun Overworld.10.10.0 (39,10) leader=2719 hp=20
+2026-12-05T00:03:38.463Z	revised next departure after Follow	player 2719 WorldMap (40,13) | origin bed 6810 at Overworld.10.10.0 (12,11) occupied=True | sitting=6810 straw bed bedOccupied=True | stay=False | Hallun 7531=Hallun Overworld.10.10.0 (39,10) leader=2719 hp=20 | road=7531 Hallun hp=20 leader=2719

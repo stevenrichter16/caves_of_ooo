@@ -1297,7 +1297,25 @@ namespace CavesOfOoo.Core
                  && brineRim.GetReadOnlyEntitiesWithPart<BrineRimStockPart>().Count > 0)
             && !(zoneID == SlipEastLighting.ZoneId && CachedZones.TryGetValue(zoneID, out var slip)
                  && slip.GetReadOnlyEntitiesWithPart<PlaceConditionLightPart>().Count > 0)
-            && !SumpholdFurnishingBuilder.RetainsCargoSite(this,zoneID);
+            && !SumpholdFurnishingBuilder.RetainsCargoSite(this,zoneID)
+            && !HoldsPlayerRecruit(zoneID);
+
+        // Relapse updates the settlement before eviction is considered. Keep the actual
+        // resident and equipment while its player travels, including an explicit stay order.
+        private bool HoldsPlayerRecruit(string zoneID)
+        {
+            if (!CachedZones.TryGetValue(zoneID, out var home)) return false;
+            foreach (var resident in home.GetReadOnlyEntitiesWithPart<BrainPart>())
+            {
+                var leader = resident.GetEffect<RecruitedEffect>()?.Recruiter;
+                if (leader?.HasTag("Player") != true || leader.SpatialZone == null || resident.SpatialZone != home
+                    || !CachedZones.TryGetValue(leader.SpatialZone.ZoneID, out var playerZone) || playerZone != leader.SpatialZone)
+                    continue;
+                if (home.GetEntityCell(resident) != null && WorldMapCompanions.Alive(resident)
+                    && WorldMapCompanions.IsOwnRecruit(leader, resident)) return true;
+            }
+            return false;
+        }
 
         private bool RetainMorrowfast(string zoneID) => zoneID == MorrowfastSceneRuntime.ZoneID
             && WorldMap.GetPOI(MorrowfastSceneRuntime.WorldX, MorrowfastSceneRuntime.WorldY)?.Profile == "Morrowfast"

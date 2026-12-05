@@ -486,7 +486,7 @@ namespace CavesOfOoo.Core
 
             if (e.ID == "AfterMove")
             {
-                PlayerSeatService.AfterMovement(ParentEntity);
+                SittingEffect.AfterMovement(ParentEntity);
                 EquipmentBraceEffect.CancelOnMovement(ParentEntity);
                 return true;
             }

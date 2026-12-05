@@ -30,6 +30,7 @@ namespace CavesOfOoo.Core
                     MessageLog.Add(name + " is too far behind to set out with you and stays at " + place + ".");
                 else
                 {
+                    member.RemoveEffect<SittingEffect>();
                     onRoad.Add(member);
                     MessageLog.Add(name + " sets out with you.");
                 }
@@ -74,8 +75,9 @@ namespace CavesOfOoo.Core
             }
         }
 
-        private static bool IsOwnRecruit(Entity leader, Entity member)
+        internal static bool IsOwnRecruit(Entity leader, Entity member)
         {
+            if (leader == null || member == null) return false;
             var effect = member.GetEffect<RecruitedEffect>();
             var brain = member.GetPart<BrainPart>();
             return member != leader && effect?.Owner == member && effect.Duration != 0 && effect.Recruiter == leader
@@ -83,7 +85,7 @@ namespace CavesOfOoo.Core
                 && leader.GetPart<BrainPart>()?.PartyMembers.Contains(member) == true;
         }
 
-        private static bool Alive(Entity actor)
+        internal static bool Alive(Entity actor)
         {
             var body = actor.GetPart<PhysicsPart>();
             return actor.HasTag("Creature") && actor.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(actor)
