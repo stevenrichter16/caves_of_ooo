@@ -1,6 +1,6 @@
 # Overnight builder checkpoint
 
-Updated December 5 at **3:58 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
+Updated December 5 at **4:12 a.m. America/Chicago**. Checkpoint at **8:00 a.m. CST (14:00 UTC)**. The flagship is the trip between Gantry and Cinderhold, including one real ground boundary, a reason to choose a route, an activity at the destination and a later return using learned geography.
 
 ## Where the work stands
 
@@ -16,13 +16,13 @@ Updated December 5 at **3:58 a.m. America/Chicago**. Checkpoint at **8:00 a.m. C
 2. Juniper’s unprompted return on `cfd876a90` is complete. The ordinary town log reminded them of the smith. They accepted the job, spent eight HP at Isk’s camp, then looked for merchant ore to protect their newfound standing. They stopped on turn 1260 at 32/40 HP. [Choices and actual stock](OVERLAND.md)
 3. The edition-2 seed-84 character’s first visit to the old western camp retained the text about the stile. The edition-3 seed-24 paper retained its western bearing in the inventory of the reader who had depleted the hive. Both were checked on `f22df4298` with fresh Continue. [Legacy ground](legacy-paper-final/view-004.png) · [Carried paper](spent-hive/view-004.png)
 4. The clean full native rerun completed with 1,566 passes, 49 inherited failures and six inconclusive results. All 1,603 prior case identities kept their prior result. All 18 added tests passed. Verified both app signatures, arm64/x86_64 slices and matching gameplay DLLs, then installed the final player. [Native XML](technical/paper-final-f22df4298.xml.gz)
-5. Birch freely returned to the southwest shop without a recap. Kess’s remarks about Theron led them to ask Nyla Vex about her buyers before stopping between the two at turn 560. [Return](PROVISIONS.md). Next handback is Rowan at 04:05 CST. The private Editor is configured from their real town save. Ask for recall before a frame.
+5. Birch freely returned to the southwest shop without a recap. Kess’s remarks about Theron led them to ask Nyla Vex about her buyers before stopping between the two at turn 560. [Return](PROVISIONS.md). Rowan completed their prompted open recall at 04:05 before seeing any frames. They first sought Tavvit’s dawn fields, retreated from a 28-damage mosshulk strike, healed, then voluntarily returned one chart cell east to take the frost tonic they had left there. Turn 1450, 29/40 HP. [Return and saved crate](OVERLAND.md) · [Their route directions](rowan-back/ROUTE.txt).
 
 ## Entry hint candidate
 
-On the corrected catalog build an unfamiliar traveler at 1024 × 768 saw the right amber/cyan relationship and moved onto the correct cell. They read the opening bracket and greater-than glyph as D, pressed D and walked back to Gantry. They then recovered and entered the fields. `3fb946e403c39ff6d05b46438246849e29c9cf98` spells out Shift+period in the shared keyboard chart hint and help. Both Mac candidates built. In the repeated native 1024 × 768 exercise on the new private binary, a different unfamiliar player moved west and entered the field on their first descent attempt. The full native suite runs in the independent clone. [Misread, wrong move and recovery](ENTERING.md)
+On the corrected catalog build an unfamiliar traveler at 1024 × 768 saw the right amber/cyan relationship and moved onto the correct cell. They read the opening bracket and greater-than glyph as D, pressed D and walked back to Gantry. They then recovered and entered the fields. `3fb946e403c39ff6d05b46438246849e29c9cf98` spells out Shift+period in the shared keyboard chart hint and help. Both Mac candidates built. In the repeated native 1024 × 768 exercise on the new private binary, a different unfamiliar player moved west and entered the field on their first descent attempt. All 1,621 native case identities and outcomes match the prior gate. The signed universal Desktop player is now the revised `3fb946e40`, with the same gameplay assembly as private study. [Misread, wrong move and recovery](ENTERING.md)
 
-The reserved older travelers still use their exact characters. Rowan’s prepared marked Editor remains on `f22df4298` until handback. Then sync the verification Editor to `3fb946e40`, prepare fresh comparable Gantry starts on 84 and 137 and play both on the revised chart. Reserve a delayed continuation from those actual worlds. Early physical outings on `f22df4298` continue as recorded. The only new code changes how the period key is displayed. Use the existing setup generator with name “entry” and the two registered seeds. After the native suite, install the signed revised Desktop player.
+The reserved older travelers still use their exact characters. Rowan finished on `f22df4298`. The marked verification Editor is now compiled on `3fb946e40`; native reflection confirmed the new hint. A private session immediately after a domain reload had no live player attached and stayed at turn zero. It was stopped before it produced any save. A clean launch produced both [real new Gantry starts](entry-replay/README.md) with normal input at turn 110. The 84 traveler is on the marked Editor at **larch-84**. The independent 137 traveler will use **heather-137** after the original Fern hands back standalone **fern-back**. Reserve a delayed continuation from those actual worlds. Early physical outings on `f22df4298` continue as recorded. The only new code changes how the period key is displayed. Use the existing setup generator with name “entry” and the two registered seeds. The updated Desktop app is installed.
 
 ## Design question during the break
 
@@ -32,6 +32,8 @@ On 137 the turn-840 town save contains the prior farm’s named seed keeper corp
 
 An independent reader chose the pale-green tree east of Gantry from the unaltered regional screenshot. They requested Right and L because they could not name the diagonal sign. The resulting screen identified wetland, woodland and road. They entered, recognized the adjacent trees and reeds, noticed the timber prompt and chose to stop there. This short directed chart exercise is separate from the travel results. [Ordinary ground](east-pine/view-005.png) · [Their own words](pine-reading/PLAYER.txt)
 
+If an original traveler successfully revisits a place they learned on foot, ask after their natural stop for the directions they would leave another traveler. Preserve their exact words before any coordinator correction. A separate directed reader can attempt the same trip on a copy of that same world using only the note and ordinary controls. This would test whether learned geography transfers into a usable hand-drawn or written route, especially when the two narrow-window guests misread a digit. It adds no instruction to the original return.
+
 ## Reserved returns in Chicago time
 
 | Earliest | Participant | What to resume | Instructions before any frame |
@@ -39,6 +41,7 @@ An independent reader chose the pale-green tree east of Gantry from the unaltere
 | 3:45 a.m. | Birch | 137, turn 410, original campfire-137 in provision-replay | Free continuation. No recap or memory question. |
 | 4:05 a.m. | Rowan | 84, turn 820, Tavvit in overland-replay | Record open recall before frames or notes. Then free first action. If needed, separately ask for a return to any previously learned ground place. |
 | 4:12 a.m. | Fern | 137, turn 810, original fern-137 in harvest-replay | Free continuation without a recap. Observe what happened to the reason they planted. |
+| 4:30 a.m. | Elm | 84, turn 840, elm-84 in harvest-replay | Free continuation, no recap or memory question. Their prior interest is recorded separately. |
 | 4:40 a.m. | Cedar | 84, turn 700, cedar-square in paper-replay | Open recall before the first frame or personal notes. Free first action. A separately labeled return to a place of their choosing if needed. |
 | 4:45 a.m. | Willow | 137, turn 570, elder-137 in home-replay | Record open recall before frames or notes. Use the original buyer, never the copied comparison shop. |
 | 5:05 a.m. | Rye | 137, turn 840, rye-town in paper-replay | Free continuation. No recap, goal or memory question. |
