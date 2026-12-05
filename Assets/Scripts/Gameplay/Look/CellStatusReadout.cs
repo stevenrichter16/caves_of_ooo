@@ -304,7 +304,8 @@ namespace CavesOfOoo.Core
                 for (int j = i + 1; j < state.Coatings.Count; j++)
                     if (state.Coatings[j].Id == layer.Id && state.Coatings[j].Turns > longest.Turns
                         && (!deck || !MorrowfastSceneRuntime.RiverCoatingBelowDeck(cell, state.Coatings[j]))) longest = state.Coatings[j];
-                parts.Add(DescribeLayer(longest, withCounts, gritted));
+                string label = SpreadWaterReadout.IsWaterloggedGround(zone, cell, longest) ? "waterlogged ground" : null;
+                parts.Add(DescribeLayer(longest, withCounts, gritted, label));
             }
             for (int i = 0; i < state.Residues.Count; i++)
                 parts.Add(DescribeLayer(state.Residues[i], withCounts));
@@ -368,9 +369,9 @@ namespace CavesOfOoo.Core
         /// turn count so a coating never grows two brackets. Residues
         /// share this path; their ids are not liquids, so the registry
         /// answers null and they are never flagged.</summary>
-        private static string DescribeLayer(ZoneTileState.Layer layer, bool withCounts, bool gritted = false)
+        private static string DescribeLayer(ZoneTileState.Layer layer, bool withCounts, bool gritted = false, string label = null)
         {
-            string name = TileStateCatalog.DisplayName(layer.Id);
+            string name = label ?? TileStateCatalog.DisplayName(layer.Id);
             string turns = FormatTurns(layer.Turns, withCounts);   // "" or " (N turns)"
             if (layer.Id == "grit" && layer.Turns > 0) return name + turns + " (firm footing)";
             var def = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(layer.Id) : null;

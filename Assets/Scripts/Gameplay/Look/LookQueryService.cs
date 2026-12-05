@@ -48,11 +48,14 @@ namespace CavesOfOoo.Core
             }
 
             List<Entity> visibleObjects = GetVisibleObjects(cell);
+            Entity river = SpreadWaterReadout.RiverWater(zone, cell);
             string header = primary != null
-                ? address + " " + primary.GetDisplayName()
+                ? address + " " + (primary == river ? SpreadWaterReadout.RiverName : primary.GetDisplayName())
                 : address + " empty ground";
 
-            string summary = BuildSummary(primary, visibleObjects);
+            string summary = river != null && primary == river
+                ? "The water follows a continuous channel here."
+                : BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();
 
             SpreadMapReadout.Append(player, zone, cell, details);
@@ -112,7 +115,7 @@ namespace CavesOfOoo.Core
                 if (fuelDetail != null) details.Add(fuelDetail);
             }
 
-            string contents = BuildContentsLine(visibleObjects);
+            string contents = BuildContentsLine(visibleObjects, river);
             if (!string.IsNullOrEmpty(contents))
                 details.Add(contents);
 
@@ -226,7 +229,7 @@ namespace CavesOfOoo.Core
                 : "You see empty ground.";
         }
 
-        private static string BuildContentsLine(List<Entity> visibleObjects)
+        private static string BuildContentsLine(List<Entity> visibleObjects, Entity river)
         {
             if (visibleObjects == null || visibleObjects.Count == 0)
                 return string.Empty;
@@ -238,7 +241,7 @@ namespace CavesOfOoo.Core
                 if (i > 0)
                     sb.Append(", ");
 
-                sb.Append(visibleObjects[i].GetDisplayName());
+                sb.Append(visibleObjects[i] == river ? SpreadWaterReadout.RiverName : visibleObjects[i].GetDisplayName());
             }
 
             return sb.ToString();
