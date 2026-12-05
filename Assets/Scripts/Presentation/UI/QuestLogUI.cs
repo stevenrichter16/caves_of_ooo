@@ -112,7 +112,9 @@ namespace CavesOfOoo.Rendering
             _noteLines.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
             var requests = RegionalSituationNotes.Read(StoryletPart.LocalPlayer);
-            _notesHeading = requests.Count > 0 ? RegionalSituationNotes.CoordinateHint : "Requests and directions";
+            _notesHeading = requests.Count > 0
+                ? RegionalSituationNotes.CoordinateHint + " Recorded supply may have changed."
+                : "Requests and directions";
             AppendNotes(requests);
             AppendNotes(HouseWitnessNotes.Read(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
@@ -216,7 +218,7 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
             string summary = NotesVisible ? _notesHeading
                 : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
-            _ledgerView.Label(new Rect(inset, 76, 670, 26), summary, LMuted, 17, bold: true);
+            _ledgerView.Label(new Rect(inset, 76, 670, 26), summary, LMuted, 17, bold: true, fit: NotesVisible);
             _ledgerView.Label(new Rect(width - inset - 220, 76, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
                 TextAnchor.MiddleRight);
             _ledgerView.Box(new Rect(inset, 103, innerWidth, 1), LBorder);

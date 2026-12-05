@@ -91,10 +91,10 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, story.GetActiveQuests().Count); Assert.AreEqual(ClosureState.Refused, story.GetClosure("refused").State);
             Assert.AreEqual(tick, TurnManager.Active?.TickCount);
         }
-        [Test] public void ArchivedRegionalReceiptDisplaysItsCoordinateSystemWithoutChangingTheNote()
+        [Test] public void ArchivedRegionalReceiptDisplaysItsCoordinateSystemAndHistoricalContext()
         {
             const string key = "RegionalSituationNote:cinderhold-iron";
-            const string receipt = "Delivered to Nerrel Driftbent, weaponsmith in Cinderhold (6,6).";
+            const string receipt = "Cinderhold (6,6). The marked source is currently available.";
             ui.Open();
             Key(KeyCode.Tab);
             StringAssert.DoesNotContain("world-map coordinates", Screen());
@@ -103,6 +103,7 @@ namespace CavesOfOoo.Tests
             Key(KeyCode.Tab);
             string page = Screen();
             StringAssert.Contains("Regional requests use world-map coordinates.", page);
+            StringAssert.Contains("Recorded supply may have changed.", page);
             StringAssert.Contains(receipt, page);
             Assert.AreEqual(receipt, StoryletPart.LocalPlayer.Properties[key]);
         }

@@ -271,19 +271,7 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(b.request.Accepted); Assert.IsEmpty(RegionalSituationNotes.Read(player));
             if (harvestRows)
             {
-                var previousFactory = HarvestablePart.Factory; HarvestablePart.Factory = factory;
-                try
-                {
-                    foreach (var owner in owners)
-                    {
-                        Assert.NotNull(owner.GetPart<FieldHarvestPart>()); Assert.IsFalse(owner.GetPart<FieldHarvestPart>().Harvested);
-                        StandBy(source, owner);
-                        Assert.IsTrue(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(owner, "Harvest"), player, source).Success);
-                        Assert.IsTrue(owner.GetPart<FieldHarvestPart>().Harvested);
-                        Assert.NotNull(source.GetEntityCell(owner), "Spent rows remain real owners; existence alone does not prove available grain.");
-                    }
-                }
-                finally { HarvestablePart.Factory = previousFactory; }
+                HarvestRows(source, owners);
                 StandBy(b.zone, b.recipient);
             }
             else foreach (var owner in owners) Assert.IsTrue(source.RemoveEntity(owner));
@@ -295,6 +283,57 @@ namespace CavesOfOoo.Tests
                 source.GetAllEntities().Count(e => e.ID == sourceId || e.ID.StartsWith(sourceId + ":", StringComparison.Ordinal)),
                 "Acceptance must neither recreate removed sources nor replace real stubble.");
             if (harvestRows) Assert.IsTrue(owners.All(e => e.GetPart<FieldHarvestPart>().Harvested));
+        }
+
+        [Test]
+        public void SavedAcceptedRequestKeepsItsOriginalSupplyReportAfterHarvest()
+        {
+            var grain = RegionalSituations.Find("gantry-grain");
+            var giver = Bind(grain.Id);
+            StandBy(giver.zone, giver.recipient);
+            Assert.True(Act(giver, "accept"));
+            string receipt = RegionalSituationNotes.Read(player).Single();
+            StringAssert.Contains("was available when checked", receipt);
+
+            RoundTripWorld();
+            giver = Bind(grain.Id);
+            Assert.True(giver.request.Accepted);
+            Assert.AreEqual(receipt, RegionalSituationNotes.Read(player).Single());
+            var source = manager.CachedZones[grain.SourceZoneId];
+            string sourceId = RegionalSituations.SourceId(grain, Seed);
+            var rows = source.GetAllEntities().Where(e => e.ID == sourceId || e.ID.StartsWith(sourceId + ":", StringComparison.Ordinal)).ToArray();
+            Assert.AreEqual(grain.ItemCount, rows.Length);
+            HarvestRows(source, rows);
+            Assert.AreEqual(receipt, RegionalSituationNotes.Read(player).Single());
+
+            RoundTripWorld();
+            giver = Bind(grain.Id);
+            StandBy(giver.zone, giver.recipient);
+            Assert.True(giver.request.Accepted);
+            MessageLog.Clear();
+            Assert.True(Act(giver, "read"));
+            StringAssert.Contains("was unavailable when checked", Messages());
+            Assert.AreEqual(receipt, RegionalSituationNotes.Read(player).Single());
+        }
+
+        private void HarvestRows(Zone source, Entity[] rows)
+        {
+            var previousFactory = HarvestablePart.Factory;
+            HarvestablePart.Factory = factory;
+            try
+            {
+                foreach (var row in rows)
+                {
+                    var harvest = row.GetPart<FieldHarvestPart>();
+                    Assert.NotNull(harvest);
+                    Assert.False(harvest.Harvested);
+                    StandBy(source, row);
+                    Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(row, "Harvest"), player, source).Success);
+                    Assert.True(harvest.Harvested);
+                    Assert.NotNull(source.GetEntityCell(row), "Harvest leaves the spent row in place.");
+                }
+            }
+            finally { HarvestablePart.Factory = previousFactory; }
         }
 
         private sealed class AcceptanceProbe : Part

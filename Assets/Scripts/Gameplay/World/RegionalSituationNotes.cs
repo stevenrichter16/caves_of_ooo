@@ -86,15 +86,15 @@ namespace CavesOfOoo.Core
             string request=d.Kind==RegionalSituationKind.Supply
                 ?"Bring "+goods+"; bought or already carried goods are welcome."
                 :"Recover the marked sealed consignment containing "+goods+" intact; ordinary loose goods do not replace it.";
-            string availability=!available.HasValue?" Source availability is unknown; it has not been checked."
-                :available.Value?" The marked source is currently available."
+            string availability=!available.HasValue?" Source availability was unknown at this reading."
+                :available.Value?" The marked source was available when checked."
                 :d.Kind==RegionalSituationKind.Supply
-                    ?" At this reading, the marked local supply is unavailable or exhausted. Outside goods still fulfill the request."
-                    :" The marked consignment is unavailable. It cannot be accepted unless the original cargo becomes available again.";
+                    ?" The marked local supply was unavailable when checked. Outside goods still fulfill the request."
+                    :" The marked consignment was unavailable when checked. It cannot be accepted unless the original cargo becomes available again.";
             string warning=d.SourceBiome==BiomeType.Grovelands?" Choir law charges standing for digging local mineral veins."
                 :d.SourceBiome==BiomeType.Sodden?" Follow the dry approach; heat makes peat release marsh gas. Leaving the marked bank intact earns three extra drams."
                 :d.SourceBiome==BiomeType.Beating?" Height exposure parches bare heads; headgear or actual interior shelter protects you."
-                :available==true?" The marked ripe rows can be harvested once, leaving stubble.":string.Empty;
+                :available==true?" Harvesting a ripe row leaves stubble.":string.Empty;
             return "Source ("+d.SourceX+","+d.SourceY+"); return to "+who+" in "+d.RecipientName
                 +" ("+d.RecipientX+","+d.RecipientY+"). "+request+availability+warning
                 +" Payment: "+d.RewardDrams+" drams and one "+ItemName(factory,d.RewardBlueprint)+".";
