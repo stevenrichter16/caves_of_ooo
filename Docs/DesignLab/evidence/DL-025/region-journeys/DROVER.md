@@ -41,4 +41,6 @@ Directed simulated reading on seed 24, Classic edition 3, Unity build `f9a55a030
 
 **Problem.** Aspen’s edition-2 invitation sent them back to the right ford to investigate a vent and a crate. They recovered the drover’s camp but gave up looking for honey. The seed-24 reader started in a deliberately selected camp. Their success answers the question about using a bearing once the paper is read. [Aspen’s crate](aspen-back/view-033.png) · [Seed-24 reading](paper-west/view-009.png)
 
-**Next check.** Let a fresh reader encounter the edition-3 conditional offer at a camp without a nearby hive. See whether they take it as permission to gather honey later or spend the evening searching locally. That response is still open.
+On the seed-84 destination outing, an unfamiliar traveler chose to read the conditional offer. “I will leave the tally here, look for the stone near the river and watch for the wild hive.” They crossed the northern edge and recognized the ford. They also inspected two vents and a pipe, then continued to town without honey. [Offer](ashroad-84/view-012.png) · [Ford](ashroad-84/view-020.png) · [Outing](ASH-AND-FEN.md)
+
+**Next check.** The reader said they would return to look for the token. Observe whether they actually do so after a break and what the memorial gives them to recognize when they get there.

@@ -13,3 +13,5 @@ Gameplay `cfd876a90d63afc7b245bfedc8389281467cbff8`, new Classic edition-2 world
 | 84 | [Tavvit’s house, turn 820](tavvit-84/2f1a2bbfbc874970bff47ad09b72af9c/) | 40/40 HP. Berries and a short sword from the marsh, frost tonic left in the crate; heard old Mara’s dawn account. [Journal](../rowan/PLAYER.txt) |
 
 The seed-137 stop is available for a free, unrecapped continuation from 3:15 a.m. Chicago. From 4:05 a.m., the seed-84 participant has a prompted pre-frame recall and an opportunity to revisit a place of their choosing. [Recorded protocol and outward evidence](../OVERLAND.md)
+
+Juniper resumed the genuine workshop save on the same build without a recap. [After the camp and merchant](juniper-merchant/6eae7f1e4f6d4c22b0b4b9a20bc221c2/) · [Unprompted actions](../juniper-return/PLAYER.txt)

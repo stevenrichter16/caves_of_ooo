@@ -73,3 +73,11 @@ The broad run’s fixture filter missed the nested `CavesOfOoo.Tests.Gameplay.Ef
 ### Edition 3 camp and paper
 
 On `f9a55a03044bd7fb38aa7222bd978d6565ae9898`, the regional sheet, full terrain view, west Look and north Look at Gantry matched the edition-2 release exactly on both seed 84 and seed 137. All eight 1366 × 768 full-frame RGB comparisons had zero differing pixels. The new edition binds words on a freshly placed tally to the available ground. The editor gate on the preceding reading revision ran the 125 camp, paper and presentation regression cases with 125 passes. On the candidate the managed edition/paper suite passed all 193 cases. [Matched new starts](../harvest-replay/README.md) · [Existing-fixture native baseline](paper-baseline-cba9d01b6.xml.gz) · [Managed results](tally-managed-193.xml.gz)
+
+### Correcting a native book regression
+
+The intermediate Unity run on `f9a55a030` reported 1,427 cases, 1,336 passes and 91 failures. Comparing identities showed 42 new failures affecting ordinary documents and waysites, plus 49 inherited provisioner failures. Its filter also omitted 192 cases from parameterized fixtures, including six prior inconclusive allocation probes. The managed run had missed Unity’s initialization of an omitted nested record. [Intermediate XML](paper-final-f9a55a030.xml.gz) · [Repaired managed suite, 195 passes](tally-managed-195.xml.gz)
+
+The preserved buyer’s actual edition-2 character was holding the Sill history on turn 570 with 47 drams. Inventory → Read failed on the intermediate build. On `f22df4298` the same operation on the same copy opened the story. The builder paged to 4/4, closed the reading and saved on the ground. [Before](../story-before/view-005.png) · [First page](../story-after/view-005.png) · [Fourth page](../story-after/view-006.png) · [Inputs](../story-after/PLAYER.txt)
+
+The new final edition-3 starts on 84 and 137 had identical pixels to their edition-2 counterparts on `cfd876a90` for local arrival, regional sheet, world terrain, west Look and north Look. All ten full-screen RGB pairs are 1366 × 768. [Final saves and screens](../paper-replay/README.md) · [Previous saves and screens](../overland-replay/README.md)

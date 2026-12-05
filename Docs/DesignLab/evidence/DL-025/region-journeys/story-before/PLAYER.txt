@@ -1,0 +1,51 @@
+Designer comparison, seed 137 edition 2. Same actual post-purchase save of the independent reader who bought one Sill history for 23. Turn 570, 47 drams, same carried document. Check ordinary Inventory > Read on f9a55a030. This is controlled verification, separate from that reader’s choice.
+Gameplay f9a55a03044bd7fb38aa7222bd978d6565ae9898, private standalone, saved character 3b95f44ff53d47b697eb7a7d8258876f at tick 570 in Overworld.6.6.0, 40/40 HP.
+
+2026-12-05T09:22:22.471+00:00
+I open the character interface.
+Keys requested: i
+Keys sent: i
+Frame view-001.png
+
+2026-12-05T09:22:23.468+00:00
+I switch to the inventory ledger.
+Keys requested: tab
+Keys sent: tab
+Frame view-002.png
+
+2026-12-05T09:22:24.449+00:00
+I choose the last document, the Sill account.
+Keys requested: end
+
+2026-12-05T09:23:00.966+00:00
+I retry End with its physical key available on this test terminal.
+Keys requested: end
+Keys sent: end
+Frame view-003.png
+
+2026-12-05T09:23:02.459+00:00
+I open the selected Sill history.
+Keys requested: enter
+Keys sent: enter
+Frame view-004.png
+
+2026-12-05T09:23:03.513+00:00
+I choose Read.
+Keys requested: enter
+Keys sent: enter
+Frame view-005.png
+
+2026-12-05T09:24:05.508+00:00
+The real Sill history remains selected. The menu reports Inventory action 'ReadDocument' failed. No text opened.
+
+2026-12-05T09:24:05.560+00:00
+I close the failed actions.
+Keys requested: esc
+Keys sent: esc
+Frame view-006.png
+
+2026-12-05T09:24:06.731+00:00
+I leave the pack.
+Keys requested: esc
+Keys sent: esc
+Frame view-007.png
