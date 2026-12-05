@@ -17,3 +17,5 @@ The seed-137 stop is available for a free, unrecapped continuation from 3:15 a.m
 Juniper resumed the genuine workshop save on the same build without a recap. [After the camp and merchant](juniper-merchant/6eae7f1e4f6d4c22b0b4b9a20bc221c2/) · [Unprompted actions](../juniper-return/PLAYER.txt)
 
 Rowan resumed near Tavvit after a break and chose the marsh after a setback. They found and took the original frost tonic. [Turn 1450 beside the crate](rowan-tonic/2f1a2bbfbc874970bff47ad09b72af9c/) · [Return journal](../rowan-back/PLAYER.txt) · [Directions from memory](../rowan-back/ROUTE.txt)
+
+For the independent directions test the coordinator returned a copy of Rowan’s post-recovery avatar to town. [Reader’s start, turn 1490](reader-at-town/2f1a2bbfbc874970bff47ad09b72af9c/) · [After the reader found the remaining dagger](reader-at-crate/2f1a2bbfbc874970bff47ad09b72af9c/) · [Directions and limits](../OVERLAND.md)

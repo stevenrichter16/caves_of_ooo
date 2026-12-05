@@ -15,3 +15,5 @@ The same seed-24 reader stopped after harvesting two honeycombs, turn 380 and 31
 On the first edition-3 build the seed-84 traveler crossed into the ford country on foot, left the paper beside its fire and entered Cinderhold to dry off. [Natural dusk stop on turn 840](elm-84/d712f418808244cf9d9006e7986fa4b7/) · [Full first-person journal](../ashroad-84/PLAYER.txt)
 
 The 137 traveler chose a seed keeper and a real patch to plant on the way to Cinderhold. They entered town at 30/40 HP and saved on turn 810. [Road at dusk](fern-137/104abe67d6d8458c81567e6e4c7e0031/) · [Observed choices](../fenpath-137/PLAYER.txt)
+
+The same seed-137 grower returned voluntarily after a break, gathered two gladroots, watered the neighboring crop again and stopped beside the keeper on turn 1100, 19/40 HP. [Post-harvest character](fern-harvest/104abe67d6d8458c81567e6e4c7e0031/) · [Journal](../fern-back/PLAYER.txt)

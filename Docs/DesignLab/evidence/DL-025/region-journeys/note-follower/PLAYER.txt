@@ -1,0 +1,63 @@
+Directed simulated route-following, independent reader. Same saved edition-2 seed-84 world as the author of rowan-back/ROUTE.txt, with frost tonic already collected. New reader of the same copied avatar, not a second in-world character. Current 3fb946e40. Began in Cinderhold and received only the author’s verbatim directions, current ordinary frames and control wrapper. No coordinator correction or private coordinates.
+
+2026-12-05T10:16:36+00:00
+Frame: view-001.png
+
+2026-12-05T10:16:42+00:00
+I expect the world map to show Cinderhold and let me move one square east from it.
+Keys: LeftShift+Comma
+Frame: view-002.png
+
+2026-12-05T10:16:50+00:00
+I am at chart 6,6 in Cinderhold. One square east should put me on the marsh square at 7,6.
+Keys: RightArrow
+Frame: view-003.png
+
+2026-12-05T10:16:53+00:00
+I see wetland, road at 7,6. Entering this cell should put me near the crooked green road.
+Keys: LeftShift+Period
+Frame: view-004.png
+
+2026-12-05T10:16:58+00:00
+I am standing on packed road. It bends southeast through blue-green reeds. I will follow the bend toward the dark green bank and the box-shaped object visible east of it.
+Keys: RightArrow RightArrow DownArrow DownArrow
+Frame: view-005.png
+
+2026-12-05T10:17:08+00:00
+I expect the packed road to stay underfoot as it jogs down and right toward the bank.
+Keys: RightArrow RightArrow DownArrow DownArrow DownArrow RightArrow RightArrow DownArrow DownArrow DownArrow
+Frame: view-006.png
+
+2026-12-05T10:17:18+00:00
+I expect to reach the bank on the crate row in three more steps south of here, keeping to the road.
+Keys: RightArrow RightArrow DownArrow DownArrow DownArrow
+Frame: view-007.png
+
+2026-12-05T10:17:25+00:00
+I see a box about nine tiles east on the same bank. Eight steps should put me next to it.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-008.png
+
+2026-12-05T10:17:35+00:00
+I am on grass, with the box immediately east. The focus hint says C then O for menu/open. I expect to be able to see what is left inside.
+Keys: C
+Frame: view-009.png
+
+2026-12-05T10:17:38+00:00
+I was asked for a direction. The crate is east and should offer the dagger if this is the right place.
+Keys: RightArrow
+Frame: view-010.png
+
+2026-12-05T10:17:41+00:00
+I see a wooden crate and the open action. I expect one dagger inside and no frost tonic.
+Keys: O
+Frame: view-011.png
+
+2026-12-05T10:17:47+00:00
+I found the place. The visible road bent through reeds onto a straight grass bank. I counted nine paces east from my turn to the wooden crate. Its contents panel lists only a dagger and the new log says it contains 1 item. The old log already mentioned the frost tonic being taken, so that detail was visible before I reached it. I did not take the dagger.
+Frame: view-012.png
+
+2026-12-05T10:18:51+00:00
+Coordinator handback: Close the open crate before saving this diagnostic copy.
+Keys: Escape
+Frame: view-013.png

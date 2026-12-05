@@ -14,7 +14,13 @@ Northwest of Gantry, a field sign drew the traveler. A viper cost them ten HP. T
 
 Beyond the farm’s western edge they investigated what looked like other crops and took hold of a fallen beam. Seeing the hauling penalty, they released it, went northeast by chart and stopped in Cinderhold at dusk, turn 810, 30/40 HP. They said they would return to “the seed keeper one chart step south to pull the gladroot I planted and give the emberwheat its second rain.” [Farm edge](fenpath-137/view-038.png) · [Other side](fenpath-137/view-039.png) · [Hauling penalty](fenpath-137/view-044.png) · [Town stop](fenpath-137/view-049.png) · [Save](harvest-replay/fern-137/104abe67d6d8458c81567e6e4c7e0031/Quick.json)
 
-**Preserve** both reasons to remember the countryside. One traveler left a crop to tend. The other attached the drover’s loss to a ford they recognized. Both returns were stated interests.
+## The crop became a reason to go back
+
+On `3fb946e40`, the original seed-137 traveler received their retained town character after about 50 minutes away. There was no recap, return request or memory question. “I want to go one cell south to the farm and see if my gladroot ripened while I was away.” Their first input opened the chart. On landing, the ordinary harvest message told them something had grown. A viper bit them again. They used Calm and kept going toward the seed keeper. [Continue](fern-back/view-001.png) · [Chart](fern-back/view-003.png) · [Viper](fern-back/view-008.png)
+
+They stepped onto the place they had planted south of the keeper, picked up two gladroots and cast rain over the neighboring emberwheat again. At 19/40 HP they chose to stop in the field with the keeper. They said they would return for the wheat and ask what the keeper would offer for a root. The planting, harvest and second watering happened. Selling a root remains stated interest. [Planting on the outward trip](fenpath-137/view-035.png) · [Returning to the row](fern-back/view-017.png) · [Roots](fern-back/view-019.png) · [Second rain](fern-back/view-020.png) · [Full return journal](fern-back/PLAYER.txt) · [Turn-1100 save](harvest-replay/fern-harvest/104abe67d6d8458c81567e6e4c7e0031/Quick.json)
+
+**Preserve** both reasons to remember the countryside. One traveler left a crop to tend. The other attached the drover’s loss to a ford they recognized. The grower actually returned to harvest. The ford reader’s intention awaits their own return.
 
 **Problem.** The conditional wording still prompted a detour into the water to investigate hive-like shapes. The player identified the vents and left, but the story also left them hoping to recover a token the game does not place there.
 

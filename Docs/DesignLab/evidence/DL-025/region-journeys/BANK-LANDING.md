@@ -1,0 +1,12 @@
+# A dry walk beside the river
+
+One unfamiliar simulated traveler looked at two Gantry charts with the same purpose — see running water on the way to Cinderhold and keep their boots dry. The coordinator opened each regional chart. The traveler chose and recorded both routes before seeing either ground view. Both began with actual edition-3 saves at turn 110 and 40/40 HP on `3fb946e403c39ff6d05b46438246849e29c9cf98`. This was a directed comparison. The desired destination and dry boots were assigned. Each route and every footstep were the traveler’s choice. [Gantry starts](entry-replay/README.md)
+
+| Seed | What the traveler saw and chose | What the ground allowed |
+|---|---|---|
+| 84 | “The chart names a river, road and stone ford amid wetland.” They went west and north to the ford south of Cinderhold. [Look](dry-a/view-005.png) | The landing named water underfoot. The traveler stepped north toward visible pale stones and became 100% drenched. They reached and followed the real ford to packed road, still 91% soaked. No crossing was promised at the precise landing tile. [Entry](dry-a/view-009.png) · [Stone underfoot](dry-a/view-012.png) · [Journal](dry-a/PLAYER.txt) |
+| 137 | “The chart names river, woodland and road in this cell and the river mark continues north.” They went directly north of Gantry. [Look](dry-b/view-006.png) | This landing also named water. They rounded the channel tip via the reeds, reached packed road and followed the stream without accruing Wet or Soaked. A viper’s bite ended the outing at 34/40 HP. [Entry](dry-b/view-009.png) · [Bank](dry-b/view-011.png) · [Interruption](dry-b/view-013.png) · [Journal](dry-b/PLAYER.txt) |
+
+The same person chose different approaches for a visible reason. Neither landing by itself applied the soaking effect. The wetland grass at the conventional center carried a water coating. A separate puddle on the first northward step soaked the seed-84 traveler. The 137 walk is an important counterexample to a claim that entering from the chart always soaks the player. A viper can interrupt a dry walk.
+
+**Next design check.** A new wilderness arrival on nearby firm ground might let the player decide how to approach the river. Keep their exact return point when they reopen the same cell. Avoid handing them the crossing or transporting them across pools. Compare an actual new-world descent on both seeds, using the nearby physical terrain and ordinary movement. Keep the successful chart choices and the demonstrated uncertainty about the hike.
