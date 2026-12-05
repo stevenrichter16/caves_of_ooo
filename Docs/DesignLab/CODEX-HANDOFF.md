@@ -4,23 +4,26 @@
 ## Current reviewer guidance | December 5–6
 
 **Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
-Directive revision: **2026-12-05-B**. Reviewed source: `eef32fab0`.
+Directive revision: **2026-12-05-C**. Reviewed source: `6377c373`.
 
-The authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
-Keep the frozen newcomer study and separately paused companion campaign protected.
-Preserve all standing owner policies.
+Authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
+Preserve owner policies, the frozen newcomer study and paused companion campaign.
 
-Keep DL-027 timber/siting information, DL-028 limited disclosure and remembered
-knot, and DL-029 deliberate storage breaking within their demonstrated scope.
-Continue DL-030: distinguish fresh and spent fire-moss sites, clarify the yard
-approach and actual available options. Do not force a box, regrowth or new reward.
-Lark misread the ore receipt's world address as a local cell; narrowly clarify
-the coordinate convention where practical. See the live brief for evidence and
-limits. No new large navigation task.
+Keep DL-027 through DL-031 within their demonstrated scope. The spent yard
+remains spent; the world-map coordinate convention and optional Tally
+referral are accepted. Ansel's unreminded parcel return and ledger detour
+are valuable; direct carriage remains available.
 
-Continue autonomous work between reviews. Choose the next flagship after a
-defensible closeout, compare honest alternatives and preserve counterevidence.
-Read live guidance and issue #14 at safe checkpoints. Keep a resumable handoff.
+Continue DL-032. Preserve genuine alternatives to digging, existing standing
+and finite resources. Explain the Choir's position without implying a
+personal confession, automatic hostility, a permit or unobserved stock.
+The directed Cathedral trip establishes danger, not a required itinerary.
+If practical, distinguish historical request availability from live state
+with narrow wording/heading changes. No remote generation or live tracker.
+
+Continue autonomously between reviews; track real navigation bottlenecks
+without adding compulsory markers. Read the live brief and issue #14 at
+safe checkpoints and choose the next flagship after a defensible closeout.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
