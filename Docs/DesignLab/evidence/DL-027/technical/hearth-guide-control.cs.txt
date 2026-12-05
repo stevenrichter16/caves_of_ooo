@@ -1,0 +1,23 @@
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed class TimberHearthGuideControl : FiftyWorldFixture
+    {
+        [Test]
+        public void ActualCarriedHearthGuideHasOrdinaryGroundWithoutTheBoxException()
+        {
+            var kit = Carry("CampHearth");
+            var lines = new List<string>();
+            Assert.True(UseGuides.Collect(kit, null, null, Actor, lines));
+            var notes = lines.Single(line => line.StartsWith(UseGuides.NotesHeading + ": "));
+            Assert.That(notes, Does.Contain("unprotected surface ground"));
+            Assert.That(notes, Does.Contain("Stay off roads"));
+            Assert.That(notes, Does.Not.Contain("marked loading verge"));
+            TestContext.Out.WriteLine("CampHearth / " + notes);
+        }
+    }
+}

@@ -1,0 +1,65 @@
+using System.Linq;
+using CavesOfOoo.Core;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed class TimberGuideIndependentReads : FiftyWorldFixture
+    {
+        [TestCase("CampBox", true)]
+        [TestCase("CampHearth", false)]
+        public void ActualCarriedGuideNamesTheVergeOnlyForTheBox(string blueprint, bool permitsVerge)
+        {
+            Entity kit = Carry(blueprint);
+            var doc = ExamineDocumentBuilder.BuildInventory(kit, Actor);
+            var overview = doc.Sections.Single(section => section.Heading == UseGuides.Heading);
+            if (permitsVerge)
+            {
+                Assert.That(overview.Text, Does.Contain("Select the box in your pack to see where you can set down a cache."));
+                TestContext.Out.WriteLine("CampBox / How to use / " + overview.Text.Split('\n')[0]);
+            }
+            var details = doc.Sections.Single(section => section.Heading == UseGuides.NotesHeading);
+            var placement = details.Text.Split('\n').Single(line => line.StartsWith("Placement needs"));
+            Assert.That(details.DetailsOnly, Is.True);
+            Assert.That(placement, Does.Contain("unprotected surface ground"));
+            Assert.That(placement.Contains("marked loading verge"), Is.EqualTo(permitsVerge));
+            Assert.That(placement, Does.Contain("Stay off roads"));
+            TestContext.Out.WriteLine(blueprint + " / " + details.Heading + " / " + placement);
+        }
+
+        [TestCase("uncertain")]
+        [TestCase("spent")]
+        [TestCase("indestructible")]
+        [TestCase("burning")]
+        public void RangedLookAvoidsAFixedYieldForUnavailableOrUncertainTimber(string state)
+        {
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = new Zone("Overworld.11.10.1");
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            var tree = Place("Tree", 17, 10);
+            var harvest = tree.GetPart<HarvestablePart>();
+            var structure = tree.GetPart<DestructiblePart>();
+            var cell = Zone.GetEntityCell(tree);
+            cell.Explored = cell.IsVisible = true;
+            var ordinary = LookQueryService.BuildSnapshot(Actor, Zone, cell.X, cell.Y);
+            Assert.True(ordinary.DetailLines.Any(line => line.Contains("hatchet yields 3")));
+            if (state == "uncertain") harvest.YieldChance = 80;
+            if (state == "spent") harvest.Harvested = true;
+            if (state == "indestructible") structure.Indestructible = true;
+            if (state == "burning")
+            {
+                var thermal = tree.GetPart<ThermalPart>();
+                if (thermal == null)
+                {
+                    thermal = new ThermalPart();
+                    tree.AddPart(thermal);
+                }
+                thermal.Temperature = thermal.FlameTemperature;
+            }
+            var readout = LookQueryService.BuildSnapshot(Actor, Zone, cell.X, cell.Y);
+            Assert.False(readout.DetailLines.Any(line => line.Contains("hatchet yields")));
+            Assert.That(readout.DetailLines.Any(line => line.Contains("cannot be cut")), Is.EqualTo(state == "indestructible"));
+            Assert.That(readout.DetailLines.Any(line => line.Contains("wood is burning")), Is.EqualTo(state == "burning"));
+        }
+    }
+}
