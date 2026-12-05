@@ -116,6 +116,63 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(paper[47 * 96 + 15], paper[47 * 96 + 14], "An actor must leave the land ink unchanged.");
         }
 
+        [Test]
+        public void CinderholdWorldChartShowsTheExploredFarmAcrossTheBorderAndKeepsUnvisitedGroundHatched()
+        {
+            var manager = OverworldZoneManager.CreateDetached(null, 137, true);
+            var zone = new Zone(WorldMap.WorldMapZoneID);
+            manager.SetActiveZone(zone);
+            var player = CreatePlayer();
+            var (farmX, farmY) = WorldMap.WorldCellToZoneCell(6, 7);
+            var (lakeX, lakeY) = WorldMap.WorldCellToZoneCell(7, 7);
+            var (townX, townY) = WorldMap.WorldCellToZoneCell(6, 6);
+            var farmTile = new Vector3Int(farmX, Zone.Height - 1 - farmY, 0);
+            var lakeTile = new Vector3Int(lakeX, Zone.Height - 1 - lakeY, 0);
+            zone.AddEntity(player, townX, townY);
+            CreateZoneTilemap(out var renderer);
+            var camera = CreateMainCamera(new Vector3(0, 0, -10), 17);
+            var follow = camera.gameObject.AddComponent<CameraFollow>();
+            follow.Player = player;
+            follow.CurrentZone = zone;
+            renderer.BindFlatPixelCamera(follow);
+            renderer.PlayerEntity = player;
+            renderer.SetZone(zone);
+            follow.ToggleDetailedOverworld();
+            renderer.RenderZone();
+            var paper = renderer.transform.parent.Find("World map paper").GetComponent<Tilemap>();
+            var farmHatch = paper.GetTile(farmTile);
+            var lakeHatch = paper.GetTile(lakeTile);
+            Assert.NotNull(farmHatch);
+            Assert.NotNull(lakeHatch);
+
+            var farm = new Zone(WorldMap.ToZoneID(6, 7));
+            var row = new Entity { BlueprintName = "CropRow" };
+            row.AddPart(new RenderPart { Visible = true });
+            farm.AddEntity(row, 38, 12);
+            farm.GetCell(38, 12).Explored = true;
+            manager.CachedZones.Add(farm.ZoneID, farm);
+            manager.WorldMap.MarkVisited(6, 7);
+            var lake = new Zone(WorldMap.ToZoneID(7, 7));
+            var water = new Entity { BlueprintName = "DeepWater" };
+            water.AddPart(new RenderPart { Visible = true });
+            lake.AddEntity(water, 38, 12);
+            manager.CachedZones.Add(lake.ZoneID, lake);
+            renderer.RenderZone();
+            var farmDrawing = paper.GetTile(farmTile);
+            Assert.NotNull(farmDrawing);
+            Assert.AreNotSame(farmHatch, farmDrawing, "The world chart can draw the surveyed field directly from town.");
+            Assert.AreSame(lakeHatch, paper.GetTile(lakeTile), "The cached but unvisited lake keeps its public hatch.");
+            Assert.False(lake.GetCell(38, 12).Explored);
+            Assert.False(manager.WorldMap.IsVisited(7, 7));
+            follow.ToggleDetailedOverworld();
+            renderer.RenderZone();
+            Assert.IsNull(paper.GetTile(farmTile), "The Grovelands sheet ends at Cinderhold's southern border.");
+            Assert.True(zone.MoveEntity(player, farmX, farmY));
+            renderer.RenderZone();
+            Assert.AreSame(farmDrawing, paper.GetTile(farmTile), "The Spread sheet shares the same surveyed drawing.");
+            Assert.AreEqual(3, manager.CachedZoneCount);
+        }
+
         [TestCase(1920, 1080, true)]
         [TestCase(3840, 2160, true)]
         [TestCase(1024, 768, true)]
@@ -236,7 +293,7 @@ namespace CavesOfOoo.Tests
             Assert.True(paper.gameObject.activeSelf);
             Assert.IsNull(outside.GetTile(other), "World terrain includes the next region.");
             Assert.NotNull(paper.GetTile(other), "Cinderhold has a place on the full chart.");
-            Assert.AreSame(paperBeforeExploring, paper.GetTile(pos), "The overworld shows broad terrain; the regional sheet owns walked detail.");
+            Assert.AreSame(disclosedTownArt, paper.GetTile(pos), "The world chart retains the explored ground and disclosed village gable.");
             if (generated) Assert.NotNull(indicators.GetTile(other), "Cinderhold's surveyed road is visible from the Spread.");
             for (int i = 0; i < 4; i++) InvokeNonPublic(input, "MoveLookCursor", -1, -1);
             Assert.AreEqual(new Vector2Int(otherX, otherY), follow.OverrideZoneCell);
