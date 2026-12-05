@@ -205,6 +205,7 @@ namespace CavesOfOoo
 
                 Debug.Log("[Bootstrap] Step 1c/9: Loading House Dramas...");
                 Data.HouseDramaLoader.LoadAll();
+                Core.HouseDramaRuntime.Reset();
                 foreach (var drama in Data.HouseDramaLoader.GetAll())
                     Core.HouseDramaRuntime.RegisterDrama(drama);
 

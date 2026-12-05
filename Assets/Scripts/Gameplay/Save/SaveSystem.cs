@@ -365,6 +365,7 @@ namespace CavesOfOoo.Core
             World = SpreadRareEncounterPlan.BindForSave(ZoneManager, World);
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
+            World = HouseDramaRuntime.BindForSave(ZoneManager, World);
             if (ZoneManager?.WorldMap is WorldMap map && map.SpreadGeographyVersion != 0)
             {
                 if (World == null)
@@ -459,6 +460,7 @@ namespace CavesOfOoo.Core
             }
             // Parser failures leave the live session untouched. Load-hook or
             // bootstrap application exceptions are separate from this boundary.
+            HouseDramaRuntime.Restore(state.ZoneManager, state.World);
             state.TurnManager?.Activate();
             state.ZoneManager?.SettlementManager?.Activate();
             messages.Apply();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CavesOfOoo.Data;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace CavesOfOoo.Core
@@ -18,7 +19,7 @@ namespace CavesOfOoo.Core
     ///
     /// Follows the static manager pattern of FactionManager and PlayerReputation.
     /// </summary>
-    public static class HouseDramaRuntime
+    public static partial class HouseDramaRuntime
     {
         private static readonly Dictionary<string, ActiveDrama> _dramas =
             new Dictionary<string, ActiveDrama>();
@@ -371,25 +372,26 @@ namespace CavesOfOoo.Core
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Runtime state — not serialized; session-only until save/load is built.
+    // Saved progress is reattached to the installed authored definition on load.
     // ─────────────────────────────────────────────────────────────────────────
 
+    [JsonObject(MemberSerialization.OptIn)]
     public class ActiveDrama
     {
         public HouseDramaData Data;
-        public bool IsActive;
-        public Dictionary<string, PressurePointState> PressurePoints =
+        [JsonProperty(Required = Required.Always)] public bool IsActive;
+        [JsonProperty(Required = Required.Always)] public Dictionary<string, PressurePointState> PressurePoints =
             new Dictionary<string, PressurePointState>();
-        public Dictionary<string, HashSet<string>> WitnessKnowledge =
+        [JsonProperty(Required = Required.Always)] public Dictionary<string, HashSet<string>> WitnessKnowledge =
             new Dictionary<string, HashSet<string>>();
-        public Dictionary<string, HashSet<string>> ClosedPaths =
+        [JsonProperty(Required = Required.Always)] public Dictionary<string, HashSet<string>> ClosedPaths =
             new Dictionary<string, HashSet<string>>();
-        public int CorruptionScore;
+        [JsonProperty(Required = Required.Always)] public int CorruptionScore;
     }
 
     public class PressurePointState
     {
-        public string State = "dormant";
+        [JsonProperty(Required = Required.Always)] public string State = "dormant";
         public string Substate;
         public string PathTaken;
     }
