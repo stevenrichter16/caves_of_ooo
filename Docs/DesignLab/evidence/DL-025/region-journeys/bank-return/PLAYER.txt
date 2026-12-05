@@ -1,0 +1,108 @@
+Directed unfamiliar place-recovery exercise on 0aff9d993, edition 2, seed 84. A copy of the retained campfire traveler has explored the pictured lakeside area. The guest has the original foot view but no bearing, coordinates or route notes. All ordinary controls are available. They may enter other places, reconsider or abandon the search. This is a recognition task using supplied memory, not the original person’s spontaneous recollection.
+
+2026-12-05T05:44:44+00:00
+Frame: view-001.png
+
+2026-12-05T05:44:56+00:00
+The earlier picture has water to the west and flowers and trees to the east. I want to look for a water and land boundary on the world map.
+Keys: LeftShift+V
+Frame: view-002.png
+
+2026-12-05T05:45:00+00:00
+The hint actually says less-than or Shift+comma. I expect that to open the world map.
+Keys: LeftShift+Comma
+Frame: view-003.png
+
+2026-12-05T05:45:04+00:00
+I will try L to see whether the map identifies water on nearby cells.
+Keys: L
+Frame: view-004.png
+
+2026-12-05T05:45:07+00:00
+I will inspect the cell west of the village to see what this green ground represents.
+Keys: LeftArrow
+Frame: view-005.png
+
+2026-12-05T05:45:11+00:00
+This cell only says the Grovelands. I want to look at the wider world map to see if there are more terrain marks.
+Keys: LeftShift+V
+Frame: view-006.png
+
+2026-12-05T05:45:15+00:00
+The first blue wave symbol below Cinderhold could be the pond in my picture. I will inspect it.
+Keys: RightArrow DownArrow
+Frame: view-007.png
+
+2026-12-05T05:45:20+00:00
+I want to compare the next blue cell before choosing. The picture has a leafy shore, a dark strip down the middle, and no obvious stone crossing.
+Keys: DownArrow
+Frame: view-008.png
+
+2026-12-05T05:45:25+00:00
+I will inspect the water farther southeast. I want to see whether the map distinguishes a shallow reedy bank from a ford.
+Keys: RightArrow RightArrow RightArrow DownArrow DownArrow
+Frame: view-009.png
+
+2026-12-05T05:45:33+00:00
+I will check the neighboring water cell east of this one for any distinguishing terrain.
+Keys: RightArrow
+Frame: view-010.png
+
+2026-12-05T05:45:37+00:00
+The south edge has several similar blue marks. I will inspect one that also has a tree and a field and no obvious road. The picture has no buildings.
+Keys: DownArrow
+Frame: view-011.png
+
+2026-12-05T05:45:42+00:00
+The map lists river, woodland and fields in several places. I will try the nearest river first by moving south from Cinderhold and compare the actual shape of the water there.
+Keys: Escape DownArrow
+Frame: view-012.png
+
+2026-12-05T05:45:46+00:00
+I will enter the nearest river and look for the shore on my left with the narrow dark strip and flowering patches on the right.
+Keys: LeftShift+Period
+Frame: view-013.png
+
+2026-12-05T05:45:51+00:00
+There is stone through the center here, blue waves on the dark strip, and the water is on the wrong side. I will try the cell one farther south.
+Keys: LeftShift+Comma DownArrow LeftShift+Period
+Frame: view-014.png
+
+2026-12-05T05:45:59+00:00
+This is an open field with water on the right. I will try the southeastern cell where I saw river, wetland, woods, fields and a road together.
+Keys: LeftShift+Comma RightArrow RightArrow RightArrow DownArrow DownArrow LeftShift+Period
+Frame: view-015.png
+
+2026-12-05T05:46:11+00:00
+Here the blue wave tiles and the solid teal reed bed are visibly different. The remembered place had reeds but no blue waves. I will try wetland plus woodland and road without river, straight northwest of here.
+Keys: LeftShift+Comma LeftArrow UpArrow
+Frame: view-016.png
+
+2026-12-05T05:46:17+00:00
+This cell has fields but no woodland. The one directly above has the wetland, road and tree marks I am looking for. I will enter that.
+Keys: UpArrow LeftShift+Period
+Frame: view-017.png
+
+2026-12-05T05:46:23+00:00
+The reeds and trees look right in texture but the reeds are on the east. I will try the next wooded wetland to the east.
+Keys: LeftShift+Comma RightArrow LeftShift+Period
+Frame: view-018.png
+
+2026-12-05T05:46:30+00:00
+This shore is on the correct side, but there are boxy hedges and no path. I will try the road with wetland and trees closer to Cinderhold, one north and two west.
+Keys: LeftShift+Comma LeftArrow LeftArrow UpArrow LeftShift+Period
+Frame: view-019.png
+
+2026-12-05T05:46:42+00:00
+I will take the western step and walk to the southern part of the path, then check my position.
+Keys: LeftArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-020.png
+
+2026-12-05T05:46:55+00:00
+One more step south should put me at the exact viewpoint at the end of the road.
+Keys: DownArrow
+Frame: view-021.png
+
+2026-12-05T05:47:01+00:00
+I am confident I have returned to the exact viewpoint. The scalloped left reed bed, tiny yellow patch at its top, bend in the path and three pink patches on the right match, and I now stand at [39,24] on grass as in the picture. I first confused the teal reeds with river, then learned to seek wetland and woodland with a road. Repeated terrain symbols narrowed the search but did not tell me which bank faced west. Leaving the game in ordinary movement.
+Frame: view-022.png

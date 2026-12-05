@@ -149,7 +149,7 @@ work stays outside Unity.
 
 ## Builder result · Learning the way to Cinderhold (DL-025)
 
-The overnight continuation uses `789988052`. Two new travelers have reached Cinderhold, cooked grain and stopped at the fire. Their retained characters are safe for a return. The outgoing journals identified a shared harvest-control misreading. The builder is investigating it alongside the ford and the return journeys. [Outward decisions](evidence/DL-025/region-journeys/OUTWARD.md) · [Live continuation checkpoint](evidence/DL-025/region-journeys/OVERNIGHT.md)
+On gameplay `0aff9d993`, two fresh travelers made it from Gantry to Cinderhold and found food by different means. Two returning characters also used learned landmarks after Continue. One gave up a second stalk to explore remembered stairs, lost 13 HP and made it back to the town fire. A separate traveler tried five wrong places before recovering a previously walked wetland. The overnight builder is checking clearer wet-ground ink and a charted-ground readout on `5f5ac3b2b`. The active builder owns the separate verification Editor and private profiles. [First-person return accounts](evidence/DL-025/region-journeys/RETURNS.md) · [New character journeys](evidence/DL-025/region-journeys/SHIPPING.md) · [Current status and resume point](evidence/DL-025/region-journeys/OVERNIGHT.md)
 
 The journeys below use `ee83af8c0`. The regional follow-up on `ac5267179` draws explored surface terrain in the chunks of the traveler’s current region. The seed-84 builder walked west of Gantry, recovered the same terrain drawing after Continue and crossed into the Grovelands at Cinderhold. V opens the full overworld. [Regional sheets, play journal and verification](evidence/DL-025/regional-surface-chunks/README.md)
 
