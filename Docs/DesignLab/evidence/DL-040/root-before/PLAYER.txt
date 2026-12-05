@@ -1,0 +1,60 @@
+2026-12-05T22:45:28+00:00 | Directed source-informed baseline. From the original post-cloak save, take the chart to the Root, save beside its face, and compare the two available choices without their components. This is a designer verification route, generation edition 2, seed 84, source 7f7dc2a9b8e52916255afde7dcfcd7ceabb3cfe3. Native executable SHA-256 4a96983e529e51c104a606f259f63e7b12293a9ff083eb98575f24b2a55dc213.
+2026-12-05T22:45:28+00:00 | Continue independent fresh profile from DL-032/maple-orchard/beside-corvin/0706f1e3decd49f59c4267304500d5d6, turn 2380, Overworld.6.6.0. Quick.sav.gz SHA-256 77f422bc178eb4fc747b32c6d1c3d676bf7e4c8c763572d5cc5c8327ba467ddd; Quick.json SHA-256 86b8ecbe4c0d7988a678cf5568b5879a9432321d0eed7aa2768d32aaff928500.
+2026-12-05T22:45:34+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T22:45:44+00:00
+I will open the world chart from the shop, then follow the assigned route northwest.
+Requested keys: <
+Keys: <
+Frame: view-001.png
+
+2026-12-05T22:45:48+00:00
+I am at 6,6. Three diagonals should bring me to the Root at 3,3.
+Requested keys: kp7 kp7 kp7
+Keys: kp7 kp7 kp7
+Frame: view-002.png
+
+2026-12-05T22:45:52+00:00
+The chart names the Root. I will enter and descend at the mouth.
+Requested keys: > >
+Keys: > >
+Frame: view-003.png
+
+2026-12-05T22:45:56+00:00
+The root icon is east and one south. I will walk there and stop beside it.
+Requested keys: right right right right right kp3
+Keys: right right right right right kp3
+Frame: view-004.png
+
+2026-12-05T22:46:02+00:00
+I have arrived beside the face at 30 HP. I will save this matched starting position before touching it.
+Requested keys: f5
+Keys: f5
+Frame: view-005.png
+
+2026-12-05T22:46:16+00:00
+I will open the interaction menu on the Root and look for a way to consider the choices.
+Requested keys: c right
+Keys: c right
+Frame: view-006.png
+
+2026-12-05T22:46:20+00:00
+The footer offers F1 Details on the highlighted Gather row. I will see what it tells me before choosing.
+Requested keys: f1
+Keys: f1
+Frame: view-007.png
+
+2026-12-05T22:46:25+00:00
+Details repeats the row and describes the sleeping taproot. I have not learned what would happen, what I need, or who could tell me more.
+Because this test character lacks the components I will try the Gather choice and read the response.
+Requested keys: esc g
+Keys: esc g
+Frame: view-008.png
+
+2026-12-05T22:46:29+00:00
+The row closed the menu. The log says I carry no cutting of the Choir to set against it.
+I will select the displayed seal row to test its missing-component response.
+Requested keys: c right a
+Keys: c right a
+Frame: view-009.png
+2026-12-05T22:46:36+00:00 | The seal row also closed the menu. Its refusal named tepuibone, memory-marble and mute-stone. At neither row did I see a decision card. Both were refused here because I lacked their components. The matched save stays at turn 2530, before I opened this menu.
