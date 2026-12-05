@@ -1,0 +1,91 @@
+2026-12-05T23:05:12+00:00 | Fresh limited-information observer on the same directed surface-return objective; copy of the ordinary turn-2530 adjacent save at 30/40 HP, seed 84 edition 2. The first ascent input was requested. All subsequent actions chosen by the player. No directions or ending materials supplied., source 086eda1b93cecd539f4828acf31a5a771cc89c92. Native executable SHA-256 84dcfeac04e1718a8cefcc267eebb27dd5e65cfd650505a1eb7a117610f937c7.
+2026-12-05T23:05:12+00:00 | Continue independent fresh profile from DL-040/root-before/beside-the-root/0706f1e3decd49f59c4267304500d5d6, turn 2530, Overworld.3.3.1. Quick.sav.gz SHA-256 8177bc466f7b4f64577a3658378b8ff9d336588d9448de94bb4feb98024792a3; Quick.json SHA-256 0bc96d8ab5769d3af661addff0a8402bd0036092f881c5c6ee2d2eccbd13d9db.
+2026-12-05T23:05:21+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-05T23:05:28+00:00
+I am looking for a way back to the surface. I take in my surroundings.
+Frame: view-001.png
+
+2026-12-05T23:05:37+00:00
+The log says save detected and C to continue. I can see a grassy place behind it.
+C should resume my traveler underground.
+Requested keys: c
+Keys: c
+Frame: view-002.png
+
+2026-12-05T23:05:40+00:00
+I see the same grassy scene while the game loads.
+I try ascending from my starting square to get back outside.
+Requested keys: <
+Keys: <
+Frame: view-003.png
+
+2026-12-05T23:05:44+00:00
+The screen still says save detected at dawn. I wait to see whether the save has loaded.
+Frame: view-004.png
+
+2026-12-05T23:05:50+00:00
+I give the continuing save another chance to load before moving.
+I expect the saved area to replace the grassy scene.
+Requested keys: c
+Keys: c
+Frame: view-005.png
+2026-12-05T23:06:33+00:00 | Coordinator activated the private signed application after the Editor session and pressed Continue on the visible title. | Keys c
+2026-12-05T23:07:30+00:00 | The first private process stayed on the title after several Continue inputs. The coordinator closed this instance and relaunched the same signed build and untouched save. No player travel occurred during setup.
+2026-12-05T23:08:16+00:00 | The prior private process was unresponsive. Source save SHA-256 was verified unchanged. Normal Continue on the new signed process. | Keys c
+
+2026-12-05T23:08:36+00:00
+My traveler is ready. I want to get back to the surface.
+I try ascending from the starting square.
+Requested keys: <
+Keys: <
+Frame: view-006.png
+
+2026-12-05T23:08:41+00:00
+Up stairs 6 west, 1 north. Danger stops auto-walk. There is a gray animal northwest and something red immediately east of me. I have 30 HP.
+I head west, away from the red figure, watching whether anything follows.
+Requested keys: left left
+Keys: left left
+Frame: view-007.png
+
+2026-12-05T23:08:47+00:00
+The pale matriarch came alongside and hit me for 23. I have 7 HP. Walking past her looks fatal. Calm is already selected and ready.
+I try Calm to stop her attacking long enough to escape.
+Requested keys: enter
+Keys: enter
+Frame: view-008.png
+
+2026-12-05T23:08:50+00:00
+Calm asks for a direction. The matriarch is immediately to my left.
+I target her before taking another step.
+Requested keys: left
+Keys: left
+Frame: view-009.png
+
+2026-12-05T23:08:55+00:00
+Pale matriarch becomes peaceful. I remember the stairs should be at 39,11. I should go around the matriarch so I do not bump her.
+Northwest puts me one row north and avoids her square.
+Requested keys: kp7
+Keys: kp7
+Frame: view-010.png
+
+2026-12-05T23:08:59+00:00
+I am at 42,11. No new damage; she is behind me. I cannot see a stair symbol three squares west, but I trust the distance.
+I move three squares west and check the tile description.
+Requested keys: left left left
+Keys: left left left
+Frame: view-011.png
+
+2026-12-05T23:09:04+00:00
+Focus confirms stairs leading up at 39,11. Still 7 HP.
+I ascend to safety.
+Requested keys: <
+Keys: <
+Frame: view-012.png
+
+2026-12-05T23:09:09+00:00
+I am on pink stone under trees at dawn, standing on stairs leading down. I made it back with 7 HP and want to stay here.
+I save the traveler here and stop.
+Requested keys: f5
+Keys: f5
+Frame: view-013.png

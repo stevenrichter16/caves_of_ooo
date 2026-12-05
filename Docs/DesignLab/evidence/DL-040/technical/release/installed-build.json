@@ -1,0 +1,29 @@
+{
+  "build_source": "086eda1b93cecd539f4828acf31a5a771cc89c92",
+  "desktop_path": "/Users/steven/Desktop/Caves of Ooo Wilderness Pilot.app",
+  "release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "ea9031243a4b8e1affb179a2e05e1219122a8752165241ab3bb23942d62727fa",
+    "resource_data_sha256": "1a477b2b79f60d6644bdddb7957d303ce3ee3dd8a2de5d2384a171b84841b896",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "previous_release": {
+    "bundle_id": "com.stevenrichter.cavesofooo.wildernesspilot",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "gameplay_sha256": "81629759f5b682e345685b0608832be8ba092cf56d7e7ff3b8fa74f28b2ac9e6",
+    "resource_data_sha256": "84ea1ab995333c2b8759a14ccc669f33e9a0bba4ce8d8350034377327ced8b0c",
+    "signature": "codesign --verify --deep --strict passed"
+  },
+  "prior_source": "7f7dc2a9b8e52916255afde7dcfcd7ceabb3cfe3",
+  "replay": "a-way-out/PLAYER.txt identifies the staged signed game session made with a private copy before installation.",
+  "desktop_title": "installed-title.png",
+  "desktop_title_booted": true,
+  "existing_quicksave_files_verified": 4
+}
