@@ -2174,9 +2174,11 @@ namespace CavesOfOoo.Rendering
         /// Movement, targeting and throwing retain ScreenToZoneCell's geometric mapping.</summary>
         public bool ScreenToLookCell(Vector2 screenPosition, Camera camera, out int x, out int y)
         {
-            if (TryScreenToSceneOwner(screenPosition, camera, out _, out x, out y)) return true;
-            return ScreenToZoneCell(screenPosition, camera, out x, out y)
-                && (_mapFollow == null || _mapFollow.IncludesChartCell(x, y));
+            if (!TryScreenToSceneOwner(screenPosition, camera, out _, out x, out y)
+                && !ScreenToZoneCell(screenPosition, camera, out x, out y)) return false;
+            if (_mapFollow == null || _mapFollow.IncludesChartCell(x, y)) return true;
+            x = y = -1;
+            return false;
         }
 
         public bool TryScreenToSceneOwner(Vector2 screenPosition, Camera camera, out Entity owner, out int x, out int y)

@@ -89,6 +89,33 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(turnManager.WaitingForInput);
         }
 
+        [Test]
+        public void ExploredSurfaceMapsRealTilesNorthUpAndKeepsUnseenGroundAndActorsOffTheChart()
+        {
+            var surface = new Zone(WorldMap.ToZoneID(7, 8));
+            void Place(string blueprint, int x, int y, bool seen, bool actor = false)
+            {
+                var entity = new Entity { BlueprintName = blueprint };
+                entity.AddPart(new RenderPart { Visible = true });
+                if (actor) entity.SetTag("Creature");
+                surface.AddEntity(entity, x, y);
+                surface.GetCell(x, y).Explored = seen;
+            }
+            Place("RoadStone", 0, 0, true);
+            Place("WaterPuddle", 79, 24, true);
+            Place("RoadStone", 40, 12, false);
+            Place("Tree", 12, 0, true, actor: true);
+            surface.GetCell(13, 0).Explored = true;
+            var paper = new Color32[96 * 48];
+            var brush = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.SpreadMapSymbols")
+                .GetMethod("DrawExploredSurface", BindingFlags.Static | BindingFlags.NonPublic);
+            brush.Invoke(null, new object[] {paper, surface, (Color32)Color.gray});
+            Assert.AreEqual(new Color32(214,186,130,255), paper[47 * 96], "Northwest road");
+            Assert.AreEqual(new Color32(80,157,184,255), paper[95], "Southeast pool");
+            Assert.AreEqual(default(Color32), paper[24 * 96 + 48], "Unseen road");
+            Assert.AreEqual(paper[47 * 96 + 15], paper[47 * 96 + 14], "An actor must leave the land ink unchanged.");
+        }
+
         [TestCase(1920, 1080, true)]
         [TestCase(3840, 2160, true)]
         [TestCase(1024, 768, true)]

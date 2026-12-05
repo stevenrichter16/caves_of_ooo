@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
             public Row(string key, string what) { Key = key; What = what; }
         }
 
-        private const string MapLegend = "The regional chart joins the surface chunks of your region. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Up to three terrain marks summarize each chunk. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. The marks describe the whole cell. Find the banks, paths and rows on foot.";
+        private const string MapLegend = "The regional chart joins the surface chunks of your region. Brighter ground traces the terrain you have explored. The darker hatching is uncharted. Each chunk shows up to three terrain marks. Waves mark a river, reeds wetland, a pine woodland, furrows fields, twin tracks a road, and stepping stones a ford. Look lists all major terrain, even when a mark has no room. A few trees or crop rows can grow outside a woodland or field. The marks describe the whole cell. Find the banks, paths and rows on foot.";
         private const string WalkMap = "Amber = you. Arrows move.\n[> / Shift+.] Enter your cell\n";
         private const string ReadMap = "Up to 3 marks. [L] All terrain";
         private const string CursorMap = "Arrows: cyan cursor. Amber: you.\n[Esc] Travel    [F1] Look help\n";

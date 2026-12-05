@@ -465,7 +465,7 @@ namespace CavesOfOoo.Rendering
                 {
                     _regionHintBody = hint;
                     _regionHintBiome = biome;
-                    _regionHint = WorldMapZoneBuilder.GetBiomeRender(biome).displayName + " · region\n" + hint;
+                    _regionHint = "Region / " + WorldMapZoneBuilder.GetBiomeRender(biome).displayName + "\n" + hint;
                 }
                 return _regionHint;
             }

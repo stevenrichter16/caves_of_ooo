@@ -83,7 +83,7 @@ namespace CavesOfOoo.Rendering
 
         internal bool IncludesChartCell(int zoneX, int zoneY)
         {
-            if (MapOverview || !IsRegionalMap) return true;
+            if (Player == null || MapOverview || !IsRegionalMap) return true;
             var map = WorldLocationContext.For(CurrentZone).WorldMap;
             var focus = CurrentZone.GetEntityCell(Player);
             if (focus == null) return true;

@@ -268,23 +268,7 @@ namespace CavesOfOoo.Rendering
                     }
                     pixels[y * TileWidth + x] = x < 2 || y < 2 ? ruling : hatchInk ? grain : fill;
                 }
-            if (surface != null)
-            {
-                for (int y = 0; y < Zone.Height; y++)
-                    for (int x = 0; x < Zone.Width; x++)
-                    {
-                        var cell = surface.GetCell(x, y);
-                        if (!cell.Explored) continue;
-                        Color32 ink = SurfaceInk(cell, fill);
-                        // Each of the 80 × 25 samples owns a rectangle; no local
-                        // tile is skipped, including both sides of a shared edge.
-                        int top = TileHeight - y * TileHeight / Zone.Height;
-                        int bottom = TileHeight - (y + 1) * TileHeight / Zone.Height;
-                        for (int row = bottom; row < top; row++)
-                            for (int col = x * TileWidth / Zone.Width; col < (x + 1) * TileWidth / Zone.Width; col++)
-                                pixels[row * TileWidth + col] = ink;
-                    }
-            }
+            if (surface != null) DrawExploredSurface(pixels, surface, fill);
             if (village)
             {
                 // A lit gable behind the public village glyph remains readable on
@@ -305,6 +289,24 @@ namespace CavesOfOoo.Rendering
                             }
             }
             return MakeTile(pixels);
+        }
+
+        private static void DrawExploredSurface(Color32[] pixels, Zone surface, Color32 fill)
+        {
+            for (int y = 0; y < Zone.Height; y++)
+                for (int x = 0; x < Zone.Width; x++)
+                {
+                    var cell = surface.GetCell(x, y);
+                    if (!cell.Explored) continue;
+                    Color32 ink = SurfaceInk(cell, fill);
+                    // Each of the 80 × 25 samples owns a rectangle; no local
+                    // tile is skipped, including both sides of a shared edge.
+                    int top = TileHeight - y * TileHeight / Zone.Height;
+                    int bottom = TileHeight - (y + 1) * TileHeight / Zone.Height;
+                    for (int row = bottom; row < top; row++)
+                        for (int col = x * TileWidth / Zone.Width; col < (x + 1) * TileWidth / Zone.Width; col++)
+                            pixels[row * TileWidth + col] = ink;
+                }
         }
 
         private static Color32 SurfaceInk(Cell cell, Color32 land)
