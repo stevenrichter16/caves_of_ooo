@@ -5,6 +5,8 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
+    public enum WorldChartView { Region, DetailedOverworld, CompactOverworld }
+
     /// <summary>
     /// Zoomed-in camera that follows the player within a zone.
     /// Clamps to zone bounds so no area outside the zone is visible.
@@ -75,7 +77,8 @@ namespace CavesOfOoo.Rendering
 
         public bool IsRegionalMap => CurrentZone?.ZoneID == WorldMap.WorldMapZoneID
             && WorldLocationContext.For(CurrentZone)?.WorldMap != null;
-        public bool MapOverview { get; private set; }
+        public WorldChartView ChartView { get; private set; } = WorldChartView.Region;
+        public bool MapOverview => ChartView == WorldChartView.CompactOverworld;
 
         private WorldMap _sheetWorld;
         private BiomeType _sheetBiome;
@@ -83,7 +86,7 @@ namespace CavesOfOoo.Rendering
 
         internal bool IncludesChartCell(int zoneX, int zoneY)
         {
-            if (Player == null || MapOverview || !IsRegionalMap) return true;
+            if (Player == null || ChartView != WorldChartView.Region || !IsRegionalMap) return true;
             var map = WorldLocationContext.For(CurrentZone).WorldMap;
             var focus = CurrentZone.GetEntityCell(Player);
             if (focus == null) return true;
@@ -125,9 +128,19 @@ namespace CavesOfOoo.Rendering
 
         public void ToggleMapOverview()
         {
-            if (!IsRegionalMap) return;
+            SetChartView(MapOverview ? WorldChartView.Region : WorldChartView.CompactOverworld);
+        }
+
+        public void ToggleDetailedOverworld()
+        {
+            SetChartView(ChartView == WorldChartView.DetailedOverworld ? WorldChartView.Region : WorldChartView.DetailedOverworld);
+        }
+
+        private void SetChartView(WorldChartView view)
+        {
+            if (!IsRegionalMap || ChartView == view) return;
             _regionalPointerAnchor = null;
-            MapOverview = !MapOverview;
+            ChartView = view;
             MapPresentationChanged?.Invoke();
             SnapToPlayer();
         }
@@ -138,10 +151,10 @@ namespace CavesOfOoo.Rendering
             if (_paused || CurrentZone == null || Player == null) return;
             if (IsRegionalMap)
             {
-                _regionalPointerAnchor = null;
-                MapOverview = !zoomIn;
-                MapPresentationChanged?.Invoke();
-                SnapToPlayer();
+                if (zoomIn)
+                    SetChartView(MapOverview ? WorldChartView.DetailedOverworld : WorldChartView.Region);
+                else
+                    SetChartView(ChartView == WorldChartView.Region ? WorldChartView.DetailedOverworld : WorldChartView.CompactOverworld);
                 return;
             }
             SnapToPlayer();
@@ -334,7 +347,7 @@ namespace CavesOfOoo.Rendering
         {
             // Moving the mouse across a chart must not move the paper underneath
             // it. Keyboard inspection and travel center their own region.
-            if (pointerSelection && IsRegionalMap && !MapOverview && HasOverrideTarget)
+            if (pointerSelection && IsRegionalMap && ChartView == WorldChartView.Region && HasOverrideTarget)
                 _regionalPointerAnchor ??= OverrideZoneCell;
             else
                 _regionalPointerAnchor = null;
@@ -559,7 +572,7 @@ namespace CavesOfOoo.Rendering
             float width = (se.x - nw.x) / (WorldMap.Width - 1);
             float height = (nw.y - se.y) / (WorldMap.Height - 1);
             float aspect = Mathf.Max(.1f, _camera.aspect);
-            if (MapOverview)
+            if (ChartView != WorldChartView.Region)
             {
                 _camera.orthographicSize = .5f * Mathf.Max((WorldMap.Height + .5f) * height,
                     (WorldMap.Width + .5f) * width / aspect);

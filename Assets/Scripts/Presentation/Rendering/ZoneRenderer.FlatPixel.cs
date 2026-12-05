@@ -69,12 +69,19 @@ namespace CavesOfOoo.Rendering
         public void BindFlatPixelCamera(CameraFollow follow)
         {
             if (_flatCamera == follow && _flatProjection != null) return;
-            if (_flatCamera != null) _flatCamera.MapPresentationChanged -= SyncFlatPixelMode;
+            if (_flatCamera != null) _flatCamera.MapPresentationChanged -= OnChartViewChanged;
             _flatProjection?.Dispose();
             _flatProjection = null;
             _flatCamera = follow;
             _mapFollow = follow;
-            if (_flatCamera != null) _flatCamera.MapPresentationChanged += SyncFlatPixelMode;
+            if (_flatCamera != null) _flatCamera.MapPresentationChanged += OnChartViewChanged;
+            SyncFlatPixelMode();
+        }
+
+        private void OnChartViewChanged()
+        {
+            // Region and detailed overworld share grid metrics but draw different sheets.
+            _fullDirty = true;
             SyncFlatPixelMode();
         }
 

@@ -101,6 +101,8 @@ namespace CavesOfOoo.Tests
             string guide = ControlsReference.BuildReaderText();
             StringAssert.Contains("up to three terrain marks", guide);
             StringAssert.Contains("Look lists all major terrain", guide);
+            StringAssert.Contains("Shift+V", guide);
+            StringAssert.Contains("whole overworld", guide);
             StringAssert.Contains("crop rows", guide);
         }
 

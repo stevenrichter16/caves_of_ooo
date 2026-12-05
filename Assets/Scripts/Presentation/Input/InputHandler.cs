@@ -455,10 +455,10 @@ namespace CavesOfOoo.Rendering
             if (Core.WorldMap.IsWorldMapZoneID(zone.ZoneID))
             {
                 var map = WorldLocationContext.For(zone)?.WorldMap;
-                bool overview = CameraFollow?.MapOverview == true;
-                string hint = ControlsReference.ChartHint(looking, overview, controller, (map?.SpreadGeographyVersion ?? 0) > 0);
+                var chart = CameraFollow?.ChartView ?? WorldChartView.Region;
+                string hint = ControlsReference.ChartHint(looking, chart, controller, (map?.SpreadGeographyVersion ?? 0) > 0);
                 var traveler = zone.GetEntityCell(actor);
-                if (overview || map == null || traveler == null) return hint;
+                if (chart != WorldChartView.Region || map == null || traveler == null) return hint;
                 var (wx, wy) = Core.WorldMap.ZoneCellToWorldCell(traveler.X, traveler.Y);
                 var biome = map.GetBiome(wx, wy);
                 if (hint != _regionHintBody || biome != _regionHintBiome)
@@ -620,7 +620,10 @@ namespace CavesOfOoo.Rendering
                 && _pauseMenuUI?.IsOpen != true && CameraFollow != null
                 && CameraFollow.IsRegionalMap && InputHelper.GetKeyboardKeyDown(KeyCode.V))
             {
-                CameraFollow.ToggleMapOverview();
+                if (InputHelper.GetKeyboardKey(KeyCode.LeftShift) || InputHelper.GetKeyboardKey(KeyCode.RightShift))
+                    CameraFollow.ToggleDetailedOverworld();
+                else
+                    CameraFollow.ToggleMapOverview();
                 KeepLookOnChart();
                 return;
             }

@@ -50,7 +50,7 @@ namespace CavesOfOoo.Rendering
         private readonly Tilemap outsideRegion;
         private readonly Dictionary<(Zone, bool), Tile> exploredGrounds = new Dictionary<(Zone, bool), Tile>();
         private WorldMap sheetWorld;
-        private BiomeType sheetBiome;
+        private BiomeType? sheetBiome;
         private Vector3 sheetPitch;
         private Tile margin;
         private SpriteRenderer traveler;
@@ -90,13 +90,13 @@ namespace CavesOfOoo.Rendering
             if (outsideRegion.gameObject.activeSelf != visible) outsideRegion.gameObject.SetActive(visible);
         }
 
-        public void Paint(Zone zone, WorldMap map, Entity player)
+        public void Paint(Zone zone, WorldMap map, Entity player, bool wholeWorld)
         {
             var occupied = player == null ? null : zone.GetEntityCell(player);
             if (occupied == null) return;
             var (px, py) = WorldMap.ZoneCellToWorldCell(occupied.X, occupied.Y);
             if (px < 0) return;
-            var region = map.GetBiome(px, py);
+            BiomeType? region = wholeWorld ? (BiomeType?)null : map.GetBiome(px, py);
             var manager = WorldLocationContext.For(zone);
             layer.ClearAllTiles();
             paper.ClearAllTiles();
@@ -114,15 +114,16 @@ namespace CavesOfOoo.Rendering
                 {
                     var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
                     var cell = zone.GetCell(x, y);
-                    if (map.GetBiome(wx, wy) != region || cell?.IsVisible != true || !cell.Explored) continue;
+                    if (cell?.IsVisible != true || !cell.Explored) continue;
                     var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
                     var biome = map.GetBiome(wx, wy);
+                    if (region.HasValue && region.Value != biome) continue;
                     int variant = (wx + 3 * wy) & 1;
                     bool village = DisclosedVillage(cell, map, wx, wy);
                     var key = (biome, variant, village);
                     if (!grounds.TryGetValue(key, out var ground))
                         grounds.Add(key, ground = MakePaper(biome, variant, village));
-                    if (manager.CachedZones.TryGetValue(WorldMap.ToZoneID(wx, wy, 0), out var surface))
+                    if (!wholeWorld && manager.CachedZones.TryGetValue(WorldMap.ToZoneID(wx, wy, 0), out var surface))
                     {
                         var surveyed = (surface, village);
                         if (!exploredGrounds.TryGetValue(surveyed, out var drawing))
@@ -140,7 +141,7 @@ namespace CavesOfOoo.Rendering
                 }
         }
 
-        private void PaintMargin(WorldMap map, BiomeType biome, Matrix4x4 scale)
+        private void PaintMargin(WorldMap map, BiomeType? biome, Matrix4x4 scale)
         {
             if (margin == null)
             {
@@ -153,7 +154,7 @@ namespace CavesOfOoo.Rendering
                 for (int x = 0; x < Zone.Width; x++)
                 {
                     var (wx, wy) = WorldMap.ZoneCellToWorldCell(x, y);
-                    if (wx >= 0 && map.GetBiome(wx, wy) == biome) continue;
+                    if (wx >= 0 && (!biome.HasValue || map.GetBiome(wx, wy) == biome.Value)) continue;
                     var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
                     outsideRegion.SetTile(pos, margin);
                     outsideRegion.SetTransformMatrix(pos, scale);
@@ -187,8 +188,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             var (wx, wy) = WorldMap.ZoneCellToWorldCell(cell.X, cell.Y);
-            if (wx >= 0 && sheetWorld != null && sheetWorld.GetBiome(wx, wy) != sheetBiome)
-                Paint(zone, sheetWorld, player);
+            if (wx >= 0 && sheetWorld != null && sheetBiome.HasValue && sheetWorld.GetBiome(wx, wy) != sheetBiome.Value)
+                Paint(zone, sheetWorld, player, wholeWorld: false);
             if (traveler == null)
             {
                 var go = new GameObject("Traveler cell");
