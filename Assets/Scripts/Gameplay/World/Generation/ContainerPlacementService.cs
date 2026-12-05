@@ -140,7 +140,13 @@ namespace CavesOfOoo.Core
         public static int Populate(Zone zone, BiomeType biome, int tier,
             ZoneKind kind, System.Random rng, List<Entity> placedOwners = null)
         {
-            if (zone == null || Factory == null || rng == null) return 0;
+            return Populate(zone, Factory, biome, tier, kind, rng, placedOwners);
+        }
+
+        internal static int Populate(Zone zone, EntityFactory factory, BiomeType biome, int tier,
+            ZoneKind kind, System.Random rng, List<Entity> placedOwners)
+        {
+            if (zone == null || factory == null || rng == null) return 0;
 
             int budget = ComputeBudget(kind, tier, rng);
             if (budget <= 0) return 0;
@@ -173,9 +179,9 @@ namespace CavesOfOoo.Core
 
                 // Like LootStocker: a factory without this container (a partial
                 // test or tool world) skips it instead of logging an error per try.
-                if (!Factory.Blueprints.ContainsKey(blueprint)) continue;
+                if (!factory.Blueprints.ContainsKey(blueprint)) continue;
                 Entity container;
-                try { container = Factory.CreateEntity(blueprint); }
+                try { container = factory.CreateEntity(blueprint); }
                 catch (System.Exception) { continue; }
                 if (container == null) continue;
 
@@ -186,14 +192,14 @@ namespace CavesOfOoo.Core
                 // A mimic is stocked from the table it's imitating —
                 // the reward for killing it matches the bait.
                 string table = kindPick.TablePrefix + ClampTableTier(tier);
-                int stocked = LootStocker.StockContainer(container, table, Factory, rng);
+                int stocked = LootStocker.StockContainer(container, table, factory, rng);
 
                 // Every entry in the low-tier tables is chance-gated, so
                 // roughly one container in five rolled up EMPTY in the
                 // live sweep. An empty chest is worse than no chest: it
                 // spends the player's walk and their expectation. Floor
                 // it with pocket change.
-                if (stocked == 0) StockFallback(container, tier, rng);
+                if (stocked == 0) StockFallback(container, factory, tier, rng);
                 // Capture only this invocation's still-present exact product,
                 // after both table and fallback stock have completed.
                 if (placedOwners != null && container.BlueprintName == blueprint && zone.GetEntityCell(container) == cell)
@@ -222,15 +228,15 @@ namespace CavesOfOoo.Core
         /// table rolled nothing at all — every entry in the low-tier
         /// tables is chance-gated, so empties are otherwise common.
         /// </summary>
-        private static void StockFallback(Entity container, int tier, System.Random rng)
+        private static void StockFallback(Entity container, EntityFactory factory, int tier, System.Random rng)
         {
             var cp = container.GetPart<ContainerPart>();
-            if (cp == null || Factory == null) return;
+            if (cp == null || factory == null) return;
             int coins = 1 + rng.Next(2 + tier * 2);
             for (int i = 0; i < coins; i++)
             {
                 Entity coin;
-                try { coin = Factory.CreateEntity("GoldCoin"); }
+                try { coin = factory.CreateEntity("GoldCoin"); }
                 catch (System.Exception) { return; }
                 if (coin == null || !cp.AddItem(coin)) return;
             }

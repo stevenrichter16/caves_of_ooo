@@ -240,6 +240,31 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GeneratingAZoneUsesItsOwnAllocatorForContainersAndStock()
+        {
+            var room = MakeRoom();
+            var otherWorld = new EntityFactory();
+            otherWorld.LoadBlueprints(Blueprints);
+            ContainerPlacementService.Factory = otherWorld;
+            var builder = new ContainerBuilder(BiomeType.Cave, 2, Kind.Underground) { CaptureSourceReceipts = true };
+            Assert.True(builder.BuildZone(room, _factory, new System.Random(21)));
+            var receipt = builder.SourceReceipt;
+            Assert.AreSame(_factory, receipt.Factory);
+            Assert.IsNotEmpty(receipt.Owners);
+            var ids = new HashSet<string>();
+            foreach (var owner in room.GetReadOnlyEntities())
+            {
+                Assert.True(ids.Add(owner.ID), "Duplicate surface owner ID " + owner.ID);
+                var inventory = owner.GetPart<ContainerPart>();
+                if (inventory == null) continue;
+                Assert.IsNotEmpty(inventory.Contents);
+                foreach (var item in inventory.Contents)
+                    Assert.True(ids.Add(item.ID), "Duplicate contained item ID " + item.ID);
+            }
+            Assert.AreEqual("1", otherWorld.CreateEntity("Floor").ID, "The live world's allocator must stay available.");
+        }
+
+        [Test]
         public void Populate_IsDeterministicForAGivenSeed()
         {
             // Same seed -> same world. Non-negotiable for a game with
