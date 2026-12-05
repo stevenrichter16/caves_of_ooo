@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
