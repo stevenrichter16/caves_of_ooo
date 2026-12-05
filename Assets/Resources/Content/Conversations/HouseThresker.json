@@ -21,11 +21,22 @@
               "Target": "PetraHope"
             },
             {
+              "Text": "Maren showed me one paid salt dispatch. That's all I saw.",
+              "Target": "CorvinOneDispatch",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "unreported" }],
+              "Actions": [{ "Key": "ReportHouseSaltTally", "Value": "" }]
+            },
+            {
+              "Text": "What do you make of that one dispatch?",
+              "Target": "CorvinOneDispatch",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "reported" }]
+            },
+            {
               "Text": "I've found something you should see.",
               "Target": "LedgerReveal",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",        "Value": "Thresker:corvin:salt_stores_intact" }
+                { "Key": "IfPathTaken",           "Value": "Thresker:SennaLedger:LedgerRevealed" }
               ]
             },
             {
@@ -154,6 +165,11 @@
           ]
         },
         {
+          "ID": "CorvinOneDispatch",
+          "Text": "Corvin draws a single knot in the loose thread. 'One load, paid for. That gives me a question I can put to her: what did the money buy?' He leaves the knot where he can feel it with his thumb. 'You did right to tell me how much you saw.'",
+          "Choices": [{ "Text": "Leave him with the question.", "Target": "End" }]
+        },
+        {
           "ID": "LedgerReveal",
           "Text": "Corvin stares at the ledger for a long time. 'This is Senna's hand. And these numbers...' He sets it down carefully, as if it might break. 'Maren has been selling our stocks.'",
           "Choices": [
@@ -220,10 +236,10 @@
         },
         {
           "ID": "AldricClue",
-          "Text": "'He kept records. Senna — my aunt, she died on the road two years ago — she kept them after him. But they're locked in Maren's workroom now. Maren said she'd catalog them. That was eight months ago.'",
+          "Text": "'He kept records. Senna — my aunt, she died on the road two years ago — she kept them after him. Maren took charge of the books eight months ago. I haven't seen them since. I wish I'd asked Senna to teach me her marks while she was here.'",
           "Choices": [
             {
-              "Text": "That's worth looking into.",
+              "Text": "You remember more of Senna than her figures.",
               "Target": "Start",
               "Actions": [{ "Key": "AddMessage", "Value": "Petra gives you a careful look, as if deciding whether to hope." }]
             },
@@ -321,6 +337,21 @@
             {
               "Text": "You seem busy.",
               "Target": "MarenBusy"
+            },
+            {
+              "Text": "Did house salt go up the upland road? I'd like to check one shipment.",
+              "Target": "MarenTallyOffer",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "heard" }]
+            },
+            {
+              "Text": "May I still read the dispatch?",
+              "Target": "MarenTallyOffer",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "offered" }]
+            },
+            {
+              "Text": "I saw the paid mark. What did that load buy?",
+              "Target": "MarenTallyBread",
+              "Predicates": [{ "Key": "IfHouseSaltAccount", "Value": "read" }]
             },
             {
               "Text": "I know about the salt diversion.",
@@ -499,6 +530,26 @@
           ]
         },
         {
+          "ID": "MarenTallyOffer",
+          "Text": "Maren slips a narrow tally from the fold of cloth. 'I can show you what went out on one cart. How much is left in the house is another question.' Her thumb stays on the end of the strip. 'I'll hold it for you.'",
+          "Choices": [
+            {
+              "Text": "Hold it open. I'd like to read it.",
+              "Target": "End",
+              "Actions": [
+                { "Key": "OfferHouseSaltTally", "Value": "" },
+                { "Key": "AddMessage", "Value": "Maren holds out the tally. Interact with her to read the dispatch." }
+              ]
+            },
+            { "Text": "Fold it away. That's enough for now.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "MarenTallyBread",
+          "Text": "'Meal first. Lamp oil with what was left.' Maren runs her thumb along the fold. 'Corvin will want to know why I sold it. If you tell him about that load, tell him to ask me.'",
+          "Choices": [{ "Text": "I'll decide what to tell him.", "Target": "End" }]
+        },
+        {
           "ID": "MarenConfronted",
           "Text": "The cloth goes still in her hands. 'Who told you.' Not a question — a reckoning.",
           "Choices": [
@@ -637,13 +688,13 @@
         },
         {
           "ID": "HoltBreaks",
-          "Text": "'The salt stores aren't empty.' He says it quickly, like pulling a splinter. 'They're in the lower cellar, behind the grain. Full crates. Maren's been moving them out at night — selling them to a merchant from the upland route. Three seasons. Ask for Maren, the cloth merchant. She's always measuring and folding it.' He exhales. 'There. It's said.'",
+          "Text": "'I counted full crates in the lower cellar once, behind the grain. Three seasons ago.' He rubs salt from a seam in an empty sack. 'I haven't counted them since. I saw a load go up the upland road for Maren. Ask the cloth merchant what she sent. Leave my name out of it.' He exhales. 'There. It's said.'",
           "WitnessLead": {
             "DetailLevel": 3,
             "NpcId": "maren",
             "Name": "Maren",
             "Description": "cloth merchant",
-            "Note": "Holt said full salt crates were hidden behind the grain in the lower cellar. He said Maren, the cloth merchant, sells the salt on the upland route. I can ask someone here where to find her."
+            "Note": "Holt last counted full crates in the lower cellar three seasons ago. He says Maren, the cloth merchant, sells house salt on the upland route. I can ask her about a dispatch, or ask someone here where to find her."
           },
           "Choices": [
             {
@@ -652,17 +703,17 @@
               "Actions": [
                 { "Key": "RevealWitnessFact",    "Value": "Thresker:corvin:salt_stores_intact" },
                 { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:HoltConfides" },
-                { "Key": "AddMessage",           "Value": "You now know the salt stores are intact." }
+                { "Key": "AddMessage",           "Value": "You heard Holt's account of the salt dispatch." }
               ]
             }
           ]
         },
         {
           "ID": "HoltAfter",
-          "Text": "'Courage.' He almost laughs. 'Ask me again in a week whether it was worth it.' But his shoulders are less rigid. 'There's a key to Maren's workroom in the lining of the old traveling satchel on the peg inside. Senna's satchel. In case that's useful.'",
+          "Text": "'Courage.' He almost laughs. 'Ask me again in a week whether it was worth it.' But his shoulders are less rigid. 'She keeps the cart tallies herself. Ask her to show you what went out. She can speak for her own figures.'",
           "Choices": [
             {
-              "Text": "It might be. Thank you.",
+              "Text": "I'll bear that in mind. Thank you.",
               "Target": "End",
               "Actions": [{ "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }]
             }

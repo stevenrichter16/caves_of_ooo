@@ -83,6 +83,7 @@ namespace CavesOfOoo.Core
 
         private static void RegisterDefaults()
         {
+            Register("IfHouseSaltAccount", HouseWitnessNotes.HasSaltAccountState);
             Register("IfFoundingBloom", (speaker, listener, arg) => FoundingPlumePart.HasBloom(listener));
             Register("IfCanOfferFoundingStone", (speaker, listener, arg) => FoundingTrustService.CanOffer(listener, speaker));
             // Location check — is the player currently in zone `arg`

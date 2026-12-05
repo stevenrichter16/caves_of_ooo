@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
@@ -10,7 +11,7 @@ namespace CavesOfOoo.Core
     /// Tags set on Initialize() are readable by the existing IfSpeakerHaveTag predicate,
     /// making drama-role-gated conversation nodes work without new predicates.
     /// </summary>
-    public class HouseDramaPart : Part
+    public class HouseDramaPart : Part, IInventoryActionReceiptOwner
     {
         public override string Name => "HouseDrama";
 
@@ -27,6 +28,9 @@ namespace CavesOfOoo.Core
         /// <summary>NPC ID — matches the Id field in NpcRoleData in the drama JSON.</summary>
         public string NpcId;
 
+        private const string ReadTally = "ReadOfferedHouseTally";
+        public bool OwnsInventoryReceipt(string command) => command == ReadTally;
+
         internal const string HomeProperty = "HouseDramaHomeZone";
         // Unlike a tile or a recent sound, both of these properties are written at settlement creation.
         internal string HomeZone => ParentEntity?.GetProperty(HomeProperty) ?? ParentEntity?.GetProperty("SettlementId");
@@ -40,6 +44,9 @@ namespace CavesOfOoo.Core
 
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == "GetInventoryActions" || (e.ID == "InventoryAction" && e.GetStringParameter("Command") == ReadTally))
+                return HandleOfferedTally(e);
+
             if (e.ID == "BeforeMove" && e.GetParameter<Entity>("Actor") == ParentEntity)
             {
                 observedFrom = observedTo = null;
@@ -79,6 +86,33 @@ namespace CavesOfOoo.Core
                 observers?.Clear();
             }
             return true;
+        }
+
+        private bool HandleOfferedTally(GameEvent e)
+        {
+            var reader = e.GetParameter<Entity>("Actor");
+            var merchant = ParentEntity;
+            var zone = e.GetParameter<Zone>("Zone") ?? reader?.SpatialZone;
+            var cell = e.GetParameter<Cell>("WorldMenuCell") ?? zone?.GetEntityCell(merchant);
+            bool CanRead() => cell != null && merchant?.GetPart<HouseDramaPart>() == this
+                && zone?.GetEntityCell(merchant) == cell
+                && HouseWitnessNotes.CanReadSaltTally(reader, merchant, zone);
+            if (!CanRead()) return true;
+
+            if (e.ID == "GetInventoryActions")
+            {
+                e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint(ReadTally,
+                    "read the offered dispatch tally", ReadTally, "Read the entry Maren is holding open.", 'r', 15,
+                    false, ActionTime.Free).AtVisibleEntity(zone, merchant);
+                return true;
+            }
+
+            var transaction = e.GetParameter<InventoryTransaction>("InventoryTransaction");
+            if (transaction == null || !transaction.TryClaim(merchant, reader, ReadTally)) return true;
+            transaction.BeforeCommit(CanRead);
+            transaction.AfterCommit(() => HouseWitnessNotes.TryReadSaltTally(reader, merchant, zone));
+            e.Handled = true;
+            return false;
         }
 
         private bool VisiblePersonAt(Cell cell)
