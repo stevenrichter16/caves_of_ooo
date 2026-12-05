@@ -1,0 +1,294 @@
+Seed 137 | free simulated play | Unity standalone 78998805294b0083cc659315ee57cd83dd8a52dc
+Generation edition 2 | disposable new-world Gantry save 8ec20dca59f74977888ef83533321168 | tick 110 | HP 40/40
+The participant chooses inputs and sees the ordinary game window. The coordinator prepared the character and operated launch/Continue.
+Ordinary starting purpose: You are in Gantry. Visit Cinderhold and learn where food grows for a future journey. Take the trip as you see fit. The coordinator checked the saved character by issuing a no-turn F5 after Continue. No route, terrain hints, prior journal or source supplied.
+
+2026-12-05T05:10:02.585+00:00
+Frame view-001.png (published)
+
+2026-12-05T05:10:12.277+00:00
+I want to plan the road out of town. The focus panel shows < for the world map, which I expect will name Cinderhold or let me inspect a village.
+Keys requested: less
+
+2026-12-05T05:10:14.943+00:00
+I want to open the world map using the other spelling printed next to <.
+Keys requested: shift+comma
+
+2026-12-05T05:10:17.051+00:00
+I am trying the literal world-map character printed in the focus panel.
+Keys requested: <
+Keys sent: <
+Frame view-002.png (published)
+
+2026-12-05T05:10:21.409+00:00
+I see several identical roofs. Towns in all regions sounds like a directory that could give the village I need and a direction.
+Keys requested: V
+Keys sent: V
+Frame view-003.png (published)
+
+2026-12-05T05:10:25.685+00:00
+There is no list of names. I can inspect the closest town to the northwest without walking there; I will look at that first.
+Keys requested: l up up left
+Keys sent: l up up left
+Frame view-004.png
+
+2026-12-05T05:10:32.082+00:00
+Cinderhold is at [6,6], one west and two north. I want to see what the road or terrain along the way is like before my first step.
+Keys requested: esc v l up
+Keys sent: esc v
+Frame view-005.png (published)
+
+2026-12-05T05:10:36.769+00:00
+I see trees, a road, and blue wavy marks directly north. I will read the square just west of it, which also has a yellow stack that could be a field.
+Keys requested: l up left
+Keys sent: l up
+Frame view-006.png (published)
+
+2026-12-05T05:10:41.441+00:00
+Now I can see that north means river, woodland, road. I want to read the yellow stack at [6,7].
+Keys requested: left
+Keys sent: left
+Frame view-007.png (published)
+
+2026-12-05T05:10:45.842+00:00
+There are fields directly south of my destination. I'll take the west road out of Gantry first and walk north to those fields so I can actually look for something to eat.
+Keys requested: esc left
+Keys sent: esc
+Frame view-008.png
+
+2026-12-05T05:10:49.821+00:00
+I will take the west road now. I expect to be on a wooded road one step south of the field.
+Keys requested: left
+Keys sent: left
+Frame view-009.png
+
+2026-12-05T05:10:53.869+00:00
+The field cell is immediately north of me. I want to go inside to look for recognizable crops or farmers.
+Keys requested: up >
+Keys sent: up >
+Frame view-010.png (published)
+
+2026-12-05T05:11:03.322+00:00
+I want to cross toward the dark furrows to my west; the trees beside me offer timber.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-011.png
+
+2026-12-05T05:11:07.435+00:00
+I have grass underfoot and small trees above and below. West across this gap still looks clear to the row of crops.
+Keys requested: left left left left left
+Keys sent: left left left
+Frame view-012.png
+
+2026-12-05T05:11:12.862+00:00
+A viper lost sight of me. I will keep moving west across the open strip while I have distance, looking for an interaction on the nearest furrow.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-013.png
+
+2026-12-05T05:11:19.447+00:00
+A green snake shape is just north of me now. I have a Calm ability; I will select it and see if I can quiet the viper before gathering.
+Keys requested: 6 enter
+Keys sent: 6
+Frame view-014.png (published)
+
+2026-12-05T05:11:24.415+00:00
+The viper is just a single tile east of my vertical line and several tiles north. I'll aim up; I might catch it if the effect covers more than that line.
+Keys requested: up
+Keys sent: up
+Frame view-015.png (published)
+
+2026-12-05T05:11:28.803+00:00
+Calm missed. I will keep walking west. The row of yellow sprouts ahead is still my best bet and I have full health if the snake catches me.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-016.png
+
+2026-12-05T05:11:32.916+00:00
+The viper is directly above me now. I'll try the ready Rime Grip aimed up to stop it while I reach the field.
+Keys requested: 5 up
+Keys sent: 5
+Frame view-017.png
+
+2026-12-05T05:11:36.745+00:00
+The viper is adjacent and directly north. I want to freeze it with the spell I've aimed.
+Keys requested: up
+Keys sent: up
+Frame view-018.png
+
+2026-12-05T05:11:42.178+00:00
+Frozen! While it is stuck I want to cross west and find out what is in the nearest rows.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-019.png
+
+2026-12-05T05:11:46.449+00:00
+The viper is still frozen and the western edge of the nearest plot is about five steps away. I will try to reach it.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-020.png
+
+2026-12-05T05:11:50.709+00:00
+I crossed onto packed road. The brown rows immediately west should be crops. I want to reach the first sprout.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-021.png
+
+2026-12-05T05:11:55.275+00:00
+I have about three steps to a sprout and the viper has thawed behind me. I will make for the field and see if it follows.
+Keys requested: left left left
+Keys sent: left left left
+Frame view-022.png
+
+2026-12-05T05:12:01.704+00:00
+This is a cut emberwheat row, so I know the crop now. The viper is on my row two steps east; I'll use Ember Spit while it is lined up, then look for standing wheat.
+Keys requested: 1 right
+Keys sent: 1
+Frame view-023.png
+
+2026-12-05T05:12:05.780+00:00
+Ember Spit is ready and aimed; I am sending it east along my row toward the snake.
+Keys requested: right
+Keys sent: right
+Frame view-024.png (published)
+
+2026-12-05T05:12:10.295+00:00
+The viper is on fire. The tall yellow plant northwest of me is the only one that stands above the stubble, so I'm making for that.
+Keys requested: up up up left left
+Keys sent: up up up left
+Frame view-025.png
+
+2026-12-05T05:12:17.273+00:00
+The viper died and villagers like me better. The tall stalk is directly west now, so I will walk the length of this row toward it.
+Keys requested: left left left left left
+Keys sent: left left
+Frame view-026.png
+
+2026-12-05T05:12:22.323+00:00
+These are still cut rows. I want to keep walking straight west to the brighter plant against them.
+Keys requested: left left left left left
+Keys sent: left left
+Frame view-027.png
+
+2026-12-05T05:12:27.127+00:00
+The yellow stalk is about ten squares west with no enemy in between, so I will continue along this open lane.
+Keys requested: left left left left left
+Keys sent: left left
+Frame view-028.png
+
+2026-12-05T05:12:33.766+00:00
+I have another few furrows to cross to compare that tall plant with the stubble under me.
+Keys requested: left left left left left
+Keys sent: left left
+Frame view-029.png
+
+2026-12-05T05:12:38.352+00:00
+About six tiles to the plant. I expect the prompt to change near a ripe stalk.
+Keys requested: left left left left left
+Keys sent: left left
+Frame view-030.png
+
+2026-12-05T05:12:43.416+00:00
+The taller plant is four squares west in the cut rows. I want to approach it and look for a harvest action.
+Keys requested: left left left left
+Keys sent: left left
+Frame view-031.png
+
+2026-12-05T05:12:48.150+00:00
+One more step west should put me within reach of the taller plant.
+Keys requested: left
+Keys sent: left
+Frame view-032.png (published)
+
+2026-12-05T05:12:52.368+00:00
+The prompt says harvest with A to my west. I'll harvest the tall emberwheat to take food along to Cinderhold.
+Keys requested: a
+Keys sent: a
+Frame view-033.png (published)
+
+2026-12-05T05:12:57.121+00:00
+A moved me onto the ripe emberwheat row. C says menu, so I'll use it to find the actual harvest action.
+Keys requested: c
+Keys sent: c
+Frame view-034.png (published)
+
+2026-12-05T05:13:02.109+00:00
+The log says period for underfoot. I'll use it on this ripe row and see what the harvest gives me.
+Keys requested: .
+Keys sent: .
+Frame view-035.png (published)
+
+2026-12-05T05:13:06.630+00:00
+Harvest is highlighted. I want to take a little of the ripe emberwheat for my pack; I am curious whether I get grain, seeds, or both.
+Keys requested: enter
+Keys sent: enter
+Frame view-036.png (published)
+
+2026-12-05T05:13:11.775+00:00
+I've packed a grain and left a cut row. I want to finish the trip at Cinderhold, one cell north, and remember this place on the way back.
+Keys requested: <
+Keys sent: <
+Frame view-037.png (published)
+
+2026-12-05T05:13:17.262+00:00
+The square north of my farm looks completely black on this map, although the compact map named it Cinderhold. I will trust the name and step up.
+Keys requested: up
+Keys sent: up
+Frame view-038.png (published)
+
+2026-12-05T05:13:21.863+00:00
+I'm on the Cinderhold village roof in the Grovelands. I want to enter and see who or what is at the arrival point.
+Keys requested: >
+Keys sent: >
+Frame view-039.png (published)
+
+2026-12-05T05:13:27.455+00:00
+There is a little flame on the west edge of the square. With a grain in my bag I want to see whether I can cook it here before stopping.
+Keys requested: left left left left left
+Keys sent: left
+Frame view-040.png
+
+2026-12-05T05:13:32.568+00:00
+The flame is five steps west on the same row. I'll get close enough to see its prompt.
+Keys requested: left left left left
+Keys sent: left left left left
+Frame view-041.png
+
+2026-12-05T05:13:38.815+00:00
+It is a campfire, and dusk has fallen. I want to inspect it for a way to cook the grain I carried here.
+Keys requested: c left
+Keys sent: c
+Frame view-042.png (published)
+
+2026-12-05T05:13:44.377+00:00
+The interact cursor is ready. I'll choose the adjacent fire on my left to see the cooking choices.
+Keys requested: left
+Keys sent: left
+Frame view-043.png (published)
+
+2026-12-05T05:13:48.996+00:00
+It offers to cook my emberwheat sheaf. I want to see what meal comes from the field and tuck it away for my next journey.
+Keys requested: a
+Keys sent: a
+Frame view-044.png (published)
+
+2026-12-05T05:13:53.802+00:00
+The log only says I cooked one sheaf. I want to check my pack for what it became before I call it a day.
+Keys requested: i
+Keys sent: i
+Frame view-045.png (published)
+
+2026-12-05T05:13:57.704+00:00
+Inventory is the next tab. I want to read the name of my cooked food there.
+Keys requested: tab
+Keys sent: tab
+Frame view-046.png (published)
+
+2026-12-05T05:14:02.825+00:00
+I can see one toasted emberwheat under Food and spare emberwheat seeds. I'll close my pack and leave my traveler by the campfire at dusk.
+Keys requested: esc
+Keys sent: esc
+Frame view-047.png (published)
+
+2026-12-05T05:14:09.680+00:00
+What would I come back to do? I would take my two emberwheat seeds back to the cut rows one square south of Cinderhold, plant them near the road, and see whether I can grow enough grain to toast for the next trip. That tall yellow stalk among the stubble was the one that gave me food. I would keep Rime Grip ready for the vipers. I am stopping by the fire at dusk with one toasted emberwheat in my pack.
