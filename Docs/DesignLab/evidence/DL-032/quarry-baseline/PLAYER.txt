@@ -1,0 +1,307 @@
+2026-12-05T18:53:57+00:00 | Directed traveler on an independent copy of Ashbell at turn 370, Cinderhold on the staged signed native standalone, source 313afc2bc2503b9f33ad69dd356c36a98c439859. Native executable SHA-256 3f5da99a732bf09f003bd275eef49d8c89b1a36a72ff5848ac89012bc4755bb1.
+2026-12-05T18:53:57+00:00 | Continue independent fresh profile from DL-025/region-journeys/carrier-replay/scribes-shop/1ed8c1d7000a4a14bad759948c5dd678, turn 370, Overworld.6.6.0. Quick.sav.gz SHA-256 f036f234639fc4d39d5cdb76959451de7bdda4db363d8071a91ca17761d8c8e6; Quick.json SHA-256 e85ea4315d6cc0feddc9f5481611bddbd2992aa1c6414277c2f64ebd0292f113.
+2026-12-05T18:54:02+00:00 | Coordinator Continue from authentic Cinderhold turn 370. Directed purpose, no target NPC or route supplied. | Keys c
+
+2026-12-05T18:54:21+00:00
+Keys: fen
+
+2026-12-05T18:54:24+00:00
+I want to look at Cinderhold and orient myself before asking about the ore.
+Keys: fen
+
+2026-12-05T18:54:26+00:00
+I want to look around before asking anyone about choir-iron.
+Frame: view-001.png
+
+2026-12-05T18:54:42+00:00
+I start healthy on a packed road at [45,15]. The log mentions a mine pump and Maren the cloth merchant.
+The road has several figures and a marked sign. I want the controls for identifying the smith and nearby people.
+Keys: f1
+Frame: view-002.png
+
+2026-12-05T18:54:45+00:00
+The first page shows controller help. I want the keyboard equivalents for examining the map and talking.
+Keys: right
+Frame: view-003.png
+
+2026-12-05T18:54:49+00:00
+Look for the next help page about the keyboard.
+Keys: right
+Frame: view-004.png
+
+2026-12-05T18:54:52+00:00
+Find the shortcut for the visible points of interest. That should help me identify the smith.
+Keys: right
+Frame: view-005.png
+
+2026-12-05T18:54:55+00:00
+Open the quest log to see whether someone has already requested the ore.
+Keys: esc q
+Frame: view-006.png
+
+2026-12-05T18:54:59+00:00
+No quests are open, and the log advises talking to villagers.
+See whether the field notes left by this traveler locate the smith or the mine.
+Keys: tab
+Frame: view-007.png
+
+2026-12-05T18:55:05+00:00
+The only written lead names Maren, a cloth merchant. The anvil looks more promising for finding a smith.
+Go east along the road toward the building in the northeast with an anvil-shaped furnishing.
+Keys: esc right right right right right right right
+Frame: view-008.png
+
+2026-12-05T18:55:11+00:00
+Walk into the open door below the anvil and greet the marked figure just inside.
+Keys: right right right right up up up up up up up c up
+Frame: view-009.png
+
+2026-12-05T18:55:17+00:00
+The anvil and exclamation mark led me directly to a weaponsmith.
+Read Nerrel Driftbent’s regional request before agreeing to it.
+Keys: q
+Frame: view-010.png
+
+2026-12-05T18:55:23+00:00
+Nerrel wants one choir-iron from (5,6), west of Cinderhold (6,6), for 24 drams and one fire clay. Source availability is unknown. Digging local veins costs standing under Choir law. This is the first warning of a cost.
+Check my pack for choir-iron and funds since the smith accepts bought or already-carried ore.
+Keys: i
+Frame: view-011.png
+
+2026-12-05T18:55:26+00:00
+See what is actually in inventory; the first screen is only equipped gear.
+Keys: tab
+Frame: view-012.png
+
+2026-12-05T18:55:33+00:00
+The smith accepts bought ore. I prefer buying it if I can find it for less than the promised 24 drams.
+Accept the request so I can track it while I look for a lawful source. I have 50 drams and no ore or mining equipment.
+Keys: esc c up a
+Frame: view-013.png
+
+2026-12-05T18:55:37+00:00
+Accepting revealed that the marked source is currently available.
+Ask the smith directly whether he knows who sells ore before I enter Choir lands.
+Keys: c up c
+Frame: view-014.png
+
+2026-12-05T18:55:41+00:00
+Check the smith’s own metalworking stock. There is a Trade choice and no question about choir-iron.
+Keys: e
+Frame: view-015.png
+
+2026-12-05T18:55:45+00:00
+Check the end of the stock list. Eighteen of twenty rows are showing.
+Keys: pgdown
+Frame: view-016.png
+
+2026-12-05T18:55:48+00:00
+Inspect the final special-stock row before leaving the store.
+Keys: down
+Frame: view-017.png
+
+2026-12-05T18:55:52+00:00
+The smith sells spikes and tools but no choir-iron among all twenty rows.
+Visit the marked source west of town to see who claims it and whether there is someone who can sell permission or ore.
+Keys: esc <
+Frame: view-018.png
+
+2026-12-05T18:55:56+00:00
+Travel one world square west from (6,6) and enter the marked source.
+Keys: left >
+Frame: view-019.png
+
+2026-12-05T18:56:01+00:00
+Examine the nearest purple marking without disturbing it. It stands out from the rocks.
+Keys: l right right up
+Frame: view-020.png
+
+2026-12-05T18:56:05+00:00
+The purple mark is a blooming body. It is not the ore vein I was looking for.
+Look at one of the gray rock clusters just west of me.
+Keys: left left left left left left left down
+Frame: view-021.png
+
+2026-12-05T18:56:11+00:00
+Look at the brown deposit beside what looks like an anvil. The other clusters have been fungi.
+Keys: left left left left left left up up
+Frame: view-022.png
+
+2026-12-05T18:56:16+00:00
+Identify the anvil-shaped object next to the abandoned warhammer.
+Keys: left
+Frame: view-023.png
+
+2026-12-05T18:56:20+00:00
+Check the accepted request for a more precise direction. I can see fungi and an outdoor anvil but no clear vein.
+Keys: esc q
+Frame: view-024.png
+
+2026-12-05T18:56:24+00:00
+Read the terms in Field Notes as directed by the quest log.
+Keys: tab
+Frame: view-025.png
+
+2026-12-05T18:56:28+00:00
+Find the keyboard control for local points of interest. The field notes specify only the regional square.
+Keys: esc f1 right right right right
+Frame: view-026.png
+
+2026-12-05T18:56:34+00:00
+Inspect the blue formation southeast of my position, which is a different shape from the mushrooms.
+Keys: esc l right right right down down down
+Frame: view-027.png
+
+2026-12-05T18:56:39+00:00
+Identify the small golden mound due south of me. It looks metallic in the grass.
+Keys: left left left down down down down
+Frame: view-028.png
+
+2026-12-05T18:56:45+00:00
+Identify the red cleft east of the arrival spot. I want a recognizable vein before deciding about taking it.
+Keys: right right right up up up up up up up
+Frame: view-029.png
+
+2026-12-05T18:56:52+00:00
+I mistook fungi, a bog, and a basket for potential deposits. The request does not tell me what the vein looks like.
+Look at the lone gray upright figure west of the anvil. If someone lives here I would rather speak with them first.
+Keys: left left left left left left left left left left left left left left left left left left left left left left left left left left left
+Frame: view-030.png
+
+2026-12-05T18:57:04+00:00
+Check that I entered the right regional square. The field is mostly fungus and the only figure I saw is hostile.
+Keys: esc <
+Frame: view-031.png
+
+2026-12-05T18:57:10+00:00
+The map confirms I was at (5,6), the requested source. It identifies it simply as the Grovelands.
+Identify the settlement marker two squares west. It may hold a trader closer to the mine.
+Keys: l left left
+Frame: view-032.png
+
+2026-12-05T18:57:14+00:00
+Go to Morrowfast village (3,6) and ask its traders for choir-iron. It is only two squares from the stated source.
+Keys: esc left left >
+Frame: view-033.png
+
+2026-12-05T18:57:19+00:00
+Speak to the nearest marked villager in the apparent marketplace.
+Keys: left down down down c down
+Frame: view-034.png
+
+2026-12-05T18:57:23+00:00
+Ask Farra Sprig what she knows about the local trade.
+Keys: c
+Frame: view-035.png
+
+2026-12-05T18:57:29+00:00
+Find whether the map names a Choir settlement. Farra is Stillcord watch and is concerned with supper rather than ore.
+Keys: d < v
+Frame: view-036.png
+
+2026-12-05T18:57:33+00:00
+Use Find Town to look for a village named for the Choir or its metalwork.
+Keys: shift+t
+Frame: view-037.png
+
+2026-12-05T18:57:37+00:00
+Read the final five town names, where an entry beginning with 'the' may name the Choir directly.
+Keys: up
+Frame: view-038.png
+
+2026-12-05T18:57:40+00:00
+Scroll to the bottom of the town list. Up stopped at the first row.
+Keys: down down down down down down down down down down down down down down down down
+Frame: view-039.png
+
+2026-12-05T18:57:48+00:00
+Return to Cinderhold and try its market, since none of the seventeen town names tell me where a Choir trader lives.
+Keys: esc v right right right >
+Frame: view-040.png
+
+2026-12-05T18:57:54+00:00
+Read the signpost south-west of the center of Cinderhold for directions to sellers.
+Keys: l left left left left left down down down down enter
+Frame: view-041.png
+
+2026-12-05T18:58:01+00:00
+The sign-shaped mark is a workshop loading verge.
+Close the grass examination and see whether the look cursor stayed put.
+Keys: esc
+Frame: view-042.png
+
+2026-12-05T18:58:05+00:00
+Identify the marked person south of the square before I approach.
+Keys: right right right right right right right right right down
+Frame: view-043.png
+
+2026-12-05T18:58:11+00:00
+Approach the elder for directions to a merchant who handles ore or knows the Choir.
+Keys: esc right right right right down down down down c down
+Frame: view-044.png
+
+2026-12-05T18:58:17+00:00
+See where the elder moved while I crossed the road.
+Keys: esc
+Frame: view-045.png
+
+2026-12-05T18:58:21+00:00
+Approach the marked proprietor at the northern shop entrance. The elder walked away, while this shopkeeper was also there in daylight.
+Keys: left left left left left left left left left left left left left left left left left left left left up up up up up up up c up
+Frame: view-046.png
+
+2026-12-05T18:58:31+00:00
+Reorient around the buildings; my walk stopped nine paces east of the shopkeeper.
+Keys: esc
+Frame: view-047.png
+
+2026-12-05T18:58:36+00:00
+Use the packed road and the opening in the bottom wall to reach the northern shop.
+Keys: down down down down left left left left left left left left left up up up up c up
+Frame: view-048.png
+
+2026-12-05T18:58:45+00:00
+Speak to Veldra Drav, the elder. Perhaps she can tell me about trade or the Choir.
+Keys: c
+Frame: view-049.png
+
+2026-12-05T18:58:49+00:00
+Check the elder’s shop for ore. She offers trade even though she belongs to the Saccharine Concord.
+Keys: g
+Frame: view-050.png
+
+2026-12-05T18:58:54+00:00
+Ask for supplies. Veldra only sells healing tonic and books, so I hope she names a merchant.
+Keys: esc c up c b
+Frame: view-051.png
+
+2026-12-05T18:58:58+00:00
+Select the supplies question now the elder has finished speaking.
+Keys: b
+Frame: view-052.png
+
+2026-12-05T18:59:06+00:00
+The elder offered tonic. Nobody I spoke to could tell me who owns the mine, how much standing digging would cost, or how to find a willing seller.
+Return to Nerrel and release the job. I have no lawful seller after asking across two villages. One fire clay and 24 drams are not worth leaving the Choir angry.
+Keys: esc down down down down right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right right up up up up c up
+Frame: view-053.png
+
+2026-12-05T18:59:20+00:00
+See whether I reached Nerrel at the forge or stopped on the road.
+Frame: view-054.png
+
+2026-12-05T18:59:24+00:00
+Skirt the pump via the road at y=11 toward the smith's doorway at (56,8).
+Keys: esc down down right right right right right right right right right right right right right right right right right up up up c up
+Frame: view-055.png
+
+2026-12-05T18:59:33+00:00
+Release the request in person. I would revisit it for directions to a willing seller or a conversation about permission.
+Keys: u
+Frame: view-056.png
+
+2026-12-05T18:59:38+00:00
+The log confirms I released Iron for the pruning-post smith. No goods or payment changed hands. I still have 50 drams and 40/40 HP. Next I want a person who can name a lawful seller, explain what is at stake under Choir law, or offer permission to mine.
+Save at Nerrel's door after releasing the job.
+Keys: f5
+Frame: view-057.png
