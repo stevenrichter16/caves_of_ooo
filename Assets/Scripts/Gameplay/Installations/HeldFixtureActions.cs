@@ -44,6 +44,8 @@ namespace CavesOfOoo.Core
                 return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
                 return "The intake needs a dry bank beside one mire pool, with the other sides open and clear.";
+            if (code == PlacementCheck.PoiZone && kit?.Kind == CampKinds.Box)
+                return "This spot is protected. Look for a marked loading verge or take the box to clear wild ground.";
             return Reason(code);
         }
 
