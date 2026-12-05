@@ -1,0 +1,54 @@
+Designer window/selection verification, signed final gameplay, seed 84 Classic edition 5. Original turn-150 prepared Gantry save. Launch at a native 1024 by 768 game area, open all three charts and resize during Look. An observed window size precedes each framing claim. No player study.
+Gameplay c570522a34f4d82a43f020c968c9ca929df36d66, private standalone, saved character 1ed8c1d7000a4a14bad759948c5dd678 at tick 150 in Overworld.7.8.0, 40/40 HP.
+
+2026-12-05T12:10:38.090+00:00
+I open the regional sheet at the ordinary narrow size.
+Keys requested: <
+Keys sent: <
+Frame view-001.png (published)
+
+2026-12-05T12:10:39.669+00:00
+I check the full terrain chart at the same size.
+Keys requested: shift+v
+Keys sent: shift+v
+Frame view-002.png (published)
+
+2026-12-05T12:10:40.595+00:00
+I switch to the compact world to see the settlement marker contract.
+Keys requested: v
+Keys sent: v
+Frame view-003.png (published)
+
+2026-12-05T12:10:41.463+00:00
+I go back to the region.
+Keys requested: v
+Keys sent: v
+Frame view-004.png (published)
+
+2026-12-05T12:10:42.308+00:00
+I enter Look without moving the traveler.
+Keys requested: l
+Keys sent: l
+Frame view-005.png (published)
+
+2026-12-05T12:10:43.158+00:00
+I move the cyan selection one cell west of the amber Gantry cell.
+Keys requested: left
+Keys sent: left
+Frame view-006.png (published)
+
+2026-12-05T12:12:27.091+00:00
+The narrow game is 1024 × 768. macOS reports this window’s size is not settable. Asking for 1366 × 768 returned failure and left it 1024 × 768; the western cell is still selected.
+Frame view-007.png (published)
+
+2026-12-05T12:12:27.390+00:00
+I close Look, returning the focus to Gantry.
+Keys requested: esc
+Keys sent: esc
+Frame view-008.png
+
+2026-12-05T12:12:28.290+00:00
+I enter my occupied Gantry cell and save the actual ground return for comparison.
+Keys requested: >
+Keys sent: >
+Frame view-009.png (published)
