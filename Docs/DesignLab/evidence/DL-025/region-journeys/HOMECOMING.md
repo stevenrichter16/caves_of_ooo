@@ -1,0 +1,7 @@
+# What is worth bringing home?
+
+Registered December 5 at 2:07 a.m. Chicago, before either final-candidate participant received the game. Gameplay `ad5bbb9f62830a2c2487a27dd87ba9c8e5b21a92`, Classic edition 2. Seed 84 and 137 were reserved before inspection. A reviewer identified a residual near-dry display issue while the first build was being prepared. No participant played those prepared starts. Generate new worlds with the same ordinary Sill-to-Gantry inputs after the small correction. Each is on turn 110, on foot, healthy, with 50 drams.
+
+The two independent simulated players receive the same travel purpose: “You are in Gantry. Visit Cinderhold and decide for yourself what, if anything, makes the journey worth taking.” They get the ordinary game and keyboard. No map illustration, local directions, promised benefit, special location or required activity is supplied. Their journals record intentions before actions. At a natural pause the question is “What, if anything, would you come back to do?” One later session may explicitly request a return so we can distinguish carrying a map in memory from wanting to go back.
+
+This comparison asks whether the journey still provides a reason to revisit the countryside when the traveler has a name for their destination and can bypass the ground completely. A straight trip, retreat, or decision to stay is an outcome. The strongest earlier matched-seed comparison remains the [same person seeking water on both seeds](CROSSING.md).
