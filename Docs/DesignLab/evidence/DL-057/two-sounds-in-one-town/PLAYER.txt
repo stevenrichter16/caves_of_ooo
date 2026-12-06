@@ -1,0 +1,18 @@
+2026-12-06T06:44:44+00:00 | Source-informed directed comparison in a private copy of the completed, quiet arch. Make a bare call, then sleeve and ring again. Ask an actual watchkeeper and the supper maker what they last heard, and compare the two accounts with the current physical setting., source dcfa3e47f888e258331c84e3e0bf729ce2c0dbc2. Native executable SHA-256 8f4a135942c5366c491ebf489368ef7195fdd59ceb9e99b36d8a8a5047816fc9.
+2026-12-06T06:44:44+00:00 | Continue independent fresh profile from DL-057/after-the-supper-cloth/beside-nemm/1ed8c1d7000a4a14bad759948c5dd678, turn 5750, Overworld.3.6.0. Quick.sav.gz SHA-256 641019c037767b081432679722dc636fb2e483f205679f8089ff6059f4377cdc; Quick.json SHA-256 b2e85c762df7a76f329ba7c1c4ce6bf9eeb99c8bd72394080cd16d7035bdee3b.
+2026-12-06T06:44:53+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:45:11+00:00 | I am starting on a private copy beside Nemm. I expect the arch still to be set quiet. I will check the menu before changing anything. | Keys right*2 c up | at-the-set-arch.jpg
+2026-12-06T06:45:20+00:00 | I will choose the bare clapper and ring once. I expect a broad call while keeping the remaining clay. | Keys l c up b | first-clear-call.jpg
+2026-12-06T06:45:22+00:00 | I will now spend the remaining clay on the quiet setting, without ringing yet. I expect the last actual call to still have been the earlier loud one. | Keys c up q | after-setting-before-ringing.jpg
+2026-12-06T06:45:23+00:00 | I want to ask the guard just east of the arch what sound she last heard, before trying the newly sleeved bell. | Keys right*2 c right c | asking-before-a-second-ring.jpg
+2026-12-06T06:45:31+00:00 | She offers the question. I expect to hear about the clear call even though the arch now has the clay sleeve. | Keys d
+2026-12-06T06:45:33+00:00 | I will read the settled answer before leaving Hesta. | last-was-clear.jpg
+2026-12-06T06:45:42+00:00 | She recalled a clear ringing note and looking up from her slate. Now I will actually ring the sleeved bell and ask her again. | Keys b left c up b | second-call-was-quiet.jpg
+2026-12-06T06:45:44+00:00 | The log should describe the low note. I will directly ask the same watchkeeper about it. | Keys right c right c d
+2026-12-06T06:45:46+00:00 | I want to read what she remembers before going back to the supper maker. | hesta-heard-the-tap.jpg
+2026-12-06T06:45:55+00:00 | I still see the greeting, so the earlier D did not select the question. I will choose the visible D row now. | Keys d
+2026-12-06T06:45:57+00:00 | The reply should have finished printing; I will read it now. | hestas-quiet-reply.jpg
+2026-12-06T06:46:04+00:00 | Hesta heard a soft tap after the second ring. I will leave her, cross the square and see whether Farra remembers the same thing. | Keys b left down kp1 kp1 down*6 kp1 c down c | supper-makers-options.jpg
+2026-12-06T06:46:16+00:00 | Her question asks what she last heard. I expect an older clear ring because she was at supper when only the two watchers heard the low call. | Keys d
+2026-12-06T06:46:18+00:00 | I will read her full answer next to the log of the quiet ring. | farras-earlier-clear-ring.jpg
+2026-12-06T06:46:35+00:00 | Hesta described the newer soft tap. Farra described an earlier clear ring that made her look up from supper. I have spent the last clay and kept all 51 drams. I will save these two different memories beside Farra. | Keys b f5 | after-both-accounts.jpg
