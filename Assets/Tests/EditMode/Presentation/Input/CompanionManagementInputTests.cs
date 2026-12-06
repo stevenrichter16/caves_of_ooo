@@ -96,7 +96,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(staying ? 'f' : 's', keys[order]);
             Assert.AreEqual('s', rows[aside].Key);
             Assert.AreNotEqual(keys[order], keys[aside]);
-            Assert.That(keys[aside], Is.InRange('a', 'z'));
+            Assert.True(keys[aside] >= 'a' && keys[aside] <= 'z', "Step aside needs a usable letter.");
             if (staying) Assert.AreEqual('s', keys[aside]);
 
             var keyboard = InputSystem.AddDevice<Keyboard>();
