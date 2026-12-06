@@ -1,0 +1,5 @@
+# Verification of the smith’s counter
+
+Candidate source `084071bfc8c4ee5dea3d5a673b79cff4d0429b41`. The independent managed runner passed all 21 cases in CinderholdGroveReferralTests, including the two counter states, loss of the Sill site, ordinary Trade, and an untradeable retained item. [Managed results](managed-084071bfc.xml.gz)
+
+The first attempts to build and run native tests stopped before play. Unity could not resolve Newtonsoft, the input system, or parts of the rendering pipeline. The private build, test, and verification projects retained every tracked project file, but their package cache directories had lost thousands of files. Restoring only registry packages still left errors in Unity’s built-in sprite and test packages. The builder restored the exact locked package directories, including built-ins, from the matching installed project cache. The three Linux 1.1.0 packages differing from the main project were restored from the locked registry versions after verifying their registry checksums. This repair touched disposable generated cache files. The installed DL-061 release and its archived copy both passed signature verification afterward.
