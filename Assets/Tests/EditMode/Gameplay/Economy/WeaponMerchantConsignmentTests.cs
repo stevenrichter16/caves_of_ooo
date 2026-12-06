@@ -170,33 +170,68 @@ namespace CavesOfOoo.Tests
             Assert.False(ordinary.Specials.Any(x => x.HasPart<WeaponTemperPart>()));
         }
 
+        string AskAboutQuenching(Entity smith)
+        {
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(smith, Actor));
+                int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("make with fire-moss"));
+                Assert.That(choice, Is.GreaterThanOrEqualTo(0));
+                Assert.True(ConversationManager.SelectChoice(choice));
+                Assert.AreEqual("WorkshopQuench", ConversationManager.CurrentNode.ID);
+                return ConversationManager.CurrentText;
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AskingWhereToFindMossMentionsOnlyTheAuthoredYardWithoutOpeningIt(bool hasYard)
+        {
+            var world = OverworldZoneManager.CreateDetached(Factory, 137, true);
+            Zone.ZoneID = "Overworld.10.10.0";
+            world.SetActiveZone(Zone);
+            if (!hasYard) world.WorldMap.SetPOI(6, 6, null);
+            var smith = Smith();
+            var stock = Start(smith);
+            int generation = stock.Generation;
+            int zones = world.CachedZoneCount;
+
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(smith, Actor));
+                int quench = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("make with fire-moss"));
+                Assert.That(quench, Is.GreaterThanOrEqualTo(0));
+                Assert.True(ConversationManager.SelectChoice(quench));
+                int source = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("find a loose mat"));
+                Assert.That(source, Is.GreaterThanOrEqualTo(0));
+                Assert.True(ConversationManager.SelectChoice(source));
+                string answer = ConversationManager.CurrentText.ToLowerInvariant();
+                StringAssert.Contains("apothecar", answer);
+                StringAssert.Contains("sometimes sell", answer);
+                Assert.AreEqual(hasYard, answer.Contains("cinderhold"));
+                if (hasYard) StringAssert.Contains("pick it clean", answer);
+                Assert.AreEqual(zones, world.CachedZoneCount);
+                Assert.False(world.CachedZones.ContainsKey(CinderholdCompositionPlan.ZoneID));
+                Assert.AreEqual(generation, stock.Generation);
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
         [Test]
         public void CounterShowsOnlyTheSmithsActualQuenchedLotWithoutBuyingAnything()
         {
             var smith = Smith();
             var stock = Start(smith);
-            string Ask()
-            {
-                try
-                {
-                    Assert.True(ConversationManager.StartConversation(smith, Actor));
-                    int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("make with fire-moss"));
-                    Assert.That(choice, Is.GreaterThanOrEqualTo(0));
-                    Assert.True(ConversationManager.SelectChoice(choice));
-                    Assert.AreEqual("WorkshopQuench", ConversationManager.CurrentNode.ID);
-                    return ConversationManager.CurrentText;
-                }
-                finally { ConversationManager.EndConversation(); }
-            }
-            StringAssert.Contains("Nothing flame-quenched", Ask());
+            StringAssert.Contains("Nothing flame-quenched", AskAboutQuenching(smith));
             Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
-            StringAssert.Contains("moss for my next lot", Ask());
+            StringAssert.Contains("moss for my next lot", AskAboutQuenching(smith));
             Assert.True(MerchantStockService.Reconcile(smith, Zone, 1210));
             var blade = stock.Specials.Single(item => item.HasPart<WeaponTemperPart>());
             int ask = TradeSystem.GetBuyPrice(blade, TradeSystem.GetTradePerformance(Actor), smith);
             TradeSystem.SetDrams(Actor, 1);
             int smithPurse = TradeSystem.GetDrams(smith);
-            string answer = Ask();
+            string answer = AskAboutQuenching(smith);
             StringAssert.Contains(blade.GetDisplayName(), answer);
             StringAssert.DoesNotContain("drams", answer);
             Assert.AreEqual(1, TradeSystem.GetDrams(Actor));
@@ -206,9 +241,44 @@ namespace CavesOfOoo.Tests
 
             TradeSystem.SetDrams(Actor, ask);
             Assert.True(TradeSystem.BuyFromTrader(Actor, smith, blade));
-            StringAssert.Contains("Nothing flame-quenched", Ask());
+            StringAssert.Contains("Nothing flame-quenched", AskAboutQuenching(smith));
             StringAssert.DoesNotContain("blade on rack", MerchantStockService.Describe(smith));
             CollectionAssert.Contains(Pack.Objects, blade);
+        }
+
+        [Test]
+        public void AskingAboutADueLotAtTheCounterWorksOneMatWithoutOpeningTrade()
+        {
+            var smith = Smith();
+            var stock = Start(smith);
+            for (int i = 0; i < 2; i++)
+                Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            int due = stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            int oldGeneration = stock.Generation;
+            Clock.RestoreSavedState(due - 1, true, Actor, null);
+            StringAssert.Contains("moss for my next lot", AskAboutQuenching(smith));
+            Assert.AreEqual(2, Units(smith, "FireMoss"));
+            Assert.AreEqual(oldGeneration, stock.Generation);
+
+            Clock.RestoreSavedState(due, true, Actor, null);
+            using (MerchantStockService.BeginView(smith))
+            {
+                StringAssert.Contains("moss for my next lot", AskAboutQuenching(smith));
+                Assert.AreEqual(2, Units(smith, "FireMoss"));
+                Assert.AreEqual(oldGeneration, stock.Generation);
+            }
+            string answer = AskAboutQuenching(smith);
+            var blade = stock.Specials.Single(item => item.HasPart<WeaponTemperPart>());
+            StringAssert.Contains(blade.GetDisplayName(), answer);
+            Assert.True(MerchantStockService.IsSpecial(smith, blade));
+            Assert.AreSame(smith, blade.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(oldGeneration + 1, stock.Generation);
+            Assert.AreEqual(due, stock.LastSpecialTick);
+
+            StringAssert.Contains(blade.GetDisplayName(), AskAboutQuenching(smith));
+            Assert.AreSame(blade, stock.Specials.Single(item => item.HasPart<WeaponTemperPart>()));
+            Assert.AreEqual(1, Units(smith, "FireMoss"));
+            Assert.AreEqual(oldGeneration + 1, stock.Generation);
         }
 
         [Test]

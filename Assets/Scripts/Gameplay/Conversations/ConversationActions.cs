@@ -229,11 +229,20 @@ namespace CavesOfOoo.Core
 
             RegisterRequired("ShowWorkshopQuench", (smith, visitor, _) =>
             {
-                if (ConversationManager.CurrentConversation?.ID != "Shop_Weaponsmith"
-                    || ConversationManager.CurrentNode?.ID != "Start"
-                    || ConversationManager.Speaker != smith || ConversationManager.Listener != visitor
-                    || !MerchantStockService.CanDiscussQuenching(smith, visitor)) return "workshop_unavailable";
+                bool AtCounter() => ConversationManager.CurrentConversation?.ID == "Shop_Weaponsmith"
+                    && ConversationManager.CurrentNode?.ID == "Start"
+                    && ConversationManager.Speaker == smith && ConversationManager.Listener == visitor
+                    && MerchantStockService.CanDiscussQuenching(smith, visitor);
+
+                if (!AtCounter()) return "workshop_unavailable";
+                // Asking to see the lot is a counter visit, just like opening Trade.
+                MerchantStockService.Reconcile(smith, smith.SpatialZone, TurnManager.Active?.TickCount ?? 0);
+                // A stock callback can change who is still here. Describe only the surviving physical lot.
+                if (!AtCounter()) return "workshop_unavailable";
                 var page = new NodeData { ID = "WorkshopQuench", Text = MerchantStockService.DescribeQuenchLot(smith) };
+                var cinderhold = WorldLocationContext.For(smith.SpatialZone)?.WorldMap?.GetPOI(6, 6);
+                bool knowsYard = cinderhold?.Name == "Cinderhold" && AreaCompositionScope.IsCinderholdSite(cinderhold);
+                page.Choices.Add(new ChoiceData { Text = "Where could I find a loose mat?", Target = knowsYard ? "FireMossSources" : "FireMossTrade" });
                 page.Choices.Add(new ChoiceData { Text = "[Back]", Target = "Start" });
                 ConversationManager.CurrentNode = page;
                 return null;

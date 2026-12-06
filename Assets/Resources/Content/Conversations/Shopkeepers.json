@@ -37,6 +37,22 @@
           ]
         },
         {
+          "ID": "FireMossSources",
+          "Text": "Apothecaries sometimes sell loose mats. If you'd sooner gather your own, try the warm paving in Cinderhold's forge yard, east of the well. Folks pick it clean sometimes.",
+          "Choices": [
+            { "Text": "Back to the counter.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "FireMossTrade",
+          "Text": "Try an apothecary's counter. They sometimes sell loose mats with their other reagents.",
+          "Choices": [
+            { "Text": "Back to the counter.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
+          ]
+        },
+        {
           "ID": "LooseIron",
           "Text": "I'd ask for the arcanist in Sill. Loose choir-iron sometimes turns up among their worked minerals. I couldn't tell you what's on the shelf today.",
           "Choices": [

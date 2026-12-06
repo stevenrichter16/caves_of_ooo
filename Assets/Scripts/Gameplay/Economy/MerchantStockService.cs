@@ -327,7 +327,7 @@ namespace CavesOfOoo.Core
             return pack.AddObject(item);
         }
 
-        /// <summary>Authoritative arrival/shop-open only. Repaint, load and stock
+        /// <summary>Reconcile on arrival or an explicit visit to the counter. Repaint, load and stock
         /// enumeration never call this. One missed window creates at most one lot.</summary>
         public static bool Reconcile(Entity merchant, Zone zone, int tick)
         {
