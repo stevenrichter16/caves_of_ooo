@@ -1,0 +1,191 @@
+Directed native Editor route diagnostic, source 25bf58b3a9952ba8cf8948d5855ab6f0c42e8a3c, marked verify137. This is an independent fork of the turn-6440 Rill checkpoint after the cellar stair; Rill herself stopped. I have 24/40 HP, 50 drams, a completed marginal reading and no oil. I was expressly given the revised directions: look north from the well, and if two stone shops face each other, take the street-level door on the right. I will try the route with ordinary controls, consider the real price, and try to bring three measures back to Quillhold if I can afford them.
+
+2026-12-06T01:22:58+00:00
+I am on a fresh Editor run of the archived traveler; the first launch after compilation failed to settle on the saved turn, so I stopped Play and retried Continue without changing the save.
+Look at the resumed Sill street and locate the well.
+Frame: view-001.png
+
+2026-12-06T01:23:03+00:00
+I am at (33,9) on the down stair, 24/40 HP and 50 drams. I see two stone storefronts north of the square and the dark cross-shaped feature to my southeast. I'll go back to that feature and identify the well before following the directions.
+Walk east and southeast to stand immediately north of the central feature.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow Numpad3 Numpad3
+Frame: view-002.png
+
+2026-12-06T01:23:13+00:00
+I am at (40,11), on damp flagstone. The feature to the south has a ring. The gap between the two stone buildings is directly north of me.
+Identify the ring immediately south.
+Keys: C DownArrow
+Frame: view-003.png
+
+2026-12-06T01:23:18+00:00
+It's the fouled well with the cracked ring. Facing north I see a stone room on either side of an open lane, and the right-hand room has goods inside. I'll stay above ground.
+Close the well and go north into the lane between the stone shops.
+Keys: Escape UpArrow UpArrow UpArrow UpArrow UpArrow UpArrow
+Frame: view-004.png
+
+2026-12-06T01:23:28+00:00
+I went one row beyond the facing doorways. The open street-level entrance of the right-hand room is one row south of me. I can reach it from the lane without interacting with stairs.
+Step southeast, then east through the right-hand door.
+Keys: Numpad3 RightArrow RightArrow RightArrow
+Frame: view-005.png
+
+2026-12-06T01:23:35+00:00
+I'm inside the right-hand stone room at (44,6). There is a shop counter or person directly north of me.
+Interact north and identify who or what is there.
+Keys: C UpArrow
+Frame: view-006.png
+
+2026-12-06T01:23:40+00:00
+It's a market stall. Its Examine description may tell me whether this is the Larder.
+Read the stall.
+Keys: X
+Frame: view-007.png
+
+2026-12-06T01:23:45+00:00
+The stall says trading belongs to whoever tends it. I'll check the full contents of the counter square in case the keeper is behind it.
+Open everything here on the market stall square.
+Keys: Escape C UpArrow A
+Frame: view-008.png
+
+2026-12-06T01:24:23+00:00
+Only the market stall and grass are on this square. I have found the right-hand shop but not its keeper. I'll wait near it briefly. For the next part, a read-only check of this fork's opening save identified a provisioner east of the shop at (57,9); the copyist did not give me those coordinates.
+Leave the stall menu and wait a few ordinary turns to see if a keeper comes back.
+Keys: Escape Period Period Period Period Period Period
+Frame: view-009.png
+
+2026-12-06T01:24:34+00:00
+No one has come to the right-hand market stall. I'll leave it by the same door and go around its south wall, then east toward the provisioner.
+Go out west, pass the corner, then east along the open square.
+Keys: LeftArrow LeftArrow DownArrow DownArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow RightArrow
+Frame: view-010.png
+
+2026-12-06T01:25:11+00:00
+The square opens east of the stone shops, but a separate walled building blocks the direct line. For this directed detour I used the saved street layout to identify a door in its north wall.
+Follow the north side of the eastern building to that door.
+Keys: RightArrow RightArrow RightArrow RightArrow RightArrow Numpad9 RightArrow RightArrow DownArrow
+Frame: view-011.png
+
+2026-12-06T01:25:23+00:00
+I reached (57,7) and accidentally struck the vine wall on the last move. I'm still 24/40. The doorway is southeast of me, and I can now see into the large room.
+Step through the door and inspect southwest, where the saved traveler had seen the provisioner.
+Keys: Numpad3 C Numpad1
+Frame: view-012.png
+
+2026-12-06T01:25:29+00:00
+Kesset Driftbent, provisioner, is sitting on a straw bed in the separate building. That is a real person in the room; I didn't see a name on the Larder stall.
+Open the pile and select Kesset instead of disturbing the bed.
+Keys: A
+Frame: view-013.png
+
+2026-12-06T01:25:33+00:00
+The pile lists Kesset individually. I'll ask to trade.
+Select the provisioner and chat.
+Keys: A C
+Frame: view-014.png
+
+2026-12-06T01:25:39+00:00
+Kesset welcomes me with food, torches and oil. I can speak to the provisioner away from the stall.
+Look at Kesset's stock and price the three plain lamp oils.
+Keys: C
+Frame: view-015.png
+
+2026-12-06T01:25:44+00:00
+Kesset has exactly three lamp oils for 49 drams total. I have 50, so the trip will leave me with one dram. I am prepared to spend it without selling anything. I will verify the quote before confirming.
+Highlight the lamp-oil stack and examine the exact purchase.
+Keys: DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow DownArrow F1
+Frame: view-016.png
+
+2026-12-06T01:25:54+00:00
+The quote says this buys the entire stack of three units.
+Read the second page of the quote.
+Keys: RightArrow
+Frame: view-017.png
+
+2026-12-06T01:25:58+00:00
+Price 49, drams after 1, total weight 3. I will take all the oil and go back to the copyists.
+Close the quote and buy that selected stack.
+Keys: Escape Enter
+Frame: view-018.png
+
+2026-12-06T01:26:03+00:00
+The confirmation matches the quote. This leaves very little travel money, but here I choose the gift.
+Confirm the 49-dram purchase.
+Keys: Y
+Frame: view-019.png
+
+2026-12-06T01:26:13+00:00
+I see three lamp oils in my pack, one dram left, and 249 drams in Kesset's till. I want to take them back rather than selling them to a scribe as general stock.
+Close Trade and save this paid checkpoint before traveling.
+Keys: Escape
+Frame: view-020.png
+
+2026-12-06T01:26:24+00:00
+I have an ordinary paid save inside Sill. I know Quillhold lies four east and one north by the earlier journey. I'll see whether a return trip is safe at 24 HP.
+Return to the world chart.
+Keys: LeftShift+Comma
+Frame: view-021.png
+
+2026-12-06T01:26:28+00:00
+I am on the chart at Sill (10,10). My earlier road to Quillhold was safe enough to come back on.
+Reverse the earlier route, northeast once then east three tiles.
+Keys: Numpad9 RightArrow RightArrow RightArrow
+Frame: view-022.png
+
+2026-12-06T01:26:35+00:00
+I reached the Quillhold village map tile at (14,9) without a fight. It is Dark. I want to go to Vessil Rusk in the western hall.
+Enter the village.
+Keys: LeftShift+Period
+Frame: view-023.png
+
+2026-12-06T01:26:41+00:00
+I entered at the crossroads, (39,11). I know the west copy hall from this traveler's saved journey. I'll mark my position and go west along the street.
+Head west along the crossroads street.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow
+Frame: view-024.png
+
+2026-12-06T01:27:03+00:00
+The archived visit spoke to Vessil from (14,19) in the southwest hall. I can see the hall entrance to the south, with a scribe's purple clothes in the room. I'll follow the open lane in.
+Walk west to its entrance and then south through the doorway.
+Keys: LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow LeftArrow DownArrow DownArrow DownArrow DownArrow
+Frame: view-025.png
+
+2026-12-06T01:27:16+00:00
+The southwest hall opens onto the lane. I see the scribe at the west desk and a villager has mentioned the recorded reading.
+Walk southwest into the copy room, stop southeast of the scribe, and open the interaction.
+Keys: Numpad1 Numpad1 Numpad1 Numpad1 LeftArrow C Numpad7
+Frame: view-026.png
+
+2026-12-06T01:27:26+00:00
+It's Vessil Rusk. I see a separate way to spread oil on the northwest tile; I want to hand the bottles to the copyist instead.
+Chat with Vessil.
+Keys: C
+Frame: view-027.png
+
+2026-12-06T01:27:31+00:00
+The lamp question is still here. I am ready to supply both desks with the oil I bought.
+Ask if the desks still need oil.
+Keys: G
+Frame: view-028.png
+
+2026-12-06T01:27:35+00:00
+I want to compare Vessil's wording with the actual place where I found Kesset.
+Read the directions after the text finishes.
+Frame: view-029.png
+
+2026-12-06T01:27:39+00:00
+Vessil correctly described the facing shops and right-hand door. I needed separate help to find the provisioner at home. I can now give the three measures without changing my reading.
+Give Vessil the three bottled measures.
+Keys: A
+Frame: view-030.png
+
+2026-12-06T01:27:45+00:00
+The log records my three-measure gift. The west desk is immediately southwest. I want to see the register and the lamp together.
+Close the conversation and examine the southwest desk.
+Keys: Escape C Numpad1 X
+Frame: view-031.png
+
+2026-12-06T01:27:53+00:00
+The west desk is lit. The register still says 'Leave the erased line undisturbed. Replace nothing.' I finish this directed fork at 24/40 HP, 92 XP and one dram. Neither the round trip nor the gift restored the cash. The copied traveler used no healing on this route.
+Close the desk and make the final normal save.
+Keys: Escape
+Frame: view-032.png
