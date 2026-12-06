@@ -210,7 +210,7 @@ namespace CavesOfOoo.Rendering
                 {
                     for (int i = 0; i < choices.Count; i++)
                     {
-                        var key = MenuShortcutMap.Key(MenuShortcutMap.Positional(i));
+                        var key = MenuShortcutMap.Key(ChoiceShortcut(i));
                         if (key == KeyCode.None) break;
                         if (InputHelper.GetKeyDown(key)) { skip = true; break; }
                     }
@@ -265,7 +265,7 @@ namespace CavesOfOoo.Rendering
             // an action outside the drawn window (including injected attack).
             for (int i = _choiceScrollOffset; i < _choiceScrollOffset + VisibleChoiceCount; i++)
             {
-                var key = MenuShortcutMap.Key(MenuShortcutMap.Positional(i));
+                var key = MenuShortcutMap.Key(ChoiceShortcut(i));
                 if (key == KeyCode.None) break;
                 if (InputHelper.GetKeyDown(key))
                 {
@@ -275,6 +275,12 @@ namespace CavesOfOoo.Rendering
                 }
             }
         }
+
+        // On the keeper's terms screen the opening letter must never pay for the gift.
+        // Back is always the initial selection. Skip B for payment if B opened the terms.
+        private static char ChoiceShortcut(int index)
+            => MenuShortcutMap.Positional(index == 1 && ConversationManager.CurrentNode is ChoirOffering.Terms { InquiryIndex: 1 }
+                ? 2 : index);
 
         private void SelectChoice(int index)
         {
@@ -608,7 +614,7 @@ namespace CavesOfOoo.Rendering
                         DrawChar(contentOffsetX + 1, y, '>', QudColorParser.White);
 
                     int col = contentOffsetX + 2;
-                    char hotkey = MenuShortcutMap.Positional(i);
+                    char hotkey = ChoiceShortcut(i);
                     if (hotkey != '\0')
                     {
                         string hk = hotkey + ")";

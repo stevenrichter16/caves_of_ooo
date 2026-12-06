@@ -125,13 +125,15 @@ namespace CavesOfOoo.Scenarios.Custom
             {
                 var grib = At(spread, "Grib");
                 bool started = ConversationManager.StartConversation(grib, walker);
-                int offers = ConversationManager.VisibleChoices.Count(c => c.Actions != null && c.Actions.Any(a => a.Key == ChoirOffering.Action));
+                int inquiries = ConversationManager.VisibleChoices.Count(c => c.Text == ChoirOffering.Inquiry.Text);
+                bool immediateOffer = ConversationManager.VisibleChoices.Any(c => c.GetAction(ChoirOffering.Action) != null);
                 bool trades = ConversationManager.VisibleChoices.Any(c => c.Actions != null && c.Actions.Any(a => a.Key == "StartTrade"));
-                Cell("shrine_keeper_offers", "1 offer, no trade", $"started={started} offers={offers} trades={trades}", started && offers == (ChoirOffering.CanOffer(grib) ? 1 : 0) && !trades);
+                Cell("shrine_keeper_offers", "stock inquiry, no immediate offer or trade", $"started={started} inquiries={inquiries} offer={immediateOffer} trades={trades}",
+                    started && inquiries == (ChoirOffering.CanOffer(grib) ? 1 : 0) && !immediateOffer && !trades);
                 ConversationManager.EndConversation();
                 var tendril = At(spread, "ChoirTendril");
                 started = ConversationManager.StartConversation(tendril, walker);
-                offers = ConversationManager.VisibleChoices.Count(c => c.Actions != null && c.Actions.Any(a => a.Key == ChoirOffering.Action));
+                int offers = ConversationManager.VisibleChoices.Count(c => c.Actions != null && c.Actions.Any(a => a.Key == ChoirOffering.Action));
                 Cell("tendril_offering_not_doubled", "0 on Start (authored on NoTrade)", offers, started && offers == 0);
                 ConversationManager.EndConversation();
             }

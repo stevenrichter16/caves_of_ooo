@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
         public static bool IsActive => CurrentConversation != null;
 
         /// <summary>Per-speaker presentation; shared authored nodes remain immutable.</summary>
-        public static string CurrentText => QuartermasterRentalDialogue.PresentText(Speaker, Listener,
+        public static string CurrentText => CurrentNode is ChoirOffering.Terms ? _choirOffer?.Speech ?? "" : QuartermasterRentalDialogue.PresentText(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext)
             + (_choirOffer == null ? "" : "\n" + _choirOffer.Speech);
 
@@ -125,6 +125,11 @@ namespace CavesOfOoo.Core
             if (choiceIndex < 0 || choiceIndex >= _visibleChoices.Count) return false;
 
             var choice = _visibleChoices[choiceIndex];
+            if (choice == ChoirOffering.Inquiry)
+            {
+                EnterNode(new ChoirOffering.Terms(Speaker, Listener, CurrentConversation, CurrentNode, choiceIndex));
+                return true;
+            }
 
             // Execute actions
             if (choice is ChoirOffering.Quote offering && !offering.StillOffered(Speaker, Listener, CurrentConversation.ID, CurrentNode.ID)
@@ -133,6 +138,13 @@ namespace CavesOfOoo.Core
             {
                 RefreshVisibleChoices();
                 return true; // The conversation remains active on its current node.
+            }
+
+            if (CurrentNode is ChoirOffering.Terms terms)
+            {
+                CurrentNode = terms.Origin;
+                RefreshVisibleChoices();
+                return true;
             }
 
             // Navigate to target
@@ -243,6 +255,13 @@ namespace CavesOfOoo.Core
             QuartermasterRentalDialogue.Clear();
             SpreadDiscoveryReports.ClearOffers();
             if (CurrentNode == null) return;
+            if (CurrentNode is ChoirOffering.Terms terms)
+            {
+                _choirOffer = ChoirOffering.Quote.ForKeeper(Speaker, Listener, terms);
+                _visibleChoices.Add(ChoirOffering.Back);
+                if (_choirOffer.CanGive) _visibleChoices.Add(_choirOffer);
+                return;
+            }
 
             for (int i = 0; i < CurrentNode.Choices.Count; i++)
             {
@@ -299,17 +318,7 @@ namespace CavesOfOoo.Core
             // F1 (EC6, Docs/ECONOMY-SYSTEM.md §12.1): a Choir speaker never trades, but one that holds
             // something offers it, unless its conversation authors the offering itself.
             if (Speaker != null && ChoirOffering.CanOffer(Speaker) && !AuthorsOffering(CurrentConversation))
-            {
-                _visibleChoices.Add(new ChoiceData
-                {
-                    Text = ChoirOffering.ChoiceText,
-                    Target = "",
-                    Actions = new List<ConversationParam>
-                    {
-                        new ConversationParam { Key = ChoirOffering.Action, Value = "" }
-                    }
-                });
-            }
+                _visibleChoices.Add(ChoirOffering.Inquiry);
 
             // Auto-inject "[Attack]" choice for all NPCs
 

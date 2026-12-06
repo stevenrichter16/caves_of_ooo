@@ -434,7 +434,7 @@ namespace CavesOfOoo.Rendering
             bool selected = index == _cursorIndex;
             LedgerBox(bounds, selected ? LSelected : LPanel, $"DialogueChoiceRow {index}");
             if (selected) LedgerBox(new Rect(bounds.x, bounds.y, 3, bounds.height), LGold);
-            char shortcut = MenuShortcutMap.Positional(index);
+            char shortcut = ChoiceShortcut(index);
             if (shortcut != '\0')
             {
                 var key = new Rect(bounds.x + 12, bounds.center.y - 11, 23, 22);

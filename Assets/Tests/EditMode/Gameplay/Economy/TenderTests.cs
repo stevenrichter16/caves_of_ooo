@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests
     {
         static EntityFactory factory;
         EntityFactory oldTrader, oldLoadout, oldConversation; System.Random oldRng;
+        Zone oldZone;
 
         [OneTimeSetUp] public void LoadOnce()
         {
@@ -29,6 +30,7 @@ namespace CavesOfOoo.Tests
             FactionManager.Initialize(); PlayerReputation.Reset(); MessageLog.Clear(); Diag.ResetAll();
             LootTableRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/Loot").Select(t => t.text).ToList());
             oldTrader = TraderPart.Factory; oldLoadout = LoadoutPart.Factory; oldConversation = ConversationActions.Factory; oldRng = TraderPart.Rng;
+            oldZone = SettlementRuntime.ActiveZone;
             TraderPart.Factory = factory; TraderPart.Rng = new System.Random(64); LoadoutPart.Factory = null; ConversationActions.Factory = factory;
             ConversationLoader.Reset(); ConversationPredicates.Reset(); ConversationActions.Reset();
             ConversationManager.EndConversation(); ConversationManager.PendingTradePartner = null;
@@ -36,6 +38,7 @@ namespace CavesOfOoo.Tests
         [TearDown] public void TearDown()
         {
             ConversationManager.EndConversation(); ConversationManager.PendingTradePartner = null; ConversationLoader.Reset();
+            SettlementRuntime.ActiveZone = oldZone;
             TraderPart.Factory = oldTrader; TraderPart.Rng = oldRng; LoadoutPart.Factory = oldLoadout; ConversationActions.Factory = oldConversation;
             FactionManager.Reset(); PlayerReputation.Reset(); MessageLog.Clear(); Diag.ResetAll();
         }
@@ -148,23 +151,29 @@ namespace CavesOfOoo.Tests
             return conv;
         }
         static bool Offers() => ConversationManager.VisibleChoices.Any(c => c.Actions != null && c.Actions.Any(a => a.Key == "OfferToChoir"));
+        static int AskAboutOffering() => ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text == "What would you share, and what would it cost?");
         static bool Trades() => ConversationManager.VisibleChoices.Any(c => c.Actions != null && c.Actions.Any(a => a.Key == "StartTrade"));
 
         /// <summary>F1: EC3 closed the shrine keepers' shops without giving them the offering, so their shelves
         /// became unreachable. Any Choir speaker who holds something offers it.</summary>
         [Test] public void AShrineKeeperWithAShelfOffersTheOffering()
         {
-            ConversationLoader.Register(Simple("Grib_1"));
             var grib = At(Spread, "Grib"); var player = factory.CreateEntity("Player"); Zones[grib].AddEntity(player, 11, 10);
+            SettlementRuntime.ActiveZone = Zones[grib];
+            Assert.AreSame(Zones[grib].GetCell(10, 10), Zones[grib].GetEntityCell(grib));
+            Assert.AreSame(Zones[grib].GetCell(11, 10), Zones[grib].GetEntityCell(player));
             Assert.IsNotEmpty(grib.GetPart<InventoryPart>().Objects, "precondition: the keeper holds its shelf");
             Assert.True(ConversationManager.StartConversation(grib, player));
-            Assert.True(Offers(), "the keeper offers what it holds");
+            Assert.GreaterOrEqual(AskAboutOffering(), 0, "the keeper can tell the walker what it holds");
+            Assert.False(Offers(), "payment is a separate decision");
             Assert.False(Trades(), "and still sells nothing");
+            Assert.True(ConversationManager.SelectChoice(AskAboutOffering()));
             int index = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Actions != null && c.Actions.Any(a => a.Key == "OfferToChoir"));
             var held = grib.GetPart<InventoryPart>().Objects.Select(o => o.BlueprintName).OrderBy(n => n).ToArray();
-            ConversationManager.SelectChoice(index);
+            Assert.GreaterOrEqual(index, 0);
+            Assert.True(ConversationManager.SelectChoice(index));
             CollectionAssert.AreEquivalent(held, player.GetPart<InventoryPart>().Objects.Select(o => o.BlueprintName).ToArray(), "what it held, it gives");
-            Assert.False(Offers(), "an emptied keeper offers nothing more");
+            Assert.Less(AskAboutOffering(), 0, "an emptied keeper offers nothing more");
         }
 
         /// <summary>Counter-checks: an empty keeper offers nothing; a merchant never offers; the tendril's authored
@@ -174,19 +183,23 @@ namespace CavesOfOoo.Tests
             ConversationLoader.Register(Simple("Grib_1")); ConversationLoader.Register(Simple("Merchant_1"));
             var player = factory.CreateEntity("Player");
             var grib = At(Spread, "Grib"); grib.GetPart<InventoryPart>().Objects.Clear(); Zones[grib].AddEntity(player, 11, 10);
-            Assert.True(ConversationManager.StartConversation(grib, player)); Assert.False(Offers(), "an empty shelf offers nothing");
+            SettlementRuntime.ActiveZone = Zones[grib];
+            Assert.True(ConversationManager.StartConversation(grib, player)); Assert.False(Offers()); Assert.Less(AskAboutOffering(), 0, "an empty shelf offers nothing");
             ConversationManager.EndConversation();
-            var merchant = At(Spread, "Merchant");
-            Assert.True(ConversationManager.StartConversation(merchant, player)); Assert.False(Offers()); Assert.True(Trades(), "counter-check: the merchant trades");
+            var merchant = factory.CreateEntity("Merchant");
+            Assert.True(Zones[grib].AddEntity(merchant, 12, 10));
+            Assert.True(ConversationManager.StartConversation(merchant, player)); Assert.False(Offers()); Assert.Less(AskAboutOffering(), 0); Assert.True(Trades(), "counter-check: the merchant trades");
             ConversationManager.EndConversation();
 
             var tendrilConversation = Simple("ChoirTendril_1");
             tendrilConversation.Nodes[0].Choices.Insert(0, new ChoiceData { Text = "[Offer] Let the soil taste you.", Target = "End",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = "OfferToChoir", Value = "" } } });
             ConversationLoader.Register(tendrilConversation);
-            var tendril = At(Spread, "ChoirTendril");
+            var tendril = factory.CreateEntity("ChoirTendril");
+            Assert.True(Zones[grib].AddEntity(tendril, 11, 11));
             Assert.True(ConversationManager.StartConversation(tendril, player));
             Assert.AreEqual(1, ConversationManager.VisibleChoices.Count(c => c.Actions != null && c.Actions.Any(a => a.Key == "OfferToChoir")), "one offering, not two");
+            Assert.Less(AskAboutOffering(), 0, "the tendril keeps its authored route");
         }
     }
 }

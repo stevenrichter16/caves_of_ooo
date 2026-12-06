@@ -24,6 +24,13 @@ namespace CavesOfOoo.Core
 
         public const string Action = "OfferToChoir";
         public const string ChoiceText = "[Offer] Let the soil taste you.";
+        internal static readonly ChoiceData Inquiry = new ChoiceData { Text = "What would you share, and what would it cost?" };
+        internal static readonly ChoiceData Back = new ChoiceData { Text = "Back." };
+        private static readonly ChoiceData give = new ChoiceData
+        {
+            Text = ChoiceText,
+            Actions = new List<ConversationParam> { new ConversationParam { Key = Action, Value = "" } }
+        };
 
         /// <summary>A speaker of the Choir itself: it gives, it never sells.</summary>
         public static bool KeepsNoShop(Entity speaker) => speaker != null && FactionManager.GetFaction(speaker) == Faction;
@@ -40,10 +47,40 @@ namespace CavesOfOoo.Core
             return hp == null ? 0 : System.Math.Max(1, hp.Max * BloodPercent / 100);
         }
 
-        /// <summary>The terms heard when asking this tendril what it holds.</summary>
+        /// <summary>A private conversation node for a keeper whose dialogue has no authored offering.
+        /// Returning to the same node preserves its choices without replaying its witness lead.</summary>
+        internal sealed class Terms : NodeData
+        {
+            internal readonly NodeData Origin;
+            internal readonly int InquiryIndex;
+            private readonly Entity keeper, visitor;
+            private readonly ConversationData conversation;
+            private readonly Zone zone;
+
+            internal Terms(Entity keeper, Entity visitor, ConversationData conversation, NodeData origin, int inquiryIndex)
+            {
+                this.keeper = keeper;
+                this.visitor = visitor;
+                this.conversation = conversation;
+                zone = keeper.SpatialZone;
+                Origin = origin;
+                InquiryIndex = inquiryIndex;
+                ID = "ChoirOfferingTerms";
+                AllowEscape = origin.AllowEscape;
+            }
+
+            internal bool IsCurrent(Entity speaker, Entity listener)
+                => speaker == keeper && listener == visitor && speaker.SpatialZone == zone
+                    && ConversationManager.CurrentNode == this && ConversationManager.CurrentConversation == conversation
+                    && speaker.GetPart<ConversationPart>()?.ConversationID == conversation.ID;
+        }
+
+        /// <summary>The current goods and health price, shared by keepers and the authored tendril exchange.</summary>
         internal sealed class Quote : ChoiceData
         {
             private readonly Entity tendril, walker;
+            private readonly Terms terms;
+            private readonly int health;
             private readonly int cost;
             private readonly (Entity Item, string Name, int Count)[] gifts;
             internal readonly string Speech;
@@ -53,20 +90,25 @@ namespace CavesOfOoo.Core
                 => conversation == "ChoirTendril_1" && node == "NoTrade" && choice.GetAction(Action) != null
                     ? new Quote(speaker, listener, choice) : null;
 
-            private Quote(Entity tendril, Entity walker, ChoiceData choice)
+            internal static Quote ForKeeper(Entity speaker, Entity listener, Terms terms)
+                => new Quote(speaker, listener, give, terms);
+
+            private Quote(Entity tendril, Entity walker, ChoiceData choice, Terms terms = null)
             {
                 this.tendril = tendril;
                 this.walker = walker;
+                this.terms = terms;
                 Text = choice.Text;
                 Actions = choice.Actions;
                 Target = choice.Target;
                 Predicates = choice.Predicates;
 
-                if (tendril?.BlueprintName != "ChoirTendril" || !KeepsNoShop(tendril)
+                bool matchesSpeaker = terms != null ? terms.IsCurrent(tendril, walker) : tendril?.BlueprintName == "ChoirTendril";
+                if (!matchesSpeaker || !KeepsNoShop(tendril)
                     || !SecondExplorationActions.Live(tendril) || walker?.HasTag("Player") != true
                     || !WorldResourceActions.Nearby(walker, tendril, tendril.SpatialZone))
                 {
-                    Speech = "The tendril is out of reach.";
+                    Speech = terms != null ? "You cannot make an offering here." : "The tendril is out of reach.";
                     return;
                 }
 
@@ -74,6 +116,11 @@ namespace CavesOfOoo.Core
                 if (shelf == null || shelf.Objects.Count == 0)
                 {
                     Speech = "Our hands are empty. Keep your blood, walker.";
+                    return;
+                }
+                if (terms != null && shelf.Objects.Any(item => !WorldResourceActions.Carried(tendril, item, single: false)))
+                {
+                    Speech = "I cannot offer those things now.";
                     return;
                 }
 
@@ -84,7 +131,9 @@ namespace CavesOfOoo.Core
                     return units == 1 ? group.Key : $"{group.Key} (x{units})";
                 });
                 cost = Cost(walker);
-                CanGive = cost > 0 && walker.GetStatValue("Hitpoints") > cost && walker.GetPart<InventoryPart>() != null;
+                if (terms != null) Text = $"Give {cost} HP for these goods.";
+                health = walker.GetStatValue("Hitpoints");
+                CanGive = cost > 0 && health > cost && walker.GetPart<InventoryPart>() != null;
                 string taste = CanGive ? $"A taste of your blood ({cost} HP) and all of this is yours."
                     : cost > 0 ? $"A taste would cost {cost} HP. Keep your blood, walker."
                     : "Keep your blood, walker.";
@@ -95,11 +144,12 @@ namespace CavesOfOoo.Core
             {
                 if (speaker == tendril && listener == walker)
                 {
-                    var current = ForChoice(speaker, listener, conversation, node, this);
-                    if (current?.CanGive == true && current.cost == cost && gifts.SequenceEqual(current.gifts))
+                    var current = terms != null ? ForKeeper(speaker, listener, terms) : ForChoice(speaker, listener, conversation, node, this);
+                    if (current?.CanGive == true && current.cost == cost && (terms == null || current.health == health)
+                        && gifts.SequenceEqual(current.gifts))
                         return true;
                 }
-                MessageLog.Add("The offering has changed. Hear the tendril again.");
+                MessageLog.Add(terms != null ? "The offering has changed. Check the terms again." : "The offering has changed. Hear the tendril again.");
                 return false;
             }
         }

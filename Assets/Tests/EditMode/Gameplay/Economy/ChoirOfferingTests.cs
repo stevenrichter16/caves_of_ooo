@@ -78,6 +78,137 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.SelectChoice(index));
         }
 
+        static (Entity amai, Entity walker) AtGrovelandsFire()
+        {
+            var zone = new Zone("Overworld.1.5.0");
+            SettlementRuntime.ActiveZone = zone;
+            var amai = factory.CreateEntity("Nam");
+            var walker = Walker(29);
+            walker.GetStat("Hitpoints").Max = 40;
+            TradeSystem.SetDrams(walker, 42);
+            Assert.True(zone.AddEntity(amai, 10, 10));
+            Assert.True(zone.AddEntity(walker, 11, 10));
+            Assert.AreSame(zone.GetCell(10, 10), zone.GetEntityCell(amai));
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(walker));
+            Assert.True(ConversationManager.StartConversation(amai, walker));
+            Assert.AreEqual("Nam_1", ConversationManager.CurrentConversation.ID);
+            return (amai, walker);
+        }
+
+        static int KeeperQuestion() => ConversationManager.VisibleChoices.ToList()
+            .FindIndex(c => c.Text == "What would you share, and what would it cost?");
+
+        static void AskKeeper()
+        {
+            Assert.Less(OfferIndex(), 0, "hearing the terms precedes offering blood");
+            int ask = KeeperQuestion();
+            Assert.GreaterOrEqual(ask, 0);
+            Assert.True(ConversationManager.SelectChoice(ask));
+            Assert.AreEqual("ChoirOfferingTerms", ConversationManager.CurrentNode.ID);
+        }
+
+        [Test] public void AmaiQuotesHerOwnGoodsAfterTheLawAndTheWalkerCanReturnWithoutPaying()
+        {
+            var (amai, walker) = AtGrovelandsFire();
+            var zone = SettlementRuntime.ActiveZone;
+            var other = factory.CreateEntity("Grib");
+            Assert.True(zone.AddEntity(other, 12, 10));
+            var ore = factory.CreateEntity("ChoirIron");
+            Assert.True(other.GetPart<InventoryPart>().AddObject(ore));
+            var gifts = amai.GetPart<InventoryPart>().Objects.ToArray();
+            Assert.That(gifts, Is.Not.Empty);
+            int regard = PlayerReputation.Get(ChoirOffering.Faction);
+            int keeperDrams = TradeSystem.GetDrams(amai), tick = WorldClock.CurrentTick;
+
+            PickTarget("CutIron");
+            var law = ConversationManager.CurrentNode;
+            AskKeeper();
+            StringAssert.Contains("8 HP", ConversationManager.CurrentText);
+            foreach (var gift in gifts)
+                StringAssert.Contains(gift.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+            StringAssert.DoesNotContain(ore.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+            var back = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text == "Back.");
+            Assert.GreaterOrEqual(back, 0);
+            Assert.True(ConversationManager.SelectChoice(back));
+            Assert.AreSame(law, ConversationManager.CurrentNode);
+            Assert.AreEqual(29, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(42, TradeSystem.GetDrams(walker));
+            Assert.AreEqual(keeperDrams, TradeSystem.GetDrams(amai));
+            Assert.AreEqual(regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.AreEqual(tick, WorldClock.CurrentTick);
+            CollectionAssert.AreEqual(gifts, amai.GetPart<InventoryPart>().Objects);
+            Assert.IsEmpty(Held(walker));
+
+            ConversationManager.EndConversation();
+            Assert.True(ConversationManager.StartConversation(other, walker));
+            AskKeeper();
+            StringAssert.Contains(ore.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+        }
+
+        [Test] public void AChangedKeeperShelfRequiresFreshConsentAndThenGivesTheExactGoodsOnce()
+        {
+            var (amai, walker) = AtGrovelandsFire();
+            var greeting = ConversationManager.CurrentNode;
+            var shelf = amai.GetPart<InventoryPart>();
+            var mushroom = shelf.Objects.Single(item => item.BlueprintName == "Mushroom");
+            int regard = PlayerReputation.Get(ChoirOffering.Faction), keeperDrams = TradeSystem.GetDrams(amai);
+            AskKeeper();
+            var replacement = factory.CreateEntity("Mushroom");
+            int slot = shelf.Objects.IndexOf(mushroom);
+            Assert.True(shelf.RemoveObject(mushroom));
+            Assert.True(shelf.AddObject(replacement));
+            shelf.Objects.Remove(replacement);
+            shelf.Objects.Insert(slot, replacement);
+            var gifts = shelf.Objects.ToArray();
+
+            Assert.GreaterOrEqual(OfferIndex(), 0);
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreEqual("ChoirOfferingTerms", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(29, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard, PlayerReputation.Get(ChoirOffering.Faction));
+            CollectionAssert.AreEqual(gifts, shelf.Objects);
+            Assert.IsEmpty(Held(walker));
+
+            Assert.GreaterOrEqual(OfferIndex(), 0);
+            Assert.True(ConversationManager.SelectChoice(OfferIndex()));
+            Assert.AreSame(greeting, ConversationManager.CurrentNode);
+            Assert.AreEqual(21, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard + ChoirOffering.Regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.AreEqual(42, TradeSystem.GetDrams(walker));
+            Assert.AreEqual(keeperDrams, TradeSystem.GetDrams(amai));
+            CollectionAssert.AreEquivalent(gifts, walker.GetPart<InventoryPart>().Objects);
+            Assert.IsEmpty(shelf.Objects);
+            Assert.Less(KeeperQuestion(), 0);
+            Assert.Less(OfferIndex(), 0);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void ADisplayedKeeperOfferCannotTakeBloodAfterTheWalkerMovesAwayOrBecomesTooWeak(bool moved)
+        {
+            var (amai, walker) = AtGrovelandsFire();
+            var gifts = amai.GetPart<InventoryPart>().Objects.ToArray();
+            int regard = PlayerReputation.Get(ChoirOffering.Faction);
+            AskKeeper();
+            int give = OfferIndex();
+            Assert.GreaterOrEqual(give, 0);
+            if (moved)
+                Assert.True(SettlementRuntime.ActiveZone.MoveEntity(walker, 16, 10));
+            else
+                walker.GetStat("Hitpoints").BaseValue = 8;
+
+            Assert.True(ConversationManager.SelectChoice(give));
+            Assert.Less(OfferIndex(), 0);
+            Assert.AreEqual(moved ? 29 : 8, walker.GetStatValue("Hitpoints"));
+            Assert.AreEqual(regard, PlayerReputation.Get(ChoirOffering.Faction));
+            Assert.IsEmpty(Held(walker));
+            CollectionAssert.AreEqual(gifts, amai.GetPart<InventoryPart>().Objects);
+            if (moved)
+                foreach (var gift in gifts)
+                    StringAssert.DoesNotContain(gift.GetDisplayName(includeStackCount: false), ConversationManager.CurrentText);
+            else
+                StringAssert.Contains("8 HP", ConversationManager.CurrentText);
+        }
+
         [Test] public void HearingAboutLooseIronCanLeadToTheTermsWithoutGivingAnything()
         {
             var (tendril, walker, _) = AtTendril();
