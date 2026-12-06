@@ -1,0 +1,13 @@
+SYNTHETIC native controlled Ground Surge circuit / before ordinary end-of-turn AI, movement and tile drain
+T4660 fork; Overworld.5.6.0; Ground Surge slot index (zero-based)=3
+Caster=(40,12), empty east ray=(41..44,12), variable gap=(41,11), same off-axis native water and enemy=(41,10).
+dry-gap | doses=1->1 | visible=True | gap=(bare) | conductive=False | HP=15->15 | pos=(41, 10)->(41, 10) | Electrified=false->False | off-axis=True | target contact=none | cast damage to target=0
+dry-gap | cast messages: Your ground surge crackles across bare ground.
+dry-gap | east ray: (41,12) (42,12) (43,12) (44,12)
+brine-gap | doses=1->0 | visible=True | gap=On the ground: brine (8 turns) | conductive=True | HP=15->5 | pos=(41, 10)->(41, 10) | Electrified=false->True | off-axis=True | target contact=indirect | cast damage to target=10
+brine-gap | cast messages: marlback scrabbler is electrified! / marlback scrabbler is stunned! / Your ground surge crackles across bare ground.
+brine-gap | east ray: (41,12) (42,12) (43,12) (44,12)
+water-gap | doses=1->1 | visible=True | gap=On the ground: water | conductive=True | HP=15->5 | pos=(41, 10)->(41, 10) | Electrified=false->True | off-axis=True | target contact=indirect | cast damage to target=10
+water-gap | cast messages: marlback scrabbler is electrified! / marlback scrabbler is stunned! / Your ground surge crackles across bare ground.
+water-gap | east ray: (41,12) (42,12) (43,12) (44,12)
+PASS all three reloaded pre-cast saves
