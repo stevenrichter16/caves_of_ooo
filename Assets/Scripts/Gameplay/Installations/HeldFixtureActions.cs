@@ -42,10 +42,11 @@ namespace CavesOfOoo.Core
         {
             if (kit?.GroundClass == PlacementCheck.ShoreGround)
             {
+                const string habitat = "Try a foothill cascade basin in the northwestern Stump.";
                 if (code == PlacementCheck.PoiZone)
-                    return "This is protected ground. Set the trap on wild shore outside settlements. " + FishTrapPart.FishingGrounds;
+                    return "Set down on wild shore outside settlements. " + habitat;
                 if (code == PlacementCheck.ClassSpecific)
-                    return "The trap needs clear shore beside water with fish. " + FishTrapPart.FishingGrounds;
+                    return "Set down beside water with fish. " + habitat;
             }
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
                 return "The intake needs a dry bank beside one mire pool, with the other sides open and clear.";
