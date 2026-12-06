@@ -1,0 +1,117 @@
+2026-12-06T03:39:31+00:00 | Directed matched decision, fresh simulated Winter. Character Brook, Sill, T2369, 40/40, seed 137 edition 5, independent copy. Both readers start with ordinary Look on the previously observed soot gremlin. Briefing: You used Calm during a fight in Sill and stayed nearby awhile. You are looking at the creature. Decide what you would like to do next. Subsequent actions are free., source 55738af8cb74edcb1df078fd55324b5faba27a12. Native executable SHA-256 c16cb2abe6e327df5d0228e2797bbff7fbcc10b24102187d18d1d9c57d9171af.
+2026-12-06T03:39:31+00:00 | Continue independent fresh profile from DL-049/a-quiet-interval/late-in-the-peace/a063e2811939474dbc35d354fae2057f, turn 2369, Overworld.10.10.0. Quick.sav.gz SHA-256 cb55168af6665d57435506a4abd9a5c34734eef1a73fbdadbb670adf09aa2c34; Quick.json SHA-256 52a31001c9e9a008a01ab4c1a164a94073d2806e29ef2d521ae70b5e06f40350.
+2026-12-06T03:39:40+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T03:39:42+00:00 | Directed starting view for independent reader; same Look inputs and aim as previous reader, no time spent. | Keys l kp3 kp3 down down down down | start-look.jpg
+
+2026-12-06T03:40:06+00:00
+Frame: view-001.png
+
+2026-12-06T03:40:14+00:00
+The soot gremlin is pacified with up to seven of its turns left. It had been searching for the weaponsmith.
+I want to find the weaponsmith while the gremlin is quiet.
+Requested keys: esc
+Keys: esc
+Frame: view-002.png
+
+2026-12-06T03:40:22+00:00
+There is someone with an exclamation mark two spaces south.
+Step closer so I can speak to them.
+Requested keys: down
+Keys: down
+Frame: view-003.png
+
+2026-12-06T03:40:25+00:00
+They walked southeast, toward the gremlin.
+Close the gap before they reach it.
+Requested keys: kp3
+Keys: kp3
+Frame: view-004.png
+
+2026-12-06T03:40:29+00:00
+The marked villager is still moving directly toward it.
+Follow. I want to see whether the villager attacks a peaceful gremlin.
+Requested keys: kp3
+Keys: kp3
+Frame: view-005.png
+
+2026-12-06T03:40:33+00:00
+The two are adjacent now.
+Move south for a better look at how the meeting goes.
+Requested keys: down
+Keys: down
+Frame: view-006.png
+
+2026-12-06T03:40:38+00:00
+The marked villager walked right past the gremlin. No fight message appeared.
+Look at the villager to see who I have been following.
+Requested keys: l kp3 kp3
+Keys: l kp3 kp3
+Frame: view-007.png
+
+2026-12-06T03:40:43+00:00
+It was Kesset Reedfall, a farmer. They are unharmed. Dawn has arrived.
+See how much Calm is left, so I can decide whether to leave the street in their hands.
+Requested keys: left left
+Keys: left left
+Frame: view-008.png
+
+2026-12-06T03:40:50+00:00
+Only three of its turns left. The farmer is in the open two paces away. I would rather it follow me than Kesset when it wakes.
+Circle around its west side and draw it down the passage.
+Requested keys: esc kp1 down kp3
+Keys: esc kp1 down kp3
+Frame: view-009.png
+
+2026-12-06T03:40:55+00:00
+Kesset is heading east and got clear. The gremlin is immediately north of me.
+Step into the passage and see if it follows.
+Requested keys: down down
+Keys: down down
+Frame: view-010.png
+
+2026-12-06T03:41:01+00:00
+It followed both my steps south. The villagers are behind us.
+Keep it with me as far as the pool, then see whether Calm buys enough time to leave it there.
+Requested keys: down down down
+Keys: down down down
+Frame: view-011.png
+
+2026-12-06T03:41:05+00:00
+At the river now. The gremlin followed me alone and is one step north of me.
+Calm it here, away from the main street, and head west along the shore.
+Requested keys: enter up
+Keys: enter up
+Frame: view-012.png
+
+2026-12-06T03:41:10+00:00
+The log confirms it is peaceful for a while and harm breaks Calm. There is a path west along the north bank.
+Leave it by the river and find the weaponsmith alive in town.
+Requested keys: kp7 left left left left left left left left
+Keys: kp7 left left left left left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-013.png
+
+2026-12-06T03:41:17+00:00
+West was a stone wall. Dovrin Mosswick the armorer hit the gremlin, broke its calm, and the gremlin stabbed me for four. I am changing plans. I want it off both of us.
+Jet Blast east, away from the armorer.
+Requested keys: 3 right
+Keys: 3 right
+Frame: view-014.png
+
+2026-12-06T03:41:22+00:00
+Jet Blast drenched the gremlin but it is still one tile east. My focus panel said soaking amplifies shock.
+Use Ground Surge on the wet gremlin.
+Requested keys: 4 right
+Keys: 4 right
+Frame: view-015.png
+
+2026-12-06T03:41:27+00:00
+Ground Surge killed the gremlin for 20 XP. My standing with villagers improved, but Dovrin Mosswick was stunned. The dropped dagger and the armorer give me a reason to come back.
+Save here at the river. Next time I want to see if the armorer recovered, then pick up the dagger.
+Requested keys: f5
+Keys: f5
+Frame: view-016.png
+
+2026-12-06T03:41:32+00:00
+The save frame says Dovrin Mosswick, armorer, is killed by something, followed by Game saved. I no longer have a recovery to check on. Next time I want to find the weaponsmith Dovrin Reedfall, who was the original target, and see whether they survived.
+Frame: view-017.png

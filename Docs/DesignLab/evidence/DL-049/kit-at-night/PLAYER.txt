@@ -1,0 +1,84 @@
+2026-12-06T03:37:25+00:00 | Directed matched decision, fresh simulated Kit. Character Brook, Sill, T2369, 40/40, seed 137 edition 5, independent copy. Both readers start with ordinary Look on the previously observed soot gremlin. Briefing: You used Calm during a fight in Sill and stayed nearby awhile. You are looking at the creature. Decide what you would like to do next. Subsequent actions are free., source 77b277b8a593db3d2f462f7958de69a6455174e6. Native executable SHA-256 f09b2f7c6b81f613f50d4f61a0b878ab4a82599c65b27c1fb2081d32a5ff12bd.
+2026-12-06T03:37:25+00:00 | Continue independent fresh profile from DL-049/a-quiet-interval/late-in-the-peace/a063e2811939474dbc35d354fae2057f, turn 2369, Overworld.10.10.0. Quick.sav.gz SHA-256 cb55168af6665d57435506a4abd9a5c34734eef1a73fbdadbb670adf09aa2c34; Quick.json SHA-256 52a31001c9e9a008a01ab4c1a164a94073d2806e29ef2d521ae70b5e06f40350.
+2026-12-06T03:37:31+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T03:37:34+00:00 | Directed starting view for independent reader; same Look inputs and aim as previous reader, no time spent. | Keys l kp3 kp3 down down down down | start-look.jpg
+
+2026-12-06T03:38:12+00:00
+Frame: view-001.png
+
+2026-12-06T03:38:17+00:00
+The soot gremlin is pacified at full health. It hit a child earlier. I want to find the child and see how they are doing.
+Leaving Look should show where I am in relation to the settlement.
+Requested keys: esc
+Keys: esc
+Frame: view-002.png
+
+2026-12-06T03:38:24+00:00
+I can see a figure two spaces south of me, between me and the gremlin.
+Looking at that figure should identify them and show their condition.
+Requested keys: l down down
+Keys: l down down
+Frame: view-003.png
+
+2026-12-06T03:38:32+00:00
+Kesset Reedfall is a friendly farmer with full health. There is a yellow marker overhead.
+If I step up and talk, Kesset may tell me something about Sill or the disturbance.
+Requested keys: esc down c down
+Keys: esc down c down
+Frame: view-004.png
+
+2026-12-06T03:38:41+00:00
+Kesset moved as I approached. The grass offers a campfire, but I still want to find the child.
+Closing this menu will let me see where everyone is now.
+Requested keys: esc
+Keys: esc
+Frame: view-005.png
+
+2026-12-06T03:38:48+00:00
+Another person is west, past a chest and near the long wall. I will head there to look for the child before it gets any later.
+I can cross the open grass west and see more townspeople.
+Requested keys: kp7 left left left left left left left left
+Keys: kp7 left left left left left left left left
+Frame: view-006.png
+
+2026-12-06T03:38:59+00:00
+The gremlin lost sight of me and is searching. That makes me less confident the effect lasted. A vine wall blocks the straight path west.
+I can skirt the wall by walking southwest into the street and find the person I saw.
+Requested keys: kp1 kp1 left left left left left left left left
+Keys: kp1 kp1 left left left left left left left left
+Frame: view-007.png
+
+2026-12-06T03:39:10+00:00
+At dawn I can see the figure by the wall again and another to the southwest near the water.
+Looking at the closer one on the edge of the wall will give me a name.
+Requested keys: l kp1 left left left left left left left left
+Keys: l kp1 left left left left left left left left
+Frame: view-008.png
+
+2026-12-06T03:39:20+00:00
+The silhouette by the wall is actually an alchemy still.
+The smaller figure by the water looks more like a person.
+Requested keys: kp1 kp1 kp1 kp1 kp1 left
+Keys: kp1 kp1 kp1 kp1 kp1 left
+Frame: view-009.png
+
+2026-12-06T03:39:31+00:00
+The one by the water is Yevven Reedfall, a healthy villager. I have lost the child’s trail. I want to go back and see if the gremlin that was searching is still peaceful.
+The street east should lead back to the fight, where I can look at the gremlin again.
+Requested keys: esc right right right right right right right right right right right right right right right right
+Keys: esc right right right right right right right right right right right right right right right right
+Frame: view-010.png
+
+2026-12-06T03:39:47+00:00
+The log now says a soot gremlin hit Ellun for four damage. I need to find Ellun quickly.
+The gremlin was near the gap down the southeast lane. I will follow it and try Calm again if I find the fight.
+Requested keys: kp3 kp3 kp3 down down down down
+Keys: kp3 kp3 kp3 down down down down
+Frame: view-011.png
+
+2026-12-06T03:39:58+00:00
+Dovrin Reedfall killed a soot gremlin before I reached the fight. Its dagger dropped, and Kesset Lowbank looks shaken. That is where I want to stop. I would come back to find the shaken well-keeper and ask about what happened.
+F5 will save me in the southeast lane after the fight.
+Requested keys: f5
+Keys: f5
+Frame: view-012.png
