@@ -1,0 +1,11 @@
+2026-12-06T04:23:27+00:00 | Directed source-informed contrast, seed 137 edition 5, same T3849 arrival. The coordinator knows of a rest house on the south side of the yard. Check whether an ordinary visitor who tries the opposite building could actually meet and trade with the weaponsmith. Do not infer discovery from this direction., source efdf2df7f8ec7825696450f6613f9c00c6a1ec91. Native executable SHA-256 5d30d87ae35161f7e33c82a0db5e09c8ecf5515577f622102eb70377a44fff4b.
+2026-12-06T04:23:27+00:00 | Continue independent fresh profile from DL-051/matched-before-the-question/cinderhold-arrival/a063e2811939474dbc35d354fae2057f, turn 3849, Overworld.6.6.0. Quick.sav.gz SHA-256 0a5a7cb26a82cf2ed0b0ca16daf1934a7178cf40d55d8741fc2c58d5085e56fa; Quick.json SHA-256 1e529ab6c2e7b0582141ef320f1584979b50b0a8061d77074409ee9b3bcbe8bd.
+2026-12-06T04:23:33+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T04:23:46+00:00 | I know the rest house is across the paved yard. I will go east past the well and head down to its open doorway. | Keys right*17 down*8 | outside-rest-house.jpg
+2026-12-06T04:24:01+00:00 | There are several people in the south room. I want to see who is seated to the southwest. | Keys left c kp1 | at-the-bed.jpg
+2026-12-06T04:24:14+00:00 | The pile says Nerrel Mosswick, weaponsmith, is sitting on a straw bed. The first choices are examine or everything here. I will expand the pile to try to talk to him. | Keys a | everyone-in-the-cell.jpg
+2026-12-06T04:24:33+00:00 | Nerrel is the first person in the list. I will address him and ask to talk. | Keys a c | smith-by-name.jpg
+2026-12-06T04:24:46+00:00 | I am reading the actual greeting before I choose. I want to see if the same person will open Trade away from the forge. | settled-hello.jpg
+2026-12-06T04:25:07+00:00 | The greeting calls this the forge, although he is sitting in the rest house. I want to see the actual shelf and whether I can do business here. | Keys f | southern-stock.jpg
+2026-12-06T04:25:08+00:00 | I will check the settled menu before treating it as a shop. | settled-stock.jpg
+2026-12-06T04:25:27+00:00 | Nerrel opened his usual Trade screen from the bed. It displays the two raw mats, 52 drams, and the invitation to sell fire-moss. I did not make a sale in this diagnostic copy.
