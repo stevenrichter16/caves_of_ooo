@@ -5200,10 +5200,12 @@ namespace CavesOfOoo.Rendering
             if ((DirectLiquidPumpPart.IsStrokeCommand(fresh.Command) || fresh.Group == ToolGroups.Condense)
                 && !string.IsNullOrWhiteSpace(fresh.Hint))
                 action += "\n" + fresh.Hint;
+            if (fresh.IsDisabled && !action.Contains(fresh.DisabledReason))
+                action += "\n" + fresh.DisabledReason;
             string text = "Selected action (reading only):\n" + action + "\n\n"
                 + (FieldWorkRigRules.IsRig(described) ? InventoryDecisionDetails.FieldRigRefit(PlayerEntity, described, CurrentZone, fresh.Command) : "")
                 + (part != null && ReferenceEquals(part.ParentEntity, described)
-                    ? part.BuildWorldExamineLine(CurrentZone, context.Cell, PlayerEntity) : described.GetDisplayName());
+                    ? part.BuildWorldExamineLine(CurrentZone, context.Cell, PlayerEntity, includeFireGuide: false) : described.GetDisplayName());
             if (!IsCurrentExamineOwner(context.Owner, context.Cell) || !IsCurrentExamineOwner(described, context.Cell)
                 || !fresh.IsWorldTargetAvailable(CurrentZone, context.Cell)
                 || !ReferenceEquals(described.GetPart<ExaminablePart>(), part))

@@ -7,6 +7,7 @@ namespace CavesOfOoo.Core
     {
         const string DryPrefix = "DryGear|";
         internal const string FeedFullCommand = "FeedCookingFireFull", StokeCommand = "StokeCookingFire";
+        const string EmptyFuelAdvice = "Add fuel first. Try salvaged timber, dry knotflax chaff, lamp oil or pitchpod resin.";
         internal static bool IsCommand(string command) => command == "FeedCookingFire" || command == "RelightCookingFire" || command == FeedFullCommand || command == StokeCommand
             || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true;
         internal static bool Source(Entity actor, CampfirePart fire, Zone zone)
@@ -23,6 +24,19 @@ namespace CavesOfOoo.Core
         }
         internal static bool Hot(CampfirePart fire) => fire.ParentEntity.GetPart<ThermalPart>().Temperature >= CookingService.MinimumFiniteCookingTemperature
             && (!fire.FiniteCooking || Fuel(fire, out var fuel) && fuel.FuelMass > 0);
+
+        internal static string EmptyFireGuide(Entity owner, Zone zone, Cell cell)
+        {
+            if (!WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell)
+                || owner.GetPart<PhysicsPart>().Takeable || PackableFixturePart.IsInertKit(owner)
+                || owner.HasEffect<BrokenEffect>() || owner.HasEffect<BurningEffect>()
+                || owner.GetPart<CampfirePart>() is not { FiniteCooking: true } fire || fire.ParentEntity != owner
+                || !Fuel(fire, out var fuel) || fuel.FuelMass != 0 || !WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0
+                || owner.GetPart<ThermalPart>() is not { } heat || heat.ParentEntity != owner
+                || !WorldResourceActions.Finite(heat.Temperature) || heat.Temperature >= CookingService.MinimumFiniteCookingTemperature)
+                return null;
+            return EmptyFuelAdvice + " Then light the coals with a lit torch or a flint striker. You can also cook meat at a public cooking fire without bringing fuel.";
+        }
         /// <summary>Salvaged timber carried, counting every stack.</summary>
         internal static int TimberCarried(Entity actor)
             => actor.GetPart<InventoryPart>()?.Objects.Where(e => e.BlueprintName == "SalvagedTimber" && WorldResourceActions.Carried(actor, e, false)).Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1) ?? 0;
@@ -92,7 +106,7 @@ namespace CavesOfOoo.Core
             else if (!burning)
                 // A fire that is out says what stops it from being lit instead of offering nothing.
                 actions.AddDisabled("RelightCookingFire", "relight coals from flame", fuel.FuelMass <= 0 ? "no_fuel" : "no_flame",
-                    fuel.FuelMass <= 0 ? "Add fuel first. Use salvaged timber or dry knotflax chaff."
+                    fuel.FuelMass <= 0 ? EmptyFuelAdvice
                         : "Bring a flame from a nearby fire or a lit torch in your pack or hand. A flint striker also works."
                             + (FlintStrikerPart.WornHint(actor) ?? ""), '\0', 18);
             if (feedN >= 1 && flame != null && !burning)
@@ -136,13 +150,17 @@ namespace CavesOfOoo.Core
             }
             if (fed == 0 && !lit) return WorldResourceActions.Reject(actor, owner, command, "nothing_to_do");
             int piled = fed;
+            string result = lit ? " and light them from the flame." : FeedResult(fire);
             tx.AfterCommit(() =>
             {
                 owner.GetPart<HearthGlowPart>()?.SyncLight(); ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner), "CookingFed");
-                MessageLog.Add((piled > 0 ? "You pile " + piled + " salvaged timber on the coals" : "You tend the coals") + (lit ? " and light them from the flame." : ". The fuel still needs flame."));
+                MessageLog.Add((piled > 0 ? "You pile " + piled + " salvaged timber on the coals" : "You tend the coals")
+                    + result);
             });
             return true;
         }
+
+        static string FeedResult(CampfirePart fire) => Hot(fire) ? ". The coals are hot enough to cook on." : ". The fuel still needs flame.";
 
         internal static bool TryAct(Entity actor, CampfirePart fire, Zone zone, string command, InventoryTransaction tx)
         {
@@ -190,7 +208,8 @@ namespace CavesOfOoo.Core
                         if (!receipt.Apply(() => pack.TryConsumeOne(timber)) || !receipt.ClaimChanges(tx, actor, command)) return false;
                         if (!Source(actor, fire, zone) || !Fuel(fire, out var current) || current != fuel || fuel.FuelMass != before) return WorldResourceActions.Reject(actor, owner, command, "fire_changed_during_payment");
                         fuel.FuelMass = Math.Min(fuel.MaxFuel, before + 10);
-                        tx.AfterCommit(() => MessageLog.Add("You feed one salvaged timber to the coals. The fuel still needs flame."));
+                        string result = FeedResult(fire);
+                        tx.AfterCommit(() => MessageLog.Add("You feed one salvaged timber to the coals" + result));
                     }
                     else
                     {

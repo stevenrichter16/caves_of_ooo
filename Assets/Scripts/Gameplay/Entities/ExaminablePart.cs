@@ -177,12 +177,15 @@ namespace CavesOfOoo.Core
             intent: CombatIntentReadout.ActorLine(ParentEntity, ParentEntity?.SpatialZone));
 
         /// <summary>World reader snapshot: immediate effects and visible ground precede long flavor.</summary>
-        public string BuildWorldExamineLine(Zone zone, Cell cell, Entity viewer = null)
+        public string BuildWorldExamineLine(Zone zone, Cell cell, Entity viewer = null, bool includeFireGuide = true)
         {
             string description = BuildDescription(true, CellStatusReadout.GroundLine(zone, cell),
                 ParentEntity?.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone, cell),
                 ParentEntity?.GetPart<CropPart>()?.DescribeGrowth(zone, cell),
                 CombatIntentReadout.ActorLine(ParentEntity, zone), CombatIntentReadout.ThreatLine(zone, cell), zone, cell, viewer);
+            if (includeFireGuide && ParentEntity?.HasPart<CampfirePart>() == true
+                && CampfireWorkActions.EmptyFireGuide(ParentEntity, zone, cell) is string guide)
+                description += "\n\n" + guide;
             string warning = LocalGatheringClaims.WarningFor(viewer, ParentEntity, zone);
             return string.IsNullOrEmpty(warning) ? description : warning + "\n\n" + description;
         }

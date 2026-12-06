@@ -111,6 +111,7 @@ namespace CavesOfOoo.Core
                 if(inWorld)Add(danger,CombatIntentReadout.ThreatLine(zone,cell));
                 Add(sections,"Attention",string.Join("\n",danger),AnnouncementTone.Warning);
                 Add(sections,"Fire",fireFuel+"\n"+fireTurns);
+                if (inWorld) Add(sections, "Cooking", CampfireWorkActions.EmptyFireGuide(owner, zone, cell));
                 return Complete(owner,zone,cell,viewer,sections,facts,riverWater);
             }
 
