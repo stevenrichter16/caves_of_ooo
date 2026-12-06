@@ -1,0 +1,164 @@
+2026-12-06T03:15:18+00:00 | Directed source-informed comparison on Vera's authentic T12230 legacy copy. Test a private question, ordinary demonstration, deliberate new hearing and sharing, immediate save/Continue and individual remembered response. Preserve all earlier choices on the original. Seed 137 edition 2., source 771dc090c2a78e1ff7f613992768f4479370ae82. Native executable SHA-256 9527b40b66ebed65143869e4a17ad1ca64399af08415588bea4bd128077741f4.
+2026-12-06T03:15:18+00:00 | Continue independent fresh profile from DL-047/what-followed-the-bell/back-beside-nerrel/6eae7f1e4f6d4c22b0b4b9a20bc221c2, turn 12230, Overworld.6.6.0. Quick.sav.gz SHA-256 6da38080bb0b8531972b14bb521454f32d017d4be4bd1695a771db99716406f9; Quick.json SHA-256 dc4e42a69eb22aa0763c393cafb3bf948245ea85696dbec86592f62eda0d17af.
+2026-12-06T03:15:26+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T03:15:47+00:00
+I'm doing a directed check on a copy of Vera's older save. I have Vera's baseline southwest workshop route and the assigned comparisons. These navigation choices are guided.
+I want to see my starting position and condition before leaving.
+Frame: view-001.png
+
+2026-12-06T03:15:50+00:00
+I'm at [55,20], at dawn with 22/40 HP. I see Nerrel beside me.
+I'll follow Vera's route out the north door and west toward the workshop.
+Requested keys: up up up left left left left left left left left left left kp7 kp7 left left left left left left left left left
+Keys: up up up left left left left left left left left left left kp7 kp7 left left left left left left left left left
+Frame: view-002.png
+
+2026-12-06T03:16:05+00:00
+I reached the workshop loading verge at [34,15]. I can see the opening on the north wall of the southwest building.
+I'll use the same approach via the opening and speak to the person by the bed.
+Requested keys: left left left left left left left left left left down down left left left down down kp1 c left c
+Keys: left left left left left left left left left left down down left left left down down kp1 c left c
+Frame: view-003.png
+
+2026-12-06T03:16:18+00:00
+I found Nyla at [23,18]. The question asks her permission, and the bottle check is a separate choice.
+I'll ask about her cousin. I don't mean to tell her how Lyra died.
+Requested keys: c
+Keys: c
+Frame: view-004.png
+
+2026-12-06T03:16:22+00:00
+I see only a question about checking a bottle and 'We can leave it there.' I don't have the option of repeating anything Theron said.
+I'll read Nyla's complete answer before I leave it there.
+Frame: view-005.png
+
+2026-12-06T03:16:31+00:00
+She tells me to ask Theron for his account. She doesn't say she confided in me or that I told her the story. Here she calls Theron Grandfather, although I have heard her call him Father elsewhere.
+I'll say 'We can leave it there' and leave the accident private.
+Requested keys: b
+Keys: b
+Frame: view-006.png
+
+2026-12-06T03:16:35+00:00
+The conversation closed. The visible log doesn't claim Nyla learned anything from me.
+I'll reopen her conversation and ask her first how she checks a bottle.
+Requested keys: c left c
+Keys: c left c
+Frame: view-007.png
+
+2026-12-06T03:16:39+00:00
+I'm back at the greeting and can ask about the bottle directly.
+I'll ask how she checks one before it goes out.
+Requested keys: d
+Keys: d
+Frame: view-008.png
+
+2026-12-06T03:16:43+00:00
+That press finished writing the greeting. The bottle question is still on screen.
+I'll select the bottle question.
+Requested keys: d
+Keys: d
+Frame: view-009.png
+
+2026-12-06T03:16:48+00:00
+She rolls one vial between her palms.
+I want to read what she checks on that vial.
+Frame: view-010.png
+
+2026-12-06T03:16:51+00:00
+I read the paper against the same name scratched in the glass. She says mismatches stay on the bench. She doesn't call this a change I caused.
+I'll leave and ask the elder to my southeast for his own account of Lyra.
+Requested keys: b down down c kp3 c
+Keys: b down down c kp3 c
+Frame: view-011.png
+
+2026-12-06T03:16:57+00:00
+The elder identifies himself as Theron Vex.
+I'll ask him to tell me about Lyra and read his own words.
+Requested keys: c
+Keys: c
+Frame: view-012.png
+
+2026-12-06T03:17:03+00:00
+I can see a Field Notes message for Theron's account while I'm still listening. I haven't replied to him.
+I want to read the details I'm about to carry.
+Frame: view-013.png
+
+2026-12-06T03:17:06+00:00
+Theron's eleven-year-old granddaughter went into the distillery alone. He says one bottle was mislabeled and they now mark everything twice.
+I'll go straight back to Nyla without asking Theron what she already knows.
+Requested keys: esc up c kp7 c
+Keys: esc up c kp7 c
+Frame: view-014.png
+
+2026-12-06T03:17:12+00:00
+I'm beside Nyla again. I still have to start by asking about Lyra.
+I'll ask the same innocent opening and see whether I can decide what to share.
+Requested keys: c
+Keys: c
+Frame: view-015.png
+
+2026-12-06T03:17:16+00:00
+I have a clearly named choice to tell Nyla what Theron said about the mislabeled bottle. I can still leave it there.
+This time I choose to tell Nyla.
+Requested keys: a
+Keys: a
+Frame: view-016.png
+
+2026-12-06T03:17:22+00:00
+The log already records 'what I told Nyla.' I have not chosen either the buyer's-trust reply or 'I'll give you a moment.'
+I'll press Escape and F5 now so the next meeting starts from this exact disclosure.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-017.png
+2026-12-06T03:17:33+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 12640, Overworld.6.6.0, 22/40, SHA-256 507884443f0865c6a3a06f45f08cfcba6e67c071a26033ab2fd92d024e70e98a.
+2026-12-06T03:17:40+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+
+2026-12-06T03:17:52+00:00
+The operator has cold closed and relaunched my signed station, then continued the T12640 save. I had chosen no reply after telling Nyla.
+I want to confirm I am where I saved before speaking to the same person.
+Frame: view-018.png
+
+2026-12-06T03:17:58+00:00
+I'm again at [23,19], dusk, 22/40 HP, with Nyla still one square northwest. My log has the two Field Notes entries.
+I'll speak to her and see how I can bring up our earlier conversation.
+Requested keys: c kp7 c
+Keys: c kp7 c
+Frame: view-019.png
+
+2026-12-06T03:18:04+00:00
+Now I can ask whether she's thought about Lyra's bottle since we spoke. That's a different question than the first time.
+I'll ask her and hear what she remembers.
+Requested keys: c
+Keys: c
+Frame: view-020.png
+
+2026-12-06T03:18:09+00:00
+She starts 'I remember what you told me.' I can ask her to show me what she checks, or leave.
+I want to hear the rest of her recollection before choosing.
+Frame: view-021.png
+
+2026-12-06T03:18:13+00:00
+She connects Lyra's reading with the person across her bench. She says she now asks whether the name is clear as well as the price. I want to compare the example with the one she showed earlier.
+I'll take her up on 'Show me what you check.'
+Requested keys: a
+Keys: a
+Frame: view-022.png
+
+2026-12-06T03:18:16+00:00
+She picks up one vial again.
+I want to see the full wording so I can compare the demonstration before and after.
+Frame: view-023.png
+
+2026-12-06T03:18:20+00:00
+Again I'm reading the name on the paper and the glass. Her recollection was new; the demonstration is one she was willing to show me when I left the story private.
+I'll hold still until the full last sentence is visible.
+Frame: view-024.png
+
+2026-12-06T03:18:25+00:00
+She turns it back so I can read both names. That's enough for me. I didn't trade, inspect her stock, give business advice, or ask her to change a label.
+I'll thank her, save beside her, and stop here.
+Requested keys: b f5
+Keys: b f5
+Frame: view-025.png

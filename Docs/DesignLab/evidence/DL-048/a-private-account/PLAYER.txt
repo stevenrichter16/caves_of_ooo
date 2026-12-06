@@ -1,0 +1,314 @@
+2026-12-06T03:14:29+00:00 | Directed comparison, source-informed setup. Seed 137 edition 5, 27/40, Brook's authentic T940 private copy after speaking with Theron. The old game did not individually record hearing Theron's account. A separate observer is given Brook's last player-visible notes, and can freely decide what to tell Nyla. A later immediate-save diagnostic will be explicitly identified if needed., source 771dc090c2a78e1ff7f613992768f4479370ae82. Native executable SHA-256 9527b40b66ebed65143869e4a17ad1ca64399af08415588bea4bd128077741f4.
+2026-12-06T03:14:29+00:00 | Continue independent fresh profile from DL-025/region-journeys/carrier-replay/at-distillery/a063e2811939474dbc35d354fae2057f, turn 940, Overworld.6.6.0. Quick.sav.gz SHA-256 0a808b38b09b8fd8e5e4b5e48926a35f91117cf87585095d8688e8871a1f8773; Quick.json SHA-256 4a09ce7001ddb71ab85bbc55139480531fc7c1e86ac3bb18c34ce49d04cb8309.
+2026-12-06T03:14:36+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T03:14:54+00:00
+Frame: view-001.png
+
+2026-12-06T03:15:01+00:00
+I want to read the tally first to see what it actually says about Nyla and the hive.
+Inventory should show the tally and a way to inspect it.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T03:15:05+00:00
+Tab to Inventory.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T03:15:08+00:00
+Right to the tally and Enter for its actions.
+Requested keys: right enter
+Keys: right enter
+Frame: view-004.png
+
+2026-12-06T03:15:11+00:00
+Read the tally.
+Requested keys: enter
+Keys: enter
+Frame: view-005.png
+
+2026-12-06T03:15:16+00:00
+No directions to a particular hive, so I want to spend this visit talking to the people here. The tally's little detail about waiting for the token to disappear stuck with me.
+Back to the village to look around the workshop.
+Requested keys: enter esc l
+Keys: enter esc l
+Frame: view-006.png
+
+2026-12-06T03:15:20+00:00
+Look at the clothing and name of the person on the east side.
+Requested keys: right right right right right
+Keys: right right right right right
+Frame: view-007.png
+
+2026-12-06T03:15:25+00:00
+Identify the person tucked beside the innkeeper.
+Requested keys: kp3
+Keys: kp3
+Frame: view-008.png
+
+2026-12-06T03:15:30+00:00
+I'm actually in an inn. I want to ask the innkeeper what they know.
+Walk east, talk to the innkeeper.
+Requested keys: esc right right right right c right
+Keys: esc right right right right c right
+Frame: view-009.png
+
+2026-12-06T03:15:35+00:00
+Everything here lets me pick the innkeeper.
+Requested keys: a
+Keys: a
+Frame: view-010.png
+
+2026-12-06T03:15:38+00:00
+Select Povra for conversation.
+Requested keys: a
+Keys: a
+Frame: view-011.png
+
+2026-12-06T03:15:42+00:00
+Hear the innkeeper's greeting.
+Requested keys: c
+Keys: c
+Frame: view-012.png
+
+2026-12-06T03:15:45+00:00
+Ask for local gossip.
+Requested keys: a
+Keys: a
+Frame: view-013.png
+
+2026-12-06T03:15:48+00:00
+Frame: view-014.png
+
+2026-12-06T03:15:52+00:00
+I'd like to rest until light before looking for Nyla. I have 60 drams and am hurt.
+Nod, then rent the bed until the next time of day.
+Requested keys: a c
+Keys: a c
+Frame: view-015.png
+
+2026-12-06T03:15:56+00:00
+Nodding ended chat. Open it again for a room.
+Pick Povra again and take the 10-dram rest.
+Requested keys: right a a c c
+Keys: right a a c c
+Frame: view-016.png
+
+2026-12-06T03:16:03+00:00
+Povra already has the rest of the story! I want to hear it before bed.
+Hear what the merchant saw.
+Requested keys: b
+Keys: b
+Frame: view-017.png
+
+2026-12-06T03:16:06+00:00
+Frame: view-018.png
+
+2026-12-06T03:16:09+00:00
+Return to Povra's main menu to rent that room.
+Requested keys: a c right a a c
+Keys: a c right a a c
+Frame: view-019.png
+
+2026-12-06T03:16:14+00:00
+Sleep until the next time of day.
+Requested keys: d
+Keys: d
+Frame: view-020.png
+
+2026-12-06T03:16:20+00:00
+Seeing 40/40 and Dawn makes it feel like a fresh trip out. I'm going to see who is on the west side of the inn before going to the workshop.
+Leave the chat; walk within sight and look at the western villager.
+Requested keys: esc left left left left left l kp7 left
+Keys: esc left left left left left l kp7 left
+Frame: view-021.png
+
+2026-12-06T03:16:26+00:00
+Cross the north doorway to see the next building and the village street.
+Requested keys: esc kp9 up up up up up up up up
+Keys: esc kp9 up up up up up up up up
+Frame: view-022.png
+
+2026-12-06T03:16:35+00:00
+There was a soft 'sari... sari...' just now. I'm checking my journal for places or people the character already knows.
+J opens journal.
+Requested keys: j
+Keys: j
+Frame: view-023.png
+
+2026-12-06T03:16:39+00:00
+J just walked south. Going to the other building across the road.
+Come through the north doorway and see the person and their surroundings.
+Requested keys: kp7 up up up up up
+Keys: kp7 up up up up up
+Frame: view-024.png
+
+2026-12-06T03:16:46+00:00
+Identify the person just northwest here.
+Requested keys: l kp7 left
+Keys: l kp7 left
+Frame: view-025.png
+
+2026-12-06T03:16:51+00:00
+Darret isn't Nyla. Before combing more houses I want to know whether this settlement even has the workshop; I'll check the world map.
+World map shows what town this is.
+Requested keys: esc shift+,
+Keys: esc shift+,
+Frame: view-026.png
+
+2026-12-06T03:16:56+00:00
+Find Town should list village names and where to find them.
+Requested keys: shift+t
+Keys: shift+t
+Frame: view-027.png
+
+2026-12-06T03:17:01+00:00
+Sill is a real place on the chart! I want to follow the tally back to the commons and look for a hive on the way. This seems more promising than checking another stranger for Nyla.
+Mark Sill on the map.
+Requested keys: g
+Keys: g
+Frame: view-028.png
+
+2026-12-06T03:17:04+00:00
+Sill is at ten, ten. Walk southeast from six, six.
+Requested keys: esc kp3 kp3
+Keys: esc kp3 kp3
+Frame: view-029.png
+
+2026-12-06T03:17:09+00:00
+Reach Sill and enter on foot.
+Requested keys: kp3 kp3 shift+.
+Keys: kp3 kp3 shift+.
+Frame: view-030.png
+
+2026-12-06T03:17:17+00:00
+Sill opens with the elder hearing a word in the water. That goes with the tally. I'll ask the person near the riverbank.
+Move one west, then interact west.
+Requested keys: left c left
+Keys: left c left
+Frame: view-031.png
+
+2026-12-06T03:17:24+00:00
+The person was an alchemy still. I spotted a little blue shape by the river; I want to see what people do at the water.
+Walk to the blue shape along the near bank and look.
+Requested keys: esc kp3 kp3 kp3 kp3 down down l down
+Keys: esc kp3 kp3 kp3 kp3 down down l down
+Frame: view-032.png
+
+2026-12-06T03:17:37+00:00
+A soot gremlin is stabbing a child. Forget the tally for now. I want to use Calm to stop the fight. Most of the people are in the little building to the west.
+Close some distance, ready to cast Calm at the gremlin.
+Requested keys: esc kp7 kp7 left left left left left left left left
+Keys: esc kp7 kp7 left left left left left left left left
+Frame: view-033.png
+
+2026-12-06T03:17:47+00:00
+Look at the closest moving figure southwest before casting.
+Requested keys: l kp1 left left
+Keys: l kp1 left left
+Frame: view-034.png
+
+2026-12-06T03:17:53+00:00
+Step west to get the room in sight, check the target guide for Calm.
+Requested keys: esc left left left enter
+Keys: esc left left left enter
+Frame: view-035.png
+
+2026-12-06T03:18:02+00:00
+Cancel aim and sight the figures inside the room, starting with the one at 25,17.
+Requested keys: esc l kp1 left left left left left left
+Keys: esc l kp1 left left left left left left
+Frame: view-036.png
+
+2026-12-06T03:18:10+00:00
+Check the exclamation by the merchant.
+Requested keys: right right
+Keys: right right
+Frame: view-037.png
+
+2026-12-06T03:18:16+00:00
+No gremlin in that room: a friendly villager, a merchant and Ellum. I don't know where the attack happened. The east bank has other people and buildings; I'm going to look there.
+Follow the main street east toward the people on the far bank.
+Requested keys: esc kp9 kp9 kp9 right right right right right right right right right right
+Keys: esc kp9 kp9 kp9 right right right right right right right right right right
+Frame: view-038.png
+
+2026-12-06T03:18:28+00:00
+The innkeeper and child are dead. I never did see the gremlin, and the log gave me no direction. I want to check the east side for survivors.
+East to the buildings along the river.
+Requested keys: kp3 right right right right right right right right right right right right right
+Keys: kp3 right right right right right right right right right right right right right
+Frame: view-039.png
+
+2026-12-06T03:18:38+00:00
+Identify that little black figure east ahead of me.
+Requested keys: l kp9 right right right right right right
+Keys: l kp9 right right right right right right
+Frame: view-040.png
+
+2026-12-06T03:18:46+00:00
+Found it. It's hunting the weaponsmith. One step northeast puts me on its row, close enough to try Calm.
+Step up and right to line up the gremlin for Calm.
+Requested keys: esc kp9
+Keys: esc kp9
+Frame: view-041.png
+
+2026-12-06T03:18:51+00:00
+Walk east past the vine wall before angling in.
+Requested keys: right right right right kp9
+Keys: right right right right kp9
+Frame: view-042.png
+
+2026-12-06T03:18:57+00:00
+Send Calm east down the row at the soot gremlin.
+Requested keys: enter right
+Keys: enter right
+Frame: view-043.png
+
+2026-12-06T03:19:04+00:00
+The log says soot gremlin becomes peaceful. That was worth coming to Sill for, even though I was too late for two people. Now I want to find the weaponsmith it was chasing and make sure they're all right.
+Go north to the person with an exclamation and ask who they are.
+Requested keys: up up up up up up l kp7
+Keys: up up up up up up l kp7
+Frame: view-044.png
+
+2026-12-06T03:19:11+00:00
+Look at the green shirt next to me.
+Requested keys: down
+Keys: down
+Frame: view-045.png
+
+2026-12-06T03:19:15+00:00
+Look at the marked villager by the northwest house.
+Requested keys: left left left left left left
+Keys: left left left left left left
+Frame: view-046.png
+
+2026-12-06T03:19:22+00:00
+Brinna Ternfold shares the innkeeper's surname; I want to speak with her.
+Open interaction with Brinna.
+Requested keys: esc c left c
+Keys: esc c left c
+Frame: view-047.png
+
+2026-12-06T03:19:27+00:00
+Ask Brinna what to be careful about.
+Requested keys: b
+Keys: b
+Frame: view-048.png
+
+2026-12-06T03:19:32+00:00
+Say farewell then look at the figure just east of here.
+Requested keys: c l kp9 right right right right right right right right right right
+Keys: c l kp9 right right right right right right right right right right
+Frame: view-049.png
+
+2026-12-06T03:19:44+00:00
+Stopping at dusk beside Brinna Ternfold in Sill. She's alive; she warned me about the well. I didn't find Nyla or a hive. After seeing the gremlin kill a child and an innkeeper, what I actually want to come back for is to find Dovrin Reedfall, the weaponsmith it was hunting, and see if the gremlin stays peaceful. The tally is still in my pack.
+Save my place beside Brinna.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-050.png
