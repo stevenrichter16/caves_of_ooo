@@ -15,6 +15,7 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "FishTrap";
 
+        internal const string FishingGrounds = "The Stump rises in the northwest. Look for fish rings in its foothill cascade basins.";
         public const string Command = "TakeTrapFish", FishBlueprint = "LakePerch";
         private const string StorePrefix = "StoreTrapFish|";
         public const int MaxHeld = 4, CatchTicks = WorldClock.DayLengthTicks / 2, SoonTicks = 120;
@@ -123,7 +124,7 @@ namespace CavesOfOoo.Core
                 guide.How.Add("Press C beside the trap, then choose its direction. Choose Take the fish.");
             else
             {
-                guide.How.Add("Choose Set down from your pack. Place it on open shore beside fishable water, such as a cascade basin.");
+                guide.How.Add("Choose Set down from your pack on clear shore outside settlements. " + FishingGrounds);
                 guide.Choices.Add("Once placed, use its C menu to Take the fish.");
                 guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");
             }

@@ -43,6 +43,54 @@ namespace CavesOfOoo.Tests
         string Read()
         { var lines = new List<string>(); for (int p = 0; p < input.AnnouncementUI.PageCount; p++) { input.AnnouncementUI.GoToPage(p); lines.AddRange(input.AnnouncementUI.VisibleLines); } return string.Join(" ", lines); }
 
+        [Test]
+        public void OrritsTrapShowsItsWildFishingGroundInTradeAndCarriedF1()
+        {
+            var world = OverworldZoneManager.CreateDetached(factory, 64);
+            var town = world.GetZone(MorrowfastSceneRuntime.ZoneID);
+            world.SetActiveZone(town);
+            var merchant = MorrowfastSceneRuntime.FindOwner(town, "southwest-craftsperson");
+            var stall = town.GetEntityCell(merchant);
+            Assert.True(zone.RemoveEntity(actor));
+            Assert.True(town.AddEntity(actor, stall.X + 1, stall.Y));
+            input.CurrentZone = input.TradeUI.CurrentZone = input.InventoryUI.CurrentZone = town;
+            input.InventoryUI.EntityFactory = factory;
+
+            input.TradeUI.Open(merchant);
+            StateAs("TradeOpen");
+            var stock = TradeSystem.GetTraderStock(merchant);
+            int row = stock.FindIndex(item => item.BlueprintName == "CampFishTrap");
+            Assert.That(row, Is.GreaterThanOrEqualTo(0));
+            var trap = stock[row];
+            typeof(TradeUI).GetField("_leftCursor", Private).SetValue(input.TradeUI, row);
+            int funds = TradeSystem.GetDrams(actor), tick = turns.TickCount, cached = world.CachedZones.Count;
+            Call("OpenTradeDetailsReader");
+            AssertFishingGuidance();
+            Close();
+            Assert.AreEqual(funds, TradeSystem.GetDrams(actor));
+            Assert.True(merchant.GetPart<InventoryPart>().Contains(trap));
+
+            input.TradeUI.Close();
+            StateAs("Normal");
+            Assert.True(TradeSystem.BuyFromTrader(actor, merchant, trap));
+            Call("OpenInventory");
+            Assert.True(input.InventoryUI.ReopenItemActionPopupFor(trap));
+            Call("OpenInventoryDetailsReader");
+            AssertFishingGuidance();
+            Assert.True(actor.GetPart<InventoryPart>().Contains(trap));
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.AreEqual(cached, world.CachedZones.Count);
+
+            void AssertFishingGuidance()
+            {
+                Assert.AreEqual("AnnouncementOpen", State);
+                string text = Read().ToLowerInvariant();
+                Assert.That(text, Does.Contain("mended fish trap").And.Contain("stump").And.Contain("cascade basin"));
+                Assert.That(text, Does.Contain("shore"));
+                Assert.That(text.Contains("outside settlements") || text.Contains("outside town"), Is.True);
+            }
+        }
+
         [TestCase("controls", false)] [TestCase("controls", true)]
         [TestCase("status", false)] [TestCase("status", true)]
         [TestCase("loot", false)] [TestCase("loot", true)]

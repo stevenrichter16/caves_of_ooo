@@ -40,8 +40,13 @@ namespace CavesOfOoo.Core
         /// <summary>Ground-class refusals for kits that work beside a particular source.</summary>
         public static string Reason(string code, PackableFixtureDefinition kit)
         {
-            if (code == PlacementCheck.ClassSpecific && kit?.GroundClass == PlacementCheck.ShoreGround)
-                return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
+            if (kit?.GroundClass == PlacementCheck.ShoreGround)
+            {
+                if (code == PlacementCheck.PoiZone)
+                    return "This is protected ground. Set the trap on wild shore outside settlements. " + FishTrapPart.FishingGrounds;
+                if (code == PlacementCheck.ClassSpecific)
+                    return "The trap needs clear shore beside water with fish. " + FishTrapPart.FishingGrounds;
+            }
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
                 return "The intake needs a dry bank beside one mire pool, with the other sides open and clear.";
             if (code == PlacementCheck.PoiZone && kit?.Kind == CampKinds.Box)

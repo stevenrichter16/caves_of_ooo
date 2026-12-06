@@ -762,6 +762,34 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("beside water", row.DisabledReason); StringAssert.Contains("cascade basin", row.DisabledReason);
         }
 
+        [Test] public void TownRefusesTheCarriedTrapWithWildShoreGuidanceAndKeepsTheAwningRefusal()
+        {
+            var trap = Carry("CampFishTrap");
+            var awning = Carry("CampAwning");
+            var shoreCommand = SetDownRows(trap).Single(row => Dir(row) == "east").Command;
+
+            // Keep the pond, target cell, actor and carried kit unchanged. Only the place classification changes.
+            var address = WorldMap.FromZoneID(wildId);
+            manager.WorldMap.SetPOI(address.x, address.y, new PointOfInterest(POIType.Village, "test town"));
+            var trapRow = Actions(trap).Single(row => row.Name == "SetDownFixture");
+            Assert.True(trapRow.IsDisabled);
+            Assert.AreEqual(PlacementCheck.PoiZone, trapRow.DisabledCode);
+            string reason = trapRow.DisabledReason.ToLowerInvariant();
+            Assert.That(reason, Does.Contain("stump").And.Contain("cascade basin").And.Contain("wild").And.Contain("shore"));
+            Assert.True(reason.Contains("town") || reason.Contains("settlement"), reason);
+
+            var awningRow = Actions(awning).Single(row => row.Name == "SetDownFixture");
+            Assert.True(awningRow.IsDisabled);
+            Assert.AreEqual(PlacementCheck.PoiZone, awningRow.DisabledCode);
+            Assert.AreEqual("Nothing can be set down in a place like this.", awningRow.DisabledReason);
+
+            MessageLog.Clear();
+            Assert.False(Act(trap, shoreCommand));
+            CollectionAssert.Contains(MessageLog.GetRecent(5), trapRow.DisabledReason);
+            CollectionAssert.Contains(Pack.Objects, trap);
+            Assert.IsNull(wild.GetEntityCell(trap));
+        }
+
         [Test] public void OtherKitsKeepTheGenericRefusalWording_Counter()
         {
             Assert.AreEqual("That cannot be set on this kind of ground.", HeldFixtureActions.Reason(PlacementCheck.ClassSpecific), "the code-only wording is unchanged for everything that has no better thing to say");
