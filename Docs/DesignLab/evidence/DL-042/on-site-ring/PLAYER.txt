@@ -1,0 +1,225 @@
+Directed, source-informed comparison. This is a private copy of the genuine seed-65 before-repair save. I worked on the repair transaction and know the intended outcome. This run tests the signed player; it does not measure unaided discovery.
+
+Matched start: turn 2330, Sill, 40/40 HP, 31 drams, game c6079358f8fc4e4d83fd8416612932e3. Quick.sav.gz SHA-256 5c038b6696c60c3ad06219551689018223638a27551bb6427eae17e21b593e46. The earlier play journal records accepting Dovrin's concern, taking the elder's copy and harvesting the loose silver sand. The traveler stands northwest of the actual well in the square.
+
+Comparison fixed before launch. On the baseline, [C] at these same stones offered Drink, Examine and Everything. The traveler had to visit Dovrin's bed to pay the sand and repair the ring. On this copy I will try to do the whole repair at the stones. I will check the actual pack, guest water, responsibility shown in Examine, and what the keeper lets me do afterward. I will save and restart the private executable to check that work and ownership survive. A missing action, a charge without a repair, a second charge, an ambiguous owner or a lost outcome on Continue would each contradict the proposed improvement.
+2026-12-06T00:05:30+00:00 | Source-informed directed same-traveler comparison at the physical Sill well. Original elder manual, locally gathered silver sand, accepted concern, independent disposable profile., source 17b8200a95dbc16f042075deaa6e6c66a0611d09. Native executable SHA-256 2b85c6cf85b54f1de7f6a0f2d510918c0c75ca1a0ff193a89c68349c25b3513d.
+2026-12-06T00:05:30+00:00 | Continue independent fresh profile from DL-042/ring-and-sand/before-repair/c6079358f8fc4e4d83fd8416612932e3, turn 2330, Overworld.10.10.0. Quick.sav.gz SHA-256 5c038b6696c60c3ad06219551689018223638a27551bb6427eae17e21b593e46; Quick.json SHA-256 afe5979f602faf3a2f0b83b83b752af4301499621ab919b99a91808d5265e90e.
+2026-12-06T00:05:38+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T00:05:43+00:00
+The signed copy has continued the archived village save. I will read the HUD before pressing any play keys.
+Frame: view-001.png
+
+2026-12-06T00:05:46+00:00
+I am at 39,11 with 23 pounds, 31 drams and 40/40 HP. The well lies one square southeast.
+Open my inventory to identify the manual and the pouch before work.
+Requested keys: i
+Keys: i
+Frame: view-002.png
+
+2026-12-06T00:05:50+00:00
+Equipment is selected. The second tab says Inventory.
+Tab to the actual pack.
+Requested keys: tab
+Keys: tab
+Frame: view-003.png
+
+2026-12-06T00:05:55+00:00
+The full pack shows one well maintenance manual and one silver sand, both one pound. I also have a full water flask.
+Close the inventory and interact southeast with the well.
+Requested keys: esc c kp3
+Keys: esc c kp3
+Frame: view-004.png
+
+2026-12-06T00:06:00+00:00
+The cracked ring now offers Rebuild at the stones. Its details say one measure of silver sand and the manual stays. I am choosing the village rebuild.
+Press R on the selected physical well.
+Requested keys: r
+Keys: r
+Frame: view-005.png
+
+2026-12-06T00:06:05+00:00
+The notice says I rebuilt the ring; the objective completed from the square, still at 39,11. Weight fell to 22, with 31 drams.
+Close the notice and examine the restored well.
+Requested keys: enter c kp3 x
+Keys: enter c kp3 x
+Frame: view-006.png
+
+2026-12-06T00:06:11+00:00
+Examine now says the ring is clear and its upkeep is in village hands. I haven't seen Dovrin since repairing it.
+Take a drink from the same well and see what the traveler experiences.
+Requested keys: enter c kp3 w
+Keys: enter c kp3 w
+Frame: view-007.png
+
+2026-12-06T00:06:16+00:00
+The well water is cool, and I could drink without paying. The old control at this same location said the water tasted bitter before repair.
+Check the full pack for exactly which item was spent.
+Requested keys: i
+Keys: i
+Frame: view-008.png
+
+2026-12-06T00:06:19+00:00
+The equipment screen confirms 22 pounds.
+Switch to Inventory for the post-payment contents.
+Requested keys: tab
+Keys: tab
+Frame: view-009.png
+
+2026-12-06T00:06:26+00:00
+The pack lists 11 rows, 17 items, one manual and no silver sand. Before work it was 12 rows, 18 items. The flask remains full. I want to revisit the well before reporting anything.
+Save beside the repaired well for an external restart.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-010.png
+2026-12-06T00:06:32+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 2340, Overworld.10.10.0, 40/40, SHA-256 63a61d3682b4db70e6a45f3b12bd4195371422a88ae081c481375a6d90a4e587.
+2026-12-06T00:06:38+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+
+2026-12-06T00:06:42+00:00
+The private app was terminated and launched again. Ordinary Continue restored turn 2340, before speaking to Dovrin.
+Read the physical well's action list after restarting.
+Requested keys: c kp3
+Keys: c kp3
+Frame: view-011.png
+
+2026-12-06T00:06:47+00:00
+Only Drink water, Examine and Everything remain. The second rebuild is gone.
+Verify the saved ownership in Examine.
+Requested keys: x
+Keys: x
+Frame: view-012.png
+
+2026-12-06T00:06:52+00:00
+After a new process and Continue, the well still says the village has its upkeep. I want to tell Dovrin. The earlier control found him at the bed west of the square.
+Follow the control's westbound path toward his house.
+Requested keys: enter left left left left left left left left left left left left
+Keys: enter left left left left left left left left left left left left
+Frame: view-013.png
+
+2026-12-06T00:07:03+00:00
+I reached 27,11 at Dawn with 40/40 HP.
+Go around the west-side buildings using the recorded route.
+Requested keys: left kp1 left left left kp1 left left left left left kp7
+Keys: left kp1 left left left kp1 left left left left left kp7
+Frame: view-014.png
+
+2026-12-06T00:07:14+00:00
+I am at 15,12. The old control reached Dovrin's bed from the southwest corner.
+Round the building and approach that room.
+Requested keys: kp7 left left kp7 kp7 kp7 kp7 up kp9
+Keys: kp7 left left kp7 kp7 kp7 kp7 up kp9
+Frame: view-015.png
+
+2026-12-06T00:07:23+00:00
+I am at 9,5 in the threshold. There is a person northeast.
+Open everything in that cell so I can identify Dovrin.
+Requested keys: c kp9 a
+Keys: c kp9 a
+Frame: view-016.png
+
+2026-12-06T00:07:29+00:00
+Dovrin Reedfall, well-keeper is sitting on the straw bed.
+Select Dovrin and chat to report the physical work.
+Requested keys: a c
+Keys: a c
+Frame: view-017.png
+
+2026-12-06T00:07:34+00:00
+Dovrin recognizes the repaired ring and offers teaching as well as a separate report. I want to report the work while the village still holds it.
+Choose It's done: the bitter well.
+Requested keys: c
+Keys: c
+Frame: view-018.png
+
+2026-12-06T00:07:39+00:00
+Dovrin says the water comes up clear and stays clear. His dialogue offers Glad to help.
+Accept his acknowledgment.
+Requested keys: a
+Keys: a
+Frame: view-019.png
+
+2026-12-06T00:07:45+00:00
+Completing the report gave 60 XP and 10 drams, reaching 41 drams. Re-report disappeared. I want to see Dovrin's goods before any teaching.
+Open Trade and inspect his real stock.
+Requested keys: c
+Keys: c
+Frame: view-020.png
+
+2026-12-06T00:07:55+00:00
+Dovrin's shelf currently lists one waterskin at 18 drams, a flask at 18, and other goods. I still have the elder's manual for sale on my side. This screen alone does not establish how many skins the repair supplied. I already have a full flask.
+Leave Trade without buying. Ask Dovrin whether he wants to learn how to keep the ring clear.
+Requested keys: esc
+Keys: esc
+Frame: view-021.png
+
+2026-12-06T00:08:00+00:00
+Closing Trade put me back at the door. The report is complete.
+Reopen Dovrin's chat and select the distinct offer to teach him.
+Requested keys: c kp9 a a c a
+Keys: c kp9 a a c a
+Frame: view-022.png
+
+2026-12-06T00:08:06+00:00
+The earlier key finished Dovrin's introductory line. The teaching offer is highlighted.
+Ask to show him how to maintain the ring.
+Requested keys: a
+Keys: a
+Frame: view-023.png
+
+2026-12-06T00:08:10+00:00
+Dovrin wants the lesson and lets me choose Later. I would like someone local to maintain it.
+Teach the maintenance cycle.
+Requested keys: a
+Keys: a
+Frame: view-024.png
+
+2026-12-06T00:08:14+00:00
+The log says I taught Dovrin how to maintain the ring between seasons. Weight and purse stayed 22 and 41.
+Read his response in full.
+Frame: view-025.png
+
+2026-12-06T00:08:17+00:00
+Dovrin repeats the monthly flush and the clear note in the draw, says he can do it himself, and says the well stays in Sill's hands.
+Close the conversation so I can revisit the stones.
+Requested keys: a esc
+Keys: a esc
+Frame: view-026.png
+
+2026-12-06T00:08:23+00:00
+The field note confirms that Dovrin now knows seasonal maintenance. I will go back once to see whether the improved well still identifies village ownership.
+Close the note and follow the known path east from Dovrin.
+Requested keys: enter kp7 up kp9 right right right right right right right right right
+Keys: enter kp7 up kp9 right right right right right right right right right
+Frame: view-027.png
+
+2026-12-06T00:08:32+00:00
+I am on the open field above the houses. The square is southeast.
+Continue toward the well.
+Requested keys: kp3 kp3 kp3 kp3 right right right right right right right kp3
+Keys: kp3 kp3 kp3 kp3 right right right right right right right kp3
+Frame: view-028.png
+
+2026-12-06T00:08:41+00:00
+From 30,7 the well is visible. The return route is clear.
+Approach and examine the well southeast again.
+Requested keys: kp3 right right right right right kp3 kp3 kp3 c kp3 x
+Keys: kp3 right right right right right kp3 kp3 kp3 c kp3 x
+Frame: view-029.png
+
+2026-12-06T00:08:54+00:00
+At Dusk the square now contains a maintained well. Its notice says the keeper tends the repaired ring and the village keeps its well. That answers the question I brought to this directed run.
+Save my ending here beside the maintained well, after the report and free lesson.
+Requested keys: enter f5
+Keys: enter f5
+Frame: view-030.png
+2026-12-06T00:09:02+00:00 | Coordinator directed cold Continue at the player-saved breakpoint: turn 3000, Overworld.10.10.0, 40/40, SHA-256 2d42c84f546c948a827e1ece21c8d5623477296a4c969099c848221c9bb3e9c1.
+2026-12-06T00:09:09+00:00 | Coordinator chose ordinary Continue after terminating and relaunching the signed private player. | Keys c
+
+2026-12-06T00:09:16+00:00
+A second full quit, relaunch and Continue returned the saved traveler to the well at Dusk with 40/40 HP, 60 XP and 41 drams.
+Check the maintained ring after the second restart.
+Requested keys: c kp3 x
+Keys: c kp3 x
+Frame: view-031.png
+2026-12-06T00:09:34+00:00 | Signed private player stopped. Second cold Continue retained the maintained well and village ownership at turn 3000. Both archived quicksaves and the thirteen retained original frames were checked byte-for-byte against the station copies.
