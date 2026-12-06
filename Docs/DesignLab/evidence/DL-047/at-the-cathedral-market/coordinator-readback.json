@@ -1,0 +1,44 @@
+{
+  "kind": "Coordinator read-only custody comparison, directed marked Editor replay",
+  "source": "c97b1bc22c703dd984cc75681be24f6e145382df",
+  "assembly_mvid": "e6ccde4f-25d2-4919-99a4-b4af54238324",
+  "opening": "DL-032/vault-revisit/stayed-beside-tendril",
+  "method": "Read the same active player's and speaker's directly carried inventory and purse before and immediately after the voluntary dialogue transfer. Read them again before stopping at the return stair. Native screenshots and the journal separately record the visible offer, vitals, inventory and retreat.",
+  "before": {
+    "turn": 740,
+    "zone": "Overworld.5.4.2",
+    "drams": 50,
+    "traveler_and_speaker": [
+      "ChoirTendril#17615 [InkVial#17616 x2, Codex11#17617 x2, ChoirIron#17686 x1]",
+      "Player#2709 [GodRecipeBook#2710 x1, WateringGrimoire#2711 x1, CandyCarrotSeed#2712 x4, EmberwheatSeed#2713 x2, HealingTonic#2715 x2, DriedMeat#2716 x2, Waterskin#2126 x1]"
+    ],
+    "hp": "24/40",
+    "xp": "0/115"
+  },
+  "after": {
+    "turn": 740,
+    "zone": "Overworld.5.4.2",
+    "drams": 50,
+    "traveler_and_speaker": [
+      "ChoirTendril#17615 []",
+      "Player#2709 [GodRecipeBook#2710 x1, WateringGrimoire#2711 x1, CandyCarrotSeed#2712 x4, EmberwheatSeed#2713 x2, HealingTonic#2715 x2, DriedMeat#2716 x2, Waterskin#2126 x1, InkVial#17616 x2, Codex11#17617 x2, ChoirIron#17686 x1]"
+    ],
+    "hp": "16/40",
+    "xp": "0/115",
+    "archive": "traded-beside-the-tendril",
+    "sha256_quick_sav_gz": "6d42aca6fef50e28ec061501e553cba3d6ef258aeca5fec08bebc536ab3593c7"
+  },
+  "retreat": {
+    "turn": 780,
+    "zone": "Overworld.5.4.2",
+    "drams": 50,
+    "traveler_and_speaker": [
+      "ChoirTendril#17615 []",
+      "Player#2709 [GodRecipeBook#2710 x1, WateringGrimoire#2711 x1, CandyCarrotSeed#2712 x4, EmberwheatSeed#2713 x2, HealingTonic#2715 x2, DriedMeat#2716 x1, Waterskin#2126 x1, InkVial#17616 x2, Codex11#17617 x2, ChoirIron#17686 x1]"
+    ],
+    "hp": "22/40",
+    "xp": "0/115",
+    "archive": "back-at-the-vault-stair",
+    "sha256_quick_sav_gz": "a7a339fd798c323a6e5f4cb7f0d9afcaa1d8a3dfaa578590ad758fdc65f8862d"
+  }
+}
