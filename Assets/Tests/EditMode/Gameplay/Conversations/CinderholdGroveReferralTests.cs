@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
@@ -96,17 +97,18 @@ namespace CavesOfOoo.Tests
         [Test]
         public void AcceptedEditionTwoRequestHasABuyingLeadWithoutGeneratingOrInspectingSill()
         {
-            manager.WorldMap.SetSpreadGeographyVersion(2);
+            typeof(WorldMap).GetMethod("SetSpreadGeographyVersion", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(manager.WorldMap, new object[] { 2 });
             Assert.True(request.TryAct(player, town, "accept"));
             manager.WorldMap.SetPOI(5, 6, new PointOfInterest(POIType.Village, "Elsewhere"));
-            Assert.False(manager.CachedZones.ContainsKey(SillCourtComposition.ZoneID));
+            Assert.False(manager.CachedZones.ContainsKey(WorldMap.StartingZoneID));
             Chat(smith);
             Assert.AreEqual(-1, Row(Ask));
             AskQuestion(Buy);
             Assert.AreEqual("LooseIron", ConversationManager.CurrentNode.ID);
             Assert.True(request.Accepted);
             Assert.False(request.Completed);
-            Assert.False(manager.CachedZones.ContainsKey(SillCourtComposition.ZoneID));
+            Assert.False(manager.CachedZones.ContainsKey(WorldMap.StartingZoneID));
         }
 
         [TestCase(false)] [TestCase(true)]
