@@ -402,9 +402,15 @@ namespace CavesOfOoo.Tests
             var first = PutOilFlaskInPack(1);
             var second = PutOilFlaskInPack(2);
             Assert.True(player.GetPart<InventoryPart>().AddObject(factory.CreateEntity("WardOil")));
+            const string sill = "Overworld.10.10.0";
+            Assert.False(world.CachedZones.ContainsKey(sill));
             AskAboutLights(scribe);
             var words = ConversationManager.CurrentNode.Text.ToLowerInvariant();
             Assert.That(words, Does.Contain("three").And.Contain("flask").And.Contain("ward oil"));
+            Assert.That(words, Does.Contain("sill").And.Contain("provisioner").And.Contain("larder"));
+            Assert.That(words, Does.Contain("north from the well").And.Contain("if two stone shops face each other")
+                .And.Contain("street-level door on your right"));
+            Assert.False(world.CachedZones.ContainsKey(sill), "A copyist can give a customary direction before Sill has been generated.");
             Assert.False(ConversationManager.VisibleChoices.Any(c => c.GetAction("GiveCopyDeskOil") != null));
             Assert.AreEqual(1, first.GetPart<LiquidVesselPart>().Volume);
             Assert.AreEqual(2, second.GetPart<LiquidVesselPart>().Volume);

@@ -61,7 +61,8 @@ namespace CavesOfOoo.Concerns
                 : "Three measures of plain lamp oil will serve both desks.";
             var node = Node("desk-oil|" + concern.Id, "\"" + request
                 + " Bottles and settled oil from one flask go on the same tally. You keep the flask. Ward oil is for the watch. "
-                + "If you’re buying, try the provisioner at the Larder in Sill. We paid for the collation. The oil would be a gift.\"");
+                + "For bottles, ask Sill’s provisioner at the Larder. Look north from the well. "
+                + "If two stone shops face each other there, take the street-level door on your right. We paid for the collation. The oil would be a gift.\"");
             var approach = concern.Approaches.Find(a => a.Id == "oil");
             if (approach?.Supply is { Blueprint: "LampOil", Count: 3, MeasuredLiquid: "oil", MixMeasuredWithItems: true } supply)
             {
