@@ -7,14 +7,14 @@
       "Faction": "Palimpsest",
       "Tier": 1,
       "Title": "The Dark Copy-Desks",
-      "Pitch": "The record of the copy-room has it that we work until the lamps go out. The lamps went out in spring. We copy by the windows now and lose the evenings. Three measures of oil will light the desks again. Bottles and settled oil go on one tally. You keep your flask. Or take up the conservators' condition report on the First Account. It describes two erasures on the same quire. Read it and bring one of us your collation for the register.",
+      "Pitch": "The record of the copy-room has it that we work until the lamps go out. The lamps went out in spring. We copy by the windows now and lose the evenings. Three measures of lamp oil will light the desks again. Ward oil is for the watch. Bottles and settled oil go on one tally. You keep your flask. Or take up the conservators' condition report on the First Account. It describes two erasures on the same quire. Read it and bring one of us your collation for the register.",
       "Thanks": "Entered. The work is paid in ink here, as it always has been. Here is yours.",
       "Approaches": [
         {
           "Id": "oil",
           "Kind": "Supply",
           "Label": "Bring three measures of oil for the copy-room lamps. Bottles and settled oil from one flask can be combined.",
-          "Objective": "Bring the Quillhold copyists three measures of bottled or settled oil",
+          "Objective": "Leave ward oil for the watch. Bring the copyists three measures of bottled lamp oil or settled oil from one flask",
           "Supply": {
             "Blueprint": "LampOil",
             "Count": 3,

@@ -181,6 +181,7 @@ namespace CavesOfOoo.Concerns
         {
             Record("Offered", speaker, c, null);
             var text = new StringBuilder(c.Pitch);
+            if (QuillholdCollation.ReadingDirections(c, speaker) is string directions) text.Append(" ").Append(directions);
             foreach (var a in c.Approaches) text.Append("\n\n- ").Append(a.Label);
             var n = Node("pitch|" + c.Id, text.ToString());
             n.Choices.Add(new ChoiceData { Text = "[I'll see to it.]", Target = "Start",
@@ -210,7 +211,8 @@ namespace CavesOfOoo.Concerns
                 waiting.Choices.Add(Back());
                 return waiting;
             }
-            var text = new StringBuilder("\"Any word on it?\"\n");
+            string opening = QuillholdCollation.ReadingDirections(c, speaker) ?? "Any word on it?";
+            var text = new StringBuilder("\"").Append(opening).Append("\"\n");
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
             foreach (var a in c.Approaches)
             {

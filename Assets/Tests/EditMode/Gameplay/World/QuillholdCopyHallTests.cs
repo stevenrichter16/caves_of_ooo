@@ -29,6 +29,29 @@ namespace CavesOfOoo.Tests
             return lines;
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CopyDeskMenuOpensOnExamineAndKeepsBreakAvailable(bool lampsSupplied)
+        {
+            var world = new OverworldZoneManager(QuillholdCompositionTests.Factory(), CopyHallSeed);
+            world.SetActiveZone(Id);
+            var zone = world.ActiveZone;
+            var reader = CinderholdCompositionTests.Player();
+            Assert.True(zone.AddEntity(reader, 14, 20));
+            if (lampsSupplied) world.SettlementManager.SetCondition(Id, DesksLit, true);
+
+            var desk = DeskAt(zone, 13);
+            var rows = WorldInteractionSystem.GatherCellActions(desk, zone.GetEntityCell(desk), reader);
+            Assert.AreEqual("Examine", rows[0].Command);
+            Assert.AreEqual('x', rows[0].Key);
+            Assert.AreEqual('k', rows.Single(row => row.Command == "Break").Key);
+
+            Assert.True(zone.MoveEntity(desk, 14, 19));
+            var moved = WorldInteractionSystem.GatherCellActions(desk, zone.GetEntityCell(desk), reader);
+            Assert.AreEqual("Break", moved[0].Command);
+            Assert.AreEqual('x', moved.Single(row => row.Command == "Examine").Key);
+        }
+
         [Test]
         public void SupplyingDeskLampsChangesBothBaysOnTheSameLightMapWithoutMoving()
         {

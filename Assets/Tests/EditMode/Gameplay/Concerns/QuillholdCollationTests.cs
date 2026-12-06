@@ -96,6 +96,72 @@ namespace CavesOfOoo.Tests
             return row;
         }
 
+        [Test] public void ScribesGiveTheUsualPublicStartingPlaceBeforeReading()
+        {
+            var (x, y) = VillageBuilder.GetVillageSquareCenter();
+            Assert.True(zone.GetCell(x, y).Objects.Any(e => e.BlueprintName == "Well" && e.HasPart<WellPart>()));
+            var sheet = zone.GetEntityCell(copy);
+            Assert.False(sheet.IsInterior);
+            Assert.That(System.Math.Max(System.Math.Abs(sheet.X - x), System.Math.Abs(sheet.Y - y)), Is.LessThanOrEqualTo(4));
+
+            var pitch = ConcernConversation.BuildNode("pitch|" + Concern, scribe, player).Text;
+            Assert.That(pitch, Does.Contain("crossroads").And.Contain("loose sheet"));
+            foreach (var resident in new[] { giver, scribe })
+            {
+                Status(resident);
+                Assert.That(ConversationManager.CurrentNode.Text, Does.Contain("crossroads").And.Contain("well").And.Contain("loose sheet"));
+            }
+            Read();
+            Status(scribe);
+            Assert.That(ConversationManager.CurrentNode.Text, Does.Not.Contain("loose sheet"));
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.Text.Contains("file my collation")));
+        }
+
+        [Test] public void DirectionsDoNotFollowALooseCopyOrRevealItsBearer()
+        {
+            Status(scribe);
+            string publicWords = ConversationManager.CurrentNode.Text;
+            Assert.That(publicWords, Does.Contain("start").And.Contain("loose sheet"));
+            Assert.True(zone.MoveEntity(copy, 2, 2));
+            Status(scribe);
+            Assert.AreEqual(publicWords, ConversationManager.CurrentNode.Text);
+            zone.RemoveEntity(copy);
+            var satchel = factory.CreateEntity("FieldSatchel");
+            Assert.True(satchel.GetPart<ContainerPart>().AddItem(copy));
+            Assert.True(giver.GetPart<InventoryPart>().AddObject(satchel));
+            ConcernWorld.OnZoneEntered(player, zone);
+            Status(scribe);
+            Assert.AreEqual(publicWords, ConversationManager.CurrentNode.Text);
+            Assert.False(zone.GetReadOnlyEntities().Any(item => item.ID == copy.ID));
+            Assert.Contains(copy, satchel.GetPart<ContainerPart>().Contents);
+        }
+
+        [Test] public void WithoutTheTownWellTheScribeStillSuggestsTheMiddleOfTown()
+        {
+            var (x, y) = VillageBuilder.GetVillageSquareCenter();
+            var well = zone.GetCell(x, y).Objects.Single(e => e.BlueprintName == "Well");
+            zone.RemoveEntity(well);
+            Status(scribe);
+            Assert.That(ConversationManager.CurrentNode.Text, Does.Contain("middle of town").And.Contain("loose sheet").And.Not.Contain("well"));
+        }
+
+        [Test] public void BuyersCanDistinguishLampOilFromWardOilBeforeSpendingDrams()
+        {
+            string lamp = factory.CreateEntity("LampOil").GetPart<RenderPart>().DisplayName;
+            var ward = factory.CreateEntity("WardOil");
+            string watch = ward.GetPart<RenderPart>().DisplayName;
+            var pitch = ConcernConversation.BuildNode("pitch|" + Concern, scribe, player).Text.ToLowerInvariant();
+            Assert.That(pitch, Does.Contain(lamp).And.Contain(watch).And.Contain("watch"));
+            Status(scribe);
+            string before = ConversationManager.CurrentNode.Text.ToLowerInvariant();
+            Assert.That(before, Does.Contain(lamp).And.Contain(watch).And.Contain("watch").And.Contain("settled oil").And.Contain("one flask"));
+            Assert.True(player.GetPart<InventoryPart>().AddObject(ward));
+            Status(scribe);
+            Assert.AreEqual(before, ConversationManager.CurrentNode.Text.ToLowerInvariant());
+            Assert.False(ConversationManager.VisibleChoices.Any(row => row.GetAction(ConcernConversation.SupplyAction) != null));
+            Assert.Contains(ward, player.GetPart<InventoryPart>().Objects);
+        }
+
         [TestCase(1, "greater scraping", "blade cut into clean vellum", true)]
         [TestCase(2, "conservator’s recommendation", "recoverable line", false)]
         [TestCase(3, "without a marginal note", "margin clear", false)]

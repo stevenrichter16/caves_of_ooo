@@ -69,14 +69,22 @@ namespace CavesOfOoo.Core
             return (DeskAt(zone, left) != null ? left : null, DeskAt(zone, right) != null ? right : null);
         }
 
+        internal static bool TryGetCopyHallDesk(Entity owner, Zone zone, out OverworldZoneManager manager, out Cell cell)
+        {
+            manager = null;
+            cell = null;
+            if (owner?.BlueprintName != DeskBlueprint) return false;
+            manager = Manager(zone);
+            if (manager == null) return false;
+            cell = zone.GetEntityCell(owner);
+            if (cell == null) return false;
+            var positions = Sites.GetValue(manager, world => new DeskSites(world)).Positions;
+            return positions.Contains((cell.X, cell.Y)) && DeskAt(zone, cell) == owner;
+        }
+
         internal static void DescribeDesk(Entity owner, Zone zone, List<string> lines)
         {
-            if (owner?.BlueprintName != DeskBlueprint) return;
-            var manager = Manager(zone);
-            if (manager == null || zone.GetEntityCell(owner) is not Cell cell) return;
-            var positions = Sites.GetValue(manager, world => new DeskSites(world)).Positions;
-            if (!positions.Contains((cell.X, cell.Y)) || DeskAt(zone, cell) != owner) return;
-
+            if (!TryGetCopyHallDesk(owner, zone, out var manager, out var cell)) return;
             string lamp = Supplied(manager) ? "The desk lamp is lit." : "The desk lamp is out.";
             if (!lines.Contains(lamp)) lines.Add(lamp);
             if (manager.ActiveZone != zone || manager.SettlementManager != SettlementManager.Current

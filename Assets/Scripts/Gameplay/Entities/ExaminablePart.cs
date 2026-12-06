@@ -138,11 +138,9 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                // Priority 0: lowest-priority universal action. Entity-specific
-                // actions (Chat at 10, Open at 30) rank above it so the menu's
-                // default-selection still favors the meaningful interaction.
-                // Hotkey 'x' to avoid colliding with 'o' (Open) / 'c' (Chat).
-                actions?.AddAction("Examine", "examine", "Examine", 'x', 0);
+                // The copyists' work is read through Examine. Put it above Break (5) at their desks.
+                int priority = QuillholdDeskLighting.TryGetCopyHallDesk(ParentEntity, ParentEntity?.SpatialZone, out _, out _) ? 6 : 0;
+                actions?.AddAction("Examine", "examine", "Examine", 'x', priority);
                 return true;
             }
 

@@ -82,6 +82,20 @@ namespace CavesOfOoo.Concerns
 
         internal static bool CanFile(Entity scribe, Entity reader) => AtRegister(scribe, reader) && WorkOpen(scribe);
 
+        internal static string ReadingDirections(ConcernData concern, Entity scribe)
+        {
+            var city = scribe?.SpatialZone;
+            if (concern.Id != ConcernId || city?.ZoneID != QuillholdCompositionPlan.ZoneID
+                || NarrativeStatePart.Current?.GetFact(ReadableDocumentPart.ReadFact("codex-13")) > 0) return null;
+
+            // ConcernWorld places a new loose sheet on open ground, searching out from the town center.
+            // A copyist can describe that public starting place even after a reader carries it away.
+            var (x, y) = VillageBuilder.GetVillageSquareCenter();
+            bool well = city.GetCell(x, y).Objects.Exists(owner => owner.BlueprintName == "Well" && owner.HasPart<WellPart>());
+            string place = well ? "the crossroads by the town well" : "the middle of town";
+            return "For the report, I'd start at " + place + ". Look on the ground for a loose sheet. Anyone can carry it away.";
+        }
+
         private static bool WorkOpen(Entity scribe)
         {
             var city = scribe.SpatialZone;
