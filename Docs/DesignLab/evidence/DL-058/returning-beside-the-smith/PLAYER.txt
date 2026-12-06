@@ -1,0 +1,172 @@
+Prompted recall by the original independent maker before any frame or recap on the candidate.
+“I remember leaving the clearing with a shambler spore-sac, glimmer-brine, and fire-moss. I saved beside the weaponsmith with one of the two fire clay I needed for a flask. I’d look for the second clay first, then try the sac with the brine.”
+2026-12-06T07:08:41+00:00 | Original simulated maker, actual saved stop after their prior failed bottle search. Prompted recall recorded before any new frame. Ordinary continuation with no new goal, route, or solution supplied., source f461dd18d36acac4c271d953d2f7848d6fbfdcfd. Native executable SHA-256 69b0a2d453c685c3681b84ced9ebc1b75b0d24bb9c86db69f3567bd0ae8a67b1.
+2026-12-06T07:08:41+00:00 | Continue independent fresh profile from DL-058/making-something-from-the-trip/beside-the-smith/1ed8c1d7000a4a14bad759948c5dd678, turn 7350, Overworld.6.6.0. Quick.sav.gz SHA-256 002c6d2f07162d6ac059f38a0115df8d67a66acee54ce7c7ae8134593bf34e45; Quick.json SHA-256 a8cb5f234b4b963cd34b4a5c6a31f41306dc2cc98d7f5d27ace14cd15bf95a36.
+2026-12-06T07:08:49+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T07:09:07+00:00
+I want to see where I am in the smithy. I remember needing one more fire clay to bottle my brew.
+Frame: view-001.png
+
+2026-12-06T07:09:11+00:00
+I only checked the smith and the tinker on my last outing. I want to see who else is in the shop, or across the way.
+Requested keys: l tab
+Keys: l tab
+Frame: view-002.png
+
+2026-12-06T07:09:16+00:00
+An innkeeper may have bottles. I'll go around the child and see if Ossik is trading.
+Requested keys: esc esc left up left c left c
+Keys: esc esc left up left c left c
+Frame: view-003.png
+
+2026-12-06T07:09:23+00:00
+Ossik is seated. I will select the innkeeper from everything here.
+Requested keys: a
+Keys: a
+Frame: view-004.png
+
+2026-12-06T07:09:27+00:00
+I will speak with Ossik to see what the inn sells.
+Requested keys: a c
+Keys: a c
+Frame: view-005.png
+
+2026-12-06T07:09:31+00:00
+I will look at the inn's goods first.
+Requested keys: h
+Keys: h
+Frame: view-006.png
+
+2026-12-06T07:09:36+00:00
+I'll inspect my piece of fire clay for a clue to where more is found.
+Requested keys: esc i tab right f1
+Keys: esc i tab right f1
+Frame: view-007.png
+
+2026-12-06T07:09:42+00:00
+I'll turn the page for more clues about who works with this clay.
+Requested keys: right
+Keys: right
+Frame: view-008.png
+
+2026-12-06T07:09:47+00:00
+Exposed fire-clay seams are a source. I want to see if the notes say where those seams occur.
+Requested keys: right
+Keys: right
+Frame: view-009.png
+
+2026-12-06T07:09:52+00:00
+I'll see whether my journal mentions a well, a seam, or where I picked up the first clay.
+Requested keys: esc esc j
+Keys: esc esc j
+Frame: view-010.png
+
+2026-12-06T07:09:58+00:00
+That key walked south. I'll check the world map for terrain types instead. I'd expect an exposed seam in rocky or clay country.
+Requested keys: shift+, shift+v
+Keys: shift+, shift+v
+Frame: view-011.png
+
+2026-12-06T07:10:03+00:00
+L lists all terrain. I'll see if fire clay appears among the markers.
+Requested keys: l
+Keys: l
+Frame: view-012.png
+
+2026-12-06T07:10:07+00:00
+I'll look at the map legend to tell the symbols apart.
+Requested keys: f1
+Keys: f1
+Frame: view-013.png
+
+2026-12-06T07:10:11+00:00
+I will inspect the brown rocky area northwest of Cinderhold. I want a likely seam, not another shop.
+Requested keys: esc left left left up
+Keys: esc left left left up
+Frame: view-014.png
+
+2026-12-06T07:10:19+00:00
+The Felling-Site is close to Morrowfast, and Nemm uses this clay for his bell. I'll look just north of town for a seam.
+Requested keys: esc left left left up shift+.
+Keys: esc left left left up shift+.
+Frame: view-015.png
+
+2026-12-06T07:10:25+00:00
+There are orange streaks scattered across this pink stone. I'll inspect the nearest one due east.
+Requested keys: l right right right right right right right right right
+Keys: l right right right right right right right right right
+Frame: view-016.png
+
+2026-12-06T07:10:33+00:00
+I'll look at the wedge sticking out of the stone just beyond the clearing rim.
+Requested keys: right right right down
+Keys: right right right down
+Frame: view-017.png
+
+2026-12-06T07:10:41+00:00
+This clearing has roots and marker stones. I will check Morrowfast itself for a clay source before I travel farther.
+Requested keys: esc shift+, down shift+. l tab
+Keys: esc shift+, down
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-018.png
+
+2026-12-06T07:10:46+00:00
+The map still has me over Morrowfast. I'll enter the village and see who is nearby.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-019.png
+
+2026-12-06T07:10:50+00:00
+I'll ask Nemm at the arch where he would find more clay for his bell.
+Requested keys: up up up up up up up c left c
+Keys: up up up up up up up c left c
+Frame: view-020.png
+
+2026-12-06T07:10:58+00:00
+I'll ask how they muffled the bell.
+Requested keys: a
+Keys: a
+Frame: view-021.png
+
+2026-12-06T07:11:02+00:00
+I'll let him finish; I want the name of any supplier.
+Frame: view-022.png
+
+2026-12-06T07:11:06+00:00
+Nemm mentions a reserve coil at Orrit's. I want to see whether that is also where they keep their clay.
+Frame: view-023.png
+
+2026-12-06T07:11:12+00:00
+Orrit sells fire clay. I'll go southwest to look for his rope shop and get one measure.
+Requested keys: b down down down down down down down down down down left left left left l tab
+Keys: b down down down down down down down down down down left left left left l tab
+Frame: view-024.png
+
+2026-12-06T07:11:22+00:00
+I'll look at the western storefronts. Orrit may be indoors, beyond my sight from the square.
+Requested keys: esc esc
+Keys: esc esc
+Frame: view-025.png
+
+2026-12-06T07:11:27+00:00
+There is a sign near the southwestern house. I want to read it before going inside.
+Requested keys: down down down down down c down x
+Keys: down down down down down c down x
+Frame: view-026.png
+
+2026-12-06T07:11:35+00:00
+His handcart is beside the Long Loop. I will head around it to the shop's southern entrance and look in.
+Requested keys: enter right down down down down down down left left left left left left up l tab
+Keys: enter right down down down down down down left left left left left left up l tab
+Frame: view-027.png
+
+2026-12-06T07:11:46+00:00
+Orrit is three squares west of me. I'll approach him from the south side of the worktable.
+Requested keys: esc esc down left left left c up c
+Keys: esc esc down left left left c up c
+Frame: view-028.png
+
+2026-12-06T07:11:55+00:00
+I am boxed in by the worktable, cask, and oven. I'll walk southeast first to clear them, then approach Orrit along the next row.
+Requested keys: esc right down down left left left left c up

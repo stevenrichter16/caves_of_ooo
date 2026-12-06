@@ -1,0 +1,23 @@
+2026-12-06T07:04:10+00:00 | Source-informed directed alternative from the exact T7350 maker stop. Keep the last fire clay for other work and try the known Morrowfast shop instead. Let the actual quoted price and brew determine whether the trip pays off. No resources or vendor state modified., source dcfa3e47f888e258331c84e3e0bf729ce2c0dbc2. Native executable SHA-256 8f4a135942c5366c491ebf489368ef7195fdd59ceb9e99b36d8a8a5047816fc9.
+2026-12-06T07:04:10+00:00 | Continue independent fresh profile from DL-058/making-something-from-the-trip/beside-the-smith/1ed8c1d7000a4a14bad759948c5dd678, turn 7350, Overworld.6.6.0. Quick.sav.gz SHA-256 002c6d2f07162d6ac059f38a0115df8d67a66acee54ce7c7ae8134593bf34e45; Quick.json SHA-256 a8cb5f234b4b963cd34b4a5c6a31f41306dc2cc98d7f5d27ace14cd15bf95a36.
+2026-12-06T07:04:18+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T07:04:23+00:00 | I want to keep the clay. From this shop I will open the chart and return west toward the town where Wicker rang the bell. I expect Sella to offer an ordinary empty bottle. | Keys shift+, left*3 | leaving-the-smith.jpg
+2026-12-06T07:04:27+00:00 | This is Morrowfast and I still have 51 drams. I will enter and head toward the outfitter. | Keys shift+.
+2026-12-06T07:04:33+00:00 | The square is open. I will cross it toward the south side and check the shop from its street entrance. | Keys kp3*8 down*2 c right
+2026-12-06T07:04:45+00:00 | The rain cistern blocked my line across the square. I will leave it and work around its south side. | Keys esc down*7 right*8 down c right
+2026-12-06T07:04:54+00:00 | I reached the Second Bowl counter. I will go round the fitting and look at the eastern end. | Keys esc down right*3 c right
+2026-12-06T07:04:59+00:00 | The counter blocked me again. I will step north for a clear look at the two stalls. | Keys esc up*2
+2026-12-06T07:05:04+00:00 | I see someone northeast of the shelves at the eastern end. I will approach from open ground to the north and speak to them. | Keys right*4 down*2 c down | at-sellas-counter.jpg
+2026-12-06T07:05:11+00:00 | That was their cask. I am still west of the merchant. I will go diagonally southeast toward the near end of the counter and check where I stop. | Keys esc kp3
+2026-12-06T07:05:17+00:00 | I will try one step northeast and check my actual position before heading farther. | Keys kp9
+2026-12-06T07:05:25+00:00 | The counter extends across the approach. I will walk north to the open central road before turning east. | Keys up*5 right*4
+2026-12-06T07:05:30+00:00 | The central road took me to the eastern side. I can see the person directly south now. | Keys down*5 c down | sella.jpg
+2026-12-06T07:05:58+00:00 | The frontage still blocks me. I used the authored stall footprint for this directed comparison. I will approach the person from the eastern flank. | Keys esc right down*2 c kp1 | merchant-on-the-flank.jpg
+2026-12-06T07:06:02+00:00 | This is Sella. I will ask to see what she sells. | Keys c
+2026-12-06T07:06:05+00:00 | I will check the actual price of one empty flask before buying it. | Keys e | shelf.jpg
+2026-12-06T07:06:09+00:00 | A tonic flask is nine drams and the big one is twenty-three. I want one brew; I will pay nine and keep the clay. | Keys down enter | paid9.jpg
+2026-12-06T07:06:12+00:00 | I accept leaving with 42 drams. I want to confirm that only one of Sella's two small flasks left the shelf. | Keys y | one-in-each-inventory.jpg
+2026-12-06T07:06:17+00:00 | One bottle in my pack and one left with Sella. I will see what happens with the two ingredients the maker chose at the remains. | Keys esc i tab*4 b | brew-with-the-bought-flask.jpg
+2026-12-06T07:06:21+00:00 | The saved recipe mark still picks the spore-sac. Before I spend the brine too, I will check what it adds. | Keys down space | actual-preview.jpg
+2026-12-06T07:07:52+00:00 | Adding the brine gives the flask acid and electricity as well as poison. That is worth saving for an enemy clear of everyone else. I will bottle the pair now, leaving the fire-moss and fire clay. | Keys enter | brewed-from-purchased-glass.jpg
+2026-12-06T07:07:56+00:00 | I have one brew and 42 drams. I want to save by the market stall; there is no reason to throw the flask in a town square. | Keys esc f5 i tab | keeping-the-result.jpg
