@@ -1,0 +1,45 @@
+2026-12-06T06:19:04+00:00 | Directed source-informed ordinary native check. Ask Vennit for local outfitting, follow his description, check Orrit via Examine then trade. Inspect actual cuirass quote and worn coverage. Compare wallet; pick no purchase or a genuine alternative and save a useful near-counter replay., source 5a729f9e3be0a61adbff75fb98d448f68e9787b3. Native executable SHA-256 ed7e4651b69b778dccb6d1d644d39b82cacfc3a21777b0692fc80db64d1be876.
+2026-12-06T06:19:04+00:00 | Continue independent fresh profile from DL-055/a-dose-kept-for-the-road/back-to-pell/1ed8c1d7000a4a14bad759948c5dd678, turn 5010, Overworld.3.6.0. Quick.sav.gz SHA-256 2359d4ea1311ab8eba86d15e84159208570d54aedee7066187ecff6e154a9098; Quick.json SHA-256 f28e4c5a43835d1454172c18b1e785608c55d925eeff24a610867b10f6ca8135.
+2026-12-06T06:19:13+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T06:19:20+00:00 | The earlier town outing gives me the route to the blue-clad clerk east of Pell. I have 36 drams and want to know where local people buy road gear. | Keys down kp9*4 right*7 l right enter c
+2026-12-06T06:19:27+00:00 | Vennit has a direct question about buying armor or supplies in town. I will ask it. | Keys enter b enter | ask-the-clerk.jpg
+2026-12-06T06:19:31+00:00 | I pressed Enter again and am back at the clerk's question list. I'll pick the local question alone and let the reply finish. | Keys b | the-clerks-directions.jpg
+2026-12-06T06:19:35+00:00 | I can read the beginning: southwest of the rain cistern, two rope coils. I'll read the full reply before walking. | rope-shop-lead.jpg
+2026-12-06T06:19:39+00:00 | The Long Loop, southwest of the rain cistern, has two coils; Orrit Coilstitch is the mender. I'll head southwest from this clerk, looking for the coils and shop. | Keys esc kp1*6
+2026-12-06T06:19:45+00:00 | The clerk is still selected. My first southwest inputs did not move me while the conversation was closing. I'll leave Look and head toward the southwest pair of doorways. | Keys esc kp1*7
+2026-12-06T06:19:50+00:00 | That opened Pause, so I had already left Look. I'll dismiss it and try walking separately. | Keys esc
+2026-12-06T06:19:54+00:00 | I'll walk in ordinary travel mode. I want to get close enough to identify the southern stalls. | Keys kp1 kp1 kp1 kp1 kp1 kp1 kp1
+2026-12-06T06:19:59+00:00 | The diagonal keys still haven't moved me away from Vennit. I'll try the arrow keys. | Keys left down left down left down left down
+2026-12-06T06:20:06+00:00 | The arrows moved me clear of the clerk and toward the market. I can see several vendors. I will use the name Vennit gave me to identify the right one in Look's in-sight list. | Keys l tab
+2026-12-06T06:20:10+00:00 | The list places Orrit Coilstitch 11 west and 10 south. That's the southwest stall, distinct from Sella southeast. I'll select his name to see his position, then walk to him. | Keys i | identify-orrit.jpg
+2026-12-06T06:20:14+00:00 | He stands outside the southwestern building. I can get to him diagonally across the plaza now that I have his position. | Keys esc kp1*9 left
+2026-12-06T06:20:20+00:00 | The path past the middle of the square didn't advance. I'll walk south first and approach along the shop fronts. | Keys down*9
+2026-12-06T06:20:26+00:00 | I am level with the southern row. Orrit was eleven west and two south from here. I'll cross the open ground and stop near him. | Keys left*8 kp1*2
+2026-12-06T06:20:32+00:00 | The building wall blocks the diagonal. I'll step around its southern corner toward the mender. | Keys kp3 down left left left
+2026-12-06T06:20:37+00:00 | I can see the mender at the door three west. I'll go around the little objects immediately west and come up from the south. | Keys down left left l kp7 enter
+2026-12-06T06:20:45+00:00 | The worktable's menu identifies The Long Loop. I've reached the right shop; the front is crowded and I selected its worktable. I'll close this menu and look for a gap around the coils. | Keys esc esc | outside-the-long-loop.jpg
+2026-12-06T06:20:49+00:00 | I'm at (35,21), three east of Orrit. I'll try the clear diagonal southwest from here. | Keys kp1
+2026-12-06T06:20:52+00:00 | I haven't advanced. I'll try straight south into the open row below the stall, then check my position. | Keys down
+2026-12-06T06:20:58+00:00 | South did not open a path. The glyph west of me offers an interaction. I will try west directly, then check the terrain in front of me. | Keys left l left
+2026-12-06T06:21:03+00:00 | The square west reads only grove turf. I'll select Orrit himself from where I stand and see which actions are available at this distance. | Keys left left enter
+2026-12-06T06:21:07+00:00 | Orrit's menu offers Examine and chat. I'll check the mender's own description before asking for his stock. | Keys x | examine-orrit.jpg
+2026-12-06T06:21:11+00:00 | His description specifically mentions leather armor and says to ask about stock. I'll return to the menu and chat with him. | Keys esc c
+2026-12-06T06:21:15+00:00 | Look is still on Orrit. I'll open his menu again and choose chat. | Keys enter c
+2026-12-06T06:21:22+00:00 | He's out of reach across the worktable. I'll leave Look, go southeast around the outer edge, then circle back west. | Keys esc kp3 down down left*4
+2026-12-06T06:21:30+00:00 | I'm south of the shops, and the last westward steps didn't take me around them. I'll angle northwest, watching my position. | Keys kp7 kp7 kp7 left left
+2026-12-06T06:21:49+00:00 | I am at the southern edge. I'll try moving west with A along the border, then north to see where the approach opens. | Keys a a a a w w
+2026-12-06T06:21:58+00:00 | I'm back one row nearer the stall but I still can't get west here. I will retrace my steps to the north of the building and try its western side. | Keys up*8
+2026-12-06T06:22:15+00:00 | I'm on Orrit's loaded handcart. I'll cross the plaza further north along the visible wall and try the other side of the workshop. | Keys kp9 up*6 left*8
+2026-12-06T06:22:23+00:00 | Two workshops leave a narrow alley between their facing walls just north of me. I will enter that alley, go west, then turn south on the far side. | Keys up left*10 down*7
+2026-12-06T06:22:40+00:00 | I reached the footbridge through the north alley by myself. The coordinator requests a controlled return to the blocked eastern approach to inspect and preserve it. I'll come back to the bridge after that check. | Keys right*12 down*7
+2026-12-06T06:22:48+00:00 | To reproduce the earlier eastern approach I need to go around the obstacle near the center of the plaza. I'll go southeast one, south to the outside stalls, then southwest. | Keys kp3 down*3 kp1 kp1 down f5
+2026-12-06T06:22:56+00:00 | From the reproduced position (35,21) I will try one westward step, Look at the blocked square and open its action menu, as the coordinator requested. | Keys left l left enter | blocked-square.jpg
+2026-12-06T06:23:08+00:00 | The menu identifies the worktable where Look listed just turf. A second traveler used the lane around the north and west side; the coordinator confirms that route. I'll take the alley I found, leave it on the near bank and approach from the building's western side. | Keys esc esc kp9 kp9 up*5 left*12
+2026-12-06T06:23:17+00:00 | I'm one row below the alley I used. I'll step north, head west until the workshop ends, then walk down the lane beside it. | Keys up left*8 down*7
+2026-12-06T06:23:24+00:00 | The west lane leads to the front of the shop. I am six squares west of where I saw Orrit. I'll go east along the frontage and talk to him if I get within reach. | Keys right*5 l right enter c | at-the-counter.jpg
+2026-12-06T06:23:30+00:00 | Orrit's dialogue offers Trade. I will check the armor in his actual stock against my 36 drams. | Keys e | orrits-stock.jpg
+2026-12-06T06:23:35+00:00 | One leather armor is listed at 86 drams. I'm 50 short, and selling both healing tonics would recover only 20 while costing me an escape option. I want to examine what it would protect before deciding whether to come back. | Keys down*5 f1 | the-86-dram-offer.jpg
+2026-12-06T06:23:40+00:00 | It gives +3 AV and -1 DV in the Body slot. Its armor value protects the struck location, which matters after hearing about the stalker taking a hand. I'll check the second page for coverage. | Keys right | worn-coverage.jpg
+2026-12-06T06:23:45+00:00 | Page two confirms 86 drams, 36 now, 50 short and 15 pounds. I would keep both tonics, my hammer and my other gear. The armor could help me on a body hit; this isn't enough to justify liquidating the pack before Olderdeep. I'll leave the shop with my money. | Keys esc esc
+2026-12-06T06:23:49+00:00 | I'm alongside Orrit at his counter and still have 36 drams. I'll save a replay at the decision point. | Keys f5 | after-the-quote.jpg
+2026-12-06T06:23:57+00:00 | Saved one west of Orrit after declining the 86-dram offer. I would come back with something I actually wanted to sell, or enough money for the armor without trading away my healing supplies.
