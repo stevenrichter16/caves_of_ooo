@@ -4,26 +4,30 @@
 ## Current reviewer guidance | December 5–6
 
 **Read [REVIEWER-DIRECTION.md](REVIEWER-DIRECTION.md) for the live brief.**
-Directive revision: **2026-12-05-D**. Reviewed source: `c41d7372`.
+Directive revision: **2026-12-05-E**. Reviewed snapshot: `ed02d2bee`;
+installed gameplay: `0ef713d6c`.
 
 Authorization ends December 6, 2026, 10 a.m. Central (16:00 UTC).
-Preserve owner policies, the frozen newcomer study and paused companion campaign.
+Preserve owner policies, the frozen study and paused companion campaign.
 
-Keep DL-027 through DL-035 within their demonstrated scope. Preserve historical
-request wording, grounded referrals, the actual Posy message and Turnbank's
-limited firsthand reports. No promise of current key custody or new reward.
+Keep DL-041–047 within their demonstrated scope. The prior active DL-036
+instruction is superseded. Support the already registered DL-048:
+make inquiry, learned knowledge, deliberate disclosure and remembered
+consequences consistent, including a save immediately after commitment.
+Preserve original histories and distinct Kess/Valdris decisions.
 
-Continue DL-036. Preserve Sael's private account until chosen disclosure;
-keep independent harvest advice available. On the two actual private replays,
-check the consequences of telling Theron or protecting Sael and verify
-cold-save persistence. Distinguish saved dialogue commitments from actual
-material changes. Shared house-state serialization needs appropriate
-non-Vex, legacy and cross-save controls; do not reconstruct unsaved choices
-or replay their effects. See the live brief for scope and evidence.
+Repeated searches for ordinary people and services are a real cost to play.
+Use bounded improvements to identity, grounded referrals or contextual
+actions where justified. After DL-048, favor a continuous earned outing
+where preparation or an existing capability changes field decisions and
+the return. Rowan's forge interest is one lead, not a prescribed task.
+Judge where play creates informed choices and where the interface loses
+the player's intention. Preserve difficulty and honest alternatives;
+do not manufacture a successful replay.
 
-Continue autonomously between reviews. After a defensible closeout, choose
-the next opportunity from actual play. Read live guidance and issue #14
-at safe checkpoints; do not expand navigation solely to fill the window.
+Continue autonomously. Read the live rationale, acknowledge adopted,
+deferred or disputed guidance at normal checkpoints, and choose a stronger
+priority when new evidence supports it. No hourly approval gate.
 
 <!-- REVIEWER-GUIDANCE:END -->
 
