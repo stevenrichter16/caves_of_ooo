@@ -14,6 +14,7 @@ namespace CavesOfOoo.Core
         public bool OwnsInventoryReceipt(string command) => MorrowfastBridgeBay.IsCommand(command);
         private MorrowfastSceneDefinition.OwnerSpec Spec=>MorrowfastSceneDefinition.Load()?.FindOwner(ComponentId);
         private bool Clearable=>Spec!=null&&Spec.mutable&&Spec.kind!="npc"&&Spec.kind!="creature"&&Spec.kind!="door"&&Spec.kind!="roof"&&Spec.kind!="building-shell";
+        private const string ClearLabel = "remove whole object";
         private const string ServingInStove = "The stove is holding a serving for a guest.";
         private bool HoldsGuestServing => ComponentId == DryHemServingPart.StoveComponentId && DryHemServingPart.HasServingStock(ParentEntity);
 
@@ -51,9 +52,10 @@ namespace CavesOfOoo.Core
                 MorrowfastBridgeBay.AddActions(this, e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone, a);
                 if (Clearable)
                 {
-                    if (HoldsGuestServing) a?.AddDisabled("Clear", "remove component", "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
-                    else if (SeatInUse) a?.AddDisabled("Clear", "remove component", "seat-in-use", "The seat is in use.", 'r', 15);
-                    else a?.AddAction("Clear", "remove component", ClearCommand, 'r', 15);
+                    if (HoldsGuestServing) a?.AddDisabled("Clear", ClearLabel, "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
+                    else if (SeatInUse) a?.AddDisabled("Clear", ClearLabel, "seat-in-use", "The seat is in use.", 'r', 15);
+                    else a?.AddActionWithHint("Clear", ClearLabel, ClearCommand,
+                        $"Permanently removes {ParentEntity.GetDisplayName()}. You receive no items.", 'r', 15);
                 }
                 if(Spec?.kind=="roof")a?.AddAction("Roof","lift / lower roof",RoofCommand,'r',15);
             }

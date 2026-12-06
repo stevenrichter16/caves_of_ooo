@@ -156,6 +156,23 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(z.GetCell(at.x, at.y).BlocksMovement(actor)); Assert.IsTrue(door.TrySetOpen(actor, z, false));
             Assert.IsFalse(door.IsOpen); Assert.IsTrue(z.GetCell(at.x, at.y).BlocksMovement(actor));
         }
+        [Test] public void HandcartMenuNamesTheWholeObjectBeforeRemoval()
+        {
+            var zone = Fresh();
+            var actor = MorrowfastTestWorld.Actor(factory, zone);
+            var cart = MorrowfastSceneRuntime.FindOwner(zone, "southwest-handcart");
+            var approach = MorrowfastTestWorld.Approach(zone, actor, cart);
+            zone.MoveEntity(actor, approach.x, approach.y);
+
+            var actions = WorldInteractionSystem.GatherCellActions(cart, zone.GetEntityCell(cart), actor);
+            var clear = actions.Single(a => a.Command == MorrowfastPropPart.ClearCommand);
+            Assert.AreEqual("remove whole object", clear.Display);
+            Assert.AreEqual('r', clear.Key);
+            Assert.AreEqual("Permanently removes Orrit's loaded handcart. You receive no items.", clear.Hint);
+            Assert.Greater(CavesOfOoo.Rendering.WorldActionMenuUI.HintRowsFor(actions, 48), 0);
+            Assert.AreSame(cart, MorrowfastSceneRuntime.FindOwner(zone, "southwest-handcart"));
+        }
+
         [Test] public void NativeClearRemovesOneOwnerAndRecordsItsStateWithoutGrantingItems()
         {
             var z = Fresh(); var actor = MorrowfastTestWorld.Actor(factory, z); var e = MorrowfastTestWorld.Clearable(z, actor);
