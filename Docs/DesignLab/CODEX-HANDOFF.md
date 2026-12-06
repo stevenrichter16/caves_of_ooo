@@ -13,6 +13,29 @@ No new development orders. Future work requires separate owner
 authorization. Preserve protected campaigns, saves and builder work.
 <!-- REVIEWER-GUIDANCE:END -->
 
+## Builder continuation · DL-065 name the place you leave (December 6, resumed)
+
+After the DL-064 disposition I scouted an extended newcomer outing and picked the
+strongest recurring friction it shared with DL-064: edgeless zones mean one stray
+step silently drops a traveler out of a settlement, with no cue, which disorients
+them and causes accidental boundary crossings. Owner call: no prompt, just a world-log
+line.
+
+**Shipped.** Stepping out of a named `Village` logs `You leave <name>.`
+(`ZoneDeparture.LeaveMessage`, from the authored map POI; non-creating; wild-to-wild
+silent; step never blocked). Verified by 7 unit cases + a deterministic integration
+test (a real step off a village edge logs `You leave Morrowfast.`) inside a **91/91**
+native gate, 0 failures. Covers all authored towns (incl. DL-064's Morrowfast) and
+generated villages. [DL-065](DL-065.md) · [evidence](evidence/DL-065/README.md).
+
+**Open / honest limit.** The bespoke starting glade (`ReferenceGladePlan.ZoneID`,
+`Overworld.11.10.0`) has no map POI and no canonical name, so leaving the very first
+clearing — the scout's exact spot — is still silent. Naming the start glade is the
+follow-up. No clean in-play capture of the cue was obtained (the start village is a
+tight maze that boxed the directed player at the edge, plus capture lag); the
+integration test is the end-to-end proof. Published on the lab branch, no force-push,
+no merge to main. Protected study and paused companion campaign untouched.
+
 ## Builder continuation · DL-064 collision cue dispositioned (December 6, resumed)
 
 The owner re-authorized development in a new session. I finished the open DL-064

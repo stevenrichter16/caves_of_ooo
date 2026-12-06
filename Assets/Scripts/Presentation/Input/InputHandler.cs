@@ -1194,12 +1194,21 @@ namespace CavesOfOoo.Rendering
                             ExecuteRigCrossing(direction.Value, oldX, oldY, dx, dy);
                             return;
                         }
+                        // Readability: edgeless zones mean a single step can leave a
+                        // named village for the open country with no cue, which
+                        // disorients players and sends them across the boundary by
+                        // accident. Name the departure in the world log (non-creating
+                        // lookup; wild-to-wild travel stays silent).
+                        string leaveMessage = ZoneDeparture.LeaveMessage(WorldMap, CurrentZone.ZoneID);
+
                         var result = ZoneTransitionSystem.TransitionPlayer(
                             PlayerEntity, CurrentZone, direction.Value,
                             oldX, oldY, ZoneManager, WorldMap);
 
                         if (result.Success)
                         {
+                            if (leaveMessage != null)
+                                MessageLog.Add(leaveMessage);
                             if (dx == 1 && dy == 0)
                                 WestBankFieldRun.TryCross(PlayerEntity, CurrentZone, oldCell, direction.Value, result, TurnManager);
                             RouteRecording.RecordCrossing(PlayerEntity, CurrentZone, oldCell, direction.Value, result);

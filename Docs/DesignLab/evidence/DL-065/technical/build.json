@@ -1,0 +1,11 @@
+{
+  "note": "Development OSXUniversal build of the boundary cue. The native EditMode gates ran on this exact source in the build project; the player bytes below are the shippable code committed in this checkpoint (ZoneDeparture + the InputHandler departure line), with the tracing diagnostic removed.",
+  "build_source": "this commit (ZoneDeparture.cs + InputHandler departure cue)",
+  "architectures": ["x86_64", "arm64"],
+  "gameplay_assembly": "Contents/Resources/Data/Managed/CavesOfOoo.dll",
+  "gameplay_sha256": "67f0390a15f3f29c3908767962050f010b2c395a28f81898b3bf2f248d04049f",
+  "executable_sha256": "9ef9729599aa88a81d82597519b9921637b7c199164f4d0258565655e284620e",
+  "signature": "codesign --verify --deep --strict passed",
+  "cue_string_present": true,
+  "diagnostic_absent": true
+}
