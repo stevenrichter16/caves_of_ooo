@@ -1,0 +1,14 @@
+2026-12-06T04:31:33+00:00 | Directed final-build comparison with Rue’s original approach, seed 137 edition 5. Check how the same named quartermaster, an empty forge quench section and tinker now respond. Follow the physical yard and compare the actual rest house by observation. No new search or sale credited to an unfamiliar player in this diagnostic., source 27657b1aa64260089dde4e4fa215786547433065. Native executable SHA-256 f9e79f54e9ce92a464e65f7139b6949e36f18c9a6d0ad670b91193dbffbea67d.
+2026-12-06T04:31:33+00:00 | Continue independent fresh profile from DL-051/matched-before-the-question/cinderhold-arrival/a063e2811939474dbc35d354fae2057f, turn 3849, Overworld.6.6.0. Quick.sav.gz SHA-256 0a5a7cb26a82cf2ed0b0ca16daf1934a7178cf40d55d8741fc2c58d5085e56fa; Quick.json SHA-256 1e529ab6c2e7b0582141ef320f1584979b50b0a8061d77074409ee9b3bcbe8bd.
+2026-12-06T04:31:42+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+2026-12-06T04:31:50+00:00 | I will follow Rue’s remembered route east across the road and enter the north workshop to ask the quartermaster about the loose moss. | Keys right*15 up*5 c kp7 c | up-to-rennel.jpg
+2026-12-06T04:31:56+00:00 | I am going to ask Rennel who uses loose mats in this town. | Keys d | who-uses-it.jpg
+2026-12-06T04:31:59+00:00 | Read the complete answer before leaving. | rennels-answer.jpg
+2026-12-06T04:32:19+00:00 | The first D completed Rennel’s opening text. I am choosing the moss question now that his choices are settled. | Keys d
+2026-12-06T04:32:24+00:00 | I will read both parts of the directions without pressing another response. | north-and-south.jpg
+2026-12-06T04:32:25+00:00 | I want to check what this forge offers while I am carrying two raw mats. I will leave and inspect the forge one step northeast. | Keys esc c kp9 | forge-with-loose-mats.jpg
+2026-12-06T04:32:26+00:00 | The forge calls for a brew with an effect. I will cross the room and ask the tinker about the area as Rue did. | Keys esc right*12 c kp3 c | tinker-at-work.jpg
+2026-12-06T04:32:57+00:00 | I will take the tinker’s existing local-area question. I expect to see whether there is a path back from the general salvage advice to the task at hand. | Keys b | tinker-local-advice.jpg
+2026-12-06T04:33:00+00:00 | I want to read the settled options and choose the moss question from this branch. | area-fully-read.jpg
+2026-12-06T04:33:16+00:00 | The local-area advice still speaks about salvage. A third option asks who works with loose fire-moss. I will ask. | Keys c
+2026-12-06T04:33:21+00:00 | I want to read the whole answer and see whether the tinker distinguishes what I need for the forge from what the smith can use. | prepared-brew.jpg
