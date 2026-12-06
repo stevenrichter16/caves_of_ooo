@@ -201,3 +201,67 @@ Open take items for individual selection.
 Requested keys: g
 Keys: g
 Frame: view-028.png
+
+2026-12-06T05:28:42+00:00
+I can take the brine by itself. There is also an Info key.
+I want to see what the brine is good for before carrying it.
+Requested keys: down down f1
+Keys: down down f1
+Frame: view-029.png
+
+2026-12-06T05:28:47+00:00
+The brine only adds a pound, making it worth carrying even if I need to learn its purpose later.
+Take it and leave the moss and corpse here.
+Requested keys: enter
+Keys: enter
+Frame: view-030.png
+
+2026-12-06T05:28:52+00:00
+The log confirms I picked up glimmer-brine. I have 40 health and the other two objects are still here.
+Return to Morrowfast so I can check how to use it there.
+Requested keys: esc esc < left left
+Keys: esc esc < left left
+Frame: view-031.png
+
+2026-12-06T05:28:58+00:00
+Closing the loot window already returned me to the world; the extra Escape paused.
+Take the now familiar route west to the Morrowfast tile.
+Requested keys: esc < left left
+Keys: esc < left
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-032.png
+
+2026-12-06T05:29:03+00:00
+One more tile west.
+Enter town and save the recovered loot.
+Requested keys: left > f5
+Keys: left > f5
+Frame: view-033.png
+
+2026-12-06T05:29:08+00:00
+I am home, full health, with 36 drams and the log saying Game saved. I want to identify what I took before putting this expedition down.
+Open the pack and select the brine.
+Requested keys: i
+Keys: i
+Frame: view-034.png
+
+2026-12-06T05:29:12+00:00
+Pack weight has increased by one.
+Find the item category.
+Requested keys: tab
+Keys: tab
+Frame: view-035.png
+
+2026-12-06T05:29:16+00:00
+The brine is a reagent; I now see a reason to keep it for crafting.
+Read the detail panel to see whether it names a use.
+Requested keys: down down down down down down
+Keys: down down down down down down
+Frame: view-036.png
+
+2026-12-06T05:29:23+00:00
+Its actual use is an eight-turn conductive film for a later charge. I have Ground Surge. I want to keep my single brine until an enemy is in the right place; testing it on empty turf in town would spend my only one.
+Close the pack and save in Morrowfast. This is where I would stop.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-037.png
