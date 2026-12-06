@@ -69,6 +69,12 @@ namespace CavesOfOoo.Core
 
             string footprint = MorrowfastSceneRuntime.VisibleFootprintBlockage(zone, cell);
             if (footprint != null) details.Add(footprint);
+            if (zone.ZoneID == MorrowfastSceneRuntime.ZoneID)
+            {
+                var fixture = footprint == null ? primary : MorrowfastSceneRuntime.DisclosedFootprintOwner(zone, cell);
+                if (fixture?.GetPart<MorrowfastPropPart>()?.CanReadCustomerSign(zone, cell) == true)
+                    details.Add("A customer sign gives directions to the Long Loop counter.");
+            }
 
             // Detail order = value order, because the sidebar FOCUS panel
             // truncates on a line budget (live finding, 2026-07-19: the

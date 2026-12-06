@@ -1,6 +1,8 @@
+using System.Collections.Generic;
+
 namespace CavesOfOoo.Core
 {
-    public sealed class MorrowfastPropPart : Part, IDescribeQuickWorldState, IInventoryActionReceiptOwner
+    public sealed class MorrowfastPropPart : Part, IDescribeQuickWorldState, IMenuStatus, IInventoryActionReceiptOwner
     {
         public override string Name=>"MorrowfastProp";
         public const string ClearCommand="ClearMorrowfastProp",RoofCommand="ToggleMorrowfastRoof";
@@ -10,7 +12,37 @@ namespace CavesOfOoo.Core
         private bool SeatInUse => ParentEntity.GetPart<ChairPart>()?.Occupied == true;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 40;
-        public string DescribeState(DescribeContext context) => MorrowfastBridgeBay.Describe(this, context);
+        private const string SignHeading = "Long Loop customer sign";
+        private const string Lane = "Start on the north side of the rope shop.";
+        private const string Bank = "Take the lane west to the river.";
+        private const string Coils = "Follow this bank south to the paired coils.";
+
+        internal bool CanReadCustomerSign(Zone zone, Cell cell)
+        {
+            if ((ComponentId != "southwest-handcart" && ComponentId != "southwest-worktable")
+                || zone?.ZoneID != MorrowfastSceneRuntime.ZoneID || cell?.ParentZone != zone
+                || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                || MorrowfastSceneRuntime.FindOwner(zone, ComponentId) != ParentEntity
+                || !MorrowfastSceneRuntime.DisclosedFootprintAnchor(zone, Spec, ParentEntity)) return false;
+            return zone.GetEntityCell(ParentEntity) == cell
+                || MorrowfastSceneRuntime.BlockingOwner(cell) == ParentEntity;
+        }
+
+        public string DescribeState(DescribeContext context)
+        {
+            if (CanReadCustomerSign(context?.Zone, context?.Cell))
+                return SignHeading + "\n" + Lane + " " + Bank + " " + Coils;
+            return MorrowfastBridgeBay.Describe(this, context);
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (!CanReadCustomerSign(context?.Zone, context?.Cell)) return;
+            lines.Add(SignHeading);
+            lines.Add(Lane);
+            lines.Add(Bank);
+            lines.Add(Coils);
+        }
         public bool OwnsInventoryReceipt(string command) => MorrowfastBridgeBay.IsCommand(command);
         private MorrowfastSceneDefinition.OwnerSpec Spec=>MorrowfastSceneDefinition.Load()?.FindOwner(ComponentId);
         private bool Clearable=>Spec!=null&&Spec.mutable&&Spec.kind!="npc"&&Spec.kind!="creature"&&Spec.kind!="door"&&Spec.kind!="roof"&&Spec.kind!="building-shell";
