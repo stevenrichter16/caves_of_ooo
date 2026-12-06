@@ -1,0 +1,113 @@
+2026-12-06T03:55:38+00:00 | Directed source-informed baseline operator. Test the local alternative in ordinary native play from the same Sill dawn file. Operator knows the apothecary may hold a mat and the weaponsmith accepts it. Find the actual goods, inspect quoted prices, buy and return one if possible. Save beside this same smith after the sale without waiting for a new lot. Preserve real costs, obstacles and refusals; no edits to the private save., source 55738af8cb74edcb1df078fd55324b5faba27a12. Native executable SHA-256 c16cb2abe6e327df5d0228e2797bbff7fbcc10b24102187d18d1d9c57d9171af.
+2026-12-06T03:55:38+00:00 | Continue independent fresh profile from DL-049/looking-for-dovrin/beside-dovrin/a063e2811939474dbc35d354fae2057f, turn 2449, Overworld.10.10.0. Quick.sav.gz SHA-256 28af5797c11a75c2f4311dd5766b22dfba81dae4c81648b2bbd80f5236c66cab; Quick.json SHA-256 f8e18f6ca6a89b6b855737fa2dee5b1f48572fecfeb42fefbbcd5253e0908be7.
+2026-12-06T03:55:44+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T03:55:56+00:00
+I am running a directed comparison on a copy of Ren’s dawn save. I know an apothecary can carry a mat and will try buying one locally.
+Frame: view-001.png
+
+2026-12-06T03:56:13+00:00
+The vine door is south of the chair. Yesterday’s shop was just south of this house.
+I will step out of the vine house and follow the east side of the stone building.
+Requested keys: kp3 down right right down down
+Keys: kp3 down right right down down
+Frame: view-002.png
+
+2026-12-06T03:56:20+00:00
+A stone wall blocks my way south on this side.
+Move around the northeast corner, then check for the entrance toward Vellin’s counter.
+Requested keys: right down down down left
+Keys: right down down down left
+Frame: view-003.png
+
+2026-12-06T03:56:25+00:00
+I can see a figure behind the counter and a fight in the log.
+Walk across the shop floor and interact with Vellin to my northwest.
+Requested keys: left left left c kp7
+Keys: left left left c kp7
+Frame: view-004.png
+
+2026-12-06T03:56:30+00:00
+Vellin Ternfold is the apothecary, 20/20.
+Ask to see the apothecary’s stock.
+Requested keys: c 1
+Keys: c 1
+Frame: view-005.png
+
+2026-12-06T03:56:34+00:00
+Vellin sells raw reagents. Trade is choice c.
+Open Trade and look for the mat.
+Requested keys: c
+Keys: c
+Frame: view-006.png
+
+2026-12-06T03:56:38+00:00
+Vellin has one fire-moss for 17 drams. I have 50.
+I will buy exactly that mat, expecting to have 33 drams left.
+Requested keys: down down down down down down down enter
+Keys: down down down down down down down enter
+Frame: view-007.png
+
+2026-12-06T03:56:44+00:00
+The confirmation quotes 17 and a final 19 pounds carried.
+Confirm purchase and verify it moved into my pack.
+Requested keys: y
+Keys: y
+Frame: view-008.png
+
+2026-12-06T03:56:49+00:00
+The mat is gone from Vellin’s shelf. I carry one with 33 drams. Vellin now has 267.
+Walk back out the door and around the east corner to the smith’s vine house.
+Requested keys: esc right right right right up up up left left left up kp7
+Keys: esc right right right right up up up left left left up kp7
+Frame: view-009.png
+
+2026-12-06T03:56:59+00:00
+Dovrin apparently left his chair; the gremlin missed him. Several people are fighting east of me.
+Approach the fight from the west and identify the smith before attempting to trade.
+Requested keys: right right right right right l kp3
+Keys: right right right right right l kp3
+Frame: view-010.png
+
+2026-12-06T03:57:06+00:00
+Kesset killed the gremlin. Dovrin is no longer confused. I looked at bare grass one place east of the gray person.
+Move Look west one square to identify the survivor.
+Requested keys: left
+Keys: left
+Frame: view-011.png
+
+2026-12-06T03:57:10+00:00
+Dovrin is the friendly weaponsmith just south of me, 19/20.
+Speak to him where he stands and sell the actual mat.
+Requested keys: esc c down c
+Keys: esc c down c
+Frame: view-012.png
+
+2026-12-06T03:57:15+00:00
+He offers normal trade even outside the shop.
+Go to the selling side and highlight the final item, my mat.
+Requested keys: d tab down down down down down down down down down
+Keys: d tab down down down down down down down down down
+Frame: view-013.png
+
+2026-12-06T03:57:23+00:00
+Dovrin pays just two drams. The special stock is a mace and hatchet now. Supplying him will cost me fifteen drams net.
+Accept the low price as the cost of seeing the next blade and confirm the sale.
+Requested keys: enter y
+Keys: enter y
+Frame: view-014.png
+
+2026-12-06T03:57:28+00:00
+The mat left my pack. Dovrin’s shelf has one, his purse fell to 298, mine rose to 35, and his header now says fire-moss ready for the next lot.
+Close this screen and save beside the actual smith without advancing another turn.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-015.png
+
+2026-12-06T03:57:59+00:00
+Coordinator takes the directed shopping control after the real sale. The worker, mat, prices and preceding choices are unchanged.
+I am staying in Sill to see when Dovrin works the mat. I will give it most of a day, stop if hurt, and save before opening the rack.
+Requested keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Frame: view-016.png
+2026-12-06T03:58:55+00:00 | Save at this point in the wait, then check the time on our archived copy before talking. | Keys f5

@@ -1,0 +1,397 @@
+2026-12-06T03:56:12+00:00 | Fresh limited-knowledge simulated reader, on a separate development copy of Brook at T2449 in Sill, 40/40, seed 137 edition 5. Assigned situation: You are standing beside a weaponsmith and are curious what they make. Decide for yourself whether there is anything worth doing about it. No source, material, destination, route, desired conclusion or checks supplied. The reader chooses actions and ending., source 399824ed35118a6d6e780e01751d09fb9a107f27. Native executable SHA-256 d31dc2defcd62c9c523f13363fc5c793a5279e414a805baaf2aba3e4f474c17b.
+2026-12-06T03:56:12+00:00 | Continue independent fresh profile from DL-049/looking-for-dovrin/beside-dovrin/a063e2811939474dbc35d354fae2057f, turn 2449, Overworld.10.10.0. Quick.sav.gz SHA-256 28af5797c11a75c2f4311dd5766b22dfba81dae4c81648b2bbd80f5236c66cab; Quick.json SHA-256 f8e18f6ca6a89b6b855737fa2dee5b1f48572fecfeb42fefbbcd5253e0908be7.
+2026-12-06T03:56:19+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T03:56:27+00:00
+I want to see who is at the forge and what catches my eye.
+Frame: view-001.png
+
+2026-12-06T03:56:35+00:00
+The focus suggests C then north. Someone stands directly above me in the lit room.
+I expect to meet the person at the workbench and see what they can make.
+Requested keys: c up
+Keys: c up
+Frame: view-002.png
+
+2026-12-06T03:56:40+00:00
+The pile identifies Dovrin Reedfall as a seated weaponsmith but only offers examine or everything here.
+Examining Dovrin might say what kind of wares they make.
+Requested keys: x
+Keys: x
+Frame: view-003.png
+
+2026-12-06T03:56:43+00:00
+Examining only repeated the description of the pile.
+I want to pick Dovrin from everything here and talk to them.
+Requested keys: esc a
+Keys: esc a
+Frame: view-004.png
+
+2026-12-06T03:56:47+00:00
+Escape closed the encounter and A actually stepped me west. The seated figure is now northeast.
+Selecting everything on their square immediately should let me choose the smith.
+Requested keys: c kp9 a
+Keys: c kp9 a
+Frame: view-005.png
+
+2026-12-06T03:56:52+00:00
+I found Dovrin listed above the chair.
+Selecting the weaponsmith should offer conversation.
+Requested keys: a
+Keys: a
+Frame: view-006.png
+
+2026-12-06T03:56:55+00:00
+Dovrin offers prepare loadouts and chat. I want to ask about the craft before choosing equipment.
+Chat may tell me what the smith works on.
+Requested keys: c
+Keys: c
+Frame: view-007.png
+
+2026-12-06T03:56:59+00:00
+Fire-moss is named in a question and sounds more interesting than general gear advice.
+I want to hear what Dovrin makes with it and where a traveler fits into that.
+Requested keys: b
+Keys: b
+Frame: view-008.png
+
+2026-12-06T03:57:03+00:00
+Fire-moss and dry chaff go into the quench. I want the rest of the explanation before deciding.
+Waiting will show the complete answer.
+Frame: view-009.png
+
+2026-12-06T03:57:07+00:00
+I would like to see a flame-quenched blade, since Dovrin says the rack currently has none. I will go if the directions are plausible.
+Dovrin can tell me where to find a loose mat for the next lot.
+Requested keys: a
+Keys: a
+Frame: view-010.png
+
+2026-12-06T03:57:10+00:00
+Apothecaries are one possible source. I want to read the whole clue.
+There might also be a place a traveler can gather moss for free.
+Frame: view-011.png
+
+2026-12-06T03:57:14+00:00
+I choose to gather my own in Cinderhold. I have a landmark, the forge yard east of the well.
+The world map will show where Cinderhold is relative to this smith.
+Requested keys: b shift+,
+Keys: b shift+,
+Frame: view-012.png
+
+2026-12-06T03:57:19+00:00
+Dovrin is in Sill at [10,10]. The world map has a Find town command.
+Find town should help me locate Cinderhold for the trip back.
+Requested keys: shift+t
+Keys: shift+t
+Frame: view-013.png
+
+2026-12-06T03:57:22+00:00
+Cinderhold is the first town on the chart.
+Selecting it will put a mark on the map or tell me its coordinates.
+Requested keys: a
+Keys: a
+Frame: view-014.png
+
+2026-12-06T03:57:27+00:00
+Cinderhold sits at [6,6], four northwest of Sill. The chart says Escape for travel.
+Four diagonal moves will reach town; I want to see the yard myself.
+Requested keys: esc kp7 kp7 kp7 kp7
+Keys: esc kp7 kp7 kp7 kp7
+Frame: view-015.png
+
+2026-12-06T03:57:33+00:00
+I reached Cinderhold without incident; the chart says a well has been seen here.
+Entering the village will let me search east of that well.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-016.png
+
+2026-12-06T03:57:38+00:00
+There is a well-like icon one square southeast of me and a red symbol along the road to the east.
+The nearby landmark should confirm whether I am at the well.
+Requested keys: shift+l kp3
+Keys: shift+l kp3
+Frame: view-017.png
+
+2026-12-06T03:57:44+00:00
+Confirmed the well at [40,12]. I am walking along the road until I see a sign of the forge.
+East should bring me near the colored symbols on the paving.
+Requested keys: esc right right right right right right right right right right right right right right right right right right
+Keys: esc right right right right right right right right right right right right right right right right right right
+Frame: view-018.png
+
+2026-12-06T03:57:55+00:00
+Ten squares east and one south there is a little red sprig on the paving. There is also a hollow circle four tiles west of it.
+Walking over to the red sprig should tell me if it is fire-moss.
+Requested keys: right right right right right right right right right kp3
+Keys: right right right right right right right right right kp3
+Frame: view-019.png
+
+2026-12-06T03:58:03+00:00
+The red sprig was the patch. Three mats cling to the eastern yard at [67,12].
+I will try gathering a mat for Dovrin and leave some here if the game lets me.
+Requested keys: c .
+Keys: c .
+Frame: view-020.png
+
+2026-12-06T03:58:08+00:00
+The patch has a gather command marked (3).
+Gathering once will tell me whether that means yield or amount remaining.
+Requested keys: h
+Keys: h
+Frame: view-021.png
+
+2026-12-06T03:58:12+00:00
+One harvest removed all three mats and left bare paving. I now carry three FireMoss.
+Four steps southeast on the chart take me back to Sill. I want to offer Dovrin one mat.
+Requested keys: shift+, kp3 kp3 kp3 kp3 shift+.
+Keys: shift+, kp3
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-022.png
+
+2026-12-06T03:58:17+00:00
+I see [7,7] on the chart after that sequence. I will verify where I stand before choosing more moves.
+The village should be three squares southeast from [7,7].
+Frame: view-023.png
+
+2026-12-06T03:58:21+00:00
+I am still on the chart at [7,7].
+Three southeast steps should take me to Sill proper.
+Requested keys: kp3 kp3 kp3
+Keys: kp3 kp3 kp3
+Frame: view-024.png
+
+2026-12-06T03:58:26+00:00
+The chart confirms I am over Sill.
+I expect to re-enter town near the center or Dovrin and can find the room again.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-025.png
+
+2026-12-06T03:58:33+00:00
+I entered by the central well at [39,11]. Dovrin was [69,11] inside the small vine-walled room. I can approach round the north of the buildings in my way.
+Following the grass east at row nine will bring the shop into view.
+Requested keys: up up right right right right right right right right right right right right right right right right right right right right right right right right
+Keys: up up
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-026.png
+
+2026-12-06T03:58:38+00:00
+A sari-snake hit my handwear for two damage and interrupted the walk. I still want to get the moss to the smith.
+Going due east should give both of us room and avoid a fight.
+Requested keys: right right right right right right right right right right right right right right right right right right right right right right right right
+Keys: right right right right right right right right right right right right right right right right right right right right right right right right
+Frame: view-027.png
+
+2026-12-06T03:58:53+00:00
+At [60,9] there is a chest in the way and the snake behind me. There is fighting in town. The smith room opens on its south edge.
+A southeast bend then east should put me below the shop door.
+Requested keys: kp3 kp3 kp3 kp3 kp3 right right right right right
+Keys: kp3 kp3 kp3 kp3 kp3 right right right right right
+Frame: view-028.png
+
+2026-12-06T03:59:01+00:00
+Found the door at [70,13] and can see Dovrin still seated within.
+Two steps north let me speak northwest to Dovrin and ask about the moss again.
+Requested keys: up up c kp7 a a c b
+Keys: up
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-029.png
+
+2026-12-06T03:59:05+00:00
+The snake caught me at the door, bringing me to 29 HP. I can retreat into the shop and try closing the door.
+One step north should put me inside.
+Requested keys: up
+Keys: up
+Frame: view-030.png
+
+2026-12-06T03:59:11+00:00
+The snake lost sight of me and I am beside Dovrin. I will speak now while I can.
+The counter should offer to take one of the mats.
+Requested keys: c kp7 a a c b
+Keys: c kp7 a a c b
+Frame: view-031.png
+
+2026-12-06T03:59:17+00:00
+The smith is talking again, and the fire-moss question is still there.
+The fire-moss branch will now offer a handoff.
+Requested keys: b
+Keys: b
+Frame: view-032.png
+
+2026-12-06T03:59:21+00:00
+Only the same topics and Trade are offered despite the three mats. Over this counter must mean the trade screen.
+I can offer one from my pack in a trade.
+Requested keys: c
+Keys: c
+Frame: view-033.png
+
+2026-12-06T03:59:27+00:00
+Trade explicitly says sell fire-moss for flame quenching. My three mats are worth six drams total. The two special-stock items are an ordinary mace and hatchet.
+Compose deal might allow me to sell just one of the mats and keep the others.
+Requested keys: d
+Keys: d
+Frame: view-034.png
+
+2026-12-06T03:59:32+00:00
+The deal composer permits adding one. The mats are two drams each and I only want to part with one until I see what it makes.
+Switching sides and marking the last row should offer one moss.
+Requested keys: tab down down down down down down down down down right
+Keys: tab down down down down down down down down down right
+Frame: view-035.png
+
+2026-12-06T03:59:40+00:00
+One of three mats is in the offer. I will receive two drams.
+Dovrin will take one mat and say when I can see the new batch.
+Requested keys: o
+Keys: o
+Frame: view-036.png
+
+2026-12-06T03:59:44+00:00
+The confirmation asks me to accept the two drams.
+I agree to the deal and expect to keep two mats.
+Requested keys: y
+Keys: y
+Frame: view-037.png
+
+2026-12-06T03:59:51+00:00
+The counter says Fire-moss ready for the next lot. I have 52 drams and two mats. The old stock is still there. It is dusk; I want to look next morning and see if one mat suffices.
+Leaving the counter will let me find how a traveler can wait for dawn safely.
+Requested keys: esc
+Keys: esc
+Frame: view-038.png
+
+2026-12-06T03:59:56+00:00
+The log confirms I sold one. A snake still blocks the door; I want to avoid getting bitten while passing time.
+Help should show a way to wait or rest.
+Requested keys: f1
+Keys: f1
+Frame: view-039.png
+
+2026-12-06T04:00:00+00:00
+The controller help says waiting can stop for danger, and beds and campfires allow recovery.
+The keyboard controls later in the notes should identify the equivalent wait command.
+Requested keys: right right
+Keys: right right
+Frame: view-040.png
+
+2026-12-06T04:00:05+00:00
+Period waits one turn. I want to find the longer wait or rest key.
+Next page continues the keyboard instructions.
+Requested keys: right
+Keys: right
+Frame: view-041.png
+
+2026-12-06T04:00:09+00:00
+No rest binding yet; there are two pages left.
+The remaining notes may include it.
+Requested keys: right
+Keys: right
+Frame: view-042.png
+
+2026-12-06T04:00:15+00:00
+I know the wait key. I have a Calm ability ready and only need to stop the snake from biting me while I wait.
+Casting Calm should let me target the snake in the doorway.
+Requested keys: esc 6
+Keys: esc 6
+Frame: view-043.png
+
+2026-12-06T04:00:19+00:00
+Calm asks for a direction. The snake is immediately south.
+The snake will stop pursuing me for a while.
+Requested keys: down
+Keys: down
+Frame: view-044.png
+
+2026-12-06T04:00:25+00:00
+The snake became peaceful for a while and night fell. I want to see the daily specials next morning, so I will stay by the counter until the snake wakes or the day turns.
+A brief wait should be safe while Calm lasts.
+Requested keys: . . . . . . . . . . . .
+Keys: . .
+Station interrupted the remaining keys after the visible HP line changed.
+Frame: view-045.png
+
+2026-12-06T04:00:31+00:00
+Dovrin punched the peaceful snake, breaking Calm. It bit me again. I want to get it out of the doorway before it hurts the smith.
+Jet Blast directed out of the shop should knock the snake back without hitting Dovrin.
+Requested keys: 3 down
+Keys: 3 down
+Frame: view-046.png
+
+2026-12-06T04:00:36+00:00
+Jet Blast pushed the snake outside. Dovrin lost sight of it. I can use Rime Grip to freeze the soaked snake down that same line.
+Rime Grip should keep the snake off the doorstep and put a little distance between us.
+Requested keys: 5 down
+Keys: 5 down
+Frame: view-047.png
+
+2026-12-06T04:00:42+00:00
+Dovrin stepped in front of the snake and I froze the smith by mistake. I am leaving the crowded shop to give everyone time to cool down. I still want to know what the next lot looks like.
+I can spend the night on the chart before checking whether Dovrin is still willing to trade.
+Requested keys: shift+,
+Keys: shift+,
+Frame: view-048.png
+
+2026-12-06T04:00:47+00:00
+I made it out, and my health is stable at 27. The next lot is the part I want to see, so I will wait outside of town while it is dark.
+Waiting thirty turns should bring sunrise closer.
+Requested keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Keys: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Frame: view-049.png
+
+2026-12-06T04:01:05+00:00
+It is dawn. I will return to Dovrin at once and see whether the mace and hatchet have been replaced.
+Entering at the well again puts me a short walk west of the room.
+Requested keys: shift+.
+Keys: shift+.
+Frame: view-050.png
+
+2026-12-06T04:01:09+00:00
+This time entering from the same cell returned me directly to the shop. Dovrin is frozen just south of me.
+I want to speak with Dovrin now that the daily lot may have changed.
+Requested keys: c down
+Keys: c down
+Frame: view-051.png
+
+2026-12-06T04:01:14+00:00
+Dovrin is still frozen for seven turns, standing in the open doorway. I recognize the pile menu now.
+Choosing the smith and chatting will tell me whether they still trade despite being frozen.
+Requested keys: a a c
+Keys: a a c
+Frame: view-052.png
+
+2026-12-06T04:01:21+00:00
+Dovrin refuses to speak. I suspect freezing them made an enemy of the smith. I want to smooth things over and have Calm ready.
+Calming Dovrin directly may make the smith willing to resume our trade.
+Requested keys: 6 down
+Keys: 6 down
+Frame: view-053.png
+
+2026-12-06T04:01:25+00:00
+Dovrin became peaceful. There is still time to ask.
+A peaceful smith might talk even while iced.
+Requested keys: c down a a c
+Keys: c down a a c
+Frame: view-054.png
+
+2026-12-06T04:01:33+00:00
+Calm alone did not make Dovrin willing to speak. I will let the ice thaw and ask once more before I go.
+Seven local turns should thaw the smith if the snake stays back.
+Requested keys: . . . . . . .
+Keys: . . . . . . .
+Frame: view-055.png
+
+2026-12-06T04:01:40+00:00
+The log says Dovrin thaws. They are still in the doorway.
+This is my last attempt to ask the smith whether the mat made a difference.
+Requested keys: c down a a c
+Keys: c down a a c
+Frame: view-056.png
+
+2026-12-06T04:01:47+00:00
+Dovrin thawed and still refuses to speak. I gave one mat, kept two, and returned at dawn specifically to inspect the new edge, but the mishap cost me the chance to see it. I would return if Dovrin would trade with me again; otherwise I would take my two mats to another smith.
+I want to save this outcome at the counter, including the damaged relationship.
+Requested keys: f5
+Keys: f5
+Frame: view-057.png

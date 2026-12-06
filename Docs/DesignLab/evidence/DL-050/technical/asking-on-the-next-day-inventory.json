@@ -1,0 +1,37 @@
+{
+  "tick": 4379,
+  "zone": "Overworld.10.10.0",
+  "smith_id": "17068",
+  "smith_cells": [
+    [
+      32,
+      5
+    ]
+  ],
+  "player_cells": [
+    [
+      33,
+      6
+    ]
+  ],
+  "generation": 2,
+  "last_special_tick": 4379,
+  "next_eligible_tick": 5579,
+  "selection": "Hatchet|LongSword",
+  "specials": [
+    {
+      "id": "17475",
+      "blueprint": "Hatchet",
+      "held_by_smith": true,
+      "temper": null
+    },
+    {
+      "id": "17476",
+      "blueprint": "LongSword",
+      "held_by_smith": true,
+      "temper": "Burning,40,,0,2"
+    }
+  ],
+  "moss": [],
+  "units": 0
+}

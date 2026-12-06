@@ -1,0 +1,42 @@
+{
+  "tick": 2739,
+  "zone": "Overworld.10.10.0",
+  "smith_id": "17068",
+  "smith_cells": [
+    [
+      76,
+      14
+    ]
+  ],
+  "player_cells": [
+    [
+      76,
+      13
+    ]
+  ],
+  "generation": 1,
+  "last_special_tick": 2739,
+  "next_eligible_tick": 3939,
+  "selection": "Mace|Hatchet",
+  "specials": [
+    {
+      "id": "17468",
+      "blueprint": "Mace",
+      "held_by_smith": true,
+      "temper": null
+    },
+    {
+      "id": "17469",
+      "blueprint": "Hatchet",
+      "held_by_smith": true,
+      "temper": null
+    }
+  ],
+  "moss": [
+    {
+      "id": "17171",
+      "units": 1
+    }
+  ],
+  "units": 1
+}
