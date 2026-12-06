@@ -1,0 +1,29 @@
+Coordinator-only native layout check on 0ac1702aa. The station was initially allocated for a simulated player; no player occupied it. The only inputs here were the coordinator’s.
+
+2026-12-06T01:06:07+00:00 | New simulated traveler. The character has just been paid for filing an observation, is at the west desk and has 50 drams. Simple directed purpose: decide whether to help the copy room with its fuel. No source, shop location, route or payment method supplied. Player chooses all actions, detours and ending. Separate copy from original Ilex., source 0ac1702aa286adcfc2a413d91d0113d4430d1364. Native executable SHA-256 092b09a5812363cbebb7d0068896d049bf603cc2899e2dc202bf4d030ca620d2.
+2026-12-06T01:06:07+00:00 | Continue independent fresh profile from DL-043/report-in-the-square/west-desk/d712f418808244cf9d9006e7986fa4b7, turn 4970, Overworld.14.9.0. Quick.sav.gz SHA-256 6b362b709c7feadd9f578d82d0effbc671abcc8590b6d1af73f4767cc7f4b98d; Quick.json SHA-256 363cad54cbafe3961620c4df5f16271852f570ea29713b5ab2584bd9975ea43e.
+2026-12-06T01:06:15+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T01:06:49+00:00
+Coordinator-only status-line verification. No simulated traveler used this 0ac1702aa session. The first two log entries describe its original allocation before the 78-character gate led to a replacement build.
+From the west desk, walk to Vessil and open his greeting to find Trade.
+Requested keys: up up c left c
+Keys: up up c left c
+Frame: view-001.png
+
+2026-12-06T01:07:09+00:00
+H opens Trade. Read the stock note at the actual game window size.
+Requested keys: h
+Keys: h
+Frame: view-002.png
+
+2026-12-06T01:07:10+00:00
+Wait for the settled trade frame.
+Frame: view-003.png
+
+2026-12-06T01:07:55+00:00
+At this full-size window the long 0ac1702aa note does fit visibly. The separate 78-character layout check requires the shorter final text.
+Leave the shop without spending. Save this disposable menu comparison.
+Requested keys: esc f5
+Keys: esc f5
+Frame: view-004.png

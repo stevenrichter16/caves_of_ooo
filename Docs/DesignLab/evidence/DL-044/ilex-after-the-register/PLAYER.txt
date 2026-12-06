@@ -1,0 +1,282 @@
+2026-12-06T00:55:50+00:00 | Before seeing any new frame or receiving a recap, Ilex: “I remember the note in the register, but the lamp right over it was still out. I’d like to find out whether I can light it even though Vessil already paid me. First I’d ask Vessil to trade and look for bottled lamp oil. If he doesn’t sell it I’d try the shops in the square. I don’t have oil with me, and I’d leave the watch’s supply alone.”
+2026-12-06T00:55:51+00:00 | Original simulated reader returning for free play. Asked what they wanted and would actually try before a reminder or frame; no new errand supplied. Seed 84, edition 3, signed Mac, private copy., source 548fa7cd9df464f1b9f5a9071e5ee1721350b831. Native executable SHA-256 209d9c0adcafee71b05a25f7480c8219e3f9d08eed89077abac98ebcf510141a.
+2026-12-06T00:55:51+00:00 | Continue independent fresh profile from DL-043/report-in-the-square/west-desk/d712f418808244cf9d9006e7986fa4b7, turn 4970, Overworld.14.9.0. Quick.sav.gz SHA-256 6b362b709c7feadd9f578d82d0effbc671abcc8590b6d1af73f4767cc7f4b98d; Quick.json SHA-256 363cad54cbafe3961620c4df5f16271852f570ea29713b5ab2584bd9975ea43e.
+2026-12-06T00:55:59+00:00 | Coordinator Continue; no player choice or new direction is supplied at startup. | Keys c
+
+2026-12-06T00:56:12+00:00
+Frame: view-001.png
+
+2026-12-06T00:56:21+00:00
+That's Vessil in purple, north of the desk. I'll ask him to trade.
+Two steps up put me next to him. C left should open his actions.
+Requested keys: up up c left
+Keys: up up c left
+Frame: view-002.png
+
+2026-12-06T00:56:26+00:00
+I'll chat, then open his trade list.
+Trade was G after we closed the copy-desk job.
+Requested keys: c g
+Keys: c g
+Frame: view-003.png
+
+2026-12-06T00:56:30+00:00
+G finished his greeting. I'll press it now that he has stopped speaking.
+G is labeled Trade.
+Requested keys: g
+Keys: g
+Frame: view-004.png
+
+2026-12-06T00:56:35+00:00
+Vessil sells no oil. He has a book about the cloth, though, and supplying the lamps would add drying books to his stock. I'll ask him where Maren the cloth merchant is.
+Escape should return to the conversation; F was the Maren question.
+Requested keys: esc f
+Keys: esc f
+Frame: view-005.png
+
+2026-12-06T00:56:40+00:00
+Leaving trade closed the whole conversation and F opened standings. I'll speak to Vessil again.
+C left, chat, then ask for Maren when the greeting is finished.
+Requested keys: esc c left c
+Keys: esc c left c
+Frame: view-006.png
+
+2026-12-06T00:56:45+00:00
+I want directions to a merchant I can actually meet.
+F should point me to Maren.
+Requested keys: f
+Keys: f
+Frame: view-007.png
+
+2026-12-06T00:56:50+00:00
+Frame: view-008.png
+
+2026-12-06T00:56:54+00:00
+West of town walking northeast. I'll head to the building across the road, where I saw merchants earlier.
+Northeast through the copy room and north across the street should show who is there.
+Requested keys: esc kp9 kp9 right right up up up up up up
+Keys: esc kp9 kp9 right right up up up up up up
+Frame: view-009.png
+
+2026-12-06T00:57:02+00:00
+A pilgrim has heard about our register. I'll see who's at the counter straight north.
+A diagonal puts me in line with the door; walking up will put me next to the yellow-robed person.
+Requested keys: kp9 up up up up up c up
+Keys: kp9 up up up up up c up
+Frame: view-010.png
+
+2026-12-06T00:57:10+00:00
+That's the pilgrim. There are several people behind the counter. I'd like to look at the one in the pale blue coat.
+L and the arrows should identify a distant villager without taking turns.
+Requested keys: esc l left left left up
+Keys: esc l left left left up
+Frame: view-011.png
+
+2026-12-06T00:57:16+00:00
+The innkeeper's sitting down. Who is the person beside their table?
+One southeast should identify them.
+Requested keys: kp3
+Keys: kp3
+Frame: view-012.png
+
+2026-12-06T00:57:20+00:00
+Another villager. I'll look at the green coat away from the counter.
+That person looks like a traveler with goods.
+Requested keys: kp9 right right right right right right right right
+Keys: kp9 right right right right right right right right
+Frame: view-013.png
+
+2026-12-06T00:57:28+00:00
+That's the warden. I'll leave him alone. One more person in purple in that corner.
+The cursor can reach the northeast corner without taking turns.
+Requested keys: kp9 up
+Keys: kp9 up
+Frame: view-014.png
+
+2026-12-06T00:57:32+00:00
+I'd try the innkeeper before leaving the west side. They're likely to need oil for their own lamps.
+I'll walk to the table by the innkeeper and speak diagonally.
+Requested keys: esc kp1 left c kp7
+Keys: esc kp1 left c kp7
+Frame: view-015.png
+
+2026-12-06T00:57:38+00:00
+One row too far south. I'll step northwest and ask north.
+Harlun's chair is at 16,4; this takes me to 16,5.
+Requested keys: esc kp7 c up
+Keys: esc kp7 c up
+Frame: view-016.png
+
+2026-12-06T00:57:44+00:00
+There are two things on this tile. I'll choose the innkeeper.
+Everything here should let me select Harlun instead of the chair.
+Requested keys: a
+Keys: a
+Frame: view-017.png
+
+2026-12-06T00:57:48+00:00
+Harlun's name is first. I'll pick that.
+I should get his own action list.
+Requested keys: a
+Keys: a
+Frame: view-018.png
+
+2026-12-06T00:57:52+00:00
+I'll hear Harlun out.
+Chat usually has a Trade option.
+Requested keys: c
+Keys: c
+Frame: view-019.png
+
+2026-12-06T00:57:57+00:00
+The beds are ten drams. I'll hold onto the cash for oil until I see the stock.
+H should open the innkeeper's goods.
+Requested keys: h
+Keys: h
+Frame: view-020.png
+
+2026-12-06T00:58:03+00:00
+Only food and tonic at the inn. I'll check that chest near the square. If it belongs to the watch I'll leave it shut.
+I'll go out through the door and stop by the chest.
+Requested keys: esc kp3 right right down kp3 kp3 right right right right
+Keys: esc kp3 right right down kp3 kp3 right right right right
+Frame: view-021.png
+
+2026-12-06T00:58:11+00:00
+I'll see how the chest is labeled.
+C right should offer Examine before I touch anything.
+Requested keys: c right
+Keys: c right
+Frame: view-022.png
+
+2026-12-06T00:58:15+00:00
+Plain chest, 'view the contents.' I'll look inside.
+It might hold ordinary supplies.
+Requested keys: o
+Keys: o
+Frame: view-023.png
+
+2026-12-06T00:58:21+00:00
+A Kindle Rite! Maybe I could kindle a wick myself. I'll see what this book actually teaches.
+F1 on Kindle Rite should tell me whether it deals with lamps.
+Requested keys: down down f1
+Keys: down down f1
+Frame: view-024.png
+
+2026-12-06T00:58:28+00:00
+It just tells me I can carry the book. I'll leave the grimoires here; a flame won't feed an empty lamp. I'll cross the square to the next store.
+Escape twice should close the book and chest. Moving southeast around it should put me on the main road.
+Requested keys: esc esc kp3 kp3 right right right right right right right right
+Keys: esc esc kp3 kp3 right right right right right right right right
+Frame: view-025.png
+
+2026-12-06T00:58:37+00:00
+There's a larger building on the southeast side of the square. I'll head for its doorway.
+Straight east takes me past the well and reveals the frontage.
+Requested keys: right right right right right right right right right right right right
+Keys: right right right right right right right right right right right right
+Frame: view-026.png
+
+2026-12-06T00:58:46+00:00
+The south doorway is about eleven tiles east. Let's see inside.
+Ten east then southeast twice lines me up with the doorway.
+Requested keys: right right right right right right right right right kp3 kp3 down
+Keys: right right right right right right right right right kp3 kp3 down
+Frame: view-027.png
+
+2026-12-06T00:58:59+00:00
+Someone has an exclamation mark by the bookshelves. There's a snake further in. I want to learn who's asking for help before I walk into it.
+Look mode should identify the person at the center.
+Requested keys: l down down down down
+Keys: l down down down down
+Frame: view-028.png
+
+2026-12-06T00:59:05+00:00
+Hollin Vesk, the person who looked shaken when that merchant died. I want to talk to them.
+Skirting the shelves on the left should leave me beside Hollin.
+Requested keys: esc kp1 kp1 kp3 c kp3
+Keys: esc kp1 kp1 kp3 c kp3
+Frame: view-029.png
+
+2026-12-06T00:59:12+00:00
+I'll ask Hollin what happened.
+Chat should give a way to help someone here.
+Requested keys: c
+Keys: c
+Frame: view-030.png
+
+2026-12-06T00:59:16+00:00
+Hollin has work for an outsider. I'm already looking beyond the square for oil; I want to hear the offer before deciding.
+B should tell me where the work would take me.
+Requested keys: b
+Keys: b
+Frame: view-031.png
+
+2026-12-06T00:59:20+00:00
+Frame: view-032.png
+
+2026-12-06T00:59:23+00:00
+Frame: view-033.png
+
+2026-12-06T00:59:29+00:00
+I'll carry the keeper's words. This time I get to ask a keeper's surviving witness what they meant. The Salt-Vault sounds like a better reason to make a journey than shopping every counter for a flask.
+A should give me the words and a route I can keep in my journal.
+Requested keys: a
+Keys: a
+Frame: view-034.png
+
+2026-12-06T00:59:36+00:00
+The slip says 'Keeping is not the same as showing.' Before I go anywhere, there's a green flask by the south wall I want to look at.
+L lets me identify it from where I stand without crossing the snake.
+Requested keys: a l kp1 kp1 kp1 kp1
+Keys: a l kp1 kp1 kp1 kp1
+Frame: view-035.png
+
+2026-12-06T00:59:45+00:00
+An oven! I've got a long walk tomorrow and I'm twelve health short. I'll spend the ten drams at Harlun's inn tonight.
+Going around the shelves, then northwest and west, should return me to the road.
+Requested keys: esc kp7 kp9 kp9 kp7 kp7 kp7 left left left left left
+Keys: esc kp7 kp9 kp9 kp7 kp7 kp7 left left left left left
+Frame: view-036.png
+
+2026-12-06T00:59:54+00:00
+The snake loses sight of me. I'll keep going west past the well.
+The left side of the main road leads to the inn.
+Requested keys: left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left
+Frame: view-037.png
+
+2026-12-06T01:00:06+00:00
+I'm passing the paper I read yesterday. On to the inn.
+Another twelve west should clear the chest.
+Requested keys: left left left left left left left left left left left left
+Keys: left left left left left left left left left left left left
+Frame: view-038.png
+
+2026-12-06T01:00:16+00:00
+There's Harlun in the same seat. I'll go to the empty tile below him.
+Left to line up with the door, then northwest after entering should get me beside his chair.
+Requested keys: left left left left left kp7 up up up kp7 kp7 left
+Keys: left left left left left kp7 up up up kp7 kp7 left
+Frame: view-039.png
+
+2026-12-06T01:00:26+00:00
+It's dawn by the time I get in. The person between us is blocking the way, so I'll step around them.
+Southwest then northwest should put me at 16,5. I'll use the chair's list to chat with Harlun.
+Requested keys: kp1 kp7 c up a a c
+Keys: kp1 kp7 c up a a c
+Frame: view-040.png
+
+2026-12-06T01:00:33+00:00
+I'll pay for a room. It's worth more to me to leave for the Salt-Vault with my strength back than to keep all fifty drams.
+B should charge ten drams and restore my health.
+Requested keys: b
+Keys: b
+Frame: view-041.png
+
+2026-12-06T01:00:39+00:00
+I'll stop here with a room paid for and the keeper's words. Next time I'd head six south and one east to the Salt-Vault. If I see lamp oil while traveling, I'll buy some; I haven't learned whether the finished desk can still be lit.
+Leaving the conversation and pressing F5 should save me in the inn at full health with 40 drams.
+Requested keys: f f5
+Keys: f f5
+Frame: view-042.png
